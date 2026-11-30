@@ -589,7 +589,52 @@ export const AI_CONCEPTS: ConceptRule[] = [
 // At most 3 Craft pages per video; product demos, tutorials and problem walkthroughs are skipped.
 const C = (re: RegExp, to: string) => [re, to] as ConceptRule;
 export const CRAFT_SKIP = /\bpip (freeze|install)|data science interview questions?|announcing|leetcode \d|\bdp\b|dynamic programming|binary tree|linked list|spring boot|design pattern|\blld\b|low level design|tutorial|course #|full course|playlist|explained in|chat feature|agent chats/i;
+/**
+ * Company rules (req3 Craft part 2): a company name followed within three words by an interview, hiring or culture word,
+ * or "cracked / joined / offer from / interview at" just before the name. Titles about system design, LLD/HLD or LeetCode
+ * are left to the concept rules, so design walkthroughs that mention a company keep their HLD and LLD pages.
+ */
+const CO_WORDS = "interview(?:s|ing)?|hiring|hired|recruit(?:ing|ment)?|culture|behaviou?ral|offer|rounds?|loop|bar raiser|values|principles|questions";
+const CO = (name: string, to: string, words = CO_WORDS, flags = "i") => {
+  const pre = words === CO_WORDS ? `|.*\\b(?:cracked|cracking|survived|joined|joining|hired by|offers? from|interview(?:ed|ing) at|job at)\\b[^|]{0,30}\\b(?:${name})\\b` : "";
+  return C(new RegExp(`^(?!.*(?:system design|design (?:a|an|the)\\b|leetcode|\\blld\\b|\\bhld\\b|low level|high level|interview question(?!s)|\\bbs-\\d|search in|\\bgrid\\b|sub(?:array|string|sequence)|\\bmatrix\\b|\\barray\\b|code ?jam|kick ?start|contest))(?:.*\\b(?:${name})(?:'?s)?\\s+(?:(?!design|coding)[\\w&-]+[:,]?\\s+){0,3}(?:${words})\\b${pre})`, flags), to);
+};
+const CO_RULES: ConceptRule[] = [
+  CO("google", "google-googleyness", "googl[ey]+ness|leadership|behaviou?ral"),
+  C(/googl[ey]+ness/i, "google-googleyness"),
+  CO("google", "google-process"),
+  C(/amazon.{0,40}leadership principles?|leadership principles?.{0,40}amazon|amazon (bar raiser|lp)s?\b/i, "amazon-lps"),
+  CO("amazon", "amazon-lps", "behaviou?ral|leadership|bar raiser|questions|principles"),
+  CO("amazon|aws", "amazon-process"),
+  CO("meta|facebook", "meta-behavioural-offers", "behaviou?ral|questions|culture|values"),
+  CO("meta|facebook", "meta-process"),
+  CO("microsoft", "microsoft-culture-ml", "behaviou?ral|questions|culture|growth mindset|ai"),
+  CO("microsoft", "microsoft-process"),
+  CO("apple", "apple-rounds", "behaviou?ral|questions|principles|interviews?"),
+  CO("apple", "apple-process"),
+  CO("netflix", "netflix-culture", "culture|behaviou?ral|questions|values"),
+  CO("netflix", "netflix-process"),
+  CO("uber", "uber-process"),
+  CO("adobe", "adobe-guide"), CO("intuit", "intuit-guide"),
+  CO("goldman(?: sachs)?", "goldman-process"), CO("morgan stanley", "morgan-stanley-process"), CO("d\\.? ?e\\.? shaw", "deshaw-process"),
+  CO("nvidia", "nvidia-guide"), CO("linkedin", "linkedin-guide", "interviews?|hiring|engineer(?:ing)? interview|culture"),
+  CO("salesforce", "salesforce-guide"), CO("oracle|oci", "oracle-guide"), CO("atlassian", "atlassian-guide"),
+  CO("walmart", "walmart-guide"), CO("qualcomm", "qualcomm-guide"), CO("broadcom|vmware", "broadcom-guide"),
+  CO("stripe", "stripe-guide"), CO("databricks", "databricks-guide"), CO("airbnb", "airbnb-guide"),
+  CO("coinbase", "coinbase-guide"), CO("snowflake", "snowflake-guide"), CO("rubrik", "rubrik-guide"),
+  CO("rippling|glean", "rippling-guide"), CO("openai", "openai-guide"), CO("anthropic", "anthropic-guide"),
+  CO("flipkart", "flipkart-guide"), CO("phonepe", "phonepe-guide"), CO("razorpay", "razorpay-guide"),
+  CO("swiggy", "swiggy-guide"), CO("zomato|blinkit", "zomato-guide"), CO("meesho", "meesho-guide"),
+  CO("CRED", "cred-guide", "Interview(?:s)?|interview(?:s)?|Hiring|hiring|Offer|offer|Rounds?|rounds?", ""),
+  CO("groww|zepto|dream11|juspay", "india-startups-guide"), CO("sarvam", "india-ai-labs"),
+  CO("jane street", "jane-street-guide"), CO("citadel", "citadel-guide"), CO("optiver", "optiver-guide"),
+  CO("tower research", "tower-guide"), CO("graviton", "graviton-guide"), CO("quadeye", "quadeye-guide"),
+  CO("hudson river(?: trading)?|hrt", "hrt-guide"), CO("two sigma", "two-sigma-guide"),
+  CO("imc|alphagrep|squarepoint|millennium|jump trading", "trading-more-firms"),
+  C(/\b(hft|high[- ]frequency trading|quant(itative)? (firm|developer|trading firm)|trading firms?)\b.{0,40}\binterviews?\b/i, "trading-loops"),
+];
 export const CRAFT_CONCEPTS: ConceptRule[] = [
+  ...CO_RULES,
   C(/(software|sde|swe|engineering|tech|google|amazon|meta|microsoft|faang) (hiring|interview) process|what happens inside a .*interview|hiring committee|how (google|amazon|meta|microsoft) hires/i, "hiring-pipeline"),
   C(/\b(sde|swe) ?(i{1,3}|[123])\b.*\b(vs|to|level)|levels? (at|in) (google|amazon|meta|microsoft|big tech)|down[- ]?level(l?ing|ed)?|engineering levels/i, "level-map"),
   C(/\bresume (tips|mistakes|review|building|template|writing|that)|\bcv tips|resume (for|that got)|best resume|good resume|resume.*shortlist|shortlisted.*resume|ats[- ]friendly/i, "resume"),
@@ -617,7 +662,7 @@ export const CRAFT_CONCEPTS: ConceptRule[] = [
 export const CRAFT_CHANNEL_CONCEPTS: ConceptRule[] = [
   C(/story banks?|star (answers?|overhaul|method)|fix your star|behaviou?ral (question|loop|round|interview)|stop rambling|rambling|speak like|communication skills|selling yourself|sell yourself|5th grader|write your answers/i, "star-stories"),
   C(/trick questions|questions that get you stuck|top \d+ (interview )?questions|hardest behaviou?ral questions|most common .*questions|hypothetical (questions?|answers?|interview)|q ?& ?a|question (&|and) answer|interview question/i, "common-prompts"),
-  C(/googl[ey]+ness|amazon (bar raiser|interviews?|leadership)|leadership principles|microsoft'?s? .*(questions|interviews?)|netflix .*(questions|interviews?)|meta'?s? .*(hiring|interviews?)|apple'?s? .*(questions|interviews?)|nvidia .*interviews?|palantir|anthropic interview/i, "values-map"),
+  C(/palantir|(compar|across|different) (compan|firm)|company values|values (of|at) (big tech|faang)/i, "values-map"),
   C(/senior (candidates|interview loops?|interviews?|roles?)|directors? (&|and) senior managers|over-?qualified|skip lead|leadership interviews?/i, "senior-behavioural"),
   C(/rejection (email|reasons)|why did they reject|candidates (secretly )?fail|why you fail|can'?t pass (your )?(job )?interviews|serial losers|interviews aren'?t fair|went well\. but|great candidates fail|hard to pass interviews/i, "interviewer-variance"),
   C(/read (your|the) interviewer|interviewer'?s agenda|disinterested interviewer|underestimate your interviewer|win the panel/i, "difficult-interviewers"),

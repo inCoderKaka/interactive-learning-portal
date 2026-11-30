@@ -760,6 +760,90 @@ export const TOPIC_REFS: Record<string, Ref[]> = {
     {"kind": "video", "title": "Your job offer is the long game", "by": "Jeff H Sipe", "url": "https://www.youtube.com/watch?v=ZXisZcjGwlA", "yt": "ZXisZcjGwlA"},
     {"kind": "article", "title": "Ten rules for negotiating a job offer", "by": "Haseeb Qureshi", "url": "https://haseebq.com/my-ten-rules-for-negotiating-a-job-offer/"},
   ],
+  "craft-amazon": [
+    {"kind": "video", "title": "Amazon interview: the loop", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=X3TxyRl95nU", "yt": "X3TxyRl95nU", "featured": true},
+    {"kind": "video", "title": "What happens in an Amazon interview? Experience, questions and tips", "by": "Udit Agarwal", "url": "https://www.youtube.com/watch?v=0mcAy91rPzE", "yt": "0mcAy91rPzE"},
+    {"kind": "video", "title": "The Amazon bar raiser has less power than you think", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=fyrP-weE058", "yt": "fyrP-weE058"},
+    {"kind": "video", "title": "The best interview advice you never got (from an ex-Amazon principal engineer)", "by": "A Life Engineered", "url": "https://www.youtube.com/watch?v=l7JHKa_Qocw", "yt": "l7JHKa_Qocw"},
+    {"kind": "article", "title": "Amazon Leadership Principles", "by": "Amazon", "url": "https://atoz.amazon/en-us/discover/leadership-principles"},
+  ],
+  "craft-meta": [
+    {"kind": "video", "title": "Don't interview with Meta before answering these 10 questions", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=DUyKu6vfbnU", "yt": "DUyKu6vfbnU", "featured": true},
+    {"kind": "video", "title": "Coaching a security engineer through his failed Meta interview", "by": "A Life Engineered", "url": "https://www.youtube.com/watch?v=_aUO6n-m4pM", "yt": "_aUO6n-m4pM"},
+    {"kind": "article", "title": "Meta software engineer onsite preparation", "by": "Meta Careers", "url": "https://www.metacareers.com/swe-prep-onsite"},
+  ],
+  "craft-microsoft": [
+    {"kind": "video", "title": "Microsoft SDE 2 interview preparation strategy: DSA, LLD, HLD", "by": "Concept && Coding", "url": "https://www.youtube.com/watch?v=0FKa885MsG4", "yt": "0FKa885MsG4", "featured": true},
+    {"kind": "video", "title": "Microsoft will ban you for using AI in their job interviews", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=Usn3T0TxOS8", "yt": "Usn3T0TxOS8"},
+  ],
+  "craft-apple": [
+    {"kind": "video", "title": "Apple's top 10 interview questions in 2025", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=bzJExLBDVGs", "yt": "bzJExLBDVGs", "featured": true},
+    {"kind": "video", "title": "Apple interview: extracting questions from the principles", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=W3dO3DivnNU", "yt": "W3dO3DivnNU"},
+  ],
+  "craft-netflix": [
+    {"kind": "video", "title": "Netflix interview: the culture memo", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=YBCIlDpNUGo", "yt": "YBCIlDpNUGo", "featured": true},
+    {"kind": "video", "title": "Netflix interview (3 of 3): process and example questions", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=HcYWHdlV9X4", "yt": "HcYWHdlV9X4"},
+    {"kind": "video", "title": "Coaching an ex-Microsoft manager for his Netflix interview", "by": "A Life Engineered", "url": "https://www.youtube.com/watch?v=oNxRxSE_eog", "yt": "oNxRxSE_eog"},
+  ],
+  "craft-uber": [
+    {"kind": "video", "title": "Cracking Uber during layoffs: DSA in 3 months and Uber's interview rounds", "by": "Aryan Mittal", "url": "https://www.youtube.com/watch?v=fcqdsPjEe7E", "yt": "fcqdsPjEe7E", "featured": true},
+    {"kind": "video", "title": "I survived the Uber interview: here's what happened", "by": "codeWithAryan", "url": "https://www.youtube.com/watch?v=VGYJIX5yl74", "yt": "VGYJIX5yl74"},
+  ],
+  "craft-adobe": [
+    {"kind": "video", "title": "How I cracked Amazon, Microsoft, Adobe and others: what I had to learn", "by": "Udit Agarwal", "url": "https://www.youtube.com/watch?v=IcQXl7p_R0g", "yt": "IcQXl7p_R0g", "featured": true},
+  ],
+  "craft-intuit": [
+    {"kind": "video", "title": "My Intuit interview experience: application process and every round", "by": "Keerti Purswani", "url": "https://www.youtube.com/watch?v=x5wfTYrONmQ", "yt": "x5wfTYrONmQ", "featured": true},
+    {"kind": "video", "title": "Want a job at Intuit? Watch this", "by": "codeWithAryan", "url": "https://www.youtube.com/watch?v=qCWZWSdIHio", "yt": "qCWZWSdIHio"},
+  ],
+  "craft-goldman": [
+    {"kind": "video", "title": "Why do you want to work here? Question and answer", "by": "Jeff H Sipe", "url": "https://www.youtube.com/watch?v=IYVOr-to2Ck", "yt": "IYVOr-to2Ck", "featured": true},
+    {"kind": "video", "title": "Top 25 behavioural questions for finance roles", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=mA3JCztEclc", "yt": "mA3JCztEclc"},
+    {"kind": "article", "title": "Goldman Sachs technical interview process 2026", "by": "TechScreen", "url": "https://techscreen.app/articles/goldman-sachs-technical-interview-process-2026"},
+    {"kind": "article", "title": "Who we are: core values", "by": "Goldman Sachs", "url": "https://www.goldmansachs.com/who-we-are/index.html"},
+  ],
+  "craft-morgan-stanley": [
+    {"kind": "video", "title": "Morgan Stanley offer: a candidate's preparation", "by": "Techdose", "url": "https://www.youtube.com/watch?v=UEbI1XqtGc4", "yt": "UEbI1XqtGc4", "featured": true},
+    {"kind": "article", "title": "Morgan Stanley core values", "by": "Morgan Stanley", "url": "https://morganstanley.com/about-us/morgan-stanley-core-values"},
+  ],
+  "craft-deshaw": [
+    {"kind": "video", "title": "Top 25 behavioural questions for finance roles", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=mA3JCztEclc", "yt": "mA3JCztEclc", "featured": true},
+    {"kind": "article", "title": "D. E. Shaw India interviewing guide (PDF)", "by": "D. E. Shaw India", "url": "https://deshawindia.com/assets/articles/D_E_Shaw_Interviewing_Guide.pdf"},
+    {"kind": "article", "title": "D. E. Shaw India careers", "by": "D. E. Shaw India", "url": "https://www.deshawindia.com/careers"},
+  ],
+  "craft-more-bigtech": [
+    {"kind": "video", "title": "I cracked Atlassian: P4 interview experience", "by": "Keerti Purswani", "url": "https://www.youtube.com/watch?v=9_rtlS0wOnQ", "yt": "9_rtlS0wOnQ", "featured": true},
+    {"kind": "video", "title": "What's it like going through 11 interview rounds with Nvidia?", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=WbO8KfQ2H7E", "yt": "WbO8KfQ2H7E"},
+    {"kind": "video", "title": "Mock low-level design interview with a Qualcomm senior engineer: meeting scheduler", "by": "Concept && Coding", "url": "https://www.youtube.com/watch?v=MRx40JVmmF4", "yt": "MRx40JVmmF4"},
+    {"kind": "video", "title": "10 questions asked in 97% of Salesforce interviews", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=YOl4TlWWtOg", "yt": "YOl4TlWWtOg"},
+    {"kind": "article", "title": "Engineering interview guide", "by": "Atlassian", "url": "https://www.atlassian.com/company/careers/resources/interviewing/engineering"},
+    {"kind": "article", "title": "Explore your interview roadmap (software engineers)", "by": "Salesforce Trailhead", "url": "https://trailhead.salesforce.com/content/learn/modules/strategies-for-successful-software-engineer-interviews-26/explore-your-interview-roadmap"},
+    {"kind": "article", "title": "Responsible AI usage in hiring", "by": "LinkedIn Careers", "url": "https://careers.linkedin.com/Howwehire/ai-usage"},
+  ],
+  "craft-product-ai": [
+    {"kind": "video", "title": "What nobody tells you about Coinbase interview rounds", "by": "codeWithAryan", "url": "https://www.youtube.com/watch?v=IjOC18b_dCw", "yt": "IjOC18b_dCw", "featured": true},
+    {"kind": "video", "title": "Anthropic's 7 core behavioural interview questions", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=oHi0warh0c4", "yt": "oHi0warh0c4"},
+    {"kind": "video", "title": "OpenAI's 7 core behavioural interview questions", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=B0_W8JBjpLQ", "yt": "B0_W8JBjpLQ"},
+    {"kind": "video", "title": "Databricks' 6 culture principles for job interviews", "by": "Dan Croitor", "url": "https://www.youtube.com/watch?v=smO3vPzWUOY", "yt": "smO3vPzWUOY"},
+    {"kind": "article", "title": "Interview guide", "by": "OpenAI", "url": "https://openai.com/interview-guide/"},
+    {"kind": "article", "title": "Candidate AI guidance", "by": "Anthropic", "url": "https://www.anthropic.com/candidate-ai-guidance"},
+    {"kind": "article", "title": "Engineering interview prep (PDF, 2025)", "by": "Databricks", "url": "https://www.databricks.com/sites/default/files/2025-04/engineering-careers-site-interview-prep-april-2025-002.pdf"},
+  ],
+  "craft-india-product": [
+    {"kind": "video", "title": "Laid off from VMware, hired by Flipkart four months later: SDE interview experience", "by": "Concept && Coding", "url": "https://www.youtube.com/watch?v=lZB7d_PyACY", "yt": "lZB7d_PyACY", "featured": true},
+    {"kind": "video", "title": "Laid off from OLA, hired by PhonePe: SDE 1 interview experience", "by": "Concept && Coding", "url": "https://www.youtube.com/watch?v=KDRbNUU5eTI", "yt": "KDRbNUU5eTI"},
+    {"kind": "video", "title": "Cracked Flipkart, Simpl and Techmojo after a layoff", "by": "Concept && Coding", "url": "https://www.youtube.com/watch?v=vUHuoXEYCXY", "yt": "vUHuoXEYCXY"},
+    {"kind": "article", "title": "Red flags in the machine coding round", "by": "NamasteDev", "url": "https://namastedev.com/pages/faq/what-are-red-flags-in-the-machine-coding-round"},
+  ],
+  "craft-trading": [
+    {"kind": "video", "title": "VTable and vpointers: virtual functions and runtime polymorphism in C++", "by": "Keerti Purswani", "url": "https://www.youtube.com/watch?v=47ZP-0iBicI", "yt": "47ZP-0iBicI", "featured": true},
+    {"kind": "video", "title": "Lock-free concurrency: compare-and-swap, atomic and volatile variables", "by": "Concept && Coding", "url": "https://www.youtube.com/watch?v=JGb4qNEBW6Q", "yt": "JGb4qNEBW6Q"},
+    {"kind": "video", "title": "CS149: fine-grained synchronisation and lock-free programming", "by": "Stanford Online", "url": "https://www.youtube.com/watch?v=GA1ObImqaMo", "yt": "GA1ObImqaMo"},
+    {"kind": "article", "title": "Engineering and interviewing at HRT", "by": "Hudson River Trading", "url": "https://www.hudsonrivertrading.com/hrtbeat/engineering-and-interviewing-at-hrt/"},
+    {"kind": "article", "title": "Preparing for a software engineering interview", "by": "Jane Street", "url": "https://www.janestreet.com/preparing-for-a-software-engineering-interview/"},
+    {"kind": "article", "title": "Optiver interview tips for software engineers", "by": "Optiver", "url": "https://www.optiver.com/join-us/stories/optiver-interview-tips-for-software-engineers/"},
+    {"kind": "article", "title": "Interviewing for software engineering", "by": "Two Sigma", "url": "https://www.twosigma.com/careers/interviewing-at-two-sigma/interviewing-for-software-engineering/"},
+  ],
 };
 
 export const DESIGN_REFS: Record<string, Ref[]> = {
