@@ -191,9 +191,49 @@ import { notes as n_craft_behavioural } from "./craft/notes/behavioural";
 import { offers } from "./craft/offers";
 import { notes as n_craft_offers } from "./craft/notes/offers";
 
-const NOTES: Record<string, string> = { ...n_craft_offers, ...n_craft_behavioural, ...n_craft_rounds, ...n_craft_situations2, ...n_craft_situations, ...n_craft_search, ...n_craft_hiring, ...n_craft_biases, ...n_ai_rnn, ...n_ai_sysdesign, ...n_ai_production, ...n_ai_evalsafety, ...n_ai_multimodal, ...n_ai_agents, ...n_ai_retrieval, ...n_ai_prompting, ...n_ai_inference, ...n_ai_decoding, ...n_ai_finetune, ...n_ai_reasoning, ...n_ai_alignment, ...n_ai_llmtrain, ...n_ai_transformers, ...n_ai_tokens, ...n_ai_recsys, ...n_ai_embeddings, ...n_ai_cnn, ...n_ai_pytorch, ...n_ai_nn, ...n_ai_metrics, ...n_ai_classic, ...n_ai_data, ...n_ai_basics, ...n_ai_math, ...n_lld_concurrency2, ...n_lld_concurrency, ...n_lld_quality, ...n_lld_patterns2, ...n_lld_patterns1, ...n_lld_oop, ...n_lld_framework, ...n_hld_papers, ...n_hld_multiregion, ...n_hld_security, ...n_hld_ops, ...n_hld_storage, ...n_hld_protection, ...n_hld_streams, ...n_hld_messaging, ...n_hld_transactions, ...n_hld_partitioning, ...n_hld_replication, ...n_hld_databases, ...n_hld_caching, ...n_hld_traffic, ...n_hld_networking, ...n_hld_foundations, ...n_advanced_graphs, ...n_complexity, ...n_arrays_hashing, ...n_linear, ...n_search_lists, ...n_trees_heaps, ...n_graphs_core, ...n_dp, ...n_greedy_math, ...n_strings_structures };
+import { coGoogle } from "./craft/co-google";
+import { notes as n_craft_co_google } from "./craft/notes/co-google";
+
+import { coAmazon } from "./craft/co-amazon";
+import { notes as n_craft_co_amazon } from "./craft/notes/co-amazon";
+
+import { coMeta } from "./craft/co-meta";
+import { notes as n_craft_co_meta } from "./craft/notes/co-meta";
+
+import { coMsft } from "./craft/co-msft";
+import { notes as n_craft_co_msft } from "./craft/notes/co-msft";
+
+import { coAppleNetflix } from "./craft/co-apple-netflix";
+import { notes as n_craft_co_apple_netflix } from "./craft/notes/co-apple-netflix";
+
+import { coBanks } from "./craft/co-banks";
+import { notes as n_craft_co_banks } from "./craft/notes/co-banks";
+
+import { coBigtech } from "./craft/co-bigtech";
+import { notes as n_craft_co_bigtech } from "./craft/notes/co-bigtech";
+
+import { coProductAi } from "./craft/co-product-ai";
+import { notes as n_craft_co_product_ai } from "./craft/notes/co-product-ai";
+
+import { coIndia } from "./craft/co-india";
+import { notes as n_craft_co_india } from "./craft/notes/co-india";
+
+import { coTrading } from "./craft/co-trading";
+import { notes as n_craft_co_trading } from "./craft/notes/co-trading";
+
+const NOTES: Record<string, string> = { ...n_craft_co_trading, ...n_craft_co_india, ...n_craft_co_product_ai, ...n_craft_co_bigtech, ...n_craft_co_banks, ...n_craft_co_apple_netflix, ...n_craft_co_msft, ...n_craft_co_meta, ...n_craft_co_amazon, ...n_craft_co_google, ...n_craft_offers, ...n_craft_behavioural, ...n_craft_rounds, ...n_craft_situations2, ...n_craft_situations, ...n_craft_search, ...n_craft_hiring, ...n_craft_biases, ...n_ai_rnn, ...n_ai_sysdesign, ...n_ai_production, ...n_ai_evalsafety, ...n_ai_multimodal, ...n_ai_agents, ...n_ai_retrieval, ...n_ai_prompting, ...n_ai_inference, ...n_ai_decoding, ...n_ai_finetune, ...n_ai_reasoning, ...n_ai_alignment, ...n_ai_llmtrain, ...n_ai_transformers, ...n_ai_tokens, ...n_ai_recsys, ...n_ai_embeddings, ...n_ai_cnn, ...n_ai_pytorch, ...n_ai_nn, ...n_ai_metrics, ...n_ai_classic, ...n_ai_data, ...n_ai_basics, ...n_ai_math, ...n_lld_concurrency2, ...n_lld_concurrency, ...n_lld_quality, ...n_lld_patterns2, ...n_lld_patterns1, ...n_lld_oop, ...n_lld_framework, ...n_hld_papers, ...n_hld_multiregion, ...n_hld_security, ...n_hld_ops, ...n_hld_storage, ...n_hld_protection, ...n_hld_streams, ...n_hld_messaging, ...n_hld_transactions, ...n_hld_partitioning, ...n_hld_replication, ...n_hld_databases, ...n_hld_caching, ...n_hld_traffic, ...n_hld_networking, ...n_hld_foundations, ...n_advanced_graphs, ...n_complexity, ...n_arrays_hashing, ...n_linear, ...n_search_lists, ...n_trees_heaps, ...n_graphs_core, ...n_dp, ...n_greedy_math, ...n_strings_structures };
 
 const BODIES: Record<string, Deep> = {
+  ...coTrading,
+  ...coIndia,
+  ...coProductAi,
+  ...coBigtech,
+  ...coBanks,
+  ...coAppleNetflix,
+  ...coMsft,
+  ...coMeta,
+  ...coAmazon,
+  ...coGoogle,
   ...offers,
   ...behavioural,
   ...rounds,

@@ -122,3 +122,30 @@ into the new pages, and each chapter gets a plain-words overview.
 
 - **Midway:** the AI-checkpoint fix, general chapters 1–7, the pick-a-company mock, visuals and glossary.
 - **End:** the 12 company chapters and the 4 added-company chapters, references, drills and cards.
+
+## Part 2 as built (session 10, 2026-11-30)
+
+Company chapters and their page ids (sources in `content/deep/craft/src/co-*.md`). Page counts follow the depth of
+the research evidence: the 12 named companies get a chapter each (one to four pages), the added companies one page each.
+
+- **google-loop**: `google-process`, `google-rounds`, `google-googleyness`, `google-ml-offers`
+- **craft-amazon**: `amazon-process`, `amazon-lps`, `amazon-rounds`, `amazon-ml-offers`
+- **craft-meta**: `meta-process`, `meta-rounds`, `meta-behavioural-offers`
+- **craft-microsoft**: `microsoft-process`, `microsoft-culture-ml`
+- **craft-apple**: `apple-process`, `apple-rounds`, `apple-ml-mistakes`
+- **craft-netflix**: `netflix-process`, `netflix-culture`
+- **craft-uber**: `uber-process`, `uber-rounds`
+- **craft-adobe**: `adobe-guide`
+- **craft-intuit**: `intuit-guide`
+- **craft-goldman**: `goldman-process`, `goldman-rounds`, `goldman-values-offers`
+- **craft-morgan-stanley**: `morgan-stanley-process`, `morgan-stanley-rounds`
+- **craft-deshaw**: `deshaw-process`, `deshaw-rounds`
+- **craft-more-bigtech**: `nvidia-guide`, `linkedin-guide`, `salesforce-guide`, `oracle-guide`, `atlassian-guide`, `walmart-guide`, `qualcomm-guide`, `broadcom-guide`
+- **craft-product-ai**: `stripe-guide`, `databricks-guide`, `airbnb-guide`, `coinbase-guide`, `snowflake-guide`, `rubrik-guide`, `rippling-guide`, `openai-guide`, `anthropic-guide`
+- **craft-india-product**: `flipkart-guide`, `phonepe-guide`, `razorpay-guide`, `swiggy-guide`, `zomato-guide`, `meesho-guide`, `cred-guide`, `india-startups-guide`, `india-ai-labs`
+- **craft-trading**: `trading-loops`, `tower-guide`, `graviton-guide`, `quadeye-guide`, `citadel-guide`, `optiver-guide`, `jane-street-guide`, `hrt-guide`, `two-sigma-guide`, `trading-more-firms`
+
+Also: chapter overviews, references (one featured video each), five quick-play drills and four or five flashcards per
+chapter, 38 new Craft glossary terms, and company video rules (`CO_RULES` in `scripts/videos/concepts.ts`) that move
+company-specific interview videos from the values page onto each company's pages. Thin evidence is labelled on the pages
+(official / reputable / anecdotal / prep site); research gaps are stated rather than filled.

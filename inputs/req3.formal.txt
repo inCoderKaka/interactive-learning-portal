@@ -244,3 +244,6 @@ interview craft comes next, deep research well on how to face interviews, biases
 
 [2026-11-28, session 9, the user's request (verbatim)]
 continue the interview craft research and implementation work. restart research or look at previous session's transcript if at all required. but make sure to not miss anything.
+
+[2026-11-30, session 10, the user's request (verbatim)]
+... while implementing this. it ended with "... You've hit your weekly limit" ... it didn't complete... check what was left and finish them (and then merge and deploy etc)

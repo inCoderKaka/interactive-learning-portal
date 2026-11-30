@@ -123,8 +123,8 @@ export const craftTopics: Topic[] = [
       Q("You rate yourself 5/5 confident, and the review finds two bugs. The useful reaction is…", ["Ignore it", "*Log the calibration gap and schedule an earlier review", "Lower all future ratings", "Stop rating"], "Calibration data corrects over- and under-confidence over time."),
     ],
   }),
-  T("craft", "google-loop", "The Google loop & how you are scored", 1, 25, "Rounds, levels, the hiring committee, and the rubric behind 'hire / no hire'.", {
-    signals: ["Before you plan anything else"],
+  T("craft", "google-loop", "Google", 1, 25, "Google's hiring for software and ML engineers, India first: levels, the loop, how each round is scored, the hiring committee, Googleyness and leadership, DeepMind, team match and offers.", {
+    signals: ["You're applying to Google", "A recruiter mentions L4 or L5", "You're waiting on the hiring committee or team match"],
     lesson: `**Levels:** SWE II = L3, SWE III = L4, Senior = L5. With ~5 years of experience you are typically considered for **L4**, sometimes L5. The level is decided from interview signal: strong system design and leadership signal pushes up; coding alone does not.
 
 **Typical loop**
@@ -151,6 +151,141 @@ export const craftTopics: Topic[] = [
     quiz: [
       Q("In a Google coding round, where does most of the hiring signal come from?", ["Finishing the first question fast", "*How you handle follow-ups and changed constraints", "Knowing the LeetCode number", "Typing speed"], "Follow-ups distinguish understanding from recall."),
       Q("You are not allowed to run code. What replaces the compiler?", ["Nothing", "*A deliberate dry run on a small input plus edge cases", "Asking the interviewer", "Rewriting twice"], "Manual verification is an explicitly scored behaviour."),
+    ],
+  }),
+  T("craft", "craft-amazon", "Amazon", 1, 25, "Amazon's hiring for SDE II and SDE III, India first: levels, the online assessment, the loop of four rounds with Leadership Principles in every one, the bar raiser, ML roles and offers.", {
+    signals: ["You're applying to Amazon in India","You got Amazon's online assessment","Your loop includes a bar raiser"],
+    lesson: "Amazon: company guide.",
+    pitfalls: ["Generic stories that don't name a Leadership Principle","Saying \"we\" instead of \"I\"","Ignoring the work-style survey"],
+    quiz: [
+      Q("Amazon SDE III maps most closely to…", ["Google L4", "*Google L5", "Google L6", "Google L3"], "SDE II is mid (≈ L4), SDE III senior (≈ L5)."),
+      Q("Who leads Amazon's debrief?", ["The recruiter", "*The bar raiser", "The candidate's referrer", "The CEO"], "A trained interviewer from outside the hiring team."),
+    ],
+  }),
+  T("craft", "craft-meta", "Meta", 1, 25, "Meta's hiring for software and ML engineers: the Bengaluru hub, levels E3 to E7, the technical screen, the onsite with an AI-enabled coding round, product vs infrastructure design, behavioural signals, team matching and offers.", {
+    signals: ["You're applying to Meta","A recruiter mentions E4 or E5","You have a Meta technical screen"],
+    lesson: "Meta: company guide.",
+    pitfalls: ["Solving only one of two screen problems","Weak behavioural stories at E5","Choosing the wrong design track"],
+    quiz: [
+      Q("Meta E5 is…", ["Mid level", "*Senior, like Google L5", "Staff", "Entry level"], "E4 is mid; E5 senior."),
+      Q("What happens after Meta's onsite for many candidates?", ["An offer immediately", "*Team matching", "A second onsite", "A take-home"], "Team matching comes after the onsite."),
+    ],
+  }),
+  T("craft", "craft-microsoft", "Microsoft", 1, 25, "Microsoft's hiring for software and ML engineers in Hyderabad, Bengaluru and Noida: levels 59 to 68, the loop, the As Appropriate round where level is often decided, growth mindset, ML roles and offers.", {
+    signals: ["You're applying to Microsoft India","The recruiter says SDE II (61/62)","Your loop has an \"AA\" round"],
+    lesson: "Microsoft: company guide.",
+    pitfalls: ["Treating the As Appropriate round as a formality","No growth-mindset story","Ignoring the team's product"],
+    quiz: [
+      Q("Microsoft senior software engineer levels are…", ["59–60", "61–62", "*63–64", "65–67"], "61–62 is SDE II (mid)."),
+      Q("Where is level often decided at Microsoft?", ["The recruiter call", "*The As Appropriate round", "The online test", "HR"], "A senior manager's final round."),
+    ],
+  }),
+  T("craft", "craft-apple", "Apple", 1, 25, "Apple's team-specific hiring in Hyderabad and Bengaluru: ICT levels, screens, take-homes, a final loop of about six interviews, debugging and AI system design rounds, ML roles, offers and mistakes.", {
+    signals: ["You're applying to Apple India","The recruiter mentions ICT3 or ICT4","Your loop includes a debugging round"],
+    lesson: "Apple: company guide.",
+    pitfalls: ["Assuming one company-wide format","Talking about confidential details","Neglecting the hiring manager"],
+    quiz: [
+      Q("Apple's common senior level is…", ["ICT2", "ICT3", "*ICT4", "ICT6"], "ICT3 is mid, ICT4 senior."),
+      Q("Who shapes Apple's loop?", ["A central committee", "*The hiring team", "The recruiter only", "Candidates"], "Apple hiring is team-specific."),
+    ],
+  }),
+  T("craft", "craft-netflix", "Netflix", 1, 25, "Netflix's hiring process, levels and top-of-market pay philosophy, and how its culture memo (judgement, candour, the keeper test) is interviewed.", {
+    signals: ["You're applying to Netflix","You're reading the culture memo before an interview","You're asked about candour or the keeper test"],
+    lesson: "Netflix: company guide.",
+    pitfalls: ["Reciting the culture memo without stories","Under-preparing for senior-level scope","Ignoring Netflix's pay philosophy when comparing"],
+    quiz: [
+      Q("What does Netflix's culture interview probe most?", ["Typing speed", "*Judgement and candour, with real stories", "Trivia about films", "Puzzles"], "Its culture memo is the rubric."),
+      Q("The keeper test asks…", ["Whether you keep notes", "*Whether a manager would fight to keep someone", "Whether code is kept", "How long you'll stay"], "A Netflix culture idea."),
+    ],
+  }),
+  T("craft", "craft-uber", "Uber", 1, 25, "Uber's hiring in Bengaluru and Hyderabad (top Hyderabad pay on levels.fyi): levels, the loop, how rounds are scored, the bar raiser and collaboration signals.", {
+    signals: ["You're applying to Uber India","Your loop has a bar raiser","You're asked about collaboration and leadership"],
+    lesson: "Uber: company guide.",
+    pitfalls: ["Weak depth in the design round","No ownership stories","Ignoring the bar raiser"],
+    quiz: [
+      Q("Which round can weigh heavily at Uber?", ["The recruiter call", "*The bar raiser", "HR", "The online test"], "A bar raiser joins the debrief."),
+      Q("Uber pays at the top of which Indian city on levels.fyi?", ["Mumbai", "*Hyderabad", "Chennai", "Pune"], "Senior median ≈ ₹1.02 Cr."),
+    ],
+  }),
+  T("craft", "craft-adobe", "Adobe", 1, 25, "Adobe's hiring for software engineers in Noida and Bengaluru: the official process, the MTS and Computer Scientist ladder, DSA-heavy India rounds, frontend JS rounds, its values, AI-in-interviews policy and scam warnings.", {
+    signals: ["You're applying to Adobe India","Your title is MTS-2 or Computer Scientist","You're unsure how Adobe treats AI tools"],
+    lesson: "Adobe: company guide.",
+    pitfalls: ["Skipping trees and graphs","Ignoring Adobe's AI policy","Trusting unofficial recruiters"],
+    quiz: [
+      Q("Adobe's recruiter is called a…", ["Bar raiser", "*Talent Partner", "Host", "Sourcer"], "From Adobe's official process."),
+      Q("Adobe India rounds lean on…", ["Puzzles", "*Classic DSA such as trees, graphs and topological sort", "Finance", "Take-homes only"], "Reported India loops are DSA-heavy."),
+    ],
+  }),
+  T("craft", "craft-intuit", "Intuit", 1, 25, "Intuit's hiring in Bengaluru: the craft demonstration, technical rounds, values and offers.", {
+    signals: ["You're applying to Intuit India","You've been asked to prepare a craft demo","You need stories for Intuit's values"],
+    lesson: "Intuit: company guide.",
+    pitfalls: ["An unprepared craft demo","No customer-focused stories","Skipping tests in the demo"],
+    quiz: [
+      Q("What is distinctive in Intuit's loop?", ["A finance exam", "*A craft demonstration", "No coding", "A puzzle round"], "Candidates build or present work."),
+      Q("Intuit's values centre on…", ["Speed only", "*Customers and integrity", "Hierarchy", "Secrecy"], "Prepare customer-obsessed stories."),
+    ],
+  }),
+  T("craft", "craft-goldman", "Goldman Sachs", 1, 25, "Goldman Sachs engineering hiring in Bengaluru and Hyderabad: the bank title ladder, the HackerRank test, CoderPad screen and superday, finance-flavoured design, the SDLC round, values, ML roles and bank offers.", {
+    signals: ["You're applying to Goldman Sachs India","A recruiter offers Associate or VP","Your superday is scheduled"],
+    lesson: "Goldman Sachs: company guide.",
+    pitfalls: ["Reading \"VP\" as an executive title","No testing, release or incident stories","Using any outside help, including search"],
+    quiz: [
+      Q("Which GS title matches a Google L4 engineer (prep-guide mapping)?", ["Analyst", "*Associate", "Vice President", "Managing Director"], "VP matches L5."),
+      Q("A design property bank interviewers stress more than big tech?", ["Global scale", "*Auditability and idempotency", "UI polish", "Microservices count"], "Money must add up and be provable."),
+    ],
+  }),
+  T("craft", "craft-morgan-stanley", "Morgan Stanley", 1, 25, "Morgan Stanley technology hiring in Mumbai and Bengaluru: titles, a loop where every round can eliminate, rapid-fire core Java, library-free DSA, its five values and ML roles.", {
+    signals: ["You're applying to Morgan Stanley India","Your round is about core Java","You heard every round is an elimination round"],
+    lesson: "Morgan Stanley: company guide.",
+    pitfalls: ["Knowing Java only by use, not internals","Relaxing after a good round","Using library classes when told not to"],
+    quiz: [
+      Q("In reported MS loops, failing one round…", ["Is averaged out", "*Ends the process", "Doesn't matter", "Triggers a retake"], "Every round is an elimination round."),
+      Q("Which is an MS core value?", ["Bias for action", "*Do the Right Thing", "Move fast", "Think big"], "One of five."),
+    ],
+  }),
+  T("craft", "craft-deshaw", "D. E. Shaw", 1, 25, "D. E. Shaw India hiring in Hyderabad, Bengaluru and Gurugram: the official process, titles, reported loops, and how its own guide scores answers (process over the correct answer), its five traits and design depth.", {
+    signals: ["You're applying to D. E. Shaw India","You were asked for a code sample","You tend to jump straight to code"],
+    lesson: "D. E. Shaw: company guide.",
+    pitfalls: ["Correct answers without visible reasoning","Skipping next steps and risks","Trusting recruiters not on @deshaw.com"],
+    quiz: [
+      Q("D. E. Shaw's guide says it mainly evaluates…", ["Language fluency", "*How you process information and approach problems", "Speed", "Maths tricks"], "Process over a correct answer."),
+      Q("Which step 'separates a great answer from a good one' at DES?", ["Coding early", "*Next steps and risks", "Using a famous algorithm", "Answering fast"], "From its interviewing guide."),
+    ],
+  }),
+  T("craft", "craft-more-bigtech", "More big tech", 1, 25, "Other big-tech employers with large India engineering centres, one page each: Nvidia, LinkedIn, Salesforce, Oracle (OCI), Atlassian, Walmart Global Tech, Qualcomm, and Broadcom with the other top payers.", {
+    signals: ["You're applying to Nvidia, LinkedIn, Salesforce, Oracle, Atlassian, Walmart, Qualcomm or Broadcom","You want to compare big-tech loops beyond the usual names"],
+    lesson: "More big tech: company guide.",
+    pitfalls: ["Assuming every big-tech loop is Google's","Ignoring 2025–26 layoffs and freezes","Using AI where it isn't allowed"],
+    quiz: [
+      Q("Which company has an in-person final for every candidate, even remote roles?", ["LinkedIn", "*Salesforce", "Oracle", "Nvidia"], "From Salesforce's official roadmap."),
+      Q("Who usually runs Atlassian's values interview?", ["The CTO", "*Someone from outside the team, such as Sales or HR", "An AI", "The recruiter"], "From Atlassian's official guide."),
+    ],
+  }),
+  T("craft", "craft-product-ai", "Product and AI companies", 1, 25, "High-paying product and AI companies, one page each: Stripe, Databricks, Airbnb, Coinbase, Snowflake, Rubrik, Rippling (with other top payers), OpenAI and Anthropic, plus how their AI-tool rules differ.", {
+    signals: ["You're applying to Stripe, Databricks, Airbnb, Coinbase, Snowflake, Rubrik, Rippling, OpenAI or Anthropic","You need to know which companies allow AI in interviews"],
+    lesson: "Product and AI companies: company guide.",
+    pitfalls: ["LeetCode-only prep for work-like loops","Assuming one AI rule applies everywhere","Treating values or culture rounds as small talk"],
+    quiz: [
+      Q("Which company expects and grades AI use in interviews (2026)?", ["Anthropic", "Two Sigma", "*Coinbase", "Google"], "Its AI Fluency rubric is in every round."),
+      Q("Stripe's Bug Squash round rewards…", ["Big-O analysis", "*Hypothesis-driven debugging and a clear diagnosis", "Typing speed", "Puzzles"], "A diagnosis can count for more than a fix."),
+    ],
+  }),
+  T("craft", "craft-india-product", "Indian product companies", 1, 25, "Top-paying Indian product companies, one page each: Flipkart (and the machine-coding-first loop), PhonePe, Razorpay, Swiggy, Zomato (Eternal), Meesho, CRED, Groww, Zepto, Dream11 and Juspay, and Indian AI labs.", {
+    signals: ["You're applying to an Indian product company","Your first round is machine coding","You're comparing Indian startup offers with ESOPs"],
+    lesson: "Indian product companies: company guide.",
+    pitfalls: ["LeetCode-only prep for a machine-coding gate","Unfinished functional requirements","Valuing pre-IPO ESOPs at their headline number"],
+    quiz: [
+      Q("Which round usually comes first and eliminates at Indian product companies?", ["HR", "*Machine coding", "System design", "A puzzle"], "90–120 minutes, working extensible code."),
+      Q("Which Indian company runs an AI-allowed agentic coding round?", ["Flipkart", "*Razorpay", "Swiggy", "CRED"], "Reported from late 2025."),
+    ],
+  }),
+  T("craft", "craft-trading", "Trading and quant firms", 1, 25, "Software and ML engineer interviews at trading and quant firms, India first: how their loops differ from big tech, then Tower, Graviton, Quadeye, Citadel Securities, Optiver, Jane Street, Hudson River Trading, Two Sigma and more firms.", {
+    signals: ["You're a software or ML engineer applying to a trading firm","You're asked what the CPU or memory is doing","You want to know which trading firms hire engineers in India"],
+    lesson: "Trading and quant firms: company guide.",
+    pitfalls: ["Big-tech pattern prep only","Over-engineering a practical problem","Assuming every firm has core software roles in India"],
+    quiz: [
+      Q("HRT's most common reason candidates fail?", ["Arrogance", "*Shallow fundamentals", "Slow typing", "No finance knowledge"], "From HRT's official 2025 post."),
+      Q("Does Jane Street ask software engineers mental maths or puzzles?", ["Always", "*No, officially", "Only seniors", "Only in India"], "From its preparation page."),
     ],
   }),
 
