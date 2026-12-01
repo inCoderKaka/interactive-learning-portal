@@ -112,7 +112,7 @@ function LcTable({ co, d, progress }: { co: string; d: LcData | null; progress: 
         {BUCKETS.map((b, i) => <button key={b} onClick={() => { setBucket(i); setN(40); }} className={cn("rounded-full border px-2.5 py-0.5", bucket === i ? "border-accent/60 text-text" : "border-line text-mute hover:text-text")}>{i === 3 ? "Any time" : b.replace("Last ", "")} <span className="num text-faint">{counts[i]}</span></button>)}
         <span className="ml-auto flex gap-1">{(["all", "E", "M", "H"] as const).map((k) => <button key={k} onClick={() => setDiff(k)} className={cn("rounded-md border px-2 py-0.5", diff === k ? "border-accent/60 text-text" : "border-line text-mute")}>{k === "all" ? "All" : DIFF[k].label}</button>)}</span>
       </div>
-      <p className="px-4 pt-3 text-[12px] text-faint">{list.length} problems, {inPortal} with a page here (the rest open on LeetCode). Sorted by how recently, then how often, they were tagged. Frequency is LeetCode's relative score for this company.</p>
+      <p className="px-4 pt-3 text-[12px] text-faint">{list.length} problems, {inPortal} with a page here (the rest open on LeetCode). Sorted by how recently, then how often, they were tagged. Frequency is LeetCode&apos;s relative score for this company.</p>
       <ul className="grid gap-x-6 px-4 py-2 sm:grid-cols-2">
         {list.slice(0, n).map(({ r, t }) => {
           const done = !!t!.id && progress[t!.id]?.status === "done";
