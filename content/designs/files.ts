@@ -10,6 +10,7 @@ import { designs as co_hld1 } from "./co-hld1";
 import { designs as co_hld2 } from "./co-hld2";
 import { designs as co_hld3 } from "./co-hld3";
 import { designs as co_hld4 } from "./co-hld4";
+import { designs as co_hld5 } from "./co-hld5";
 import { designs as data } from "./data";
 import { designs as early } from "./early";
 import { designs as extras } from "./extras";
@@ -31,4 +32,4 @@ import { designs as realtime } from "./realtime";
 import { designs as search } from "./search";
 
 import type { DesignPatch } from "./types";
-export const PATCHES: DesignPatch[] = [...ai_gen1, ...ai_gen2, ...ai_ml1, ...ai_ml2, ...ai_mlc1, ...ai_mlc2, ...classics, ...co_hld1, ...co_hld2, ...co_hld3, ...co_hld4, ...data, ...early, ...extras, ...feeds, ...google, ...google2, ...google3, ...infra, ...interview, ...lld_a1, ...lld_a2, ...lld_b1, ...lld_b2, ...paths_a, ...paths_b, ...paths_c, ...platform, ...realtime, ...search];
+export const PATCHES: DesignPatch[] = [...ai_gen1, ...ai_gen2, ...ai_ml1, ...ai_ml2, ...ai_mlc1, ...ai_mlc2, ...classics, ...co_hld1, ...co_hld2, ...co_hld3, ...co_hld4, ...co_hld5, ...data, ...early, ...extras, ...feeds, ...google, ...google2, ...google3, ...infra, ...interview, ...lld_a1, ...lld_a2, ...lld_b1, ...lld_b2, ...paths_a, ...paths_b, ...paths_c, ...platform, ...realtime, ...search];
