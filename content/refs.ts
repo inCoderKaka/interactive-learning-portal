@@ -846,7 +846,6 @@ export const TOPIC_REFS: Record<string, Ref[]> = {
   "craft-trading": [
     {"kind": "video", "title": "VTable and vpointers: virtual functions and runtime polymorphism in C++", "by": "Keerti Purswani", "url": "https://www.youtube.com/watch?v=47ZP-0iBicI", "yt": "47ZP-0iBicI", "featured": true},
     {"kind": "video", "title": "Lock-free concurrency: compare-and-swap, atomic and volatile variables", "by": "Concept && Coding", "url": "https://www.youtube.com/watch?v=JGb4qNEBW6Q", "yt": "JGb4qNEBW6Q"},
-    {"kind": "video", "title": "CS149: fine-grained synchronisation and lock-free programming", "by": "Stanford Online", "url": "https://www.youtube.com/watch?v=GA1ObImqaMo", "yt": "GA1ObImqaMo"},
     {"kind": "article", "title": "Engineering and interviewing at HRT", "by": "Hudson River Trading", "url": "https://www.hudsonrivertrading.com/hrtbeat/engineering-and-interviewing-at-hrt/"},
     {"kind": "article", "title": "Preparing for a software engineering interview", "by": "Jane Street", "url": "https://www.janestreet.com/preparing-for-a-software-engineering-interview/"},
     {"kind": "article", "title": "Optiver interview tips for software engineers", "by": "Optiver", "url": "https://www.optiver.com/join-us/stories/optiver-interview-tips-for-software-engineers/"},

@@ -158,7 +158,6 @@ export const AI_REFS: Record<string, Ref[]> = {
   ],
   "ai-recsys": [
     yt("uV3gymO9K98", "Keras Recommenders: state-of-the-art recommendations for ranking and retrieval", "Google for Developers", true),
-    yt("OV2VUApLUio", "Stanford CS224W: GNNs for recommender systems", "Stanford Online"),
     course("Recommendation systems", "Google for Developers", "https://developers.google.com/machine-learning/recommendation"),
     p("Deep Neural Networks for YouTube Recommendations", "Covington, Adams & Sargin, Google (RecSys 2016)", "https://doi.org/10.1145/2959100.2959190"),
     p("Wide & Deep Learning for Recommender Systems", "Cheng et al., Google (2016)", "https://arxiv.org/abs/1606.07792"),
@@ -173,7 +172,6 @@ export const AI_REFS: Record<string, Ref[]> = {
     book("Designing Machine Learning Systems (chapters 7–9)", "Chip Huyen", "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/"),
   ],
   "ai-kg-rag-case": [
-    yt("isI_TUMoP60", "Stanford CS224W: knowledge graph embeddings", "Stanford Online", true),
     p("ContractNLI: a dataset for document-level natural language inference for contracts", "Koreeda & Manning, Findings of EMNLP 2021", "https://aclanthology.org/2021.findings-emnlp.164/"),
     p("A compliance checking framework based on retrieval augmented generation", "Sun, Luo & Li, COLING 2025", "https://aclanthology.org/2025.coling-main.178/"),
     p("LegalBench-RAG: a benchmark for retrieval-augmented generation in the legal domain", "Pipitone & Houir Alami, 2024", "https://arxiv.org/abs/2408.10343"),
