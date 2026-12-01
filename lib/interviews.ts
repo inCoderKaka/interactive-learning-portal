@@ -19,11 +19,13 @@ export const coursePos = (page: string) => POS.get(page) ?? -1;
 /** Design questions that take part in checkpoints. */
 export const INTERVIEWS: Design[] = DESIGNS.filter((d) => CHECKPOINT_AREAS.includes(d.area) && d.prereqs?.length && !d.extra);
 
-/** Company questions (extra): they open on a page like the others but live only in practice sections. */
-export const EXTRA_QUESTIONS: Design[] = DESIGNS.filter((d) => d.extra);
+/** Company questions (extra, session 11): mock-able like the others, but they live only in practice sections (no
+ * checkpoint, no tree node). */
+export const EXTRA_QUESTIONS: Design[] = DESIGNS.filter((d) => d.extra && CHECKPOINT_AREAS.includes(d.area) && d.prereqs?.length);
 /** The page whose practice section shows a design question: its latest prerequisite, else its chapter. */
 export const homePage = (d: Design) => (d.prereqs?.length ? unlockPage(d) : d.topic);
-export const interviewById = new Map(INTERVIEWS.map((d) => [d.id, d]));
+/** Every question the mock room can run with paths: checkpoint questions plus company questions. */
+export const interviewById = new Map([...INTERVIEWS, ...EXTRA_QUESTIONS].map((d) => [d.id, d]));
 
 /** The page after which a question unlocks: its prerequisite latest in the course. */
 export function unlockPage(d: Design): string {
