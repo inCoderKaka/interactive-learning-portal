@@ -11,6 +11,7 @@ import { aiReady, gradeStage } from "@/lib/ai";
 import { areaOf, designById, topicById } from "@/content";
 import { References } from "@/components/References";
 import { DesignVideos } from "@/components/VideoLibrary";
+import { AskedAt } from "@/components/companies/CompanyBank";
 import { PathsMap } from "@/components/interview/PathsMap";
 import { interviewById, isUnlocked, missing, mockHref } from "@/lib/interviews";
 import { Mic } from "lucide-react";
@@ -105,10 +106,12 @@ export default function DesignPage() {
           <AreaPill area={d.area} />
           <Pill className="border-line text-mute">{d.tier === 1 ? "Must know" : d.tier === 2 ? "Expected" : "Stretch"}</Pill>
           <Pill className="border-line text-mute">{fmtMin(d.est)}</Pill>
+          {d.extra && <Pill className="border-line text-mute">Company question · practice only</Pill>}
           {prog?.status === "done" && <Pill color="var(--color-ok)"><Check size={12} />Done</Pill>}
           {avg !== null && <Pill color="var(--color-hld)">avg score {avg}</Pill>}
         </div>
         <h1 className="display text-2xl font-semibold sm:text-3xl">{d.title}</h1>
+        <AskedAt refId={d.id} className="mt-2" />
         <p className="mt-3 max-w-3xl text-[15.5px] leading-relaxed text-[#d5d8e6]">{d.prompt}</p>
         {interviewById.get(d.id) && (
           <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-accent/25 bg-accent/[0.04] p-3">

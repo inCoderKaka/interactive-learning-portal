@@ -17,7 +17,12 @@ const POS = new Map(COURSE.map((p, i) => [p, i]));
 export const coursePos = (page: string) => POS.get(page) ?? -1;
 
 /** Design questions that take part in checkpoints. */
-export const INTERVIEWS: Design[] = DESIGNS.filter((d) => CHECKPOINT_AREAS.includes(d.area) && d.prereqs?.length);
+export const INTERVIEWS: Design[] = DESIGNS.filter((d) => CHECKPOINT_AREAS.includes(d.area) && d.prereqs?.length && !d.extra);
+
+/** Company questions (extra): they open on a page like the others but live only in practice sections. */
+export const EXTRA_QUESTIONS: Design[] = DESIGNS.filter((d) => d.extra);
+/** The page whose practice section shows a design question: its latest prerequisite, else its chapter. */
+export const homePage = (d: Design) => (d.prereqs?.length ? unlockPage(d) : d.topic);
 export const interviewById = new Map(INTERVIEWS.map((d) => [d.id, d]));
 
 /** The page after which a question unlocks: its prerequisite latest in the course. */

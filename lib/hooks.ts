@@ -10,7 +10,7 @@ import type { Item, Problem } from "./types";
 /** Extra (video-backed) problems the learner has opened or rated: from then on they count like any other. */
 function useStartedExtras(): Problem[] {
   const progress = useStore((s) => s.progress);
-  const key = Object.keys(progress).filter((k) => problemById.get(k)?.extra).sort().join(",");
+  const key = Object.keys(progress).filter((k) => (problemById.get(k)?.extra || problemById.get(k)?.company)).sort().join(",");
   return useMemo(() => (key ? key.split(",").map((k) => problemById.get(k)!) : []), [key]);
 }
 

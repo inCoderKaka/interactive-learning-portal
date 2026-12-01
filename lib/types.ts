@@ -80,6 +80,7 @@ export interface Problem {
   sub?: string; // the subtopic page it belongs to (topic stays the chapter)
   extra?: boolean; // video-backed LeetCode page: outside the plan, no hand-written approaches
   slug?: string; // LeetCode slug (extra problems)
+  company?: boolean; // a coding problem reported at companies (content/companies/problems.ts): outside the plan, like extra
 }
 
 export interface Stage {
@@ -136,6 +137,7 @@ export interface Design {
   variants?: [string, string][]; // [a variation the interviewer may switch to, what changes]
   prereqs?: string[]; // course pages whose concepts this interview needs; it unlocks after the last one
   paths?: PathNode[]; // every direction the interviewer can steer into, as a tree
+  extra?: boolean; // a company question (session 11): practice sections only, never a tree node or checkpoint
 }
 
 /** One branch of an interview: a variation, a deep-dive direction or a failure scenario, with follow-ups below it. */

@@ -14,6 +14,7 @@ Format, any number of designs:
     topic: <topic id>       (new designs)
     tier: 1|2|3             (new designs)
     est: 45                 (optional, minutes)
+    extra: true             (optional) a company question: practice sections only, never a tree node or checkpoint
     prompt: ...             (new designs; optional otherwise)
     --- words               markdown: "Words you'll meet" list
     --- flow                markdown: how the 45 minutes go
@@ -122,6 +123,7 @@ def parse(src):
                         kind, title, by, url = [x.strip() for x in l[2:].split("::")]
                         d[name].append({"kind": kind, "title": title, "by": by, "url": url})
             else: raise SystemExit(f"{d['id']}: unknown section {name}")
+        if "extra" in d: d["extra"] = d["extra"].lower() == "true"
         if "tier" in d: d["tier"] = int(d["tier"])
         if "est" in d: d["est"] = int(d["est"])
         designs.append(d)
