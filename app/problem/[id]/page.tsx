@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Check, ExternalLink, Eye, EyeOff, HelpCircle, Lightbulb, MessageSquareText, NotebookPen, Shuffle, Sparkles, TimerReset } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { VideoEmbed } from "@/components/References";
+import { AskedAt } from "@/components/companies/CompanyBank";
 import { ProblemVideos } from "@/components/VideoLibrary";
 import { TreeLayout } from "@/components/tree/TreeRail";
 import { pageOfProblem } from "@/components/tree/model";
@@ -143,13 +144,15 @@ export default function ProblemPage() {
               {p.tier === 1 && <Pill className="border-line text-mute">Core</Pill>}
               {p.custom && <Pill className="border-line text-mute">From your notes</Pill>}
               {p.extra && <Pill className="border-line text-mute">Extra practice</Pill>}
+              {p.company && <Pill className="border-line text-mute">Company question</Pill>}
               {prog?.status === "done" && <Pill color="var(--color-ok)"><Check size={12} />Done</Pill>}
-              {p.lc && <LcLink lc={p.lc} href={p.extra ? p.url : undefined} prem={p.extra ? p.premium : undefined} />}
+              {p.lc && <LcLink lc={p.lc} href={p.extra || p.company ? p.url : undefined} prem={p.extra || p.company ? p.premium : undefined} />}
             </div>
             <h1 className="display text-2xl font-semibold sm:text-3xl">{p.title}</h1>
+            {!settings.blind && <AskedAt refId={p.company && !p.lc ? p.id : p.lc ? `lc${p.lc}` : p.id} lc={p.lc} className="mt-2" />}
             {p.extra ? (
               <>
-                <p className="mt-3 text-[14.5px] leading-relaxed text-mute">Extra practice: this page exists because one of your channels has a walkthrough of it. Read the statement on LeetCode, solve it here, then unlock the walkthroughs under Approaches.</p>
+                <p className="mt-3 text-[14.5px] leading-relaxed text-mute">{p.prep ? "Extra practice from the Google practice notes: read the statement on LeetCode, solve it here, and review the technique page it sits on." : "Extra practice: this page exists because one of your channels has a walkthrough of it. Read the statement on LeetCode, solve it here, then unlock the walkthroughs under Approaches."}</p>
                 <a href={p.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-line px-3.5 py-2 text-[13.5px] font-medium hover:border-accent/50 hover:text-accent">Open the statement on LeetCode<ExternalLink size={13} /></a>
                 <p className="mt-3 text-[12.5px] text-faint">It joins your review schedule once you rate it; until then it stays outside the plan.</p>
               </>

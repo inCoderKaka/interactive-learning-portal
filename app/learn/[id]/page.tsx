@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, HelpCircle, Library, NotebookPen, Radar } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useItems, useTrackTime } from "@/lib/hooks";
-import { PAGE_ORDER, areaOf, problemById, subsOf, topicById } from "@/content";
+import { PAGE_ORDER, areaOf, designById, problemById, subsOf, topicById } from "@/content";
 import { XP } from "@/lib/gamify";
 import Viz from "@/components/viz";
 import { RatingBar } from "@/components/Work";
@@ -22,6 +22,9 @@ import { TreeLayout } from "@/components/tree/TreeRail";
 import { AreaPill, Button, DIFF, Empty, Md, Pill, cn, fmtMin } from "@/components/ui";
 import { Lesson } from "@/components/Lesson";
 import { TopicPlay } from "@/components/play/TopicPlay";
+import { CompanyBank } from "@/components/companies/CompanyBank";
+import { CompanyPractice } from "@/components/companies/CompanyPractice";
+import { QUESTION_PAGES } from "@/content/companies/registry";
 import { ImportedNotes } from "@/components/notes/ImportedNotes";
 import { ReadingProgress, popFrom } from "@/components/Juice";
 import { ListenButton, ReadScope } from "@/components/reader/Reader";
@@ -196,10 +199,10 @@ function TopicBody({ id, t }: { id: string; t: Topic | undefined }) {
   // practice on this page: a subtopic lists its own problems; a chapter lists what no subtopic claims, plus designs
   const mine = useMemo(() => (t?.chapter ? allProblems.filter((p) => p.sub === id) : allProblems.filter((p) => !p.sub || !subs.some((s) => s.id === p.sub))), [t, allProblems, id, subs]);
   const children = useMemo(() => {
-    const ids = new Set(mine.filter((p) => !p.extra).map((p) => p.id));
-    return items.filter((i) => i.topic === chapterId && i.kind !== "topic" && (ids.has(i.id) || (!t?.chapter && i.kind === "design")));
+    const ids = new Set(mine.filter((p) => !p.extra && !p.company).map((p) => p.id));
+    return items.filter((i) => i.topic === chapterId && i.kind !== "topic" && (ids.has(i.id) || (!t?.chapter && i.kind === "design" && !designById.get(i.id)?.extra)));
   }, [items, mine, chapterId, t]);
-  const extras = useMemo(() => mine.filter((p) => p.extra && !children.some((c) => c.id === p.id)).sort((a, b) => a.lc! - b.lc!), [mine, children]);
+  const extras = useMemo(() => mine.filter((p) => p.extra && !p.company && !children.some((c) => c.id === p.id)).sort((a, b) => a.lc! - b.lc!), [mine, children]);
 
   if (!t || !item) return <Empty title="Topic not found"><Link href="/learn" className="text-accent underline">Back to the map</Link></Empty>;
   const a = areaOf(t.area);
@@ -266,6 +269,8 @@ function TopicBody({ id, t }: { id: string; t: Topic | undefined }) {
         <Lesson text={t.lesson} math={math} className="text-[15.5px]" />
       </section>
 
+      {QUESTION_PAGES.has(t.id) && <CompanyBank page={t.id} />}
+
       {!!t.doubts?.length && <Doubts doubts={t.doubts} math={math} color={a.color} />}
 
       {!!t.exercises?.length && <Exercises key={"x" + t.id} list={t.exercises} color={a.color} />}
@@ -308,6 +313,7 @@ function TopicBody({ id, t }: { id: string; t: Topic | undefined }) {
       {!!t.cards?.length && <Flashcards key={"c" + t.id} cards={t.cards!} />}
 
       <Practice list={children} progress={progress} extra={extras} title={subs.length ? "Practise the chapter" : "Practise it"} />
+      {t.area !== "craft" && <CompanyPractice key={"co" + t.id} page={t.id} problems={mine} />}
       {(() => {
         const rel = (t.featured ?? []).map((n) => problemById.get(`p-${n}`)).filter((p): p is Problem => !!p && p.sub !== t.id && p.topic !== chapterId);
         return rel.length > 0 && (

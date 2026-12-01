@@ -255,6 +255,30 @@ A single region, even with several data centres, can still fail as a whole, and 
 Decide, per kind of data, where it lives, who may write it, and what you're prepared to lose. One answer for everything is either too slow or too risky.
 :::
 `,
+  "frontend-design": md`
+## What this chapter is about
+
+Most system design practice is about servers. But if you build web or mobile apps, many interviews (and every full-stack role) ask you to design the **client**: what the browser downloads, how the page gets drawn, where data is kept on the device, how it stays up to date, and how it stays fast, accessible and safe.
+
+:::eli5
+A restaurant's kitchen (the backend) can be perfect and the meal still disappoints if the dining room (the frontend) is slow to seat you, the menu is unreadable, and dishes arrive cold. This chapter is about the dining room.
+:::
+
+## The six pages
+
+1. **The interview and a framework**: requirements, architecture (components), data model, interface (API), optimisations. A five-step plan for any UI prompt.
+2. **Rendering strategies**: drawing the page in the browser, on the server, ahead of time, or in streamed pieces, and what each costs.
+3. **Client state, caching and real-time sync**: where data lives on the client, normalised caches, optimistic updates, offline, and push vs polling.
+4. **Web performance and Core Web Vitals**: what users feel (LCP, INP, CLS), how to measure it, and the fixes that matter most.
+5. **Accessibility**: building UIs that work with keyboards, screen readers and zoom, which interviewers rarely hear unprompted.
+6. **Browser security**: XSS, CSRF, CSP, CORS, cookies vs tokens: the attacks that hit frontends and the defences.
+
+Practise with the [real-time dashboard](/design/d-realtime-dashboard), [typeahead](/design/d-typeahead) and [news feed](/design/d-news-feed) questions, answering from the client's side.
+
+:::tip The one idea to keep
+Every frontend decision trades three things: how fast the user sees something useful, how fresh it is, and how much work the device does. Say which one you're optimising.
+:::
+`,
   "google-papers": md`
 ## What this chapter is about
 

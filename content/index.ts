@@ -1,4 +1,6 @@
 import type { Area, Design, Item, Problem, Tier, Topic } from "@/lib/types";
+import { COMPANY_PROBLEMS as COMPANY_RAW } from "./companies/problems";
+import { PREP_EXTRA } from "./prep-extra";
 import { topics1, problems1 } from "./dsa1";
 import { topics2, problems2 } from "./dsa2";
 import { topics3, problems3 } from "./dsa3";
@@ -113,13 +115,14 @@ export const PROBLEMS: Problem[] = RAW_PROBLEMS.map(withLinks).map((p) => ({ ...
  * Outside the plan until started. The statement is not copied: the page links to LeetCode.
  */
 const curated = new Set(PROBLEMS.map((p) => p.lc));
-export const EXTRA_PROBLEMS: Problem[] = (LC_EXTRA as [number, string, string, "E" | "M" | "H", number, string][]).flatMap(([lc, slug, title, diff, premium, home]) => {
+const EXTRA_ROWS = [...(LC_EXTRA as [number, string, string, "E" | "M" | "H", number, string][]).map((r) => [...r, false] as const), ...PREP_EXTRA.filter((r) => !(LC_EXTRA as [number][]).some((x) => x[0] === r[0])).map((r) => [...r, true] as const)];
+export const EXTRA_PROBLEMS: Problem[] = EXTRA_ROWS.flatMap(([lc, slug, title, diff, premium, home, prep]) => {
   if (curated.has(lc)) return [];
   const sub = FEATURED.get(lc) ?? home;
   const chapter = CHAPTER_OF[sub] ?? (topicIds.has(sub) ? sub : undefined);
   if (!chapter) return [];
   return [{
-    id: `p-${lc}`, topic: chapter, sub: CHAPTER_OF[sub] ? sub : undefined, title, lc, diff, tier: 3 as const, extra: true, slug,
+    id: `p-${lc}`, topic: chapter, sub: CHAPTER_OF[sub] ? sub : undefined, title, lc, diff, tier: 3 as const, extra: true, slug, ...(prep ? { prep: true } : {}),
     statement: "", approaches: [], clarify: [], twists: [], followUps: [], hints: [],
     url: `https://leetcode.com/problems/${slug}/`, premium: !!premium,
   } satisfies Problem];
@@ -127,7 +130,9 @@ export const EXTRA_PROBLEMS: Problem[] = (LC_EXTRA as [number, string, string, "
 export const DESIGNS: Design[] = applyDesignPatches([...hldDesigns, ...lldDesigns, ...behavioralPrompts, ...extraDesigns, ...aiDesigns].map((d) => ({ ...d, refs: DESIGN_REFS[d.id] })));
 
 export const topicById = new Map([...TOPICS, ...SUBTOPICS].map((t) => [t.id, t]));
-export const problemById = new Map([...PROBLEMS, ...EXTRA_PROBLEMS].map((p) => [p.id, p]));
+/** Coding problems reported at companies that had no page here (content/companies/problems.ts): outside the plan until started. */
+export const COMPANY_PROBLEMS: Problem[] = COMPANY_RAW;
+export const problemById = new Map([...PROBLEMS, ...EXTRA_PROBLEMS, ...COMPANY_PROBLEMS].map((p) => [p.id, p]));
 export const designById = new Map(DESIGNS.map((d) => [d.id, d]));
 
 const DIFF_MIN = { E: 20, M: 35, H: 50 } as const;
@@ -145,7 +150,7 @@ export function problemItem(p: Problem): Item {
 const COURSE_ORDER = TOPICS.flatMap((t) => { const subs = subsOf(t.id); return subs.length ? subs.map((s) => s.id) : [t.id]; });
 const COURSE_POS = new Map(COURSE_ORDER.map((p, i) => [p, i]));
 const CHECKPOINT_AREAS = new Set<Area>(["hld", "lld", "ai"]);
-const unlockAt = (d: Design) => (CHECKPOINT_AREAS.has(d.area) && d.prereqs?.length ? [...d.prereqs].sort((a, b) => (COURSE_POS.get(a) ?? -1) - (COURSE_POS.get(b) ?? -1)).at(-1) : undefined);
+const unlockAt = (d: Design) => (CHECKPOINT_AREAS.has(d.area) && d.prereqs?.length && !d.extra ? [...d.prereqs].sort((a, b) => (COURSE_POS.get(a) ?? -1) - (COURSE_POS.get(b) ?? -1)).at(-1) : undefined);
 const tierOfPage = (id: string) => (SUBTOPICS.find((s) => s.id === id) ?? TOPICS.find((t) => t.id === id))?.tier ?? 2;
 
 export function buildItems(custom: Problem[] = [], started: Problem[] = []): Item[] {
@@ -167,7 +172,7 @@ export function buildItems(custom: Problem[] = [], started: Problem[] = []): Ite
     for (const p of started) if (p.topic === t.id) out.push(problemItem(p));
     for (const p of PROBLEMS) if (p.topic === t.id) out.push(problemItem(p));
     for (const p of custom) if (p.topic === t.id) out.push(problemItem(p));
-    for (const d of DESIGNS) if (d.topic === t.id && !unlockAt(d)) out.push({ id: d.id, kind: "design", area: d.area, topic: t.id, title: d.title, tier: d.tier, est: d.est, href: `/design/${d.id}` });
+    for (const d of DESIGNS) if (d.topic === t.id && !unlockAt(d)) out.push({ id: d.id, kind: "design", area: d.area, topic: t.id, title: d.title, tier: d.tier, est: d.est, href: `/design/${d.id}`, ...(d.extra ? { optional: true } : {}) });
   }
   return out;
 }

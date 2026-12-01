@@ -123,6 +123,14 @@ def allow(self, now):
     pick("RTO measures…", ["*How long until service is restored", "How much data may be lost", "Requests per second", "Replication lag"], "RPO is the data-loss window; RTO is the downtime."),
     blank("Last-write-wins conflict resolution can silently ___ concurrent updates.", ["*lose", "duplicate", "encrypt", "merge"], "Clock skew decides the winner; the other write disappears."),
   ],
+  "frontend-design": [
+    match("Match the Core Web Vital to what it measures.", [["LCP", "When the main content appears"], ["INP", "How fast the page responds to a tap"], ["CLS", "How much the layout jumps"]]),
+    pick("A logged-in analytics dashboard with no SEO needs usually renders…", ["*On the client (or an SSR shell plus client fetching)", "As static HTML at deploy time only", "With no JavaScript", "Inside an email"], "Data is per user and live; SEO doesn't matter."),
+    tf("CORS stops attackers from calling your API with curl.", false, "CORS only controls which browser origins may read responses; it's not authentication."),
+    blank("Rendering only the visible rows of a 10,000-row list is called ___.", ["*virtualisation", "hydration", "debouncing", "sharding"], "Also called windowing; DOM size stays small."),
+    order("Order an optimistic update.", ["Apply the change in the local cache", "Send the mutation with an idempotency key", "Reconcile with the server's response", "Roll back and show an error if it failed"]),
+    odd("Which is NOT a defence against XSS?", ["Escaping output", "Sanitising rich HTML", "Content-Security-Policy", "*SameSite cookies"], "SameSite cookies defend against CSRF."),
+  ],
   "google-papers": [
     match("Match the Google system to what it is.", [["GFS", "Distributed file system with a single master"], ["MapReduce", "Batch jobs as map, shuffle, reduce"], ["Bigtable", "Sparse, sorted wide-column store"], ["Spanner", "Global SQL with TrueTime"], ["Borg", "Cluster scheduler, Kubernetes' ancestor"]]),
     order("Order a MapReduce job.", ["Split the input", "Map tasks emit key-value pairs", "Shuffle and sort by key", "Reduce tasks combine each key's values", "Write the output"]),

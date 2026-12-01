@@ -20,4 +20,5 @@ export interface DesignPatch {
   refs?: Ref[];
   prereqs?: string[];
   paths?: PathNode[];
+  extra?: boolean;
 }

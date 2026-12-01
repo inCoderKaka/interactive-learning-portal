@@ -220,3 +220,12 @@ continue the interview craft research and implementation work. restart research 
 
 [2026-11-30, session 10, the user's request (verbatim)]
 ... while implementing this. it ended with "... You've hit your weekly limit" ... it didn't complete... check what was left and finish them (and then merge and deploy etc)
+
+[2026-12-01, session 11, the user's request (verbatim)]
+finish the company wise HLD, LLD, coding, AI questions. also add in the interview craft, add recent interview experiences. Also, comprehensively check every thing is complete and sufficient. you can also use my repository: "https://github.com/inCoderKaka/google-prep-workspace" to add anything you missed in all areas. add more fun and quick games to help prepare some quick easy topics. do one round of browser testing at the end and merge the PRs and deploy the changes.
+
+[2026-12-01, session 11, answers to clarifying questions]
+"Where should each company's coding, HLD, LLD and AI questions live?"="Page per company + tags... also in each topic's page add these new questions in a by default collapsed company section inside the practise section."
+"Some design questions that companies often ask aren't in the portal yet. What should I do with them?"="Full questions for all, but all extra questions come up in the separate practise section (maybe in any topic page or separate practice page) and not visible in the topic tree."
+"How should 'recent interview experiences' appear in Interview Craft?"="Page per company, 2025–26 (Recommended)" (each company gets a dated, sourced list of recent reported experiences: date, level, India/US, rounds, questions asked linked to portal pages, outcome; plus a general cross-company patterns page; every entry links its source and is labelled; the google-prep-workspace Google store seeds the Google page)
+"Which new quick games should I add to the Play arcade?"="Big-O blitz, Pattern spotter, Numbers & estimation, Term match & company trivia"

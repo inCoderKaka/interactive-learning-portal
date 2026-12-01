@@ -1,4 +1,4 @@
-import { AREAS, EXTRA_PROBLEMS, PROBLEMS, TOPICS, subsOf } from "@/content";
+import { AREAS, COMPANY_PROBLEMS, EXTRA_PROBLEMS, PROBLEMS, TOPICS, subsOf } from "@/content";
 import { checkpointByPage, interviewById } from "@/lib/interviews";
 import type { Area } from "@/lib/types";
 
@@ -43,7 +43,7 @@ export function buildTree(): TNode[] {
 
 /** The page a problem belongs to, so a problem page can highlight its place in the tree. */
 export function pageOfProblem(id: string): string | undefined {
-  const p = PROBLEMS.find((x) => x.id === id) ?? EXTRA_PROBLEMS.find((x) => x.id === id);
+  const p = PROBLEMS.find((x) => x.id === id) ?? EXTRA_PROBLEMS.find((x) => x.id === id) ?? COMPANY_PROBLEMS.find((x) => x.id === id);
   if (!p) return undefined;
   return p.sub && subsOf(p.topic).some((s) => s.id === p.sub) ? p.sub : p.topic;
 }

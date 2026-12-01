@@ -5,7 +5,11 @@
  * Exits non-zero on any error; warnings are printed but do not fail.
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { DESIGNS, EXTRA_PROBLEMS, PROBLEMS, SUBTOPICS, TOPICS, topicById } from "@/content";
+import { COMPANY_PROBLEMS, DESIGNS, EXTRA_PROBLEMS, PROBLEMS, SUBTOPICS, TOPICS, designById, problemById, topicById } from "@/content";
+import { CO_QS } from "@/content/companies/questions";
+import { GAMES } from "@/lib/games";
+import { TRIVIA } from "@/content/games/trivia";
+import { COMPANY_LIST, QUESTION_PAGES, EXPERIENCE_PAGES } from "@/content/companies/registry";
 import { OUTLINE } from "@/content/outline";
 import { DEEP } from "@/content/deep";
 import { parseRevise } from "@/lib/revise-parse";
@@ -86,17 +90,44 @@ for (const t of TOPICS) for (const [f, b] of t.cards ?? []) {
 
 // ---- problems ----
 const pids = new Set<string>();
-for (const p of PROBLEMS) {
+for (const p of [...PROBLEMS, ...COMPANY_PROBLEMS]) {
   const at = `problem ${p.id}`;
+  if (p.company && p.sub && !topicById.has(p.sub)) err(`${at}: page "${p.sub}" does not exist`);
   if (pids.has(p.id)) err(`${at}: duplicate id`);
   pids.add(p.id);
   if (!topicById.has(p.topic)) err(`${at}: topic "${p.topic}" does not exist`);
   if (!p.approaches.length) err(`${at}: no approaches`);
   for (const a of p.approaches) if (!a.name || !a.idea || !a.time || !a.space) err(`${at}: approach "${a.name}" is missing a field`);
-  if (p.lc && !LC[p.lc]) warn(`${at}: LeetCode ${p.lc} has no known slug (falls back to search)`);
+  if (p.lc && !LC[p.lc] && !p.url) warn(`${at}: LeetCode ${p.lc} has no known slug (falls back to search)`);
   if (!p.hints.length) warn(`${at}: no hints`);
 }
 for (const [lc, [id]] of Object.entries(PROBLEM_VIDEO)) ytUse(id, `problem video lc ${lc}`);
+
+// ---- company question banks (session 11) ----
+for (const c of COMPANY_LIST) {
+  if (!topicById.has(c.chapter)) err(`company ${c.id}: chapter ${c.chapter} is not a topic`);
+  if (!topicById.has(c.guide)) err(`company ${c.id}: guide page ${c.guide} is not a page`);
+  if (!topicById.has(c.qpage)) err(`company ${c.id}: questions page ${c.qpage} is not a page`);
+  if (c.xpage && !topicById.has(c.xpage)) err(`company ${c.id}: experiences page ${c.xpage} is not a page`);
+}
+for (const [co, bank] of Object.entries(CO_QS)) {
+  if (!COMPANY_LIST.some((c) => c.id === co)) err(`company bank "${co}" has no registry entry`);
+  for (const q of [...(bank.hld ?? []), ...(bank.lld ?? []), ...(bank.ai ?? []), ...(bank.code ?? [])]) {
+    const ok = q.ref.startsWith("lc") ? /^lc\d+$/.test(q.ref) : q.ref.startsWith("d-") ? designById.has(q.ref) : problemById.has(q.ref);
+    if (!ok) err(`company ${co}: reference ${q.ref} does not resolve`);
+    if (!q.src.length || q.src.some((u) => !/^https:\/\//.test(u))) err(`company ${co}: ${q.ref} needs https sources`);
+  }
+}
+for (const d of DESIGNS.filter((x) => x.extra)) if (!Object.values(CO_QS).some((b) => [b.hld, b.lld, b.ai].some((l) => l?.some((q) => q.ref === d.id)))) warn(`${d.id}: company question that no company lists`);
+void QUESTION_PAGES; void EXPERIENCE_PAGES;
+
+// ---- arcade games (session 11) ----
+for (const g of GAMES) {
+  const es = g.build();
+  if (es.length < 5) err(`game ${g.id}: only ${es.length} questions`);
+  es.forEach((e, i) => { if (!topicById.has(e.topic)) err(`game ${g.id} #${i + 1}: topic ${e.topic} missing`); for (const m of checkDrill(e.d)) err(`game ${g.id} #${i + 1} (${e.d.kind}): ${m}`); });
+}
+for (const [page] of TRIVIA) if (!topicById.has(page)) err(`trivia: page ${page} missing`);
 
 // ---- designs ----
 const dids = new Set<string>();
