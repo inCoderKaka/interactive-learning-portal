@@ -80,7 +80,8 @@ export interface Problem {
   sub?: string; // the subtopic page it belongs to (topic stays the chapter)
   extra?: boolean; // video-backed LeetCode page: outside the plan, no hand-written approaches
   slug?: string; // LeetCode slug (extra problems)
-  company?: boolean; // a coding problem reported at companies (content/companies/problems.ts): outside the plan, like extra
+  company?: boolean;
+  prep?: boolean; // from the learner's Google practice notes (content/prep-extra.ts), not a channel video // a coding problem reported at companies (content/companies/problems.ts): outside the plan, like extra
 }
 
 export interface Stage {

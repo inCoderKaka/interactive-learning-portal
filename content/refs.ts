@@ -645,6 +645,14 @@ export const TOPIC_REFS: Record<string, Ref[]> = {
     {"kind": "book", "title": "Site Reliability Engineering", "by": "Google", "url": "https://sre.google/sre-book/table-of-contents/"},
     {"kind": "paper", "title": "The Tail at Scale", "by": "Dean & Barroso", "url": "https://research.google/pubs/the-tail-at-scale/"},
   ],
+  "frontend-design": [
+    {"kind": "video", "title": "Cross-site scripting explained, and preventing XSS with Content Security Policy", "by": "Hussein Nasser", "url": "https://www.youtube.com/watch?v=pD6C1-zSxIM", "yt": "pD6C1-zSxIM", "featured": true},
+    {"kind": "video", "title": "Long polling and how it differs from push, poll and SSE", "by": "Hussein Nasser", "url": "https://www.youtube.com/watch?v=J0okraIFPJ0", "yt": "J0okraIFPJ0"},
+    {"kind": "video", "title": "10 frontend performance tips to improve your application", "by": "Hussein Nasser", "url": "https://www.youtube.com/watch?v=mnuYVi5pcfQ", "yt": "mnuYVi5pcfQ"},
+    {"kind": "article", "title": "Rendering on the web", "by": "web.dev (Google)", "url": "https://web.dev/articles/rendering-on-the-web"},
+    {"kind": "article", "title": "Web Vitals", "by": "web.dev (Google)", "url": "https://web.dev/articles/vitals"},
+    {"kind": "article", "title": "ARIA Authoring Practices Guide", "by": "W3C WAI", "url": "https://www.w3.org/WAI/ARIA/apg/"},
+  ],
   "google-papers": [
     {"kind": "video", "title": "Google File System: the paper that inspired Hadoop", "by": "Defog Tech", "url": "https://www.youtube.com/watch?v=eRgFNW4QFDc", "yt": "eRgFNW4QFDc", "featured": true},
     {"kind": "video", "title": "MapReduce explained", "by": "ByteMonk", "url": "https://www.youtube.com/watch?v=cHGaQz0E7AU", "yt": "cHGaQz0E7AU"},

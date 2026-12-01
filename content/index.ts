@@ -1,5 +1,6 @@
 import type { Area, Design, Item, Problem, Tier, Topic } from "@/lib/types";
 import { COMPANY_PROBLEMS as COMPANY_RAW } from "./companies/problems";
+import { PREP_EXTRA } from "./prep-extra";
 import { topics1, problems1 } from "./dsa1";
 import { topics2, problems2 } from "./dsa2";
 import { topics3, problems3 } from "./dsa3";
@@ -114,13 +115,14 @@ export const PROBLEMS: Problem[] = RAW_PROBLEMS.map(withLinks).map((p) => ({ ...
  * Outside the plan until started. The statement is not copied: the page links to LeetCode.
  */
 const curated = new Set(PROBLEMS.map((p) => p.lc));
-export const EXTRA_PROBLEMS: Problem[] = (LC_EXTRA as [number, string, string, "E" | "M" | "H", number, string][]).flatMap(([lc, slug, title, diff, premium, home]) => {
+const EXTRA_ROWS = [...(LC_EXTRA as [number, string, string, "E" | "M" | "H", number, string][]).map((r) => [...r, false] as const), ...PREP_EXTRA.filter((r) => !(LC_EXTRA as [number][]).some((x) => x[0] === r[0])).map((r) => [...r, true] as const)];
+export const EXTRA_PROBLEMS: Problem[] = EXTRA_ROWS.flatMap(([lc, slug, title, diff, premium, home, prep]) => {
   if (curated.has(lc)) return [];
   const sub = FEATURED.get(lc) ?? home;
   const chapter = CHAPTER_OF[sub] ?? (topicIds.has(sub) ? sub : undefined);
   if (!chapter) return [];
   return [{
-    id: `p-${lc}`, topic: chapter, sub: CHAPTER_OF[sub] ? sub : undefined, title, lc, diff, tier: 3 as const, extra: true, slug,
+    id: `p-${lc}`, topic: chapter, sub: CHAPTER_OF[sub] ? sub : undefined, title, lc, diff, tier: 3 as const, extra: true, slug, ...(prep ? { prep: true } : {}),
     statement: "", approaches: [], clarify: [], twists: [], followUps: [], hints: [],
     url: `https://leetcode.com/problems/${slug}/`, premium: !!premium,
   } satisfies Problem];

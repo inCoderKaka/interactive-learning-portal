@@ -346,6 +346,14 @@ export const OUTLINE: Record<string, Sub[]> = {
     ["dynamo", "Dynamo", 3, 25],
     ["borg-kubernetes", "Borg and Kubernetes", 3, 20],
   ],
+  "frontend-design": [
+    ["fe-framework", "Frontend system design: the interview and a framework", 1, 20],
+    ["rendering-strategies", "Rendering strategies: client, server, static and streaming", 1, 25],
+    ["client-state-sync", "Client state, caching and real-time sync", 1, 25],
+    ["web-performance", "Web performance and Core Web Vitals", 1, 25],
+    ["web-accessibility", "Accessibility (a11y) for engineers", 1, 20],
+    ["browser-security", "Browser security: XSS, CSRF, CSP, CORS and tokens", 1, 25],
+  ],
   // ───────────── LLD ─────────────
   "lld-framework": [
     ["ood-at-google", "How object-oriented design is tested, and what L4, L5 and L6 are scored on", 1, 20],
@@ -419,11 +427,13 @@ export const OUTLINE: Record<string, Sub[]> = {
     ["referrals-outreach", "Referrals and cold outreach", 1, 20],
     ["recruiter-call", "The recruiter call", 1, 20],
     ["prep-timeline", "Preparation plans: how long and in what order", 1, 25],
+    ["mock-practice", "Mock interviews: running them and scoring yourself honestly", 1, 20],
     ["parallel-processes", "Running many processes at once", 1, 25],
   ],
   "coding-round": [
     ["online-assessments", "Online assessments and proctoring", 1, 20],
     ["coding-out-loud", "The coding round, out loud", 1, 30],
+    ["steering-interview", "Steering the round: the default script and eight recovery moves", 1, 20],
     ["design-round-craft", "The system design round: running the hour", 1, 25],
     ["lld-machine-coding", "Object-oriented design and machine-coding rounds", 1, 25],
     ["ml-rounds", "ML and AI engineer rounds", 1, 25],
@@ -432,6 +442,7 @@ export const OUTLINE: Record<string, Sub[]> = {
   ],
   behavioral: [
     ["star-stories", "STAR answers and a story bank", 1, 30],
+    ["resume-defence", "Defending your resume: every claim, three levels deep", 1, 20],
     ["common-prompts", "The prompts every company asks", 1, 25],
     ["values-map", "Company values side by side", 1, 25],
     ["senior-behavioural", "Senior behavioural: scope, influence and conflict", 1, 25],
@@ -746,6 +757,7 @@ export const OUTLINE: Record<string, Sub[]> = {
     ["agent-planning-memory", "Planning, reflection and memory for agents", 2, 25],
     ["multi-agent", "Multi-agent systems", 2, 20],
     ["agent-reliability", "Reliable and safe agents: evals, sandboxes and permissions", 1, 25],
+    ["agent-orchestration", "Orchestrating agents: graphs, checkpoints, evaluator loops and cost control", 2, 25],
   ],
   "ai-multimodal": [
     ["vit-clip", "Vision transformers and CLIP", 2, 25],

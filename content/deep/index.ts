@@ -245,9 +245,21 @@ import { notes as n_craft_qx_trading } from "./craft/notes/qx-trading";
 import { qxTrends } from "./craft/qx-trends";
 import { notes as n_craft_qx_trends } from "./craft/notes/qx-trends";
 
-const NOTES: Record<string, string> = { ...n_craft_qx_trends, ...n_craft_qx_trading, ...n_craft_qx_india, ...n_craft_qx_product, ...n_craft_qx_more, ...n_craft_qx_big3, ...n_craft_qx_big2, ...n_craft_qx_big1, ...n_craft_co_trading, ...n_craft_co_india, ...n_craft_co_product_ai, ...n_craft_co_bigtech, ...n_craft_co_banks, ...n_craft_co_apple_netflix, ...n_craft_co_msft, ...n_craft_co_meta, ...n_craft_co_amazon, ...n_craft_co_google, ...n_craft_offers, ...n_craft_behavioural, ...n_craft_rounds, ...n_craft_situations2, ...n_craft_situations, ...n_craft_search, ...n_craft_hiring, ...n_craft_biases, ...n_ai_rnn, ...n_ai_sysdesign, ...n_ai_production, ...n_ai_evalsafety, ...n_ai_multimodal, ...n_ai_agents, ...n_ai_retrieval, ...n_ai_prompting, ...n_ai_inference, ...n_ai_decoding, ...n_ai_finetune, ...n_ai_reasoning, ...n_ai_alignment, ...n_ai_llmtrain, ...n_ai_transformers, ...n_ai_tokens, ...n_ai_recsys, ...n_ai_embeddings, ...n_ai_cnn, ...n_ai_pytorch, ...n_ai_nn, ...n_ai_metrics, ...n_ai_classic, ...n_ai_data, ...n_ai_basics, ...n_ai_math, ...n_lld_concurrency2, ...n_lld_concurrency, ...n_lld_quality, ...n_lld_patterns2, ...n_lld_patterns1, ...n_lld_oop, ...n_lld_framework, ...n_hld_papers, ...n_hld_multiregion, ...n_hld_security, ...n_hld_ops, ...n_hld_storage, ...n_hld_protection, ...n_hld_streams, ...n_hld_messaging, ...n_hld_transactions, ...n_hld_partitioning, ...n_hld_replication, ...n_hld_databases, ...n_hld_caching, ...n_hld_traffic, ...n_hld_networking, ...n_hld_foundations, ...n_advanced_graphs, ...n_complexity, ...n_arrays_hashing, ...n_linear, ...n_search_lists, ...n_trees_heaps, ...n_graphs_core, ...n_dp, ...n_greedy_math, ...n_strings_structures };
+import { frontend } from "./hld/frontend";
+import { notes as n_hld_frontend } from "./hld/notes/frontend";
+
+import { orchestration } from "./ai/orchestration";
+import { notes as n_ai_orchestration } from "./ai/notes/orchestration";
+
+import { qxPrep } from "./craft/qx-prep";
+import { notes as n_craft_qx_prep } from "./craft/notes/qx-prep";
+
+const NOTES: Record<string, string> = { ...n_craft_qx_prep, ...n_ai_orchestration, ...n_hld_frontend, ...n_craft_qx_trends, ...n_craft_qx_trading, ...n_craft_qx_india, ...n_craft_qx_product, ...n_craft_qx_more, ...n_craft_qx_big3, ...n_craft_qx_big2, ...n_craft_qx_big1, ...n_craft_co_trading, ...n_craft_co_india, ...n_craft_co_product_ai, ...n_craft_co_bigtech, ...n_craft_co_banks, ...n_craft_co_apple_netflix, ...n_craft_co_msft, ...n_craft_co_meta, ...n_craft_co_amazon, ...n_craft_co_google, ...n_craft_offers, ...n_craft_behavioural, ...n_craft_rounds, ...n_craft_situations2, ...n_craft_situations, ...n_craft_search, ...n_craft_hiring, ...n_craft_biases, ...n_ai_rnn, ...n_ai_sysdesign, ...n_ai_production, ...n_ai_evalsafety, ...n_ai_multimodal, ...n_ai_agents, ...n_ai_retrieval, ...n_ai_prompting, ...n_ai_inference, ...n_ai_decoding, ...n_ai_finetune, ...n_ai_reasoning, ...n_ai_alignment, ...n_ai_llmtrain, ...n_ai_transformers, ...n_ai_tokens, ...n_ai_recsys, ...n_ai_embeddings, ...n_ai_cnn, ...n_ai_pytorch, ...n_ai_nn, ...n_ai_metrics, ...n_ai_classic, ...n_ai_data, ...n_ai_basics, ...n_ai_math, ...n_lld_concurrency2, ...n_lld_concurrency, ...n_lld_quality, ...n_lld_patterns2, ...n_lld_patterns1, ...n_lld_oop, ...n_lld_framework, ...n_hld_papers, ...n_hld_multiregion, ...n_hld_security, ...n_hld_ops, ...n_hld_storage, ...n_hld_protection, ...n_hld_streams, ...n_hld_messaging, ...n_hld_transactions, ...n_hld_partitioning, ...n_hld_replication, ...n_hld_databases, ...n_hld_caching, ...n_hld_traffic, ...n_hld_networking, ...n_hld_foundations, ...n_advanced_graphs, ...n_complexity, ...n_arrays_hashing, ...n_linear, ...n_search_lists, ...n_trees_heaps, ...n_graphs_core, ...n_dp, ...n_greedy_math, ...n_strings_structures };
 
 const BODIES: Record<string, Deep> = {
+  ...qxPrep,
+  ...orchestration,
+  ...frontend,
   ...qxTrends,
   ...qxTrading,
   ...qxIndia,

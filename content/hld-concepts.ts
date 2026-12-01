@@ -397,4 +397,13 @@ You are not expected to recite the papers, but naming the right primitive ("this
       Q("Bigtable row key for 'latest events per device first'?", ["timestamp#device", "*device#(MAX − timestamp)", "random UUID", "device only"], "Prefix by device for locality; reversed timestamp sorts newest first."),
     ],
   }),
+  T("hld", "frontend-design", "Frontend system design", 2, 30, "Designing the client side of a product: rendering choices, state and real-time sync, performance budgets, accessibility and browser security, the round full-stack and frontend engineers get.", {
+    signals: ["Your role is frontend or full stack", "The prompt is a UI: a feed, a dashboard, an editor, an autocomplete", "The interviewer asks how the page loads fast or works offline"],
+    lesson: "Frontend system design, explained from zero.",
+    pitfalls: ["Drawing only backend boxes for a UI question", "Ignoring loading, error and empty states", "No accessibility or security in the design", "Fetching everything at once"],
+    quiz: [
+      Q("Which Core Web Vital measures how long the main content takes to appear?", ["CLS", "*LCP", "INP", "TTFB"], "Largest Contentful Paint: aim for under 2.5 s."),
+      Q("Which attack does a Content-Security-Policy mainly limit?", ["CSRF", "*Cross-site scripting (XSS)", "SQL injection", "DDoS"], "CSP restricts where scripts may load and run from."),
+    ],
+  }),
 ];
