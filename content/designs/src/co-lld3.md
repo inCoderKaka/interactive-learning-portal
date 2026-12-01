@@ -344,6 +344,8 @@ prompt: Design a simple Unix shell (like a tiny zsh or bash): read a line, parse
 --- patterns
 - **Interpreter**-style parse into a tree; **command** for built-ins; **strategy/adapter** for the executor (real vs fake); **observer** for job status (SIGCHLD).
 --- code
+This one is in C rather than Java: the question is about system calls (`fork`, `pipe`, `dup2`, `exec`), which Java hides behind `ProcessBuilder`.
+
 ```c
 // Executing a parsed pipeline: cmds[0] | cmds[1] | ... | cmds[n-1]
 void run_pipeline(Command *cmds, int n, bool background) {
