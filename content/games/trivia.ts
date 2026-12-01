@@ -29,7 +29,7 @@ export const TRIVIA: [page: string, d: Drill][] = [
   ["flipkart-questions", pick("Why was a July 2025 Flipkart candidate rejected in design?", ["Wrong language", "*The schema wasn't extensible", "No UML", "Too slow typing"], "New issue types must fit without migrations.")],
   ["phonepe-questions", pick("A 'pendency system' (PhonePe) counts…", ["Payment fraud", "*Open items per hierarchical tag prefix", "Users online", "Search ranking"], "A counting trie over tag paths.")],
   ["razorpay-questions", pick("Which new round did a 2026 Razorpay candidate report?", ["Puzzle", "*Agentic coding", "Group discussion", "Typing test"], "Directing and checking an AI agent.")],
-  ["swiggy-questions", pick("Which algorithm fits 'shortest path with at most k hops' (Swiggy)?", ["Plain Dijkstra", "*Bellman-Ford for k + 1 rounds", "DFS", "Union-find"], "Use the previous round's distances each round.")],
+  ["swiggy-questions", pick("Which algorithm fits 'shortest path using at most k edges' (Swiggy)?", ["Plain Dijkstra", "*Bellman-Ford for k rounds", "DFS", "Union-find"], "Each round may add one edge, so k rounds allow paths of up to k edges; relax from the previous round's distances only. (\"At most k stops\" means k + 1 edges, so k + 1 rounds.)")],
   ["india-startups-questions", pick("Groww's machine-coding question was a stock broker with…", ["Chat", "*Order matching and partial fills", "Video calls", "Search"], "Price-time priority order books.")],
   ["jane-street-questions", tf("You must use OCaml in a Jane Street interview.", false, "Use the language you know best.")],
   ["tower-questions", pick("How do exchanges usually send market data?", ["Email", "*UDP multicast", "HTTP polling", "FTP"], "One packet to many subscribers.")],

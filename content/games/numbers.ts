@@ -23,7 +23,7 @@ export const NUMBERS: Drill[] = [
   L("2³⁰ is about…", 1e9, "", 0.1, "About 1.07 billion: a giga (GiB).", 1e6, 1e12),
   L("2³² (the number of IPv4 addresses) is about…", 4.3e9, "", 0.15, "4,294,967,296 ≈ 4.3 billion.", 1e7, 1e12),
   L("2⁶⁴ is about…", 1.8e19, "", 0.5, "About 1.8 × 10¹⁹: why 64-bit ids practically never run out.", 1e12, 1e25),
-  L("How many seconds in a day?", 86400, "s", 0.1, "86,400; round to ~10⁵ for quick maths.", 1000, 1e7),
+  L("How many seconds in a day?", 86400, "s", 0.2, "86,400; round to ~10⁵ for quick maths.", 1000, 1e7),
   L("How many seconds in a month?", 2.6e6, "s", 0.2, "About 2.6 million (30 days × 86,400).", 1e4, 1e9),
   L("How many seconds in a year?", 3.15e7, "s", 0.2, "About 31.5 million (≈ π × 10⁷).", 1e5, 1e10),
   // QPS and capacity maths
@@ -35,7 +35,7 @@ export const NUMBERS: Drill[] = [
   L("How many 8 KB pages fit in 64 GB of RAM?", 8.4e6, "pages", 0.3, "64 × 2³⁰ / 8 × 2¹⁰ = 2²³ ≈ 8.4 million.", 1e3, 1e10),
   L("1 Gbit/s network: how long to send 1 GB?", 8, "s", 0.3, "1 GB = 8 Gbit; at 1 Gbit/s that's 8 seconds (ignoring overhead).", 0.01, 10000),
   L("A 10 Gbit/s link moves about how many megabytes per second?", 1250, "MB/s", 0.2, "10 / 8 = 1.25 GB/s = 1,250 MB/s.", 10, 100000),
-  L("How many 64-bit integers fit in 1 GB?", 1.34e8, "", 0.3, "2³⁰ / 8 = 134 million.", 1e5, 1e11),
+  L("How many 64-bit integers fit in 1 GB?", 1.34e8, "", 0.4, "2³⁰ / 8 = 134 million.", 1e5, 1e11),
   L("A UUID is how many bytes?", 16, "B", 0.2, "128 bits = 16 bytes.", 1, 1000),
   L("How many base62 characters do you need for 3.5 trillion unique short URLs?", 7, "chars", 0.15, "62⁷ ≈ 3.5 × 10¹²: seven characters.", 1, 100),
   L("Daily active users 10 million, 20 messages each: messages per second on average?", 2315, "msg/s", 0.3, "2 × 10⁸ / 86,400 ≈ 2,300 per second.", 10, 1e6),
