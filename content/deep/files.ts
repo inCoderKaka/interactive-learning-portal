@@ -90,4 +90,9 @@ export const DEEP_FILES: Record<string, () => Promise<Bodies>> = {
   "craft/qx-big1": () => Promise.all([import("./craft/qx-big1"), import("./craft/notes/qx-big1")]).then(([m, n]) => withNotes(m.qxBig1, n.notes)),
   "craft/qx-big2": () => Promise.all([import("./craft/qx-big2"), import("./craft/notes/qx-big2")]).then(([m, n]) => withNotes(m.qxBig2, n.notes)),
   "craft/qx-big3": () => Promise.all([import("./craft/qx-big3"), import("./craft/notes/qx-big3")]).then(([m, n]) => withNotes(m.qxBig3, n.notes)),
+  "craft/qx-more": () => Promise.all([import("./craft/qx-more"), import("./craft/notes/qx-more")]).then(([m, n]) => withNotes(m.qxMore, n.notes)),
+  "craft/qx-product": () => Promise.all([import("./craft/qx-product"), import("./craft/notes/qx-product")]).then(([m, n]) => withNotes(m.qxProduct, n.notes)),
+  "craft/qx-india": () => Promise.all([import("./craft/qx-india"), import("./craft/notes/qx-india")]).then(([m, n]) => withNotes(m.qxIndia, n.notes)),
+  "craft/qx-trading": () => Promise.all([import("./craft/qx-trading"), import("./craft/notes/qx-trading")]).then(([m, n]) => withNotes(m.qxTrading, n.notes)),
+  "craft/qx-trends": () => Promise.all([import("./craft/qx-trends"), import("./craft/notes/qx-trends")]).then(([m, n]) => withNotes(m.qxTrends, n.notes)),
 };
