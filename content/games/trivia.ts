@@ -1,0 +1,41 @@
+// Company trivia (session 11): levels, values and loop facts from the Interview Craft company pages. Each drill
+// carries the page it comes from, so a wrong answer links to the lesson.
+import { pick, tf } from "@/lib/drills";
+import type { Drill } from "@/lib/types";
+
+export const TRIVIA: [page: string, d: Drill][] = [
+  ["level-map", pick("Google L5 maps most closely to which Meta level?", ["E4", "*E5", "E6", "IC3"], "E5 is Meta's senior level, like Google L5.")],
+  ["level-map", pick("Microsoft's SDE II levels are numbered…", ["*61–62", "63–64", "65–66", "L4–L5"], "61/62 is SDE II; 63/64 is senior.")],
+  ["level-map", pick("Apple's senior engineering level is usually called…", ["ICT2", "ICT3", "*ICT4", "ICT6"], "ICT3 is mid, ICT4 senior.")],
+  ["google-experiences", tf("Google India's L4 loop is often a '2+2': two online elimination rounds, then two coding rounds.", true, "Reported independently twice in 2025–26.")],
+  ["google-experiences", tf("Most Google L4 candidates in 2025–26 reported a mandatory system design round.", false, "Across ~25 L4 reports, none had a mandatory design round; L5 candidates did.")],
+  ["google-experiences", pick("The Google Hiring Assessment (GHA) is…", ["A coding test", "*A behavioural questionnaire", "A system design take-home", "A referral form"], "It's a situational, behavioural questionnaire before interviews.")],
+  ["amazon-questions", pick("Which pattern fits Amazon's pizza billing question?", ["Singleton", "*Decorator", "Visitor", "Observer"], "Each topping wraps the pizza and adds to its price.")],
+  ["amazon-questions", pick("An Amazon-specific system design question is…", ["*Amazon Lockers", "Design Google Docs only", "Design a compiler", "Design Snapchat"], "Lockers: reserve capacity, assign doors at drop-off, codes, expiry.")],
+  ["amazon-lps", tf("At Amazon, each technical round usually also asks Leadership Principle questions.", true, "Rounds are roughly half technical, half LPs.")],
+  ["meta-questions", pick("A Meta coding round usually asks…", ["One hard problem in an hour", "*Two problems in about 40 minutes", "A take-home", "No coding"], "Speed on common problems matters.")],
+  ["meta-questions", pick("Meta's alternative to system design for product engineers is…", ["Machine coding", "*Product architecture", "Bug bash", "Craft demo"], "APIs, data models and user flows.")],
+  ["microsoft-questions", pick("What should you ask at the start of a Microsoft India design round?", ["Your salary", "*Whether they want LLD or HLD", "To skip it", "For the answer"], "Interviewers often choose LLD first and HLD if time allows.")],
+  ["netflix-questions", pick("Which Netflix round weighs most, per interviewing.io?", ["Coding", "*System design", "Recruiter call", "Online test"], "Culture is second and can sink you alone.")],
+  ["netflix-culture", tf("Netflix's 'keeper test' asks whether a manager would fight to keep someone.", true, "\"If X wanted to leave, would I fight to keep them?\"")],
+  ["uber-questions", pick("Which Uber India round do candidates call the trickiest?", ["HR", "*Machine coding", "Online test", "Recruiter call"], "Working, extensible code, sometimes with concurrency.")],
+  ["intuit-questions", pick("What did Intuit tell craft-demo candidates to disable in 2025?", ["Their camera", "*Copilot and AI extensions", "Wi-Fi", "Syntax highlighting"], "The craft demo is done without AI tools.")],
+  ["goldman-questions", pick("What is a Goldman Sachs superday?", ["A hackathon", "*A day of back-to-back final interviews", "A team offsite", "An online test"], "Usually 3–5 interviews in a row.")],
+  ["deshaw-questions", pick("What do candidates say D. E. Shaw probes more than most firms?", ["Product sense", "*Concurrency", "CSS", "SQL syntax"], "Expect multithreading questions.")],
+  ["atlassian-questions", pick("Which question is almost a rite of passage at Atlassian?", ["*Rate limiter", "Chess engine", "Video streaming", "Compiler"], "Asked as code and as design.")],
+  ["stripe-questions", pick("Stripe's bug bash round gives you…", ["A whiteboard", "*~200 lines of code with several planted bugs", "A product case", "A take-home"], "Find and fix them in about an hour.")],
+  ["stripe-questions", tf("Stripe's integration round lets you read API docs and use Google.", true, "It tests real-work skills.")],
+  ["flipkart-questions", pick("Which round opens Flipkart's SDE-2 loop?", ["HR", "*Machine coding", "System design", "Puzzles"], "Often eliminatory.")],
+  ["flipkart-questions", pick("Why was a July 2025 Flipkart candidate rejected in design?", ["Wrong language", "*The schema wasn't extensible", "No UML", "Too slow typing"], "New issue types must fit without migrations.")],
+  ["phonepe-questions", pick("A 'pendency system' (PhonePe) counts…", ["Payment fraud", "*Open items per hierarchical tag prefix", "Users online", "Search ranking"], "A counting trie over tag paths.")],
+  ["razorpay-questions", pick("Which new round did a 2026 Razorpay candidate report?", ["Puzzle", "*Agentic coding", "Group discussion", "Typing test"], "Directing and checking an AI agent.")],
+  ["swiggy-questions", pick("Which algorithm fits 'shortest path with at most k hops' (Swiggy)?", ["Plain Dijkstra", "*Bellman-Ford for k + 1 rounds", "DFS", "Union-find"], "Use the previous round's distances each round.")],
+  ["india-startups-questions", pick("Groww's machine-coding question was a stock broker with…", ["Chat", "*Order matching and partial fills", "Video calls", "Search"], "Price-time priority order books.")],
+  ["jane-street-questions", tf("You must use OCaml in a Jane Street interview.", false, "Use the language you know best.")],
+  ["tower-questions", pick("How do exchanges usually send market data?", ["Email", "*UDP multicast", "HTTP polling", "FTP"], "One packet to many subscribers.")],
+  ["optiver-questions", pick("For order entry to an exchange you'd use…", ["*TCP", "UDP multicast", "SMTP", "Webhooks"], "Orders need reliable, ordered delivery.")],
+  ["openai-questions", pick("Which is an OpenAI-reported system design question?", ["*Design GitHub Actions", "Design a vending machine", "Design an elevator", "Design a parking lot"], "Plus payments, chess, Slack and ChatGPT.")],
+  ["anthropic-questions", pick("Which is an Anthropic-reported senior design question?", ["*Distributing large model files", "A parking lot", "A to-do app", "A calculator"], "AI-infrastructure flavoured.")],
+  ["recent-trends", tf("Google confirmed a pilot letting some US junior and mid-level candidates use Gemini in an interview round.", true, "A code-comprehension round alongside a normal coding round (May 2026).")],
+  ["zomato-questions", pick("Recent Zomato SDE-2 applications were reported as…", ["Open to all", "*Referral-only", "Campus only", "Closed"], "Get a referral.")],
+];

@@ -32,7 +32,8 @@ const burst = (x = 0.5, y = 0.6, n = 40) => {
  *   lightning  as many as you can in 60 seconds
  *   survival   endless until three misses
  */
-export function QuickPlay({ entries, mode, color = "var(--color-accent)", topicId, onExit }: { entries: Entry[]; mode: Mode; color?: string; topicId?: string; onExit?: () => void }) {
+export function QuickPlay({ entries, mode, color = "var(--color-accent)", topicId, bestKey, onExit }: { entries: Entry[]; mode: Mode; color?: string; topicId?: string; bestKey?: string; onExit?: () => void }) {
+  const bk = bestKey ?? mode;
   const play = usePlay();
   const addXp = useStore((s) => s.addXp);
   const blind = useStore((s) => s.settings.blind);
@@ -72,7 +73,7 @@ export function QuickPlay({ entries, mode, color = "var(--color-accent)", topicI
     const bonus = mode === "topic" || mode === "daily" ? Math.round(pct * 10) + (pct === 1 ? 10 : 0) : Math.min(30, c);
     updatePlay((s) => {
       const next = { ...s, played: s.played + n };
-      if (endless) { newBest = c > (s.best[mode] ?? 0); next.best = { ...s.best, [mode]: Math.max(c, s.best[mode] ?? 0) }; }
+      if (endless) { newBest = c > (s.best[bk] ?? 0); next.best = { ...s.best, [bk]: Math.max(c, s.best[bk] ?? 0) }; }
       if (mode === "daily") next.daily = { ...s.daily, [todayISO()]: { score: c, total: n } };
       if (mode === "topic" && topicId) { newBest = Math.round(pct * 100) > (s.topics[topicId] ?? -1); next.topics = { ...s.topics, [topicId]: Math.max(Math.round(pct * 100), s.topics[topicId] ?? 0) }; }
       return next;
@@ -82,7 +83,7 @@ export function QuickPlay({ entries, mode, color = "var(--color-accent)", topicI
     sfx("finish", play.sound);
     if (pct >= 0.8 || newBest) setTimeout(() => burst(0.5, 0.45, 110), 250);
     setOver({ mode, correct: c, answered: n, bestCombo: best, xp: total, newBest });
-  }, [addXp, endless, mode, play.sound, topicId]);
+  }, [addXp, endless, mode, play.sound, topicId, bk]);
 
   // lightning clock
   useEffect(() => {
@@ -139,7 +140,7 @@ export function QuickPlay({ entries, mode, color = "var(--color-accent)", topicI
   };
   const exit = () => { if (!awarded.current && xp > 0) { awarded.current = true; addXp(xp); } onExit?.(); };
 
-  if (over) return <Summary r={over} color={color} onAgain={mode === "daily" ? undefined : restart} onExit={onExit} best={endless ? play.best[mode] : undefined} />;
+  if (over) return <Summary r={over} color={color} onAgain={mode === "daily" ? undefined : restart} onExit={onExit} best={endless ? play.best[bk] : undefined} />;
   if (!cur) return null;
   const Icon = KIND_ICON[cur.d.kind];
   const t = topicById.get(cur.topic);
@@ -173,6 +174,7 @@ export function QuickPlay({ entries, mode, color = "var(--color-accent)", topicI
       <AnimatePresence mode="wait">
         <motion.div key={`${runSeed}-${i}`} initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -28 }} transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}>
           {prompt && <h3 className="display mb-4 text-[18px] font-semibold leading-snug sm:text-[20px]">{prompt}</h3>}
+          {cur.d.kind === "pick" && cur.d.code && <pre className="code mb-4 overflow-x-auto text-[13px] leading-relaxed">{cur.d.code}</pre>}
           <DrillView d={cur.d} done={answered} seed={hash(`${runSeed}:${i}`)} onAnswer={onAnswer} />
 
           <AnimatePresence>

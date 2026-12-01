@@ -7,6 +7,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { COMPANY_PROBLEMS, DESIGNS, EXTRA_PROBLEMS, PROBLEMS, SUBTOPICS, TOPICS, designById, problemById, topicById } from "@/content";
 import { CO_QS } from "@/content/companies/questions";
+import { GAMES } from "@/lib/games";
+import { TRIVIA } from "@/content/games/trivia";
 import { COMPANY_LIST, QUESTION_PAGES, EXPERIENCE_PAGES } from "@/content/companies/registry";
 import { OUTLINE } from "@/content/outline";
 import { DEEP } from "@/content/deep";
@@ -118,6 +120,14 @@ for (const [co, bank] of Object.entries(CO_QS)) {
 }
 for (const d of DESIGNS.filter((x) => x.extra)) if (!Object.values(CO_QS).some((b) => [b.hld, b.lld, b.ai].some((l) => l?.some((q) => q.ref === d.id)))) warn(`${d.id}: company question that no company lists`);
 void QUESTION_PAGES; void EXPERIENCE_PAGES;
+
+// ---- arcade games (session 11) ----
+for (const g of GAMES) {
+  const es = g.build();
+  if (es.length < 5) err(`game ${g.id}: only ${es.length} questions`);
+  es.forEach((e, i) => { if (!topicById.has(e.topic)) err(`game ${g.id} #${i + 1}: topic ${e.topic} missing`); for (const m of checkDrill(e.d)) err(`game ${g.id} #${i + 1} (${e.d.kind}): ${m}`); });
+}
+for (const [page] of TRIVIA) if (!topicById.has(page)) err(`trivia: page ${page} missing`);
 
 // ---- designs ----
 const dids = new Set<string>();

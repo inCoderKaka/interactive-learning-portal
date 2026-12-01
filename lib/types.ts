@@ -265,7 +265,7 @@ export interface Attempt {
  */
 export type Drill =
   | { kind: "tf"; s: string; t: boolean; why: string }
-  | { kind: "pick"; q: string; options: string[]; answer: number; why: string }
+  | { kind: "pick"; q: string; options: string[]; answer: number; why: string; code?: string }
   | { kind: "order"; q: string; steps: string[]; why?: string }
   | { kind: "match"; q: string; pairs: [string, string][]; why?: string }
   | { kind: "odd"; q: string; items: string[]; odd: number; why: string }

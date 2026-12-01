@@ -1,7 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { CalendarCheck, Flame, Gamepad2, Heart, Play, Sparkles, Timer, Trophy } from "lucide-react";
+import { BookA, Building2, CalendarCheck, Flame, Gamepad2, Gauge, Heart, Play, Puzzle, Sparkles, Timer, Trophy } from "lucide-react";
+import { GAMES, type GameId } from "@/lib/games";
 import { useStore } from "@/lib/store";
 import { dailyRound, dailyStreak, pool, topicEntries, usePlay, type Entry } from "@/lib/play";
 import { todayISO } from "@/lib/srs";
@@ -11,7 +12,8 @@ import type { Area } from "@/lib/types";
 import { Button, PageHead, Ring, cn } from "@/components/ui";
 import { QuickPlay, type Mode } from "@/components/play/QuickPlay";
 
-type Game = { mode: Mode; entries: Entry[]; color: string; topicId?: string; title: string };
+type Game = { mode: Mode; entries: Entry[]; color: string; topicId?: string; bestKey?: string; title: string };
+const GAME_ICON: Record<GameId, typeof Timer> = { bigo: Gauge, pattern: Puzzle, numbers: Timer, terms: BookA, trivia: Building2 };
 
 export default function Arcade() {
   const areas = useStore((s) => s.settings.areas);
@@ -79,6 +81,20 @@ export default function Arcade() {
         </div>
       </section>
 
+      {/* themed games (session 11) */}
+      <section>
+        <h2 className="display mb-1 text-xl font-semibold">Games</h2>
+        <p className="mb-4 text-[13px] text-mute">Short themed rounds for the quick, easy-to-forget topics. Term match follows the area chips above.</p>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {GAMES.map((g) => {
+            const key = `game:${g.id}`;
+            const best = g.mode === "topic" ? play.topics[key] : play.best[key];
+            return <ModeCard key={g.id} icon={GAME_ICON[g.id]} color={g.color} title={g.title} sub={g.blurb} best={best} bestLabel={g.mode === "topic" ? "%" : ""}
+              onPlay={() => start({ mode: g.mode, entries: g.build(area === "all" ? undefined : area), color: g.color, topicId: g.mode === "topic" ? key : undefined, bestKey: key, title: g.title })} />;
+          })}
+        </div>
+      </section>
+
       {/* by topic */}
       <section>
         <h2 className="display mb-1 text-xl font-semibold">Pick a topic</h2>
@@ -110,7 +126,7 @@ function Stat({ icon: Icon, label, v, hot }: { icon: typeof Flame; label: string
   return <div className={cn("rounded-xl border px-3 py-2 text-center", hot ? "border-lld/40 bg-lld/10 text-lld" : "border-line bg-panel")}><div className="num flex items-center justify-center gap-1 text-lg font-semibold"><Icon size={15} />{v}</div><div className="text-[10.5px] text-faint">{label}</div></div>;
 }
 
-function ModeCard({ icon: Icon, color, title, sub, best, onPlay }: { icon: typeof Timer; color: string; title: string; sub: string; best?: number; onPlay: () => void }) {
+function ModeCard({ icon: Icon, color, title, sub, best, bestLabel = "", onPlay }: { icon: typeof Timer; color: string; title: string; sub: string; best?: number; bestLabel?: string; onPlay: () => void }) {
   return (
     <motion.button whileHover={{ y: -3 }} whileTap={{ scale: 0.98 }} onClick={onPlay} className="card group relative overflow-clip p-5 text-left">
       <div className="pointer-events-none absolute -bottom-16 -right-10 h-40 w-40 rounded-full blur-3xl transition-opacity group-hover:opacity-100" style={{ background: `color-mix(in srgb, ${color} 18%, transparent)`, opacity: 0.6 }} />
@@ -119,7 +135,7 @@ function ModeCard({ icon: Icon, color, title, sub, best, onPlay }: { icon: typeo
         <div className="min-w-0 flex-1">
           <div className="display text-lg font-semibold">{title}</div>
           <p className="mt-1 text-[13px] leading-relaxed text-mute">{sub}</p>
-          <div className="mt-3 flex items-center gap-3 text-[12.5px]"><span className="inline-flex items-center gap-1 font-semibold" style={{ color }}><Play size={13} fill="currentColor" />Play</span>{best ? <span className="num text-faint"><Trophy size={12} className="mr-1 inline text-warn" />Best {best}</span> : null}</div>
+          <div className="mt-3 flex items-center gap-3 text-[12.5px]"><span className="inline-flex items-center gap-1 font-semibold" style={{ color }}><Play size={13} fill="currentColor" />Play</span>{best ? <span className="num text-faint"><Trophy size={12} className="mr-1 inline text-warn" />Best {best}{bestLabel}</span> : null}</div>
         </div>
       </div>
     </motion.button>
