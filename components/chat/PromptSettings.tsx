@@ -30,3 +30,25 @@ export function PromptSettings() {
     </div>
   );
 }
+
+/** Settings: how other learners' shared chats appear (req4). Default: shown, inline. */
+export function CommunitySettings() {
+  const chat = useStore((s) => s.settings.chat);
+  const setSettings = useStore((s) => s.setSettings);
+  const set = (p: NonNullable<typeof chat>) => setSettings({ chat: { ...chat, ...p } });
+  const opt = (on: boolean) => cn("rounded-xl border px-3.5 py-2.5 text-left text-[13px] transition", on ? "border-accent/60 bg-accent/10" : "border-line bg-panel2 hover:border-[#3a4160]");
+  const show = (chat?.crowd ?? "show") === "show", view = chat?.crowdView ?? "inline";
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-2 sm:grid-cols-3">
+        <button aria-pressed={show && view === "inline"} onClick={() => set({ crowd: "show", crowdView: "inline" })} className={opt(show && view === "inline")}><span className="block font-semibold">Inline</span><span className="block text-mute">A faint underline on passages others asked about, with a count in the margin</span></button>
+        <button aria-pressed={show && view === "separate"} onClick={() => set({ crowd: "show", crowdView: "separate" })} className={opt(show && view === "separate")}><span className="block font-semibold">Separate</span><span className="block text-mute">Nothing on the text; a Community button lists the page&apos;s chats</span></button>
+        <button aria-pressed={!show} onClick={() => set({ crowd: "hide" })} className={opt(!show)}><span className="block font-semibold">Hidden</span><span className="block text-mute">Don&apos;t show other learners&apos; chats</span></button>
+      </div>
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-panel2 p-4">
+        <input type="checkbox" checked={!!chat?.anonymous} onChange={(e) => set({ anonymous: e.target.checked })} className="mt-1 accent-[var(--color-accent)]" />
+        <span><span className="block text-sm font-semibold">Share and comment anonymously by default</span><span className="block text-[13px] leading-relaxed text-mute">Others see “Anonymous” instead of your name. You can change it each time you share.</span></span>
+      </label>
+    </div>
+  );
+}
