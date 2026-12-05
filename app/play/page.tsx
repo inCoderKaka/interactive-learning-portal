@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { Award, BookA, Building2, CalendarCheck, Crown, Flame, Gauge, Ghost, Heart, Lock, Play, Puzzle, Repeat, Sparkles, Target, Timer, Trophy } from "lucide-react";
+import { Award, BookA, Building2, CalendarCheck, Crown, Flame, Gauge, Ghost, Heart, Lock, Play, Puzzle, Repeat, Sparkles, Swords, Target, Timer, Trophy } from "lucide-react";
 import { GAMES, type GameId } from "@/lib/games";
 import { useStore } from "@/lib/store";
 import { coveredPages, dailyRound, dailyStreak, deckOf, inScope, missEntries, pool, usePlay, type Entry, type Scope } from "@/lib/play";
@@ -14,11 +14,14 @@ import { todayISO } from "@/lib/srs";
 import { AREAS, TOPICS, areaOf } from "@/content";
 import type { Area } from "@/lib/types";
 import { Bar, Button, PageHead, cn } from "@/components/ui";
-import { type Mode } from "@/components/play/QuickPlay";
+import { type Mode, type Result } from "@/components/play/QuickPlay";
+import { Leaderboard, MyChallenges, SendChallenge, postDailyIfJoined } from "@/components/play/Social";
+import { autoGraded, eagerBank } from "@/lib/bank";
+import { pickRound } from "@/lib/rounds";
 import { Medal, Stage } from "@/components/play/Stage";
 import { Warmup } from "@/components/play/Warmup";
 
-type Game = { mode: Mode; entries: Entry[]; color: string; topicId?: string; bestKey?: string; title: string; again?: boolean };
+type Game = { mode: Mode; entries: Entry[]; color: string; topicId?: string; bestKey?: string; title: string; again?: boolean; onDone?: (r: Result) => void; extra?: (r: Result) => React.ReactNode };
 const COUNTS = BANK_COUNTS as Record<string, number>;
 const GAME_ICON: Record<GameId, typeof Timer> = { bigo: Gauge, pattern: Puzzle, numbers: Timer, terms: BookA, trivia: Building2 };
 
@@ -62,6 +65,13 @@ export default function Arcade() {
   const games = GAMES.filter((g) => !g.areas.length || g.areas.some((a) => sel.has(a))).map((g) => ({ g, entries: g.build(sc, focus) }));
   const topicsOf = (a: Area) => TOPICS.filter((t) => t.area === a && !hidden.has(t.id) && COUNTS[t.id]);
   const start = (g: Game) => { setGame(g); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  /** A friend challenge: ten auto-graded questions from your filters (drills, chapter quizzes, games), you play first. */
+  const challenge = () => {
+    const qs = TOPICS.filter((t) => inScope(t.id, sc)).flatMap((t) => eagerBank(t.id)).filter((x) => autoGraded(x) && inScope(x.topic, sc));
+    const entries = pickRound(qs, {}, 10, 0);
+    const title = `Ten from ${label}`;
+    start({ mode: "challenge", entries, color: "var(--color-lld)", title: "Challenge round", again: false, extra: (r) => <SendChallenge title={title} entries={entries} r={r} /> });
+  };
 
   if (game) return <Stage key={game.title} {...game} onExit={() => setGame(null)} />;
   const q = questView(play);
@@ -88,7 +98,7 @@ export default function Arcade() {
             <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-mute">{doneToday ? `Done for today${streak > 1 ? `, and that's ${streak} days in a row` : ""}. A new mix unlocks at midnight. Keep the streak alive tomorrow.` : `A fresh mix from ${allOn ? "every area" : label}${sc.covered ? ", only from pages you've covered" : ""}. It stays the same all day. Finish it to grow your daily streak.`}</p>
             <div className="mt-4 flex gap-1.5">{Array.from({ length: 7 }, (_, k) => { const d = new Date(Date.now() - (6 - k) * 86400000); const iso = todayISO(d); const r = play.daily[iso]; return <div key={k} title={iso} className={cn("grid h-9 w-9 place-items-center rounded-xl border text-[11px] font-semibold", r ? "border-accent/50 bg-accent/15 text-accent" : iso === today ? "border-dashed border-accent/50 text-mute" : "border-line text-faint")}>{r ? <Flame size={14} /> : d.toLocaleDateString(undefined, { weekday: "narrow" })}</div>; })}</div>
           </div>
-          {!doneToday && daily.length > 0 && <Button variant="primary" className="h-12 px-6 text-[15px]" onClick={() => start({ mode: "daily", entries: daily, color: "var(--color-accent)", title: "Daily round" })}><Play size={17} fill="currentColor" />Play today&apos;s round</Button>}
+          {!doneToday && daily.length > 0 && <Button variant="primary" className="h-12 px-6 text-[15px]" onClick={() => start({ mode: "daily", entries: daily, color: "var(--color-accent)", title: "Daily round", onDone: postDailyIfJoined })}><Play size={17} fill="currentColor" />Play today&apos;s round</Button>}
         </div>
       </section>
 
@@ -145,6 +155,19 @@ export default function Arcade() {
         <div className="grid gap-4 md:grid-cols-2">
           <ModeCard icon={Timer} color={color} title="Lightning" sub={`60 seconds. As many as you can. Combos earn bonus XP.${play.ghost?.lightning?.length ? " Your ghost races you." : ""}`} best={play.best.lightning} ghost={!!play.ghost?.lightning?.length} onPlay={() => start({ mode: "lightning", entries: mixed(), color, title: `Lightning · ${label}` })} />
           <ModeCard icon={Heart} color={color} title="Survival" sub={`Three lives. No clock. How long can you last?${play.ghost?.survival?.length ? " Your ghost races you." : ""}`} best={play.best.survival} ghost={!!play.ghost?.survival?.length} onPlay={() => start({ mode: "survival", entries: mixed(), color, title: `Survival · ${label}` })} />
+        </div>
+      </section>
+
+      {/* with friends: daily leaderboard and challenges */}
+      <section>
+        <h2 className="display mb-1 text-xl font-semibold">With friends</h2>
+        <p className="mb-4 text-[13px] text-mute">Put today&apos;s daily round on a board, or send a friend the exact round you just played.</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Leaderboard />
+          <div>
+            <ModeCard icon={Swords} color="var(--color-lld)" title="Challenge a friend" sub={`Play ten questions from ${allOn ? "every area" : label}, then send the same round as a link. You both see each other's score and time.`} onPlay={challenge} />
+            <MyChallenges />
+          </div>
         </div>
       </section>
 

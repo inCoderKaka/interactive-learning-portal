@@ -219,6 +219,7 @@ export interface Settings {
 export interface PlayPrefs {
   areas?: Area[]; // undefined = the areas you study (settings.areas)
   scope?: "covered" | "all"; // default "covered": pages marked done or in progress
+  board?: "name" | "anon"; // daily leaderboard (req4 #20): opted in, under your name or anonymously; undefined = not joined
 }
 
 /** Visual preferences: a global level plus per-visual overrides (ids are widget ids). */
