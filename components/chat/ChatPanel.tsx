@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUp, CircleHelp, History, Loader2, MessageSquare, RotateCcw, Sparkles, Square, ThumbsDown, ThumbsUp, Trash2, X } from "lucide-react";
+import { ArrowUp, CircleHelp, History, Loader2, MessageSquare, RotateCcw, Sparkles, Square, ThumbsDown, ThumbsUp, Trash2, Users, X } from "lucide-react";
 import { useChats, liveChats } from "@/lib/chat/store";
 import { ask, firstQuestion, stopAnswer } from "@/lib/chat/run";
 import { resolveSelection } from "@/lib/notes/selection";
@@ -11,6 +11,8 @@ import { aiReady } from "@/lib/ai";
 import { useStore } from "@/lib/store";
 import type { AiChat, ChatTurn } from "@/lib/chat/types";
 import { Md, cn } from "@/components/ui";
+import { unshareChat, useCrowd } from "@/lib/chat/crowd";
+import { CommunityList, CrowdLayer, ShareBar, SharedView } from "./Crowd";
 
 type HL = { highlights?: Map<string, unknown> };
 const css = () => (globalThis as unknown as { CSS?: HL }).CSS?.highlights;
@@ -31,24 +33,39 @@ export function ChatPanel() {
   const setList = (f: boolean | ((b: boolean) => boolean)) => useChats.setState((s) => ({ list: typeof f === "function" ? f(s.list) : f }));
   useEffect(() => init(), [init]);
   const chat = open ? chats[open] : draft;
-  const visible = !!chat || list;
-  const close = () => { stopAnswer(); useChats.setState({ open: null, draft: null }); setList(false); };
+  const viewing = useCrowd((s) => s.viewing);
+  const shared = useCrowd((s) => (s.viewing ? s.list.find((x) => x.id === s.viewing) ?? null : null));
+  const community = useCrowd((s) => s.panel);
+  const passage = useCrowd((s) => s.passage);
+  const visible = !!chat || list || !!shared || community;
+  const close = () => { stopAnswer(); useChats.setState({ open: null, draft: null }); setList(false); useCrowd.setState({ viewing: null, panel: false, passage: null }); };
+  // one thing at a time: opening your chat closes a community view and vice versa
+  useEffect(() => { if (chat || list) useCrowd.setState({ viewing: null, panel: false }); }, [chat?.id, list]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (viewing || community) useChats.setState({ open: null, draft: null, list: false }); }, [viewing, community]);
+  // on wide screens the page makes room for the panel, so the passage stays visible beside it
+  useEffect(() => {
+    document.body.toggleAttribute("data-chat-open", visible);
+    const t = setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
+    return () => clearTimeout(t);
+  }, [visible]);
 
   return (
     <>
       <ChatMarks path={path} current={chat?.page === path ? chat : null} />
+      <CrowdLayer />
       <AnimatePresence>
         {visible && (
           <motion.aside key="chat" data-chat-panel data-select-skip initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 40, opacity: 0 }} transition={{ duration: 0.18 }}
             className="fixed inset-x-0 bottom-0 z-[75] flex h-[72vh] flex-col rounded-t-2xl border border-line bg-panel shadow-2xl lg:inset-x-auto lg:bottom-3 lg:right-3 lg:top-[68px] lg:h-auto lg:w-[430px] lg:rounded-2xl">
             <header className="flex items-center gap-2 border-b border-line px-4 py-3">
-              {list || !chat ? <><History size={15} className="text-accent" /><span className="flex-1 text-[14px] font-semibold">My chats</span></>
+              {shared || community ? <><Users size={15} className="text-hld" /><span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">Community{shared ? (shared.mode === "explain" ? " · Explain" : " · Doubt") : ""}</span><span className="block truncate text-[11.5px] text-faint">{shared ? shared.data.title : passage ? "Chats about this passage" : "Shared chats on this page"}</span></span>{shared && <button onClick={() => useCrowd.setState({ viewing: null, panel: true })} className="h-8 rounded-lg px-2 text-[12px] text-mute hover:bg-white/5 hover:text-text">All</button>}</>
+                : list || !chat ? <><History size={15} className="text-accent" /><span className="flex-1 text-[14px] font-semibold">My chats</span></>
                 : <>{chat.mode === "explain" ? <Sparkles size={15} className="text-accent" /> : <CircleHelp size={15} className="text-accent" />}
                   <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{chat.mode === "explain" ? "Explain" : "Doubt about this"}</span><span className="block truncate text-[11.5px] text-faint">{chat.title}</span></span></>}
               <button onClick={() => setList((l) => !l)} aria-pressed={list} title="My chats" className={cn("grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-white/5 hover:text-text", list && "bg-white/5 text-text")}><History size={15} /></button>
               <button onClick={close} aria-label="Close chat" className="grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-white/5 hover:text-text"><X size={16} /></button>
             </header>
-            {list || !chat ? <ChatList path={path} chats={chats} onPick={() => setList(false)} /> : <ChatView key={chat.id} chat={chat} draft={!open} />}
+            {shared ? <SharedView key={shared.id} s={shared} /> : community ? <CommunityList passage={passage} /> : list || !chat ? <ChatList path={path} chats={chats} onPick={() => setList(false)} /> : <ChatView key={chat.id} chat={chat} draft={!open} />}
           </motion.aside>
         )}
       </AnimatePresence>
@@ -66,7 +83,7 @@ function ChatList({ path, chats, onPick }: { path: string; chats: Record<string,
         <span className="block truncate text-[13px] text-text">“{c.sel.text.replace(/\s+/g, " ").trim().slice(0, 70)}”</span>
         <span className="block truncate text-[11.5px] text-faint">{c.mode === "explain" ? "Explain" : "Doubt"} · {c.title} · {c.turns.filter((t) => t.role === "user").length} question{c.turns.filter((t) => t.role === "user").length === 1 ? "" : "s"}</span>
       </button>
-      <button onClick={() => useChats.getState().remove(c.id)} aria-label="Delete chat" className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-faint opacity-0 hover:text-bad group-hover:opacity-100"><Trash2 size={13} /></button>
+      <button onClick={() => { if (c.share && !c.share.unshared) void unshareChat(c); useChats.getState().remove(c.id); }} aria-label="Delete chat" className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-faint opacity-0 hover:text-bad group-hover:opacity-100"><Trash2 size={13} /></button>
     </li>
   );
   return (
@@ -107,6 +124,7 @@ function ChatView({ chat, draft }: { chat: AiChat; draft: boolean }) {
         {waiting && <div className="flex items-center gap-2 text-[12.5px] text-faint"><Loader2 size={13} className="animate-spin" />Thinking…</div>}
         <div ref={end} />
       </div>
+      {!streaming && !waiting && <ShareBar chat={chat} />}
       <div className="border-t border-line p-3">
         {!aiReady(settings) && <p className="mb-2 text-[12px] text-warn">Answers need an AI key. <Link href="/settings#ai" className="underline">Set one up in Settings</Link>.</p>}
         <div className="flex items-end gap-2 rounded-xl border border-line bg-bg px-3 py-2 focus-within:border-accent/60">
@@ -191,5 +209,5 @@ function ChatMarks({ path, current }: { path: string; current: AiChat | null }) 
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
   }, []);
-  return <style>{"::highlight(chat-sel){background-color:rgb(200 245 71 / .22)}::highlight(my-chat){text-decoration:underline dotted rgb(200 245 71 / .55);text-underline-offset:3px}"}</style>;
+  return <style>{"@media (min-width:1280px){body[data-chat-open] main{padding-right:450px}}::highlight(chat-sel){background-color:rgb(200 245 71 / .22)}::highlight(my-chat){text-decoration:underline dotted rgb(200 245 71 / .55);text-underline-offset:3px}"}</style>;
 }
