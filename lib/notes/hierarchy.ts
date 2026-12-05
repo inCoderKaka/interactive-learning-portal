@@ -38,14 +38,27 @@ export function inScope(n: PortalNote, s: Scope): boolean {
     case "all": return true;
     case "area": return t?.area === s.area;
     case "topic": return n.topic === s.topic;
-    case "page": return n.kind === "sticky" && n.page === s.page;
-    case "elsewhere": return n.kind === "sticky" && !n.topic;
+    case "page": return n.kind !== "imported" && n.page === s.page;
+    case "elsewhere": return n.kind !== "imported" && !n.topic;
     case "general": return n.kind === "imported" && !n.topic;
   }
 }
 
 export interface TreeTopic { id: string; title: string; count: number; pages: { page: string; label: string; count: number; kind: PageInfo["kind"] }[] }
 export interface TreeArea { id: Area; name: string; color: string; count: number; topics: TreeTopic[] }
+
+/**
+ * Fill a note's classification (req4): area, chapter and article from its page route or topic; legacy "sticky" notes
+ * become "adhoc". Returns the same object when nothing changed, so callers can tell which notes to re-save.
+ */
+export function normalizeNote(n: PortalNote): PortalNote {
+  const kind = (n.kind as string) === "sticky" ? "adhoc" : n.kind;
+  const info = n.page ? pageInfo(n.page) : null;
+  const t = n.topic ? topicById.get(n.topic) : info?.topic ? topicById.get(info.topic) : undefined;
+  const article = info && info.kind !== "page" ? n.page.split("?")[0].split("/")[2] ?? null : t?.chapter ? t.id : null;
+  const c = { kind, area: t?.area ?? null, chapter: t ? t.chapter ?? t.id : null, article, articleKind: info?.kind ?? (article ? "article" : null) };
+  return (Object.keys(c) as (keyof typeof c)[]).every((k) => n[k] === c[k]) ? n : { ...n, ...c };
+}
 
 /** The hierarchy pane: only branches that hold notes, in curriculum order. */
 export function buildTree(notes: PortalNote[]) {
@@ -64,7 +77,7 @@ export function buildTree(notes: PortalNote[]) {
       if (t.area !== a.id) continue;
       const pages = new Map<string, { label: string; count: number; kind: PageInfo["kind"] }>();
       for (const n of ns) {
-        if (n.kind !== "sticky") continue;
+        if (n.kind === "imported") continue;
         const info = pageInfo(n.page);
         const cur = pages.get(n.page) ?? { label: info.label, count: 0, kind: info.kind };
         cur.count++;

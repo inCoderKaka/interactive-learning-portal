@@ -82,12 +82,6 @@ export function ReadScope({ children, className }: { children: ReactNode; classN
             {!hover.touch && <span className="pointer-events-none absolute left-9 whitespace-nowrap rounded-lg border border-line bg-panel px-2 py-1 text-[11px] font-medium text-text opacity-0 shadow-lg transition group-hover:opacity-100">Read from here</span>}
           </motion.button>
         )}
-        {sel && (
-          <motion.button key="sel" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} onMouseDown={(e) => e.preventDefault()} onClick={() => go(sel.el, sel.offset)}
-            className="absolute z-30 flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-[12.5px] font-semibold text-ink shadow-[0_8px_30px_-8px_var(--color-accent)]" style={{ top: Math.max(0, sel.top), left: sel.left }}>
-            <Headphones size={14} />Read from here
-          </motion.button>
-        )}
       </AnimatePresence>
       {active(status) && <span className="sr-only" aria-live="polite">{status === "paused" ? "Reading paused" : ""}</span>}
     </div>

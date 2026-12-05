@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { AlertTriangle, ArrowUpRight, Check, ChevronDown, FileText, Globe, Image as ImageIcon, Mic, Pencil, RotateCcw, Sparkles, StickyNote, Trash2, Undo2, Wand2 } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, ChevronDown, FileText, Globe, Image as ImageIcon, Mic, Pencil, RotateCcw, Sparkles, StickyNote, TextQuote, Trash2, Undo2, Wand2 } from "lucide-react";
 import { AREAS, TOPICS, areaOf, topicById } from "@/content";
 import { useNotes } from "@/lib/notes/store";
 import { pageInfo } from "@/lib/notes/hierarchy";
@@ -24,6 +24,7 @@ export const noteTitle = (n: PortalNote) => {
   if (n.title) return n.title;
   const t = n.blocks.find((b) => b.t === "text" && b.md.trim());
   if (t && t.t === "text") return t.md.trim().split("\n")[0].replace(/^#+\s*|[*_`>]/g, "").slice(0, 80);
+  if (n.sel) return `“${n.sel.text.replace(/\s+/g, " ").trim().slice(0, 78)}${n.sel.text.length > 78 ? "…" : ""}”`;
   return n.blocks.some((b) => b.t === "audio") ? "Voice note" : n.blocks.some((b) => b.t === "image") ? "Image" : "Empty note";
 };
 
@@ -38,7 +39,7 @@ export function KindIcons({ n }: { n: PortalNote }) {
   const has = (t: NoteBlock["t"]) => n.blocks.some((b) => b.t === t && (t !== "text" || (b.t === "text" && b.md.trim())));
   return (
     <span className="flex items-center gap-1 text-faint">
-      {n.kind === "imported" ? <FileText size={12} /> : <StickyNote size={12} />}
+      {n.kind === "imported" ? <FileText size={12} /> : n.kind === "selection" ? <TextQuote size={12} /> : <StickyNote size={12} />}
       {has("audio") && <Mic size={12} />}
       {has("image") && <ImageIcon size={12} />}
       {n.web && <Globe size={12} className="text-hld" />}
@@ -126,7 +127,13 @@ export function NoteCard({ n, showWhere = true, collapsible = false, defaultOpen
           {open && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
               <div className="mt-2.5 space-y-2.5">
-                {editing ? <Editor n={n} onDone={() => setEditing(false)} /> : <NoteBody blocks={n.blocks} color={color} />}
+                {n.sel && (
+                  <blockquote className="rounded-lg border-l-2 bg-white/[0.02] px-3 py-2 text-[13px] leading-relaxed text-mute" style={{ borderColor: color }}>
+                    {n.sel.text.replace(/\s+/g, " ").trim()}
+                    {n.sel.changed && <span title="The article changed and this passage can't be found any more. Your note is kept." className="ml-2 inline-flex items-center gap-1 rounded-full bg-warn/10 px-1.5 py-0.5 align-middle text-[10.5px] font-medium text-warn"><AlertTriangle size={10} />Passage changed</span>}
+                  </blockquote>
+                )}
+                {editing ? <Editor n={n} onDone={() => setEditing(false)} /> : n.kind === "selection" && !n.blocks.some((b) => b.t !== "text" || b.md.trim()) ? <button onClick={() => setEditing(true)} className="text-[12.5px] text-faint hover:text-text">+ Add a note</button> : <NoteBody blocks={n.blocks} color={color} />}
                 {!editing && n.web && <WebAdditions web={n.web} />}
                 {!editing && n.verify?.state === "fixed" && n.verify.original && (
                   <details className="text-[12px] text-faint"><summary className="cursor-pointer hover:text-mute">What the check changed</summary><div className="mt-1.5 rounded-lg border border-line bg-bg/60 p-2.5 font-mono text-[11.5px] leading-relaxed text-mute whitespace-pre-wrap">{n.verify.original}</div>
@@ -140,7 +147,7 @@ export function NoteCard({ n, showWhere = true, collapsible = false, defaultOpen
                   {n.deleted ? (
                     <button onClick={() => restore(n.id)} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-white/5 hover:text-text"><RotateCcw size={12} />Restore</button>
                   ) : (<>
-                    {showWhere && <button onClick={go} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-white/5 hover:text-text"><ArrowUpRight size={12} />{n.kind === "sticky" ? "Open on page" : n.topic ? "Open in article" : "Open"}</button>}
+                    {showWhere && <button onClick={go} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-white/5 hover:text-text"><ArrowUpRight size={12} />{n.kind === "adhoc" ? "Open on page" : n.kind === "selection" ? "Show passage" : n.topic ? "Open in article" : "Open"}</button>}
                     <button onClick={() => { setOpen(true); setEditing(true); }} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-white/5 hover:text-text"><Pencil size={12} />Edit</button>
                     <button onClick={() => remove(n.id)} aria-label="Delete note" className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-bad/10 hover:text-bad"><Trash2 size={12} /></button>
                   </>)}

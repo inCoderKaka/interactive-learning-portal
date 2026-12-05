@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronRight, FileText, FileUp, Globe, Image as ImageIcon, Inbox, Layers, Library as LibraryIcon, Mic, Pin, Search, StickyNote, Trash2, TriangleAlert } from "lucide-react";
+import { ChevronRight, FileText, FileUp, Globe, Image as ImageIcon, Inbox, Layers, Library as LibraryIcon, Mic, Pin, Search, StickyNote, TextQuote, Trash2, TriangleAlert } from "lucide-react";
 import { useNotes } from "@/lib/notes/store";
 import { buildTree, inScope, scopeKey, type Scope } from "@/lib/notes/hierarchy";
 import { noteText, type PortalNote } from "@/lib/notes/types";
@@ -12,10 +12,11 @@ import { Empty, PageHead, cn } from "@/components/ui";
 import { NoteCard } from "@/components/notes/NoteCard";
 import { ImportStudio } from "@/components/notes/import/Studio";
 
-type Filter = "all" | "sticky" | "imported" | "voice" | "image" | "web" | "flagged";
+type Filter = "all" | "adhoc" | "selection" | "imported" | "voice" | "image" | "web" | "flagged";
 const FILTERS: { id: Filter; label: string; icon: typeof Pin; test: (n: PortalNote) => boolean }[] = [
   { id: "all", label: "All", icon: Layers, test: () => true },
-  { id: "sticky", label: "Sticky", icon: StickyNote, test: (n) => n.kind === "sticky" },
+  { id: "adhoc", label: "Sticky", icon: StickyNote, test: (n) => n.kind === "adhoc" },
+  { id: "selection", label: "From text", icon: TextQuote, test: (n) => n.kind === "selection" },
   { id: "imported", label: "Imported", icon: FileText, test: (n) => n.kind === "imported" },
   { id: "voice", label: "Voice", icon: Mic, test: (n) => n.blocks.some((b) => b.t === "audio") },
   { id: "image", label: "Images", icon: ImageIcon, test: (n) => n.blocks.some((b) => b.t === "image") },
