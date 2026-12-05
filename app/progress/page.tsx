@@ -9,7 +9,7 @@ import { badges, levelOf, streakOf } from "@/lib/gamify";
 import { addDays, todayISO } from "@/lib/srs";
 import { AREA_WEIGHTS } from "@/lib/schedule";
 import type { Area } from "@/lib/types";
-import { AREAS, TOPICS, areaOf } from "@/content";
+import { AREAS, TOPICS, areaOf, counts } from "@/content";
 import { Bar, PageHead, Pill, Ring, cn, fmtMin } from "@/components/ui";
 
 function Stat({ icon: Icon, label, value, sub, color }: { icon: typeof Award; label: string; value: React.ReactNode; sub?: string; color: string }) {
@@ -33,7 +33,7 @@ export default function ProgressPage() {
 
   const lvl = levelOf(xp), streak = streakOf(activity);
   const totalMin = Object.values(activity).reduce((a, d) => a + (d.min || 0), 0);
-  const active = items.filter((i) => settings.areas[i.area]);
+  const active = items.filter((i) => settings.areas[i.area] && counts(i));
   const done = active.filter((i) => progress[i.id]?.status === "done");
   const bs = useMemo(() => badges(progress, activity, items), [progress, activity, items]);
 
@@ -46,7 +46,7 @@ export default function ProgressPage() {
   const target = Math.max(30, settings.hoursPerDay * 60);
 
   const topics = useMemo(() => TOPICS.filter((t) => settings.areas[t.area]).map((t) => {
-    const its = items.filter((i) => i.topic === t.id);
+    const its = items.filter((i) => i.topic === t.id && counts(i));
     const d = its.filter((i) => progress[i.id]?.status === "done");
     const sc = its.map((i) => progress[i.id]?.score).filter((x): x is number => x != null);
     const lapses = its.reduce((a, i) => a + (progress[i.id]?.lapses ?? 0), 0);
@@ -136,7 +136,7 @@ export default function ProgressPage() {
           <div className="mt-4 space-y-3.5">
             {balance.map(({ a, share, want }) => (
               <div key={a.id}>
-                <div className="mb-1 flex justify-between text-[12.5px]"><span style={{ color: a.color }} className="font-semibold">{a.short}</span><span className="num text-mute">{Math.round(share * 100)}% of your effort · loop weight {Math.round(want * 100)}%</span></div>
+                <div className="mb-1 flex justify-between text-[12.5px]"><span style={{ color: a.color }} className="font-semibold">{a.short}</span><span className="num text-mute">{Math.round(share * 100)}% of what you finished · {Math.round(want * 100)}% of a typical loop</span></div>
                 <div className="relative"><Bar value={share} color={a.color} /><span className="absolute -top-0.5 h-2.5 w-0.5 bg-text" style={{ left: `${want * 100}%` }} /></div>
               </div>
             ))}
@@ -150,14 +150,26 @@ export default function ProgressPage() {
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section className="card p-5">
-          <div className="eyebrow">Mastery by topic</div>
-          <div className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-            {topics.filter((x) => x.total > 0).map(({ t, total, done: d, avg }) => (
-              <Link key={t.id} href={`/learn/${t.id}`} className="group block">
-                <div className="mb-1 flex items-center justify-between gap-2 text-[12.5px]"><span className="truncate text-[#d5d8e6] group-hover:text-accent">{t.title}</span><span className="num shrink-0 text-faint">{avg !== null && <span className={cn("mr-2", avg >= 70 ? "text-ok" : avg >= 45 ? "text-warn" : "text-bad")}>{avg}</span>}{d}/{total}</span></div>
-                <Bar value={d / total} color={areaOf(t.area).color} />
-              </Link>
-            ))}
+          <div className="eyebrow">Mastery by chapter</div>
+          <p className="mt-1 text-[12.5px] text-faint">Items finished out of the chapter&apos;s pages and exercises; &ldquo;avg&rdquo; is your average quiz and AI-review score there.</p>
+          <div className="mt-3 space-y-2">
+            {AREAS.filter((a) => settings.areas[a.id]).map((a) => {
+              const rows = topics.filter((x) => x.t.area === a.id && x.total > 0);
+              const d = rows.reduce((n, x) => n + x.done, 0), n = rows.reduce((m, x) => m + x.total, 0);
+              return (
+                <details key={a.id} open={d > 0} className="group/area rounded-xl border border-line">
+                  <summary className="flex cursor-pointer items-center gap-3 px-4 py-2.5 text-[13px]"><span className="font-semibold" style={{ color: a.color }}>{a.short}</span><Bar className="flex-1" value={d / Math.max(1, n)} color={a.color} /><span className="num shrink-0 text-faint">{d}/{n}</span></summary>
+                  <div className="grid gap-x-6 gap-y-3 border-t border-line px-4 py-3 sm:grid-cols-2">
+                    {rows.map(({ t, total, done: dn, avg }) => (
+                      <Link key={t.id} href={`/learn/${t.id}`} className="group block">
+                        <div className="mb-1 flex items-center justify-between gap-2 text-[12.5px]"><span className="truncate text-[#d5d8e6] group-hover:text-accent">{t.title}</span><span className="num shrink-0 text-faint">{avg !== null && <span className={cn("mr-2", avg >= 70 ? "text-ok" : avg >= 45 ? "text-warn" : "text-bad")}>avg {avg}</span>}{dn}/{total}</span></div>
+                        <Bar value={dn / total} color={a.color} />
+                      </Link>
+                    ))}
+                  </div>
+                </details>
+              );
+            })}
           </div>
         </section>
 

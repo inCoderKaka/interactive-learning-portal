@@ -25,9 +25,12 @@ export function voiceScore(v: { name: string; lang: string; localService: boolea
   return s;
 }
 
+/** macOS ships joke voices (Bubbles, Zarvox, Bad News…): never offer them for reading or interviewing. */
+export const isNoveltyVoice = (name: string) => /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph)\b/i.test(name);
+
 export function listVoices(): SpeechSynthesisVoice[] {
   if (!hasSpeech()) return [];
-  return [...speechSynthesis.getVoices()].sort((a, b) => voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name));
+  return [...speechSynthesis.getVoices()].filter((v) => !isNoveltyVoice(v.name)).sort((a, b) => voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name));
 }
 
 export function pickVoice(name: string): SpeechSynthesisVoice | undefined {

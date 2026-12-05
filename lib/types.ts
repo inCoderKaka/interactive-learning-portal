@@ -161,6 +161,7 @@ export interface Item {
   est: number;
   href: string;
   optional?: boolean; // reachable and tracked, but outside the study plan (e.g. interview questions beyond a checkpoint's one)
+  overview?: boolean; // a folder page (chapter with subtopic pages): done when its pages are, never rated or reviewed
 }
 
 export type Rating = 0 | 1 | 2 | 3; // again, hard, good, easy

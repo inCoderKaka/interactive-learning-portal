@@ -23,7 +23,7 @@ function checkpointAfter(page: string, area: Area): TNode[] {
   const ck = checkpointByPage.get(page);
   if (!ck) return [];
   return [{
-    id: `k:${page}`, kind: "checkpoint", label: "Interview checkpoint", href: `/interviews?at=${page}`, area, key: ck.id,
+    id: `k:${page}`, kind: "checkpoint", label: "Mock interview", href: `/interviews?at=${page}`, area, key: ck.id,
     children: ck.opens.map((id): TNode => ({ id: `i:${id}`, kind: "interview", label: interviewById.get(id)!.title, href: `/design/${id}`, area, key: id })),
   }];
 }

@@ -1,11 +1,12 @@
 /**
- * Mock-interview checkpoints (req3, 2026-11-27). A full design question unlocks right after the course page that
- * completes its prerequisites. Each such page is a checkpoint: the learner picks any unlocked, unsolved question and
- * does one mock interview; finishing one (with at least one interview path covered end to end) clears the checkpoint.
+ * Mock-interview checkpoints (req3, 2026-11-27; one per chapter since 2026-12-05). A full design question unlocks
+ * once every page it needs is done. Each chapter that unlocks questions gets one checkpoint, after its last unlocking
+ * page: the learner picks any unlocked, unsolved question and does one mock interview; finishing one (with at least
+ * one interview path covered end to end) clears the checkpoint.
  * Every question has a tree of paths the interviewer can steer into; coverage accumulates across attempts.
  * Pure functions over content and progress, so they can run anywhere.
  */
-import { DESIGNS, TOPICS, subsOf } from "@/content";
+import { CHECKPOINT_GROUPS, DESIGNS, TOPICS, subsOf } from "@/content";
 import type { Area, Design, PathNode, Progress } from "./types";
 
 /** Interview checkpoints are built for these areas (only questions with prerequisites take part). */
@@ -32,14 +33,9 @@ export function unlockPage(d: Design): string {
   return [...(d.prereqs ?? [])].sort((a, b) => coursePos(a) - coursePos(b)).at(-1)!;
 }
 
-export interface Checkpoint { id: string; page: string; area: Area; opens: string[] }
-/** One checkpoint per page that unlocks at least one question, in course order. */
-export const CHECKPOINTS: Checkpoint[] = (() => {
-  const by = new Map<string, string[]>();
-  for (const d of INTERVIEWS) { const p = unlockPage(d); by.set(p, [...(by.get(p) ?? []), d.id]); }
-  return [...by].sort((a, b) => coursePos(a[0]) - coursePos(b[0]))
-    .map(([page, opens]) => ({ id: `ck-${page}`, page, area: interviewById.get(opens[0])!.area, opens }));
-})();
+export interface Checkpoint { id: string; page: string; chapter: string; area: Area; opens: string[] }
+/** One checkpoint per chapter that unlocks questions, after its last unlocking page, in course order. */
+export const CHECKPOINTS: Checkpoint[] = CHECKPOINT_GROUPS.map((g) => ({ id: `ck-${g.page}`, ...g }));
 export const checkpointByPage = new Map(CHECKPOINTS.map((c) => [c.page, c]));
 export const checkpointById = new Map(CHECKPOINTS.map((c) => [c.id, c]));
 
@@ -60,7 +56,7 @@ export function questionsAt(ck: Checkpoint): Design[] {
 /** Areas that have interview questions, in course order, with display names. */
 export const INTERVIEW_AREAS: { area: Area; name: string }[] = CHECKPOINT_AREAS
   .filter((a) => INTERVIEWS.some((d) => d.area === a))
-  .map((a) => ({ area: a, name: a === "hld" ? "System design (HLD)" : a === "lld" ? "Low-level design (LLD)" : "AI and ML" }));
+  .map((a) => ({ area: a, name: a === "hld" ? "System design (HLD)" : a === "lld" ? "Object-oriented design (LLD)" : "AI & LLMs" }));
 
 // ───────── paths ─────────
 

@@ -39,6 +39,7 @@ QyG0PTgLBxQ	Stanford AA274A Principles of Robotic Autonomy | Autumn 2019 | Camer
 S3bCDcJhz4s	Stanford CME295 Transformers & LLMs | Autumn 2026 | Lecture 3 - LLM training
 emb_KF3OSu0	Stanford AA274A Principles of Robotic Autonomy | Autumn 2019 | Sensors & Intro to CV
 AN4jXyWwV7Q	Stanford AA274A Principles of Robotic Autonomy | Autumn 2019 | Motion Planning Sampling-Based
+hFCIZjVkSaw	Stanford AA274A Principles of Robotic Autonomy | Autumn 2019 | Motion Planning Graph Search Methods
 Izu4_AUiHyk	Stanford AA274A Principles of Robotic Autonomy | Autumn 2019 | Advanced Trajectory Optimization
 nluc4rMiipA	Stanford AA274A Principles of Robotic Autonomy | Autumn 2019 | Trajectory Tracking
 Kv5G2OlrIbU	Stanford AA274A Principles of Robotic Autonomy | Autumn 2019 | Trajectory Optimization
@@ -561,12 +562,14 @@ Fazl5mHm9H8	Information Session: Leading People, Culture, and Innovation Program
 fKMB5UlVY1E	Stanford CS25: V4 I Overview of Transformers
 HfkcXxC-JUs	Stanford Seminar - Towards Safe and Efficient Learning in the Physical World
 uKnEZKpZKVA	Stanford EE274: Data Compression I 2023 I Lecture 18 - Video Compression
+yeKngztLcBs	Stanford EE274: Data Compression I 2023 I Lecture 5 - Asymptotic Equipartition Property
 L4n2u1TTkO4	Stanford EE274: Data Compression I 2023 I Lecture 6 - Arithmetic Coding
 H7dvh35xNuE	Stanford EE274: Data Compression I 2023 I Lecture 16 - Learnt Image Compression
 FF7DRogZZdY	Stanford EE274: Data Compression I 2023 I Lecture 1 - Course Intro, Lossless Data Compression Basics
 LE6GLWv63wc	Stanford EE274: Data Compression I 2023 I Lecture 17 - Humans and Compression
 EKdlz3vae04	Stanford EE274: Data Compression I 2023 I Lecture 2 - Prefix Free Codes
 B8ucNShRwjQ	Stanford EE274: Data Compression I 2023 I Lecture 9 - Context-based AC & LLM Compression
+975qcAxZCG0	Stanford EE274: Data Compression I 2023 I Lecture 4 - Huffman Codes
 5Hp4bnvSjng	Stanford EE274: Data Compression I 2023 I Lecture 7 - ANS
 amv9LiGyY5s	Stanford EE274: Data Compression I 2023 I Lecture 10 - LZ and Universal Compression
 6jXyyu9XjTE	Stanford Seminar - Silicon Valley & The U.S. Government: DoD’s Office of Strategic Capital
@@ -689,6 +692,7 @@ mxIOdamyBuk	Stanford Seminar - Input with Deeply Custom Interfaces
 -at-usqAIMc	Stanford AA228/CS238 Decision Making Under Uncertainty I Policy Gradient Estimation and Optimization
 pEZo_AgNtC4	Stanford Seminar - Human-Machine Symbiosis in Data Visualization
 EIEvFZ1VW6c	Stanford Seminar - Blending Data-Driven CBF Approximations with HJ Reachability
+Wc4aorVPbi8	Stanford Lecture: Don Knuth - Twintrees, Baxter Permutations, and Floorplans (2022)
 v8jSZmA42cI	Stanford Webinar - Emerging Trends in Building Decarbonization
 qvjTalAGZus	Stanford Seminar - Designing to Support Sense of Agency for Time Spent on Digital Interfaces
 2zRUnsfSadw	How to Find Your Fit in the Product Management Space
@@ -697,6 +701,7 @@ PrcypjtWse4	Stanford Seminar - Stowing and Picking Items in E-Commerce, Aaron Pa
 tpZnb9-Hlbc	Questions and Answers for Your Product Management Interview
 61YJwsIJKwA	Stanford Seminar - Rethinking power dynamics in software tools for artists
 3_ALTZg_9Is	Stanford Webinar - How to Gain Support and Increase Your Visibility
+D_UQttGpN1E	Stanford Seminar - Architecting Next-Generation AV Autonomy Stacks
 Ht9yUPtppwY	Stanford CS109 I Algorithmic Analysis I 2022 I Lecture 20
 SoXygq5LtiM	Stanford CS109 I Future of Probability I 2022 I Lecture 28
 BquE8Z9htws	Stanford CS109 I Advanced Probability I 2022 I Lecture 27
@@ -715,6 +720,7 @@ QV3IRiG6dVs	Stanford CS109 Probability for Computer Scientists I Poisson I 2022 
 I2UBspTNAG0	Stanford CS109 Probability for Computer Scientists I Variance Bernoulli Binomial I 2022 I Lecture 7
 zTJDZ2wmaRU	Stanford CS109 Probability for Computer Scientists I Independence I 2022 I Lecture 5
 EGgMCE2AgyU	Stanford CS109 Probability for Computer Scientists I What is Probability? I 2022 I Lecture 3
+ag4Ei15CG0c	Stanford CS109 Probability for Computer Scientists I Combinatorics I 2022 I Lecture 2
 2MuDZIAzBMY	Stanford CS109 Probability for Computer Scientists I Counting I 2022 I Lecture 1
 L_y-J4bolzs	Stanford Webinar - Building Decarbonization: Pathways to a Carbon-Neutral Future
 XCoGZOnCPtg	Stanford ENGR1: Physics and Engineering I Pat Burchat
@@ -913,6 +919,7 @@ ihiwuw7VkI4	Stanford Seminar - Bridging AI & HCI: Incorporating Human Values int
 fKM6fcOkXuk	Stanford CS229M - Lecture 4: Advanced concentration inequalities
 EQ2p61kzANc	Stanford Seminar - Decentralized Finance (DeFi)
 io-YFfXbIXk	Stanford CS229M - Lecture 3: Finite hypothesis class, discretizing infinite hypothesis space
+Fx3xldCEfsM	Stanford CS229M - Lecture 2:  Asymptotic analysis, uniform convergence, Hoeffding inequality
 I-tmjGFaaBg	Stanford CS229M - Lecture 1: Overview, supervised learning, empirical risk minimization
 Vx0q0q1KXb8	Stanford Webinar - The Digital Future of Health
 m1kyG7a4EG8	Stanford Seminar - Alphy and Alphy Reflect: creating a reflective mirror to advance women
@@ -953,6 +960,7 @@ yfMz9cIS36E	Stanford Seminar - Perceiving, Understanding, and Interacting throug
 dYmJd_fJLW0	Stanford CS330: Deep Multi-Task & Meta Learning I 2021 I Lecture 1
 lpjeewvxzsM	Stanford Seminar - Designing Equitable Online Experiences
 QXwa-khJXcg	Stanford Seminar - Introduction to Web3
+MYKb5KcI55s	Statistical Learning: 12.5 Matrix Completion
 InBhMLEx6sU	Statistical Learning: 12.6 Breast Cancer Example
 BLDCLw4ke-Q	Statistical Learning: 13.R.1 Bonferroni and Holm II
 -6zM6mydlfA	Statistical Learning: 13.2 Introduction to Multiple Testing and Family Wise Error Rate
@@ -1440,6 +1448,7 @@ GOrBgltIEF8	Stanford Digital Transformation Program
 weH4Au21T_M	Stanford Seminar - Social Comparison and Social Connectedness,  Nicole Ellison
 KzH1ovd4Ots	Stanford CS229: Machine Learning | Summer 2019 | Lecture 1 - Introduction and Linear Algebra
 Mi8wnYc1m04	Stanford CS229: Machine Learning | Summer 2019 | Lecture 3 - Probability and Statistics
+b0HvwszmqcQ	Stanford CS229: Machine Learning | Summer 2019 | Lecture 2 - Matrix Calculus and Probability Theory
 P-m1Qv6-8cI	Stanford CS224W: Machine Learning with Graphs | 2021 | Lecture 1.3 - Choice of Graph Representation​
 aBHC6xzx9YI	Stanford CS224W: Machine Learning with Graphs | 2021 | Lecture 1.2 - Applications of Graph ML
 JAB_plj2rbA	Stanford CS224W: Machine Learning with Graphs | 2021 | Lecture 1.1 - Why Graphs
@@ -1466,10 +1475,13 @@ zu2nYmSfY6U	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Le
 MNqVUDkudYM	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 48-VMLS linear quadrt ctrl
 00njRSL8WNQ	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 54-VMLS aug Lagragian mthd
 vDCZpK96k7k	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 29-VMLS mtrx pwrs & QR fac
+NZfWiVuRMnI	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 28-VMLS matrix mult ex
+t-G9n2uCa4k	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 27-VMLS matrix mult
 NS0jvPLtgGc	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 26-VMLS linear dynamic sys
 6zWKMTVGkgQ	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 25 - VMLS linear equations
 8SD2zRNWQcU	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 24-VMLS linear func models
 tQ3nrT6cZGE	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 23-VMLS vector linear func
+v7CH2ry-vrQ	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 21 - VMLS incidence matrix
 vOFsja_YmJc	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 45-VMLS constrained LS
 XTdzAMf0gG0	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 44-VMLS reg data fitting
 y44HXBjCZ0Q	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 43-MLS est & inversion
@@ -1488,6 +1500,7 @@ jXN50fuRSqE	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Le
 JbtNJM1hM_4	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 19-VMLS matrix vector  ex.
 1_LEoD33gC0	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 18-VMLS matrix vector mult
 OgPYgzSk41M	Stanford Webinar - Bringing AI into Healthcare Safely and Ethically
+dTeN9ypsVTU	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 17 - VMLS matrix notation
 IZhpqYeKZEM	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 16-VMLS Gram Schmidt algo.
 RikEADik56Q	Stanford ENGR108: Intro to Applied Linear Algebra | 2020 | Lecture 15-VMLS linear ind.
 4shS22XxZYw	Stanford ENGR108: Introduction to Applied Linear Algebra | 2020 | Lecture 12 - VMLS angle
@@ -1621,7 +1634,10 @@ M8Zk3XaUpcE	Stanford Seminar - Surviving the Startup Grind
 1n3GJV7xifc	Stanford Seminar - Distributed Perception and Learning Between Robots and the Cloud
 gmc4wEL2aPQ	Stanford Seminar - Mind in Motion: How Action Shapes Thought
 K_MGWHiEeMk	Stanford Seminar - Algorithmic Extremism: Examining YouTube's Rabbit Hole of Radicalization
+WoFwXj4p4Sc	Game Playing 2 - TD Learning, Game Theory | Stanford CS221: Artificial Intelligence (Autumn 2019)
+3pU-Hrz_xy4	Game Playing 1 - Minimax, Alpha-beta Pruning | Stanford CS221: AI (Autumn 2019)
 9g32v7bK3Co	Markov Decision Processes 1 - Value Iteration | Stanford CS221: AI (Autumn 2019)
+HEs1ZCvLH2s	Search 2 - A* | Stanford CS221: Artificial Intelligence (Autumn 2019)
 aIsgJJYrlXk	Search 1 - Dynamic Programming, Uniform Cost Search | Stanford CS221: AI (Autumn 2019)
 BRgKyNdD9qU	Machine Learning 2 - Features, Neural Networks | Stanford CS221: AI (Autumn 2019)
 J8Eh7RqggsU	Overview Artificial Intelligence Course | Stanford CS221: Learn AI (Autumn 2019)
@@ -1788,6 +1804,7 @@ qsNjQbNvDZs	Stanford Seminar - WeBuildAI: Participatory framework for algorithmi
 oBt0sZic3dk	Stanford Seminar - Erudite: Prototype System for Computational Intelligence
 olA1HhgwoIA	Stanford Seminar - example-driven interfaces (EDIs) can support a variety of data tasks
 R9gRLnddOBg	Stanford Lecture: Donald Knuth - "Dancing Links" (February 22, 2000)
+U2W1y0a7PhU	Stanford Lecture: Donald Knuth - "The Joy of Asymptotics" (May 30, 2000)
 df_7hydjaT0	Stanford Lecture: Donald Knuth - "Trees, Forests, and Polyominoes" (2000)
 zyWe3lcfaYw	Stanford Lecture: Donald Knuth - "Chains of Subsets" (2002)
 KjbuyB4dQa0	Stanford Lecture: Donald Knuth - "Notation" (October 17, 2003)
@@ -1797,13 +1814,17 @@ h25QHIE4d2s	Stanford Lecture: Donald Knuth - "Sand Piles and Spanning Trees" (20
 GYGGBYmgdQ8	Donald Knuth - "Integer Partitions and Set Partitions: A Marvelous Connection" (May 6, 2005)
 o22BAuQj3ds	Stanford Lecture: Donald Knuth - "Platologic Computation" (October 24, 2006)
 lyqRhfN4Nhc	Stanford Lecture: Donald Knuth - "Trees, Rivers, and RNA" (2006)
+hatfAErfCmY	Stanford Lecture: Donald Knuth - "Cool Graphs" (June 6, 2007)
+Xv-7xkMLaAw	Stanford Lecture: Donald Knuth - "Sideways Heaps" (2007)
 SQE21efsf7Y	Stanford Lecture: Donald Knuth - "Fun With Binary Decision Diagrams (BDDs)" (June 5, 2008)
 -HzQYeqS9Wc	Stanford Lecture: Donald Knuth—"Fun With Zero-Suppressed Binary Decision Diagrams (ZDDs)" (2008)
 sf_wrj4QYzo	Stanford Lecture: Donald Knuth - "Spanning Trees and Aspects" (2009)
 LftaV1XLvrE	Stanford Lecture: Donald Knuth - "Experiments with Digital Halftones"
+0TOK73ij7C0	Stanford Lecture: Don Knuth—"The Associative Law, or the Anatomy of Rotations in Binary Trees"
 9WQbcNYryKE	Stanford Lecture: Donald Knuth - "35 years of (Linear) Probing" (October 29, 1997)
 xpBHhFfoMIQ	Stanford Lecture: Donald Knuth - "Lattices of Trees, Part I" (1997)
 mY9UP4b9nSc	Stanford Lecture: Donald Knuth - "Fast Input/Output with Many Disks, Using a Magic Trick"
+sI7k2l2D4pI	Stanford Lecture: "Constructing Bubblesort at Random: One-Dimensional Particle Physics"
 TMTnWEQrMng	Stanford Lecture: Donald Knuth - "Trees and Alphabetic Codes" (1998)
 r_pPF5npnio	Stanford Lecture: Donald Knuth - "MMIX: A RISC Computer for the New Millennium" (February 9, 1999)
 b3FZLzlSrlE	Stanford Lecture: "The MMIX Architecture Simulator: A Testbed for Buzzword-Compliant Pipelines"
@@ -1851,6 +1872,7 @@ nnCdq2q10gc	Stanford Lecture: Mathematical Writing - Examples of good style
 rnm-y9_Gsqc	Stanford Lecture: Mathematical Writing - Comments on student work
 tgGvP_W1xz4	Stanford Lecture: Mathematical Writing - Final truths
 OJsMXu3EPCw	Stanford Lecture: Robert W Floyd, In Memoriam (March 20, 2002)
+ab9_2VRI4-A	Stanford Lecture: CS144C classroom lecture about disk storage and B-trees
 H7CKoZpNF3M	Stanford Lecture: Can computers help produce beautiful books? (December 1, 1987)
 jbrMBOF61e0	Stanford Lecture: TeX For Beginners - Session 1 (Donald Ervin Knuth on February 23, 1981)
 YRnpzxtdntw	Stanford Lecture: TeX For Beginners - Session 2 (February 24, 1981)
@@ -1957,6 +1979,7 @@ RwWEw-ppnWQ	Stanford Seminar - Intense Moments of a Startup Life
 4O6wjkW1U3Y	Stanford Seminar - Sustainable Conservation
 fa1gfFCz_AA	Stanford Seminar - Digital Technologies and Intimate Partner Violence
 Tev3tVzH91s	Stanford Seminar - The Evolution of Public Key Cryptography
+wtP2Y8S2XBE	Stanford Seminar - Graph Analysis of Russian Twitter Trolls Using Neo4j
 QwE3x-mAMas	Stanford Chemical Engineering Online Masters Degree Program
 JBsiKB5dsd0	Stanford Seminar - What Success Means in the Entrepreneurial Ecosystem
 PkWuENiTCtA	Stanford Seminar - User Frustration with "User Engagement"
@@ -2087,6 +2110,8 @@ BlAqn2Zn6tE	Stanford Seminar:  Evolving with Your Company
 sdlKtymc2ps	Stanford Seminar:  Making Sense of Algorithms in News Feeds
 vkUNH9r6UCI	Stanford Lecture - Don Knuth:  The Analysis of Algorithms (2015, recreating 1969)
 PWC_Y04wyfA	Stanford Seminar:  Designing Social Technologies
+DjZB9HvddQk	Stanford Lecture:  Don Knuth—"Hamiltonian Paths in Antiquity" (2016)
+ZK4jnuCWl0Y	Stanford Lecture:  Don Knuth—"Hamiltonian Paths in Antiquity" (2016) (360 Degrees)
 WZ8LXzkhdxM	Stanford Seminar - Swiss Computer Systems
 JMeEkaPw3m4	Stanford Seminar: Climate Change, Ice911, Geoengineering
 6IpBVC-p3iU	Stanford Seminar: 42 years of Phenomenological AR for Natural/Reality/Direct User-Interfaces
@@ -2490,6 +2515,7 @@ ptvRF8JjnuY	Stanford Seminar - Designing for Older Adults: Usability Considerati
 ln3d08pTCd4	Stanford Seminar - Building a Trustworthy Business in the Post-Snowden Era
 uYJTAfw3TCg	Stanford Course - Cultivating the Entrepreneurial Mindset
 KGA5-4dI_-c	Stanford Seminar - Sharon Vosmek of Astia
+VW3vgJYYIok	Stanford Lecture: Donald Knuth—"Planar Graphs and Ternary Trees" (2013)
 4J9Db04bOP8	Stanford Seminar - Supporting Fast-Response Medical Teams Through Interactive Information Displays
 Piasa1WgHjA	Stanford Seminar - BTC: Bitcoin, a New Value Chain in China
 Oa28ggqm_9A	Stanford Seminar - Engineering Climate: Ice911 Study
@@ -2577,6 +2603,7 @@ QE-a2L1N59Q	Stanford Webinar - 3 Winning Strategies to Beat Low Cost Competitors
 c6sX5MSdLag	Stanford Seminar - Entrepreneurial Thought Leaders: Nassim Taleb
 rrBXknHGMfU	Stanford Seminar - Medical Checklists, Crisis Attention and Interactive Cognitive Aids
 inQ8bATUoFM	Stanford Webinar: Business Models for Entrepreneurs and Innovators
+DBwRdbwOuS0	Stanford Seminar - Data Mining Meets HCI: Making Sense of Large Graphs
 4im29fkjd4k	Stanford Seminar - Crowds, networks, and data as catalysts for interactive systems
 up84y1OoG_M	Stanford Seminar - Entrepreneurial Thought Leaders: Tim O'Reilly of O'Reilly Media
 i-1dlUS3rEo	Stanford Seminar - Dan Berkenstock, Julian Mann, John Fenwick & Ching-Yu Hu
@@ -2614,6 +2641,7 @@ wn3lBZO0ReM	Stanford Seminar - Louis Thompson on Asia's High-Speed Rail
 w2rV0Mso4EA	Stanford Seminar - Microsoft's Harry Shum on the Bing Dialog Model
 ACAvGCWBmDo	Stanford Seminar - Designing Calming Technology
 gPbi4VLOXLM	Stanford Seminar - Steve Center on Honda's Vision for Future
+txaGsawljjA	Stanford Lecture: Donald Knuth - "Trees and chordal graphs" (2012)
 xHN8wCNVZQo	Stanford Seminar - "Haptic Systems: Hardware and Software" Ken Salisbury
 mTBfDxIxqUM	Stanford Seminar - Environmental Engineering and Water Quality
 T74UFoUwF9M	Energy: From an Engineering Perspective

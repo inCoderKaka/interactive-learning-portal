@@ -50,9 +50,11 @@ A7xEG6smBAk	Systems Design 3.0 Is Here!
 Fcb9bJnA9_c	PostgreSQL Scaling - Citus | Distributed Systems Deep Dives With Ex-Google SWE
 dwp8DwRbL40	Three Years Of No Life!
 avDxdsRQkfA	Google Napa Partitioning - Query Time Splits | Distributed Systems Deep Dives With Ex-Google SWE
+EX3pB5XtNBA	Google Napa - Analytical Sorting?? | Distributed Systems Deep Dives With Ex-Google SWE
 9TDR-17wFY4	Apache Airflow - DAGs and Batches | Distributed Systems Deep Dives With Ex-Google SWE
 K2UcC1Y4f_A	Trino/Presto - SQL On Everything | Distributed Systems Deep Dives With Ex-Google SWE
 uWvjhAssI6M	Apache Hudi - Streaming Table Formats | Distributed Systems Deep Dives With Ex-Google SWE
+O3gv5eYfaWU	Facebook TAO - Graphs at Scale | Distributed Systems Deep Dives With Ex-Google SWE
 12QWLde9PJg	Happy New Year!
 q0iYD2eyHEA	Databricks Photon - Fun With Vectors | Distributed Systems Deep Dives With Ex-Google SWE
 cB-vGKZu-eE	Apache Iceberg - More Than A Table Format | Distributed Systems Deep Dives With Ex-Google SWE
@@ -61,6 +63,7 @@ wFfDbN7wTxU	Snowflake - Power With No Tuning | Distributed Systems Deep Dives Wi
 cOUTsmpd8M0	Mesa - Data Warehousing Done Right | Distributed Systems Deep Dives With Ex-Google SWE
 iYIjJ7utdDI	Systems Design in an Hour
 8UX0pahoPvo	time for a change
+PFsjVT-XwmA	31: Distributed Priority Queue | Systems Design Interview Questions With Ex-Google SWE
 9YQxB46xbOI	30: LinkedIn Mutual Connection Search | Systems Design Interview Questions With Ex-Google SWE
 3aX-lC5_P1M	28: Bidding Platform (eBay) | Systems Design Interview Questions With Ex-Google SWE
 i0tPWfB2Rgg	23: Multiplayer Battle Royale Video Game | Systems Design Interview Questions With Ex-Google SWE
@@ -98,8 +101,13 @@ nmYx6tQxtSs	Design A Limit Order Book | Google SWE Teaches Low Level Design Epis
 -TSwjzJB74k	Design A Parking Garage | Google SWE Teaches Low Level Design Episode 4
 4OjHA-BcJhw	Elevator System | Google SWE Teaches Low Level Design Episode 3
 9wJgeze4esA	Cache | Google SWE Teaches Low Level Design Episode 2
+yKjeZo6U1x0	EP6: Stacks and Queues | Google SWE Teaches Data Structures and Algorithms
+nLVIjGYJQNQ	EP5: Linked Lists | Google SWE Teaches Data Structures and Algorithms
 Mw0fHf7d-38	TicTacToe | Google Gigachad SWE Teaches Low Level Design Episode 1
+iwqn8MKKOy8	EP4: Hashmaps | Google SWE Teaches Data Structures and Algorithms
 1j7Wj5Jl3yg	L8 Software Engineer Explains: What's the right time to leave your job?
+QOz2Ec9dL78	EP3: Binary Search | Google SWE Teaches Data Structures and Algorithms
+GZDKH5wraSE	EP2: Sorting | Google SWE Teaches Data Structures and Algorithms
 IvDoD8DpCMM	EP1: Arrays & Lists | Google SWE Teaches Data Structures and Algorithms
 TuKjdj9YXns	Count Unique Active Users Design Deep Dive with Google SWE! | Systems Design Interview Question 26
 PtHHbbc7tfI	Most Software Engineering Influencers are Trash

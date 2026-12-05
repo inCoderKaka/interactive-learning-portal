@@ -75,7 +75,9 @@ export function recommendMocks({ items, progress, attempts, areas, now = Date.no
       rec: {
         kind,
         title: `${KIND_LABEL[kind]} mock`,
-        reason: reasons.length ? `Because ${reasons.join("; ")}.` : "A regular round keeps interview conditions familiar.",
+        reason: reasons.length ? `Because ${reasons.join("; ")}.`
+          : !kindMocks.length ? `You haven't done a ${KIND_LABEL[kind].toLowerCase()} mock yet${doneTopics.length ? `; it can draw on the ${doneTopics.length} ${doneTopics.length === 1 ? "chapter" : "chapters"} you've started` : ""}.`
+          : `Your last ${KIND_LABEL[kind].toLowerCase()} mock was ${days < 1 ? "today" : `${Math.round(days)} day${Math.round(days) === 1 ? "" : "s"} ago`}; another keeps the conditions familiar.`,
         pool: kind === "behavioral" || !poolTopics.length ? {} : { topics: poolTopics, status: ["done", "due", "weak", "unseen"] },
       },
     });

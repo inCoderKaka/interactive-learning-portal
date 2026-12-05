@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, HelpCircle, Library, NotebookPen, Radar } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useItems, useTrackTime } from "@/lib/hooks";
-import { PAGE_ORDER, areaOf, designById, problemById, subsOf, topicById } from "@/content";
+import { PAGE_ORDER, areaOf, chapterMinutes, designById, problemById, subsOf, topicById } from "@/content";
 import { XP } from "@/lib/gamify";
 import Viz from "@/components/viz";
 import { RatingBar } from "@/components/Work";
@@ -149,7 +149,7 @@ function Practice({ list, progress, title = "Practise it", extra = [] }: { list:
         {extra.length > 0 && (
           <div>
             <button onClick={() => setMore((m) => !m)} aria-expanded={more} className="flex w-full items-center gap-3 px-5 py-3 text-left text-[13.5px] text-mute transition hover:bg-white/[0.025] hover:text-text">
-              <Library size={15} /><span className="flex-1">More practice: {extra.length} LeetCode problems with video walkthroughs <span className="text-faint">(outside the plan until you start one)</span></span><ChevronDown size={15} className={cn("transition", more && "rotate-180")} />
+              <Library size={15} /><span className="flex-1">{extra.length} {list.length ? "more " : ""}LeetCode problem{extra.length === 1 ? "" : "s"} with video walkthroughs <span className="text-faint">(outside the plan until you start one)</span></span><ChevronDown size={15} className={cn("transition", more && "rotate-180")} />
             </button>
             {more && (
               <div className="grid gap-x-4 border-t border-line px-5 py-3 sm:grid-cols-2">
@@ -208,9 +208,14 @@ function TopicBody({ id, t }: { id: string; t: Topic | undefined }) {
   const a = areaOf(t.area);
   const chapter = t.chapter ? topicById.get(t.chapter) : undefined;
   const idx = PAGE_ORDER.findIndex((x) => x.id === id), prev = PAGE_ORDER[idx - 1], next = PAGE_ORDER[idx + 1];
-  const done = progress[item.id]?.status === "done";
-  const math = t.area === "ai";
   const isSub = !!t.chapter;
+  const isFolder = subs.length > 0;
+  // a folder page is done when all of its pages are; it is never rated on its own
+  const done = isFolder ? subs.every((s) => progress[`t-${s.id}`]?.status === "done") : progress[item.id]?.status === "done";
+  const math = t.area === "ai";
+  // a folder page shows only what covers the whole chapter: demos, templates, pitfalls and quizzes that belong to one
+  // technique live on that technique's page
+  const subHasWidget = (w?: string) => !!w && subs.some((s) => s.widgets?.includes(w));
   const canRevise = isSub ? !!t.revise : !subs.length;
 
   return (
@@ -224,7 +229,7 @@ function TopicBody({ id, t }: { id: string; t: Topic | undefined }) {
         {chapter && <><span className="text-faint">/</span><Link href={`/learn/${chapter.id}`} className="hover:text-text">{chapter.title}</Link></>}
       </div>
       <header className="animate-rise">
-        <div data-read-skip className="mb-3 flex flex-wrap items-center gap-2"><AreaPill area={t.area} /><Pill className="border-line text-mute">{t.tier === 1 ? "Must know" : t.tier === 2 ? "Expected" : "Stretch"}</Pill><Pill className="border-line text-mute">{fmtMin(t.est)}</Pill>{subs.length > 0 && <Pill className="border-line text-mute">{subs.length} pages</Pill>}{done && <Pill color="var(--color-ok)"><Check size={12} />Completed</Pill>}<ListenButton className="ml-auto" /></div>
+        <div data-read-skip className="mb-3 flex flex-wrap items-center gap-2"><AreaPill area={t.area} /><Pill className="border-line text-mute">{t.tier === 1 ? "Must know" : t.tier === 2 ? "Expected" : "Stretch"}</Pill>{isFolder ? <Pill className="border-line text-mute">{subs.length} pages · {fmtMin(chapterMinutes(t.id))}</Pill> : <Pill className="border-line text-mute">{fmtMin(t.est)}</Pill>}{done && <Pill color="var(--color-ok)"><Check size={12} />Completed</Pill>}<ListenButton className="ml-auto" /></div>
         <h1 data-read-block data-read-kind="heading" data-read-title className="display text-3xl font-semibold sm:text-[2.5rem] sm:leading-[1.1]">{t.title}</h1>
         <p data-read-block className="mt-3 text-[16px] leading-relaxed text-mute">{t.blurb}</p>
         {canRevise && (
@@ -261,11 +266,11 @@ function TopicBody({ id, t }: { id: string; t: Topic | undefined }) {
         </section>
       )}
 
-      {!(t.viz && t.lesson.includes(`[[widget:${t.viz}]]`)) && <Viz id={t.viz} />}
-      {t.widgets?.filter((w) => !t.lesson.includes(`[[widget:${w}]]`)).map((w) => <Viz key={w} id={w} />)}
+      {!(t.viz && t.lesson.includes(`[[widget:${t.viz}]]`)) && !subHasWidget(t.viz) && <Viz id={t.viz} />}
+      {t.widgets?.filter((w) => !t.lesson.includes(`[[widget:${w}]]`) && !(isFolder && subHasWidget(w))).map((w) => <Viz key={w} id={w} />)}
 
       <section className="card p-6 sm:p-8">
-        {subs.length > 0 && <div data-read-skip className="eyebrow mb-3">Chapter overview · the summary the pages above expand</div>}
+        {isFolder && <div data-read-skip className="eyebrow mb-3">Chapter overview · the pages above go deeper</div>}
         <Lesson text={t.lesson} math={math} className="text-[15.5px]" />
       </section>
 
@@ -275,7 +280,7 @@ function TopicBody({ id, t }: { id: string; t: Topic | undefined }) {
 
       {!!t.exercises?.length && <Exercises key={"x" + t.id} list={t.exercises} color={a.color} />}
 
-      {t.template && (
+      {t.template && !isFolder && (
         <section ref={templateRead} data-read-block data-template className="card overflow-hidden">
           <div className="flex items-center justify-between px-5 py-3.5"><div><div className="eyebrow">Template</div><div className="text-[13px] text-mute">Try writing it from memory first.</div></div><Button size="sm" onClick={() => setShowCode((x) => !x)}>{showCode ? "Hide" : "Reveal code"}</Button></div>
           <AnimatePresence>{showCode && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden"><pre ref={preRef} className="code !rounded-none !border-x-0 !border-b-0">{t.template}</pre></motion.div>}</AnimatePresence>
@@ -288,7 +293,7 @@ function TopicBody({ id, t }: { id: string; t: Topic | undefined }) {
 
       <CheckpointCard page={t.id} />
 
-      <VideoLibrary key={"v" + t.id} pages={[t.id]} problems={libOf(mine)} color={a.color} />
+      {!isFolder && <VideoLibrary key={"v" + t.id} pages={[t.id]} problems={libOf(mine)} color={a.color} />}
 
       {!!t.sources?.length && (
         <section data-read-block data-read-text={`There are ${t.sources.length} primary sources listed for going deeper.`} className="card p-5">
@@ -304,15 +309,15 @@ function TopicBody({ id, t }: { id: string; t: Topic | undefined }) {
         </div>
       )}
 
-      <section data-read-block className="card p-5">
+      {!isFolder && t.pitfalls.length > 0 && <section data-read-block className="card p-5">
         <div className="eyebrow flex items-center gap-1.5 text-warn"><AlertTriangle size={13} />Where candidates slip</div>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">{t.pitfalls.map((p) => <li key={p} className="rounded-xl border border-line bg-panel2 px-3.5 py-2.5 text-[13.5px] leading-relaxed">{p}</li>)}</ul>
-      </section>
+      </section>}
 
-      {t.quiz.length > 0 && <QuizBlock key={t.id} quiz={t.quiz} onDone={(sc) => { setQuizScore(sc); patch(item.id, { score: sc, status: progress[item.id]?.status ?? "doing" }); }} />}
+      {!isFolder && t.quiz.length > 0 && <QuizBlock key={t.id} quiz={t.quiz} onDone={(sc) => { setQuizScore(sc); patch(item.id, { score: sc, status: progress[item.id]?.status ?? "doing" }); }} />}
       {!!t.cards?.length && <Flashcards key={"c" + t.id} cards={t.cards!} />}
 
-      <Practice list={children} progress={progress} extra={extras} title={subs.length ? "Practise the chapter" : "Practise it"} />
+      <Practice list={children} progress={progress} extra={extras} title={!children.length ? "More practice" : isFolder ? "Practise the chapter" : "Practise it"} />
       {t.area !== "craft" && <CompanyPractice key={"co" + t.id} page={t.id} problems={mine} />}
       {(() => {
         const rel = (t.featured ?? []).map((n) => problemById.get(`p-${n}`)).filter((p): p is Problem => !!p && p.sub !== t.id && p.topic !== chapterId);
@@ -324,7 +329,7 @@ function TopicBody({ id, t }: { id: string; t: Topic | undefined }) {
         );
       })()}
 
-      <div data-read-skip><RatingBar done={done} suggested={quizScore === null ? undefined : quizScore >= 100 ? 2 : quizScore >= 50 ? 1 : 0} onRate={(r) => complete(item, r, quizScore === null ? {} : { score: quizScore })} /></div>
+      {!isFolder && <div data-read-skip><RatingBar done={done} suggested={quizScore === null ? undefined : quizScore >= 100 ? 2 : quizScore >= 50 ? 1 : 0} onRate={(r) => complete(item, r, quizScore === null ? {} : { score: quizScore })} /></div>}
       </>}
 
       <nav data-read-skip data-read-next={next ? `/learn/${next.id}` : undefined} data-read-next-title={next?.title} className="flex justify-between gap-3 pt-2">

@@ -11,14 +11,17 @@ import { PromptOverrides } from "./PromptOverrides";
 import { EvalRunner } from "./EvalRunner";
 import { WHISPER_MODELS } from "@/lib/interview/engines/whisper";
 import { agoraReady, getAgora, getTurn, setAgora, setTurn, type AgoraCreds, type TurnServer } from "@/lib/interview/providers/keys";
+import { isNoveltyVoice } from "@/lib/reader/voice";
 
 /** Optional engine and transport credentials, kept in this browser like the AI keys. */
-function OptionalEngines() {
+/** Agora and the peer relay are niche: shown only in developer mode or once something is configured. */
+function OptionalEngines({ dev }: { dev: boolean }) {
   const [ag, setAg] = useState<AgoraCreds>({ appId: "", appCertificate: "", area: "US" });
   const [turn, setT] = useState<TurnServer>({ urls: "", username: "", credential: "" });
   useEffect(() => { setAg(getAgora()); setT(getTurn()); }, []);
   const saveAg = (p: Partial<AgoraCreds>) => { const n = { ...ag, ...p }; setAg(n); setAgora(n); };
   const saveTurn = (p: Partial<TurnServer>) => { const n = { ...turn, ...p }; setT(n); setTurn(n); };
+  if (!dev && !agoraReady(ag) && !turn.urls) return null;
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <div className="space-y-3 rounded-xl border border-line bg-panel2 p-4">
@@ -49,7 +52,7 @@ function BudgetPanel({ ai, save }: { ai: AiSettings; save: (p: Partial<AiSetting
   const [spent, setSpent] = useState<ReturnType<typeof spendThisMonth>>({});
   useEffect(() => { setSpent(spendThisMonth()); return onSpend(() => setSpent(spendThisMonth())); }, []);
   const setB = (k: keyof Budgets, v: number) => save({ budgets: { ...ai.budgets, [k]: v }, ...(k === "total" ? { budgetUsd: v } : {}) });
-  const rows: (keyof Budgets)[] = ["total", "realtime", "ascent-voice", "text", "agora"];
+  const rows: (keyof Budgets)[] = ["total", "realtime", "ascent-voice", "text", ...(agoraReady(getAgora()) || ai.budgets.agora || spent.agora ? ["agora" as const] : [])];
   return (
     <div className="space-y-3 rounded-xl border border-line bg-panel2 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -57,7 +60,7 @@ function BudgetPanel({ ai, save }: { ai: AiSettings; save: (p: Partial<AiSetting
         <span className="text-[12px] text-mute">This month, estimated: <b className="num text-text">${totalOf(spent).toFixed(2)}</b> <button className="ml-2 text-faint underline-offset-2 hover:underline" onClick={() => { resetMonth(); setSpent({}); }}>reset</button></span>
       </div>
       <p className="text-[12px] leading-relaxed text-mute">Estimates from token counts and minutes at approximate list prices, kept in this browser only. Your provider&apos;s bill is the source of truth.</p>
-      <div className="grid gap-2 sm:grid-cols-5">{rows.map((k) => (
+      <div className={cn("grid gap-2", rows.length > 4 ? "sm:grid-cols-5" : "sm:grid-cols-4")}>{rows.map((k) => (
         <label key={k} className={label}>{k === "total" ? "All AI, per month" : BUCKET_LABEL[k as Bucket]} (USD)
           <input type="number" min={0} step={1} className={cn(field, "mt-1 font-mono")} value={ai.budgets[k] || ""} placeholder="no limit" onChange={(e) => setB(k, Math.max(0, +e.target.value || 0))} />
           <span className="mt-0.5 block text-[11px] text-faint">${(k === "total" ? totalOf(spent) : spent[k as Bucket] ?? 0).toFixed(2)} used</span>
@@ -93,7 +96,7 @@ export function AiSettingsPanel({ settings, setSettings }: { settings: Settings;
 
   useEffect(() => {
     if (typeof speechSynthesis === "undefined") return;
-    const load = () => setVoices(speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en")).map((v) => v.name));
+    const load = () => setVoices(speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en") && !isNoveltyVoice(v.name)).map((v) => v.name));
     load();
     speechSynthesis.addEventListener("voiceschanged", load);
     return () => speechSynthesis.removeEventListener("voiceschanged", load);
@@ -133,8 +136,8 @@ export function AiSettingsPanel({ settings, setSettings }: { settings: Settings;
           <div className="grid gap-3 sm:grid-cols-2">
             <label className={label}>Provider
               <select className={cn(field, "mt-1")} value={rtProv} onChange={(e) => { setRtModels([]); save({ realtime: { ...ai.realtime, provider: e.target.value as "gemini" | "openai" } }); }}>
-                <option value="gemini">Gemini Live{providerReady(settings, "gemini") ? "" : " (no key)"}</option>
-                <option value="openai">OpenAI Realtime{providerReady(settings, "openai") ? "" : " (no key)"}</option>
+                <option value="gemini">Gemini Live{providerReady(settings, "gemini") ? "" : " (add a Gemini key above)"}</option>
+                <option value="openai">OpenAI Realtime{providerReady(settings, "openai") ? "" : " (add an OpenAI key above)"}</option>
               </select>
             </label>
             <label className={label}>Voice
@@ -195,7 +198,7 @@ export function AiSettingsPanel({ settings, setSettings }: { settings: Settings;
 
       <BudgetPanel ai={ai} save={save} />
 
-      <OptionalEngines />
+      <OptionalEngines dev={ai.devMode} />
 
       {ai.devMode && (
         <div className="space-y-4">

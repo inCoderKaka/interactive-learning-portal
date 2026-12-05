@@ -45,7 +45,7 @@ export default function Arcade() {
     <div className="space-y-8">
       <PageHead eyebrow="Arcade" title="Quick play" sub={`${total} bite-sized challenges across every area: true or false, spot the bug, put it in order, match up, estimate. Each takes seconds and trains recall, not recognition.`}
         right={<div className="flex gap-2">
-          <Stat icon={Flame} label="Daily streak" v={`${streak}d`} hot={streak > 0} />
+          <Stat icon={Flame} label="Daily-round streak" v={`${streak}d`} hot={streak > 0} />
           <Stat icon={Trophy} label="Lightning best" v={String(play.best.lightning ?? 0)} />
           <Stat icon={Sparkles} label="Answered" v={String(play.played)} />
         </div>} />

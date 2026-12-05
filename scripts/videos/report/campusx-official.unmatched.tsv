@@ -147,6 +147,7 @@ SetEc8en33Q	Session on Open Source Software Part 2 | Paid Session
 dA6ZksRR6aw	Session 27 - Data Gathering | Data Analysis Process | DSMP 2023
 ve532huOUU8	Session on Open Source Software Part 1
 iauvbdt572s	Task 22 Solutions | Paid Recordings | DSMP 2023
+f9Aje_cN_CY	Data Structures and Algorithms using Python | Mega Video | DSA in Python in 1 video
 _ZsVLh6v29A	Session on Plotly Part 2
 VPqw8soG4ZY	Session on Plotly Express
 BfzoFMSzb3o	How to master programming as a beginner | A complete guide for non-techies
@@ -190,6 +191,7 @@ jENsMMbN7Wc	Interview with Shyam | Fresher Data Scientist | 11+ LPA
 -42QuawhWqw	Task 5 Solutions | Paid Members | Data Science Mentorship Program (DSMP) 2022-23
 uJfX2xkSSNE	Week 2 - Task 4 Solutions | Paid Session | Data Science Mentorship Program | DSMP 2022-23
 tLer7kI2vF0	Week 1 Task 3 Solutions | CampusX DSMP 2022-23 | Paid Session
+J1vdIcg5IZs	Session on Time Complexity | Friday Paid Session
 vg7BRC7wd0c	How to Build a Portfolio Website for Data Science
 7ltjqU5iytY	Programming Problems on Strings | Session 3 Supplementary Session
 OvQQP1QVru8	Keras Functional Model | How to build non-linear Neural Networks?
@@ -251,6 +253,7 @@ e4Ni9QpCS2s	My Top YouTube Channels for ML @Bhavesh Bhatt @Unfold Data Science @
 Mf2RdpEiXjU	Complete OOP in Python in 1 Video | End to End OOP in Python in 4 hours
 269IGagoJfs	POS Tagging | Part of Speech Tagging in NLP | Hidden Markov Models in NLP | Viterbi Algorithm in NLP
 ww2uPkwSjjY	Lambda Functions in Python | Map, Filter and Reduce | Higher Order Functions in Python
+cNvZK0Wyoik	Recursion using Python | Recursion with examples | Memoization
 XTVP2gS6ftk	Functions in Python | End to End Video | Complete Video
 GaJ_LmHd0E8	Python Deep Dive | Mutability | Garbage Collection | Variable Referencing
 39FONNQb-vc	Python Dictionary | Complete Explanation in Hindi | 100 Days of Python Programming
@@ -374,6 +377,9 @@ Vdz0usYmSsU	Threading | Threading and Multi Processing in Python Part 1
 6RMNiTcxnp8	Largest Rectangle in Histogram
 K73cigZmSsE	Next Larger Element in an Array
 3O5mJQhx_og	Face Mask Detector Project  Demo| Deep Learning
+uHB2HL7_YGQ	Get minimum item from a stack in O(1) time
+tHbuA4d78b4	Reverse a LinkedList using Stack
+b-vrryTzKco	Online Stock Span Problem in Java | Stacks Problem #1
 h9n6yNP2Zpw	News App from Scratch | Part 1 - Course Introduction | Advance Android Tutorials
 RkEgOeTz_z0	DOM Selectors | Multiple Item Selector | Javascript Fundamentals
 QpSjsFNOl48	DOM Selectors Part 1 | Single Element Selector | Javascript Fundamentals
@@ -481,7 +487,11 @@ gaCsVTydiJU	The Great Android Story | Android Development for Beginners | [Hindi
 TeBk7nobzbs	The Philosophy of Open Source Software | Android Development for Beginners | [Hindi]
 a9rLitEeLQE	Introduction to Android | Android Development for Beginners | [Hindi]
 Ye7iJNLON-A	Quikr Car Price Predictor | Project #2 | Machine Learning
+Ah83xrcW8R8	Kth Largest Element | Algorithms in C
+qESffhB8uf8	Tower of Hanoi | Algorithms in C
 OO7MlegxBSg	Linear Search | Algorithms in C
+Gpuc6UevSlI	Quick Sort | Algorithms in C
+3IeklM2I3H0	Selection Sort | Algorithms in C
 8yno1kHe7Jk	Schema Design using MySQL Workbench
 EPPY9XLbaUQ	Database Lecture | Creating Login & Registration
 vPvNnyDQtx0	CampusX - Doubt clearance on Git and Github
@@ -579,9 +589,15 @@ ow4olmQyaKo	Introduction to Python | Python Tutorial #1 | Python for Beginners |
 Y8Yu4sNSWkY	Curse of Dimensionality | Hindi
 RmPVICEWF4w	Session on Web Scraping | Creating a Data-set using Web scraping
 HOSGP23DAHI	API to Pandas Dataframe | Data Gathering | Data Wrangling Step 1 | Data Analysis Process
+zN-EE6s0AHg	Linked Lists in Python | Part 9 | Deleting a node by value
+fc88sOYOKVI	Linked Lists in Python | Part 8 | Deletion from tail in a Singly Linked List
+tKTIwQ6sUH8	Linked List in Python | Part 7 | Deletion from head in a Singly Linked List
 ll0aZVNnOP8	Making a Corona virus(Covid-19) Dashboard | Session on Dash
+j4M_ObCBP0M	Linked Lists in Python | Part 1 | Introduction to Linked Lists | Arrays Vs Linked List
+w0EvWFUQLUE	Linked Lists in Python | Part 5 | Insertion after a given node in a Singly Linked List
 JBG1OBZLtIg	Leftmost Character that doesn't Repeat
 LZhzsvzW2UI	Leftmost Character that Repeats
+Mpqpp_19usw	Anagrams
 x_OKqiY_Vc8	Matplotlib
 99gCewBIbDc	Data Visualization using Seaborn | Distplots
 I01YLvoUxUQ	Data Visualization using Seaborn | Pairplots
@@ -604,12 +620,30 @@ taDlASjXVx8	Toasts in Android | Android Development for Beginners | [Hindi]
 tNDEYXlk4Ig	Running our first project | Android Development for Beginners | [Hindi]
 qK2To_taY8o	Understanding the Project Structure | Android Development for Beginners | [Hindi]
 V9flb3cJ3YA	Android Virtual Device | Android Development for Beginners | [Hindi]
+caAGvjYkKPI	Rotate a Matrix by 90
+BXE27wJF7Fw	Transpose of a Matrix
 UT0tskiopoc	Snake Pattern
+cTyAJXYCqL8	Matrix Introduction
+JHjsg_Z5lQI	Two Pointer Approach
+VGdXCgRqHR8	Left Most Occurence Binary Search Implementation
+0qBo12QYmOY	Binary Search Recursion
 j9KdjBqsDrE	Leaders in an Array
 fM__aWY5Dx0	Left Rotate Array By d
+gGbV8Uwt2Hc	Maximum Sum Subarray Part 2Kadane's Algo
 5Pe_dUbtfs0	Count Unique Elements in Sorted Array
+DF5c2-VSs1A	Maximum Sum Subarray Part 1
 X52mmyGG7Ec	Left Rotate Array By One
 qB7vaPa04Dk	Array Reversal Inplace
+JszKBz9JTTQ	Dynamic Array Implementation in Python Part 9 | Search Operation
+dNT--sPikZQ	Dynamic Array Implementation in Python Part 8 | Pop and Clear
+z0DCt0zD-GM	Dynamic Array implementation in Python Part 7 | Deletion by value
+c-u5fEYX3KM	Dynamic Array Implementation in Python Part 6 | Deletion at a given index position
+33vcRK6zHS8	Dynamic Array Implementation in Python Part 5 | Insertion at given index position
+rBbMFqtmt_k	Dynamic Array Implementation in Python Part 4 | Printing the Array
+poMQT8iPZRE	Dynamic Array Implementation Part 3 | Length and Fetching item using index
+QiU9nqsUYuQ	Dynamic Array implementation in Python Part 2 | Append Operation
+WFH3sW0W5DY	Tail Recursion
+JU2wfk9IibA	Studying types of data with graphs
 kiyf_5dieTE	Types of Data in Statistics
 tPhzDKjQBpo	Descriptive Statistics Vs Inferential Statistics
 hIMzczMO_Yc	Role of Mathematics in Machine Learning
@@ -617,14 +651,22 @@ hIMzczMO_Yc	Role of Mathematics in Machine Learning
 1Cx8VO7ftHc	Input Output in Java
 NMML2IdNAvw	Check Nth Bit is Set or Not
 rFH9RTxzY9U	Count Set Bits
+XwHhmNZJxVE	Modular Arithmetic
+LRf5KRMj8m8	Permutations and Combinations
 NsOHODgx4xg	LCM and HCF
 22VLpXoxtGE	Counting digits of a number
+j2Vf97WfnbU	Bitwise Left Shift Right Shift Unsigned Right Shift
 EbYwIp1xPZA	Mean and Median
+w7rl0SdHAb8	Bitwise AND and OR operator
+uDQRS_Y-XnA	Bitwise XOR Operator
 02_5o9xz7JY	Analysis of Algorithm - Part 1
 rFyQTgxtpLE	Analysis of Algorithms - Part 2
 jGwjE0dqo-s	Ensemble Techniques in Machine Learning
+uvHs-ts0Vjs	Algorithm Complexity - Big O Notation
+2PWFcu2ePwg	Binary Search Tree Implementation
 8To-A6VPL90	Deep Dive - Object Oriented Programming Part 2
 1s869EfxoDo	Deep Dive - Object Oriented Programming Part 1
+8uXkVJEMHgo	Dictionary and Recursion
 A3FYSJKh3Y4	Lists, Tuples and Mutability
 -h8iXf1Lw6c	Some important numpy functions
 qCSXw2SsAos	Entity Relationship Diagram (ERD) using LucidChart
@@ -679,9 +721,28 @@ qUjhQRNEUNo	Python for Machine Learning | Part 4
 wZUyxI5iz1k	Python for Machine Learning | Part 3
 gpvhBTCXW34	Python for Machine Learning | Part 2
 IxyglGImMPs	Python for Machine Learning - Part 1
+_4mZBdUNH9c	Insertion Sort | Algorithms in C
+a8za6Ykxh58	Binary Search | Algorithms in C
 nQlTODohEPs	Linear Search | Algorithms in C
+ScwxRDjwros	Space and Time Complexity | Algorithms in C
+egJEjJN45Lw	Introduction to Graph Data Structure | Data Structures in C
+LF6H423n8og	Constructing a Binary Tree | Data Structures in C
+rxht90QHtGk	Search operation in Binary Search Tree | Data Structures in C
+-cPoGZNQWzk	Deletion in Binary Search Tree | Data Structures in C
+R5u9udml9Mg	Linked List and Array representation of Binary Trees | Data Structures in C
 wG3fcK-XH9Y	Introduction to Tree Data Structures | Data Structures in C
 ZDG0nxduX-g	Introduction to Dequeue | Data Structures in C
+EetEvbE6SIk	Introduction to Queues | Data Structures in C
+-7G_cbAGt5I	Infix to Postfix Conversion | Data Structures in C
+vfSabyGWL20	Stack as a Linked List | Data Structures in C
+US0CX0moZlQ	Stack as an array | Data Structures in C
+PkLqt4y4SvI	Introduction to Stacks | Data Structures in C
+FzYqynvcr8k	Implementing and Traversing a Doubly Linked List | Data Structures in C
+hYJZcTp0SIY	Recursive counting in Linked Lists | Data Structures in C
+IZjJhM_A8_Q	Adding a node to  Circular Linked List | Data Structures in C
+vsOIcaJ-xTg	Deletion in Singly Linked List | Data Structures in C
+4vKlXqppB3M	Insertion in Singly Linked List | Data Structures in C
+dEvsdWxImSM	Linked Lists and its types | Data Structures in C
 scB_RFc3TVc	Web Scraping task description
 swHI1H7DVsQ	Creating a Login and Registration system using Flask
 89BxIgxEQGc	Basic functions in Matplotlib
@@ -718,6 +779,7 @@ BHlp6bgyAVM	Dash Part 5 - Adding Scatterplot/Boxplot to Dash Dashboard
 GteAzS3ngOk	Dash Part 4 - Creating a layout using Dash
 NG7CrNmQLJc	Dash Part 3 - Creating a basic web page using Dash
 2Vn6hFrFhE0	Dash Part 1 - Introduction to Dash
+5mnitCrNQzI	Plotly tutorial for beginners | Graph Objects
 -FLYZFOV_Nw	Pandas Part 6 - The value_counts() function
 jldb3d-_WIw	Pandas Part 5 - Filtering dataframe on a condition | Masking using boolean series
 gGaZCSvuMGA	Pandas Part 4 - Fetching rows and columns using iloc
@@ -730,6 +792,7 @@ NUH-vZuNHP4	Introduction to Git and Github: Part 2 - Pushing your code to Github
 tRctqKXhoow	Git & Github: Part 1- Introduction to Git and Github
 rgGW10uBRlQ	Milestone Project #2: Data Analytics Dashboard | Problem Statement
 j3VvVaNnDH4	Deploying a Dash application on Heroku in under 15 minutes | Step by Step Tutorial
+cm1wja3OLc4	Numpy Part 11 - Plotting graphs using Numpy
 RZ9I6CmTYoY	How to submit a task in Google Classroom
 xqF-xqTDbQk	Numpy Part 10 - Indexing with Boolean Arrays
 ilqFp9KHW98	Numpy Part 9 - Fancy indexing in Numpy

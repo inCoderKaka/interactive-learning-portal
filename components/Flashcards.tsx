@@ -15,7 +15,7 @@ const KIND: Record<CardKind, { label: string; color: string }> = {
 };
 
 /** Deck-picker names. The curriculum calls the last area "Interview Craft"; learners think of it as interview readiness. */
-const DECK_LABEL: Record<Area, string> = { dsa: "DSA", hld: "HLD", lld: "LLD", craft: "Interview readiness", ai: "AI" };
+const DECK_LABEL: Record<Area, string> = { dsa: "DSA", hld: "HLD", lld: "LLD", craft: "Craft", ai: "AI" };
 
 function FlipCard({ card, flip, onFlip }: { card: Card; flip: boolean; onFlip: () => void }) {
   const [front, back, kind] = card;

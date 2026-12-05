@@ -44,6 +44,40 @@ export function clean(t: string, channel: string) {
     .slice(0, 140);
 }
 
+const CONTEST = /codeforces|codechef|codejam|code jam|\bzco\b|\bspoj\b|atcoder|kickstart|\bdiv\.? ?[1-4]\b|interview ?bit|\bpotd\b|weekly contest|biweekly/i;
+/** Off-topic or meta titles that keyword rules pick up by accident (career talk, tooling, news). */
+const OFFTOPIC = /\bgit\b|github|\blinux\b|niceness|tier list|best (programming )?language|is dsa (required|needed)|dsa vs|vs development|competitive programming|fast ?io|placement|salary|resume|layoff|internship|roadmap|how to start|in 202[0-9]\b|biggest week in ai|\bml (news|olds)\b|sentient|pigeons/i;
+/** On DSA pages: system-design videos that only share a word ("hash function" in a URL shortener design). */
+const NOT_DSA = /\bdesign(ing)? (a|an)\b|system design|url shortener|\bhld\b|\blld\b/i;
+/** Most videos a page shows, and most from one channel: enough to choose from without burying the good ones. */
+const PAGE_CAP = 15, CHANNEL_CAP = 5;
+const STOP = new Set(["and", "the", "with", "from", "into", "what", "when", "your", "for", "how", "why", "this", "that", "their", "them", "more", "using"]);
+
+/**
+ * Keeps each page's library short and on topic: drops off-topic titles (career and process pages excepted), keeps one
+ * copy of near-identical titles (the same lecture recorded every year), ranks by how many words of the page title
+ * the video title shares (the user's own channels break ties), then caps the page and each channel within it.
+ */
+function curate(all: Record<string, V[]>) {
+  const titles = new Map<string, string>([...TOPICS.map((t) => [t.id, t.title] as const), ...DESIGNS.map((d) => [d.id, d.title] as const), ...Object.values(OUTLINE).flatMap((l) => l.map(([id, title]) => [id, title] as const))]);
+  const dsaPages = new Set([...TOPICS.filter((t) => t.area === "dsa").map((t) => t.id), ...Object.entries(CHAPTER_OF).filter(([, ch]) => TOPICS.find((t) => t.id === ch)?.area === "dsa").map(([id]) => id)]);
+  const craft = new Set([...TOPICS.filter((t) => t.area === "craft").map((t) => t.id), ...Object.entries(CHAPTER_OF).filter(([, ch]) => TOPICS.find((t) => t.id === ch)?.area === "craft").map(([id]) => id)]);
+  const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9+ ]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)).map((w) => w.replace(/s$/, ""));
+  const key = (t: string) => t.toLowerCase().replace(/\b(fall|spring|summer|winter|lecture|part|ep|episode)\b/g, " ").replace(/[^a-z ]/g, " ").replace(/\b[a-z]\b/g, " ").replace(/\s+/g, " ").trim();
+  for (const [page, vs] of Object.entries(all)) {
+    const want = new Set(words((titles.get(page) ?? page).replace(/-/g, " ")));
+    const seenKey = new Set<string>();
+    const kept = vs.filter((v) => { if (!craft.has(page) && (OFFTOPIC.test(v[1]) || CONTEST.test(v[1]))) return false; if (dsaPages.has(page) && NOT_DSA.test(v[1])) return false; const k = key(v[1]); if (seenKey.has(k)) return false; seenKey.add(k); return true; });
+    const score = (v: V) => words(v[1]).filter((w) => want.has(w)).length * 2 + (CHANNELS[v[2]].mine ? 1 : 0);
+    let ranked = kept.map((v, i) => ({ v, i, s: score(v) })).sort((a, b) => b.s - a.s || a.i - b.i);
+    // when enough videos name the page's topic, drop the ones that share no word with it at all
+    if (ranked.filter((r) => r.s >= 2).length >= 4) ranked = ranked.filter((r) => r.s >= 2);
+    const per = new Map<number, number>(), out: V[] = [];
+    for (const { v } of ranked) { if (out.length >= PAGE_CAP) break; const n = per.get(v[2]) ?? 0; if (n >= CHANNEL_CAP) continue; per.set(v[2], n + 1); out.push(v); }
+    if (out.length) all[page] = out; else delete all[page];
+  }
+}
+
 /** [id, title, channel index, 1 if embedding is disabled (checked over oEmbed; see noembed.json)] */
 type V = [yt: string, title: string, ch: number, noEmbed?: 1];
 const NOEMBED = new Set<string>(JSON.parse(readFileSync(resolve(here, "noembed.json"), "utf8")));
@@ -90,9 +124,11 @@ CHANNELS.forEach((c, ci) => {
     const craft = CRAFT_SKIP.test(raw) ? [] : [...new Set(CRAFT_CONCEPTS.filter(([re, t]) => re.test(raw) && PAGES.has(t)).map(([, t]) => t))].slice(0, 3);
     if (craft.length) { for (const t of craft) (pages[t] ??= []).push(v); nc++; continue; }
     if (SKIP.some((re) => re.test(raw))) { nskip++; continue; }
-    const contest = contestHome(raw, cf);
-    if (contest) { (pages[contest] ??= []).push(v); nc++; continue; }
-    let to = [...new Set(RULES.filter(([re]) => re.test(raw)).map(([, t]) => t))];
+    // contest problem walkthroughs (Codeforces, Kickstart…) are practice for one problem, not concept videos for a page
+    if (contestHome(raw, cf) || CONTEST.test(raw)) { nskip++; continue; }
+    // DSA rules only for channels that teach DSA: "greedy" in a Linux talk or "HashMap" in a Java course is not a DSA concept video
+    const dsa = c.areas.includes("dsa");
+    let to = dsa ? [...new Set(RULES.filter(([re]) => re.test(raw)).map(([, t]) => t))] : [];
     if (c.areas.includes("hld") && !HLD_SKIP.test(raw)) {
       const broad = BROAD.has(c.file);
       if (broad && (!BROAD_OK.test(raw) || BROAD_NO.test(raw))) { /* product news or demos: no HLD match */ } else {
@@ -114,7 +150,7 @@ CHANNELS.forEach((c, ci) => {
         to = [...new Set(to)];
       }
     }
-    if (!to.length) to = DSA_FALLBACK.filter(([re]) => re.test(raw)).map(([, t]) => t).slice(0, 2);
+    if (!to.length && dsa) to = DSA_FALLBACK.filter(([re]) => re.test(raw)).map(([, t]) => t).slice(0, 2);
     if (to.length) {
       for (const t of to) (pages[t] ??= []).push(v);
       nc++;
@@ -133,6 +169,8 @@ for (const n of Object.keys(lc).map(Number).sort((a, b) => a - b)) {
   if (!home) { homeless++; continue; }
   extra.push([n, r[1], r[2], r[3], r[4], home]);
 }
+
+curate(pages);
 
 const out = (p: string, d: unknown) => writeFileSync(resolve(root, p), JSON.stringify(d) + "\n");
 mkdirSync(resolve(root, "content/videos"), { recursive: true });

@@ -1,41 +1,41 @@
 NeetCode                     376 uploads ·  312 problem ·   24 concept ·    4 skipped ·   36 unmatched
 NeetCodeIO                   650 uploads ·  551 problem ·   22 concept ·   13 skipped ·   64 unmatched
-Aryan Mittal                 953 uploads ·  667 problem ·  194 concept ·   37 skipped ·   55 unmatched
-codestorywithMIK            1598 uploads · 1357 problem ·  102 concept ·   39 skipped ·  100 unmatched
+Aryan Mittal                 953 uploads ·  667 problem ·   88 concept ·  162 skipped ·   36 unmatched
+codestorywithMIK            1598 uploads · 1357 problem ·   97 concept ·   44 skipped ·  100 unmatched
 WilliamFiset                 144 uploads ·    2 problem ·  118 concept ·   24 skipped ·    0 unmatched
 Abdul Bari                   116 uploads ·    0 problem ·   89 concept ·   20 skipped ·    7 unmatched
 Techdose                     847 uploads ·  490 problem ·  238 concept ·   23 skipped ·   96 unmatched
 Techdose Engineering          51 uploads ·    0 problem ·   46 concept ·    0 skipped ·    5 unmatched
-codeWithAryan                 64 uploads ·    0 problem ·   52 concept ·    1 skipped ·   11 unmatched
-Concept && Coding            346 uploads ·    0 problem ·  207 concept ·   15 skipped ·  124 unmatched
-Krish Naik                  1849 uploads ·    0 problem ·  449 concept ·  211 skipped · 1189 unmatched
-ByteByteGo                   145 uploads ·    0 problem ·   86 concept ·    2 skipped ·   57 unmatched
-Hussein Nasser               878 uploads ·    0 problem ·  309 concept ·   19 skipped ·  550 unmatched
-Gaurav Sen                   273 uploads ·    0 problem ·  145 concept ·    8 skipped ·  120 unmatched
-Hello Interview               67 uploads ·    1 problem ·   52 concept ·    0 skipped ·   14 unmatched
-Jordan has no life           325 uploads ·    0 problem ·  199 concept ·    4 skipped ·  122 unmatched
-Arpit Bhayani                252 uploads ·    0 problem ·  127 concept ·    3 skipped ·  122 unmatched
+codeWithAryan                 64 uploads ·    0 problem ·   47 concept ·    1 skipped ·   16 unmatched
+Concept && Coding            346 uploads ·    0 problem ·  200 concept ·   15 skipped ·  131 unmatched
+Krish Naik                  1849 uploads ·    0 problem ·  430 concept ·  211 skipped · 1208 unmatched
+ByteByteGo                   145 uploads ·    0 problem ·   85 concept ·    2 skipped ·   58 unmatched
+Hussein Nasser               878 uploads ·    0 problem ·  306 concept ·   19 skipped ·  553 unmatched
+Gaurav Sen                   273 uploads ·    0 problem ·  122 concept ·   45 skipped ·  106 unmatched
+Hello Interview               67 uploads ·    1 problem ·   50 concept ·    0 skipped ·   16 unmatched
+Jordan has no life           325 uploads ·    0 problem ·  191 concept ·    4 skipped ·  130 unmatched
+Arpit Bhayani                252 uploads ·    0 problem ·  111 concept ·    3 skipped ·  138 unmatched
 Tech Dummies Narendra L       40 uploads ·    0 problem ·   25 concept ·    0 skipped ·   15 unmatched
-sudoCODE                      94 uploads ·    0 problem ·   45 concept ·    3 skipped ·   46 unmatched
+sudoCODE                      94 uploads ·    0 problem ·   44 concept ·    3 skipped ·   47 unmatched
 Martin Kleppmann              39 uploads ·    0 problem ·   28 concept ·    0 skipped ·   11 unmatched
 MIT 6.824                     20 uploads ·    0 problem ·   16 concept ·    0 skipped ·    4 unmatched
-CMU Database Group           599 uploads ·    0 problem ·  125 concept ·    0 skipped ·  474 unmatched
-Google Cloud Tech           1794 uploads ·    0 problem ·  114 concept ·   36 skipped · 1644 unmatched
+CMU Database Group           599 uploads ·    0 problem ·  111 concept ·    0 skipped ·  488 unmatched
+Google Cloud Tech           1794 uploads ·    0 problem ·  108 concept ·   37 skipped · 1649 unmatched
 Christopher Okhravi          210 uploads ·    0 problem ·   46 concept ·    0 skipped ·  164 unmatched
-Udit Agarwal                  58 uploads ·    0 problem ·   30 concept ·    5 skipped ·   23 unmatched
-Coder Army                   427 uploads ·    3 problem ·  207 concept ·   13 skipped ·  204 unmatched
-Engineering Digest           612 uploads ·  112 problem ·  196 concept ·    5 skipped ·  299 unmatched
+Udit Agarwal                  58 uploads ·    0 problem ·   28 concept ·    5 skipped ·   25 unmatched
+Coder Army                   427 uploads ·    3 problem ·   82 concept ·   13 skipped ·  329 unmatched
+Engineering Digest           612 uploads ·  112 problem ·  155 concept ·    5 skipped ·  340 unmatched
 Andrej Karpathy               17 uploads ·    0 problem ·   12 concept ·    0 skipped ·    5 unmatched
-3Blue1Brown                  155 uploads ·    0 problem ·   49 concept ·    5 skipped ·  101 unmatched
-StatQuest                    265 uploads ·    0 problem ·  130 concept ·    1 skipped ·  134 unmatched
-CampusX                     1277 uploads ·    0 problem ·  455 concept ·   64 skipped ·  758 unmatched
+3Blue1Brown                  155 uploads ·    0 problem ·   45 concept ·    5 skipped ·  105 unmatched
+StatQuest                    265 uploads ·    0 problem ·  128 concept ·    1 skipped ·  136 unmatched
+CampusX                     1277 uploads ·    0 problem ·  392 concept ·   64 skipped ·  821 unmatched
 Umar Jamil                    25 uploads ·    0 problem ·   24 concept ·    0 skipped ·    1 unmatched
-Yannic Kilcher               467 uploads ·    0 problem ·  100 concept ·    9 skipped ·  358 unmatched
-Welch Labs                    81 uploads ·    0 problem ·   14 concept ·    0 skipped ·   67 unmatched
-Serrano.Academy               82 uploads ·    0 problem ·   49 concept ·    0 skipped ·   33 unmatched
-Stanford Online             3046 uploads ·    0 problem ·  325 concept ·   19 skipped · 2702 unmatched
-Google DeepMind              390 uploads ·    0 problem ·   60 concept ·    0 skipped ·  330 unmatched
-Google for Developers       4658 uploads ·    0 problem ·   35 concept ·   58 skipped · 4565 unmatched
+Yannic Kilcher               467 uploads ·    0 problem ·   99 concept ·    9 skipped ·  359 unmatched
+Welch Labs                    81 uploads ·    0 problem ·   13 concept ·    0 skipped ·   68 unmatched
+Serrano.Academy               82 uploads ·    0 problem ·   48 concept ·    0 skipped ·   34 unmatched
+Stanford Online             3046 uploads ·    0 problem ·  297 concept ·   19 skipped · 2730 unmatched
+Google DeepMind              390 uploads ·    0 problem ·   58 concept ·    0 skipped ·  332 unmatched
+Google for Developers       4658 uploads ·    0 problem ·   25 concept ·   69 skipped · 4564 unmatched
 Anthropic                    147 uploads ·    0 problem ·   20 concept ·    0 skipped ·  127 unmatched
 Life at Google               266 uploads ·    0 problem ·   18 concept ·    0 skipped ·  248 unmatched
 Jeff H Sipe                  370 uploads ·    0 problem ·  221 concept ·    0 skipped ·  149 unmatched
@@ -44,4 +44,4 @@ A Life Engineered            147 uploads ·    0 problem ·   18 concept ·    0
 Keerti Purswani              203 uploads ·    0 problem ·   25 concept ·    0 skipped ·  178 unmatched
 takeUforward                 513 uploads ·    0 problem ·    6 concept ·    0 skipped ·  507 unmatched
 
-problems with videos: 1714 (32 not DSA: SQL / JS / untagged) · pages with concept videos: 474
+problems with videos: 1714 (32 not DSA: SQL / JS / untagged) · pages with concept videos: 459

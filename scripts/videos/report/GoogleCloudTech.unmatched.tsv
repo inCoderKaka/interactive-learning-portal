@@ -59,8 +59,11 @@ Sdrpso7IKtU	Give your voice AI agent real abilities (tool calling)
 fOIGMZusCs8	Google ADK 2.0 workflows tutorial: Building reliable multi-agent systems
 Ks-Py5ybXHI	Modernize Enterprise Apps on GKE: Getting Started with Bank of Anthos
 yQEKMsCtsmE	Build a real-time voice AI agent with Google ADK and Gemini Live API
+F8EZJAm9iO8	Harness Engineering Explained: Inside the Stack Behind Antigravity, Claude Code & Cursor
 -JxQb-kjFHk	Introducing BM25 on AlloyDB & Cloud SQL
 MTj40_ZDggQ	Google Antigravity: Building a Real-Time AI Race Coach
+Mzr7byMFy_4	Graph Engineering with ADK
+IrW0_f-w4kA	Graph Engineering 101
 RJSRBzryPQs	How to monitor & optimize Google Gemini agents with Grafana Cloud
 IXc9d_EN4ts	End-to-end agentic development with Google Gemini, Antigravity, and GitLab
 UMPSZxQYQx4	AI-powered observability & remediation with Google Gemini CLI and Dynatrace
@@ -184,6 +187,7 @@ bxfqwGdoS2w	Converting Oracle data types to PostgreSQL
 z4CXn4CKHQI	Automate SAP order-to-cash with multi-agent AI & Google Agent Development Kit (ADK)
 okx6dUzDPRY	Automate project intake with multi-agent AI using MCP, Google ADK, Cloud Run, and BigQuery
 gKHLlObVwrA	AlloyDB AI: Revolutionizing Hybrid Search for PostgreSQL
+VGpfnbr7rso	Build long-running agents with Google’s Agentic Stack | The Agent Factory
 0yKGILWlngY	[Demo] Autonomous ML Reliability - Data Center Network
 jah2yf2rARg	[Demo] High Resolution Network Telemetry: Data Center Network
 M43nN___cl0	Stop rogue AI: Enforce policy & cut costs in Agent Development Kit (ADK)
@@ -224,6 +228,7 @@ yArSgUhQHT8	Welcome to Bigtable
 gY95kEL-JGI	Cross-cloud infrastructure for the agentic enterprise
 nXafozNIk3c	Google’s Agents CLI is here: Build, eval, and deploy AI agents in minutes | The Agent Factory
 j8qW5poBkEU	What is Gemini Enterprise Agent Platform?
+7wENq-LMHgQ	Gemma 4 production stack: Model Armor, ADK Agents, Tracing
 njWyDHKYeVA	Self host Gemma 4: Deploy LLMs on Cloud Run GPUs
 mpgoqDUAN6k	How to scale to 60 million requests (with ZERO ops team) using Cloud Run
 KZPo15M2DbM	AI agent long-term memory with memory bank
@@ -236,7 +241,6 @@ zvmtHZSt8es	Build an AI Agent knowledge base using SQL (BigQuery + Gemini)
 SdzqVyWDUpI	Looker Continuous Integration: Pro tips for efficiency
 pEAZ5iyKgWE	Build multi-agent AI A2A + Cloud Run | Hands On AI (Part 2)
 rHtRWyxVQps	Build a multi-agent system | Hands On AI (Part 1)
-FLNw4h_-F5s	Kickstart Conversational Analytics agents with the Looker ChromeUX Block
 89KKm_a4M7A	3 Advanced AI agent design patterns
 twjAuwHjSj4	Vibe coding a secure agent in ADK with Antigravity
 3makK6m8sIw	How to get started with Storage Intelligence
@@ -272,6 +276,7 @@ sOBF_Y-VSTA	[Demo] Network Security integration with Fortinet
 TokTTzq5rtg	Build a multi-agent AI app with Google Cloud
 35rRK49HnAQ	What are domain specific language models?
 jezp1o4zynU	Cloud Run Networking explained (Updated!)
+jkFal52bznw	Looker and AlloyDB: The ultimate stack for near real time operational business intelligence
 WksXdbz_m7c	Private routing to Google with Network Connectivity Center
 5ivFW9gYmq0	How to get started with Google Cloud Client Libraries
 -cEM6l11Hbs	BigQuery Migration Service: Validation and optimization

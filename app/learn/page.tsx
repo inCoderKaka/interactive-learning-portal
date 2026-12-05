@@ -6,7 +6,7 @@ import { Check, Layers, List, ListTree, Orbit } from "lucide-react";
 import { TopicTree } from "@/components/tree/TopicTree";
 import { useStore } from "@/lib/store";
 import { useItems } from "@/lib/hooks";
-import { AREAS, SUBTOPICS, TOPICS, subsOf } from "@/content";
+import { AREAS, SUBTOPICS, TOPICS, chapterMinutes, counts, subsOf } from "@/content";
 import { PageHead, Pill, Ring, Tabs, cn, fmtMin } from "@/components/ui";
 import { FlashDeck } from "@/components/Flashcards";
 import type { StarInfo } from "@/components/Galaxy";
@@ -19,7 +19,7 @@ export default function Learn() {
   const items = useItems();
   const [view, setView] = useState<"map" | "list" | "tree" | "cards">("map");
   const stars = useMemo<StarInfo[]>(() => TOPICS.map((topic) => {
-    const its = items.filter((i) => i.topic === topic.id);
+    const its = items.filter((i) => i.topic === topic.id && counts(i));
     const done = its.filter((i) => progress[i.id]?.status === "done").length;
     return { topic, total: its.length, done, mastery: done / Math.max(1, its.length) };
   }), [items, progress]);
@@ -31,7 +31,7 @@ export default function Learn() {
 
   return (
     <div>
-      <PageHead eyebrow="Curriculum" title="The whole mountain" sub={`${TOPICS.length} chapters, ${SUBTOPICS.length} in-depth pages and ${items.filter((i) => i.kind !== "topic").length} exercises covering what a Google L4/L5 loop expects. Each star is a chapter: it brightens as you master it.`}
+      <PageHead eyebrow="Curriculum" title="The whole mountain" sub={`${TOPICS.length} chapters, ${SUBTOPICS.length} in-depth pages and ${items.filter((i) => counts(i) && (i.kind === "problem" || i.kind === "design")).length} exercises covering what a Google L4/L5 loop expects. Each star is a chapter: it brightens as you master it.`}
         right={<Tabs value={view} onChange={setView} tabs={[{ id: "map", label: <span className="flex items-center gap-1.5"><Orbit size={14} />Map</span> }, { id: "list", label: <span className="flex items-center gap-1.5"><List size={14} />List only</span> }, { id: "tree", label: <span className="flex items-center gap-1.5"><ListTree size={14} />Tree</span> }, { id: "cards", label: <span className="flex items-center gap-1.5"><Layers size={14} />Flashcards{cardCount > 0 && <span className="num text-faint">{cardCount}</span>}</span> }]} />} />
 
       {view === "map" && (
@@ -51,7 +51,7 @@ export default function Learn() {
 
       {view === "cards" && (
         <div className="mb-10">
-          <p className="mb-3 text-[13px] text-mute">{`${cardCount} cards across ${cardTopics.length} topics. Pick DSA, HLD, LLD or Interview readiness, then narrow to a topic.${startedCards ? ` ${startedCards} come from topics you have started.` : ""}`}</p>
+          <p className="mb-3 text-[13px] text-mute">{`${cardCount} cards across ${cardTopics.length} topics. Pick DSA, HLD, LLD, Craft or AI, then narrow to a topic.${startedCards ? ` ${startedCards} come from topics you have started.` : ""}`}</p>
           <FlashDeck topics={cardTopics} started={started} />
         </div>
       )}
@@ -75,7 +75,7 @@ export default function Learn() {
                       <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-mute">{t.blurb}</p>
                       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-faint">
                         <Pill className={cn("border-line", t.tier === 1 ? "text-text" : "text-mute")}>{TIER[t.tier]}</Pill>
-                        {subsOf(t.id).length > 0 && <><span>{subsOf(t.id).length} pages</span><span>·</span></>}<span>{n - 1 - subsOf(t.id).length} exercise{n - 1 - subsOf(t.id).length === 1 ? "" : "s"}</span><span>·</span><span>{fmtMin(t.est)} lesson</span>{t.viz && <><span>·</span><span style={{ color: a.color }}>interactive</span></>}
+                        {(() => { const np = subsOf(t.id).length, nx = items.filter((i) => i.topic === t.id && counts(i) && (i.kind === "problem" || i.kind === "design")).length; return <>{np > 0 && <><span>{np} pages</span><span>·</span></>}{nx > 0 && <><span>{nx} exercise{nx === 1 ? "" : "s"}</span><span>·</span></>}<span>{fmtMin(chapterMinutes(t.id))} reading</span></>; })()}{t.viz && <><span>·</span><span style={{ color: a.color }}>interactive</span></>}
                       </div>
                     </div>
                   </Link>

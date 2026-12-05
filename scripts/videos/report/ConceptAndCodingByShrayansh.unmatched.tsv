@@ -86,6 +86,7 @@ H6Xi0UlHjh0	Spring boot: Filters vs Interceptors | Filters and Interceptors Adva
 hkuq4fv43eU	Spring boot: Custom Interceptors | How to Intercept Incoming HTTP Request and Custom Annotations
 xADtTuyLyYM	Spring boot @Async Annotation - Part2 | Async Annotation Important Interview questions
 W1YSG-MrX1c	Spring boot @Transactional Annotation - Part3 | Isolation Level and its different types
+0FKa885MsG4	Microsoft - SDE2 Interview Preparation Strategy | DSA, LLD, HLD | Software Engineer
 u4kRFypRmHA	Spring boot @Transactional Annotation - Part2 | Declarative, Programmatic Approach and Propagation
 Kf-gAW8hGQA	Spring boot @Transactional Annotation - Part1
 HhsAw8GVogQ	Spring boot AOP (Aspect Oriented Programming)
@@ -99,13 +100,17 @@ ndSUJYNa8T8	Spring boot Annotations (Controller Layer) | Controller, RestControl
 1e4jNP8iKLo	Introduction to Maven and its Lifecycle | Spring boot Maven project
 4QWW4v2u_ZI	Spring boot Project setup and Layered Architecture Introduction
 TMX1kQ4W4hI	Introduction to Spring boot | Its Advantage over Spring MVC and Servlets based Web applications
+VjYRxcbmEso	25. Collections in Java - Part4 | HashMap Internal Working in Java
 nEno48RpDR4	28. Streams in Java8 | Collections in Java - Part7
 TT1-qsuHMXs	22. Collections in Java - Part1 | Java Collections Framework in depth
 vz6vSZRuS2M	9. Java Memory Management and Garbage Collection in Depth
 NZ3qAfM8Ztw	5. How FLOAT and DOUBLE  Number Stored in Memory?  |  IEEE 754 Representation
 gikFgvzFuwo	27. Collections in Java - Part6 | SET
 ijEJJuIQdzY	3. Quiz Question: Why only 1 Public Class in JAVA file
+SDsUL7VFyvg	26. Collections in Java - Part5 | LinkedHashMap and TreeMap in depth
 IoireaKRRFo	2. How Java Program Works and its 3 Important Components (JVM, JRE and JDK) with Example
+0P6ToH8mi14	24. Collections in Java - Part3 | Deque and List in Depth
+vVfZIWMEzMM	23. Collections in Java - Part2 | Comparator Vs Comparable | PriorityQueue
 Z2B5CYMEWfc	21. Control Flow Statements in Java | Decision Making, Looping and Branching Statements
 ZsyUkt0v-ko	20. Operators in Java | Different Types of Operators in JAVA
 D3XhDu--uoI	System Design: Concurrency Control in Distributed System | Optimistic & Pessimistic Concurrency Lock
@@ -122,3 +127,5 @@ rExh5cPMZcI	5. Scale from ZERO to MILLION Users (Hindi) | System design intervie
 TL5ytIlkKuU	Git Merge Vs Rebase with Example | Differences Between Git Merge and Rebase and which one to choose?
 qGlUKtjqaEQ	4. SAGA Pattern | Strangler Pattern | CQRS | Microservices Design Patterns | System Design
 l1OCmsBnQ3g	3. Microservices Design Patterns | Part1: Introduction and Decomposition Pattern | HLD
+AsAymWn7D40	12. Hashmap Internal Implementation in java  (Hindi) | Implementing your HashMap in Java
+9MP74KgVIKM	Binge Watching, DSA Interview Question | Minimum Days required to watch all movies | Java

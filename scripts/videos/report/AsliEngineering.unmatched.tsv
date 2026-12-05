@@ -13,6 +13,7 @@ gZIVHSFgkvk	Synonymic Query Expansion to handle Prashant in Search - Lexical vs 
 1hGwZ-IeN6M	Announcing DiceDB 1.0
 sbDVs71wIVk	How BitBucket reduced master database load by 50% and also solved Read your Write consistency
 roNgG4QVjTU	Saved 55% cost, 75% CPU, at 33x speed - Why and how Jira moved from JSON to Protobuf
+MOLG4-IovOQ	DragonflyDB does not use HashTables but DashTables to hold the data - a deep dive
 GsuxpMTnDRM	How DragonflyDB implements "distributed" transactions in a shared-nothing setup
 XbV1LoVsbME	DragonflyDB Architecture Overview, Internals, and Trade-offs - hitting 6.43 million ops/sec
 q_2nkMBuLQQ	Internals, architecture, and interesting trade-offs of Blacksmith that runs GitHub Actions 2x faster
@@ -38,6 +39,7 @@ xtpmWyMYd5w	Navigating Massive Codebases - From the First Principles
 vQB1YW7YW7g	If I were to learn a new programming language
 z8m_iKCPTaQ	How to decide which technology to learn and invest time in?
 Vk2BEiYGeQc	How to write deadlock free code?
+oYoVx8ZuvTw	How to write a Concurrent Thread-safe Queue from scratch?
 mLNNKl0oGiQ	I changed python language and added a new NUKE statement
 rBUVdZRkd0A	What should a software developer not do?
 vuZO4qzjCdQ	I changed the Python print statement to understand how it works internally
@@ -67,11 +69,21 @@ yGpEzO32lU4	Overview of Discord's data platform that daily processes petabytes o
 nEEaSZZ8R4I	How Gojek masks and keeps users' phone numbers secure at scale?
 7xKgQmqkfD0	The Architecture of Airbnb's Knowledge Graph
 W8LDyEOPaPY	How Swiggy designed and scaled its chatbot
+c5t1rP6CvNs	Minimum Spanning Tree in Distributed Systems - GHS Algorithm - and its Applications
+tV3EQNgpZKI	Distributed Shortest-Path Bellman Ford Algorithm in Distributed Systems
+PTlYBBqAYXA	Synchronous Breadth First Search Algorithm to power broadcast in Distributed Systems
 nYtAzzH-twM	Exploiting and stealing from the BitTorrent network
+_kCHOpINA5g	Kademlia - a Distributed Hash Table implementation | Paper Dissection and Deep-dive
 iognYJRzCE8	The Choke Algorithm that powers BitTorrent
 shVvFVFiZcs	Overview of the BitTorrent architecture
 tHT94dSMwKw	Understanding the Torrent File Format and Bencoding
 v7cR0ZolaUA	Introduction to BitTorrent and the problem it beautifully solves
+VCMO2X6EoK0	Implementing Hash Maps with Hash Tables
+CcoMvgIdrD8	Implementing Hash Sets with Hash Tables
+mmPwVBm-8n0	Implementing Resize of a Hash Table
+zt1E0akArqQ	When full, why are Hash tables, ArrayList, and Vectors always doubled? ⚡
+oD2yaTtu69w	Understanding the performance of a Hash Table
+jjW8w8ED3Ns	Internal Structure of a Hash Table
 LeT_s-UFw-U	Dissecting GitHub Outage and things to do after that
 Of3FS2qDM28	Dissecting GitHub Outage - Why should we localize failures?
 GCx0aouuEkU	Backend for Frontend Pattern in Microservices
@@ -106,12 +118,16 @@ ZFRAFTn0cQ0	What happens when ID column reaches its max value - Dissecting GitHu
 Hxja4crycBg	How to safely and gracefully handle timeouts in a microservices
 UT_TVldzA64	How to handle database outages?
 h5hXivWws7k	Dissecting Spotify's Global Outage - March 8, 2022
+TzxLYTC8HL8	The Worst Sorting Algorithm Ever!
 Q8luYnxiFFE	How "is" operator is implemented in python?
 IGLnxdmJu2c	How id() function is implemented in python?
 u4tfIy--4GM	How python compares a float and an int objects?
 6mhXGEXRXG0	How python optimizes integers?
 e3Ll0_oxChU	Live Coding Sierpinski Triangle in p5.js
+Rnp81O-6Lmo	Flood fill Algorithm with Visualization in Python
+9O3hBiCMAfM	Sum of digits of a number using recursion in Python
 qES2lKTzkcg	Summation of a list of numbers using Divide and Conquer in Python
+gEiowafkkhM	Summation of a list of numbers using recursion in Python
 dTPh3KcKPYo	Scaling Taxonomy Service and Database
 zz2Lu5ht_jA	How python implements chained comparison operators?
 4_jlmX_oB94	How to design Udemy like taxonomy/hierarchy?

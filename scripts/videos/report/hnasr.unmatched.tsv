@@ -62,6 +62,7 @@ hVyI4ppUZRs	How a Machine Becomes a Router | ip_forward
 MN2jIUonuQQ	The Real Hidden Cost of a Request
 ykVumkmkbik	Why create Index blocks writes
 E3hEAEJt3fU	Create Index DDL
+GsF8R6DBxSg	how greedy are your processes? | Linux niceness
 BTD5I1BMx2Q	How CPU Efficient is your App?
 Mc7hAjgFBvY	How does the Kernel manage backend Connections?
 YPorP8BsF_c	They Enabled Postgres Partitioning and their Backend fell apart
@@ -108,6 +109,7 @@ BDhSos_TZRU	Cloudflare Outage Analysis - Jun 21 2022
 8oUiOj-PJIU	Cloudflare went down - Jun 21 2022
 aBuERMIJhZk	What is a zero day attack?
 bYi9EUQ_e8Y	This project could free millions of IPv4 addresses, but is it worth it?
+yxM49iyTUU0	Sorting in Postgres 15 is 371% faster in certain cases
 7-ZB7vnpE5o	Software Engineering and Nursery Rhymes
 zaQ8uEM5ogU	The software engineer mental health
 PT_qEhesKW8	Why 0177.0.0.1 is also localhost
@@ -121,6 +123,7 @@ xpOeDGrZQ1I	New Udemy Course - Fundamentals of Networking for Effective Backends
 7lYnzRkVVLE	package.json is not enough
 CjUdp1UY3uM	The limitations of today’s SSDs | The Backend Engineering Show
 kVYgN1D2FlA	Google thinks Linux is slow to reboot, so they patched it
+hxdT_QgHUSg	The cost of Hash Tables | The Backend Engineering Show
 PWaXpM-SGj8	What a backend .. | DevTooling OnlyFans (Members only)
 L-8_CjV6sH4	Understanding Aggregate Functions Performance | The Backend Engineering Show
 JcKEnhNQHYY	It’s always Microservices - The Spotify Outage Explained (March 8 2022)

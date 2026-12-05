@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { ArrowRight, Brain, CalendarClock, Check, Compass, EyeOff, Flame, Gamepad2, Play, RefreshCw, Sparkles, Target } from "lucide-react";
+import { ArrowRight, Brain, CalendarClock, Check, Compass, EyeOff, Gamepad2, Play, RefreshCw, Sparkles, Target } from "lucide-react";
 import { dailyStreak, usePlay } from "@/lib/play";
 import { useStore } from "@/lib/store";
-import { useDue, useItems, usePlan, useMockLabels } from "@/lib/hooks";
+import { REVIEW_SESSION, useDue, useItems, usePlan, useMockLabels } from "@/lib/hooks";
 import { addDays, daysBetween, todayISO } from "@/lib/srs";
-import { AREAS, TOPICS, areaOf } from "@/content";
+import { AREAS, TOPICS, areaOf, counts } from "@/content";
 import { aiReady } from "@/lib/ai";
 import { XP } from "@/lib/gamify";
 import { AreaPill, Bar, Button, Pill, Ring, cn, fmtMin } from "@/components/ui";
@@ -54,10 +54,10 @@ function DailyPlay() {
       <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-accent/10 blur-3xl transition group-hover:bg-accent/20" />
       <div className="relative flex items-center justify-between">
         <div className="eyebrow flex items-center gap-1.5 text-accent"><Gamepad2 size={13} />Daily round</div>
-        {streak > 0 && <span className="num inline-flex items-center gap-1 rounded-full bg-lld/10 px-2 py-0.5 text-[11.5px] font-semibold text-lld"><Flame size={12} />{streak} day{streak > 1 ? "s" : ""}</span>}
+        {streak > 0 && <span className="num inline-flex items-center gap-1 rounded-full bg-lld/10 px-2 py-0.5 text-[11.5px] font-semibold text-lld"><Gamepad2 size={12} />{streak}-day round streak</span>}
       </div>
       <div className="display relative mt-2 text-xl font-semibold">{done ? `${done.score}/${done.total} today. Nice.` : "7 quick challenges, 2 minutes"}</div>
-      <p className="relative mt-1 text-[13px] leading-relaxed text-mute">{done ? "New round at midnight. Fancy a 60-second lightning round meanwhile?" : "True or false, spot the bug, put it in order, estimate. Keep your streak alive."}</p>
+      <p className="relative mt-1 text-[13px] leading-relaxed text-mute">{done ? "New round at midnight. Fancy a 60-second lightning round meanwhile?" : "True or false, spot the bug, put it in order, estimate. Keep your round streak alive."}</p>
       <div className="relative mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent">{done ? <>Open the arcade<ArrowRight size={14} className="transition group-hover:translate-x-1" /></> : <><Play size={13} fill="currentColor" />Play now</>}</div>
     </Link>
   );
@@ -73,7 +73,7 @@ export default function Today() {
   const day = plan.days.find((d) => d.date === today);
   const log = s.activity[today] ?? { min: 0, xp: 0, done: 0 };
   const target = Math.round(s.settings.hoursPerDay * 60);
-  const total = items.filter((i) => s.settings.areas[i.area]);
+  const total = items.filter((i) => s.settings.areas[i.area] && counts(i));
   const doneCount = total.filter((i) => s.progress[i.id]?.status === "done").length;
   const dayNo = Math.max(1, daysBetween(s.settings.startDate, today) + 1);
   const left = Math.max(0, daysBetween(today, plan.endDate));
@@ -84,7 +84,7 @@ export default function Today() {
   // neglected topic: started area, least recent activity. Counteracts the pull toward favourite topics.
   const neglected = useMemo(() => {
     const scored = TOPICS.filter((t) => s.settings.areas[t.area] && t.tier <= 2).map((t) => {
-      const its = items.filter((i) => i.topic === t.id);
+      const its = items.filter((i) => i.topic === t.id && counts(i));
       const d = its.filter((i) => s.progress[i.id]?.status === "done");
       const scores = its.map((i) => s.progress[i.id]?.score).filter((x): x is number => x != null);
       const last = Math.max(0, ...its.map((i) => s.progress[i.id]?.updated ?? 0));
@@ -92,7 +92,7 @@ export default function Today() {
     });
     const weak = scored.filter((x) => x.avg !== null && x.avg < 60).sort((a, b) => a.avg! - b.avg!)[0];
     const stale = scored.filter((x) => x.started && x.ratio < 1 && Date.now() - x.last > 5 * 86400000).sort((a, b) => a.last - b.last)[0];
-    return weak ? { ...weak, why: `Your average review score here is ${Math.round(weak.avg!)}.` } : stale ? { ...stale, why: `Untouched for ${Math.round((Date.now() - stale.last) / 86400000)} days and only ${Math.round(stale.ratio * 100)}% done.` } : null;
+    return weak ? { ...weak, why: `Your average score here (quizzes and AI reviews) is ${Math.round(weak.avg!)}.` } : stale ? { ...stale, why: `Untouched for ${Math.round((Date.now() - stale.last) / 86400000)} days and only ${Math.round(stale.ratio * 100)}% done.` } : null;
   }, [items, s.progress, s.settings.areas]);
 
   const queue = day?.items ?? [];
@@ -165,10 +165,10 @@ export default function Today() {
           <Link href="/review" className={cn("card card-hover block p-5", due.length && "border-accent/40")}>
             <div className="flex items-center justify-between">
               <div className="eyebrow flex items-center gap-1.5"><RefreshCw size={13} />Spaced review</div>
-              {due.length > 0 && <Pill color="var(--color-accent)">{due.length} due</Pill>}
+              {due.length > 0 && <Pill color="var(--color-accent)">{Math.min(REVIEW_SESSION, due.length)} today</Pill>}
             </div>
-            <div className="display mt-2 text-xl font-semibold">{due.length ? `${due.length} item${due.length > 1 ? "s" : ""} about to fade` : "Memory is fresh"}</div>
-            <p className="mt-1 text-[13px] leading-relaxed text-mute">{due.length ? `About ${fmtMin(due.length * 4)}. Reviews are shown blind and mixed across topics, so you practise recognising the pattern, not just executing it.` : "Completed items come back here right before you would forget them."}</p>
+            <div className="display mt-2 text-xl font-semibold">{due.length ? `${Math.min(REVIEW_SESSION, due.length)} card${due.length > 1 ? "s" : ""} to review` : "Memory is fresh"}</div>
+            <p className="mt-1 text-[13px] leading-relaxed text-mute">{due.length ? `About ${fmtMin(Math.min(REVIEW_SESSION, due.length) * 3)}.${due.length > REVIEW_SESSION ? ` ${due.length - REVIEW_SESSION} more wait for later sessions.` : ""} Reviews are shown blind and mixed across topics, so you practise recognising the pattern, not just executing it.` : "Completed items come back here right before you would forget them."}</p>
           </Link>
           <DailyPlay />
           <WarmUp />
