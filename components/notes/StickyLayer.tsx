@@ -40,7 +40,7 @@ export function StickyLayer() {
   useEffect(() => { setHost(notesRoot()); setOpen(new Set()); setDraft(null); setPlacing(false); }, [path]);
 
   const notes = useMemo(() => {
-    const list = Object.values(all).filter((n) => n.kind === "sticky" && !n.deleted && n.page === path);
+    const list = Object.values(all).filter((n) => n.kind === "adhoc" && !n.deleted && n.page === path);
     return draft && !list.some((n) => n.id === draft.id) ? [...list, draft] : list;
   }, [all, path, draft]);
 
@@ -92,7 +92,7 @@ export function StickyLayer() {
 
   const create = useCallback((a: Anchor, blocks?: NoteBlock[]) => {
     const now = Date.now();
-    const n: PortalNote = { id: uid(), kind: "sticky", page: path, topic: pageInfo(path).topic, blocks: [{ id: uid(), t: "text", md: "" }, ...(blocks ?? [])], color: lastColor(), anchor: { ...a, fy: Math.max(0, a.fy) }, created: now, updated: now };
+    const n: PortalNote = { id: uid(), kind: "adhoc", page: path, topic: pageInfo(path).topic, blocks: [{ id: uid(), t: "text", md: "" }, ...(blocks ?? [])], color: lastColor(), anchor: { ...a, fy: Math.max(0, a.fy) }, created: now, updated: now };
     if (blocks?.length) upsert(n); else setDraft(n);
     setHidden(false);
     setOpen(new Set([n.id]));

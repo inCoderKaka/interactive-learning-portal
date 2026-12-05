@@ -346,6 +346,7 @@ function listen(on: boolean) {
 /** Start reading the page, from the block containing `from` (and the sentence at `offset` within it) or from the top. */
 export function start(from?: Element | null, offset?: number) {
   initPrefs();
+  only = false;
   stopSpeech();
   scope = (from?.closest("[data-read-scope]") as Element | null) ?? document.querySelector("[data-read-scope]");
   stepCache.clear();
@@ -379,6 +380,7 @@ function stopSpeech() {
 }
 
 export function pause() {
+  if (only) { only = false; stop(); return; }
   const st = useReader.getState().status;
   if (st !== "playing" && st !== "loading") return;
   set({ status: "paused" });
@@ -445,12 +447,34 @@ export function recenter() {
 
 export function stop() {
   gen++;
+  only = false;
   stopSpeech();
   pausedAt = null;
   clearHighlights();
   listen(false);
   set({ status: "idle", caption: "", focus: null, waitLabel: "", thinking: false, block: 0, total: 0, notice: "" });
 }
+
+/** "Read this" (req4): read just the selected text, sentence by sentence, then stop. Pause ends it. */
+export function readOnly(text: string) {
+  initPrefs();
+  stopSpeech();
+  const my = ++gen;
+  const t = text.replace(/\s+/g, " ").trim();
+  if (!t) return;
+  set({ status: "playing", caption: "", notice: "", focus: null, block: 0, total: 0 });
+  only = true;
+  void (async () => {
+    for (const [s, e] of splitSentences(t)) {
+      if (my !== gen) return;
+      set({ caption: t.slice(s, e) });
+      current = speak(speakable(t.slice(s, e)), prefs(), () => {});
+      await current.done;
+    }
+    if (my === gen) { only = false; set({ status: "idle", caption: "" }); }
+  })();
+}
+let only = false;
 
 /** Words and blocks on the current page, for the "Listen · 12 min" estimate. */
 export function pageStats(root: Element | null): { words: number; blocks: number } {

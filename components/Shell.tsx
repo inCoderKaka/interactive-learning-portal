@@ -16,6 +16,7 @@ import { Breather, FocusChip } from "./Focus";
 import { ReaderRoot } from "./reader/Reader";
 import { LevelUp } from "./Juice";
 import { StickyLayer } from "./notes/StickyLayer";
+import { SelectionMenu } from "./select/SelectionMenu";
 import { ImportPill } from "./notes/ImportPill";
 import { Ring, cn } from "./ui";
 
@@ -202,6 +203,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <Celebration />
       <LevelUp />
       {ready && <StickyLayer />}
+      {ready && <SelectionMenu />}
       {ready && <Suspense><ImportPill /></Suspense>}
       <Breather />
       <ReaderRoot />

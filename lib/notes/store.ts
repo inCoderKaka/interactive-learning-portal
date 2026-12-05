@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
 import { idbAll, idbClear, idbPut, idbPutMany } from "./idb";
 import { uploadMedia } from "./media";
+import { normalizeNote } from "./hierarchy";
 import type { NoteBlock, PortalNote } from "./types";
 import { uid } from "./types";
 
@@ -40,7 +41,7 @@ async function flushPush() {
   const batch = [...pushQueue.values()];
   pushQueue.clear();
   for (let i = 0; i < batch.length; i += 100) {
-    const rows = batch.slice(i, i + 100).map((n) => ({ user_id: u, id: n.id, data: n, updated_at: new Date(n.updated).toISOString() }));
+    const rows = batch.slice(i, i + 100).map((n) => ({ user_id: u, id: n.id, data: { ...n, user: u }, updated_at: new Date(n.updated).toISOString() }));
     const { error } = await sb.from("portal_notes").upsert(rows);
     if (error) {
       if (/portal_notes|relation|schema cache/i.test(error.message)) useNotes.setState({ cloudMissing: true });
@@ -60,13 +61,16 @@ async function syncNotes() {
     return;
   }
   const local = { ...useNotes.getState().notes };
-  const remote = new Map((data ?? []).map((r) => [r.id as string, r.data as PortalNote]));
+  // req4: older notes get their classification (area, chapter, article) and "sticky" becomes "adhoc"
+  const migrated: PortalNote[] = [];
+  const remote = new Map((data ?? []).map((r) => { const raw = r.data as PortalNote, n = normalizeNote(raw); if (n !== raw) migrated.push(n); return [r.id as string, n]; }));
   const toSave: [string, PortalNote][] = [];
   for (const [id, r] of remote) if (!local[id] || r.updated > local[id].updated) { local[id] = r; toSave.push([id, r]); }
   const toPush = Object.values(local).filter((n) => !remote.has(n.id) || remote.get(n.id)!.updated < n.updated);
   useNotes.setState({ notes: local });
   if (toSave.length) await idbPutMany("notes", toSave).catch(() => {});
-  if (toPush.length) schedulePush(toPush);
+  const again = migrated.filter((n) => !toPush.some((p) => p.id === n.id) && local[n.id] === n);
+  if (toPush.length || again.length) schedulePush([...toPush, ...again]);
 }
 
 let started = false;
@@ -81,7 +85,11 @@ export const useNotes = create<NotesState>()((set, get) => ({
     if (started || typeof window === "undefined") return;
     started = true;
     idbAll<PortalNote>("notes")
-      .then((all) => set({ notes: Object.fromEntries(all.map((n) => [n.id, n])), ready: true }))
+      .then((all) => {
+        const norm = all.map(normalizeNote), changed = norm.filter((n, i) => n !== all[i]);
+        set({ notes: Object.fromEntries(norm.map((n) => [n.id, n])), ready: true });
+        if (changed.length) { void idbPutMany("notes", changed.map((n) => [n.id, n])); schedulePush(changed); }
+      })
       .catch(() => set({ ready: true }));
     let prev = useStore.getState().user?.id;
     if (prev) setTimeout(syncNotes, 0);
@@ -94,14 +102,16 @@ export const useNotes = create<NotesState>()((set, get) => ({
     });
   },
 
-  upsert(n) {
+  upsert(raw) {
+    const n = normalizeNote(raw);
     set((s) => ({ notes: { ...s.notes, [n.id]: n } }));
     void idbPut("notes", n.id, n);
     schedulePush([n]);
   },
 
-  upsertMany(ns) {
-    if (!ns.length) return;
+  upsertMany(raw) {
+    if (!raw.length) return;
+    const ns = raw.map(normalizeNote);
     set((s) => { const notes = { ...s.notes }; for (const n of ns) notes[n.id] = n; return { notes }; });
     void idbPutMany("notes", ns.map((n) => [n.id, n]));
     schedulePush(ns);

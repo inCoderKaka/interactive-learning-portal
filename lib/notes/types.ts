@@ -1,7 +1,10 @@
-// Portal notes: sticky notes the learner pins anywhere, and notes imported from a document.
-// One shape for both so the Notes tab, sync and search treat them alike.
+// Portal notes: ad hoc (sticky) notes the learner pins anywhere, notes saved from a text selection, and notes
+// imported from a document. One shape for all so the Notes tab, sync and search treat them alike.
+import type { Area } from "@/lib/types";
+import type { SelectionRef } from "./selection";
 
-export type NoteKind = "sticky" | "imported";
+/** "adhoc": a sticky note pinned anywhere (stored as "sticky" before req4); "selection": saved from selected text. */
+export type NoteKind = "adhoc" | "selection" | "imported";
 export type NoteColor = "lime" | "teal" | "blue" | "amber" | "pink" | "violet";
 
 export const NOTE_COLORS: { id: NoteColor; hex: string; name: string }[] = [
@@ -56,8 +59,15 @@ export interface NoteSource {
 export interface PortalNote {
   id: string;
   kind: NoteKind;
-  page: string;        // route the sticky lives on, e.g. "/learn/sliding-window"; "" for imported
+  page: string;        // route the note lives on, e.g. "/learn/sliding-window"; "" for imported
   topic: string | null; // topic id for the hierarchy; null = general / unclassified
+  // classification (req4), filled for every note by normalizeNote
+  area?: Area | null;
+  chapter?: string | null; // chapter id
+  article?: string | null; // the page the note was made for: a learn page id, or a problem / design id
+  articleKind?: "article" | "problem" | "design" | "page" | null;
+  user?: string;       // owner's user id, set when synced
+  sel?: SelectionRef & { changed?: boolean }; // selection notes: the exact passage; changed = it can't be found any more
   title?: string;
   blocks: NoteBlock[];
   color: NoteColor;
