@@ -3,13 +3,13 @@
 export const notes: Record<string, string> = {
   "recent-trends": `
 ## AI rules
-Banned: Intuit craft demo (no Copilot).
-Pilot: Google Gemini code comprehension (US, junior/mid).
-Added: Razorpay agentic coding
-Snowflake online AI interview.
+{co:intuit} Banned: Intuit craft demo (no Copilot).
+{co:google} Pilot: Google Gemini code comprehension (US, junior/mid).
+{co:razorpay} Added: Razorpay agentic coding.
+{co:snowflake} Added: Snowflake online AI interview.
 ## In person
-Google: one in-person round announced Jun 2025; India unconfirmed.
-CRED: 2-h onsite design.
+{co:google} Google: one in-person round announced Jun 2025; India unconfirmed.
+{co:cred} CRED: 2-h onsite design.
 ## Practical rounds
 Stripe bug bash + integration; Intuit craft demo; OpenAI/Anthropic multi-part; Jane Street growing problems.
 ## India
@@ -20,7 +20,7 @@ Down-levels after weak design (Google, Atlassian).
 ## ML
 Agents, GenAI, batch inference, model distribution.
 ## Access
-Referral-only roles (Zomato SDE-2).
+{co:zomato} Referral-only roles (Zomato SDE-2).
 ## Unchanged
 45-min rounds; communication; follow-ups; stories.
 `,

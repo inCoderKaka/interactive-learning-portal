@@ -6,7 +6,8 @@ import { Check, ChevronRight, ChevronsDownUp, FileText, Flag, Folder, FolderOpen
 import { useStore } from "@/lib/store";
 import { areaOf } from "@/content";
 import { cn } from "../ui";
-import { buildTree, pagesUnder, type TNode } from "./model";
+import { useHidden } from "@/lib/focus";
+import { buildTree, pagesUnder, pruneTree, type TNode } from "./model";
 
 const OPEN_KEY = "ascent:tree:open";
 export const RUN_KEY = "ascent:revise-run";
@@ -32,6 +33,8 @@ export function TopicTree({ current, compact = false, onNavigate, heading, actio
   const [open, setOpen] = useState<Set<string>>(() => new Set());
   const [focus, setFocus] = useState<string>("");
   const rootRef = useRef<HTMLUListElement>(null);
+  const hidden = useHidden();
+  const base = useMemo(() => pruneTree(tree(), hidden), [hidden]);
 
   // restore expansion, and open the path to the current page
   useEffect(() => {
@@ -58,14 +61,14 @@ export function TopicTree({ current, compact = false, onNavigate, heading, actio
   // filter: a matching node keeps its whole subtree; otherwise it stays only for matching descendants
   const query = q.trim().toLowerCase();
   const visibleTree = useMemo(() => {
-    if (!query) return tree();
+    if (!query) return base;
     const keep = (n: TNode): TNode | null => {
       if (n.label.toLowerCase().includes(query)) return n;
       const kids = (n.children ?? []).map(keep).filter(Boolean) as TNode[];
       return kids.length ? { ...n, children: kids } : null;
     };
-    return tree().map(keep).filter(Boolean) as TNode[];
-  }, [query]);
+    return base.map(keep).filter(Boolean) as TNode[];
+  }, [query, base]);
 
   const matches = (n: TNode) => !!query && n.label.toLowerCase().includes(query);
   const isOpen = (n: TNode) => open.has(n.id) || (!!query && !matches(n) && !!n.children?.length);
@@ -88,10 +91,10 @@ export function TopicTree({ current, compact = false, onNavigate, heading, actio
       m.set(n.id, [d, t]);
       return [d, t];
     };
-    tree().forEach(walk);
+    base.forEach(walk);
     return m;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [progress]);
+  }, [progress, base]);
 
   const go = (href?: string) => { if (href) { router.push(href); onNavigate?.(); } };
   /** Revise a node: a leaf opens its sheet; a folder runs through every sheet under it. */

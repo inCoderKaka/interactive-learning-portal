@@ -208,8 +208,16 @@ export interface Settings {
   visuals?: VisualPrefs; // which visuals, animations and interactions to show
   glossary?: boolean; // hover definitions on technical words (default on)
   areas: Record<Area, boolean>;
+  companies?: string[]; // company focus (req4): undefined = every company; see lib/focus.ts
+  play?: PlayPrefs; // play tab filters (req4)
   ai?: AiSettingsPatch; // developer mode and voice; merged with defaults by getAi()
   mockBookings?: MockBooking[]; // scheduled mocks (MI-X-4); synced with the profile
+}
+
+/** Play tab filters (req4): which areas, and whether to ask only about pages you've covered. */
+export interface PlayPrefs {
+  areas?: Area[]; // undefined = the areas you study (settings.areas)
+  scope?: "covered" | "all"; // default "covered": pages marked done or in progress
 }
 
 /** Visual preferences: a global level plus per-visual overrides (ids are widget ids). */

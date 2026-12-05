@@ -18,6 +18,7 @@ import { useStore } from "@/lib/store";
 import { cloudEnabled } from "@/lib/supabase";
 import { defaultLoop } from "@/lib/interview/core/loop";
 import { COMPANIES, companyById } from "@/lib/interview/core/companies";
+import { useFocus } from "@/lib/focus";
 import { flowsFor, privacyBlocker } from "@/lib/interview/privacy";
 import { agoraReady, getAgora } from "@/lib/interview/providers/keys";
 import { CalendarPlus, ShieldCheck } from "lucide-react";
@@ -126,6 +127,11 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
   const privacyWhy = privacyBlocker(settings);
   const flows = useMemo(() => flowsFor(cfg, settings, !!user), [cfg, settings, user]);
   const plan = isLoop ? defaultLoop(cfg.level, "preview", cfg.company) : null;
+  // company focus: offer only the companies in focus (all of them when none of the focus has a mock style)
+  const focus = useFocus();
+  const coList = useMemo(() => { const l = COMPANIES.filter((c) => !focus || focus.has(c.id)); return l.length ? l : COMPANIES; }, [focus]);
+  const coId = coList.some((c) => c.id === (cfg.company ?? "google")) ? (cfg.company ?? "google") : coList[0].id;
+  useEffect(() => { if (coId !== (cfg.company ?? "google")) set({ company: coId }); }, [coId, cfg.company]);
 
   const recs = useMemo(() => recommendMocks({ items, progress, attempts, areas: settings.areas }), [items, progress, attempts, settings.areas]);
   const questions = useMemo(() => allQuestions(cfg.kind, custom), [cfg.kind, custom]);
@@ -185,7 +191,7 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
         </Group>
 
         {(cfg.kind === "behavioral" || isLoop) && !isPeer && !isRev && (<Group label="Company" hint={isLoop ? "the loop follows this company's onsite" : "style, values and scorecard"}>
-          <div className="flex flex-wrap gap-1.5">{COMPANIES.map((c) => <Chip key={c.id} on={(cfg.company ?? "google") === c.id} onClick={() => set({ company: c.id })}>{c.name}</Chip>)}</div>
+          <div className="flex flex-wrap gap-1.5">{coList.map((c) => <Chip key={c.id} on={coId === c.id} onClick={() => set({ company: c.id })}>{c.name}</Chip>)}</div>
           <p className="mt-2 text-[12.5px] leading-relaxed text-mute">{companyById(cfg.company).name}: {companyById(cfg.company).round}. Judged on {companyById(cfg.company).dims.map((d) => d.label.toLowerCase()).join(", ")}.</p>
         </Group>)}
 

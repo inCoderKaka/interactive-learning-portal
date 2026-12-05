@@ -8,6 +8,7 @@ import { useStore } from "@/lib/store";
 import { REVIEW_SESSION, useDue, useItems, usePlan, useMockLabels } from "@/lib/hooks";
 import { addDays, daysBetween, todayISO } from "@/lib/srs";
 import { AREAS, TOPICS, areaOf, counts } from "@/content";
+import { useHidden } from "@/lib/focus";
 import { aiReady } from "@/lib/ai";
 import { XP } from "@/lib/gamify";
 import { AreaPill, Bar, Button, Pill, Ring, cn, fmtMin } from "@/components/ui";
@@ -66,6 +67,7 @@ function DailyPlay() {
 export default function Today() {
   const s = useStore();
   const items = useItems();
+  const hidden = useHidden();
   const plan = usePlan();
   const mockLabels = useMockLabels();
   const due = useDue();
@@ -83,7 +85,7 @@ export default function Today() {
 
   // neglected topic: started area, least recent activity. Counteracts the pull toward favourite topics.
   const neglected = useMemo(() => {
-    const scored = TOPICS.filter((t) => s.settings.areas[t.area] && t.tier <= 2).map((t) => {
+    const scored = TOPICS.filter((t) => s.settings.areas[t.area] && !hidden.has(t.id) && t.tier <= 2).map((t) => {
       const its = items.filter((i) => i.topic === t.id && counts(i));
       const d = its.filter((i) => s.progress[i.id]?.status === "done");
       const scores = its.map((i) => s.progress[i.id]?.score).filter((x): x is number => x != null);
@@ -93,7 +95,7 @@ export default function Today() {
     const weak = scored.filter((x) => x.avg !== null && x.avg < 60).sort((a, b) => a.avg! - b.avg!)[0];
     const stale = scored.filter((x) => x.started && x.ratio < 1 && Date.now() - x.last > 5 * 86400000).sort((a, b) => a.last - b.last)[0];
     return weak ? { ...weak, why: `Your average score here (quizzes and AI reviews) is ${Math.round(weak.avg!)}.` } : stale ? { ...stale, why: `Untouched for ${Math.round((Date.now() - stale.last) / 86400000)} days and only ${Math.round(stale.ratio * 100)}% done.` } : null;
-  }, [items, s.progress, s.settings.areas]);
+  }, [items, s.progress, s.settings.areas, hidden]);
 
   const queue = day?.items ?? [];
   const next = queue.find((i) => s.progress[i.id]?.status !== "done");

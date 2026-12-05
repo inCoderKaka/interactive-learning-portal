@@ -6,6 +6,7 @@ import { Check, Layers, List, ListTree, Orbit } from "lucide-react";
 import { TopicTree } from "@/components/tree/TopicTree";
 import { useStore } from "@/lib/store";
 import { useItems } from "@/lib/hooks";
+import { useHidden } from "@/lib/focus";
 import { AREAS, SUBTOPICS, TOPICS, chapterMinutes, counts, subsOf } from "@/content";
 import { PageHead, Pill, Ring, Tabs, cn, fmtMin } from "@/components/ui";
 import { FlashDeck } from "@/components/Flashcards";
@@ -17,21 +18,24 @@ const TIER = { 1: "Must know", 2: "Expected", 3: "Stretch" } as const;
 export default function Learn() {
   const progress = useStore((s) => s.progress);
   const items = useItems();
+  const hidden = useHidden();
+  const chapters = useMemo(() => TOPICS.filter((t) => !hidden.has(t.id)), [hidden]);
+  const pageCount = useMemo(() => SUBTOPICS.filter((s) => !hidden.has(s.id) && !hidden.has(s.chapter!)).length, [hidden]);
   const [view, setView] = useState<"map" | "list" | "tree" | "cards">("map");
-  const stars = useMemo<StarInfo[]>(() => TOPICS.map((topic) => {
+  const stars = useMemo<StarInfo[]>(() => chapters.map((topic) => {
     const its = items.filter((i) => i.topic === topic.id && counts(i));
     const done = its.filter((i) => progress[i.id]?.status === "done").length;
     return { topic, total: its.length, done, mastery: done / Math.max(1, its.length) };
-  }), [items, progress]);
+  }), [chapters, items, progress]);
   // a topic is "started" once its lesson or any of its exercises has been opened; used to offer a "started only" deck
   const started = useMemo(() => new Set(items.filter((i) => progress[i.id]).map((i) => i.topic)), [items, progress]);
-  const cardTopics = useMemo(() => TOPICS.filter((t) => t.cards?.length), []);
+  const cardTopics = useMemo(() => chapters.filter((t) => t.cards?.length), [chapters]);
   const cardCount = cardTopics.reduce((n, t) => n + (t.cards?.length ?? 0), 0);
   const startedCards = cardTopics.filter((t) => started.has(t.id)).reduce((n, t) => n + (t.cards?.length ?? 0), 0);
 
   return (
     <div>
-      <PageHead eyebrow="Curriculum" title="The whole mountain" sub={`${TOPICS.length} chapters, ${SUBTOPICS.length} in-depth pages and ${items.filter((i) => counts(i) && (i.kind === "problem" || i.kind === "design")).length} exercises covering what a Google L4/L5 loop expects. Each star is a chapter: it brightens as you master it.`}
+      <PageHead eyebrow="Curriculum" title="The whole mountain" sub={`${chapters.length} chapters, ${pageCount} in-depth pages and ${items.filter((i) => counts(i) && (i.kind === "problem" || i.kind === "design")).length} exercises covering what a Google L4/L5 loop expects. Each star is a chapter: it brightens as you master it.`}
         right={<Tabs value={view} onChange={setView} tabs={[{ id: "map", label: <span className="flex items-center gap-1.5"><Orbit size={14} />Map</span> }, { id: "list", label: <span className="flex items-center gap-1.5"><List size={14} />List only</span> }, { id: "tree", label: <span className="flex items-center gap-1.5"><ListTree size={14} />Tree</span> }, { id: "cards", label: <span className="flex items-center gap-1.5"><Layers size={14} />Flashcards{cardCount > 0 && <span className="num text-faint">{cardCount}</span>}</span> }]} />} />
 
       {view === "map" && (

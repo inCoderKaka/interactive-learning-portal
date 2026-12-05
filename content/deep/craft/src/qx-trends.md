@@ -21,35 +21,56 @@ Several shops on the same street started checking ID at the door in the same yea
 
 ## 1. AI tools: banned in some rounds, part of the test in others
 
-- **Banned:** Intuit's craft demo told candidates to disable Copilot and every AI extension ([Intuit](/learn/intuit-experiences)).
-- **Being piloted:** Google confirmed a US pilot where some junior and mid-level candidates use Gemini in a code-comprehension round, alongside a normal coding round ([Google](/learn/google-experiences)).
-- **Added:** Razorpay reported an "agentic coding" round in 2026 ([Razorpay](/learn/razorpay-questions)); Snowflake reported a short online AI interview ([Snowflake](/learn/snowflake-questions)).
+- {co:intuit} **Banned:** Intuit's craft demo told candidates to disable Copilot and every AI extension ([Intuit](/learn/intuit-experiences)).
+- {co:google} **Being piloted:** Google confirmed a US pilot where some junior and mid-level candidates use Gemini in a code-comprehension round, alongside a normal coding round ([Google](/learn/google-experiences)).
+- {co:razorpay} **Added:** Razorpay reported an "agentic coding" round in 2026 ([Razorpay](/learn/razorpay-questions)).
+- {co:snowflake} **Added:** Snowflake reported a short online AI interview ([Snowflake](/learn/snowflake-questions)).
 
 **What to do:** practise both ways: plain-editor coding with no help, and directing an AI tool while reviewing every line it writes. Ask the recruiter which applies.
 
 ## 2. In-person rounds are back, unevenly
 
-Google's CEO said in June 2025 that at least one in-person round would be added to check fundamentals. No India candidate in the Google sample reported one; CRED ran a two-hour onsite design round ([CRED](/learn/cred-questions)). **Ask the recruiter.**
+- {co:google} Google's CEO said in June 2025 that at least one in-person round would be added to check fundamentals. No India candidate in the Google sample reported one ([Google](/learn/google-experiences)).
+- {co:cred} CRED ran a two-hour onsite design round ([CRED](/learn/cred-questions)).
+
+**Ask the recruiter.**
 
 ## 3. Practical rounds replace puzzles at many companies
 
-Stripe's bug bash and integration round, Intuit's craft demo, OpenAI's and Anthropic's multi-part coding, and Jane Street's growing problems all test work-like skills ([Stripe](/learn/stripe-questions), [OpenAI](/learn/openai-questions)). **Practise in unfamiliar codebases and on problems that grow.**
+- {co:stripe} Stripe: a bug bash and an integration round ([Stripe](/learn/stripe-questions)).
+- {co:intuit} Intuit: the craft demo ([Intuit](/learn/intuit-experiences)).
+- {co:openai,anthropic} OpenAI and Anthropic: multi-part coding problems ([OpenAI](/learn/openai-questions), [Anthropic](/learn/anthropic-questions)).
+- {co:jane-street} Jane Street: problems that grow as you solve them ([Jane Street](/learn/jane-street-questions)).
+
+All of these test work-like skills. **Practise in unfamiliar codebases and on problems that grow.**
 
 ## 4. India: machine coding and LLD almost everywhere
 
-Flipkart, Uber, PhonePe, Razorpay, Swiggy, Meesho and Groww open or centre their loops on machine coding; Microsoft, Adobe and Salesforce add LLD even at mid level, sometimes after being told there wouldn't be any ([Flipkart](/learn/flipkart-questions), [Salesforce](/learn/salesforce-questions)). **Do at least five timed machine-coding runs before an India loop.**
+- {co:flipkart,uber,phonepe,razorpay,swiggy,meesho,groww} Machine coding opens or centres the loop at Flipkart, Uber, PhonePe, Razorpay, Swiggy, Meesho and Groww ([Flipkart](/learn/flipkart-questions)).
+- {co:microsoft,adobe,salesforce} Microsoft, Adobe and Salesforce add LLD even at mid level, sometimes after being told there wouldn't be any ([Salesforce](/learn/salesforce-questions)).
+
+**Do at least five timed machine-coding runs before an India loop.**
 
 ## 5. Design goes deeper, and levels move
 
-Meta candidates call design the round that surprises them; Google and Atlassian candidates were down-levelled after weaker design rounds ([Meta](/learn/meta-experiences), [Atlassian](/learn/atlassian-questions)). **Volunteer one deep dive per design round.**
+- {co:meta} Meta candidates call design the round that surprises them ([Meta](/learn/meta-experiences)).
+- {co:google,atlassian} Google and Atlassian candidates were down-levelled after weaker design rounds ([Atlassian](/learn/atlassian-questions)).
+
+**Volunteer one deep dive per design round.**
 
 ## 6. ML loops turned LLM-flavoured
 
-Amazon applied scientists were asked to design an agentic recommender and a Copilot-style agent; Google ML engineers got a generative-AI design; Anthropic asks about batch inference and model distribution ([Amazon](/learn/amazon-experiences), [Anthropic](/learn/anthropic-questions)). **Do at least two GenAI designs alongside classic ML ones.**
+- {co:amazon} Amazon applied scientists were asked to design an agentic recommender and a Copilot-style agent ([Amazon](/learn/amazon-experiences)).
+- {co:google} Google ML engineers got a generative-AI design ([Google](/learn/google-experiences)).
+- {co:anthropic} Anthropic asks about batch inference and model distribution ([Anthropic](/learn/anthropic-questions)).
+
+**Do at least two GenAI designs alongside classic ML ones.**
 
 ## 7. Getting in the door
 
-Some firms took applications only through referrals (Zomato SDE-2, Nov 2025). Referrals already convert far better than cold applications (see [referrals](/learn/referrals-outreach)).
+- {co:zomato} Some firms took applications only through referrals (Zomato SDE-2, Nov 2025).
+
+Referrals already convert far better than cold applications (see [referrals](/learn/referrals-outreach)).
 
 ## 8. Things that did not change
 
@@ -57,9 +78,9 @@ Some firms took applications only through referrals (Zomato SDE-2, Nov 2025). Re
 
 --- revise
 ### AI and format
-? Which company told candidates to disable Copilot in 2025? :: Intuit (craft demo).
-? What AI pilot did Google confirm in 2026? :: Gemini-assisted code comprehension for some US junior/mid candidates.
-? Which Indian company reported an agentic coding round in 2026? :: Razorpay.
+{co:intuit} ? Which company told candidates to disable Copilot in 2025? :: Intuit (craft demo).
+{co:google} ? What AI pilot did Google confirm in 2026? :: Gemini-assisted code comprehension for some US junior/mid candidates.
+{co:razorpay} ? Which Indian company reported an agentic coding round in 2026? :: Razorpay.
 ? How should you practise given mixed AI rules? :: Both ways: plain editor, and directing and reviewing an AI tool.
 
 ### Shapes
@@ -70,12 +91,13 @@ Some firms took applications only through referrals (Zomato SDE-2, Nov 2025). Re
 
 --- notes
 ## AI rules
-Banned: Intuit craft demo (no Copilot).
-Pilot: Google Gemini code comprehension (US, junior/mid).
-Added: Razorpay agentic coding; Snowflake online AI interview.
+{co:intuit} Banned: Intuit craft demo (no Copilot).
+{co:google} Pilot: Google Gemini code comprehension (US, junior/mid).
+{co:razorpay} Added: Razorpay agentic coding.
+{co:snowflake} Added: Snowflake online AI interview.
 ## In person
-Google: one in-person round announced Jun 2025; India unconfirmed.
-CRED: 2-h onsite design.
+{co:google} Google: one in-person round announced Jun 2025; India unconfirmed.
+{co:cred} CRED: 2-h onsite design.
 ## Practical rounds
 Stripe bug bash + integration; Intuit craft demo; OpenAI/Anthropic multi-part; Jane Street growing problems.
 ## India
@@ -86,7 +108,7 @@ Down-levels after weak design (Google, Atlassian).
 ## ML
 Agents, GenAI, batch inference, model distribution.
 ## Access
-Referral-only roles (Zomato SDE-2).
+{co:zomato} Referral-only roles (Zomato SDE-2).
 ## Unchanged
 45-min rounds; communication; follow-ups; stories.
 

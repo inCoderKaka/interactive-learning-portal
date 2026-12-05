@@ -13,6 +13,8 @@ import { References } from "@/components/References";
 import { DesignVideos } from "@/components/VideoLibrary";
 import { useVideoData } from "@/lib/videos";
 import { AskedAt } from "@/components/companies/CompanyBank";
+import { companiesOfRef } from "@/lib/companies";
+import { useFocus } from "@/lib/focus";
 import { PathsMap } from "@/components/interview/PathsMap";
 import { interviewById, isUnlocked, missing, mockHref } from "@/lib/interviews";
 import { Mic } from "lucide-react";
@@ -27,6 +29,7 @@ const ClassDiagram = dynamic(() => import("@/components/Diagrams").then((m) => m
 export default function DesignPage() {
   const { id } = useParams<{ id: string }>();
   const d = designById.get(id);
+  const focus = useFocus();
   const items = useItems();
   const item = useMemo(() => items.find((i) => i.id === id), [items, id]);
   const settings = useStore((s) => s.settings);
@@ -110,7 +113,7 @@ export default function DesignPage() {
           <AreaPill area={d.area} />
           <Pill className="border-line text-mute">{d.tier === 1 ? "Must know" : d.tier === 2 ? "Expected" : "Stretch"}</Pill>
           <Pill className="border-line text-mute">{fmtMin(d.est)}</Pill>
-          {d.extra && <Pill className="border-line text-mute">Company question · practice only</Pill>}
+          {d.extra && (!focus || companiesOfRef(d.id).some((c) => focus.has(c))) && <Pill className="border-line text-mute">Company question · practice only</Pill>}
           {prog?.status === "done" && <Pill color="var(--color-ok)"><Check size={12} />Done</Pill>}
           {avg !== null && <Pill color="var(--color-hld)">avg score {avg}</Pill>}
         </div>

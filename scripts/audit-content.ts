@@ -13,7 +13,7 @@ import { COMPANY_LIST, QUESTION_PAGES, EXPERIENCE_PAGES } from "@/content/compan
 import { OUTLINE } from "@/content/outline";
 import { DEEP } from "@/content/deep";
 import { parseRevise } from "@/lib/revise-parse";
-import { buildMeta } from "./deep-meta";
+import { buildMeta, buildTermPages } from "./deep-meta";
 import { DESIGN_REFS, LC, PROBLEM_VIDEO, TOPIC_REFS } from "@/content/refs";
 import { REF_HOMES } from "@/content/ref-homes";
 import { AI_REFS } from "@/content/ai/refs";
@@ -124,7 +124,7 @@ void QUESTION_PAGES; void EXPERIENCE_PAGES;
 
 // ---- arcade games (session 11) ----
 for (const g of GAMES) {
-  const es = g.build();
+  const es = g.build({ areas: new Set(["dsa", "hld", "lld", "ai", "craft"]), covered: null }, null);
   if (es.length < 5) err(`game ${g.id}: only ${es.length} questions`);
   es.forEach((e, i) => { if (!topicById.has(e.topic)) err(`game ${g.id} #${i + 1}: topic ${e.topic} missing`); for (const m of checkDrill(e.d)) err(`game ${g.id} #${i + 1} (${e.d.kind}): ${m}`); });
 }
@@ -197,6 +197,8 @@ for (const t of SUBTOPICS) {
   for (const w of d.widgets ?? []) if (!WIDGETS.has(w)) err(`${at}: widget "${w}" is not registered`);
   for (const m of d.lesson.matchAll(/\[\[widget:([\w-]+)\]\]/g)) if (!WIDGETS.has(m[1])) err(`${at}: lesson widget "${m[1]}" is not registered`);
   for (const m of d.lesson.matchAll(/\]\(\/learn\/([\w-]+)\)/g)) if (!topicById.has(m[1])) err(`${at}: link to /learn/${m[1]} which is not a page`);
+  // company-focus markers (lib/focus.ts): {co:a,b} at a line start must name registry companies
+  for (const txt of [d.lesson, d.revise ?? "", d.notes ?? ""]) for (const m of txt.matchAll(/\{co:([a-z0-9,-]+)\}/g)) for (const co of m[1].split(",")) if (!COMPANY_LIST.some((c) => c.id === co)) err(`${at}: {co:${co}} is not a registry company`);
   for (const p of d.prereq ?? []) if (!topicById.has(p)) err(`${at}: prereq "${p}" is not a page`);
   for (const n of d.problems ?? []) if (!lcKnown.has(n)) err(`${at}: LeetCode ${n} does not exist`);
 }
@@ -224,6 +226,7 @@ for (const [ch, homes] of Object.entries(REF_HOMES)) {
   }
   const fresh = JSON.stringify(await buildMeta()), stored = JSON.stringify(JSON.parse(readFileSync("content/deep/meta.json", "utf8")));
   if (fresh !== stored) err("content/deep/meta.json is stale: run npm run deep:meta");
+  if (JSON.stringify(await buildTermPages()) !== JSON.stringify(JSON.parse(readFileSync("content/games/term-pages.json", "utf8")))) err("content/games/term-pages.json is stale: run npm run deep:meta");
   let checked = 0;
   if (process.argv.includes("--net")) checked = await net();
   for (const w of warns) console.log(`warn  ${w}`);

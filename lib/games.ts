@@ -12,20 +12,27 @@ import { PROBLEMS, topicById } from "@/content";
 import { BIGO } from "@/content/games/bigo";
 import { NUMBERS } from "@/content/games/numbers";
 import { TRIVIA } from "@/content/games/trivia";
+import TERM_PAGES from "@/content/games/term-pages.json";
 import { shuffle } from "./drills";
-import type { Entry } from "./play";
+import { inScope, type Entry, type Scope } from "./play";
+import { PAGE_COS, type Focus } from "./focus";
 import type { Area, Drill } from "./types";
 
 export type GameId = "bigo" | "pattern" | "numbers" | "terms" | "trivia";
-export interface GameDef { id: GameId; title: string; blurb: string; mode: "lightning" | "survival" | "topic"; color: string; build: (area?: Area) => Entry[] }
+/**
+ * `areas`: the game shows only when one of these areas is selected (empty = any area). `build` returns the entries in
+ * scope (selected areas, covered pages, company focus); an empty result means "nothing covered yet" for that game.
+ */
+export interface GameDef { id: GameId; title: string; blurb: string; mode: "lightning" | "survival" | "topic"; color: string; areas: Area[]; needs?: string; build: (sc: Scope, focus: Focus) => Entry[] }
+const TERM_PAGE = TERM_PAGES as Record<string, string>;
 
 const firstSentence = (s: string, max = 150) => { const t = s.split(/(?<=[.!?])\s/)[0]; return t.length > max ? t.slice(0, max - 1).trimEnd() + "…" : t; };
 
 /** Pattern spotter: each curated problem's own (hand-written) statement → its technique page, with three wrong pages. */
-export function patternDrills(): Entry[] {
+export function patternDrills(sc?: Scope): Entry[] {
   const withPage = PROBLEMS.filter((p) => p.statement && p.sub && topicById.get(p.sub));
   const pages = [...new Set(withPage.map((p) => p.sub!))];
-  return withPage.map((p) => {
+  return withPage.filter((p) => !sc || inScope(p.sub!, sc)).map((p) => {
     const right = topicById.get(p.sub!)!;
     const others = shuffle(pages.filter((x) => x !== p.sub && topicById.get(x)!.chapter !== right.chapter)).slice(0, 3).map((x) => topicById.get(x)!.title);
     const options = shuffle([right.title, ...others]);
@@ -34,9 +41,9 @@ export function patternDrills(): Entry[] {
   });
 }
 
-/** Term match: four glossary terms of one area against short definitions. */
-export function termDrills(area?: Area, rounds = 30): Entry[] {
-  const fits = (g: Gloss) => (!area || g.area === area || (!g.area && area === "hld")) && g.t.length <= 28;
+/** Term match: four glossary terms from the scope's areas (and, in covered mode, from pages you've covered). */
+export function termDrills(sc?: Scope, rounds = 30): Entry[] {
+  const fits = (g: Gloss) => g.t.length <= 28 && (!sc || (sc.areas.has(g.area ?? "hld") && (!sc.covered || sc.covered.has(TERM_PAGE[g.t] ?? ""))));
   const pool = shuffle(GLOSSARY.filter(fits));
   const topicFor: Record<Area, string> = { dsa: "complexity", hld: "hld-framework", lld: "lld-framework", ai: "ai-ml-basics", craft: "craft-hiring" };
   const out: Entry[] = [];
@@ -47,14 +54,17 @@ export function termDrills(area?: Area, rounds = 30): Entry[] {
     const a = four[0].area ?? "hld";
     out.push({ d: { kind: "match", q: "Match each term to its meaning", pairs: four.map((g, k) => [g.t, defs[k]] as [string, string]) }, topic: topicFor[a] });
   }
-  return out.length < 3 && area ? termDrills(undefined, rounds) : out;
+  return out;
 }
 
+/** A trivia entry's page belongs to companies (lib/focus.ts): keep it only while one of them is in focus. */
+const triviaInFocus = (page: string, f: Focus) => !f || !PAGE_COS.has(page) || PAGE_COS.get(page)!.some((c) => f.has(c));
+
 export const GAMES: GameDef[] = [
-  { id: "bigo", title: "Big-O blitz", blurb: "Read the snippet, call its complexity. 60 seconds.", mode: "lightning", color: "var(--color-dsa)", build: () => BIGO.map((d) => ({ d, topic: "big-o" })) },
-  { id: "pattern", title: "Pattern spotter", blurb: "A problem in plain words: which technique cracks it? Three lives.", mode: "survival", color: "var(--color-accent)", build: () => patternDrills() },
-  { id: "numbers", title: "Numbers & estimation", blurb: "Latency numbers, powers of two, back-of-envelope maths. Get the order of magnitude.", mode: "topic", color: "var(--color-hld)", build: () => shuffle(NUMBERS).slice(0, 10).map((d) => ({ d, topic: "latency-numbers" })) },
-  { id: "terms", title: "Term match", blurb: "Pair the words with what they mean, four at a time. 60 seconds.", mode: "lightning", color: "var(--color-ai)", build: (area) => termDrills(area) },
-  { id: "trivia", title: "Company trivia", blurb: "Levels, values and loop quirks from 45 companies. 10 questions.", mode: "topic", color: "var(--color-craft)", build: () => shuffle(TRIVIA).slice(0, 10).map(([topic, d]) => ({ d, topic })) },
+  { id: "bigo", title: "Big-O blitz", blurb: "Read the snippet, call its complexity. 60 seconds.", mode: "lightning", color: "var(--color-dsa)", areas: ["dsa"], needs: "Big-O", build: (sc) => (inScope("big-o", sc) ? BIGO.map((d) => ({ d, topic: "big-o" })) : []) },
+  { id: "pattern", title: "Pattern spotter", blurb: "A problem in plain words: which technique cracks it? Three lives.", mode: "survival", color: "var(--color-accent)", areas: ["dsa"], needs: "a DSA technique page", build: (sc) => patternDrills(sc) },
+  { id: "numbers", title: "Numbers & estimation", blurb: "Latency numbers, powers of two, back-of-envelope maths. Get the order of magnitude.", mode: "topic", color: "var(--color-hld)", areas: ["hld"], needs: "Latency and throughput numbers", build: (sc) => (inScope("latency-numbers", sc) ? shuffle(NUMBERS).slice(0, 10).map((d) => ({ d, topic: "latency-numbers" })) : []) },
+  { id: "terms", title: "Term match", blurb: "Pair the words with what they mean, four at a time. 60 seconds.", mode: "lightning", color: "var(--color-ai)", areas: [], needs: "a few more pages", build: (sc) => termDrills(sc) },
+  { id: "trivia", title: "Company trivia", blurb: "Levels, values and loop quirks from the companies you focus on. 10 questions.", mode: "topic", color: "var(--color-craft)", areas: ["craft"], needs: "a company page in Interview Craft", build: (sc, f) => shuffle(TRIVIA.filter(([page]) => inScope(page, sc) && triviaInFocus(page, f))).slice(0, 10).map(([topic, d]) => ({ d, topic })) },
 ];
 export const gameById = new Map(GAMES.map((g) => [g.id, g]));

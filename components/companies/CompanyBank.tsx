@@ -7,6 +7,7 @@ import { BUCKETS, BUCKET_COLOR, companyHref, companyName, lcCompanies, lcTarget,
 import { companiesOnPage, type Company } from "@/content/companies/registry";
 import { CO_QS, type CoQ, type QLabel } from "@/content/companies/questions";
 import { designById } from "@/content";
+import { focusCos, useFocus } from "@/lib/focus";
 import { DIFF, Pill, Tabs, cn } from "@/components/ui";
 
 const LABEL: Record<QLabel, { text: string; color: string; why: string }> = {
@@ -20,13 +21,14 @@ const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./,
 /** "Asked at" chips for a problem or design: curated reports plus LeetCode company tags (problems). */
 export function AskedAt({ refId, lc, className }: { refId: string; lc?: number; className?: string }) {
   const d = useLc();
+  const focus = useFocus();
   const [open, setOpen] = useState(false);
   const rows = useMemo(() => {
     const m = new Map<string, { co: string; bucket?: number; reported: boolean }>();
     for (const r of reportsOf(refId)) m.set(r.co, { co: r.co, reported: true });
     if (lc && d) for (const x of lcCompanies(d, lc)) { const cur = m.get(x.co); m.set(x.co, { co: x.co, bucket: x.bucket, reported: !!cur?.reported }); }
-    return [...m.values()].sort((a, b) => Number(b.reported) - Number(a.reported) || (a.bucket ?? 9) - (b.bucket ?? 9));
-  }, [d, refId, lc]);
+    return focusCos([...m.values()], focus).sort((a, b) => Number(b.reported) - Number(a.reported) || (a.bucket ?? 9) - (b.bucket ?? 9));
+  }, [d, refId, lc, focus]);
   if (!rows.length) return null;
   const shown = open ? rows : rows.slice(0, 8);
   return (
@@ -162,7 +164,8 @@ function OneCompany({ c }: { c: Company }) {
 
 /** The question bank on a company's questions page: one tab per company the page covers. */
 export function CompanyBank({ page }: { page: string }) {
-  const cos = companiesOnPage(page);
+  const focus = useFocus();
+  const cos = companiesOnPage(page).filter((c) => !focus || focus.has(c.id));
   const [cur, setCur] = useState(cos[0]?.id);
   const c = cos.find((x) => x.id === cur) ?? cos[0];
   if (!c) return null;

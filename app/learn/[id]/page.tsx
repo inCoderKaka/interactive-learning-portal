@@ -6,7 +6,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, HelpCircle, Library, NotebookPen, Radar } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useItems, useTrackTime } from "@/lib/hooks";
-import { PAGE_ORDER, areaOf, chapterMinutes, designById, problemById, subsOf, topicById } from "@/content";
+import { focusText, useFocus, useHidden } from "@/lib/focus";
+import { PAGE_ORDER, areaOf, chapterMinutes, designById, problemById, problemItem, subsOf, topicById } from "@/content";
 import { XP } from "@/lib/gamify";
 import Viz from "@/components/viz";
 import { RatingBar } from "@/components/Work";
@@ -25,6 +26,7 @@ import { TopicPlay } from "@/components/play/TopicPlay";
 import { CompanyBank } from "@/components/companies/CompanyBank";
 import { CompanyPractice } from "@/components/companies/CompanyPractice";
 import { QUESTION_PAGES } from "@/content/companies/registry";
+import { companiesOfRef, companyDesignsOn, refOfProblem } from "@/lib/companies";
 import { ImportedNotes } from "@/components/notes/ImportedNotes";
 import { ReadingProgress, popFrom } from "@/components/Juice";
 import { ListenButton, ReadScope } from "@/components/reader/Reader";
@@ -175,7 +177,11 @@ export default function TopicPage() {
   return loaded === null ? <TreeLayout current={id}><div className="space-y-4" aria-busy><div className="h-10 w-2/3 animate-pulse-soft rounded-xl bg-panel2" /><div className="h-5 w-full animate-pulse-soft rounded-lg bg-panel2" /><div className="card h-64 animate-pulse-soft" /></div></TreeLayout> : <TopicBody key={id} id={id} t={loaded} />;
 }
 
-function TopicBody({ id, t }: { id: string; t: Topic | undefined }) {
+function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
+  const focus = useFocus();
+  const hidden = useHidden();
+  // company focus: drop {co:…}-marked lines about companies out of focus (the cross-company trends page)
+  const t = useMemo(() => (raw ? { ...raw, lesson: focusText(raw.lesson, focus), revise: raw.revise && focusText(raw.revise, focus), notes: raw.notes && focusText(raw.notes, focus) } : raw), [raw, focus]);
   const items = useItems();
   const progress = useStore((s) => s.progress);
   const complete = useStore((s) => s.complete);
@@ -202,12 +208,22 @@ function TopicBody({ id, t }: { id: string; t: Topic | undefined }) {
     const ids = new Set(mine.filter((p) => !p.extra && !p.company).map((p) => p.id));
     return items.filter((i) => i.topic === chapterId && i.kind !== "topic" && (ids.has(i.id) || (!t?.chapter && i.kind === "design" && !designById.get(i.id)?.extra)));
   }, [items, mine, chapterId, t]);
+  // company focus: questions asked only at companies out of focus become ordinary practice, without company tags
+  const orphans = useMemo(() => {
+    if (!focus || !t || t.area === "craft") return [];
+    const none = (ref: string) => !companiesOfRef(ref).some((c) => focus.has(c));
+    const ps = mine.filter((p) => p.company && none(refOfProblem(p))).map(problemItem);
+    const ds = companyDesignsOn(t.id).filter((d) => d.extra && none(d.id)).map((d) => ({ id: d.id, title: d.title, href: `/design/${d.id}`, tier: d.tier, est: d.est, kind: "design" }));
+    return [...ps, ...ds];
+  }, [focus, t, mine]);
   const extras = useMemo(() => mine.filter((p) => p.extra && !p.company && !children.some((c) => c.id === p.id)).sort((a, b) => a.lc! - b.lc!), [mine, children]);
 
+  if (t && !item && (hidden.has(id) || hidden.has(t.chapter ?? ""))) return <Empty title="Not in your company focus">This page is about a company you haven&apos;t selected. <Link href="/settings#companies" className="text-accent underline">Change your company focus</Link> to see it.</Empty>;
   if (!t || !item) return <Empty title="Topic not found"><Link href="/learn" className="text-accent underline">Back to the map</Link></Empty>;
   const a = areaOf(t.area);
   const chapter = t.chapter ? topicById.get(t.chapter) : undefined;
-  const idx = PAGE_ORDER.findIndex((x) => x.id === id), prev = PAGE_ORDER[idx - 1], next = PAGE_ORDER[idx + 1];
+  const order = hidden.size ? PAGE_ORDER.filter((x) => x.id === id || (!hidden.has(x.id) && !hidden.has(x.chapter ?? ""))) : PAGE_ORDER;
+  const idx = order.findIndex((x) => x.id === id), prev = order[idx - 1], next = order[idx + 1];
   const isSub = !!t.chapter;
   const isFolder = subs.length > 0;
   // a folder page is done when all of its pages are; it is never rated on its own
@@ -317,7 +333,7 @@ function TopicBody({ id, t }: { id: string; t: Topic | undefined }) {
       {!isFolder && t.quiz.length > 0 && <QuizBlock key={t.id} quiz={t.quiz} onDone={(sc) => { setQuizScore(sc); patch(item.id, { score: sc, status: progress[item.id]?.status ?? "doing" }); }} />}
       {!!t.cards?.length && <Flashcards key={"c" + t.id} cards={t.cards!} />}
 
-      <Practice list={children} progress={progress} extra={extras} title={!children.length ? "More practice" : isFolder ? "Practise the chapter" : "Practise it"} />
+      <Practice list={[...children, ...orphans]} progress={progress} extra={extras} title={!children.length ? "More practice" : isFolder ? "Practise the chapter" : "Practise it"} />
       {t.area !== "craft" && <CompanyPractice key={"co" + t.id} page={t.id} problems={mine} />}
       {(() => {
         const rel = (t.featured ?? []).map((n) => problemById.get(`p-${n}`)).filter((p): p is Problem => !!p && p.sub !== t.id && p.topic !== chapterId);
