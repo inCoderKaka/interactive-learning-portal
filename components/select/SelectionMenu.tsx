@@ -2,12 +2,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Headphones, NotebookPen } from "lucide-react";
+import { Check, CircleHelp, Headphones, NotebookPen, Sparkles } from "lucide-react";
 import { useNotes, textBlock } from "@/lib/notes/store";
 import { pageInfo } from "@/lib/notes/hierarchy";
 import { captureSelection, flashRange, resolveSelection, type SelectionRef } from "@/lib/notes/selection";
 import { uid } from "@/lib/notes/types";
 import { readOnly } from "@/lib/reader/narrator";
+import { startChat } from "@/lib/chat/start";
 import { cn } from "@/components/ui";
 
 /** Routes whose content gets the selection menu (req4: learn pages incl. Revise sheets, problems, designs). */
@@ -16,14 +17,12 @@ const SKIP = "input, textarea, select, [contenteditable], .cm-editor, .excalidra
 
 export interface Picked { text: string; ref: SelectionRef | null; rect: DOMRect; range: Range }
 
-/** Extra actions (Explain, Doubt) register here so the menu stays one component. */
-export type MenuAction = { id: string; label: string; icon: ReactNode; run: (p: Picked) => void };
-const extra: MenuAction[] = [];
-export const registerSelectionAction = (a: MenuAction) => { if (!extra.some((x) => x.id === a.id)) extra.push(a); };
+type MenuAction = { id: string; label: string; icon: ReactNode; run: (p: Picked) => void };
 
 /**
- * The menu that appears when you select text on a content page: Save to my notes and Read this (Explain and Doubt join
- * in req4 part 3). Saving stores the exact passage (lib/notes/selection.ts) and leaves no highlight behind.
+ * The menu that appears when you select text on a content page: Explain, Doubt about this, Save to my notes and Read
+ * this. Saving stores the exact passage (lib/notes/selection.ts) and leaves no highlight behind; Explain and Doubt open
+ * the chat panel (components/chat/ChatPanel.tsx).
  */
 export function SelectionMenu() {
   const path = usePathname();
@@ -74,9 +73,10 @@ export function SelectionMenu() {
 
   if (!on) return <FocusPassage />;
   const top = p ? Math.max(8, p.rect.top - 48) : 0;
-  const left = p ? Math.min(Math.max(8, p.rect.left + p.rect.width / 2 - 150), window.innerWidth - 320) : 0;
+  const left = p ? Math.min(Math.max(8, p.rect.left + p.rect.width / 2 - 230), window.innerWidth - 470) : 0;
   const actions: MenuAction[] = [
-    ...extra,
+    { id: "explain", label: "Explain", icon: <Sparkles size={14} />, run: (x) => { startChat("explain", x.text, x.ref, x.range, path); close(); } },
+    { id: "doubt", label: "Doubt about this", icon: <CircleHelp size={14} />, run: (x) => { startChat("doubt", x.text, x.ref, x.range, path); close(); } },
     { id: "save", label: "Save to my notes", icon: <NotebookPen size={14} />, run: save },
     { id: "read", label: "Read this", icon: <Headphones size={14} />, run: (x) => { readOnly(x.text); close(); } },
   ];

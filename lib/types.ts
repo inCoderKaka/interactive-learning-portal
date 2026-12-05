@@ -210,6 +210,7 @@ export interface Settings {
   areas: Record<Area, boolean>;
   companies?: string[]; // company focus (req4): undefined = every company; see lib/focus.ts
   play?: PlayPrefs; // play tab filters (req4)
+  chat?: { explain?: string; doubt?: string; crowd?: "show" | "hide"; crowdView?: "inline" | "separate"; anonymous?: boolean }; // req4: custom system prompts (lib/chat/prompts.ts) and community-chat display
   ai?: AiSettingsPatch; // developer mode and voice; merged with defaults by getAi()
   mockBookings?: MockBooking[]; // scheduled mocks (MI-X-4); synced with the profile
 }

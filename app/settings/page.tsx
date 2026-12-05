@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AudioLines, Building2, CalendarRange, Check, Cloud, Download, EyeOff, FileUp, KeyRound, LogOut, PlugZap, RefreshCw, Shapes, Trash2, UserRound } from "lucide-react";
+import { AudioLines, Building2, MessageSquare, CalendarRange, Check, Cloud, Download, EyeOff, FileUp, KeyRound, LogOut, PlugZap, RefreshCw, Shapes, Trash2, UserRound } from "lucide-react";
 import { DEFAULT_VISUALS } from "@/components/viz/Frame";
 import { vizTitle } from "@/components/viz";
 import { useStore } from "@/lib/store";
@@ -11,6 +11,7 @@ import { cloudEnabled } from "@/lib/supabase";
 import { LANGS, Spinner } from "@/components/Work";
 import { AiSettingsPanel } from "@/components/interview/AiSettingsPanel";
 import { CompanyFocus } from "@/components/CompanyFocus";
+import { PromptSettings } from "@/components/chat/PromptSettings";
 import { Button, PageHead, Pill, cn } from "@/components/ui";
 import type { Settings } from "@/lib/types";
 
@@ -175,6 +176,10 @@ export default function SettingsPage() {
           <Button disabled={test.state === "busy"} onClick={loadModels}><RefreshCw size={15} />Load available models</Button>
         </div>
         {test.msg && <p role="status" className={cn("mt-3 rounded-xl border p-3 text-[13px] leading-relaxed", test.state === "ok" ? "border-ok/30 bg-ok/10 text-ok" : "border-bad/30 bg-bad/10 text-bad")}>{test.msg}</p>}
+      </Section>
+
+      <Section id="chat" icon={MessageSquare} title="Explain and Doubt" sub="When you select text in a lesson, Explain and Doubt about this ask the AI using these instructions. Edit them to change how answers sound; they apply to new chats.">
+        <PromptSettings />
       </Section>
 
       <Section id="voice" icon={AudioLines} title="Voice and AI quality" sub="How the mock interviewer speaks and listens, and which models each AI task uses. Everything runs on your own keys: no other account is needed.">
