@@ -48,3 +48,22 @@ misses, at least 10/12). Winning crowns the chapter on the mastery map and pays 
 shows you and your ghost on a race bar, live. A new best replaces the ghost.
 
 Play state stays in the browser (localStorage `ascent:play:v1`), as before.
+
+## Part B: daily leaderboard and challenge a friend
+
+Tables: `supabase/migrations/20261206030000_play_social.sql` (applied with `supabase db push`). Client: `lib/social.ts`,
+`components/play/Social.tsx`, `app/play/c/[id]/page.tsx`.
+
+**Daily leaderboard.** Opt-in and signed-in only, as picked. Joining asks once: under your name (Settings name, or
+"A learner") or anonymously ("Anonymous climber"); the choice is `settings.play.board`. A finished daily round posts
+score, total and time; the first post of the day counts. Ranking: more correct, then faster. Each player's daily round
+follows their own area and coverage filters (req4 #18), so the board says it is for fun, not a ranking. Joining after
+today's round posts that result. "Leave" removes today's row and stops posting. Only signed-in players can read the
+board.
+
+**Challenge a friend.** The arcade builds ten auto-graded questions from your current filters (drills, chapter
+quizzes, games; never self-graded recall), you play them, and the summary offers "Create the link". The questions
+are stored with the challenge, so the link (`/play/c/<id>`, a random 12-character id) works for anyone, guests
+included, without loading pages. Everyone gets the same order and is timed. Posting a score needs an account, and
+only a player's first attempt counts; the sender's score is the first row. Guests see names and scores but not
+account ids (column grants). The arcade lists the last five challenges you sent with how many friends played.
