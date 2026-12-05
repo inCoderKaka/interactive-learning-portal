@@ -2,13 +2,14 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronRight, FileText, FileUp, Globe, Image as ImageIcon, Inbox, Layers, Library as LibraryIcon, Mic, Pin, Search, StickyNote, TextQuote, Trash2, TriangleAlert } from "lucide-react";
+import { ChevronRight, FileText, FileUp, Globe, Image as ImageIcon, Inbox, Layers, Library as LibraryIcon, Mic, Pin, MessageSquare, Search, StickyNote, TextQuote, Trash2, TriangleAlert } from "lucide-react";
 import { useNotes } from "@/lib/notes/store";
 import { buildTree, inScope, scopeKey, type Scope } from "@/lib/notes/hierarchy";
 import { noteText, type PortalNote } from "@/lib/notes/types";
 import { activeRun, loadRuns, useImports } from "@/lib/notes/import/runner";
 import { TOPICS, topicById } from "@/content";
 import { Empty, PageHead, cn } from "@/components/ui";
+import { useChats } from "@/lib/chat/store";
 import { NoteCard } from "@/components/notes/NoteCard";
 import { ImportStudio } from "@/components/notes/import/Studio";
 
@@ -153,7 +154,7 @@ function NotesPage() {
   const go = (t: string, run?: string | null) => router.replace(`/notes${t === "import" ? `?tab=import${run ? `&run=${run}` : ""}` : ""}`, { scroll: false });
   return (
     <div className="space-y-6">
-      <PageHead eyebrow="Your notes" title="Notes" sub="Sticky notes from every page and notes imported from your documents, by topic." />
+      <PageHead eyebrow="Your notes" title="Notes" sub="Sticky notes from every page, passages you saved, and notes imported from your documents, by topic." right={<button onClick={() => useChats.setState({ list: true, open: null, draft: null })} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line px-3 text-[13px] text-mute hover:text-text"><MessageSquare size={14} />My chats</button>} />
       <div className="flex items-center gap-1 border-b border-line">
         {([["library", "Library", LibraryIcon, count], ["import", "Import a document", FileUp, 0]] as const).map(([id, label, Icon, n]) => (
           <button key={id} onClick={() => go(id, id === "import" ? act?.id : null)} className={cn("relative flex items-center gap-2 px-3.5 py-2.5 text-[13.5px] font-medium transition", tab === id ? "text-text" : "text-mute hover:text-text")}>

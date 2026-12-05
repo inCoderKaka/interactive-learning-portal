@@ -11,7 +11,7 @@ import { meterLlm } from "./meter";
 export type TaskId =
   | "interviewer.turn" | "interviewer.judge" | "summarise" | "vision.describe" | "question.generate" | "scorecard"
   | "code.review" | "stage.grade" | "recall.grade" | "twists" | "hint"
-  | "candidate.turn" | "reverse.grade" | "committee" | "reader.explain"
+  | "candidate.turn" | "reverse.grade" | "committee" | "reader.explain" | "selection.chat"
   | "notes.map" | "notes.extract" | "notes.dedup" | "notes.verify" | "notes.enrich" | "notes.coverage"
   | "paths.tag";
 
@@ -31,6 +31,7 @@ export const TASKS: { id: TaskId; label: string; what: string; latency: "high" |
   { id: "reverse.grade", label: "Reverse-mode grading", what: "Compares your interviewer feedback with the planted mistakes.", latency: "low" },
   { id: "paths.tag", label: "Interview paths", what: "After a design mock, marks which interview paths the round covered.", latency: "low" },
   { id: "committee", label: "Loop committee", what: "Reads every scorecard of a loop day and writes the final decision.", latency: "low" },
+  { id: "selection.chat", label: "Explain and Doubt", what: "Answers Explain and Doubt chats about text you select in a lesson.", latency: "high" },
   { id: "reader.explain", label: "Article reader", what: "Explains code, tables and formulas aloud when the reader reaches them.", latency: "medium" },
   { id: "notes.map", label: "Import: map sections", what: "Files each section of an imported document under a topic page and suggests what to skip.", latency: "low" },
   { id: "notes.extract", label: "Import: write notes", what: "Turns each section into faithful, self-contained notes.", latency: "low" },
@@ -77,6 +78,7 @@ const RECOMMENDED: Record<TaskId, TaskProfile> = {
   "candidate.turn": P("", "", { temperature: 0.8, topP: 0.95, maxOutputTokens: 400, reasoning: "off", promptCaching: true }, { timeoutMs: 20000, retries: 0 }),
   "reverse.grade": P("", "tier:strong", { temperature: 0.2, maxOutputTokens: 1600, json: true }),
   committee: P("", "tier:strong", { temperature: 0.2, maxOutputTokens: 1400, json: true, reasoning: "medium" }, { timeoutMs: 120000 }),
+  "selection.chat": P("", "", { temperature: 0.4, maxOutputTokens: 1000, reasoning: "off" }, { timeoutMs: 45000, retries: 0 }),
   "reader.explain": P("", "tier:small", { temperature: 0.3, maxOutputTokens: 900, json: true, reasoning: "off" }, { timeoutMs: 25000, retries: 0 }),
   "notes.map": P("", "tier:small", { temperature: 0.1, maxOutputTokens: 4000, json: true, reasoning: "off" }, { timeoutMs: 90000 }),
   "notes.extract": P("", "", { temperature: 0.2, maxOutputTokens: 8000, json: true, reasoning: "off" }, { timeoutMs: 180000, retries: 2 }),
