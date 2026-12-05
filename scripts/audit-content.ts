@@ -13,7 +13,7 @@ import { COMPANY_LIST, QUESTION_PAGES, EXPERIENCE_PAGES } from "@/content/compan
 import { OUTLINE } from "@/content/outline";
 import { DEEP } from "@/content/deep";
 import { parseRevise } from "@/lib/revise-parse";
-import { buildMeta, buildTermPages } from "./deep-meta";
+import { buildBankCounts, buildMeta, buildTermPages } from "./deep-meta";
 import { DESIGN_REFS, LC, PROBLEM_VIDEO, TOPIC_REFS } from "@/content/refs";
 import { REF_HOMES } from "@/content/ref-homes";
 import { AI_REFS } from "@/content/ai/refs";
@@ -227,6 +227,7 @@ for (const [ch, homes] of Object.entries(REF_HOMES)) {
   const fresh = JSON.stringify(await buildMeta()), stored = JSON.stringify(JSON.parse(readFileSync("content/deep/meta.json", "utf8")));
   if (fresh !== stored) err("content/deep/meta.json is stale: run npm run deep:meta");
   if (JSON.stringify(await buildTermPages()) !== JSON.stringify(JSON.parse(readFileSync("content/games/term-pages.json", "utf8")))) err("content/games/term-pages.json is stale: run npm run deep:meta");
+  if (JSON.stringify(await buildBankCounts()) !== JSON.stringify(JSON.parse(readFileSync("content/games/bank-counts.json", "utf8")))) err("content/games/bank-counts.json is stale: run npm run deep:meta");
   let checked = 0;
   if (process.argv.includes("--net")) checked = await net();
   for (const w of warns) console.log(`warn  ${w}`);

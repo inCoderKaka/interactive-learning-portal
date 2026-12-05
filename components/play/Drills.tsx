@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useMotionValue, useTransform } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Eye, RotateCcw, X } from "lucide-react";
 import { derange, fmtNum, guessOk, rng, shuffle } from "@/lib/drills";
 import type { Drill } from "@/lib/types";
-import { Button, cn } from "@/components/ui";
+import { Button, Md, cn } from "@/components/ui";
 
 type Of<K extends Drill["kind"]> = Extract<Drill, { kind: K }>;
 export interface DrillProps<D extends Drill = Drill> { d: D; done: boolean; seed: number; onAnswer: (ok: boolean) => void }
@@ -266,9 +266,36 @@ function Guess({ d, done, onAnswer }: DrillProps<Of<"guess">>) {
   );
 }
 
+/* ---------- recall: answer in your head, reveal, grade yourself ---------- */
+function Recall({ d, done, onAnswer }: DrillProps<Of<"recall">>) {
+  const [open, setOpen] = useState(false);
+  const [graded, setGraded] = useState<boolean | null>(null);
+  const shown = open || done;
+  const grade = (ok: boolean) => { if (done || graded !== null || !open) return; setGraded(ok); onAnswer(ok); };
+  useKeys(!done, (e) => {
+    if (!open && (e.key === " " || e.key === "Enter")) { e.preventDefault(); setOpen(true); return; }
+    if (open && (e.key === "1" || e.key === "ArrowLeft")) { e.preventDefault(); grade(false); }
+    if (open && (e.key === "2" || e.key === "ArrowRight")) { e.preventDefault(); grade(true); }
+  });
+  return (
+    <div className="space-y-4">
+      <div className={cn("relative min-h-[96px] rounded-2xl border p-5 transition", shown ? "border-line bg-panel2" : "border-dashed border-line")}>
+        {shown ? <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}><div className="eyebrow mb-1.5 text-faint">Answer</div><Md plain className="text-[15px] leading-relaxed">{d.a}</Md></motion.div>
+          : <button onClick={() => setOpen(true)} className="flex h-full min-h-[56px] w-full flex-col items-center justify-center gap-1.5 text-mute hover:text-text"><Eye size={18} /><span className="text-[13.5px] font-medium">Say your answer, then reveal</span><span className="text-[11px] text-faint">Space or Enter</span></button>}
+      </div>
+      {shown && !done && graded === null && (
+        <div className="grid grid-cols-2 gap-2">
+          <button onClick={() => grade(false)} className={optCls("idle")}><Kbd k="1" /><span className="flex-1 text-center font-semibold">Missed it</span></button>
+          <button onClick={() => grade(true)} className={optCls("idle")}><Kbd k="2" /><span className="flex-1 text-center font-semibold">Got it</span></button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const PROMPT: Record<Drill["kind"], (d: Drill) => string> = {
   tf: () => "", pick: (d) => (d as Of<"pick">).q, order: (d) => (d as Of<"order">).q, match: (d) => (d as Of<"match">).q,
-  odd: (d) => (d as Of<"odd">).q, blank: () => "", bug: (d) => (d as Of<"bug">).q, guess: (d) => (d as Of<"guess">).q,
+  odd: (d) => (d as Of<"odd">).q, blank: () => "", bug: (d) => (d as Of<"bug">).q, guess: (d) => (d as Of<"guess">).q, recall: (d) => (d as Of<"recall">).q,
 };
 export const promptOf = (d: Drill) => PROMPT[d.kind](d);
 
@@ -283,5 +310,6 @@ export function DrillView(p: DrillProps) {
     case "blank": return <Blank {...p} d={d} />;
     case "bug": return <Bug {...p} d={d} />;
     case "guess": return <Guess {...p} d={d} />;
+    case "recall": return <Recall {...p} d={d} />;
   }
 }

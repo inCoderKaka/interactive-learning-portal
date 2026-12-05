@@ -273,6 +273,7 @@ export interface Attempt {
  *   blank  fill the ___ in a sentence
  *   bug    tap the buggy line of a snippet
  *   guess  estimate a number on a slider; within the tolerance counts
+ *   recall say the answer in your head, reveal it, and grade yourself (revise-sheet prompts and flashcards; lib/bank.ts)
  */
 export type Drill =
   | { kind: "tf"; s: string; t: boolean; why: string }
@@ -282,5 +283,6 @@ export type Drill =
   | { kind: "odd"; q: string; items: string[]; odd: number; why: string }
   | { kind: "blank"; text: string; options: string[]; answer: number; why: string }
   | { kind: "bug"; q: string; code: string[]; line: number; why: string }
-  | { kind: "guess"; q: string; min: number; max: number; answer: number; tol: number; unit?: string; log?: boolean; why: string };
+  | { kind: "guess"; q: string; min: number; max: number; answer: number; tol: number; unit?: string; log?: boolean; why: string }
+  | { kind: "recall"; q: string; a: string };
 export type DrillKind = Drill["kind"];
