@@ -1,0 +1,102 @@
+I've read inputs/req4.txt and the code it touches: the "Read from here" selection button (components/reader/Reader.tsx), the notes model (lib/notes/types.ts), the arcade page (app/play/page.tsx), the games list (lib/games.ts) and settings. It has five parts: a new menu when you select text, AI Explain and Doubt chats, sharing chats with other users (crowdsourcing), a richer notes model, play-tab fixes, and a company filter.
+
+You asked me not to assume anything, so here are the open points. Each has my recommendation (Rec). You can answer "go with your recs except N, M".
+
+A. Selection menu
+
+1. Which pages get it? Learn pages (articles and folder pages) are a given. Should problem pages, design-question pages and Revise sheets get it too? Rec: all of them.
+2. "Read this": I take it to mean it reads only the selected text and then stops. "Read from here" stays on the hover button in the margin. Rec: yes.
+3. Explain vs Doubt: Explain is one click and the AI explains the selection, with no typing. Doubt opens a box with the selection quoted, and you type your question. Both then continue as one chat with follow-ups. Is that right?
+4. Where the chat opens: Rec: a panel docked on the right (a bottom sheet on mobile). The selected text stays highlighted while the panel is open.
+5. Saving your own chats: should they be kept so you can reopen them from the highlighted text or a "My chats" list, and synced to your account? Rec: yes. When you're signed out they stay on that device only.
+
+Context sent to the AI: strike anything you don't want.
+- Area, chapter and page title, plus the headings above the selection.
+- The paragraph containing the selection and the paragraphs on either side.
+- The page's "Words you'll meet" definitions.
+- Which pages you've finished, so the answer avoids ideas you haven't reached yet.
+- Your coding language.
+- The chat so far.
+
+Not sent: the whole article (too costly), your notes, your name.
+
+Default system prompt (editable in Settings, one for Explain and one for Doubt, each with "Reset to default"):
+- Answer in the first sentence.
+- Use plain words and define every term.
+- Add one small example when it helps (code in your language).
+- Don't restate the question; aim for about 150 words unless asked for more.
+- Say when it's unsure, and stay on the selection.
+- Doubt only: answer the exact question, and name and correct a misconception if there is one.
+
+B. Crowdsourcing
+
+6. Who can see shared chats? Rec: signed-in users only.
+7. Is the author's name shown, or is it anonymous? Rec: your display name, with an "anonymous" option. The author is always stored internally either way.
+8. What "share" means: after an answer arrives you choose between:
+   - just this answer: your prompt plus that one reply, frozen as it is;
+   - the whole chat: it keeps updating as you ask more follow-ups;
+   - don't share.
+
+   Is that right?
+9. Thumbs up/down and comments: who gives them, you on your own answers, other readers on shared chats, or both? Are comments visible to everyone? Rec: both; votes decide the order shared chats are listed in, and comments are public.
+10. Moderation: sign-up is open to anyone. Rec: a Report button, plus you as admin able to hide any shared chat.
+11. When you stop sharing a chat: do other people's follow-ups on it stay with them as private copies, or disappear? Rec: they keep their copies.
+12. Display:
+    - "Inline" shows a faint dotted underline on each passage that has shared chats, with a small count in the margin. Nothing else appears until you click it.
+    - "Separate" shows a Community panel listing the page's shared chats. Clicking one scrolls to the passage, highlights it and opens the chat there.
+
+    Which is the default, and are shared chats shown or hidden by default?
+13. Follow-ups on someone else's chat run on the follower's own AI key (keys stay in each person's browser). They get the whole original chat as context. Confirm.
+
+Saved with each chat:
+- author, provider and model, and the system prompt text and version;
+- every prompt and reply with timestamps;
+- area, chapter and page, the page URL, and a version hash of the page content;
+- the exact position of the selection, plus the surrounding text that was sent;
+- votes and comments;
+- tokens, cost and response time;
+- the share level, with shared and unshared times;
+- for a follow-up, a link to the original chat.
+
+C. Notes
+
+14. "Save to my notes": Rec: it saves at once with a coloured highlight on the passage, and you can add or edit the note text whenever you like. The alternative is to open an editor first.
+15. Existing notes: current sticky notes become "ad hoc" notes and imported notes stay a third kind. All of them get the area, topic, article, created/updated, deleted and user fields, and existing notes are migrated. OK?
+
+How the exact selection is found again: the paragraph's id, the start and end positions in its text, the exact text, about 32 characters before and after, and which occurrence it is. That tells apart the third "the" in a line from the first. If an article is edited later and the passage is gone, the note is kept and marked "passage changed".
+
+D. Play
+
+16. What counts as "covered": pages marked done, done plus in progress, or any page you've opened? Rec: done plus in progress.
+17. Default for the covered/all setting: Rec: covered. If you haven't covered anything yet, it falls back to all and says so.
+18. Daily round: today it's the same 7 questions for everyone. Should it follow your selected areas and the covered setting, which makes it personal? Rec: yes.
+19. "Numbers & estimation only if LLD is selected": that game is latency numbers, powers of two and capacity maths, which is HLD material. Did you mean HLD? My plan for the other games:
+    - Big-O blitz and Pattern spotter only when DSA is selected;
+    - Term match uses the selected areas;
+    - Company trivia only when Craft is selected, and only for your selected companies;
+    - a game whose areas aren't selected is hidden.
+20. "Somewhere you want to come back to again and again": should I propose new features for you to pick from, or keep this pass to the fixes you listed? Examples: a deck that brings back drills you got wrong, weekly goals, mastery levels per topic, new modes. Rec: I propose, you pick.
+
+E. Company focus
+
+21. Default: Rec: all companies selected until you change it.
+22. What gets hidden for unselected companies:
+    - their Craft chapters and pages, everywhere: the topic tree, the roadmap and plan totals, checkpoints;
+    - "Asked at" chips and company question sections;
+    - experience pages, the mock interview company picker, trivia questions and company-specific videos;
+    - their parts of the cross-company trends page.
+
+    Passing mentions inside general articles stay, such as Amazon's leadership principles used as an example. Confirm.
+23. "Asked only at unselected companies → just practice": I read this as the question staying in the topic's practice list as an ordinary question with no company tag. That includes the 65 extra company design questions and the company-only coding problems. A question asked at both selected and unselected companies shows only the selected companies' chips. Right?
+
+Process
+
+24. Shipping: Rec:
+    - I put your answers verbatim at the end of inputs/req4.txt, as we did for req3, and work on the branch feat/req4.
+    - I ship in this order, each part as its own PR and deploy: play and company filter, then the notes model and selection menu, then Explain and Doubt, then crowdsourcing.
+    - Crowdsourcing needs new Supabase tables with access rules, applied with the supabase CLI.
+
+
+My answers:
+A: go with recs, Context: remove the page's "words you'll meet" definitions, it can also have which pages you've finished and what are left to come (so the chat response can also say things like "which you'll learn in the next chapters"). From the system prompt, remove the "define every term" otherwise the results may contain a lot of unnecessary terms. B: 8: the whole chat until now. 12: default is inline, shared chats shown by default. C: 14: saves to my notes (dont keep the text highlighted). 19: yes, I meant HLD. 20: you propose, I pick. you dont implement them next until the previous work is done.
+yes and confirm and go with recs for all the rest.

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "./store";
+import { useHidden } from "./focus";
 import { buildItems, problemById } from "@/content";
 import { buildPlan, mockSlots } from "./schedule";
 import { recommendMocks } from "./interview/core/recommender";
@@ -17,7 +18,12 @@ function useStartedExtras(): Problem[] {
 export function useItems(): Item[] {
   const custom = useStore((s) => s.custom);
   const started = useStartedExtras();
-  return useMemo(() => buildItems(custom, started), [custom, started]);
+  const hidden = useHidden();
+  // company focus: pages and chapters of companies out of focus leave the plan, totals and review
+  return useMemo(() => {
+    const all = buildItems(custom, started);
+    return hidden.size ? all.filter((i) => !hidden.has(i.topic) && !(i.kind === "topic" && hidden.has(i.id.slice(2)))) : all;
+  }, [custom, started, hidden]);
 }
 
 export function useProblem(id: string): Problem | undefined {

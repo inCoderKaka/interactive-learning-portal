@@ -36,6 +36,6 @@ export const TRIVIA: [page: string, d: Drill][] = [
   ["optiver-questions", pick("For order entry to an exchange you'd use…", ["*TCP", "UDP multicast", "SMTP", "Webhooks"], "Orders need reliable, ordered delivery.")],
   ["openai-questions", pick("Which is an OpenAI-reported system design question?", ["*Design GitHub Actions", "Design a vending machine", "Design an elevator", "Design a parking lot"], "Plus payments, chess, Slack and ChatGPT.")],
   ["anthropic-questions", pick("Which is an Anthropic-reported senior design question?", ["*Distributing large model files", "A parking lot", "A to-do app", "A calculator"], "AI-infrastructure flavoured.")],
-  ["recent-trends", tf("Google confirmed a pilot letting some US junior and mid-level candidates use Gemini in an interview round.", true, "A code-comprehension round alongside a normal coding round (May 2026).")],
+  ["google-experiences", tf("Google confirmed a pilot letting some US junior and mid-level candidates use Gemini in an interview round.", true, "A code-comprehension round alongside a normal coding round (May 2026).")],
   ["zomato-questions", pick("Recent Zomato SDE-2 applications were reported as…", ["Open to all", "*Referral-only", "Campus only", "Closed"], "Get a referral.")],
 ];

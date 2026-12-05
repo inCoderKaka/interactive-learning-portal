@@ -5,6 +5,7 @@ import { Building2, Check, ChevronDown } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { companyDesignsOn, companyName, companiesOfRef, lcCompanies, useLc } from "@/lib/companies";
 import { BUCKET_COLOR } from "@/lib/companies";
+import { focusCos, useFocus } from "@/lib/focus";
 import { DIFF, cn } from "@/components/ui";
 import type { Problem } from "@/lib/types";
 
@@ -17,16 +18,18 @@ export function CompanyPractice({ page, problems }: { page: string; problems: Pr
   const [open, setOpen] = useState(false);
   const d = useLc();
   const progress = useStore((s) => s.progress);
-  const designs = useMemo(() => companyDesignsOn(page), [page]);
+  const focus = useFocus();
+  // company focus: only companies in focus are listed; a question none of them asks moves to ordinary practice
+  const designs = useMemo(() => companyDesignsOn(page).filter((x) => !focus || focusCos(companiesOfRef(x.id), focus).length), [page, focus]);
   const coded = useMemo(() => {
-    if (!d) return problems.filter((p) => p.company).map((p) => ({ p, cos: companiesOfRef(p.lc ? `lc${p.lc}` : p.id).map((co) => ({ co, bucket: -1 })) }));
+    if (!d) return problems.filter((p) => p.company).map((p) => ({ p, cos: focusCos(companiesOfRef(p.lc ? `lc${p.lc}` : p.id).map((co) => ({ co, bucket: -1 })), focus) })).filter((x) => x.cos.length);
     return problems.map((p) => {
       const rep = companiesOfRef(p.lc ? `lc${p.lc}` : p.id).map((co) => ({ co, bucket: -1 }));
       const tag = p.lc ? lcCompanies(d, p.lc).filter((x) => x.bucket <= 2).map((x) => ({ co: x.co, bucket: x.bucket })) : [];
       const seen = new Set(rep.map((r) => r.co));
-      return { p, cos: [...rep, ...tag.filter((t) => !seen.has(t.co))] };
+      return { p, cos: focusCos([...rep, ...tag.filter((t) => !seen.has(t.co))], focus) };
     }).filter((x) => x.cos.length).sort((a, b) => b.cos.length - a.cos.length);
-  }, [d, problems]);
+  }, [d, problems, focus]);
   if (!designs.length && !coded.length && d) return null;
   const n = designs.length + coded.length;
   return (
@@ -44,7 +47,7 @@ export function CompanyPractice({ page, problems }: { page: string; problems: Pr
               <ul className="space-y-1.5">
                 {designs.map((x) => {
                   const done = progress[x.id]?.status === "done";
-                  const cos = companiesOfRef(x.id);
+                  const cos = focusCos(companiesOfRef(x.id), focus);
                   return (
                     <li key={x.id} className="flex flex-wrap items-center gap-2 text-[13.5px]">
                       <span className={cn("grid h-4 w-4 shrink-0 place-items-center rounded-full border", done ? "border-ok bg-ok text-ink" : "border-line")}>{done && <Check size={9} />}</span>

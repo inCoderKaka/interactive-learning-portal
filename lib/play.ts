@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import type { Area, Drill } from "./types";
+import type { Area, Drill, Progress } from "./types";
 import { addDays, todayISO } from "./srs";
 import { hash, rng, shuffle } from "./drills";
 import { DRILLS } from "@/content/drills";
@@ -47,18 +47,43 @@ export function dailyStreak(daily: PlayState["daily"], today = todayISO()) {
 }
 
 export interface Entry { d: Drill; topic: string }
-/** Every drill in the enabled areas, tagged with its topic. */
-export function pool(areas?: Partial<Record<Area, boolean>>, only?: Area): Entry[] {
-  return TOPICS.filter((t) => (only ? t.area === only : !areas || areas[t.area] !== false))
-    .flatMap((t) => (DRILLS[t.id] ?? []).map((d) => ({ d, topic: t.id })));
+
+/**
+ * What a round may ask about (req4): the selected areas, and in "covered" mode only pages you've covered (marked done
+ * or in progress). Drills are keyed by chapter, so a chapter counts as covered once any of its pages is.
+ */
+export interface Scope { areas: Set<Area>; covered: Set<string> | null; hidden?: Set<string> } // hidden: company focus (lib/focus.ts)
+/** Page and chapter ids that count as covered, from progress. */
+export function coveredPages(progress: Record<string, Progress>): Set<string> {
+  const out = new Set<string>();
+  for (const [k, v] of Object.entries(progress)) {
+    if (!k.startsWith("t-") || (v.status !== "done" && v.status !== "doing")) continue;
+    const id = k.slice(2);
+    out.add(id);
+    const ch = topicById.get(id)?.chapter;
+    if (ch) out.add(ch);
+  }
+  return out;
+}
+/** Whether an entry's page (or chapter) is in scope. */
+export function inScope(topic: string, sc: Scope): boolean {
+  const t = topicById.get(topic);
+  if (!t || !sc.areas.has(t.area) || sc.hidden?.has(topic) || (t.chapter && sc.hidden?.has(t.chapter))) return false;
+  return !sc.covered || sc.covered.has(topic);
+}
+
+/** Every drill in scope, tagged with its topic. */
+export function pool(sc: Scope): Entry[] {
+  return TOPICS.filter((t) => inScope(t.id, sc)).flatMap((t) => (DRILLS[t.id] ?? []).map((d) => ({ d, topic: t.id })));
 }
 export const topicEntries = (id: string): Entry[] => (DRILLS[id] ?? []).map((d) => ({ d, topic: id }));
 
-/** Today's round: the same 7 drills for everyone on a given day, spread across areas. */
-export function dailyRound(areas: Partial<Record<Area, boolean>>, date = todayISO()): Entry[] {
-  const r = rng(hash("daily:" + date));
+/** Today's round: 7 drills from your scope, fixed for the day (it changes only if you change the filters). */
+export function dailyRound(sc: Scope, date = todayISO()): Entry[] {
+  const key = [...sc.areas].sort().join(",") + (sc.covered ? `|${[...sc.covered].sort().join(",")}` : "|all");
+  const r = rng(hash(`daily:${date}:${key}`));
   const byArea = new Map<Area, Entry[]>();
-  for (const e of shuffle(pool(areas), r)) {
+  for (const e of shuffle(pool(sc), r)) {
     const a = topicById.get(e.topic)!.area;
     byArea.set(a, [...(byArea.get(a) ?? []), e]);
   }

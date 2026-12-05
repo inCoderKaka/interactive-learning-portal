@@ -41,6 +41,15 @@ export function buildTree(): TNode[] {
   }));
 }
 
+/** The tree without the pages and chapters the company focus hides (lib/focus.ts). */
+export function pruneTree(ns: TNode[], hidden: Set<string>): TNode[] {
+  if (!hidden.size) return ns;
+  return ns.flatMap((n) => {
+    if (n.page && hidden.has(n.page)) return [];
+    return [n.children ? { ...n, children: pruneTree(n.children, hidden) } : n];
+  });
+}
+
 /** The page a problem belongs to, so a problem page can highlight its place in the tree. */
 export function pageOfProblem(id: string): string | undefined {
   const p = PROBLEMS.find((x) => x.id === id) ?? EXTRA_PROBLEMS.find((x) => x.id === id) ?? COMPANY_PROBLEMS.find((x) => x.id === id);

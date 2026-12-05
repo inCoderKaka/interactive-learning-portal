@@ -10,6 +10,7 @@ import { addDays, todayISO } from "@/lib/srs";
 import { AREA_WEIGHTS } from "@/lib/schedule";
 import type { Area } from "@/lib/types";
 import { AREAS, TOPICS, areaOf, counts } from "@/content";
+import { useHidden } from "@/lib/focus";
 import { Bar, PageHead, Pill, Ring, cn, fmtMin } from "@/components/ui";
 
 function Stat({ icon: Icon, label, value, sub, color }: { icon: typeof Award; label: string; value: React.ReactNode; sub?: string; color: string }) {
@@ -29,6 +30,7 @@ export default function ProgressPage() {
   const settings = useStore((s) => s.settings);
   const xp = useStore(selectXp);
   const items = useItems();
+  const hidden = useHidden();
   const today = todayISO();
 
   const lvl = levelOf(xp), streak = streakOf(activity);
@@ -45,13 +47,13 @@ export default function ProgressPage() {
   }, [today]);
   const target = Math.max(30, settings.hoursPerDay * 60);
 
-  const topics = useMemo(() => TOPICS.filter((t) => settings.areas[t.area]).map((t) => {
+  const topics = useMemo(() => TOPICS.filter((t) => settings.areas[t.area] && !hidden.has(t.id)).map((t) => {
     const its = items.filter((i) => i.topic === t.id && counts(i));
     const d = its.filter((i) => progress[i.id]?.status === "done");
     const sc = its.map((i) => progress[i.id]?.score).filter((x): x is number => x != null);
     const lapses = its.reduce((a, i) => a + (progress[i.id]?.lapses ?? 0), 0);
     return { t, total: its.length, done: d.length, avg: sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : null, lapses };
-  }), [items, progress, settings.areas]);
+  }), [items, progress, settings.areas, hidden]);
 
   // calibration: predicted confidence (1-5) against the score that followed
   const calib = useMemo(() => {

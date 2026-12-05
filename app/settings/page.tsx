@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AudioLines, CalendarRange, Check, Cloud, Download, EyeOff, FileUp, KeyRound, LogOut, PlugZap, RefreshCw, Shapes, Trash2, UserRound } from "lucide-react";
+import { AudioLines, Building2, CalendarRange, Check, Cloud, Download, EyeOff, FileUp, KeyRound, LogOut, PlugZap, RefreshCw, Shapes, Trash2, UserRound } from "lucide-react";
 import { DEFAULT_VISUALS } from "@/components/viz/Frame";
 import { vizTitle } from "@/components/viz";
 import { useStore } from "@/lib/store";
@@ -10,6 +10,7 @@ import { parsePractice, type ImportResult } from "@/lib/importer";
 import { cloudEnabled } from "@/lib/supabase";
 import { LANGS, Spinner } from "@/components/Work";
 import { AiSettingsPanel } from "@/components/interview/AiSettingsPanel";
+import { CompanyFocus } from "@/components/CompanyFocus";
 import { Button, PageHead, Pill, cn } from "@/components/ui";
 import type { Settings } from "@/lib/types";
 
@@ -136,6 +137,10 @@ export default function SettingsPage() {
           </label>
         </div>
         <Link href="/roadmap" className="mt-4 inline-flex items-center gap-2 text-[13.5px] text-accent hover:underline"><CalendarRange size={15} />Timeline: {settings.weeks} weeks at {settings.hoursPerDay} h/day, {settings.daysPerWeek} days a week. Change it on the roadmap.</Link>
+      </Section>
+
+      <Section id="companies" icon={Building2} title="Company focus" sub="Pick the companies you're preparing for. Pages, question lists, “Asked at” tags, trivia and mock options for the others are hidden everywhere: the topic tree, roadmap, plan totals, play and mocks. A question asked only at companies you haven't picked stays in practice as an ordinary question.">
+        <CompanyFocus />
       </Section>
 
       <Section id="ai" icon={KeyRound} title="AI reviewer" sub="Used to verify your code, grade design answers, play the mock interviewer and generate new variations. Keys are stored only in this browser and sent only to the provider you pick; they are never saved to your account or to our server.">
