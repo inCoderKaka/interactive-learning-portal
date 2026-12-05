@@ -37,6 +37,18 @@ export async function buildTermPages() {
   return out;
 }
 
+/**
+ * content/games/bank-counts.json (req4 #20): how many play-bank questions each chapter has (lib/bank.ts loadBank),
+ * so the arcade's mastery map can show totals without loading every page body.
+ */
+export async function buildBankCounts() {
+  const { loadBank } = await import("../lib/bank");
+  const { TOPICS } = await import("../content");
+  const out: Record<string, number> = {};
+  for (const t of TOPICS) out[t.id] = (await loadBank(t.id)).length;
+  return out;
+}
+
 if (process.argv[2]?.endsWith("deep-meta.ts")) {
   buildMeta().then((m) => {
     writeFileSync(resolve(import.meta.dirname ?? __dirname, "../content/deep/meta.json"), JSON.stringify(m) + "\n");
@@ -44,5 +56,8 @@ if (process.argv[2]?.endsWith("deep-meta.ts")) {
   }).then(buildTermPages).then((m) => {
     writeFileSync(resolve(import.meta.dirname ?? __dirname, "../content/games/term-pages.json"), JSON.stringify(m) + "\n");
     console.log(`term-pages.json: ${Object.keys(m).length} terms`);
+  }).then(buildBankCounts).then((m) => {
+    writeFileSync(resolve(import.meta.dirname ?? __dirname, "../content/games/bank-counts.json"), JSON.stringify(m) + "\n");
+    console.log(`bank-counts.json: ${Object.values(m).reduce((a, b) => a + b, 0)} questions in ${Object.keys(m).length} chapters`);
   });
 }

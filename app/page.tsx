@@ -13,6 +13,7 @@ import { aiReady } from "@/lib/ai";
 import { XP } from "@/lib/gamify";
 import { AreaPill, Bar, Button, Pill, Ring, cn, fmtMin } from "@/components/ui";
 import type { Quiz } from "@/lib/types";
+import { Warmup } from "@/components/play/Warmup";
 
 function WarmUp() {
   const progress = useStore((s) => s.progress);
@@ -134,6 +135,8 @@ export default function Today() {
           </div>
         </motion.div>
       )}
+
+      <Warmup compact />
 
       <div className="grid gap-6 lg:grid-cols-[1.55fr_1fr]">
         <section className="card overflow-hidden">
