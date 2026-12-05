@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Check, Eye, RefreshCw, Shuffle, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { useDue, useItems } from "@/lib/hooks";
+import { REVIEW_SESSION, useDue, useItems } from "@/lib/hooks";
 import { RATINGS, addDays, todayISO } from "@/lib/srs";
 import { aiReady, gradeRecall } from "@/lib/ai";
 import { problemById, areaOf, designById, topicById } from "@/content";
@@ -81,7 +81,7 @@ export default function Review() {
     for (const it of pool) (by[it.area + it.topic] ??= []).push(it);
     const groups = Object.values(by).sort(() => Math.random() - 0.5), out: Item[] = [];
     while (groups.some((g) => g.length)) for (const g of groups) { const x = g.shift(); if (x) out.push(x); }
-    setQueue(out.slice(0, 20)); setI(0); setTally([]); reset();
+    setQueue(out.slice(0, REVIEW_SESSION)); setI(0); setTally([]); reset();
   };
   const reset = () => { setShown(false); setText(""); setFb(null); setErr(""); };
   const rate = (r: Rating) => { if (cur) review(cur, r); setTally((t) => [...t, r]); setI((x) => x + 1); reset(); };
@@ -97,14 +97,14 @@ export default function Review() {
     const max = Math.max(1, ...upcoming.map((u) => u.n));
     return (
       <div>
-        <PageHead eyebrow="Spaced review" title={due.length ? `${due.length} item${due.length > 1 ? "s" : ""} about to fade` : "Nothing due today"} sub="Each completed item returns just before you would forget it. Cards are shuffled across topics and shown without their pattern label, because in the interview nobody tells you which technique to use." />
+        <PageHead eyebrow="Spaced review" title={due.length ? `${Math.min(REVIEW_SESSION, due.length)} card${due.length > 1 ? "s" : ""} to review today` : "Nothing due today"} sub={`Each completed item returns just before you would forget it. Cards are shuffled across topics and shown without their pattern label, because in the interview nobody tells you which technique to use.${due.length > REVIEW_SESSION ? ` ${due.length - REVIEW_SESSION} more are overdue; they come back in later sessions, most overdue first, so one session a day is enough.` : ""}`} />
         <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
           <section className="card relative overflow-hidden p-7">
             <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent/10 blur-3xl" />
             <div className="eyebrow flex items-center gap-1.5 text-accent"><RefreshCw size={13} />Today&apos;s session</div>
             {due.length ? (
               <>
-                <div className="display mt-3 text-5xl font-semibold num">{Math.min(20, due.length)}<span className="ml-2 text-lg text-mute">cards · about {Math.min(20, due.length) * 3} min</span></div>
+                <div className="display mt-3 text-5xl font-semibold num">{Math.min(REVIEW_SESSION, due.length)}<span className="ml-2 text-lg text-mute">cards · about {Math.min(REVIEW_SESSION, due.length) * 3} min</span></div>
                 <p className="mt-3 max-w-md text-[14px] leading-relaxed text-mute">For each card: say the answer out loud or type it, then reveal and rate yourself honestly. Blanked items come back tomorrow; fluent ones drift further out.</p>
                 <Button variant="primary" className="mt-5" onClick={() => start()}>Start review<ArrowRight size={15} /></Button>
               </>

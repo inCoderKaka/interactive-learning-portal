@@ -33,12 +33,16 @@ export function usePlan() {
   return useMemo(() => buildPlan(items, progress, settings), [items, progress, settings]);
 }
 
+/** Cards in one review session; anything beyond waits for the next session, most overdue first. */
+export const REVIEW_SESSION = 20;
+
 export function useDue(): Item[] {
   const items = useItems();
   const progress = useStore((s) => s.progress);
   return useMemo(() => {
     const today = todayISO();
-    return items.filter((i) => isDue(progress[i.id], today)).sort((a, b) => (progress[a.id].due! < progress[b.id].due! ? -1 : 1));
+    // folder overviews are never reviewed (older versions let you rate them, so some carry a due date)
+    return items.filter((i) => !i.overview && isDue(progress[i.id], today)).sort((a, b) => (progress[a.id].due! < progress[b.id].due! ? -1 : 1));
   }, [items, progress]);
 }
 

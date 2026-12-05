@@ -9,7 +9,7 @@ import { BarChart3, CalendarRange, CloudOff, Flame, Gamepad2, Home, Layers, LogI
 import { useStore, selectXp } from "@/lib/store";
 import { BookingBanner } from "@/components/interview/BookingBanner";
 import { levelOf, streakOf } from "@/lib/gamify";
-import { useDue, useItems } from "@/lib/hooks";
+import { REVIEW_SESSION, useDue, useItems } from "@/lib/hooks";
 import { cloudEnabled } from "@/lib/supabase";
 import { areaOf } from "@/content";
 import { Breather, FocusChip } from "./Focus";
@@ -142,7 +142,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               {isActive(n.href) && <motion.span layoutId="nav-pill" className="absolute left-0 top-2 h-6 w-[3px] rounded-r bg-accent" />}
               <n.icon size={17} />
               {n.label}
-              {n.href === "/review" && due.length > 0 && <span className="num ml-auto rounded-full bg-accent/15 px-2 text-[11px] font-semibold text-accent">{due.length}</span>}
+              {n.href === "/review" && due.length > 0 && <span title={`${Math.min(REVIEW_SESSION, due.length)} cards in today's review`} className="num ml-auto rounded-full bg-accent/15 px-2 text-[11px] font-semibold text-accent">{Math.min(REVIEW_SESSION, due.length)}</span>}
             </Link>
           ))}
         </nav>
@@ -172,7 +172,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </button>
           <div className="ml-auto flex items-center gap-2">
             <FocusChip />
-            <div title={`Best streak: ${streak.best} days`} className={cn("flex h-9 items-center gap-1.5 rounded-xl border px-3 text-[13px] font-semibold num", streak.doneToday ? "border-lld/40 bg-lld/10 text-lld" : "border-line bg-panel text-mute")}>
+            <div title={`Study streak: ${streak.cur} day${streak.cur === 1 ? "" : "s"} in a row with at least 10 minutes or one finished item. Best: ${streak.best}.`} className={cn("flex h-9 items-center gap-1.5 rounded-xl border px-3 text-[13px] font-semibold num", streak.doneToday ? "border-lld/40 bg-lld/10 text-lld" : "border-line bg-panel text-mute")}>
               <Flame size={15} className={streak.doneToday ? "" : "opacity-60"} />{streak.cur}
             </div>
           </div>

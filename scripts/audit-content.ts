@@ -15,6 +15,7 @@ import { DEEP } from "@/content/deep";
 import { parseRevise } from "@/lib/revise-parse";
 import { buildMeta } from "./deep-meta";
 import { DESIGN_REFS, LC, PROBLEM_VIDEO, TOPIC_REFS } from "@/content/refs";
+import { REF_HOMES } from "@/content/ref-homes";
 import { AI_REFS } from "@/content/ai/refs";
 import { DRILLS } from "@/content/drills";
 import { checkDrill } from "@/lib/drills";
@@ -200,6 +201,16 @@ for (const t of SUBTOPICS) {
   for (const n of d.problems ?? []) if (!lcKnown.has(n)) err(`${at}: LeetCode ${n} does not exist`);
 }
 for (const p of EXTRA_PROBLEMS) if (!topicById.has(p.topic) || (p.sub && !topicById.has(p.sub))) err(`extra problem ${p.id}: unknown placement ${p.topic}/${p.sub}`);
+
+// chapter references moved to the page that teaches them (content/ref-homes.ts): every title must exist, every target be a page
+for (const [ch, homes] of Object.entries(REF_HOMES)) {
+  const refs = TOPIC_REFS[ch] ?? AI_REFS[ch];
+  if (!refs) { err(`ref-homes: ${ch} has no chapter references`); continue; }
+  for (const [title, to] of Object.entries(homes)) {
+    if (!refs.some((r) => r.title === title)) err(`ref-homes: ${ch} has no reference titled "${title}"`);
+    if (!topicById.has(to)) err(`ref-homes: ${ch} → unknown page ${to}`);
+  }
+}
 
 (async () => {
   // interview checkpoints (req3): every HLD and LLD design is placed by prerequisites and has an interview-path tree

@@ -503,7 +503,8 @@ export default function Mock() {
   const lost = now ? missed(bookings, now).filter((b) => b.at > now - 7 * 86400000) : [];
   return (
     <div>
-      <PageHead eyebrow="Dress rehearsal" title="Mock interview" sub="A timed round, by voice or text, with an interviewer who underspecifies the question, follows your whiteboard and code, cuts in when something is off, and writes the feedback a hiring committee would read." right={<Pill color="var(--color-accent)">{done} of {mockSlots(settings.weeks).length} planned mocks done</Pill>} />
+      <PageHead eyebrow="Dress rehearsal" title="Mock interview" sub="A timed round, by voice or text, with an interviewer who underspecifies the question, follows your whiteboard and code, cuts in when something is off, and writes the feedback a hiring committee would read." right={<Pill color="var(--color-accent)">{done} of {mockSlots(settings.weeks).length} weekly mock rounds done</Pill>} />
+      <p className="-mt-3 mb-5 text-[13px] text-mute">Looking for the design questions that unlock as you finish course chapters? <Link href="/interviews" className="text-accent hover:underline">Open the course questions</Link>.</p>
       {err && <p role="alert" className="mb-4 rounded-xl border border-bad/30 bg-bad/10 p-3 text-[13px] text-bad">{err} <button className="underline" onClick={() => setErr("")}>Dismiss</button></p>}
       {notice && <p className="mb-4 rounded-xl border border-warn/30 bg-warn/10 p-3 text-[13px] text-warn">{notice}</p>}
       {(soon.length > 0 || lost.length > 0) && (

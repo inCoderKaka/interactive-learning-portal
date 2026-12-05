@@ -89,6 +89,8 @@ xqfOH5EA8xo	Java Stream Methods Deep Dive | All Intermediate & Terminal Operatio
 -jHyDEXHr_U	Introduction to Java Streams | Creation & Architecture | Java Full Course #39
 uUo7AV02vJM	Comparable Interface in Java | Collections class | Comparing Objects | Java Full Course #36
 zj0-JIc5oPw	Java Queue Interface Deep Dive | PriorityQueue & Heap Explained | Java Full Course #35
+b1Uj_2MPBwA	Set & Map Methods Explained | EnumMaps, IdentityHashMaps & More | Java Full Course #34
+kzZ1TlGTWmY	Set & Map Interface in Java | Internal Working of HashMap, HashSet & TreeMap | Java Full Course #33
 OfNtIOGDqzY	Java List Interface Deep Dive | ArrayList, LinkedList, Vector, Stack | Java Full Course #32
 LVwpxEZ6uMQ	Iterable Interface in Java | Why Iterator Exists? | For-Each Loop | Java Full Course #30
 mW2OO6d6_BE	Java Collection Framework Explained | Data Structures + Complete Hierarchy | Java Full Course #29
@@ -103,6 +105,7 @@ Qg73uiG9b6A	How Arrays work in Java | Heap, Contiguous Storage, Random Access | 
 ajNs-dylWIM	Introduction to Arrays | Declaration, Initialization, Traversal | String Intro | Java Full Course #9
 d6hNDJrj1bw	Java Loops & Jump Statements | for, while, do-while, break, continue Explained | Java Full Course #8
 cdNhXVb5j7o	Java Conditional Statements | If, If-Else, If-Else-If Ladder, Switch Explained | Full Java Course #7
+Tdq4fmDCJH8	Java Operators | Arithmetic + Unary + Logical + Bitwise + Assignment Operators | Java Full Course #6
 QpWha2cLS1c	Java Type Conversions & Type Promotions Explained | Casting in Java | Java Full Course #5
 iV8hy9DdKFM	How Java Stores Negative & Floating Point Numbers | Java Full Course #4
 NtmULLvsABc	Java Variables & Data Types Explained | Identifiers, Literals, Keywords | JAVA Full Course #3
@@ -136,6 +139,7 @@ fuA8BQkQO_E	JavaScript Arrays Explained In-Depth  | Javascript Full Course #07
 8dgsUGEgPXo	JavaScript Strings & Dates Explained In-Depth | Javascript Full Course #06
 HTcT-TuraHM	JavaScript Numbers & Math Object Explained | Random Number Generation | Javascript Full Course #05
 7dMQr2-T--4	JavaScript Conditionals, Loops & Operators Explained | Javascript Full Course #04
+WRBFDQR0oM4	JavaScript Memory Management Explained: Stack vs Heap (First Principle) | Javascript Full Course #03
 UXYJGHhuGA8	JavaScript Variables & Data Types Explained(var, let, const, mutable) | Javascript Full Course #02
 611_04Ml25c	Javascript Full Course | Introduction to JAVASCRIPT | Javascript Full Course #01
 dMD8ceVzdQs	Build a Complete Portfolio Website with HTML & CSS | CSS Full course #09
@@ -165,32 +169,152 @@ AK0hu0Zxua4	Introduction To System Design
 y1dLs_Yz_kA	Time to Level UP Your Development Journey
 4uf8BDbMTdE	House Robber | House Robber 2
 jE3Kh3BARdM	Count number of hops | Min Cost Climbing Stairs
+9sr3aWtqpGA	Climbing Stairs | Dynamic Programming
+_kio3U6CV2c	Introduction To Dynamic Programming
+TLk7_Ia3rzQ	Hashing in Data Structure | Zero To Advance Level
+-wqKvpYGg1I	Greedy Algorithm From Basic To Advance
+EYM_lIVYJak	BackTracking: N-Queens | M-Coloring Problem | Sudoku Solver
+9VYiCAJ0mI8	Strongly Connected Components | Kosaraju Algorithm | Tarjan Algorithm
+zjwL3Tw-ko8	Hamiltonian Path | Hamiltonian Cycle
+HSAcx2mEVag	Articulation Point in a Graph | Tarjan's Algorithm
 ENWiSStnYto	SHOWTIME
+R_bFeK5MR6I	Bridge in a Graph | Critical Connections in a Network
+sCXQAXD2e_U	Kruskal's Algorithm | Disjoint set
+60WK9IFnFrg	Minimum Spanning Tree | Prim’s Algorithm
 35WdIcEAZI0	Circle of Strings
+3BJTw_OWvTU	Euler Path and Euler Circuit in a Graph
+Dwl45Q8xQt0	Graphs: Knight Walk | Shortest Source to Destination Path in Binary Matrix | Find whether path exist
+h6o6kC5oG2A	Floyd Warshall Algorithm | MultiSource Shortest Path Algorithm
+wDs8v1uVEQU	Why I am Not Uploading DSA Video
+6DCnv6Q3iwk	Bellman-Ford Algorithm | Distance from the Source
+6-O4MehzsaA	Shortest Path in Weighted undirected graph
+1YoCOUBw1zU	Graphs: Shortest Path in Directed Acyclic Graph
+1pL11W_0H2g	Graph: Shortest Path in Undirected Graph
+gLJmbAV74Bs	Graphs: Alien Dictionary | Parallel Courses 3 | Course Schedule | Prerequisite Tasks
+XIaqB8-wAiQ	Graphs: Covid Spread | Find the number of Islands | Replace O's with X's
+gSCidfLIVGc	Bipartite Graph | BFS + DFS + Code + Real Life application
+sPlN86EpjJA	Detect Cycle in a Directed Graph | BFS + DFS
+2JgYwQ6TZ44	Topological Sort | Kahn's Algorithm
+oz1EaP_Bw4s	Detect Cycle in an Undirected Graph | BFS + DFS
+Vtu7qgF0ksw	BFS Traversal in Graph | DFS Traversal in Graph
+bxbrUGvBCnY	Graph Representation in Data Structure | Adjacency Matrix and Adjacency List
+gGlfzqPT-hE	Graph Data Structure | Real world Example to Explain Graph
+J-Yrx8d8c70	Subarrays with K Different Integers | Count Subarrays Where Max Element Appears at Least K Times
+lni2JkC9_1Y	Sliding Window: Minimum Size Subarray Sum | Minimum Window Substring
+rLOFyQ3FW20	Sliding Window: Subarray Sums Divisible by K | Subarray Product Less Than K
+HZWTEeOqF4c	Sliding Window: Zero Sum Subarrays | Subarray Sum Equals K
+-2_sXN4IkE4	Heap: Smallest Range Covering Elements from K Lists |  Construct Target Array With Multiple Sums
 BN1B_fkHB_Y	I Am BACK
+XePjO6Q8FDE	Heap Interview Problem: Merge K Sorted Linked List | Merge K Sorted Arrays
+WfTCdP8kBWQ	Heap Hard Problem: Kth element in Matrix (5 Approaches) | Find median in a stream
+ANjoYpXpDaw	Merge two binary Max heaps | Is Binary Tree Heap | BST to max heap
+Lk-QYXyPL3g	Kth smallest element in an array | Kth Largest element in an array | Heap | Priority Queue
+pCsWDX2K06o	Heap 6 Interview Problem | Height of Heap | Minimum Cost of ropes | Magician and Chocolates
+kcGENCHENgY	Heap Sort | Build Heap in C++ | Priority Queue
+ilz-VZBz5Vg	Heap Data Structure | Insertion and Deletion in Max Heap
 uhvfRERErh8	STL in C++
+Sxb152a5Am8	AVL Tree in Data Structure | AVL Tree Insertion | AVL Tree Search | AVL Tree Rotation
+GMZ3DcXiHHQ	Binary Search Tree: Fixing Two nodes of a BST | Sorted Link List to BST | Merge two BST
+YKo8QaW02z8	Binary Search Tree: LCA of BST | Find Common Nodes in 2 BST | Check whether BST contains Dead End
+Ir9Ni46g8Qo	Binary Search Tree Problems for Coding Round
+Rq1II71_Glw	Binary Search Tree Interview Problem | 5 Binary Search Tree Problems in One Shot
+pMHXL46exp4	Binary Search Tree in Data Structure || Implementation,  Insertion , Deletion and Search
+RHIXiWHmQ68	Burning Tree || Maximum Path Sum between 2 Special Nodes
+TvfGWVAv_cc	Morris Traversal : Inorder Traversal | Flatten Binary Tree to LinkedList | Post Order | PreOrder
 HH2stqx6kbA	My Journey from Zero To One
+aBqPnkXmvpY	Binary Tree Traversal: Vertical Traversal of Binary Tree | Diagonal Traversal | Boundary Traversal
+XGnLaRwh0bY	Binary Tree Problems: Construct Tree from Inorder & Preorder | Tree from Postorder and Inorder
+wusLRj3XUdE	Binary Tree: PreOrder Traversal Iterative | PostOrder Traversal Iterative | InOrder Traversal
+z9GM2HB4mUk	Binary Tree: Left View of Binary Tree | Right View of Binary Tree | Top View of Binary Tree
+f7IZ0IXLvhI	Binary Tree Problems: Mirror Tree | Two Nodes are Cousins | Check for Balanced Tree | Spiral Form
+ETbK2ceAUU4	The Ultimate DSA Revision Guide
+T78jHD4fNgc	Binary Tree Problems For Technical Interview | Size of Binary Tree | Height of Binary Tree
+P30p5jYsiDc	Binary Tree in Data Structure | Binary Tree Traversal | How to Create Binary Tree | DSA
+_b0bfpO3b4I	Introduction To Trees | Binary Tree in Data Structure
+loLfzoeeyEQ	Queue Hard: Sliding Window Maximum | Minimum Number of K Consecutive Bit Flips
+IowoDH9wSMg	Introduction to Deque and implementation
 WOmK_jvqtkM	How To Become Number One In Your Field
+pe-q_7EfFPk	Lecture 98: Queues with Sliding Window Problems
+MuDF9Yh8y4w	Lecture 97: Print all Elements in Queue | Implement Queue using Stack | Implement Stack using Queue
+Ah-ZDJf9QW0	Lecture 96: Introduction To Queue || Implement Queue with Array and LinkedList || Circular Queue
+ktUYEWjqRI8	Lecture 95: Implement two stacks in an array | N Stack in an Array
+DCU3T-XqG_s	Lecture 94: Stack Hard: Maximum of minimum for every window Size | Get Minimum Element from Stack
+SNn5CLjdaQQ	Lecture 92: Stack Problem: Largest Rectangle in Histogram | Maximal Rectangle
+8dwjKE9GM30	Lecture 91: Stack Problem: Next Greater Element | Next Smaller Element | Stock Span Problem
+abQZotIl70g	Lecture 90: STACK : Valid Parentheses | Print Bracket Number | Reverse Array | Get min at pop
+ZOS1fKa_WUY	Lecture 89: Introduction To STACK || Implement Stack Using Arrays and LinkedList
+pqN2b-0JtYs	Coding Battles : Arrays vs. Linked Lists Showdown
+pReLgYYYHJo	Lecture 88: LinkedList Series End Here: Clone a linked list with next and random pointer
+2DQJvLq-rm8	Lecture 87: Hard Problem on Linked List: Flattening a Linked List | Merge K Sorted Linked List
+qiS7-e2OXDc	Lecture 86: Add two numbers represented by linked lists | Reverse a Linked List in groups
+RrmDZv1i9W8	Lecture 85: Hard Problem: Detect and Remove Loop in LinkedList
+nPwQ07wHvcM	Lecture 84: Circular Linked List: Detect Loop in Linked List || Find Length of Loop
+XlwYGxlUQAA	Lecture 83: LinkedList Problems: Remove Duplicates | Merge 2 Sorted LinkedList | Sort a LinkedList
+KHvYGAzFKqA	Lecture 82: Introduction to Doubly Linked List || Insertion and Deletion in Doubly Linked List
+xcm3srdOQ0w	Lecture 80: Reverse a Linked List | Middle of Linked List | Rotate Linked List
+tLeSDFqch3I	Lecture 79: Deletion in a Singly Linked List | Deletion in Constant Time
+CE150x4w0bo	Lecture 78: Introduction To Linked List | Traversal and Insertion in a Linked List
 fZ6CWul4m2g	8 Day Engineering
 NBsmPHXjLfg	Lecture 77: File Handling in C++
 sNiiJ16dLz0	Lecture 71: Constructor and Destructor in C++
 ToeKmnMbXaE	How To Make 2024 the GREATEST Year of Your Life
+Rsz-P47fy4c	Lecture 69: Print N-bit binary numbers having more 1s than 0s
+r6I99L8E410	Lecture 68: Recursion Rat in a Maze Problem
 WoLrGKbxR-M	Lecture 67: Josephus Problem || Predict the winner
+CQOUIxwQmec	Lecture 65: Permutation with repetition || Ways to Sum N
+i7ev3Rb6dEo	Lecture 64: Permutation of Arrays and Strings
+ki9elYV2r24	Lecture 63: Recursion Perfect Sum Problem || Target Sum with Repetition
+73X0vvmUNHE	Lecture 62: Recursion on Subset Sum || Target Sum
+VxFM14y1-v4	Lecture 61: Recursion on Subsequence || Print All Subsequence || Generate Parentheses
+iVj8uyd50f4	Lecture 60: Quick Sort Algorithm
+86HOPLCgc00	Lecture 59: Merge Sort Algorithm
+2Ekun-ocGnQ	Lecture 58: Time Complexity and Space Complexity in Recursion
+OnrJK8DcD2M	Lecture 57: Recursion in Binary Search
+HsrNq_14GhY	Lecture 56: Recursion in Strings
+OxXS1m7afIQ	Lecture 55: Recursion in Arrays
+LK0XSDoN62Y	Lecture 54: Recursion Problems on Leetcode
+LLsIA8U3z18	Lecture 53: Recursion: Factorial of a Number | Sum of N numbers | Power of number | Sum of Square
+2OQ46x0Zka8	Lecture 52: How To Solve Recursion Problem from 4 different Method
+j_n1W5YgN_4	Lecture 51: Introduction To Recursion From Basic To Advance
 tFCc2ESnG4w	Lecture 50: Dynamic Memory Allocation of 2D and 3D Arrays in C++
 bLYuiCD0Sr4	Lecture 49: Memory Management || Static vs Dynamic Memory Allocation
 j2GInxA3HpI	Lecture 48: Double Pointer and Multiple Pointers in C++
 FfNA_g0Quh0	Lecture 47: Pointers with Character Arrays and Functions
 KA3XnH6eYpY	Pointers Relationship with array || Arithmetic Pointers
+yq_i5FL0duA	How To Get Maximum From Our DSA Course
 EUPirt55uY4	Pointers in C++ || Introduction to Pointers in C+
+VB-tDA9TOq0	Lecture 44: Strings HARD Problems For Coding Round
+6gQR8TaFXMw	Lecture 43: String Matching || KMP Algorithm
+sODA1BzFvsE	Lecture 42: KMP Algorithm || Longest Prefix Suffix
 swBjx46TSP4	Lecture 41: Sliding Window Protocol on Strings
 BXocVkXthOE	Lecture 40: Factorial of Large Number || Integer to Roman || Roman to Integer
+U1OZQl1fU7g	Lecture 38: Longest Palindrome || Sorting the Sentence
+BCHJ9YizW7w	String Interviews Problem Solving || Sort a String
+FkaIZAQKmWU	Introductions To STRINGS in C++
 ncvJHz_gffI	Lecture 35: Majority Elements || Count Frequency of element | Find Missing and Repeating elements
+BA1ppstdJi8	Lecture 34: Binary Search in 2D Arrays || Search in a sorted row-col wise Matrix
+ZtSkN2aoCko	Lecture 33: Rotate Image | Rotate by 90 degree | Rotate Matrix Element Clockwise |Rotate Matrix 180
+Iow9P1QsjhE	Lecture 32: 2D Arrays Interview Problems || Wave Form || Spiral Form || Transpose Matrix
+kP5EoGyTHbA	Lecture 31: Introduction To 2D Arrays in C++
 p6YN-l9QW7c	Lecture 30: Trapping Rain Water || 3 SUM || 4 SUM
+2YksXVZitrE	Lecture 29: Kadane's  Algorithm || Prefix and Suffix Sum || Array into 2 equal Sum Subarray
+KKPjlsLSs5w	Lecture 28: Two Pointer in C++ | TWO SUM | Pair Sum | Pair Difference | Move 0 to end
 -tDAAOYFehc	Lecture 27: What is STL || Vector in C++
+ThCyc5GcuRQ	Lecture 26: Binary Search Hard Interview Problem || Aggressive Cow || KOKO Eating Banana
 nobVMCaOe9o	Coding Is Not For You
+znIFTUyOQvI	Lecture 25: Binary Search Top Interview Problem | Book Allocation | Painter Partition | Ship Package
 w2HOAYymS3A	Lecture 24: Search in a Rotated Array | Peak index in a Mountain Array | Kth Missing Positive Number
+740PMblqK6o	Lecture 23: Binary Search Different Problem || Search Insert Position || Sqrt(x) || Count occurrence
+0Hwpzd-bSck	Lecture 22: Binary Search with Theory and Code
+YpZUgiT1N94	Lecture 21: Insertion Sort with Theory and Code
+V3vM_m2iFtk	Lecture 20: Bubble Sort with Theory and Code
+9_B6TmAHveU	Lecture 19: SELECTION SORT Algorithm with Theory and Code
+hUdqNPhXOh4	Lecture 18: Time and Space Complexity From Zero To Advance
+567332frcF0	Lecture 17: Master Arrays By Solving Problems
+moZNKL37w-s	Introduction To Arrays in C++
 KNtyCUH-2oM	C++ Series Problem Solving
 PnSgN5WOUC0	Lecture 14: Functions in C++ || Pass by Value || Pass by Reference
+0j7879JOgIU	Lecture 13: Write Your First Program On LeetCode
 iGRXq30nx6g	Lecture 12: Binary To Decimal || Decimal To Binary || Decimal To Octal || Binary To Octal Conversion
 kYbTxu1_H-o	Lecture 11: While and Do while Loop || Switch || break || Continue in C++
 HI0mNthclGE	Lecture 10: Operators in C++ with implementation
@@ -198,6 +322,7 @@ CaLtCuji8z0	Lecture 09: Top 5 Advance Pattern Print Problems
 mtQwWAxWbDY	Lecture 08: Solve HARD Pattern Print Problem with Simple Trick
 -o6MPFfGipU	Lecture 07: Solve Any Pattern Problem with Simple Trick Part-2
 0LawAwK5OaI	Lecture 06: Solve Any Pattern Problem With Simple Trick Part-1
+7qINbIQK_J8	Lecture 05: For Loop in c++ Advance || Prime Number || Factorial || Fibonacci || Sum of n number
 gGaJJovz-4k	Lecture 04: If Else Statement in c++ || Loop in C++
 2Gexv2eld4Y	Lecture 03: Start C++ from Zero and Write Your First Program
 H_9MSvTL74g	Lecture 02: Introduction to FlowCharts and PseudoCode in Programming

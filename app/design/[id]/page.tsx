@@ -11,6 +11,7 @@ import { aiReady, gradeStage } from "@/lib/ai";
 import { areaOf, designById, topicById } from "@/content";
 import { References } from "@/components/References";
 import { DesignVideos } from "@/components/VideoLibrary";
+import { useVideoData } from "@/lib/videos";
 import { AskedAt } from "@/components/companies/CompanyBank";
 import { PathsMap } from "@/components/interview/PathsMap";
 import { interviewById, isUnlocked, missing, mockHref } from "@/lib/interviews";
@@ -49,6 +50,9 @@ export default function DesignPage() {
   const [from, setFrom] = useState<string | undefined>(undefined);
   useEffect(() => { setFrom(new URLSearchParams(window.location.search).get("from") ?? undefined); }, []);
   const progressAll = useStore((s) => s.progress);
+  // the walkthrough panel already plays this question's videos: "Go deeper" then lists only what it lacks, as links
+  const videoData = useVideoData(true);
+  const walkthroughs = new Set((videoData?.pages[id] ?? []).map((v) => v[0]));
   useTrackTime();
 
   useEffect(() => {
@@ -252,7 +256,7 @@ export default function DesignPage() {
             <ul className="mt-3 space-y-2">{d.pitfalls.map((p) => <li key={p} className="flex gap-2.5 text-[13.5px] leading-relaxed"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-warn" />{p}</li>)}</ul>
           </section>
 
-          <References refs={d.refs} columns={1} embed />
+          <References refs={d.refs?.filter((r) => !r.yt || !walkthroughs.has(r.yt))} columns={1} embed={!walkthroughs.size} />
         </aside>
       </div>
 

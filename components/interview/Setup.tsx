@@ -19,6 +19,7 @@ import { cloudEnabled } from "@/lib/supabase";
 import { defaultLoop } from "@/lib/interview/core/loop";
 import { COMPANIES, companyById } from "@/lib/interview/core/companies";
 import { flowsFor, privacyBlocker } from "@/lib/interview/privacy";
+import { agoraReady, getAgora } from "@/lib/interview/providers/keys";
 import { CalendarPlus, ShieldCheck } from "lucide-react";
 
 export interface StartOpts { loopDay: boolean }
@@ -134,7 +135,8 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
   const setPool = (p: Partial<PoolFilter>) => set({ selection: { mode: "random-pool", pool: { ...pool, ...p } } });
   const toggle = <T,>(xs: T[] | undefined, x: T) => (xs?.includes(x) ? xs.filter((y) => y !== x) : [...(xs ?? []), x]);
 
-  const engines: EngineId[] = ["realtime", "ascent-voice", "text", "agora"];
+  // Agora needs a second account: offered only once it is set up, or in developer mode
+  const engines: EngineId[] = ["realtime", "ascent-voice", "text", ...(ai.devMode || agoraReady(getAgora()) ? ["agora" as const] : [])];
   const unavailable = (e: EngineId) => (cfg.privacy && (e === "realtime" || e === "agora") ? "Privacy mode keeps speech on this device." : engineFor(e, settings).unavailable(settings));
   const cost = estimateCostUsd(cfg.engine, cfg.minutes, settings);
   const exactMatches = search.trim() ? questions.filter((q) => q.title.toLowerCase().includes(search.toLowerCase())).slice(0, 8) : [];
@@ -204,7 +206,7 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
           </div>
         </Group>)}
 
-        {!isPeer && !isLoop && (<Group label="Question" hint={cfg.selection.mode === "exact" ? "practice pick: tracked separately" : `${poolSize} question${poolSize === 1 ? "" : "s"} in the draw`}>
+        {!isPeer && !isLoop && (<Group label="Question" hint={cfg.selection.mode === "exact" ? "practice pick: tracked separately" : `${poolSize} ${kindMeta.label.toLowerCase()} question${poolSize === 1 ? "" : "s"} in the draw`}>
           <div className="flex flex-wrap gap-2">
             <Chip on={cfg.selection.mode === "random-all" && !fresh} onClick={() => { setFresh(false); set({ selection: { mode: "random-all", preferUnseen: true } }); }}><Shuffle size={12} className="mr-1 inline" />Random from everything</Chip>
             <Chip on={cfg.selection.mode === "random-pool"} onClick={() => { setFresh(false); set({ selection: { mode: "random-pool", pool: {} } }); }}>Random from a pool I choose</Chip>
@@ -236,7 +238,10 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
           {fresh && <p className="mt-3 text-[12.5px] leading-relaxed text-mute">Before the round starts, your AI writes a {kindMeta.label.toLowerCase()} question that is not in Ascent&apos;s content and avoids what you have studied. It tests transfer, not memory.</p>}
         </Group>)}
 
-        {!isPeer && (<div className="grid gap-6 lg:grid-cols-2">
+        {!isPeer && <details className="group/more rounded-xl border border-line px-4 py-3">
+        <summary className="cursor-pointer text-[13px] font-medium text-mute hover:text-text">More options <span className="text-faint">· interviewer tone, level, length, pressure{!isRev ? ", round arc, curveballs" : ""}</span></summary>
+        <div className="mt-4 space-y-6">
+        {(<div className="grid gap-6 lg:grid-cols-2">
           {!isRev && <Group label="Interviewer tone">
             <div className="grid gap-1.5 sm:grid-cols-2">{TONES.map((t) => (
               <button key={t.id} onClick={() => set({ tone: t.id })} aria-pressed={cfg.tone === t.id} className={cn("rounded-xl border px-3 py-2 text-left transition", cfg.tone === t.id ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-[#3a4160]")}>
@@ -279,6 +284,8 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
             </Group>
           )}
         </div>)}
+        </div>
+        </details>}
 
         {!isPeer && (<Group label="Voice">
           <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">{engines.map((e) => {
@@ -333,9 +340,6 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
       </section>
 
       {!ready && <div className="space-y-2"><NeedAI /><p className="text-[12.5px] text-faint">Without an AI provider the round is self-paced: a scripted interviewer runs the timer, introductions, follow-ups and time calls, and you rate yourself at the end.</p></div>}
-      <p className="max-w-3xl text-[12px] leading-relaxed text-faint">
-        Inspired by <a className="underline underline-offset-2 hover:text-mute" href="https://www.youtube.com/watch?v=DBTdrmS-uL8" target="_blank" rel="noreferrer">Anubhav in Tech&apos;s AI mock interviewer video</a>, its project <a className="underline underline-offset-2 hover:text-mute" href="https://github.com/iamanubhavsethi/ai-mock-interview" target="_blank" rel="noreferrer">ai-mock-interview</a>, and the <a className="underline underline-offset-2 hover:text-mute" href="https://github.com/AgoraIO-Conversational-AI/agent-quickstart-nextjs" target="_blank" rel="noreferrer">Agora conversational AI quickstart</a>. Ascent&apos;s interviewer is its own implementation.
-      </p>
     </div>
   );
 }
