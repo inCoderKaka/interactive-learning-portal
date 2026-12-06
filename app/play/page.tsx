@@ -59,7 +59,7 @@ export default function Arcade() {
   const deckShown = deck.all.filter((m) => !hidden.has(m.e.topic) && !hidden.has(m.e.chapter));
   const deckDue = deck.due.filter((m) => !hidden.has(m.e.topic) && !hidden.has(m.e.chapter));
   // pay out finished weekly quests as soon as they are done
-  useEffect(() => { claimQuests(play, addXp); }, [play, addXp]);
+  useEffect(() => { claimQuests(addXp); }, [play, addXp]);
   const color = sel.size === 1 ? areaOf([...sel][0]).color : "var(--color-accent)";
   const mixed = () => pool(sc);
   const games = GAMES.filter((g) => !g.areas.length || g.areas.some((a) => sel.has(a))).map((g) => ({ g, entries: g.build(sc, focus) }));

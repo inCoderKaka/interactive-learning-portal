@@ -53,6 +53,8 @@ const subscribe = (cb: () => void) => { subs.add(cb); return () => subs.delete(c
 const snap = () => { load(); return state; };
 const serverSnap = () => state;
 export const usePlay = () => useSyncExternalStore(subscribe, snap, serverSnap);
+/** The current play state, outside React (always fresh, unlike a render's snapshot). */
+export const getPlay = () => snap();
 
 /** Consecutive days (ending today, or yesterday if today isn't played yet) with a finished daily round. */
 export function dailyStreak(daily: PlayState["daily"], today = todayISO()) {
