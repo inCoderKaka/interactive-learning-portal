@@ -3,7 +3,7 @@
  * week. Each finished quest pays XP once; finishing all three adds a bonus and the week's badge.
  */
 import { hash } from "./drills";
-import { thisWeek, updatePlay, type PlayState, type Week } from "./play";
+import { getPlay, thisWeek, updatePlay, type PlayState, type Week } from "./play";
 
 export interface Quest { id: string; title: string; target: number; xp: number; of: (w: Week) => number }
 const Q: Record<string, Quest> = {
@@ -28,8 +28,8 @@ export function questView(s: PlayState): { week: Week; list: QuestView[]; all: b
 }
 
 /** Pay out any finished, unclaimed quests (and the badge). Returns what was paid so the caller can celebrate. */
-export function claimQuests(s: PlayState, addXp: (n: number, why?: string) => void): { quests: Quest[]; badge: boolean } {
-  const v = questView(s);
+export function claimQuests(addXp: (n: number, why?: string) => void): { quests: Quest[]; badge: boolean } {
+  const v = questView(getPlay()); // fresh state, so a repeated call (e.g. a re-run effect) can't pay twice
   const fresh = v.list.filter((q) => q.done && !v.week.claimed.includes(q.id));
   const badge = v.all && !v.badge;
   if (!fresh.length && !badge) return { quests: [], badge: false };
