@@ -67,3 +67,14 @@ are stored with the challenge, so the link (`/play/c/<id>`, a random 12-characte
 included, without loading pages. Everyone gets the same order and is timed. Posting a score needs an account, and
 only a player's first attempt counts; the sender's score is the first row. Guests see names and scores but not
 account ids (column grants). The arcade lists the last five challenges you sent with how many friends played.
+
+## Part C: more hand-written drills for the harder chapters
+
+196 new drills (`content/drills/more-dsa.ts`, `content/drills/more-design-ai.ts`), merged on top of the originals in
+`content/drills/index.ts`: 5 to 6 more for 22 DSA chapters (windows, stacks, binary search, heaps, trees,
+backtracking, graphs, DP I–IV, greedy, intervals, bits, strings, range queries, data-structure design), 4 to 5 for
+the hard HLD chapters (estimation, caching, databases, replication, partitioning, transactions, messaging, streams,
+rate limiting, multi-region, reliability), LLD concurrency (including the drill-less "Concurrency in practice") and
+the AI chapters people find hardest (neural nets, metrics, transformers, inference, vector search, RAG). Chosen to
+test variations and traps an interviewer probes, not definitions the quizzes already ask; every `why` explains the
+term so a miss teaches. 761 drills in all; the bank is now 9,080 questions.
