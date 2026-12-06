@@ -22,6 +22,7 @@ import { useDeepTopic } from "@/lib/deep";
 import { TreeLayout } from "@/components/tree/TreeRail";
 import { AreaPill, Button, DIFF, Empty, Md, Pill, cn, fmtMin } from "@/components/ui";
 import { Lesson } from "@/components/Lesson";
+import { TrailBar, TrailNext } from "@/components/TodayTrail";
 import { TopicPlay } from "@/components/play/TopicPlay";
 import { CompanyBank } from "@/components/companies/CompanyBank";
 import { CompanyPractice } from "@/components/companies/CompanyPractice";
@@ -240,6 +241,7 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
     <article>
      <ReadingProgress color={a.color} />
      <ReadScope className="space-y-6">
+      <TrailBar current={item.id} />
       <div data-read-skip className="flex flex-wrap items-center gap-1.5 text-[13px] text-mute">
         <Link href={`/learn#${t.area}`} className="inline-flex items-center gap-1.5 hover:text-text"><ArrowLeft size={14} />{a.name}</Link>
         {chapter && <><span className="text-faint">/</span><Link href={`/learn/${chapter.id}`} className="hover:text-text">{chapter.title}</Link></>}
@@ -347,6 +349,8 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
 
       {!isFolder && <div data-read-skip><RatingBar done={done} suggested={quizScore === null ? undefined : quizScore >= 100 ? 2 : quizScore >= 50 ? 1 : 0} onRate={(r) => complete(item, r, quizScore === null ? {} : { score: quizScore })} /></div>}
       </>}
+
+      <TrailNext current={item.id} />
 
       <nav data-read-skip data-read-next={next ? `/learn/${next.id}` : undefined} data-read-next-title={next?.title} className="flex justify-between gap-3 pt-2">
         {prev ? <Link href={`/learn/${prev.id}${mode === "revise" && (prev.revise || !subsOf(prev.id).length) ? "#revise" : ""}`} className="card card-hover min-w-0 flex-1 p-4"><div className="text-[11.5px] text-faint">Previous</div><div className="truncate text-sm font-semibold">{prev.title}</div></Link> : <span className="flex-1" />}

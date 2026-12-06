@@ -9,6 +9,7 @@ import { VideoEmbed } from "@/components/References";
 import { AskedAt } from "@/components/companies/CompanyBank";
 import { ProblemVideos } from "@/components/VideoLibrary";
 import { TreeLayout } from "@/components/tree/TreeRail";
+import { TrailBar, TrailNext } from "@/components/TodayTrail";
 import { pageOfProblem } from "@/components/tree/model";
 import { useItems, useProblem, useStopwatch, useTrackTime } from "@/lib/hooks";
 import { aiReady, generateTwists, hint as aiHint, reviewCode } from "@/lib/ai";
@@ -123,6 +124,7 @@ export default function ProblemPage() {
   return (
     <TreeLayout current={pageOfProblem(p.id) ?? p.topic} wide>
     <div className="space-y-5">
+      <TrailBar current={item.id} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href={settings.blind ? "/learn" : `/learn/${p.topic}`} className="inline-flex items-center gap-1.5 text-[13px] text-mute hover:text-text"><ArrowLeft size={14} />{settings.blind ? "Curriculum" : sub ? `${topic?.title} / ${sub.title}` : topic?.title}</Link>
         <div className="flex items-center gap-2">
@@ -247,6 +249,7 @@ export default function ProblemPage() {
 
           <RatingBar done={prog?.status === "done"} suggested={fb ? (fb.score >= 90 ? 3 : fb.score >= 70 ? 2 : fb.score >= 45 ? 1 : 0) : undefined}
             onRate={(r) => complete(item, r, { conf, time: (prog?.time ?? 0) + sec, ...(fb ? { score: fb.score } : {}) })} />
+          <TrailNext current={item.id} />
         </div>
       </div>
     </div>

@@ -18,6 +18,7 @@ import { useFocus } from "@/lib/focus";
 import { PathsMap } from "@/components/interview/PathsMap";
 import { interviewById, isUnlocked, missing, mockHref } from "@/lib/interviews";
 import { Mic } from "lucide-react";
+import { TrailBar, TrailNext } from "@/components/TodayTrail";
 import { ConfidencePick, FeedbackView, NeedAI, RatingBar, Spinner } from "@/components/Work";
 import { AreaPill, Button, Empty, Md, Pill, btnClass, cn, fmtClock, fmtMin } from "@/components/ui";
 import type { Feedback } from "@/lib/types";
@@ -99,6 +100,7 @@ export default function DesignPage() {
 
   return (
     <div className="space-y-5">
+      <TrailBar current={item.id} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href={from ?? (topic ? `/learn/${topic.id}` : "/learn")} className="inline-flex items-center gap-1.5 text-[13px] text-mute hover:text-text"><ArrowLeft size={14} />{from ? "Back to the course" : topic?.title ?? "Curriculum"}</Link>
         <div className={cn("num flex h-9 items-center gap-2 rounded-xl border px-3 font-mono text-[13px]", sec > limit ? "border-bad/50 bg-bad/10 text-bad" : sec > limit * 0.75 ? "border-warn/50 text-warn" : "border-line text-mute")} title={`A real round gives you about ${d.est} minutes`}>
@@ -265,6 +267,7 @@ export default function DesignPage() {
 
       <RatingBar done={prog?.status === "done"} suggested={avg === null ? undefined : avg >= 90 ? 3 : avg >= 70 ? 2 : avg >= 45 ? 1 : 0}
         onRate={(r) => { save(); complete(item, r, { conf, time: (prog?.time ?? 0) + sec, ...(avg !== null ? { score: avg } : {}) }); }} />
+      <TrailNext current={item.id} />
     </div>
   );
 }
