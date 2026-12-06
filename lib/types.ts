@@ -178,6 +178,7 @@ export interface Progress {
   time?: number; // seconds spent
   paths?: string[]; // interview questions: ids of interview-path nodes covered across mock attempts
   mocks?: number; // interview questions: completed mock interviews
+  doneOn?: string; // ISO date the item was first finished: keeps it on that day's trail instead of pulling a new one in
   updated: number;
 }
 export interface Note {

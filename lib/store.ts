@@ -241,6 +241,7 @@ export const useStore = create<State>()((set, get) => ({
   patch(id, p) {
     const cur = get().progress[id] ?? { status: "todo" as const, updated: 0 };
     const next = { ...cur, ...p, updated: Date.now() };
+    if (next.status === "done" && cur.status !== "done" && !cur.doneOn) next.doneOn = todayISO();
     set((s) => ({ progress: { ...s.progress, [id]: next } }));
     cloud.progress(id, next);
   },
