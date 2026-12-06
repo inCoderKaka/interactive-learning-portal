@@ -78,3 +78,17 @@ rate limiting, multi-region, reliability), LLD concurrency (including the drill-
 the AI chapters people find hardest (neural nets, metrics, transformers, inference, vector search, RAG). Chosen to
 test variations and traps an interviewer probes, not definitions the quizzes already ask; every `why` explains the
 term so a miss teaches. 761 drills in all; the bank is now 9,080 questions.
+
+## Part D: drills for the thinnest chapters
+
+After part C, 28 chapters still had fewer than 60 play questions (the smallest had 12). 451 more hand-written drills
+(`content/drills/thin-ai.ts`, `thin-craft.ts`, `thin-core.ts`) bring 23 of them to 60 or more: the AI chapters
+(history, MCP, the KG-RAG case study, AI at Google, RNNs, tokenisation, reasoning, prompting, context engineering,
+evals, vector search, multimodal, image generation, production, system design), matrices, monotonic deques, tries,
+frontend design, and the company chapters (Microsoft, Apple, Netflix, Uber, Goldman Sachs, Morgan Stanley,
+D. E. Shaw, Adobe, Intuit). Company drills use only facts from the chapter's own pages, word reported details as
+reported, and favour "what do you do with this" over bare facts.
+
+Five stay below 60 (AI at Google 37, the KG-RAG case study 43, Adobe 48, Intuit 50, MCP 57): each is one short page
+or a thin company record, and more drills would repeat the same facts ("questions for the sake of it"). They grow
+when their lessons grow. 1,212 drills in all; the bank is now 9,531 questions.
