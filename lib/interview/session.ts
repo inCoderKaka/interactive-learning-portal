@@ -124,7 +124,7 @@ export class InterviewSession {
     this.engine = await eng.start({
       settings: this.settings,
       instructions: systemPrompt(this.cfg, this.s, id !== "text"),
-      endOfSpeechMs: END_OF_SPEECH_MS[this.cfg.pressure],
+      endOfSpeechMs: getAi(this.settings).speech.endOfSpeechMs || END_OF_SPEECH_MS[this.cfg.pressure],
       keyterms: keyterms(this.s.question),
       voice: this.cfg.voice,
     }, this.callbacks());

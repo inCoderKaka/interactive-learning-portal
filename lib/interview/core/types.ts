@@ -117,7 +117,7 @@ export type SessionEvent =
   | { type: "vision.look"; surface: SurfaceId; description: string }
   | { type: "engine.fallback"; from: EngineId; to: EngineId; error: string }
   | { type: "budget"; level: "warn" | "over"; scope: string; usedUsd: number; limitUsd: number }
-  | { type: "latency"; metric: "first_audio" | "first_token" | "turn"; ms: number }
+  | { type: "latency"; metric: "first_audio" | "first_token" | "turn" | "transcript"; ms: number }
   | { type: "tick" }; // periodic clock, drives silence and time checks
 
 export interface LoggedEvent { seq: number; t: number; e: SessionEvent }

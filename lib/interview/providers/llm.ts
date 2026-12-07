@@ -4,6 +4,7 @@
 
 import type { Settings } from "@/lib/types";
 import { getKeys } from "./keys";
+import { upgradeGeminiModel } from "../../models";
 
 export type ProviderId = Settings["provider"];
 export interface Msg { role: "user" | "assistant"; content: string }
@@ -56,7 +57,7 @@ export function capabilities(provider: ProviderId, model: string): Capabilities 
       return { temperature: !modern, topP: !modern, topK: !modern, seed: false, stop: true, penalties: false, reasoning: isClaudeThinking(model), json: false, promptCaching: true };
     }
     case "gemini":
-      return { temperature: true, topP: true, topK: true, seed: true, stop: true, penalties: false, reasoning: /2\.5|[3-9]\.\d/.test(model), json: true, promptCaching: false };
+      return { temperature: true, topP: true, topK: true, seed: true, stop: true, penalties: false, reasoning: /2\.5|[3-9]\.\d|gemini-[4-9]/.test(model), json: true, promptCaching: false };
     case "openai": {
       const r = isOpenAiReasoning(model);
       return { temperature: !r, topP: !r, topK: false, seed: true, stop: !r, penalties: !r, reasoning: r, json: true, promptCaching: false };
@@ -90,6 +91,17 @@ async function fail(res: Response): Promise<never> {
 }
 
 const BUDGET = { low: 1024, medium: 4096, high: 12000 } as const;
+
+/**
+ * Gemini 2.5 takes a token budget; Gemini 3 and later take a level instead (thinkingBudget is a breaking
+ * change there). They cannot switch thinking off: "minimal" is the floor, and models without it (3.8 Flash,
+ * the Pro line) bottom out at "low".
+ */
+function geminiThinking(model: string, r: "off" | "low" | "medium" | "high") {
+  if (/(?:^|-)(?:1\.\d|2\.\d)-/.test(model)) return { thinkingBudget: r === "off" ? 0 : BUDGET[r] };
+  if (r !== "off") return { thinkingLevel: r };
+  return { thinkingLevel: /pro|3\.8-flash/.test(model) ? "low" : "minimal" };
+}
 
 interface Prepared { url: string; headers: Record<string, string>; body: unknown; streamUrl?: string }
 
@@ -135,7 +147,8 @@ function prepare(req: LlmRequest, settings: Settings, stream: boolean): Prepared
 
   if (req.provider === "gemini") {
     if (!k.gemini) throw new Error("Add your Gemini API key in Settings.");
-    const base = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(req.model)}`;
+    const model = upgradeGeminiModel(req.model);
+    const base = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}`;
     return {
       url: stream ? `${base}:streamGenerateContent?alt=sse` : `${base}:generateContent`,
       headers: { "content-type": "application/json", "x-goog-api-key": k.gemini },
@@ -151,7 +164,7 @@ function prepare(req: LlmRequest, settings: Settings, stream: boolean): Prepared
           ...(p.seed !== undefined && { seed: p.seed }),
           ...(p.stop?.length && { stopSequences: p.stop }),
           ...(p.json && { responseMimeType: "application/json" }),
-          ...(cap.reasoning && p.reasoning && { thinkingConfig: { thinkingBudget: p.reasoning === "off" ? 0 : BUDGET[p.reasoning] } }),
+          ...(cap.reasoning && p.reasoning && { thinkingConfig: geminiThinking(model, p.reasoning) }),
         },
       },
     };
@@ -297,7 +310,7 @@ export async function describeImage(settings: Settings, image: Blob, prompt: str
     return extract("claude", await res.json());
   }
   if (p === "gemini") {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model || settings.geminiModel)}:generateContent`, {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(upgradeGeminiModel(model || settings.geminiModel))}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": k.gemini },
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ inlineData: { mimeType: mime, data: b64 } }, { text: prompt }] }], generationConfig: { maxOutputTokens: 1200 } }),

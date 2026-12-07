@@ -13,9 +13,11 @@ export type Spend = Partial<Record<Bucket, number>>;
 export type Ledger = Record<string, Spend>; // "2026-11" → spend per bucket
 
 const PRICES: { provider: string; match: RegExp; inUsd: number; outUsd: number }[] = [
-  { provider: "gemini", match: /flash-lite|nano/i, inUsd: 0.1, outUsd: 0.4 },
+  { provider: "gemini", match: /[12]\.\d-flash-lite|nano/i, inUsd: 0.1, outUsd: 0.4 },
+  { provider: "gemini", match: /flash-lite/i, inUsd: 0.3, outUsd: 2.5 },   // 3.5 Flash-Lite (Dec 2026 list price)
+  { provider: "gemini", match: /3\.8-flash/i, inUsd: 0.75, outUsd: 3.75 }, // promotional until 2026-12-31, then 1.5 / 7.5
   { provider: "gemini", match: /pro/i, inUsd: 1.25, outUsd: 10 },
-  { provider: "gemini", match: /./, inUsd: 0.3, outUsd: 2.5 },
+  { provider: "gemini", match: /./, inUsd: 0.5, outUsd: 3 },
   { provider: "claude", match: /haiku/i, inUsd: 1, outUsd: 5 },
   { provider: "claude", match: /opus/i, inUsd: 5, outUsd: 25 },
   { provider: "claude", match: /./, inUsd: 3, outUsd: 15 },
@@ -27,7 +29,7 @@ const PRICES: { provider: string; match: RegExp; inUsd: number; outUsd: number }
 /** Realtime audio, per minute of a round (input and output audio together). */
 export const REALTIME_USD_PER_MIN: Record<string, { low: number; high: number; mid: number }> = {
   openai: { low: 0.06, high: 0.2, mid: 0.12 },
-  gemini: { low: 0.02, high: 0.08, mid: 0.04 },
+  gemini: { low: 0.005, high: 0.023, mid: 0.012 }, // 3.8 / 4 Live: $0.005/min audio in, $0.018/min audio out
 };
 export const OPENAI_SPEECH_USD_PER_MIN = 0.015;
 /** Agora-managed agent: engine minutes plus reseller STT, LLM and TTS, billed to the learner's Agora project. */

@@ -10,7 +10,7 @@ import { END_OF_SPEECH_MS } from "./core/policy";
 import { engineFor, fallbackFor } from "./engines/registry";
 import type { EngineCallbacks, EngineHandle } from "./engines/types";
 import { keyterms } from "./questions";
-import { activePrompts, providerReady, runTask } from "./tasks";
+import { activePrompts, getAi, providerReady, runTask } from "./tasks";
 import { setMeterScope } from "./meter";
 
 export interface ReverseLine { seq: number; t: number; who: "you" | "ai"; text: string }
@@ -79,7 +79,7 @@ export class ReverseSession {
     const eng = engineFor(id, this.settings);
     const why = eng.unavailable(this.settings);
     if (why) throw new Error(why);
-    this.engine = await eng.start({ settings: this.settings, instructions: this.instructions(id !== "text"), endOfSpeechMs: END_OF_SPEECH_MS[this.cfg.pressure], keyterms: keyterms(this.question), voice: this.cfg.voice }, this.callbacks());
+    this.engine = await eng.start({ settings: this.settings, instructions: this.instructions(id !== "text"), endOfSpeechMs: getAi(this.settings).speech.endOfSpeechMs || END_OF_SPEECH_MS[this.cfg.pressure], keyterms: keyterms(this.question), voice: this.cfg.voice }, this.callbacks());
     this.emit({ engine: id });
     setMeterScope(id);
   }
