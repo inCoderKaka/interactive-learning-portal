@@ -10,7 +10,7 @@ export interface PageInfo { topic: string | null; label: string; kind: "article"
 
 const PAGES: Record<string, string> = {
   "/": "Today", "/roadmap": "Roadmap", "/learn": "Learn map", "/review": "Review", "/play": "Play",
-  "/mock": "Mock interviews", "/progress": "Progress", "/settings": "Settings", "/notes": "Notes",
+  "/mock": "Mock interviews", "/progress": "Progress", "/settings": "Settings", "/notes": "Notes", "/feedback": "Feedback",
 };
 
 /** Resolve a route to its topic and a human label. */

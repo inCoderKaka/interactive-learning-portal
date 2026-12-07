@@ -5,7 +5,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { Command } from "cmdk";
 import confetti from "canvas-confetti";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { BarChart3, CalendarRange, CloudOff, Flame, Gamepad2, Home, Layers, LogIn, Mic, NotebookPen, RefreshCw, Search, Settings as Cog, Sparkles, Mountain } from "lucide-react";
+import { BarChart3, CalendarRange, MessageSquarePlus, CloudOff, Flame, Gamepad2, Home, Layers, LogIn, Mic, NotebookPen, RefreshCw, Search, Settings as Cog, Sparkles, Mountain } from "lucide-react";
 import { useStore, selectXp } from "@/lib/store";
 import { BookingBanner } from "@/components/interview/BookingBanner";
 import { levelOf, streakOf } from "@/lib/gamify";
@@ -19,6 +19,8 @@ import { StickyLayer } from "./notes/StickyLayer";
 import { SelectionMenu } from "./select/SelectionMenu";
 import { ChatPanel } from "./chat/ChatPanel";
 import { ImportPill } from "./notes/ImportPill";
+import { FeedbackButton, FeedbackOutbox, FeedbackSheet } from "./feedback/FeedbackSheet";
+import { openFeedback } from "@/lib/feedback";
 import { Ring, cn } from "./ui";
 
 const NAV = [
@@ -57,6 +59,12 @@ function Palette({ open, setOpen }: { open: boolean; setOpen: (b: boolean) => vo
                       <n.icon size={15} className="text-mute" />{n.label}
                     </Command.Item>
                   ))}
+                  <Command.Item value="send feedback report a bug problem idea suggestion" onSelect={() => { setOpen(false); openFeedback(); }} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm normal-case tracking-normal text-text data-[selected=true]:bg-panel2">
+                    <MessageSquarePlus size={15} className="text-mute" />Send feedback
+                  </Command.Item>
+                  <Command.Item value="page my feedback reports" onSelect={() => go("/feedback")} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm normal-case tracking-normal text-text data-[selected=true]:bg-panel2">
+                    <MessageSquarePlus size={15} className="text-mute" />Feedback reports
+                  </Command.Item>
                 </Command.Group>
                 <Command.Group heading="Curriculum" className="text-[11px] uppercase tracking-widest text-faint [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2">
                   {items.map((it) => (
@@ -173,6 +181,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <Search size={15} /><span className="truncate">Search topics and problems</span><kbd className="ml-auto hidden rounded border border-line px-1.5 text-[11px] sm:block">⌘K</kbd>
           </button>
           <div className="ml-auto flex items-center gap-2">
+            <FeedbackButton />
             <FocusChip />
             <div title={`Study streak: ${streak.cur} day${streak.cur === 1 ? "" : "s"} in a row with at least 10 minutes or one finished item. Best: ${streak.best}.`} className={cn("flex h-9 items-center gap-1.5 rounded-xl border px-3 text-[13px] font-semibold num", streak.doneToday ? "border-lld/40 bg-lld/10 text-lld" : "border-line bg-panel text-mute")}>
               <Flame size={15} className={streak.doneToday ? "" : "opacity-60"} />{streak.cur}
@@ -207,6 +216,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {ready && <SelectionMenu />}
       {ready && <ChatPanel />}
       {ready && <Suspense><ImportPill /></Suspense>}
+      {ready && <FeedbackSheet />}
+      {ready && <FeedbackOutbox />}
       <Breather />
       <ReaderRoot />
     </div>
