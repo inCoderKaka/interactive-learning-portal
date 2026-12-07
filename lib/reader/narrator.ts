@@ -9,6 +9,7 @@ import { adapterFor, sleep, type Focus, type ReadCtx, type ReadStep } from "./re
 import { align, describeCode, describeTable, guessLang, pick, speakable, splitSentences, texToSpeech, toSource, wordAt } from "./speech";
 import { explainAvailable, explainCode, explainMath, explainTable } from "./explain";
 import { cancelAll, prefetch, speak, type Speaking, type VoicePrefs } from "./voice";
+import { useStore } from "../store";
 
 export interface Prefs extends VoicePrefs {
   explain: boolean;   // AI narration for code, tables and formulas
@@ -18,11 +19,8 @@ export interface Prefs extends VoicePrefs {
   words: boolean;     // word-level highlight
 }
 export const DEFAULT_PREFS: Prefs = { engine: "browser", voice: "", openaiVoice: "marin", rate: 1, pitch: 1, explain: true, interact: true, quiz: "wait", follow: true, words: true };
-const PREFS_KEY = "ascent:reader:v1";
-
-function loadPrefs(): Prefs {
-  try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") }; } catch { return { ...DEFAULT_PREFS }; }
-}
+// Saved with the account as settings.reader (see lib/prefs/registry.ts); mirrored into useReader for the loop.
+const prefsOf = (r: Partial<Prefs> | undefined): Prefs => ({ ...DEFAULT_PREFS, ...r });
 
 export type Status = "idle" | "loading" | "playing" | "paused" | "waiting" | "done";
 interface UI {
@@ -47,12 +45,14 @@ export const useReader = create<UI>(() => ({
 const set = (p: Partial<UI>) => useReader.setState(p);
 
 export function initPrefs() {
-  if (!useReader.getState().prefsLoaded) set({ prefs: loadPrefs(), prefsLoaded: true });
+  if (useReader.getState().prefsLoaded) return;
+  set({ prefs: prefsOf(useStore.getState().settings.reader), prefsLoaded: true });
+  // follow the account: saved prefs arriving after sign-in, or defaults after sign-out
+  useStore.subscribe((s, prev) => { if (s.settings.reader !== prev.settings.reader) set({ prefs: prefsOf(s.settings.reader) }); });
 }
 export function setPrefs(p: Partial<Prefs>) {
   const prefs = { ...useReader.getState().prefs, ...p };
-  set({ prefs });
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* private mode */ }
+  useStore.getState().setSettings({ reader: prefs });
   // voice changes apply from the current sentence
   if (("rate" in p || "pitch" in p || "voice" in p || "engine" in p || "openaiVoice" in p) && useReader.getState().status === "playing") restartStep();
 }

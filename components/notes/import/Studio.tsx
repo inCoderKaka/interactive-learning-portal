@@ -17,8 +17,8 @@ import { Options, Rail, Ribbon, Trace, contentCount, dur, isBackground, usd } fr
 import { PlanReview } from "./Plan";
 import { DraftsReview } from "./Review";
 
-const CONFIG_KEY = "ascent:import-config";
-const loadConfig = (): ImportConfig => { try { const c = JSON.parse(localStorage.getItem(CONFIG_KEY) ?? "null"); return c ? { ...DEFAULT_CONFIG, ...c, steps: { ...DEFAULT_CONFIG.steps, ...c.steps }, approvals: { ...DEFAULT_CONFIG.approvals, ...c.approvals }, checkpoints: { ...DEFAULT_CONFIG.checkpoints, ...c.checkpoints }, dev: { tune: c.dev?.tune ?? {}, sections: null }, verifyTopics: "all", enrichTopics: "all" } : DEFAULT_CONFIG; } catch { return DEFAULT_CONFIG; } };
+/** The saved import choices (settings.importConfig, synced with the account); topic and section picks are per document. */
+const loadConfig = (c = useStore.getState().settings.importConfig): ImportConfig => c ? { ...DEFAULT_CONFIG, ...c, steps: { ...DEFAULT_CONFIG.steps, ...c.steps }, approvals: { ...DEFAULT_CONFIG.approvals, ...c.approvals }, checkpoints: { ...DEFAULT_CONFIG.checkpoints, ...c.checkpoints }, dev: { tune: c.dev?.tune ?? {}, sections: null }, verifyTopics: "all", enrichTopics: "all" } : DEFAULT_CONFIG;
 
 const KIND_ICON = { heading: Heading, para: FileText, list: List, code: Code2, table: Table, image: ImageIcon, quote: Quote, rule: FileText };
 
@@ -67,13 +67,16 @@ function Drop({ onDoc }: { onDoc: (d: ParsedDoc, warning?: string) => void }) {
 
 function Prepare({ doc, warning, onBack, onStart }: { doc: ParsedDoc; warning?: string; onBack: () => void; onStart: (c: ImportConfig) => void }) {
   const settings = useStore((s) => s.settings);
-  const [config, setConfig] = useState<ImportConfig>(loadConfig);
+  const [config, setConfig] = useState<ImportConfig>(() => loadConfig());
   const [open, setOpen] = useState<string | null>(doc.sections[0]?.id ?? null);
   const est = useMemo(() => estimateFor(initialState("preview", doc, config), config), [doc, config]);
   const ready = aiReady(settings);
   const blocks = contentCount({ doc } as never);
   const kinds = useMemo(() => { const m = new Map<string, number>(); for (const id of doc.order) m.set(doc.blocks[id].kind, (m.get(doc.blocks[id].kind) ?? 0) + 1); return m; }, [doc]);
-  const save = (c: ImportConfig) => { setConfig(c); try { localStorage.setItem(CONFIG_KEY, JSON.stringify({ ...c, dev: { tune: c.dev.tune } })); } catch {} };
+  const save = (c: ImportConfig) => {
+    setConfig(c);
+    useStore.getState().setSettings({ importConfig: { steps: c.steps, approvals: c.approvals, checkpoints: c.checkpoints, dev: { tune: c.dev.tune, sections: null } } });
+  };
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       <div className="min-w-0 space-y-4">
