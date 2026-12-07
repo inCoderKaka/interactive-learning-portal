@@ -15,6 +15,7 @@ import { PredictDecision, ScorecardView } from "@/components/interview/Scorecard
 import type { Rating } from "@/lib/types";
 import type { InterviewQuestion, Kind, SessionConfig } from "@/lib/interview/core/types";
 import { DECISIONS, DECISION_LABEL, DIMENSIONS, scoreOf, type Decision } from "@/lib/interview/core/scoring";
+import { initBrain } from "@/lib/interview/core/brain";
 import { answerAfter, redoFrom } from "@/lib/interview/core/replay";
 import { fragment } from "@/lib/interview/core/templates";
 import { LOBBY_MS, icsFor, lobbyOpen, missed, upcoming, type Booking } from "@/lib/interview/core/booking";
@@ -188,7 +189,7 @@ export default function Mock() {
     } finally { setBusy(false); }
   };
 
-  const score = (r: SessionRecord, s: InterviewSession, then?: (next: SessionRecord) => void) => {
+  const score = (r: SessionRecord, s: Pick<InterviewSession, "cfg" | "state" | "log">, then?: (next: SessionRecord) => void) => {
     const eff = s.cfg.privacy ? privateSettings(settings) : settings;
     setScoringN((n) => n + 1);
     scoreSession(eff, s.cfg, s.state, s.log)
@@ -339,6 +340,13 @@ export default function Mock() {
   };
 
   /** Open a past round: fetch its log and media from the cloud when this device does not have them. */
+  /** Score a saved round that has no scorecard (scoring failed, or no AI was connected at the time). */
+  const rescore = (r: SessionRecord) => {
+    setErr("");
+    const state = { ...initBrain(r.cfg, r.question, r.at), tone: r.tone, persona: r.persona, digests: r.finalDigests ?? {}, hints: r.hints ?? 0 };
+    score(r, { cfg: r.cfg, state, log: r.log });
+  };
+
   const open = async (h: SessionRecord) => {
     setErr("");
     let r = h;
@@ -486,7 +494,7 @@ export default function Mock() {
         {stage === "predict" && <PredictDecision onPick={pick} />}
         {stage === "review" && !rev && (scoring ? <div className="card p-5 text-[14px] text-mute"><Spinner label="The committee is reading the transcript" /></div>
           : card ? <ScorecardView r={{ ...record, predicted: predicted ?? undefined }} />
-          : <div className="card p-5 text-[13.5px] text-mute">{record.log.filter((x) => x.e.type === "turn.candidate").length < 2 ? "Too short to score: the interviewer needs at least two of your replies." : "No AI provider is connected, so there is no scorecard."} Rate yourself below, at least as strictly as an interviewer would.</div>)}
+          : <div className="card p-5 text-[13.5px] text-mute">{record.log.filter((x) => x.e.type === "turn.candidate").length < 2 ? "Too short to score: the interviewer needs at least two of your replies." : providerReady(settings, settings.provider) ? <>This round has no scorecard yet (scoring failed or no AI was connected). <Button size="sm" className="ml-1 align-middle" onClick={() => rescore(record)}>Score this round</Button></> : "No AI provider is connected, so there is no scorecard."} Rate yourself below, at least as strictly as an interviewer would.</div>)}
         {stage === "review" && interviewById.get(record.question.id) && (tagging ? <div className="card p-5 text-[14px] text-mute"><Spinner label="Working out which interview paths this round covered" /></div>
           : <PathsMap d={interviewById.get(record.question.id)!} progress={progress} attempted recent={new Set((record.extra?.paths as string[] | undefined) ?? [])} />)}
         {stage === "review" && ret.from && <Link href={ret.from} className="inline-flex items-center gap-1.5 rounded-xl border border-line px-4 py-2 text-[13.5px] hover:border-accent/50"><ArrowLeft size={14} />Back to the course</Link>}

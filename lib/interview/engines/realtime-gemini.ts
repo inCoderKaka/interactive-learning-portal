@@ -6,6 +6,7 @@
 import { getKeys } from "../providers/keys";
 import { listModels } from "../providers/llm";
 import { getAi } from "../tasks";
+import { GEMINI_LIVE_DEFAULT, isLegacyLiveModel } from "../../models";
 import { EnergyVad, PcmPlayer, b64FromBuffer, blobToB64, bufferFromB64, capturePcm16, openMic } from "./audio";
 import type { Engine, EngineCallbacks, StartOptions } from "./types";
 
@@ -19,7 +20,9 @@ async function pickModel(opts: StartOptions, wanted: string): Promise<string> {
     return wanted;
   }
   if (!modelCache.length || modelCache.includes(wanted)) return wanted;
-  return modelCache.find((m) => /native-audio/.test(m)) ?? modelCache.find((m) => /live/.test(m)) ?? modelCache[0];
+  const live = modelCache.filter((m) => !/translate|transcribe|robotics/.test(m));
+  return [GEMINI_LIVE_DEFAULT, "gemini-4-live"].find((m) => live.includes(m))
+    ?? live.find((m) => /live/.test(m)) ?? live.find((m) => /native-audio/.test(m)) ?? modelCache[0];
 }
 
 export const geminiLiveEngine: Engine = {
@@ -28,13 +31,19 @@ export const geminiLiveEngine: Engine = {
   unavailable: () => (getKeys().gemini ? null : "Needs a Gemini API key (Settings → AI reviewer)."),
   async start(opts: StartOptions, cb: EngineCallbacks) {
     const key = getKeys().gemini;
-    const rt = getAi(opts.settings).realtime;
+    const ai = getAi(opts.settings);
+    const rt = ai.realtime;
+    // Without a hint Gemini guesses the language of every utterance, and English with an Indian accent
+    // comes back in Devanagari. The hint only steers transcription; the model still hears the audio.
+    const lang = ai.speech.lang || "en-US";
     const model = await pickModel(opts, rt.geminiModel);
+    const legacy = isLegacyLiveModel(model);
     const stream = await openMic();
     const player = new PcmPlayer(24000);
     let ws: WebSocket | null = null, handle: string | undefined, closed = false, muted = false, ready = false;
     let inText = "", outText = "", agentSpeaking = false, awaitingAt = 0, instructions = opts.instructions;
     let stopCapture: (() => void) | null = null;
+    let heardAt = 0; // when the local VAD last heard the candidate stop, until the transcript arrives
 
     player.onStart = () => { agentSpeaking = true; cb.agentSpeaking(true); if (awaitingAt) { cb.latency("first_audio", performance.now() - awaitingAt); awaitingAt = 0; } };
     player.onIdle = () => { agentSpeaking = false; cb.agentSpeaking(false); };
@@ -42,7 +51,7 @@ export const geminiLiveEngine: Engine = {
     const vad = new EnergyVad(stream, {
       startMs: 150, endMs: opts.endOfSpeechMs,
       onStart: () => { if (!muted) cb.candidateSpeaking(true); },
-      onEnd: () => { if (!muted) { cb.candidateSpeaking(false); awaitingAt = performance.now(); } },
+      onEnd: () => { if (!muted) { cb.candidateSpeaking(false); awaitingAt = performance.now(); heardAt ||= awaitingAt; } },
     });
 
     const send = (m: unknown) => { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(m)); };
@@ -53,23 +62,39 @@ export const geminiLiveEngine: Engine = {
       if (t) cb.candidateTurn(t, false);
     };
 
+    // rich: language hint, vocabulary, locale and tuned turn detection. Plain is the minimal setup, kept
+    // as a fallback in case a model rejects one of the optional fields.
+    const setup = (rich: boolean) => ({
+      model: `models/${model}`,
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: {
+          voiceConfig: { prebuiltVoiceConfig: { voiceName: opts.voice.voiceId || rt.geminiVoice } },
+          ...(rich && !legacy && { languageCode: lang.startsWith("en") ? "en-US" : lang }),
+        },
+      },
+      systemInstruction: { parts: [{ text: instructions }] },
+      inputAudioTranscription: rich ? { languageCodes: [lang], ...(opts.keyterms.length && { customVocabulary: opts.keyterms.slice(0, 50) }) } : {},
+      outputAudioTranscription: {},
+      realtimeInputConfig: {
+        automaticActivityDetection: {
+          silenceDurationMs: opts.endOfSpeechMs,
+          prefixPaddingMs: 200,
+          // low start sensitivity: room noise and keyboard clicks do not open a turn that then never closes
+          ...(rich && { startOfSpeechSensitivity: "START_SENSITIVITY_LOW", endOfSpeechSensitivity: "END_SENSITIVITY_HIGH" }),
+        },
+      },
+      contextWindowCompression: { slidingWindow: {} },
+      sessionResumption: handle ? { handle } : {},
+    });
+    let rich = true;
+
     const connect = () => new Promise<void>((resolve, reject) => {
       const sock = new WebSocket(`${WS}?key=${encodeURIComponent(key)}`);
       ws = sock;
       let settled = false;
       sock.onopen = () => {
-        send({
-          setup: {
-            model: `models/${model}`,
-            generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: opts.voice.voiceId || rt.geminiVoice } } } },
-            systemInstruction: { parts: [{ text: instructions }] },
-            inputAudioTranscription: {},
-            outputAudioTranscription: {},
-            realtimeInputConfig: { automaticActivityDetection: { silenceDurationMs: opts.endOfSpeechMs, prefixPaddingMs: 200 } },
-            contextWindowCompression: { slidingWindow: {} },
-            sessionResumption: handle ? { handle } : {},
-          },
-        });
+        send({ setup: setup(rich) });
       };
       sock.onmessage = async (ev) => {
         const raw = typeof ev.data === "string" ? ev.data : await (ev.data as Blob).text();
@@ -80,7 +105,14 @@ export const geminiLiveEngine: Engine = {
         if (m.goAway) { cb.status("Reconnecting the voice line…"); reconnect(); return; }
         const sc = m.serverContent;
         if (!sc) return;
-        if (sc.inputTranscription?.text) { inText += sc.inputTranscription.text; cb.candidatePartial(inText.trim()); }
+        if (sc.inputTranscription?.text) {
+          inText += sc.inputTranscription.text;
+          cb.candidatePartial(inText.trim());
+          if (heardAt) { cb.latency("transcript", performance.now() - heardAt); heardAt = 0; }
+        } else if (sc.interimInputTranscription?.text) {
+          // low-latency guess while they are still talking (newer Live models); replaced by the final text
+          cb.candidatePartial(`${inText}${sc.interimInputTranscription.text}`.trim());
+        }
         if (sc.interrupted) {
           player.stop();
           if (outText.trim()) cb.interviewerTurn(outText.trim(), true);
@@ -123,7 +155,12 @@ export const geminiLiveEngine: Engine = {
       }
     };
 
-    await connect();
+    try {
+      await connect();
+    } catch (e) {
+      rich = false; // retry once with the minimal setup before giving up on Live
+      try { await connect(); } catch { throw e; }
+    }
     stopCapture = await capturePcm16(stream, (pcm) => {
       if (!muted && ready) send({ realtimeInput: { audio: { data: b64FromBuffer(pcm), mimeType: "audio/pcm;rate=16000" } } });
     });

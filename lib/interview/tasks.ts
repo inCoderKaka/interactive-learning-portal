@@ -2,6 +2,7 @@
 // Every AI call is a named task with its own provider, model and parameters (docs: AI configuration §2-4).
 
 import type { Settings } from "@/lib/types";
+import { GEMINI_LIVE_DEFAULT, GEMINI_SMALL, GEMINI_STRONG, upgradeGeminiLiveModel } from "../models";
 import { complete, stream, type GenParams, type Msg, type ProviderId } from "./providers/llm";
 import { getKeys } from "./providers/keys";
 import { NO_BUDGETS, type Budgets } from "./core/usage";
@@ -108,7 +109,7 @@ function presetProfiles(id: PresetId): Record<TaskId, TaskProfile> {
 }
 
 export const TIERS: Record<Exclude<ProviderId, "local">, { small: string; strong: string }> = {
-  gemini: { small: "gemini-2.5-flash-lite", strong: "gemini-2.5-pro" },
+  gemini: { small: GEMINI_SMALL, strong: GEMINI_STRONG },
   claude: { small: "claude-haiku-5-5", strong: "claude-opus-5-5" },
   openai: { small: "gpt-5-nano", strong: "gpt-5" },
 };
@@ -157,7 +158,7 @@ export const DEFAULT_AI: AiSettings = {
   preset: "recommended",
   tasks: {},
   speech: { stt: "webspeech", tts: "browser", whisperModel: "Xenova/whisper-base.en", ttsVoice: "", rate: 1, endOfSpeechMs: 0, bargeIn: true, bargeInMs: 250, lang: "en-US", keyterms: true },
-  realtime: { provider: "gemini", geminiModel: "gemini-2.5-flash-native-audio-preview-09-2025", openaiModel: "gpt-realtime", geminiVoice: "Charon", openaiVoice: "cedar", vad: "semantic" },
+  realtime: { provider: "gemini", geminiModel: GEMINI_LIVE_DEFAULT, openaiModel: "gpt-realtime", geminiVoice: "Charon", openaiVoice: "cedar", vad: "semantic" },
   budgetUsd: 0,
   budgets: NO_BUDGETS,
   costGuard: { enforce: true, cheapNearLimit: true },
@@ -167,12 +168,13 @@ export const DEFAULT_AI: AiSettings = {
 
 export function getAi(s: Settings): AiSettings {
   const a = (s.ai ?? {}) as Partial<AiSettings>;
+  const rt = { ...DEFAULT_AI.realtime, ...(a.realtime ?? {}) };
   return {
     ...DEFAULT_AI,
     ...a,
     tasks: (a.tasks ?? {}) as AiSettings["tasks"],
     speech: { ...DEFAULT_AI.speech, ...(a.speech ?? {}) },
-    realtime: { ...DEFAULT_AI.realtime, ...(a.realtime ?? {}) },
+    realtime: { ...rt, geminiModel: upgradeGeminiLiveModel(rt.geminiModel) },
     budgets: { ...NO_BUDGETS, total: a.budgetUsd ?? 0, ...(a.budgets ?? {}) },
     costGuard: { ...DEFAULT_AI.costGuard, ...(a.costGuard ?? {}) },
     prompts: (a.prompts ?? {}) as Overrides,

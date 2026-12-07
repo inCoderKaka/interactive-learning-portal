@@ -4,6 +4,7 @@ import type { Attempt, DayLog, Feedback, Item, Note, Problem, Progress, Rating, 
 import { nextReview, todayISO } from "./srs";
 import { supabase } from "./supabase";
 import { xpFor, XP } from "./gamify";
+import { GEMINI_DEFAULT, upgradeGeminiModel } from "./models";
 
 export const defaultSettings = (): Settings => ({
   name: "",
@@ -13,7 +14,7 @@ export const defaultSettings = (): Settings => ({
   daysPerWeek: 7,
   lang: "cpp",
   provider: "gemini",
-  geminiModel: "gemini-2.5-flash",
+  geminiModel: GEMINI_DEFAULT,
   claudeModel: "claude-sonnet-5-5",
   openaiModel: "gpt-5-mini",
   localModel: "",
@@ -54,6 +55,9 @@ interface State extends Core {
   resetAll: () => void;
   signOut: () => Promise<void>;
 }
+
+/** Saved settings may name a Gemini model Google has retired (404 for new keys); swap in its replacement. */
+const withCurrentModels = (s: Settings): Settings => ({ ...s, geminiModel: upgradeGeminiModel(s.geminiModel || GEMINI_DEFAULT) });
 
 const CORE_KEY = "ascent:core:v1";
 const NOTES_KEY = "ascent:notes:v1";
@@ -166,7 +170,7 @@ async function syncDown() {
     if (prof.data) {
       const remoteAt = new Date(prof.data.updated_at as string).getTime();
       if (remoteAt >= st.settingsUpdated) {
-        settings = { ...defaultSettings(), ...(prof.data.settings as Settings) };
+        settings = withCurrentModels({ ...defaultSettings(), ...(prof.data.settings as Settings) });
         const rc = (prof.data.custom as Problem[]) ?? [];
         const ids = new Set(rc.map((p) => p.id));
         custom = [...rc, ...st.custom.filter((p) => !ids.has(p.id))];
@@ -210,7 +214,7 @@ export const useStore = create<State>()((set, get) => ({
     if (started) return;
     started = true;
     const core = load<Core>(CORE_KEY, emptyCore());
-    core.settings = { ...defaultSettings(), ...core.settings, areas: { ...defaultSettings().areas, ...core.settings?.areas } };
+    core.settings = withCurrentModels({ ...defaultSettings(), ...core.settings, areas: { ...defaultSettings().areas, ...core.settings?.areas } });
     set({ ...core, notes: load<Record<string, Note>>(NOTES_KEY, {}), ready: true });
 
     // persist slices separately so large notes are not rewritten on every tick

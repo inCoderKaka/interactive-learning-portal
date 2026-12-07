@@ -10,7 +10,7 @@ export interface EngineCallbacks {
   interviewerPartial(text: string): void;
   interviewerTurn(text: string, interrupted: boolean): void; // realtime engines only; pipeline turns come back from speak()
   agentSpeaking(on: boolean): void;
-  latency(metric: "first_audio" | "first_token" | "turn", ms: number): void;
+  latency(metric: "first_audio" | "first_token" | "turn" | "transcript", ms: number): void;
   status(text: string): void;
   error(err: Error, fatal: boolean): void;
 }
