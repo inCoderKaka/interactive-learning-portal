@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, CircleHelp, Headphones, NotebookPen, Sparkles } from "lucide-react";
+import { Check, CircleHelp, Flag, Headphones, NotebookPen, Sparkles } from "lucide-react";
+import { openFeedback } from "@/lib/feedback";
 import { useNotes, textBlock } from "@/lib/notes/store";
 import { pageInfo } from "@/lib/notes/hierarchy";
 import { captureSelection, flashRange, resolveSelection, type SelectionRef } from "@/lib/notes/selection";
@@ -73,12 +74,14 @@ export function SelectionMenu() {
 
   if (!on) return <FocusPassage />;
   const top = p ? Math.max(8, p.rect.top - 48) : 0;
-  const left = p ? Math.min(Math.max(8, p.rect.left + p.rect.width / 2 - 230), window.innerWidth - 470) : 0;
+  const left = p ? Math.min(Math.max(8, p.rect.left + p.rect.width / 2 - 275), window.innerWidth - 560) : 0;
   const actions: MenuAction[] = [
     { id: "explain", label: "Explain", icon: <Sparkles size={14} />, run: (x) => { startChat("explain", x.text, x.ref, x.range, path); close(); } },
     { id: "doubt", label: "Doubt about this", icon: <CircleHelp size={14} />, run: (x) => { startChat("doubt", x.text, x.ref, x.range, path); close(); } },
     { id: "save", label: "Save to my notes", icon: <NotebookPen size={14} />, run: save },
     { id: "read", label: "Read this", icon: <Headphones size={14} />, run: (x) => { readOnly(x.text); close(); } },
+    // product feedback on the passage (wrong, unclear, typo); separate from rating AI answers in the chat panel
+    { id: "feedback", label: "Feedback", icon: <Flag size={13} />, run: (x) => { openFeedback({ kind: "content", selectedText: x.text, sel: x.ref }); close(); } },
   ];
   return (
     <>
