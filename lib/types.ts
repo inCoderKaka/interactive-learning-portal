@@ -1,3 +1,7 @@
+import type { Prefs as ReaderPrefs } from "./reader/narrator";
+import type { NoteColor } from "./notes/types";
+import type { SessionConfig } from "./interview/core/types";
+import type { ImportConfig } from "./notes/import/pipeline";
 export type Area = "dsa" | "hld" | "lld" | "craft" | "ai";
 export type Tier = 1 | 2 | 3;
 
@@ -214,10 +218,23 @@ export interface Settings {
   chat?: { explain?: string; doubt?: string; crowd?: "show" | "hide"; crowdView?: "inline" | "separate"; anonymous?: boolean }; // req4: custom system prompts (lib/chat/prompts.ts) and community-chat display
   ai?: AiSettingsPatch; // developer mode and voice; merged with defaults by getAi()
   mockBookings?: MockBooking[]; // scheduled mocks (MI-X-4); synced with the profile
+  reader?: Partial<ReaderPrefs>; // read-aloud narrator: voice, speed, follow, quiz handling
+  ui?: UiPrefs; // small remembered layout choices
+  mockPresets?: MockPreset[]; // saved mock-interview setups (newest first, at most 8)
+  importConfig?: Partial<ImportConfig>; // document import: which steps, approvals and checkpoints to use
 }
+// Every key above is one row of the user_prefs table: register new keys in lib/prefs/registry.ts.
+
+export interface UiPrefs {
+  treeRail?: boolean; // contents rail beside lessons (default shown)
+  notesHidden?: boolean; // sticky notes hidden on pages
+  noteColor?: NoteColor; // colour of the next new sticky note
+}
+export interface MockPreset { name: string; cfg: SessionConfig }
 
 /** Play tab filters (req4): which areas, and whether to ask only about pages you've covered. */
 export interface PlayPrefs {
+  sound?: boolean; // game sound effects (default on)
   areas?: Area[]; // undefined = the areas you study (settings.areas)
   scope?: "covered" | "all"; // default "covered": pages marked done or in progress
   board?: "name" | "anon"; // daily leaderboard (req4 #20): opted in, under your name or anonymously; undefined = not joined

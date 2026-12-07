@@ -10,9 +10,11 @@ import { pageInfo } from "@/lib/notes/hierarchy";
 import { colorHex, uid, type Anchor, type NoteBlock, type NoteColor, type PortalNote } from "@/lib/notes/types";
 import { cn } from "@/components/ui";
 import { StickyNote, filesToBlocks, hasContent } from "./StickyNote";
+import { useStore } from "@/lib/store";
 
-const HIDE_KEY = "ascent:notes-hidden";
-const lastColor = (): NoteColor => { try { return (localStorage.getItem("ascent:note-color") as NoteColor) || "lime"; } catch { return "lime"; } };
+const lastColor = (): NoteColor => useStore.getState().settings.ui?.noteColor || "lime";
+/** Notes hidden or shown on every page; saved with the account. */
+const setNotesHidden = (h: boolean) => { const { settings, setSettings } = useStore.getState(); if (!!settings.ui?.notesHidden !== h) setSettings({ ui: { ...settings.ui, notesHidden: h } }); };
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || !!t.closest(".cm-editor, .excalidraw"));
 
 /** Every sticky note of the current page, pinned to its content. Collapsed on every load. */
@@ -31,12 +33,11 @@ export function StickyLayer() {
   const [ghost, setGhost] = useState<{ x: number; y: number } | null>(null);
   const [fileDrag, setFileDrag] = useState(false);
   const [pulse, setPulse] = useState<string | null>(null);
-  const [hidden, setHidden] = useState(false);
+  const hidden = useStore((s) => !!s.settings.ui?.notesHidden);
   const dragDepth = useRef(0);
   const disabled = path === "/login" || path === "/notes";
 
   useEffect(() => init(), [init]);
-  useEffect(() => { try { setHidden(localStorage.getItem(HIDE_KEY) === "1"); } catch {} }, []);
   useEffect(() => { setHost(notesRoot()); setOpen(new Set()); setDraft(null); setPlacing(false); }, [path]);
 
   const notes = useMemo(() => {
@@ -82,7 +83,7 @@ export function StickyLayer() {
     if (!focus || !notes.some((n) => n.id === focus) || !pos[focus]) return;
     const id = focus;
     setFocus(null);
-    setHidden(false);
+    setNotesHidden(false);
     setOpen((o) => new Set(o).add(id));
     setPulse(id);
     setTimeout(() => setPulse(null), 2400);
@@ -94,7 +95,7 @@ export function StickyLayer() {
     const now = Date.now();
     const n: PortalNote = { id: uid(), kind: "adhoc", page: path, topic: pageInfo(path).topic, blocks: [{ id: uid(), t: "text", md: "" }, ...(blocks ?? [])], color: lastColor(), anchor: { ...a, fy: Math.max(0, a.fy) }, created: now, updated: now };
     if (blocks?.length) upsert(n); else setDraft(n);
-    setHidden(false);
+    setNotesHidden(false);
     setOpen(new Set([n.id]));
   }, [path, upsert]);
 
@@ -169,7 +170,7 @@ export function StickyLayer() {
       <div data-notes-layer className="fixed bottom-[88px] right-4 z-[55] flex flex-col items-end gap-2 lg:bottom-6 lg:right-6">
         <AnimatePresence>
           {count > 0 && (
-            <motion.button initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} onClick={() => setHidden((h) => { try { localStorage.setItem(HIDE_KEY, h ? "0" : "1"); } catch {} return !h; })}
+            <motion.button initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} onClick={() => setNotesHidden(!hidden)}
               title={hidden ? "Show the notes on this page" : "Hide the notes on this page"}
               className="flex h-8 items-center gap-1.5 rounded-full border border-line bg-panel/90 px-3 text-[12px] text-mute shadow-lg backdrop-blur hover:text-text">
               {hidden ? <EyeOff size={13} /> : <Eye size={13} />}<span className="num">{count}</span>

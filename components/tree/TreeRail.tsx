@@ -1,21 +1,20 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ListTree, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { TopicTree } from "./TopicTree";
 import { cn } from "../ui";
-
-const RAIL_KEY = "ascent:tree:rail";
+import { useStore } from "@/lib/store";
 
 /**
  * Lesson and problem pages: the curriculum tree beside the content. A sticky rail on wide screens (collapsible,
  * remembered), a drawer behind a "Contents" button on smaller ones.
  */
 export function TreeLayout({ current, children, wide = false }: { current?: string; children: ReactNode; wide?: boolean }) {
-  const [rail, setRail] = useState(true);
+  const ui = useStore((s) => s.settings.ui);
+  const rail = ui?.treeRail ?? true;
   const [drawer, setDrawer] = useState(false);
-  useEffect(() => { setRail(localStorage.getItem(RAIL_KEY) !== "0"); }, []);
-  const setRailP = (v: boolean) => { setRail(v); localStorage.setItem(RAIL_KEY, v ? "1" : "0"); };
+  const setRailP = (v: boolean) => useStore.getState().setSettings({ ui: { ...ui, treeRail: v } });
 
   return (
     <div className={cn("relative xl:grid xl:gap-8", rail ? "xl:grid-cols-[300px_minmax(0,1fr)] 2xl:grid-cols-[330px_minmax(0,1fr)]" : "xl:grid-cols-[36px_minmax(0,1fr)]")}>

@@ -9,13 +9,12 @@ import { TOPICS, topicById } from "@/content";
 
 /**
  * Quick-play records, kept in this browser only (they are a per-device convenience, not progress):
- * best scores per arcade mode, the daily round's results, best percentage per topic, and the sound toggle.
+ * best scores per arcade mode, the daily round's results and best percentage per topic. (The sound toggle is a preference: settings.play.sound.)
  */
 export interface PlayState {
   best: Record<string, number>; // "lightning" | "survival" | "game:<id>" → best score
   daily: Record<string, { score: number; total: number; ms?: number }>; // ISO date → result
   topics: Record<string, number>; // topic id → best % in its quick-play round
-  sound: boolean;
   played: number; // drills answered, all time
   // ---- #20 play package ----
   seen: Record<string, [right: number, wrong: number, last: string]>; // question id → tallies and last ISO day
@@ -33,7 +32,7 @@ export interface Week { id: string; days: string[]; answered: number; cleared: n
 export const weekId = (iso = todayISO()) => { const d = new Date(iso + "T12:00:00"); const k = (d.getDay() + 6) % 7; return addDays(iso, -k); }; // the week's Monday
 const emptyWeek = (id = weekId()): Week => ({ id, days: [], answered: 0, cleared: 0, good: [], daily: 0, bosses: 0, warmups: 0, claimed: [] });
 const KEY = "ascent:play:v1";
-const empty = (): PlayState => ({ best: {}, daily: {}, topics: {}, sound: true, played: 0, seen: {}, miss: {}, mast: {}, boss: {}, ghost: {}, week: emptyWeek(), badges: [], warm: {} });
+const empty = (): PlayState => ({ best: {}, daily: {}, topics: {}, played: 0, seen: {}, miss: {}, mast: {}, boss: {}, ghost: {}, week: emptyWeek(), badges: [], warm: {} });
 
 let state: PlayState = empty();
 let loaded = false;

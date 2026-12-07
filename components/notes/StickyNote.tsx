@@ -8,6 +8,7 @@ import { anchorAt } from "@/lib/notes/anchor";
 import { Md, cn } from "@/components/ui";
 import { NoteImage } from "./NoteBody";
 import { VoicePlayer, VoiceRecorder } from "./Voice";
+import { useStore } from "@/lib/store";
 
 const CARD_W = 320;
 
@@ -186,7 +187,7 @@ export function StickyNote({ note, x, y, hostW, open, pulse, onToggle, onChange,
 
             <div className="flex items-center gap-1 border-t border-line/70 px-2.5 py-2">
               {NOTE_COLORS.map((c) => (
-                <button key={c.id} aria-label={`${c.name} note`} onClick={() => { update((bs) => bs, { color: c.id as NoteColor }); try { localStorage.setItem("ascent:note-color", c.id); } catch {} }}
+                <button key={c.id} aria-label={`${c.name} note`} onClick={() => { update((bs) => bs, { color: c.id as NoteColor }); const { settings, setSettings } = useStore.getState(); setSettings({ ui: { ...settings.ui, noteColor: c.id as NoteColor } }); }}
                   className={cn("h-4 w-4 rounded-full transition hover:scale-110", note.color === c.id && "ring-2 ring-offset-2 ring-offset-panel")} style={{ background: c.hex, ["--tw-ring-color" as string]: c.hex }} />
               ))}
               <span className="mx-1 h-4 w-px bg-line" />

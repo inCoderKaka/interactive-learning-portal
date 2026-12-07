@@ -49,6 +49,7 @@ export function QuickPlay({ entries, mode, color = "var(--color-accent)", topicI
   const play = usePlay();
   const addXp = useStore((s) => s.addXp);
   const blind = useStore((s) => s.settings.blind);
+  const sound = useStore((s) => s.settings.play?.sound ?? true);
   const endless = mode === "lightning" || mode === "survival";
   const [runSeed, setRunSeed] = useState(() => Math.floor(Math.random() * 1e9));
   const [deck, setDeck] = useState<Entry[]>(() => (fixed ? entries : shuffle(entries)));
@@ -103,12 +104,12 @@ export function QuickPlay({ entries, mode, color = "var(--color-accent)", topicI
     const total = gained + bonus;
     const label: Record<Mode, string> = { topic: `Quick play: ${c}/${n}`, daily: `Daily round: ${c}/${n}`, lightning: `Lightning round: ${c} correct`, survival: `Survival: ${c} correct`, mistakes: `Mistakes deck: ${c}/${n}`, warmup: `Fresh warm-up: ${c}/${n}`, boss: lost ? `Boss fight: ${c}/${n}` : "Boss defeated", challenge: `Friend challenge: ${c}/${n}` };
     if (total > 0) addXp(total, label[mode]);
-    sfx("finish", play.sound);
+    sfx("finish", sound);
     if ((pct >= 0.8 && !lost) || newBest) setTimeout(() => burst(0.5, 0.45, mode === "boss" ? 220 : 110), 250);
     const r: Result = { mode, correct: c, answered: n, bestCombo: best, xp: total, newBest, ms, lost };
     setOver(r);
     onDone?.(r);
-  }, [addXp, endless, mode, play.sound, topicId, bk, t0, onDone]);
+  }, [addXp, endless, mode, sound, topicId, bk, t0, onDone]);
 
   // lightning clock (and the ghost's clock in survival)
   const ticking = mode === "lightning" || (mode === "survival" && !!ghost?.length);
@@ -138,7 +139,7 @@ export function QuickPlay({ entries, mode, color = "var(--color-accent)", topicI
     setBestCombo(best);
     const gain = ok ? drillXp(c) : 0;
     if (ok) { setXp((x) => x + gain); setPops((p) => [...p.slice(-3), { id: Date.now(), text: `+${gain} XP` }]); }
-    sfx(ok ? (c > 0 && c % 5 === 0 ? "combo" : "right") : "wrong", play.sound);
+    sfx(ok ? (c > 0 && c % 5 === 0 ? "combo" : "right") : "wrong", sound);
     if (ok && c > 0 && c % 5 === 0) burst(0.5, 0.35, 50);
     const nl = hasLives && !ok ? lives - 1 : lives;
     if (nl !== lives) setLives(nl);
@@ -195,7 +196,7 @@ export function QuickPlay({ entries, mode, color = "var(--color-accent)", topicI
           <AnimatePresence>{pops.map((p) => <motion.span key={p.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: [0, 1, 0], y: -34 }} transition={{ duration: 1.1 }} onAnimationComplete={() => setPops((x) => x.filter((y) => y.id !== p.id))} className="pointer-events-none absolute -top-1 left-0 whitespace-nowrap text-[12px] font-bold text-accent">{p.text}</motion.span>)}</AnimatePresence>
           {mode === "lightning" && <Ring value={timeLeft / LIGHTNING_S} size={34} stroke={3} color={timeLeft <= 10 ? "var(--color-bad)" : color}><span className="text-[10.5px]">{timeLeft}</span></Ring>}
           {hasLives && <span className="flex gap-0.5" aria-label={`${lives} lives left`}>{Array.from({ length: LIVES }, (_, k) => <Heart key={k} size={15} className={k < lives ? "fill-bad text-bad" : "text-faint"} />)}</span>}
-          <button onClick={() => updatePlay((s) => ({ ...s, sound: !s.sound }))} aria-label={play.sound ? "Mute sounds" : "Turn sounds on"} className="grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-white/5 hover:text-text">{play.sound ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>
+          <button onClick={() => { const { settings, setSettings } = useStore.getState(); setSettings({ play: { ...settings.play, sound: !sound } }); }} aria-label={sound ? "Mute sounds" : "Turn sounds on"} className="grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-white/5 hover:text-text">{sound ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>
           {onExit && <button onClick={exit} aria-label="Leave the round" className="grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-white/5 hover:text-text"><X size={15} /></button>}
         </div>
       </div>

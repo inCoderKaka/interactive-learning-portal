@@ -5,6 +5,9 @@ import { nextReview, todayISO } from "./srs";
 import { supabase } from "./supabase";
 import { xpFor, XP } from "./gamify";
 import { GEMINI_DEFAULT, upgradeGeminiModel } from "./models";
+import { PREFS, type PrefKey } from "./prefs/registry";
+import { mergePrefs, stampChanged, toRow, type PrefRow, type Stamps } from "./prefs/sync";
+import { adoptLegacyPrefs } from "./prefs/legacy";
 
 export const defaultSettings = (): Settings => ({
   name: "",
@@ -31,7 +34,8 @@ interface Core {
   activity: Record<string, DayLog>;
   custom: Problem[];
   attempts: Attempt[];
-  settingsUpdated: number;
+  prefStamps: Stamps; // per-preference local edit time (ms); see lib/prefs/sync.ts
+  customUpdated: number;
 }
 interface State extends Core {
   notes: Record<string, Note>;
@@ -61,7 +65,7 @@ const withCurrentModels = (s: Settings): Settings => ({ ...s, geminiModel: upgra
 
 const CORE_KEY = "ascent:core:v1";
 const NOTES_KEY = "ascent:notes:v1";
-const emptyCore = (): Core => ({ settings: defaultSettings(), progress: {}, activity: {}, custom: [], attempts: [], settingsUpdated: 0 });
+const emptyCore = (): Core => ({ settings: defaultSettings(), progress: {}, activity: {}, custom: [], attempts: [], prefStamps: {}, customUpdated: 0 });
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -106,11 +110,18 @@ const cloud = {
     if (!sb || !uid) return;
     cloud.err((await sb.from("activity").upsert({ user_id: uid, day, data })).error);
   },
+  /** Custom problems. Preferences live in user_prefs; profiles.settings is legacy and no longer written. */
   async profile() {
     const sb = supabase(), uid = cloud.uid();
     if (!sb || !uid) return;
-    const { settings, custom, settingsUpdated } = useStore.getState();
-    cloud.err((await sb.from("profiles").upsert({ id: uid, settings, custom, updated_at: new Date(settingsUpdated || Date.now()).toISOString() })).error);
+    const { custom, customUpdated } = useStore.getState();
+    cloud.err((await sb.from("profiles").upsert({ id: uid, custom, updated_at: new Date(customUpdated || Date.now()).toISOString() })).error);
+  },
+  async prefs(keys: PrefKey[]) {
+    const sb = supabase(), uid = cloud.uid();
+    if (!sb || !uid || !keys.length) return;
+    const { settings, prefStamps } = useStore.getState();
+    cloud.err((await sb.from("user_prefs").upsert(keys.map((k) => toRow(uid, k, settings[k], PREFS[k], prefStamps[k])))).error);
   },
   async attempt(a: Attempt) {
     const sb = supabase(), uid = cloud.uid();
@@ -119,11 +130,24 @@ const cloud = {
   },
 };
 
-let profileTimer: ReturnType<typeof setTimeout> | undefined;
-const pushProfileSoon = () => {
-  clearTimeout(profileTimer);
-  profileTimer = setTimeout(() => cloud.profile(), 800);
+// preference edits are batched: a slider drag becomes one upsert of the keys it touched
+let prefTimer: ReturnType<typeof setTimeout> | undefined;
+const dirtyPrefs = new Set<PrefKey>();
+function flushPrefs() {
+  clearTimeout(prefTimer);
+  const keys = [...dirtyPrefs];
+  dirtyPrefs.clear();
+  return cloud.prefs(keys);
+}
+const pushPrefsSoon = (keys: PrefKey[]) => {
+  keys.forEach((k) => dirtyPrefs.add(k));
+  clearTimeout(prefTimer);
+  prefTimer = setTimeout(flushPrefs, 800);
 };
+
+/** Settings as stored locally, with nested defaults filled and retired model ids replaced. */
+const fillSettings = (s: Partial<Settings> | undefined): Settings =>
+  withCurrentModels({ ...defaultSettings(), ...s, areas: { ...defaultSettings().areas, ...s?.areas } });
 
 /** Pull everything for the signed-in user, merge with local (newest wins), push what the cloud lacks. */
 async function syncDown() {
@@ -131,14 +155,15 @@ async function syncDown() {
   if (!sb || !uid) return;
   useStore.setState({ syncing: true, syncError: null });
   try {
-    const [prof, prog, notes, act, att] = await Promise.all([
-      sb.from("profiles").select("settings, custom, updated_at").eq("id", uid).maybeSingle(),
+    const [prefs, prof, prog, notes, act, att] = await Promise.all([
+      sb.from("user_prefs").select("key, value, version, updated_at").eq("user_id", uid),
+      sb.from("profiles").select("custom, updated_at").eq("id", uid).maybeSingle(),
       sb.from("progress").select("item_id, data").eq("user_id", uid),
       sb.from("notes").select("item_id, body, updated_at").eq("user_id", uid),
       sb.from("activity").select("day, data").eq("user_id", uid),
       sb.from("attempts").select("id, item_id, kind, input, feedback, score, created_at").eq("user_id", uid).order("created_at", { ascending: false }).limit(200),
     ]);
-    const firstError = [prof, prog, notes, act, att].find((r) => r.error)?.error;
+    const firstError = [prefs, prof, prog, notes, act, att].find((r) => r.error)?.error;
     if (firstError) throw new Error(firstError.message);
 
     const st = useStore.getState();
@@ -166,15 +191,18 @@ async function syncDown() {
       if (!r || r.min !== l.min || r.xp !== l.xp || r.done !== l.done) pushA.push(day);
     }
 
-    let settings = st.settings, custom = st.custom, settingsUpdated = st.settingsUpdated, pushProfile = true;
+    // preferences: newest wins per key, so defaults left by a sign-out never overwrite saved choices
+    const merged = mergePrefs(st.settings, st.prefStamps, (prefs.data ?? []) as PrefRow[], PREFS, defaultSettings());
+    const settings = fillSettings(merged.settings), prefStamps = merged.stamps;
+
+    let custom = st.custom, customUpdated = st.customUpdated, pushProfile = st.custom.length > 0;
     if (prof.data) {
       const remoteAt = new Date(prof.data.updated_at as string).getTime();
-      if (remoteAt >= st.settingsUpdated) {
-        settings = withCurrentModels({ ...defaultSettings(), ...(prof.data.settings as Settings) });
+      if (remoteAt >= st.customUpdated) {
         const rc = (prof.data.custom as Problem[]) ?? [];
         const ids = new Set(rc.map((p) => p.id));
         custom = [...rc, ...st.custom.filter((p) => !ids.has(p.id))];
-        settingsUpdated = remoteAt;
+        customUpdated = remoteAt;
         pushProfile = custom.length !== rc.length;
       }
     }
@@ -182,7 +210,7 @@ async function syncDown() {
     const seen = new Set(attempts.map((a) => a.id));
     const localOnly = st.attempts.filter((a) => !seen.has(a.id));
 
-    useStore.setState({ progress, notes: noteMap, activity, settings, custom, settingsUpdated, attempts: [...localOnly, ...attempts].sort((a, b) => b.at - a.at).slice(0, 200) });
+    useStore.setState({ progress, notes: noteMap, activity, settings, prefStamps, custom, customUpdated, attempts: [...localOnly, ...attempts].sort((a, b) => b.at - a.at).slice(0, 200) });
 
     const chunk = <T,>(a: T[], n = 200) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
     for (const ids of chunk(pushP))
@@ -192,6 +220,11 @@ async function syncDown() {
     for (const ds of chunk(pushA)) cloud.err((await sb.from("activity").upsert(ds.map((day) => ({ user_id: uid, day, data: activity[day] })))).error);
     for (const a of localOnly) await cloud.attempt(a);
     if (pushProfile) await cloud.profile();
+    await cloud.prefs(merged.push);
+
+    // first sign-in: greet by the account's first name, only once the saved name (if any) has arrived
+    const fullName = (await sb.auth.getSession()).data.session?.user.user_metadata?.full_name;
+    if (!useStore.getState().settings.name && fullName) useStore.getState().setSettings({ name: String(fullName).split(" ")[0] });
   } catch (e) {
     useStore.setState({ syncError: e instanceof Error ? e.message : String(e) });
   } finally {
@@ -213,14 +246,21 @@ export const useStore = create<State>()((set, get) => ({
   init() {
     if (started) return;
     started = true;
-    const core = load<Core>(CORE_KEY, emptyCore());
-    core.settings = withCurrentModels({ ...defaultSettings(), ...core.settings, areas: { ...defaultSettings().areas, ...core.settings?.areas } });
-    set({ ...core, notes: load<Record<string, Note>>(NOTES_KEY, {}), ready: true });
+    const core = load<Core & { settingsUpdated?: number }>(CORE_KEY, emptyCore());
+    core.settings = fillSettings(core.settings);
+    // upgrade from the single-timestamp format: only values that differ from the defaults count as changed here
+    if (core.settingsUpdated !== undefined) {
+      if (!Object.keys(core.prefStamps).length) core.prefStamps = stampChanged(core.settings, defaultSettings(), core.settingsUpdated);
+      if (!core.customUpdated && core.custom.length) core.customUpdated = core.settingsUpdated;
+      delete core.settingsUpdated;
+    }
+    const adopted = adoptLegacyPrefs(core.settings, core.prefStamps);
+    set({ ...core, settings: adopted.settings, prefStamps: adopted.stamps, notes: load<Record<string, Note>>(NOTES_KEY, {}), ready: true });
 
     // persist slices separately so large notes are not rewritten on every tick
     useStore.subscribe((s, prev) => {
-      if (s.settings !== prev.settings || s.progress !== prev.progress || s.activity !== prev.activity || s.custom !== prev.custom || s.attempts !== prev.attempts)
-        save(CORE_KEY, { settings: s.settings, progress: s.progress, activity: s.activity, custom: s.custom, attempts: s.attempts.slice(0, 60), settingsUpdated: s.settingsUpdated });
+      if (s.settings !== prev.settings || s.prefStamps !== prev.prefStamps || s.progress !== prev.progress || s.activity !== prev.activity || s.custom !== prev.custom || s.attempts !== prev.attempts)
+        save(CORE_KEY, { settings: s.settings, progress: s.progress, activity: s.activity, custom: s.custom, attempts: s.attempts.slice(0, 60), prefStamps: s.prefStamps, customUpdated: s.customUpdated });
       if (s.notes !== prev.notes) save(NOTES_KEY, s.notes);
     });
 
@@ -231,15 +271,16 @@ export const useStore = create<State>()((set, get) => ({
       const prev = get().user?.id;
       if (u && u.id !== prev) {
         set({ user: { id: u.id, email: u.email ?? "" } });
-        if (!get().settings.name && u.user_metadata?.full_name) get().setSettings({ name: String(u.user_metadata.full_name).split(" ")[0] });
         setTimeout(syncDown, 0); // never await Supabase calls inside the auth callback
       } else if (!u && prev) set({ user: null });
     });
   },
 
   setSettings(p) {
-    set((s) => ({ settings: { ...s.settings, ...p }, settingsUpdated: Date.now() }));
-    pushProfileSoon();
+    const keys = (Object.keys(p) as PrefKey[]).filter((k) => k in PREFS);
+    const now = Date.now();
+    set((s) => ({ settings: { ...s.settings, ...p }, prefStamps: { ...s.prefStamps, ...Object.fromEntries(keys.map((k) => [k, now])) } }));
+    pushPrefsSoon(keys);
   },
 
   patch(id, p) {
@@ -311,7 +352,7 @@ export const useStore = create<State>()((set, get) => ({
     const progress = { ...get().progress };
     // previously practised ≠ mastered: mark as done but due for review today so recall gets tested
     for (const id of known) if (!progress[id]) progress[id] = { status: "done", due: todayISO(), ivl: 1, ease: 2.3, reps: 1, updated: now };
-    set((s) => ({ notes, progress, custom: [...s.custom.filter((p) => !ids.has(p.id)), ...custom], settingsUpdated: now }));
+    set((s) => ({ notes, progress, custom: [...s.custom.filter((p) => !ids.has(p.id)), ...custom], customUpdated: now }));
     if (get().user) setTimeout(syncDown, 0);
   },
 
@@ -320,6 +361,7 @@ export const useStore = create<State>()((set, get) => ({
   },
 
   async signOut() {
+    await flushPrefs(); // a change made just before signing out must still reach the account
     await supabase()?.auth.signOut();
     // the next person on this browser must not inherit this account's data
     set({ ...emptyCore(), notes: {}, user: null });

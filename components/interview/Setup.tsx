@@ -4,7 +4,7 @@ import { Boxes, BrainCircuit, Code2, Compass, FlaskConical, MessagesSquare, Netw
 import { TOPICS } from "@/content";
 import { Button, Pill, cn } from "@/components/ui";
 import { NeedAI } from "@/components/Work";
-import type { Attempt, Item, Problem, Progress, Settings } from "@/lib/types";
+import type { Attempt, Item, MockPreset, Problem, Progress, Settings } from "@/lib/types";
 import { CURVEBALLS } from "@/lib/interview/core/curveballs";
 import type { CurveballId, EngineId, Kind, Level, PoolFilter, Pressure, SessionConfig, Tone } from "@/lib/interview/core/types";
 import { recommendMocks, type MockRecommendation } from "@/lib/interview/core/recommender";
@@ -82,10 +82,8 @@ const BUILTIN: { name: string; make: (e: EngineId) => SessionConfig }[] = [
   { name: "Stress test", make: (e) => ({ ...BASE("hld", e), tone: "tough", pressure: "high", level: "L5", curveballs: { frequency: "frequent", disabled: [] } }) },
 ];
 
-const PRESET_KEY = "ascent:mock-presets:v1";
-type Saved = { name: string; cfg: SessionConfig };
-const loadSaved = (): Saved[] => { try { return JSON.parse(localStorage.getItem(PRESET_KEY) || "[]"); } catch { return []; } };
-const storeSaved = (s: Saved[]) => { try { localStorage.setItem(PRESET_KEY, JSON.stringify(s)); } catch { /* private mode */ } };
+/** Saved presets live with the account (settings.mockPresets). */
+const storeSaved = (s: MockPreset[]) => useStore.getState().setSettings({ mockPresets: s });
 
 const AREA: Record<Kind, string> = { coding: "dsa", hld: "hld", lld: "lld", ml: "ai", mlcode: "ai", behavioral: "craft" };
 
@@ -107,10 +105,9 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
   onBook?: (cfg: SessionConfig, outOfCurriculum: boolean, at: number, opts: StartOpts) => void; busy: boolean;
 }) {
   const [cfg, setCfg] = useState<SessionConfig>(() => ({ ...BASE(initial?.kind ?? "coding", recommendedEngine(settings)), ...initial }));
-  const [saved, setSaved] = useState<Saved[]>([]);
+  const saved = useStore((s) => s.settings.mockPresets) ?? [];
   const [search, setSearch] = useState("");
   const [fresh, setFresh] = useState(false);
-  useEffect(() => setSaved(loadSaved()), []);
   const set = (p: Partial<SessionConfig>) => setCfg((c) => ({ ...c, ...p }));
   const ready = providerReady(settings, settings.provider);
   const ai = getAi(settings);
@@ -201,13 +198,13 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
             {saved.map((p, i) => (
               <span key={p.name} className="inline-flex items-center gap-1">
                 <Chip on={false} onClick={() => setCfg({ ...p.cfg, engine: unavailable(p.cfg.engine) ? cfg.engine : p.cfg.engine })}>{p.name}</Chip>
-                <button aria-label={`Delete preset ${p.name}`} className="text-faint hover:text-bad" onClick={() => { const n = saved.filter((_, j) => j !== i); setSaved(n); storeSaved(n); }}><Trash2 size={13} /></button>
+                <button aria-label={`Delete preset ${p.name}`} className="text-faint hover:text-bad" onClick={() => { storeSaved(saved.filter((_, j) => j !== i)); }}><Trash2 size={13} /></button>
               </span>
             ))}
             <button className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-line px-3 py-1 text-[12.5px] text-mute hover:text-text" onClick={() => {
               const name = `${kindMeta.label} · ${cfg.level} · ${cfg.tone}`;
               const n = [{ name, cfg }, ...saved.filter((s) => s.name !== name)].slice(0, 8);
-              setSaved(n); storeSaved(n);
+              storeSaved(n);
             }}><Save size={12} />Save current</button>
           </div>
         </Group>)}
