@@ -83,3 +83,20 @@ export async function improveBullet(s: Settings, bullet: string, action: BulletA
   const out = await runTask(s, "career.selection", "You edit one resume bullet for a software engineer. Never invent facts or numbers. Start with a strong past-tense verb (present tense for current work). Return only the new bullet text, no quotes, no prefix.", [{ role: "user", content: `Role: ${context.role}\nBullet: ${bullet}\n${ask}` }], { signal });
   return out.trim().replace(/^["'•\-\s]+|["']$/g, "").split("\n")[0].trim();
 }
+
+/** A profile section written from your facts only (C15): LinkedIn About or a role description, Naukri summary. */
+export async function draftProfileText(s: Settings, o: { kind: "linkedin-about" | "linkedin-position" | "naukri-summary"; facts: Fact[]; keywords: string[]; role?: string; cfg: CareerConfig; limit: number }, signal?: AbortSignal): Promise<string> {
+  const what = o.kind === "linkedin-about" ? "the LinkedIn About section" : o.kind === "linkedin-position" ? `the LinkedIn description for the role "${o.role}"` : "the Naukri profile summary";
+  const voice = o.cfg.profileVoice === "first" ? "first person (I …)" : "third person";
+  const out = await runTask(s, "career.profiles", `You write ${what} for a software engineer. Use ONLY the facts given; never invent employers, numbers or skills. Tone: ${o.cfg.profileTone}. Voice: ${voice}.
+Work in these keywords where the facts support them: ${o.keywords.join(", ") || "(none)"}.
+The first two lines must say what they do and their strongest result (LinkedIn cuts the rest behind "see more"). Short paragraphs or "• " lines. Hard limit: ${o.limit} characters. Return only the text.`, [{ role: "user", content: `FACTS:\n${factsDigest(o.facts)}` }], { signal });
+  return out.trim().slice(0, o.limit);
+}
+
+/** A first draft of an answer to an application-form question (C17), from your facts and saved answers. */
+export async function draftAnswer(s: Settings, o: { question: string; jd: string; company: string; facts: Fact[]; saved: { question: string; answer: string }[] }, signal?: AbortSignal): Promise<string> {
+  const saved = o.saved.slice(0, 8).map((a) => `Q: ${a.question}\nA: ${a.answer}`).join("\n\n");
+  const out = await runTask(s, "career.answer", "You draft a candidate's answer to a job application question. Use ONLY their facts and earlier answers; never invent. Be specific to the company and job. Plain, confident, under 120 words unless the question asks for more. Return only the answer.", [{ role: "user", content: `COMPANY: ${o.company || "(unknown)"}\nJOB: ${o.jd.slice(0, 3000) || "(none)"}\n\nFACTS:\n${factsDigest(o.facts)}\n\nEARLIER ANSWERS:\n${saved || "(none)"}\n\nQUESTION: ${o.question}` }], { signal });
+  return out.trim();
+}

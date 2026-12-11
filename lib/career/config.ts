@@ -50,6 +50,17 @@ export interface CareerConfig {
   tailoring: "light" | "medium" | "heavy";
   truthGuard: "strict" | "warn" | "off";
   costCheckUsd: number;
+  // 12.6 online profiles (Phase 4)
+  platforms: ("linkedin" | "naukri" | "github" | "portfolio")[];
+  profileTone: "formal" | "friendly" | "concise";
+  profileVoice: "first" | "third";
+  headlineFormula: "role-specialty-proof" | "role-at-company" | "custom";
+  // 12.7 apply and the log (Phase 4)
+  bestVariant: "keywords" | "last-for-company" | "ask";
+  copyFormat: "value" | "label-value";
+  stages: { id: string; label: string; color: string }[];
+  prepOnInterview: "auto" | "ask" | "off";
+  countdownDays: number;
 }
 
 export type CareerTab = "details" | "keywords" | "resumes" | "profiles" | "apply";
@@ -90,6 +101,20 @@ export function defaultsFor(region: Region = "india"): CareerConfig {
     tailoring: "medium",
     truthGuard: "warn",
     costCheckUsd: 0.05,
+    platforms: ["linkedin", "naukri", "github", "portfolio"],
+    profileTone: "friendly",
+    profileVoice: "first",
+    headlineFormula: "role-specialty-proof",
+    bestVariant: "keywords",
+    copyFormat: "value",
+    stages: [
+      { id: "applied", label: "Applied", color: "var(--color-hld)" },
+      { id: "interview", label: "Interview", color: "var(--color-warn)" },
+      { id: "offer", label: "Offer", color: "var(--color-ok)" },
+      { id: "closed", label: "Closed", color: "var(--color-faint)" },
+    ],
+    prepOnInterview: "ask",
+    countdownDays: 7,
     ...REGION[region],
   };
 }
