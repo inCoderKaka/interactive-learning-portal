@@ -73,3 +73,8 @@ Build as if all these would be a setting later but dont make all of these a sett
 bring me the options that can be kept as settings alongwith your recommendations. I'll review that now. And also, when I said user profile, I also meant all other common things like experience, skills, website usage patterns etc and not just strengths, gaps, mistakes etc.... think of more things in deeper dimensions that you might've missed.
 
 [Settings review written to docs/design/settings-review.md. Profile plan §3.4 rewritten: 13 families on five axes (family, level, time, origin, audience), new features U16–U27, Profile page tabs updated.]
+
+[2026-12-12, the user (verbatim)]
+Add ATS rules to settings (keep some strong default but also let users update it or reset it back to default). rest all look good. give me the command for me to pass to the next chat to start the implementation (guessing all things are already always saved into files, my answers/prompts etc)
+
+[Settings review approved: section A (12 settings) + #13 ATS rules (strong defaults, per-rule on/off and thresholds, reset to defaults). B/C/D approved. Next chat: build the approved settings, then implement req6 (profile → portfolio → cat, with the cat's two approval gates), then deploy once.]

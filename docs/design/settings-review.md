@@ -1,4 +1,6 @@
-# Settings review: what becomes a user setting (2026-12-12, for the user's review)
+# Settings review: what becomes a user setting (approved 2026-12-12)
+
+**Decision (2026-12-12):** section A approved as written, plus **#13 ATS rules** (moved from "Keep fixed"). Sections B, C and D approved as written.
 
 Every option in the Career plan (§12) and in the profile/portfolio plan, with a recommendation. The aim is a light Settings page: a setting only where people genuinely differ (region, taste, trust, privacy), and good fixed defaults everywhere else. Each option already reads one defaults file (`lib/career/config.ts`), so approving a row is a small change.
 
@@ -12,7 +14,7 @@ Every option in the Career plan (§12) and in the profile/portfolio plan, with a
 
 ---
 
-## A. Recommended as settings (12)
+## A. Settings to build (13, approved)
 
 | # | Setting | Options | Default | Why it earns a setting |
 |---|---|---|---|---|
@@ -28,6 +30,7 @@ Every option in the Career plan (§12) and in the profile/portfolio plan, with a
 | 10 | **Usage insights** (profile, new) | On · Off | On | Whether Ascent records *how* you use it (times, session length, features). Learning results are always kept, because the core features need them. |
 | 11 | **Sensitive insights** (profile, new) | Off · On | Off | Opt-in for wellbeing-type signals (late-night streaks, overload, burnout risk). See profile plan §3.4. |
 | 12 | **Profile history kept** (profile, new) | Forever · 2 years · 1 year | Forever | How long raw evidence is kept. Older evidence is folded into totals, so the profile keeps working. |
+| 13 | **ATS rules** (career, added by the user) | Each rule on/off with its threshold: real text, email, phone, standard headings, joined letters, unreadable symbols, page limit (1/2/off), share of bullets with numbers (default 50%), word range (default 250–900). Plus **Reset to defaults** | All on, with the current strong defaults | The user wants strong defaults that can be tuned, and a one-click way back. |
 
 **One per-run control instead of a setting:** **tailoring strength** (light · medium · heavy) becomes a small switch inside the Tailor panel. You'd pick it per job, not once.
 
@@ -65,7 +68,6 @@ Every option in the Career plan (§12) and in the profile/portfolio plan, with a
 | Freeze when logged | Automatic | It's the promise of the log ("you always know what they got"). |
 | Bringing in base updates | Ask per change | Safety; it's a one-click review anyway. |
 | Page-count warning | Over 1 page | Just a hint, never blocks. |
-| ATS rules | All on | They're hints; turning them off hides useful information. |
 | Best resume for a job | Best keyword match | Others need more data; the choice is visible and changeable each time. |
 | Copy format | Value only | "Copy all" already copies labels. |
 | Interview countdown | 7 days ahead | Fine for everyone. |
