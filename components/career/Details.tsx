@@ -4,6 +4,7 @@
 
 import { useMemo, useState } from "react";
 import { BookUser, Clipboard, FileArchive, FileText, FolderGit2, Globe, IdCard, Pencil, Plus, Trash2, Undo2, Upload, X } from "lucide-react";
+import { useCareerConfig } from "@/lib/career/useConfig";
 import { careerConfig, SALARY_LABEL, type ImportSource } from "@/lib/career/config";
 import { addFact, editFact, removeFact, undoImport } from "@/lib/career/merge";
 import { importsOf, useActive, useFacts } from "@/lib/career/store";
@@ -27,7 +28,7 @@ function Tag({ f }: { f: Fact }) {
 const ago = (t: number) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(t).toLocaleDateString(); };
 
 export function Details() {
-  const cfg = careerConfig();
+  const cfg = useCareerConfig();
   const facts = useFacts((s) => s.facts);
   const ready = useFacts((s) => s.ready);
   const write = useFacts((s) => s.write);
@@ -106,7 +107,7 @@ function SectionHead({ title, sub, onAdd, count }: { title: string; sub?: string
 
 /** Basics and apply facts: one fact per field, edited in place. */
 function FieldCard({ section, fields, labels, title, sub }: { section: "basics" | "apply"; fields: readonly string[]; labels: Record<string, string>; title: string; sub?: string }) {
-  const cfg = careerConfig();
+  const cfg = useCareerConfig();
   const list = useActive(section);
   const write = useFacts((s) => s.write);
   const byField = new Map(list.map((f) => [(f.data as FieldData).field, f]));
@@ -139,7 +140,7 @@ function FieldCard({ section, fields, labels, title, sub }: { section: "basics" 
 }
 
 function Summary({ section, d }: { section: ListSection; d: SectionData[ListSection] }) {
-  const cfg = careerConfig();
+  const cfg = useCareerConfig();
   const x = d as unknown as Record<string, string & string[]>;
   if (section === "experience" || section === "education") {
     const bullets = (x.bullets as string[] | undefined) ?? [];

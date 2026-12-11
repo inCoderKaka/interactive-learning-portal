@@ -6,7 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Check, Loader2, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { aiReady } from "@/lib/ai";
-import { careerConfig } from "@/lib/career/config";
+import { useCareerConfig } from "@/lib/career/useConfig";
+import type { CareerConfig } from "@/lib/career/config";
 import { improveBullet, tailor, type BulletAction } from "@/lib/career/ai";
 import { useFacts } from "@/lib/career/store";
 import { snapshot, updateDraft, useDocs } from "@/lib/career/docs";
@@ -35,6 +36,13 @@ function describe(c: TailorChange): string {
   }
 }
 
+const STRENGTHS: { id: CareerConfig["tailoring"]; label: string; hint: string }[] = [
+  { id: "light", label: "Light", hint: "Reorder items and work in missing keywords. Your wording stays." },
+  { id: "medium", label: "Medium", hint: "Also rewrite bullets to fit the role." },
+  { id: "heavy", label: "Heavy", hint: "Also hide, move or restructure whole sections." },
+];
+const GUARD: Record<CareerConfig["truthGuard"], string> = { strict: "strict, unproven keywords can't be added", warn: "warn, unproven changes start unticked", off: "off" };
+
 export function TailorPanel({ docId }: { docId: string }) {
   const doc = useDocs((s) => s.rows[docId]);
   const settings = useStore((s) => s.settings);
@@ -47,7 +55,9 @@ export function TailorPanel({ docId }: { docId: string }) {
   const [changes, setChanges] = useState<TailorChange[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const cfg = careerConfig();
+  const cfg = useCareerConfig();
+  const [strength, setStrength] = useState<CareerConfig["tailoring"] | null>(null);
+  const level = strength ?? cfg.tailoring;
   if (!doc) return null;
   if (!aiReady(settings)) return NEED_KEY;
   const keywords = target ? targetKeywords(target) : [];
@@ -56,7 +66,7 @@ export function TailorPanel({ docId }: { docId: string }) {
 
   const run = async () => {
     setBusy(true); setErr(null); setChanges(null);
-    try { setChanges(await tailor(settings, doc.draft, { keywords: missing.length ? missing : keywords, jd: target?.jds.map((j) => j.text).join("\n\n---\n\n") ?? "", facts: Object.values(facts), cfg })); }
+    try { setChanges(await tailor(settings, doc.draft, { keywords: missing.length ? missing : keywords, jd: target?.jds.map((j) => j.text).join("\n\n---\n\n") ?? "", facts: Object.values(facts), cfg: { ...cfg, tailoring: level } })); }
     catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
     finally { setBusy(false); }
   };
@@ -77,7 +87,17 @@ export function TailorPanel({ docId }: { docId: string }) {
         </label>
       ) : <p className="text-[13px] text-mute">No targets yet: the AI will tailor for clarity only. Add a target in the Keywords tab to tailor to a role.</p>}
       {target && <p className="text-[12.5px] text-mute">{missing.length} of {keywords.length} target keywords are missing from this resume{missing.length ? `: ${missing.slice(0, 8).map((k) => k.term).join(", ")}${missing.length > 8 ? "…" : ""}` : ""}.</p>}
-      <p className="text-[12px] text-faint">Strength: {cfg.tailoring} · Truth guard: {cfg.truthGuard}. Uses your AI key; one tailoring run usually costs a few cents with a strong model.</p>
+      <div className="grid gap-1.5">
+        <span className="text-[12.5px] text-mute">How much to change</span>
+        <div role="radiogroup" aria-label="Tailoring strength" className="inline-flex w-fit rounded-lg border border-line bg-panel2 p-0.5">
+          {STRENGTHS.map((x) => (
+            <button key={x.id} role="radio" aria-checked={level === x.id} onClick={() => setStrength(x.id)} title={x.hint}
+              className={cn("rounded-md px-3 py-1 text-[13px] transition", level === x.id ? "bg-accent text-ink" : "text-mute hover:text-text")}>{x.label}</button>
+          ))}
+        </div>
+        <span className="text-[12px] text-faint">{STRENGTHS.find((x) => x.id === level)!.hint}</span>
+      </div>
+      <p className="text-[12px] text-faint">Truth guard: {GUARD[cfg.truthGuard]} (<a href="/settings#career" className="hover:underline">change</a>). Uses your AI key; one tailoring run usually costs a few cents with a strong model.</p>
       <div><Button variant="primary" disabled={busy} onClick={run}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}{changes ? "Suggest again" : "Suggest changes"}</Button></div>
       {err && <p role="alert" className="text-[13px] text-bad">{err}</p>}
       {changes && !changes.length && <p className="text-sm text-mute">No changes suggested: the resume already fits well.</p>}

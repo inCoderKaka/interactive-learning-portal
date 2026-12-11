@@ -43,6 +43,9 @@ export const PREFS = {
   mockPresets: plain,
   importConfig: plain,
   ui: plain,
+  // career and profile (settings review, 2026-12-12)
+  career: plain,
+  profile: plain,
 } satisfies Record<keyof Settings, PrefSpec>;
 
 export type PrefKey = keyof typeof PREFS;

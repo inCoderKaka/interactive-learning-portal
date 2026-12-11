@@ -1,6 +1,8 @@
 // ATS check (req5 C11): "what an ATS sees" is the plain text pulled out of the compiled PDF, plus simple rule checks.
 // A guide, not a promise: nobody can run every company's real applicant tracking system.
-// The rules are pure (testable); text extraction uses pdf.js in the browser.
+// The rules are pure (testable); text extraction uses pdf.js in the browser. Which rules run, and their thresholds, are
+// the user's ATS settings (settings review #13; defaults in lib/career/config.ts).
+import { DEFAULT_ATS, type AtsRules } from "../config.ts";
 
 export interface AtsCheck { id: string; ok: boolean; level: "good" | "warn" | "bad"; title: string; detail: string }
 
@@ -8,11 +10,12 @@ const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
 const PHONE = /(?:\+?\d[\d\s().-]{8,}\d)/;
 const STANDARD = ["experience", "education", "skills", "projects"];
 
-export function atsRules(text: string, pages: number, pageLimit: number): AtsCheck[] {
+export function atsRules(text: string, pages: number, rules: AtsRules = DEFAULT_ATS): AtsCheck[] {
   const t = text.replace(/\s+/g, " ");
   const lower = t.toLowerCase();
   const out: AtsCheck[] = [];
-  const add = (id: string, ok: boolean, title: string, detail: string, soft = false) => out.push({ id, ok, level: ok ? "good" : soft ? "warn" : "bad", title, detail });
+  const add = (id: keyof AtsRules, ok: boolean, title: string, detail: string, soft = false) => { if (rules[id].on) out.push({ id, ok, level: ok ? "good" : soft ? "warn" : "bad", title, detail }); };
+  const pageLimit = rules.pages.on ? rules.pages.max : 0;
 
   add("text", t.trim().length > 200, "Real text", t.trim().length > 200 ? "The PDF has a real text layer, so it can be read." : "Very little text could be read from the PDF.");
   add("email", EMAIL.test(t), "Email found", EMAIL.test(t) ? "An email address is readable." : "No email address could be read. Recruiters and ATSs look for it first.");
@@ -28,10 +31,12 @@ export function atsRules(text: string, pages: number, pageLimit: number): AtsChe
   if (bullets.length >= 3) {
     const withNum = bullets.filter((b) => /\d/.test(b)).length;
     const share = Math.round((withNum / bullets.length) * 100);
-    add("numbers", share >= 50, "Numbers in bullets", `${withNum} of ${bullets.length} bullets have a number (${share}%). Numbers (users, %, time saved) make impact concrete; aim for half or more.`, true);
+    const want = rules.numbers.pct;
+    add("numbers", share >= want, "Numbers in bullets", `${withNum} of ${bullets.length} bullets have a number (${share}%). Numbers (users, %, time saved) make impact concrete; aim for ${want}% or more.`, true);
   }
   const words = t.split(" ").filter(Boolean).length;
-  add("words", words >= 250 && words <= 900, "Amount of text", `${words} words. Most one-page engineering resumes land between 350 and 700.`, true);
+  const { min, max } = rules.words;
+  add("words", words >= min && words <= max, "Amount of text", `${words} words (your range: ${min}–${max}). Most one-page engineering resumes land between 350 and 700.`, true);
   return out;
 }
 

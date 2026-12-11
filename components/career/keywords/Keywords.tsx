@@ -8,6 +8,7 @@ import Link from "next/link";
 import { BookOpen, Check, Circle, CircleDot, Loader2, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { aiReady } from "@/lib/ai";
+import { useCareerConfig } from "@/lib/career/useConfig";
 import { careerConfig } from "@/lib/career/config";
 import { aiKeywords } from "@/lib/career/ai";
 import { useFacts } from "@/lib/career/store";
@@ -94,7 +95,7 @@ function AddJd({ targetId }: { targetId: string }) {
 }
 
 function TargetView({ t }: { t: Target }) {
-  const cfg = careerConfig();
+  const cfg = useCareerConfig();
   const settings = useStore((s) => s.settings);
   const progress = useStore((s) => s.progress);
   const facts = useFacts((s) => s.facts);
