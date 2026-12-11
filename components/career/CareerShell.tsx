@@ -9,6 +9,7 @@ import { Check, Circle, X } from "lucide-react";
 import { careerConfig, type CareerTab } from "@/lib/career/config";
 import { importsOf, useFacts } from "@/lib/career/store";
 import { initDocs, useDocs } from "@/lib/career/docs";
+import { useTargets } from "@/lib/career/keywords/store";
 import { PageHead, cn } from "@/components/ui";
 import { CareerDrawer } from "./Drawer";
 import { openImport } from "./Details";
@@ -27,12 +28,14 @@ function Checklist() {
   const facts = useFacts((s) => s.facts);
   const docs = useDocs((s) => s.rows);
   const hasResume = Object.values(docs).some((d) => d.kind === "resume" && !d.deleted);
+  const targets = useTargets((s) => s.rows);
+  const hasTarget = Object.values(targets).some((t) => !t.deleted && t.jds.length > 0);
   const [hidden, setHidden] = useState(true);
   useEffect(() => { setHidden(localStorage.getItem(HIDE_KEY) === "1"); }, []);
   const imported = useMemo(() => importsOf(facts).length > 0 || Object.values(facts).filter((f) => f.status === "active").length >= 5, [facts]);
   const steps: { label: string; done?: boolean; action?: () => void; href?: string; soon?: string }[] = [
     { label: "Import your details", done: imported, action: () => openImport() },
-    { label: "Pick target roles", soon: "Keywords tab, next" },
+    { label: "Pick target roles", done: hasTarget, href: "/career/keywords" },
     { label: "Make your base resume", done: hasResume, href: "/career/resumes" },
     { label: "Check LinkedIn", soon: "Online profiles tab, later" },
   ];
@@ -60,7 +63,7 @@ function Checklist() {
 export function CareerShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const init = useFacts((s) => s.init);
-  useEffect(() => { init(); initDocs(); }, [init]);
+  useEffect(() => { init(); initDocs(); useTargets.getState().init(); }, [init]);
   const tabs = TABS.filter((t) => careerConfig().visibleTabs.includes(t.id));
   const active = tabs.find((t) => (t.href === "/career" ? path === "/career" : path.startsWith(t.href)))?.id;
   return (

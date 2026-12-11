@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { tokyoNight } from "@uiw/codemirror-theme-tokyo-night";
-import { AlertTriangle, ArrowDownToLine, Code2, FileText, GitBranch, History, Loader2, MoreHorizontal, Palette, Plus, RefreshCw, ScanSearch, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowDownToLine, CircleDot, Code2, FileText, GitBranch, History, Loader2, MoreHorizontal, Palette, Plus, RefreshCw, ScanSearch, Sparkles, Trash2, X } from "lucide-react";
 import { careerConfig } from "@/lib/career/config";
 import { useFacts } from "@/lib/career/store";
 import { buildFromFacts, templateData, type ResumeContent, type TemplateId } from "@/lib/career/resume/model";
@@ -19,6 +19,11 @@ import { openDrawer } from "../Drawer";
 import { FormEditor } from "./FormEditor";
 import { PdfPreview } from "./Preview";
 import { AtsPanel, BaseUpdatesPanel, DesignPanel, HistoryPanel, NewVariantPanel, RenamePanel } from "./Panels";
+import { BulletAiPanel, TailorPanel } from "./AiPanels";
+import { factEvidence } from "@/lib/career/keywords/evidence";
+import { DICT } from "@/lib/career/keywords/dict";
+import { mentions } from "@/lib/career/keywords/extract";
+import { resumeLines } from "@/lib/career/resume/diff";
 
 const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, loading: () => <div className="h-[60vh] animate-pulse-soft rounded-xl bg-[#1a1b26]" /> });
 
@@ -53,7 +58,7 @@ export function Studio() {
           import("../Drawer").then((m) => m.closeDrawer());
         }} />)}><Plus size={13} />New variant</Button>}
       </div>
-      <Editor key={selected.id} doc={selected} />
+      <Editor key={selected.id} doc={selected} kw={params.get("kw")} />
     </div>
   );
 }
@@ -86,7 +91,7 @@ function fileName(doc: Doc, name: string) {
   return `${raw.replace(/[^\w\-. ]+/g, "").replace(/\s+/g, "_").replace(/_+$/, "").replace(/_+/g, "_") || "Resume"}.pdf`;
 }
 
-function Editor({ doc: initial }: { doc: Doc }) {
+function Editor({ doc: initial, kw }: { doc: Doc; kw: string | null }) {
   const doc = useDocs((s) => s.rows[initial.id]) ?? initial;
   const docs = useDocs((s) => s.rows);
   const versions = useVersions((s) => s.rows);
@@ -141,6 +146,7 @@ function Editor({ doc: initial }: { doc: Doc }) {
 
   return (
     <div className="grid gap-3">
+      {kw && <KeywordHint kw={kw} doc={doc} />}
       {pendingBase > 0 && (
         <button onClick={() => openDrawer("Updates from the base resume", <BaseUpdatesPanel docId={doc.id} />, true)} className="flex items-center gap-2 rounded-xl border border-hld/30 bg-hld/10 px-4 py-2.5 text-left text-[13px] text-hld">
           <RefreshCw size={14} />{pendingBase} update{pendingBase === 1 ? "" : "s"} from the base resume. Review and bring them in.
@@ -152,6 +158,7 @@ function Editor({ doc: initial }: { doc: Doc }) {
           <button role="tab" aria-selected={mode === "design"} onClick={() => setMode("design")} className={cn("inline-flex items-center gap-1 rounded-md px-3 py-1 text-[13px]", mode === "design" ? "bg-panel2 text-text" : "text-mute hover:text-text")}><Palette size={13} />Design</button>
           <button role="tab" aria-selected={mode === "code"} onClick={() => setMode("code")} className={cn("inline-flex items-center gap-1 rounded-md px-3 py-1 text-[13px]", mode === "code" ? "bg-panel2 text-text" : "text-mute hover:text-text")}><Code2 size={13} />Code</button>
         </div>
+        <Button size="sm" variant="ghost" onClick={() => openDrawer("Tailor with AI", <TailorPanel docId={doc.id} />, true)}><Sparkles size={14} />Tailor</Button>
         <div className="ml-auto flex gap-1 lg:hidden">
           {(["edit", "preview"] as const).map((p) => <button key={p} onClick={() => setPane(p)} className={cn("rounded-md px-3 py-1 text-[13px] capitalize", pane === p ? "bg-panel2 text-text" : "text-mute")}>{p}</button>)}
         </div>
@@ -160,7 +167,7 @@ function Editor({ doc: initial }: { doc: Doc }) {
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className={cn("min-w-0", pane === "preview" && "hidden lg:block")}>
-          {mode === "form" ? <FormEditor content={content} set={set} /> : mode === "design" ? <div className="card p-5"><DesignPanel content={content} set={set} /></div> : (
+          {mode === "form" ? <FormEditor content={content} set={set} onAi={(sid, iid) => openDrawer("Improve bullets", <BulletAiPanel docId={doc.id} sectionId={sid} itemId={iid} />, true)} /> : mode === "design" ? <div className="card p-5"><DesignPanel content={content} set={set} /></div> : (
             <div className="grid gap-2">
               <p className="text-[12.5px] text-mute">The design in <a className="underline" href="https://typst.app/docs/" target="_blank" rel="noreferrer">Typst</a>. Your content still comes from the form (as <code>data</code>), so details stay editable there.
                 {content.templateSource && <button className="ml-2 text-accent hover:underline" onClick={() => { if (confirm("Throw away your code changes and go back to the template?")) set({ ...content, templateSource: undefined }); }}>Back to the template</button>}
@@ -215,6 +222,27 @@ function DocMenu({ doc }: { doc: Doc }) {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Arriving from the keyword grid (?kw=): what backs the keyword up, and a way to work it in. */
+function KeywordHint({ kw, doc }: { kw: string; doc: Doc }) {
+  const facts = useFacts((s) => s.facts);
+  const router = useRouter();
+  const entry = DICT.find((d) => d.aliases.some((a) => a.toLowerCase() === kw.toLowerCase()));
+  const k = { term: kw, aliases: entry?.aliases ?? [kw], category: "other" as const, importance: "nice" as const, share: 0, count: 0, source: "you" as const };
+  const ev = factEvidence(Object.values(facts), k, careerConfig());
+  const present = mentions(resumeLines(doc.draft).join("\n"), k);
+  const dismiss = () => router.replace(`/career/resumes?doc=${doc.id}`, { scroll: false });
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-hld/30 bg-hld/10 px-4 py-2.5 text-[13px] text-hld">
+      <CircleDot size={14} />
+      {present ? <span>“{kw}” is in this resume now.</span> : <span>Add “{kw}”. {ev.length ? <>Your details back it: {ev.slice(0, 3).map((e) => e.title).join(" · ")}. Work it into one of those items (pencil or ✨ on the item).</> : "No proof in My details yet."}</span>}
+      <span className="ml-auto flex gap-2">
+        {!present && <button className="underline" onClick={() => openDrawer("Tailor with AI", <TailorPanel docId={doc.id} />, true)}>Tailor with AI</button>}
+        <button aria-label="Dismiss" onClick={dismiss}><X size={14} /></button>
+      </span>
     </div>
   );
 }

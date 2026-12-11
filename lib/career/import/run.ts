@@ -32,7 +32,9 @@ async function fromText(md: string, s: Settings, cfg: CareerConfig, signal?: Abo
   if (aiReady(s)) {
     try {
       const out = await runTask(s, "career.extract", EXTRACT_SYSTEM, [{ role: "user", content: `DOCUMENT:\n${text}` }], { signal });
-      return { candidates: parseAiExtract(out), method: "ai", notes };
+      const candidates = parseAiExtract(out);
+      if (candidates.length) return { candidates, method: "ai", notes };
+      notes.push("The AI found nothing to read, so simple heading rules were used instead.");
     } catch (e) {
       if (signal?.aborted) throw e;
       notes.push(`The AI read failed (${e instanceof Error ? e.message : String(e)}), so simple heading rules were used instead.`);

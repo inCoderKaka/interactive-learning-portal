@@ -3,7 +3,7 @@
 // item can be hidden, reordered, edited for this resume only, or updated when it changed in My details.
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Eye, EyeOff, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Eye, EyeOff, Pencil, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { useFacts } from "@/lib/career/store";
 import { rid, SECTION_TITLES, type ResumeContent, type ResumeItem, type ResumeSection, type ResumeSectionKind } from "@/lib/career/resume/model";
 import { titleOf, type ListSection } from "@/lib/career/forms";
@@ -23,7 +23,7 @@ function currentFact(facts: Record<string, Fact>, id: string | undefined): Fact 
 
 const move = <T,>(a: T[], i: number, d: -1 | 1) => { const b = [...a]; const j = i + d; if (j < 0 || j >= b.length) return b; [b[i], b[j]] = [b[j], b[i]]; return b; };
 
-export function FormEditor({ content, set }: { content: ResumeContent; set: SetContent }) {
+export function FormEditor({ content, set, onAi }: { content: ResumeContent; set: SetContent; onAi?: (sectionId: string, itemId: string) => void }) {
   const facts = useFacts((s) => s.facts);
   const upd = (f: (c: ResumeContent) => void) => { const c = structuredClone(content); f(c); set(c); };
   const missingKinds = (Object.keys(SECTION_TITLES) as ResumeSectionKind[]).filter((k) => !content.sections.some((s) => s.kind === k));
@@ -31,7 +31,7 @@ export function FormEditor({ content, set }: { content: ResumeContent; set: SetC
     <div className="grid gap-4">
       <HeaderCard content={content} upd={upd} />
       {content.sections.map((s, si) => (
-        <SectionCard key={s.id} s={s} facts={facts}
+        <SectionCard key={s.id} s={s} facts={facts} onAi={onAi}
           onMove={(d) => upd((c) => { c.sections = move(c.sections, si, d); })}
           onChange={(ns) => upd((c) => { c.sections[si] = ns; })}
           onRemove={() => upd((c) => { c.sections.splice(si, 1); })} first={si === 0} last={si === content.sections.length - 1} />
@@ -72,7 +72,7 @@ function HeaderCard({ content, upd }: { content: ResumeContent; upd: (f: (c: Res
   );
 }
 
-function SectionCard({ s, facts, onMove, onChange, onRemove, first, last }: { s: ResumeSection; facts: Record<string, Fact>; onMove: (d: -1 | 1) => void; onChange: (s: ResumeSection) => void; onRemove: () => void; first: boolean; last: boolean }) {
+function SectionCard({ s, facts, onMove, onChange, onRemove, first, last, onAi }: { s: ResumeSection; facts: Record<string, Fact>; onMove: (d: -1 | 1) => void; onChange: (s: ResumeSection) => void; onRemove: () => void; first: boolean; last: boolean; onAi?: (sectionId: string, itemId: string) => void }) {
   const [open, setOpen] = useState(s.kind === "experience");
   const [editing, setEditing] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -96,7 +96,8 @@ function SectionCard({ s, facts, onMove, onChange, onRemove, first, last }: { s:
         <div className="grid gap-1.5 border-t border-line p-3">
           {s.items.map((it, ii) => {
             const cur = currentFact(facts, it.factId);
-            const changed = cur && JSON.stringify(cur.data) !== JSON.stringify(it.data);
+            // facts are never edited in place: a newer row means My details changed (a per-resume edit doesn't count)
+            const changed = !!cur && cur.id !== it.factId && JSON.stringify(cur.data) !== JSON.stringify(it.data);
             if (editing === it.id) return (
               <div key={it.id} className="rounded-lg border border-line p-3">
                 {s.kind === "summary"
@@ -115,6 +116,7 @@ function SectionCard({ s, facts, onMove, onChange, onRemove, first, last }: { s:
                 <div className="flex shrink-0 opacity-50 transition group-hover:opacity-100 group-focus-within:opacity-100">
                   <button aria-label="Move up" disabled={ii === 0} className="rounded p-1 text-mute hover:text-text disabled:opacity-30" onClick={() => setItems(move(s.items, ii, -1))}><ArrowUp size={13} /></button>
                   <button aria-label="Move down" disabled={ii === s.items.length - 1} className="rounded p-1 text-mute hover:text-text disabled:opacity-30" onClick={() => setItems(move(s.items, ii, 1))}><ArrowDown size={13} /></button>
+                  {onAi && (s.kind === "experience" || s.kind === "project") && <button aria-label="Improve bullets with AI" title="Improve bullets with AI" className="rounded p-1 text-mute hover:text-accent" onClick={() => onAi(s.id, it.id)}><Sparkles size={13} /></button>}
                   <button aria-label="Edit for this resume" title="Edit for this resume only" className="rounded p-1 text-mute hover:text-text" onClick={() => setEditing(it.id)}><Pencil size={13} /></button>
                   <button aria-label="Remove from this resume" className="rounded p-1 text-mute hover:text-bad" onClick={() => setItems(s.items.filter((x) => x.id !== it.id))}><Trash2 size={13} /></button>
                 </div>

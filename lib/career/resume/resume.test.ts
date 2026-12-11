@@ -65,3 +65,26 @@ test("base updates: untouched items update automatically, edited ones conflict, 
   // nothing changed → no changes
   assert.equal(baseChanges(then, clone(then), mine).length, 0);
 });
+
+import { applyTailor, valid, type TailorChange } from "./tailor.ts";
+test("tailoring applies only accepted, valid changes", () => {
+  const c = buildFromFacts(facts);
+  const exp = c.sections.find((s) => s.kind === "experience")!;
+  const ch = (x: object, accept = true) => ({ id: "x", reason: "", keywords: [], unproven: [], accept, ...x }) as unknown as TailorChange;
+  const out = applyTailor(c, [
+    ch({ op: "rewrite_bullet", itemId: exp.items[0].id, index: 0, text: "Built payouts on Kafka" }),
+    ch({ op: "hide_item", itemId: exp.items[1].id }),
+    ch({ op: "add_skill", name: "Redis", group: "Tools" }),
+    ch({ op: "set_headline", text: "Backend engineer" }, false),
+    ch({ op: "rewrite_bullet", itemId: "nope", index: 0, text: "x" }),
+    ch({ op: "move_section", sectionId: c.sections.find((s) => s.kind === "skill")!.id, to: 0 }),
+  ]);
+  const e2 = out.sections.find((s) => s.kind === "experience")!;
+  assert.equal((e2.items[0].data as { bullets: string[] }).bullets[0], "Built payouts on Kafka");
+  assert.equal(e2.items[1].hidden, true);
+  assert.equal(out.sections[0].kind, "skill");
+  assert.ok(out.sections[0].items.some((i) => (i.data as { name: string }).name === "Redis"));
+  assert.equal(out.header.headline, c.header.headline);
+  assert.equal(valid(c, { op: "rewrite_bullet", itemId: exp.items[0].id, index: 9, text: "x" }), false);
+  assert.equal((exp.items[0].data as { bullets: string[] }).bullets[0], "b"); // original untouched
+});
