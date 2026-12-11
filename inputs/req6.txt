@@ -68,3 +68,8 @@ Build as if all these would be a setting later but dont make all of these a sett
 - No need to ask before pushing or applying DB migrations; deploy once, at the end of all req5 + req6 work.
 - Ascent is public but has no licence (not open source); the user chose not to relicense it.
 - Resume engine: the user asked "shouldn't there be a simple way?". After research (docs/design/job-hunt/pdf-engines.md) the user chose **Typst in the browser + form mode** (Apache-2.0, ~7 MB, ~4 ms recompiles) instead of LaTeX. LaTeX may come later as an extra engine.
+
+[2026-12-12, the user (verbatim)]
+bring me the options that can be kept as settings alongwith your recommendations. I'll review that now. And also, when I said user profile, I also meant all other common things like experience, skills, website usage patterns etc and not just strengths, gaps, mistakes etc.... think of more things in deeper dimensions that you might've missed.
+
+[Settings review written to docs/design/settings-review.md. Profile plan §3.4 rewritten: 13 families on five axes (family, level, time, origin, audience), new features U16–U27, Profile page tabs updated.]

@@ -9,7 +9,12 @@ Request: `inputs/req6.txt`. Related: `docs/design/job-hunt/plan.md` (Career, req
 
 **Two features, one foundation.**
 
-1. **Your profile** is what Ascent knows about you: what you studied, where you are strong, where you need work, and the **mistakes you keep making** (sorted into *common* and *one-off*). It also holds your career details (jobs, projects, skills). It is built from evidence: every answer, game, mock interview, review and import adds a small record, and the profile is worked out from those records. You can see all of it, and you can correct anything that is wrong.
+1. **Your profile** is what Ascent knows about you, in **13 families**:
+   - **Who you are and your career:** identity, career history, education, skills (claimed, proven, practised, fresh), goals and job preferences.
+   - **How you learn:** knowledge (with retention and velocity), mistakes (common vs one-off), problem-solving style, interview performance.
+   - **How you use Ascent:** usage habits, job search activity, community, and opt-in wellbeing.
+
+   It is extendable along five axes: family, level, time, origin and audience (§3.4). It is built from evidence: every answer, game, mock interview, review and import adds a small record, and the profile is worked out from those records. You can see all of it, and you can correct anything that is wrong.
 2. **Your portfolio** is a personal website you build inside Ascent from your profile. It has **one base** and **variants** (for example a "backend" variant and an "ML" variant), saved **versions** you can compare and restore, and **share links** you can copy, lock with a password, set to expire or switch off. Every feature of the portfolio in your `personal-assistant` repo comes across (§4.1 lists all of them), with a new, quiet, classy design (§4.3).
 3. **The cat** is drawn again from scratch: a realistic single-line cat whose whole body moves, with real cat sounds, a schedule where walking is just one behaviour among many, a right-click menu, and paw swats at your cursor (§5).
 
@@ -107,20 +112,68 @@ Nothing else in req5 changes. The phases, the tabs, the LaTeX engine choice and 
 
 Facet keys are paths (`area.chapter.topic`), so every view can add up a level: "DSA overall", "graphs", "BFS". New levels (a sub-topic, a company, a language) are just longer paths.
 
-### 3.4 Facet kinds in version 1 (extendable)
+### 3.4 The dimensions of a profile (extendable in breadth and depth)
 
-| Kind | Key example | Built from | Shows as |
-|---|---|---|---|
-| **studied** | `studied:hld.caching` | progress (done / doing), time spent, pages read | "Studied" timeline; coverage per area |
-| **skill** | `skill:dsa.graphs.bfs` | drills, games, AI-graded attempts, reviews (again/hard/good/easy), mock-interview ratings, mastery medals | Strong / building / needs work / untested, with confidence |
-| **mistake** | `mistake:dsa.boundary.off-by-one` | wrong drill options tagged with a mistake, AI feedback (bugs, edge cases, improvements), mock red flags, "I made this mistake" button | Common vs one-off, count, last seen, trend, "practise" |
-| **interview** | `interview:dim.trade-offs` | mock scorecards (each rating dimension and its evidence quotes), delivery stats | Per-dimension trend across mocks |
-| **calibration** | `calibration:dsa.dp` | the confidence you predict before an attempt (already stored as `conf`) versus your actual score | "You tend to be over-confident on DP" |
-| **habit** | `habit:study-time` | activity log (minutes, days, time of day) | Streaks, best study hours (gentle, never nagging) |
-| **fact** | `fact:experience.<id>` | imports and edits (Career "My details") | Details section; the source for resumes and portfolio |
-| **goal / preference** | `goal:target.backend-sde2` | Career targets, company focus, settings | Shown as "stated"; used for weighting |
+*Revised 2026-12-12: the profile covers the whole person, not only strengths, gaps and mistakes. It includes career history, skills, goals, how you learn, how you interview, how you use Ascent, and your job search.*
 
-Kinds that could come later without a migration include `communication:*` (from voice mocks), `project:*` (from GitHub activity), `peer:*` (from social play), and `company-fit:*`.
+#### 3.4.1 How the profile grows: five axes
+
+Every facet sits on five axes. A new idea is either a new facet in an existing family, or a new family. Neither needs a database change.
+
+| Axis | Meaning | Example |
+|---|---|---|
+| **Family** (what) | Which part of you it describes | Career history, Skills, Learning, Usage habits… (the 13 families below) |
+| **Level** (how specific) | The facet key is a path; every prefix is an aggregate | `skill:lang` → `skill:lang.go` → `skill:lang.go.concurrency` |
+| **Time** (when) | The current value, plus a weekly series (last 26 weeks) for trends | "Fillers per minute: 6.1 → 3.4 over 8 mocks" |
+| **Origin** (how known) | Observed / stated / imported / guessed, with a confidence | "Seniority: SDE 2 (stated)" vs "Seniority: mid-level (guessed from tenure)" |
+| **Audience** (who may see it) | Private · AI coach (prompt summary) · shareable (portfolio, recruiter view later) | Your salary expectation is private; your proven skills can be shared |
+
+Facet values come in a few shapes, each with one small reducer: **estimate + range** (skills), **decaying counter** (mistakes), **distribution** (time-of-day histogram), **series** (weekly minutes), **category** (persona, seniority), **fact rows** (jobs, degrees), **set** (targets, companies).
+
+#### 3.4.2 The 13 families
+
+Sources marked **(have)** are already recorded by Ascent today; **(new)** needs a small new event.
+
+| # | Family | Facets (examples, not limits) | Built from | Used by |
+|---|---|---|---|---|
+| 1 | **Identity & basics** | Name, location and time zone, languages you speak, contact links, pronouns (only if you state them) | My details (have) | Resumes, portfolio, forms |
+| 2 | **Career history** | Each role (company, title, dates, team, tech, results). Tenure per company and in total. **Seniority** (stated, or guessed from tenure and scope). Domains and industries (payments, ads…). People led. Career gaps and changes of track | My details facts (have) | Resumes, portfolio, keyword proof, interviewer brief ("8 years, led 4") |
+| 3 | **Education & credentials** | Degrees, schools, grades, certifications (with expiry), courses, publications, talks, open-source contributions | Facts (have); GitHub (have) | Resumes, portfolio, forms |
+| 4 | **Skills** (four kinds for one skill) | **Claimed** (listed by you). **Proven at work** (a job or project shows it). **Practised** (Ascent evidence, §3.6). **Fresh** (last used: in your current role vs 4 years ago). Plus depth (beginner→expert), coding languages you actually solve in, and related skills (Kafka → event-driven design) | Facts + learning facets + attempts' language (have) | Keyword grid, truth guard, portfolio "verified", gap advice |
+| 5 | **Goals & job preferences** | Target roles and seniority, target companies, locations, remote/hybrid/onsite, salary expectation, notice period, work authorisation, relocation, company size and stage, domains you want, **timeline** (your plan's target date) | Career targets, apply facts, company focus, plan settings (have) | Today's plan, keyword targets, apply kit, mock choice |
+| 6 | **Knowledge (learning)** | Coverage by area, chapter and topic. Strong / building / needs work (§3.6). Medals. **Retention**: how fast you forget each topic (review lapses, ease, intervals). **Velocity**: pages per week, time per page vs estimate. **Difficulty profile**: success on easy/medium/hard. **Prerequisite gaps**: weak foundations under a weak topic. **Confusion map**: terms you looked up in the glossary, doubts you asked, topics you took notes on | Progress, SRS reviews, attempts, mastery (have); glossary lookups (new); Explain/Doubt chats and notes (have) | Today's plan, review queue, "learn it" links, lesson difficulty |
+| 7 | **Mistakes & misconceptions** | Signatures, common vs one-off (§3.5). Context: under time pressure (lightning rounds) vs untimed. By area and question type. Fixed mistakes ("beaten") | Drills, games, attempts, mock red flags (have); option tags (new content) | Mistakes deck, warm-ups, interviewer probes |
+| 8 | **Problem-solving style** | Clarifies before coding or not. Brute force first vs optimal first. Hint use. Time to first working answer. Edge-case misses. Tests own code. Resubmits after feedback | Interview events and attempts (have) | Coaching tips, interviewer behaviour |
+| 9 | **Interview performance** | Per-dimension ratings and trend. Decision trend (no hire → hire). Level supported. **Delivery**: talk share, fillers per minute, longest silence, seconds to the first clarifying question, phase time split, interruptions. **Calibration**: the decision you predicted vs the one you got. **Story bank**: behavioural stories, STAR completeness, numbers in them. **Company readiness** per company | Scorecards, delivery stats, predicted decision (have); story tagging (new, AI) | Mock setup, readiness, interview prep, portfolio "practice-verified" |
+| 10 | **Usage & habits** (how you use Ascent) | Sessions: start times, weekday pattern, length, streaks, consistency. **Feature mix**: share of time in Learn, Review, Play, Mock, Notes, Career, AI chat. Focus-timer use and breaks. Review backlog behaviour. **Plan adherence**: planned vs done each day. **Drop-off points**: pages left halfway, mocks abandoned. Return rhythm. Device (phone vs desktop). Read-aloud and visuals preferences. AI use and monthly spend vs budget. Preferred formats (video, text, visuals, games) | Activity log, progress time, interview sessions, AI meter, settings (have); session and feature events (new, daily totals only) | Gentle nudges at your best time, plan pacing, layout defaults, format choice in lessons |
+| 11 | **Job search activity** | Applications and the stage funnel. **Response rate by resume variant and keyword coverage** (which resume works). Time from applying to interview. Profile-check scores and keyword coverage over time | Applications, documents, profile checks, targets (have) | Apply kit ("variant B gets 2× the replies"), tailoring focus |
+| 12 | **Community** | Leaderboard opt-in and standing, challenges sent and won, shared chats, votes and comments, how often others find your answers helpful, anonymity preference | Play social, shared chats (have) | Social features, crowd answers |
+| 13 | **Wellbeing & load** *(sensitive, off unless you turn it on)* | Late-night share, long sessions without breaks, hours above your plan, sudden stalls, optional mood and confidence check-ins | Activity and sessions (have); check-ins (new, optional) | Only gentle suggestions ("take tomorrow lighter"), never shown to anyone else |
+
+**Derived views across families** (guesses, so labelled "guessed" until confirmed):
+- **Readiness:** overall, per round type, per company.
+- **Predicted interview outcome.**
+- **Learning persona:** "steady daily", "weekend sprinter", "game-first", "reader".
+- **Risks:** "target date at risk at this pace", "review backlog growing".
+- **Next best actions:** the three most useful things to do today.
+
+#### 3.4.3 Privacy built into the dimensions
+
+- **Learning results** (families 6–9) are always kept, because core features depend on them.
+- **Usage & habits** (10) can be switched off in Settings → Usage insights. It is stored only as **daily totals per feature**, never a click stream.
+- **Wellbeing** (13) is **off by default**, never leaves your account, and never reaches AI prompts.
+- **Salary, notice period and work authorisation** are private: never in the AI summary, the portfolio or any shared view.
+- **Every facet shows its audience.** "Hide" removes it from every view; "Forget" deletes its evidence.
+
+#### 3.4.4 New events needed (small)
+
+| Event | What is stored | Size |
+|---|---|---|
+| Session and feature time | Per day: minutes and opens per feature, first and last activity hour, device type | One row per day |
+| Page left halfway | Page id, how far scrolled, time | Rolled into daily totals |
+| Glossary lookup | Term id, page id | Counter per term |
+| Story tag (AI, optional) | Which behavioural stories a mock answer used, STAR parts present | Per mock |
+| Mood / confidence check-in (opt-in) | 1–5 rating, optional note | Per check-in |
 
 ### 3.5 Mistakes: common versus one-off
 
@@ -184,12 +237,14 @@ This is deliberately simple and explainable ("why?" shows the last 10 pieces of 
 ### 3.8 Where it shows in the UI (light, as always)
 
 - **Profile page**, `/profile`, opened from your avatar menu and from a card on Progress. Tabs:
-  - **Overview:** three short blocks (*Strong at · Work on · Mistakes that keep coming back*), each with 3–5 items and a "practise" action.
-  - **Skills:** the topic tree with a strength bar and range per row. It folds like the contents rail.
-  - **Mistakes:** common and one-off lists, each with count, days, last seen, a 60-day sparkline (a tiny inline trend chart), how to avoid it, and buttons for *drill these* and *read the lesson*.
-  - **Studied:** a timeline by week.
-  - **Details:** the same editor as Career → My details, shared, not a copy.
-  - **Privacy:** what is stored, export (JSON), delete everything.
+  - **Overview:** a one-screen picture: role and seniority, top proven skills, readiness, *Strong at · Work on · Mistakes that keep coming back*, and the next three actions.
+  - **Career:** history, education, goals and job preferences. The same editor as Career → My details, shared, not a copy.
+  - **Skills:** each skill's four kinds (claimed, proven, practised, fresh) and depth, grouped like the topic tree.
+  - **Learning:** coverage, strength with range, retention, velocity, the confusion map, and mistakes (common and one-off, with sparklines and *drill these*).
+  - **Interviews:** per-dimension trends, delivery, calibration, story bank, company readiness.
+  - **Habits:** best hours, weekday pattern, feature mix, plan adherence, formats. Shown only while Usage insights is on.
+  - **Job search:** funnel and which resume works.
+  - **Privacy:** what is stored and who can see each part (audience), the three switches (usage, wellbeing, history kept), export, delete everything.
 - **Elsewhere, one line each, no new panels:**
   - On a feedback card: "Off-by-one again (5th time) → it's in your common mistakes."
   - On Today: "Today leans on graphs (needs work)."
@@ -450,6 +505,18 @@ The timings live in one table in code, so they are easy to adjust. Tests check t
 | U13 | Option tracing: each wrong drill option tagged with its mistake | L | H | Rich (content) |
 | U14 | AI-suggested new signatures from "Other" + admin approval | L | L | Quick |
 | U15 | Export and delete-all | H | L | Quick |
+| U16 | Career facets: tenure, seniority (stated/guessed), domains, people led, skill freshness, four kinds of skill | H | H | Quick |
+| U17 | Goals & job preferences family (from targets, apply facts, plan) | H | H | Quick |
+| U18 | Learning behaviour: retention per topic, velocity, difficulty profile, prerequisite gaps, confusion map (glossary, doubts, notes) | H | H | Rich |
+| U19 | Usage & habits: daily feature totals, best hours, plan adherence, drop-off points, formats (with the Usage insights switch) | H | H | Rich |
+| U20 | Problem-solving style from interview events and attempts | L | H | Quick |
+| U21 | Interview delivery trends, calibration, story bank coverage | L | H | Quick |
+| U22 | Job search insights: funnel, response rate by variant and keyword coverage | L | H | Quick |
+| U23 | Readiness scores, risks and next best actions | H | H | Rich |
+| U24 | Learning persona (guessed, confirm or reject) | L | L | Quick |
+| U25 | Community facets | L | L | Quick |
+| U26 | Wellbeing (opt-in, never shared) | L | L | Quick |
+| U27 | Audience per facet (private / AI coach / shareable) + privacy switches | H | H | Quick |
 
 **Portfolio (P)**
 
@@ -496,12 +563,12 @@ Career (req5) goes first, as approved, with the R1–R8 changes folded in. After
 
 | Step | Contents | You can then |
 |---|---|---|
-| A. Profile core | U1–U3, U5, U7, U8, U15 | See your strengths, gaps and studied map, correct it, export it |
-| B. Mistakes | U4, U6, U9 | See common vs one-off mistakes and drill them; Today uses them |
+| A. Profile core | U1–U3, U5, U7, U8, U15, U16, U17, U27 | See your career, skills, goals, strengths, gaps and studied map; correct it; export it |
+| B. Mistakes and learning behaviour | U4, U6, U9, U18, U19 | Common vs one-off mistakes, retention, velocity, your best hours; Today uses them |
 | C. Portfolio core | P1, P2, P3, P5, P6, P7, P8, P9, P14, P18 | Build, version and share a portfolio in one of four layouts |
 | D. Cat | K1–K9 (stills approved first, then motion, then sound) | Add the new cat to your portfolio |
 | E. Portfolio editing+ | P4, P10, P11, P12, P13 | Edit inline and by chat, add sources, stats, verified marks |
-| F. Extras | U10–U14, P15–P17 | Interviewer brief, calibration, ambience, view counts |
+| F. Extras | U10–U14, U20–U26, P15–P17 | Interviewer brief, interview and job-search insights, readiness, persona, ambience, view counts |
 
 C needs Career Phase 2 (the shared document engine). A and B do not depend on Career at all and could run alongside it. D can be built as soon as C exists, and its review page can be built even earlier.
 
