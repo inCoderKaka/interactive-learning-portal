@@ -27,11 +27,13 @@ import type { FieldData, SectionData } from "@/lib/career/types";
 import { Button, cn } from "@/components/ui";
 import { inputClass } from "../FactForm";
 import { CopyButton } from "../Copy";
+import { ExtensionCard } from "./ExtensionCard";
+import { useTargets } from "@/lib/career/keywords/store";
 
 export function Apply() {
   const apps = useApplications((s) => s.rows);
   const [tab, setTab] = useState<"kit" | "log">("kit");
-  useEffect(() => { useApplications.getState().init(); initDocs(); useFacts.getState().init(); }, []);
+  useEffect(() => { useApplications.getState().init(); initDocs(); useFacts.getState().init(); useTargets.getState().init(); }, []);
   const n = Object.values(apps).filter((a) => !a.deleted).length;
   return (
     <div className="grid gap-4">
@@ -151,7 +153,10 @@ function Kit({ onLogged }: { onLogged: () => void }) {
 
         <Answers jd={jd} company={company} aiOn={aiReady(settings)} />
       </div>
-      <Details facts={Object.values(facts)} />
+      <div className="grid min-w-0 content-start gap-4">
+        <Details facts={Object.values(facts)} />
+        <ExtensionCard />
+      </div>
     </div>
   );
 }
@@ -172,7 +177,7 @@ function Details({ facts }: { facts: ReturnType<typeof useFacts.getState>["facts
   ];
   const copyText = (k: string, v: string) => (cfg.copyFormat === "label-value" ? `${k}: ${v}` : v);
   return (
-    <section className="card grid min-w-0 content-start gap-2 p-4 lg:sticky lg:top-20 lg:self-start">
+    <section className="card grid min-w-0 content-start gap-2 p-4">
       <div><h3 className="font-medium">Your details, ready to copy</h3><p className="text-[12.5px] text-mute">From My details. Missing ones are worth filling in there once.</p></div>
       <ul className="grid min-w-0 gap-1">
         {rows.map(([k, v]) => (
