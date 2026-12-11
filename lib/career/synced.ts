@@ -16,7 +16,7 @@ interface Opts<T extends Row> {
   toRow: (t: T, user: string) => Record<string, unknown>;
 }
 
-export interface SyncedState<T extends Row> { rows: Record<string, T>; ready: boolean; cloudMissing: boolean; init: () => void; write: (rs: T[]) => void }
+export interface SyncedState<T extends Row> { rows: Record<string, T>; ready: boolean; cloudMissing: boolean; init: () => void; write: (rs: T[]) => void; remove: (ids: string[]) => Promise<void> }
 
 const dbs = new Map<string, Promise<IDBDatabase>>();
 function openDb(name: string, stores: string[]): Promise<IDBDatabase> {
@@ -66,10 +66,16 @@ export function createSynced<T extends Row>(o: Opts<T>): UseBoundStore<StoreApi<
   async function pull() {
     const sb = supabase(), u = useStore.getState().user?.id;
     if (!sb || !u) return;
-    const { data, error } = await sb.from(o.table).select("data").eq("user_id", u);
-    if (error) { if (missing(error.message)) useS.setState({ cloudMissing: true }); return; }
+    // page through: PostgREST returns at most 1000 rows per request, and the profile's event table can grow past that
+    const data: { data: unknown }[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data: page, error } = await sb.from(o.table).select("data").eq("user_id", u).order("id").range(from, from + 999);
+      if (error) { if (missing(error.message)) useS.setState({ cloudMissing: true }); return; }
+      data.push(...(page ?? []));
+      if (!page || page.length < 1000) break;
+    }
     const local = { ...useS.getState().rows };
-    const remote = new Map((data ?? []).map((r) => [(r.data as T).id, r.data as T]));
+    const remote = new Map(data.map((r) => [(r.data as T).id, r.data as T]));
     const save: T[] = [];
     for (const [id, r] of remote) if (!local[id] || r.updated > local[id].updated) { local[id] = r; save.push(r); }
     const push = Object.values(local).filter((r) => !remote.has(r.id) || remote.get(r.id)!.updated < r.updated);
@@ -87,7 +93,8 @@ export function createSynced<T extends Row>(o: Opts<T>): UseBoundStore<StoreApi<
     init() {
       if (started || typeof window === "undefined") return;
       started = true;
-      all().then((rs) => set({ rows: Object.fromEntries(rs.map((r) => [r.id, r])), ready: true })).catch(() => set({ ready: true }));
+      // merge, don't replace: rows written before the first read finished (e.g. an import on start) must survive
+      all().then((rs) => set((st) => ({ rows: { ...Object.fromEntries(rs.map((r) => [r.id, r])), ...st.rows }, ready: true }))).catch(() => set({ ready: true }));
       let prev = useStore.getState().user?.id;
       if (prev) setTimeout(pull, 0);
       useStore.subscribe((s) => {
@@ -97,6 +104,18 @@ export function createSynced<T extends Row>(o: Opts<T>): UseBoundStore<StoreApi<
         else if (prev) { set({ rows: {} }); void clear(); }
         prev = cur;
       });
+    },
+    /** Delete rows here and in the cloud (for "forget" and "delete everything"; most tables use tombstones instead). */
+    async remove(ids) {
+      if (!ids.length) return;
+      set((s) => { const rows = { ...s.rows }; for (const id of ids) { delete rows[id]; queue.delete(id); } return { rows }; });
+      await idb("readwrite", (st) => { for (const id of ids) st.delete(id); }).catch(() => {});
+      const sb = supabase(), u = useStore.getState().user?.id;
+      if (!sb || !u) return;
+      for (let i = 0; i < ids.length; i += 200) {
+        const { error } = await sb.from(o.table).delete().eq("user_id", u).in("id", ids.slice(i, i + 200));
+        if (error && !missing(error.message)) useStore.setState({ syncError: error.message });
+      }
     },
     write(rs) {
       if (!rs.length) return;

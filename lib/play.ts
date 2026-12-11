@@ -74,8 +74,12 @@ const MISS_CAP = 400;
  * mistakes deck. A wrong answer puts the question in the deck (due tomorrow); in the deck, right once moves it three
  * days out, right twice in a row clears it, wrong again resets it.
  */
-export function recordAnswer(e: Entry, ok: boolean, today = todayISO()) {
+/** Listeners told about every answer (the profile records them as evidence: lib/profile/store.ts). */
+export const answerListeners = new Set<(topic: string, qid: string, ok: boolean, picked?: number) => void>();
+
+export function recordAnswer(e: Entry, ok: boolean, today = todayISO(), picked?: number) {
   const id = idOf(e), ch = e.chapter ?? chapterOf(e.topic);
+  for (const f of answerListeners) { try { f(e.topic, id, ok, picked); } catch { /* a listener must never break play */ } }
   updatePlay((s) => {
     const prev = s.seen[id];
     const seen = { ...s.seen, [id]: [(prev?.[0] ?? 0) + (ok ? 1 : 0), (prev?.[1] ?? 0) + (ok ? 0 : 1), today] as [number, number, string] };

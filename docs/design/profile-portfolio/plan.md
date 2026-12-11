@@ -636,3 +636,17 @@ C needs Career Phase 2 (the shared document engine). A and B do not depend on Ca
 - **Cat sound:**
   - Acoustics: [Schötz & Eklund, purring](https://lup.lub.lu.se/record/0ecc1469-5187-42d8-b367-dced06c9cf4d), [2025 Sci. Reports](https://refubium.fu-berlin.de/bitstream/handle/fub188/50797/41598_2025_Article_31536.pdf?sequence=1), [Nicastro 2004](https://Gwern.net/doc/cat/psychology/2004-nicastro.pdf)
   - CC0 recordings: [OpenGameArt cat purr meow](https://opengameart.org/content/cat-purr-meow), [OpenGameArt meow](https://opengameart.org/content/meow), [BigSoundBank cat purr](https://bigsoundbank.com/cat-purr-s0436.html)
+
+---
+
+## 11. Build log
+
+**Settings (2026-12-12, `feat/settings-career-profile`).** The 13 approved settings: Settings → Career, Profile → Privacy, and the Tailor panel's per-run strength switch.
+
+**A. Profile core (2026-12-12, `feat/profile-core`).** Built U1–U3, U7, U8, U15, U16, U17, U27 (U5 is part of step B).
+- **Evidence:** read fresh from data that is already synced (review ratings and page quizzes from `progress`, AI-graded `attempts`, mock scorecards), so nothing is counted twice. Only play answers (device-only until now) and your corrections are stored, in `profile_events`. This device's play history is imported once. Code: `lib/profile/derive.ts`, `lib/profile/store.ts`.
+- **Your choices:** hide, audience, forget, and confirming or rejecting a guess are rows in `profile_facets` (migration `20261213000000`).
+- **Estimates:** §3.6 exactly: a 2/2 prior, a 30-day half-life, a 90% range and the label rules (`lib/profile/estimate.ts`). They roll up at every level of the facet key tree (`lib/profile/model.ts`).
+- **Career facets:** years (overlaps counted once), tenure, seniority (stated from your headline or title, else guessed from years), people led, domains (guessed), gaps of 6+ months, and skills four ways: claimed, proven, practised, fresh (`lib/profile/career.ts`).
+- **The `/profile` page:** Overview · Career (glance, goals with private fields locked, the shared My details editor) · Skills · Learning (studied, strength by chapter with "why", practise, I'm stronger or weaker, hide, forget, audience) · Privacy (settings, what is stored, hidden items, export JSON, delete profile records). It opens from the sidebar level card, the ⌘K palette and Progress.
+- **Decisions made while building:** a stored-event log only for evidence not kept elsewhere (avoids double counting and copying). "Forget" ignores derived evidence before that moment and deletes stored events. "Delete profile records" removes events and choices; reviews, attempts, mocks and career facts are deleted where they live.
