@@ -9,6 +9,7 @@ import { answerListeners, getPlay } from "@/lib/play";
 import { profileConfig, historyLimitMs } from "./config";
 import { fromPlaySeen } from "./derive";
 import { skillKeyForTopic } from "./keys";
+import { tagDrill } from "./mistakes";
 import type { Audience, Evidence, FacetMark, ProfileEvent } from "./types";
 
 const DB = "ascent-profile", STORES = ["events", "marks"];
@@ -32,10 +33,11 @@ export function initProfile() {
   started = true;
   useEvents.getState().init();
   useMarks.getState().init();
-  answerListeners.add((topic, qid, ok, picked) => {
-    const facet = skillKeyForTopic(topic);
+  answerListeners.add((e, qid, ok, picked) => {
+    const facet = skillKeyForTopic(e.topic);
     if (!facet) return;
-    logEvidence({ source: "drill", ref: qid, facet, outcome: ok ? 1 : 0, weight: 1, origin: "observed", label: `Quick-play answer: ${ok ? "right" : "wrong"}`, picked });
+    const mistake = tagDrill(e.topic, qid, e.d) ?? undefined;
+    logEvidence({ source: "drill", ref: qid, facet, outcome: ok ? 1 : 0, weight: 1, origin: "observed", label: `Quick-play answer: ${ok ? "right" : "wrong"}`, picked, mistake });
   });
   try {
     if (!localStorage.getItem(BACKFILL)) {
@@ -88,4 +90,22 @@ export async function wipeProfile() {
   await useEvents.getState().remove(Object.keys(useEvents.getState().rows));
   await useMarks.getState().remove(Object.keys(useMarks.getState().rows));
   try { localStorage.setItem(BACKFILL, "1"); } catch { /* ignore */ }
+}
+
+/** "I keep making this mistake": a stated occurrence today. */
+export const reportMistake = (sig: string, note = "You said: I keep making this mistake") =>
+  logEvidence({ source: "self", ref: `self:${new Date().toISOString().slice(0, 10)}`, facet: sig, outcome: 0, weight: 1, origin: "stated", label: note });
+
+/** Store AI-mapped feedback lines (one event per mapped line, plus a marker per attempt so it is never sent twice). */
+export function saveAiMapping(rows: { attemptId: string; item: string; at: number; line: string; sig: string | null; other?: string }[], sigKeyOf: (id: string) => string | null) {
+  const evs: ProfileEvent[] = [];
+  const done = new Set<string>();
+  rows.forEach((r, i) => {
+    done.add(r.attemptId);
+    const facet = r.sig ? sigKeyOf(r.sig) : r.other ? `mistake:other.${r.other.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}` : null;
+    if (!facet) return;
+    evs.push({ id: `ai:${r.attemptId}:${i}`, at: r.at, updated: Date.now(), source: "ai", ref: r.item, facet, outcome: 0, weight: 1, origin: "observed", label: r.other ? `Other: ${r.other} (“${r.line.slice(0, 90)}”)` : `AI feedback: “${r.line.slice(0, 110)}”` });
+  });
+  for (const a of done) evs.push({ id: `aim:${a}`, at: Date.now(), updated: Date.now(), source: "ai", ref: a, facet: "mistake:_mapped", outcome: 1, weight: 0, origin: "observed", label: "mapped" });
+  useEvents.getState().write(evs);
 }

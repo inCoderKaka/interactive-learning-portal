@@ -1,4 +1,5 @@
 "use client";
+import { noteGlossary } from "@/lib/profile/usage";
 /**
  * Hover definitions. Md runs every text node through `rehypeGlossary`, which wraps the first mention of each
  * glossary term in a block with <dfn data-k>. <Term> renders it with a faint dotted underline; hovering, focusing
@@ -24,7 +25,7 @@ export function Term({ k, children, area }: { k: string; children: ReactNode; ar
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ x: number; y: number; below: boolean } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const show = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(true), 120); };
+  const show = () => { clearTimeout(timer.current); timer.current = setTimeout(() => { setOpen(true); noteGlossary(k); }, 120); };
   const hide = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 80); };
   useLayoutEffect(() => {
     if (!open || !ref.current) return;
