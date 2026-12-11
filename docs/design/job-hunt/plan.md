@@ -1,6 +1,6 @@
 # Career tools in Ascent: plan (req5, revised 2026-12-10, approved 2026-12-11)
 
-Progress (2026-12-11): **Phase 0 done** (browser engine chosen, `spike-latex.md`). **Phase 1 built** (C1–C6) on `feat/career-phase1`: not yet merged, migrated or deployed.
+Progress: **Phase 0 done** (2026-12-11). **Engine changed 2026-12-12: Typst in the browser + form mode replaces LaTeX** (user decision after `pdf-engines.md`). Read "LaTeX" below as "Typst" for the studio; the LaTeX spike stays as a fallback option. **Phase 1 built** (C1–C6, migrated). **Phase 2 built** (C7–C11 on Typst: studio with form/design/code modes, 4 templates, versions, variants with base updates, ATS check, PDF export; `documents` tables migrated). Not merged or deployed yet. C21 (AI on a selection) moves to Phase 3 with tailoring.
 
 Status: **approved 2026-12-11** (`inputs/req6.txt`): all §8 recommendations accepted. req6 adds eight small changes (R1–R8) so the profile and portfolio can reuse this work; see §11 and `docs/design/profile-portfolio/plan.md` §2.
 Request: `inputs/req5.txt` (second entry, 2026-12-10). It replaces the 2026-12-08 plan that copied every Arya feature; that plan is deleted.

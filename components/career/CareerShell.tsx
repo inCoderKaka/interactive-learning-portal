@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Check, Circle, X } from "lucide-react";
 import { careerConfig, type CareerTab } from "@/lib/career/config";
 import { importsOf, useFacts } from "@/lib/career/store";
+import { initDocs, useDocs } from "@/lib/career/docs";
 import { PageHead, cn } from "@/components/ui";
 import { CareerDrawer } from "./Drawer";
 import { openImport } from "./Details";
@@ -24,13 +25,15 @@ const HIDE_KEY = "ascent:career:checklist-hidden";
 
 function Checklist() {
   const facts = useFacts((s) => s.facts);
+  const docs = useDocs((s) => s.rows);
+  const hasResume = Object.values(docs).some((d) => d.kind === "resume" && !d.deleted);
   const [hidden, setHidden] = useState(true);
   useEffect(() => { setHidden(localStorage.getItem(HIDE_KEY) === "1"); }, []);
   const imported = useMemo(() => importsOf(facts).length > 0 || Object.values(facts).filter((f) => f.status === "active").length >= 5, [facts]);
-  const steps = [
+  const steps: { label: string; done?: boolean; action?: () => void; href?: string; soon?: string }[] = [
     { label: "Import your details", done: imported, action: () => openImport() },
     { label: "Pick target roles", soon: "Keywords tab, next" },
-    { label: "Make your base resume", soon: "Resumes tab, next" },
+    { label: "Make your base resume", done: hasResume, href: "/career/resumes" },
     { label: "Check LinkedIn", soon: "Online profiles tab, later" },
   ];
   if (hidden || !careerConfig().checklist) return null;
@@ -38,10 +41,16 @@ function Checklist() {
     <div className="card mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
       <span className="eyebrow">Get started</span>
       {steps.map((s, i) => (
+        s.href ? (
+          <Link key={s.label} href={s.href} className={cn("inline-flex items-center gap-1.5 text-[13px]", s.done ? "text-ok" : "text-text hover:text-accent")}>
+            {s.done ? <Check size={14} /> : <Circle size={12} />}<span className="num text-faint">{i + 1}</span>{s.label}
+          </Link>
+        ) : (
         <button key={s.label} disabled={!s.action} onClick={s.action} title={s.soon ? `Coming: ${s.soon}` : undefined}
           className={cn("inline-flex items-center gap-1.5 text-[13px]", s.done ? "text-ok" : s.action ? "text-text hover:text-accent" : "cursor-default text-faint")}>
           {s.done ? <Check size={14} /> : <Circle size={12} />}<span className="num text-faint">{i + 1}</span>{s.label}{s.soon && <span className="text-[11px]">(soon)</span>}
         </button>
+        )
       ))}
       <button aria-label="Hide checklist" className="ml-auto rounded p-1 text-faint hover:text-text" onClick={() => { localStorage.setItem(HIDE_KEY, "1"); setHidden(true); }}><X size={14} /></button>
     </div>
@@ -51,7 +60,7 @@ function Checklist() {
 export function CareerShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const init = useFacts((s) => s.init);
-  useEffect(() => { init(); }, [init]);
+  useEffect(() => { init(); initDocs(); }, [init]);
   const tabs = TABS.filter((t) => careerConfig().visibleTabs.includes(t.id));
   const active = tabs.find((t) => (t.href === "/career" ? path === "/career" : path.startsWith(t.href)))?.id;
   return (

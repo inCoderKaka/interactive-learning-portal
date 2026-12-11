@@ -63,3 +63,8 @@ for Common mistake rule: make it user configurable (medium by default). Portfoli
 
 [2026-12-11, session 15, the user (verbatim)]
 Build as if all these would be a setting later but dont make all of these a setting just yet... I'll read the list later and approve what goes as a setting and what not. start implementing now.
+
+[2026-12-12, session 15, decisions]
+- No need to ask before pushing or applying DB migrations; deploy once, at the end of all req5 + req6 work.
+- Ascent is public but has no licence (not open source); the user chose not to relicense it.
+- Resume engine: the user asked "shouldn't there be a simple way?". After research (docs/design/job-hunt/pdf-engines.md) the user chose **Typst in the browser + form mode** (Apache-2.0, ~7 MB, ~4 ms recompiles) instead of LaTeX. LaTeX may come later as an extra engine.

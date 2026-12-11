@@ -80,8 +80,8 @@ export function defaultsFor(region: Region = "india"): CareerConfig {
     mustHavePct: 50,
     keywordsShown: 40,
     evidence: "work+education+learning",
-    compileEngine: "browser",
-    compileDelayMs: 800,
+    compileEngine: "browser", // Typst in the browser (docs/design/job-hunt/pdf-engines.md)
+    compileDelayMs: 300, // Typst recompiles in milliseconds, so a short pause is enough
     pageWarning: 1,
     versionIdleMin: 5,
     freezeOnLog: "auto",
