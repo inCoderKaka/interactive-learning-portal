@@ -139,7 +139,7 @@ function headPrims(s: Skeleton): { prims: Prim[]; farEar: Prim[] } {
   const ear = (dx: number, k: number) => {
     const pivot = H(EAR_PIVOT[0] + dx, EAR_PIVOT[1]);
     const R = (x: number, y: number) => add(pivot, rot(sub(H(x + dx, y), pivot), -ears * 62));
-    return [R(0.95, 2.7), R(-2.05, 2.75), R(-0.75, 2.6 + 3.3 * k)] as const;
+    return [R(0.95, 2.7), R(-2.3, 2.35), R(-0.75, 2.6 + 3.3 * k)] as const;
   };
   const [ea, eb, ec] = ear(0, 1);
   const [fa, fb, fc] = ear(0.6, 0.94);
@@ -150,7 +150,7 @@ function headPrims(s: Skeleton): { prims: Prim[]; farEar: Prim[] } {
       cone(H(1.9, -0.85), H(2.55, -1.0), 1.35, 1.0, 0.6, 0.48, 0.42),  // short muzzle, nose leather at the tip
       cone(H(-1.5, -0.9), H(1.2, -1.5), 2.3, 1.35, 1.3, 0.54, 0.46),   // cheek and jowl
       cone(J(-0.6, -1.85), J(2.3, -2.0), 1.05, 0.6, 0.9, 0.46, 0.4),   // lower jaw and chin
-      tri(ea, eb, ec, 0.34, 0.6, 0.42),                                  // near ear
+      tri(ea, eb, ec, 0.34, 1.0, 0.42),                                  // near ear
     ],
     farEar: [tri(fa, fb, fc, 0.26, 0.4, 0.34)],
   };
@@ -160,7 +160,7 @@ function bodyPrims(s: Skeleton): Prim[] {
   const p = s.pose, sp = s.spine, chest = p.chest ?? 1;
   const out: Prim[] = [];
   // torso: a core line below the spine; thickness profile rump → waist → chest
-  const prof = [6.1, 6.6, 6.6, 6.35, 6.25, 6.35, 6.7, 7.0 * chest, 7.0 * chest];
+  const prof = [6.0, 6.3, 6.35, 6.25, 6.2, 6.25, 6.4, 6.6 * chest, 6.6 * chest];
   const core = sp.map((c, i) => {
     const t = norm(sub(sp[Math.min(8, i + 1)], sp[Math.max(0, i - 1)]));
     const down = mul(perp(t), -1);
@@ -170,18 +170,18 @@ function bodyPrims(s: Skeleton): Prim[] {
   // chest/brisket: forward and down from the shoulder joint; the neck rises from the top of the chest
   const tB = norm(sub(sp[8], sp[7])), downB = mul(perp(tB), -1);
   const sternum = add(add(s.shoulderN, mul(tB, 1.6)), mul(downB, 2.4));
-  out.push(cone(add(core[7], mul(tB, -1)), sternum, 5.6 * chest, 3.8, 1.6, 0.8, 0.72));
+  out.push(cone(add(core[7], mul(tB, -1)), sternum, 5.6 * chest, 3.3, 2.0, 0.8, 0.72));
   out.push(cone(s.neckBase, s.atlas, 4.5, 2.7, 2.0, 0.72, 0.6));
   // haunch: the thigh is a broad wedge from the pelvis to the knee
   const [, knee, hock, pad, toe] = s.legs.hn;
   const tA = norm(sub(sp[1], sp[0]));
   const buttock = add(add(s.hip, mul(tA, -2.4)), mul(perp(tA), -0.4));
-  out.push(cone(add(s.hip, mul(tA, 0.6)), knee, 6.2, 2.8, 1.8, 0.85, 0.66));
-  out.push(cone(buttock, lerp(knee, hock, 0.62), 4.4, 1.7, 1.6, 0.82, 0.58));
+  out.push(cone(add(s.hip, mul(tA, 0.6)), knee, 5.6, 2.55, 2.2, 0.85, 0.66));
+  out.push(cone(buttock, lerp(knee, hock, 0.62), 4.0, 1.6, 2.0, 0.82, 0.58));
   out.push(...lowerHind(knee, hock, pad, toe, 1));
   // near front leg: upper arm hides in the chest; forearm, wrist, paw
   const [sh, elbow, wrist, fpad, ftoe] = s.legs.fn;
-  out.push(cone(sh, elbow, 4.2, 2.6, 1.4, 0.74, 0.62));
+  out.push(cone(sh, elbow, 3.6, 2.25, 1.8, 0.74, 0.62));
   out.push(...lowerFront(elbow, wrist, fpad, ftoe, 1));
     return out;
 }
@@ -189,13 +189,13 @@ function bodyPrims(s: Skeleton): Prim[] {
 const lowerHind = (knee: V, hock: V, pad: V, toe: V, w: number): Prim[] => {
   const heel = add(hock, mul(norm(sub(hock, knee)), 0.5));
   return [
-    cone(knee, hock, 2.25 * w, 1.25 * w, 0.8, 0.6, 0.5),
+    cone(knee, hock, 1.95 * w, 1.2 * w, 1.0, 0.6, 0.5),
     cone(heel, pad, 1.18 * w, 1.08 * w, -1, 0.48, 0.44),
     cone(add(pad, [-0.3, 0.55]), toe, 1.08 * w, 0.88 * w, 0.4, 0.44, 0.4),
   ];
 };
 const lowerFront = (elbow: V, wrist: V, pad: V, toe: V, w: number): Prim[] => [
-  cone(elbow, wrist, 2.1 * w, 1.25 * w, 0.8, 0.6, 0.5),
+  cone(elbow, wrist, 1.8 * w, 1.2 * w, 1.0, 0.6, 0.5),
   cone(wrist, pad, 1.2 * w, 1.08 * w, -1, 0.46, 0.44),
   cone(add(pad, [-0.2, 0.55]), toe, 1.08 * w, 0.88 * w, 0.4, 0.44, 0.4),
 ];
@@ -210,9 +210,9 @@ function farPrims(s: Skeleton): Prim[] {
   const [hip, knee, hock, pad, toe] = s.legs.hf;
   const [sh, elbow, wrist, fpad, ftoe] = s.legs.ff;
   return [
-    cone(hip, knee, 4.6, 2.3, 1.4, 0.62, 0.52),
+    cone(hip, knee, 4.3, 2.1, 1.6, 0.62, 0.52),
     ...lowerHind(knee, hock, pad, toe, 0.96),
-    cone(sh, elbow, 3.4, 2.1, 1.4, 0.6, 0.52),
+    cone(sh, elbow, 3.1, 1.9, 1.6, 0.6, 0.52),
     ...lowerFront(elbow, wrist, fpad, ftoe, 0.96),
   ];
 }
@@ -313,11 +313,7 @@ function details(s: Skeleton): Line[] {
   const [hip, knee] = s.legs.hn;
   const tA = norm(sub(s.spine[1], s.spine[0]));
   const up = perp(tA);
-  out.push({ pts: [lerp(knee, hip, 0.12), add(lerp(knee, hip, 0.5), mul(tA, 2.6)), add(add(hip, mul(tA, 3.4)), mul(up, 1.8)), add(add(hip, mul(tA, 2.0)), mul(up, 3.4))], w: 0.42, taper: [0.3, 0.6] });
-  // elbow and shoulder: the back edge of the near upper arm rising into the chest
-  const [sh, elbow] = s.legs.fn;
-  const toElbow = norm(sub(elbow, sh));
-  out.push({ pts: [add(elbow, mul(perp(toElbow), -1.8)), add(lerp(elbow, sh, 0.5), mul(perp(toElbow), -2.9)), add(sh, mul(perp(toElbow), -2.6))], w: 0.36, taper: [0.25, 0.7] });
+  out.push({ pts: [add(lerp(knee, hip, 0.35), mul(tA, 1.2)), add(lerp(knee, hip, 0.62), mul(tA, 2.4)), add(add(hip, mul(tA, 2.6)), mul(up, 1.6))], w: 0.28, taper: [0.45, 0.55] });
   return out;
 }
 

@@ -18,32 +18,32 @@ const SIT: Pose = {
 };
 
 const LOAF: Pose = {
-  rump: [0, 12.6], withers: [25, 13.4], arch: 2.8, scapNear: 70, scapFar: 70, chest: 0.98,
+  rump: [0, 12.6], withers: [22, 13.4], arch: 2.6, scapNear: 70, scapFar: 70, chest: 0.98,
   neck: 46, head: -4, eye: 0.42,
   tail: { base: 250, bend: 9, curl: 6 }, tailZ: "front",
   legs: {
     hn: { paw: [10, 0], low: 176 }, hf: { paw: [9, 0], low: 176 },
-    fn: { paw: [24.5, 1.1], low: 182, toe: 180 }, ff: { paw: [23.5, 1.1], low: 182, toe: 180 },
+    fn: { paw: [21.5, 1.1], low: 182, toe: 180 }, ff: { paw: [20.5, 1.1], low: 182, toe: 180 },
   },
 };
 
 const SLEEP: Pose = {
-  rump: [0, 8.5], withers: [17.5, 9.4], arch: 9.5, scapNear: 80, scapFar: 80, chest: 0.95,
+  rump: [0, 8.5], withers: [15.5, 9.4], arch: 8.5, scapNear: 80, scapFar: 80, chest: 0.95,
   neck: -12, head: -22, eye: 0, ears: 0.15,
   tail: { base: 268, bend: 11.5, curl: 4 }, tailZ: "front",
   legs: {
     hn: { paw: [9, 0.8], low: 178 }, hf: { paw: [8, 0.8], low: 178 },
-    fn: { paw: [20, 0.9], low: 200, toe: 190 }, ff: { paw: [19, 0.9], low: 200, toe: 190 },
+    fn: { paw: [18, 0.9], low: 200, toe: 190 }, ff: { paw: [17, 0.9], low: 200, toe: 190 },
   },
 };
 
 const STRETCH: Pose = {
-  rump: [0, 25.5], withers: [24, 14], arch: -1.6, scapNear: 66, scapFar: 66,
+  rump: [0, 25.5], withers: [20.5, 14], arch: -1.4, scapNear: 66, scapFar: 66,
   neck: 30, head: 4, eye: 0.35, ears: 0.2,
   tail: { base: 118, bend: -6, curl: -10 },
   legs: {
     hn: { paw: [3.4, 0], low: 98 }, hf: { paw: [1.8, 0], low: 98 },
-    fn: { paw: [43, 0], low: 172 }, ff: { paw: [41, 0], low: 172 },
+    fn: { paw: [39.5, 0], low: 172 }, ff: { paw: [37.5, 0], low: 172 },
   },
 };
 
@@ -58,12 +58,12 @@ function pawToHead(p: Pose, leg: "fn" | "ff", at: V, low: number, toe: number): 
 }
 
 const CROUCH: Pose = {
-  rump: [0, 15.5], withers: [25, 12.2], arch: 0.8, scapNear: 58, scapFar: 58,
+  rump: [0, 15.5], withers: [21.8, 12.2], arch: 0.8, scapNear: 58, scapFar: 58,
   neck: 22, head: -4, eye: 1, ears: 0,
   tail: { base: 196, bend: 1, curl: 22 },
   legs: {
     hn: { paw: [9.5, 0], low: 150 }, hf: { paw: [8.2, 0], low: 150 },
-    fn: { paw: [30.5, 0], low: 120 }, ff: { paw: [29, 0], low: 120 },
+    fn: { paw: [27.3, 0], low: 120 }, ff: { paw: [25.8, 0], low: 120 },
   },
 };
 
@@ -88,24 +88,24 @@ export const POSES: { id: string; name: string; note: string; pose: Pose; group:
     legs: { hn: { paw: [5.2, 0], low: 112 }, hf: { paw: [3.8, 0], low: 112 }, fn: { paw: [23.5, 42], low: 230, toe: 85 }, ff: { paw: [23.2, 37.5], low: 230, toe: 85 } },
   } },
   { group: "Play", id: "chase-tail", name: "Chase its tail", note: "Looks back at its own tail, which curls toward it.", pose: {
-    ...CROUCH, rump: [0, 15], withers: [23, 15.5], arch: 3.5, lookBack: true, neck: 72, head: -14,
+    ...CROUCH, rump: [0, 15], withers: [20, 15.5], arch: 3.2, lookBack: true, neck: 72, head: -14,
     tail: { base: 92, bend: -15, curl: -10 },
   } },
   { group: "Play", id: "pounce-crouch", name: "Pounce: crouch", note: "Low and still, rump up for the wiggle.", pose: CROUCH },
   { group: "Play", id: "pounce-leap", name: "Pounce: leap", note: "Stretched out in the air.", pose: {
-    rump: [0, 20], withers: [30, 23], arch: -0.6, scapNear: 0, scapFar: 8, neck: 34, head: -10, ears: 0.1,
+    rump: [0, 20], withers: [26.5, 23], arch: -0.6, scapNear: 0, scapFar: 8, neck: 34, head: -10, ears: 0.1,
     tail: { base: 182, bend: 2, curl: 12 },
-    legs: { hn: { paw: [-21.5, 10], low: 28, toe: -40 }, hf: { paw: [-20, 8.4], low: 28, toe: -40 }, fn: { paw: [47, 10], low: 150, toe: -40 }, ff: { paw: [45.5, 8], low: 150, toe: -40 } },
+    legs: { hn: { paw: [-21.5, 10], low: 28, toe: -40 }, hf: { paw: [-20, 8.4], low: 28, toe: -40 }, fn: { paw: [43.5, 10], low: 150, toe: -40 }, ff: { paw: [42, 8], low: 150, toe: -40 } },
   } },
   { group: "Run", id: "gallop-gather", name: "Gallop: gathered", note: "Spine bunched, hind paws land ahead of the front paws.", pose: {
-    rump: [0, 20.5], withers: [23, 21.5], arch: 5.5, scapNear: 0, scapFar: 6, neck: 40, head: -12, ears: 0.45,
+    rump: [0, 20.5], withers: [20, 21.5], arch: 5, scapNear: 0, scapFar: 6, neck: 40, head: -12, ears: 0.45,
     tail: { base: 172, bend: 2, curl: 8 },
-    legs: { hn: { paw: [18, 0], low: 130 }, hf: { paw: [16, 1.4], low: 130 }, fn: { paw: [12.5, 3.2], low: 40, toe: -60 }, ff: { paw: [10.5, 4.8], low: 40, toe: -60 } },
+    legs: { hn: { paw: [16, 0], low: 130 }, hf: { paw: [14, 1.4], low: 130 }, fn: { paw: [10.5, 3.2], low: 40, toe: -60 }, ff: { paw: [8.5, 4.8], low: 40, toe: -60 } },
   } },
   { group: "Run", id: "gallop-extend", name: "Gallop: extended", note: "Fully stretched, all four paws off the ground.", pose: {
-    rump: [0, 21], withers: [32, 22.5], arch: -1, scapNear: -6, scapFar: 0, neck: 34, head: -12, ears: 0.45,
+    rump: [0, 21], withers: [28, 22.5], arch: -1, scapNear: -6, scapFar: 0, neck: 34, head: -12, ears: 0.45,
     tail: { base: 176, bend: 2, curl: 10 },
-    legs: { hn: { paw: [-23, 7.5], low: 24, toe: -25 }, hf: { paw: [-21.5, 6], low: 24, toe: -25 }, fn: { paw: [48, 3.5], low: 160, toe: -20 }, ff: { paw: [46, 5], low: 160, toe: -20 } },
+    legs: { hn: { paw: [-23, 7.5], low: 24, toe: -25 }, hf: { paw: [-21.5, 6], low: 24, toe: -25 }, fn: { paw: [44, 3.5], low: 160, toe: -20 }, ff: { paw: [42, 5], low: 160, toe: -20 } },
   } },
   { group: "Run", id: "startle", name: "Startle", note: "Ears back, crouched, before it bolts.", pose: { ...CROUCH, arch: 3.4, ears: 1, eye: 1, head: 4, neck: 40, tail: { base: 205, bend: -3, curl: 10 } } },
   { group: "Run", id: "look-back", name: "Look back", note: "After the run: glances back over its shoulder.", pose: standWith({ lookBack: true, head: -2, neck: 80 }) },

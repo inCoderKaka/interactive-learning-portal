@@ -2,8 +2,10 @@
 // in front of it, so the far legs disappear behind the body without painting any background colour.
 import type { Drawing } from "@/lib/cat/rig";
 
-export function CatFigure({ d, id, color = "currentColor", scale, className, rig, ground }: {
+export function CatFigure({ d, id, color = "currentColor", coat, scale, className, rig, ground }: {
   d: Drawing; id: string; color?: string; scale: number; className?: string;
+  /** Optional coat colour filled inside the outline (each layer paints over the ones behind it). */
+  coat?: string;
   /** Optional debug overlay: the blended shapes the outline is traced from. */
   rig?: { g: [number, number][]; r?: number[] }[];
   ground?: boolean;
@@ -21,7 +23,12 @@ export function CatFigure({ d, id, color = "currentColor", scale, className, rig
         ))}
       </defs>
       {ground && <line x1={x} x2={x + w} y1={0} y2={0} stroke={color} strokeOpacity={0.14} strokeWidth={0.12} />}
-      {d.layers.map((l, i) => <path key={i} d={l.ink} fill={color} mask={i < d.layers.length - 1 ? `url(#${id}-m${i})` : undefined} />)}
+      {d.layers.map((l, i) => (
+        <g key={i}>
+          {coat && <path d={l.fill} fill={coat} fillRule="evenodd" />}
+          <path d={l.ink} fill={color} mask={i < d.layers.length - 1 ? `url(#${id}-m${i})` : undefined} />
+        </g>
+      ))}
       {rig && (
         <g fill="none" strokeWidth={0.07}>
           {rig.map((s, i) => s.r
