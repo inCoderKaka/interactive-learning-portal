@@ -1,5 +1,7 @@
 # Settings review: what becomes a user setting (approved 2026-12-12)
 
+**Built (2026-12-12, branch `feat/settings-career-profile`):** Settings → Career card (rows 1–7, 13), Profile → Privacy (rows 8–12), tailoring strength as a per-run switch in the Tailor panel. Code: `lib/career/config.ts` (`CareerPrefs`, `resolveCareer`), `lib/profile/config.ts` (`ProfilePrefs`), `components/career/CareerSettings.tsx`, `components/profile/PrivacySettings.tsx`.
+
 **Decision (2026-12-12):** section A approved as written, plus **#13 ATS rules** (moved from "Keep fixed"). Sections B, C and D approved as written.
 
 Every option in the Career plan (§12) and in the profile/portfolio plan, with a recommendation. The aim is a light Settings page: a setting only where people genuinely differ (region, taste, trust, privacy), and good fixed defaults everywhere else. Each option already reads one defaults file (`lib/career/config.ts`), so approving a row is a small change.

@@ -146,7 +146,7 @@ export function AtsPanel({ pdf }: { pdf: Uint8Array | null }) {
   useEffect(() => {
     if (!pdf) return;
     let off = false;
-    pdfText(pdf).then(({ text, pages }) => { if (!off) setRes({ text, pages, checks: atsRules(text, pages, careerConfig().pageWarning) }); }).catch(() => {});
+    pdfText(pdf).then(({ text, pages }) => { if (!off) setRes({ text, pages, checks: atsRules(text, pages, careerConfig().ats) }); }).catch(() => {});
     return () => { off = true; };
   }, [pdf]);
   if (!pdf) return <p className="text-sm text-mute">Compile the resume first.</p>;
@@ -166,7 +166,7 @@ export function AtsPanel({ pdf }: { pdf: Uint8Array | null }) {
         <p className="mb-2 text-[12px] text-faint">The plain text read from your PDF, in reading order. If it reads in the right order here, a parser can follow it.</p>
         <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-panel2 p-3 font-mono text-[11.5px] leading-relaxed text-mute">{res.text}</pre>
       </section>
-      <p className="text-[12px] text-faint">A guide, not a guarantee: each company&apos;s system differs. Keyword coverage for a target comes with the Keywords tab.</p>
+      <p className="text-[12px] text-faint">A guide, not a guarantee: each company&apos;s system differs. Keyword coverage for a target comes with the Keywords tab. Turn rules on or off, or change their limits, in <a href="/settings#career" className="text-accent hover:underline">Settings → Career</a>.</p>
     </div>
   );
 }

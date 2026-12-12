@@ -7,7 +7,8 @@ import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { tokyoNight } from "@uiw/codemirror-theme-tokyo-night";
 import { AlertTriangle, ArrowDownToLine, CircleDot, Code2, FileText, GitBranch, History, Loader2, MoreHorizontal, Palette, Plus, RefreshCw, ScanSearch, Sparkles, Trash2, X } from "lucide-react";
-import { careerConfig } from "@/lib/career/config";
+import { useCareerConfig } from "@/lib/career/useConfig";
+import { careerConfig, pdfFileName } from "@/lib/career/config";
 import { useFacts } from "@/lib/career/store";
 import { buildFromFacts, templateData, type ResumeContent, type TemplateId } from "@/lib/career/resume/model";
 import { TEMPLATES, TEMPLATE_FONTS, templateSource } from "@/lib/career/resume/templates";
@@ -67,7 +68,7 @@ function StartBase({ onCreated }: { onCreated: (id: string) => void }) {
   const facts = useFacts((s) => s.facts);
   const [template, setTemplate] = useState<TemplateId>("classic");
   const active = Object.values(facts).filter((f) => f.status === "active");
-  const cfg = careerConfig();
+  const cfg = useCareerConfig();
   return (
     <div className="card max-w-3xl px-6 py-7">
       <h2 className="display text-xl font-semibold">Make your base resume</h2>
@@ -87,8 +88,7 @@ function StartBase({ onCreated }: { onCreated: (id: string) => void }) {
 
 function fileName(doc: Doc, name: string) {
   const company = doc.role === "variant" ? (doc.target || doc.title).split(/[·,|]/)[0].trim() : "";
-  const raw = careerConfig().pdfName.replace("{name}", name || "Resume").replace("{company}", company).replace("{role}", "").replace("{date}", new Date().toISOString().slice(0, 10)).replace("{variant}", doc.role === "variant" ? doc.title : "");
-  return `${raw.replace(/[^\w\-. ]+/g, "").replace(/\s+/g, "_").replace(/_+$/, "").replace(/_+/g, "_") || "Resume"}.pdf`;
+  return pdfFileName(careerConfig().pdfName, { name, company, variant: doc.role === "variant" ? doc.title : "" });
 }
 
 function Editor({ doc: initial, kw }: { doc: Doc; kw: string | null }) {
@@ -101,7 +101,7 @@ function Editor({ doc: initial, kw }: { doc: Doc; kw: string | null }) {
   const [busy, setBusy] = useState(false);
   const [pages, setPages] = useState(0);
   const content = doc.draft;
-  const cfg = careerConfig();
+  const cfg = useCareerConfig();
   const lastGood = useRef<Uint8Array | null>(null);
 
   const set = useCallback((c: ResumeContent) => { updateDraft(useDocs.getState().rows[initial.id] ?? doc, c); }, [initial.id, doc]);

@@ -2,6 +2,8 @@ import type { Prefs as ReaderPrefs } from "./reader/narrator";
 import type { NoteColor } from "./notes/types";
 import type { SessionConfig } from "./interview/core/types";
 import type { ImportConfig } from "./notes/import/pipeline";
+import type { CareerPrefs } from "./career/config";
+import type { ProfilePrefs } from "./profile/config";
 export type Area = "dsa" | "hld" | "lld" | "craft" | "ai";
 export type Tier = 1 | 2 | 3;
 
@@ -222,6 +224,8 @@ export interface Settings {
   ui?: UiPrefs; // small remembered layout choices
   mockPresets?: MockPreset[]; // saved mock-interview setups (newest first, at most 8)
   importConfig?: Partial<ImportConfig>; // document import: which steps, approvals and checkpoints to use
+  career?: CareerPrefs; // Career settings approved 2026-12-12 (lib/career/config.ts resolves them over the defaults)
+  profile?: ProfilePrefs; // Profile → Privacy settings (lib/profile/config.ts)
 }
 // Every key above is one row of the user_prefs table: register new keys in lib/prefs/registry.ts.
 

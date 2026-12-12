@@ -129,7 +129,7 @@
       if (el instanceof HTMLTextAreaElement || (t === "text" && d.length > 25)) {
         const best = (p.answers || []).map((x) => ({ x, s: similar(x.question, d) })).sort((m, n) => n.s - m.s)[0];
         if (best && best.s >= 0.6) { setValue(el, best.x.answer); filled++; mark(el, true); continue; }
-        remember(el, d.slice(0, 160));
+        if (p.remember !== false) remember(el, d.slice(0, 160)); // off when Settings → Career → "Never remember"
       }
       if (el.required || el.getAttribute("aria-required") === "true") { left++; mark(el, false); }
     }

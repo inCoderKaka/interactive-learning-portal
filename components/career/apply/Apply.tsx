@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { ArrowDownToLine, BookOpen, ExternalLink, GitBranch, Loader2, Mic, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { aiReady } from "@/lib/ai";
-import { careerConfig } from "@/lib/career/config";
+import { useCareerConfig } from "@/lib/career/useConfig";
 import { draftAnswer } from "@/lib/career/ai";
 import { addFact } from "@/lib/career/merge";
 import { useActive, useFacts } from "@/lib/career/store";
@@ -52,7 +52,7 @@ function companyOf(name: string) {
 }
 
 function Kit({ onLogged }: { onLogged: () => void }) {
-  const cfg = careerConfig();
+  const cfg = useCareerConfig();
   const router = useRouter();
   const settings = useStore((s) => s.settings);
   const facts = useFacts((s) => s.facts);
@@ -162,7 +162,7 @@ function Kit({ onLogged }: { onLogged: () => void }) {
 }
 
 function Details({ facts }: { facts: ReturnType<typeof useFacts.getState>["facts"][string][] }) {
-  const cfg = careerConfig();
+  const cfg = useCareerConfig();
   const field = (s: "basics" | "apply", f: string) => (facts.find((x) => x.status === "active" && x.section === s && (x.data as FieldData).field === f)?.data as FieldData | undefined)?.value ?? "";
   const exps = facts.filter((f) => f.status === "active" && f.section === "experience").map((f) => f.data as SectionData["experience"]);
   const cur = exps.find((e) => !e.end || /present/i.test(e.end));
@@ -238,7 +238,7 @@ function Answers({ jd, company, aiOn }: { jd: string; company: string; aiOn: boo
 }
 
 function Log() {
-  const cfg = careerConfig();
+  const cfg = useCareerConfig();
   const apps = useApplications((s) => s.rows);
   const docs = useDocs((s) => s.rows);
   const list = useMemo(() => Object.values(apps).filter((a) => !a.deleted).sort((a, b) => b.appliedOn.localeCompare(a.appliedOn) || b.created - a.created), [apps]);

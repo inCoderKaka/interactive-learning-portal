@@ -1,7 +1,7 @@
 // Career defaults (docs/design/job-hunt/plan.md §12). Every option the plan lists as "could be a setting" lives here, so
-// code reads `careerConfig()` instead of hard-coding a choice. None of these is a user setting yet: the user approves
-// which ones become settings later. Turning one on = a `career` key in user_prefs merged over these defaults, plus
-// (for the rows marked "per resume" in §12) a per-document override. Nothing else should change.
+// code reads `careerConfig()` instead of hard-coding a choice. The settings the user approved on 2026-12-12
+// (docs/design/settings-review.md §A) are `CareerPrefs`: the `career` key in user_prefs, merged over these defaults by
+// `resolveCareer`. Everything else stays a fixed default. Per-run choices (tailoring strength) are passed per call.
 
 export type Region = "india" | "us" | "uk-eu" | "global";
 export type ImportSource = "resume" | "linkedin-zip" | "linkedin-pdf" | "portfolio" | "github" | "paste";
@@ -56,11 +56,48 @@ export interface CareerConfig {
   profileVoice: "first" | "third";
   headlineFormula: "role-specialty-proof" | "role-at-company" | "custom";
   // 12.7 apply and the log (Phase 4)
+  profilePronoun: "they" | "she" | "he";
   bestVariant: "keywords" | "last-for-company" | "ask";
   copyFormat: "value" | "label-value";
   stages: { id: string; label: string; color: string }[];
   prepOnInterview: "auto" | "ask" | "off";
   countdownDays: number;
+  // 12.8 extension
+  extRemember: "ask" | "never";
+  // ATS checks (settings review #13): each rule on/off with its threshold
+  ats: AtsRules;
+}
+
+export interface AtsRules {
+  text: { on: boolean };
+  email: { on: boolean };
+  phone: { on: boolean };
+  headings: { on: boolean };
+  ligatures: { on: boolean };
+  junk: { on: boolean };
+  pages: { on: boolean; max: 1 | 2 };
+  numbers: { on: boolean; pct: number };
+  words: { on: boolean; min: number; max: number };
+}
+export type AtsRuleId = keyof AtsRules;
+
+export const DEFAULT_ATS: AtsRules = {
+  text: { on: true }, email: { on: true }, phone: { on: true }, headings: { on: true }, ligatures: { on: true }, junk: { on: true },
+  pages: { on: true, max: 1 }, numbers: { on: true, pct: 50 }, words: { on: true, min: 250, max: 900 },
+};
+
+/** The approved user settings (settings review §A, career rows). Stored as the `career` pref; every field optional. */
+export interface CareerPrefs {
+  region?: Region;
+  importReview?: ImportReview;
+  truthGuard?: CareerConfig["truthGuard"];
+  profileTone?: CareerConfig["profileTone"];
+  profileVoice?: CareerConfig["profileVoice"];
+  profilePronoun?: CareerConfig["profilePronoun"];
+  pdfName?: string;
+  stages?: CareerConfig["stages"];
+  extRemember?: CareerConfig["extRemember"];
+  ats?: Partial<{ [K in AtsRuleId]: Partial<AtsRules[K]> }>;
 }
 
 export type CareerTab = "details" | "keywords" | "resumes" | "profiles" | "apply";
@@ -101,10 +138,10 @@ export function defaultsFor(region: Region = "india"): CareerConfig {
     tailoring: "medium",
     truthGuard: "warn",
     costCheckUsd: 0.05,
-    platforms: ["linkedin", "naukri", "github", "portfolio"],
     profileTone: "friendly",
     profileVoice: "first",
     headlineFormula: "role-specialty-proof",
+    profilePronoun: "they",
     bestVariant: "keywords",
     copyFormat: "value",
     stages: [
@@ -115,13 +152,63 @@ export function defaultsFor(region: Region = "india"): CareerConfig {
     ],
     prepOnInterview: "ask",
     countdownDays: 7,
+    extRemember: "ask",
+    ats: DEFAULT_ATS,
     ...REGION[region],
+    // Naukri is an Indian job site: only India shows it
+    platforms: region === "india" ? ["linkedin", "naukri", "github", "portfolio"] : ["linkedin", "github", "portfolio"],
   };
 }
 
-/** The config the app uses. Today: the defaults. Later: defaults ← user's `career` prefs ← per-document overrides. */
-export function careerConfig(): CareerConfig {
-  return defaultsFor("india");
+/** Merged ATS rules: defaults with the user's per-rule changes on top (unknown or bad values fall back). */
+export function resolveAts(p?: CareerPrefs["ats"]): AtsRules {
+  const out = structuredClone(DEFAULT_ATS) as AtsRules;
+  if (!p) return out;
+  for (const k of Object.keys(out) as AtsRuleId[]) Object.assign(out[k], p[k] ?? {});
+  if (out.pages.max !== 1 && out.pages.max !== 2) out.pages.max = 1;
+  out.numbers.pct = clamp(out.numbers.pct, 0, 100, DEFAULT_ATS.numbers.pct);
+  out.words.min = clamp(out.words.min, 0, 5000, DEFAULT_ATS.words.min);
+  out.words.max = clamp(out.words.max, out.words.min, 10000, DEFAULT_ATS.words.max);
+  return out;
 }
+const clamp = (n: unknown, lo: number, hi: number, d: number) => (typeof n === "number" && Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : d);
+
+/** defaults (for the chosen region) ← the user's `career` prefs. */
+export function resolveCareer(p?: CareerPrefs): CareerConfig {
+  const c = defaultsFor(p?.region ?? "india");
+  if (!p) return c;
+  if (p.importReview) c.importReview = p.importReview;
+  if (p.truthGuard) c.truthGuard = p.truthGuard;
+  if (p.profileTone) c.profileTone = p.profileTone;
+  if (p.profileVoice) c.profileVoice = p.profileVoice;
+  if (p.profilePronoun) c.profilePronoun = p.profilePronoun;
+  if (p.pdfName?.trim()) c.pdfName = p.pdfName.trim();
+  if (p.stages?.length) c.stages = p.stages.filter((s) => s && s.id); // empty labels are kept so a name can be retyped
+  if (!c.stages.length) c.stages = defaultsFor().stages;
+  if (p.extRemember) c.extRemember = p.extRemember;
+  c.ats = resolveAts(p.ats);
+  c.pageWarning = c.ats.pages.on ? c.ats.pages.max : 0;
+  return c;
+}
+
+// The store registers where the user's prefs come from (lib/store.ts), so this module stays free of React and the store.
+let source: () => CareerPrefs | undefined = () => undefined;
+export const bindCareerPrefs = (f: () => CareerPrefs | undefined) => { source = f; };
+
+/** The config the app uses: defaults ← the user's `career` prefs. Per-run choices are passed per call. */
+export function careerConfig(): CareerConfig {
+  return resolveCareer(source());
+}
+
+/** Fill a PDF file-name pattern. Unknown tokens are kept as typed; the result is a safe file name ending in .pdf. */
+export function pdfFileName(pattern: string, v: { name?: string; company?: string; role?: string; variant?: string; date?: string }): string {
+  const raw = pattern
+    .replace(/\{name\}/g, v.name || "Resume").replace(/\{company\}/g, v.company ?? "").replace(/\{role\}/g, v.role ?? "")
+    .replace(/\{date\}/g, v.date ?? new Date().toISOString().slice(0, 10)).replace(/\{variant\}/g, v.variant ?? "");
+  return `${raw.replace(/[^\w\-. ]+/g, "").replace(/\s+/g, "_").replace(/_+/g, "_").replace(/^[_.-]+|[_.-]+$/g, "") || "Resume"}.pdf`;
+}
+
+export const REGION_LABEL: Record<Region, string> = { india: "India", us: "United States", "uk-eu": "UK / Europe", global: "Global" };
+export const STAGE_COLORS = ["var(--color-hld)", "var(--color-warn)", "var(--color-ok)", "var(--color-faint)", "var(--color-dsa)", "var(--color-lld)", "var(--color-craft)", "var(--color-ai)", "var(--color-bad)"];
 
 export const SALARY_LABEL: Record<SalaryUnit, string> = { lpa: "LPA", "inr-year": "₹ / year", "usd-year": "$ / year", custom: "" };

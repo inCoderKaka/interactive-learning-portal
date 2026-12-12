@@ -8,6 +8,8 @@ import { GEMINI_DEFAULT, upgradeGeminiModel } from "./models";
 import { PREFS, type PrefKey } from "./prefs/registry";
 import { mergePrefs, stampChanged, toRow, type PrefRow, type Stamps } from "./prefs/sync";
 import { adoptLegacyPrefs } from "./prefs/legacy";
+import { bindCareerPrefs } from "./career/config";
+import { bindProfilePrefs } from "./profile/config";
 
 export const defaultSettings = (): Settings => ({
   name: "",
@@ -369,3 +371,7 @@ export const useStore = create<State>()((set, get) => ({
 }));
 
 export const selectXp = (s: State) => Object.values(s.activity).reduce((a, d) => a + (d.xp || 0), 0);
+
+// Career and Profile settings are read by plain functions (careerConfig(), profileConfig()) as well as hooks.
+bindCareerPrefs(() => useStore.getState().settings.career);
+bindProfilePrefs(() => useStore.getState().settings.profile);
