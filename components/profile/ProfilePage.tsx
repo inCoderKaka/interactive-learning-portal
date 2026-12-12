@@ -7,11 +7,14 @@ import { PrivacyTab } from "./PrivacyTab";
 import { MistakesTab } from "./MistakesTab";
 import { HabitsTab } from "./Behaviour";
 import { useProfileConfig } from "@/lib/career/useConfig";
+import { InterviewsTab, JobSearchTab } from "./Extras";
+import { useBriefSync } from "./brief";
 
-type Tab = "overview" | "career" | "skills" | "learning" | "mistakes" | "habits" | "privacy";
+type Tab = "overview" | "career" | "skills" | "learning" | "mistakes" | "interviews" | "habits" | "jobs" | "privacy";
 const ALL: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" }, { id: "career", label: "Career" }, { id: "skills", label: "Skills" },
-  { id: "learning", label: "Learning" }, { id: "mistakes", label: "Mistakes" }, { id: "habits", label: "Habits" }, { id: "privacy", label: "Privacy" },
+  { id: "learning", label: "Learning" }, { id: "mistakes", label: "Mistakes" }, { id: "interviews", label: "Interviews" },
+  { id: "habits", label: "Habits" }, { id: "jobs", label: "Job search" }, { id: "privacy", label: "Privacy" },
 ];
 
 export function ProfilePage() {
@@ -20,7 +23,8 @@ export function ProfilePage() {
   const { usage } = useProfileConfig();
   const TABS = ALL.filter((t) => t.id !== "habits" || usage); // Habits shows only while Usage insights is on
   const tab = (TABS.find((t) => t.id === q.get("tab"))?.id ?? "overview") as Tab;
-  const { model, mistakes } = useProfile();
+  const { model, mistakes, interviews } = useProfile();
+  useBriefSync(model, mistakes);
   return (
     <div className="mx-auto max-w-4xl">
       <PageHead eyebrow="You" title="Your profile" sub="What Ascent knows about you, where each part came from, and who can see it. Correct anything that's wrong." />
@@ -31,6 +35,8 @@ export function ProfilePage() {
         {tab === "skills" && <SkillsTab model={model} />}
         {tab === "learning" && <LearningTab model={model} />}
         {tab === "mistakes" && <MistakesTab mistakes={mistakes} />}
+        {tab === "interviews" && <InterviewsTab records={interviews} />}
+        {tab === "jobs" && <JobSearchTab />}
         {tab === "habits" && <HabitsTab />}
         {tab === "privacy" && <PrivacyTab model={model} />}
       </div>

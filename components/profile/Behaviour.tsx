@@ -9,6 +9,7 @@ import { useDays, wipeUsage } from "@/lib/profile/usage";
 import { useProfileConfig } from "@/lib/career/useConfig";
 import type { ProfileModel } from "@/lib/profile/model";
 import { Bar, Button, cn } from "@/components/ui";
+import { WellbeingCard } from "./Extras";
 
 function Card({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   return <section className="card p-5"><h2 className="display text-[17px] font-semibold">{title}</h2>{sub && <p className="mb-3 mt-0.5 text-[12.5px] text-mute">{sub}</p>}{children}</section>;
@@ -98,6 +99,7 @@ export function HabitsTab() {
         <div className="flex h-20 items-end gap-1">{h.adherence.map((a) => <div key={a.day} title={`${a.day}: ${a.done} of ${a.planned} min`} className="relative flex h-full flex-1 flex-col justify-end"><div className="absolute bottom-0 w-full border-t border-dashed border-faint" style={{ height: `${(a.planned / maxA) * 100}%` }} /><div className={cn("w-full rounded-t", a.done >= a.planned * 0.8 ? "bg-ok/80" : "bg-ok/40")} style={{ height: `${Math.max(2, (a.done / maxA) * 100)}%` }} /></div>)}</div>
         <p className="mt-2 text-[12px] text-faint">{h.adherence.filter((a) => a.done >= a.planned * 0.8).length} of 14 days on plan.</p>
       </Card>
+      <WellbeingCard />
       {h.dropoffs.length > 0 && (
         <div className="md:col-span-2"><Card title="Pages left halfway" sub="Lessons you left before the end and haven't finished. Pick one back up.">
           <ul className="grid gap-1.5 sm:grid-cols-2">{h.dropoffs.map((d) => <li key={d.page} className="flex items-center gap-3 text-[13px]"><Link href={`/learn/${d.page}`} className="min-w-0 flex-1 truncate hover:text-accent">{d.title}</Link><span className="text-[12px] text-mute">read {Math.round(d.depth * 100)}%</span></li>)}</ul>

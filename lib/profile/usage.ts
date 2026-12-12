@@ -19,6 +19,7 @@ export interface UsageDay {
   device: { phone: number; desktop: number };
   glossary: Record<string, number>;
   dropoffs: { page: string; depth: number; sec: number }[];
+  mood?: number;         // optional 1–5 check-in (only offered while Sensitive insights is on)
 }
 
 export const useDays = createSynced<UsageDay>({ db: "ascent-usage", store: "days", stores: ["days"], table: "profile_days", toRow: (d) => ({ day: d.day }) });
@@ -41,8 +42,8 @@ const empty = (day: string): UsageDay => ({ id: `${day}:${deviceId()}`, day, upd
 
 let pending: UsageDay | null = null;
 let flushTimer: ReturnType<typeof setTimeout> | undefined;
-function edit(f: (d: UsageDay) => void) {
-  if (typeof window === "undefined" || !profileConfig().usage) return;
+function edit(f: (d: UsageDay) => void, force = false) {
+  if (typeof window === "undefined" || (!force && !profileConfig().usage)) return;
   const day = today();
   if (!pending || pending.day !== day) {
     if (pending) flush();
@@ -70,3 +71,6 @@ export const noteDropoff = (page: string, depth: number, sec: number) => edit((d
 
 /** Delete every usage row (here and in the cloud): used when Usage insights is switched off and you choose to delete. */
 export async function wipeUsage() { pending = null; await useDays.getState().remove(Object.keys(useDays.getState().rows)); }
+
+/** Optional mood / confidence check-in (Sensitive insights only). Stored in today's row; never sent to AI. */
+export const noteMood = (mood: number) => { edit((d) => { d.mood = Math.max(1, Math.min(5, Math.round(mood))); }, true); flush(); };
