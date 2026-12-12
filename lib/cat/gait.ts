@@ -51,3 +51,43 @@ export function walk(t: number, base: Pose = STAND): Pose {
     legs: { hn: foot(H(hx), uLH), fn: foot(F(fx), uLF), hf: foot(H(hx - 1.6), uRH), ff: foot(F(fx - 1.4), uRF) },
   };
 }
+
+// ---- the gallop ----
+
+/** Rotary gallop footfalls (fractions of a stride): hind pair close together, then the fore pair, with a flight phase. */
+const GALLOP = { hn: 0.0, hf: 0.07, ff: 0.42, fn: 0.5 } as const;
+/** Fraction of each stride a paw is on the ground. */
+export const GALLOP_STANCE = 0.3;
+/** Stride length in rig centimetres. Constant on purpose: if the stride stretched with speed, a planted paw would
+ * slip while the cat speeds up or brakes; with a fixed stride only the cadence follows the speed. */
+export const gallopStride = (): number => 34;
+
+/**
+ * The gallop at stride phase `ph` (0..1, driven by distance travelled, so planted paws never slide) and stride length S
+ * (rig cm). The spine bunches when the hind paws land under the body and stretches as the front paws reach; the body
+ * rocks and rises in flight; the head stays steady; the tail streams back.
+ */
+export function gallopAt(ph: number, S: number, base: { neck?: number; head?: number } = {}): Pose {
+  const b = GALLOP_STANCE;
+  const leg = (off: number, xc: number, hind: boolean): LegPose => {
+    const u = frac(ph - off);
+    if (u < b) {
+      const x = xc + S * b * (0.5 - u / b);
+      return { paw: [x, 0], low: hind ? 98 + 40 * (u / b) : 85 + 40 * (u / b), toe: u / b > 0.8 ? -40 * (u / b - 0.8) / 0.2 : 0 };
+    }
+    const w = (u - b) / (1 - b);
+    // follow-through behind first, then a long reach forward before landing
+    const x = xc - S * b * 0.5 + S * b * smooth(w) - (hind ? 9 : 10) * Math.sin(2 * Math.PI * w);
+    const y = (hind ? 3.6 : 4.2) * Math.sin(Math.PI * w) ** 1.3;
+    return hind ? { paw: [x, y], low: 135 - 40 * w, toe: -45 * Math.sin(Math.PI * w) } : { paw: [x, y], low: 72 + 30 * smooth(w), toe: -60 * Math.sin(Math.PI * w) };
+  };
+  const g = Math.cos(2 * Math.PI * (ph - 0.12)); // +1 gathered, −1 stretched
+  return {
+    rump: [0, 19.6 + 1.5 * Math.sin(2 * Math.PI * (ph - 0.25))],
+    withers: [24.5 - 2.6 * g, 20.6 + 1.5 * Math.sin(2 * Math.PI * (ph - 0.55))],
+    arch: 2.2 + 3.2 * g, scapNear: 20 - 18 * g, scapFar: 20 - 18 * g,
+    neck: base.neck ?? 36, head: base.head ?? -12, ears: 0.35,
+    tail: { base: 178 + 6 * g, bend: -1, curl: 8, wave: 4, phase: ph * Math.PI * 2 },
+    legs: { hn: leg(GALLOP.hn, 6, true), hf: leg(GALLOP.hf, 4.6, true), ff: leg(GALLOP.ff, 27.5, false), fn: leg(GALLOP.fn, 29, false) },
+  };
+}

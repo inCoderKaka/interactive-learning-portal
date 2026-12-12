@@ -9,7 +9,7 @@ import { cn } from "@/components/ui";
 
 const LABEL: Record<string, string> = {
   walk: "Walk", sit: "Sit", loaf: "Loaf", look: "Look around", groom: "Groom", sniff: "Smell the ground", swish: "Tail swish", "chase-tail": "Chase its tail",
-  pounce: "Pounce", scratch: "Scratch", knead: "Knead", yawn: "Yawn", sleep: "Sleep → stretch", run: "Run (as on click)", swat: "Swat → meow", stand: "Stand", stretch: "Stretch",
+  pounce: "Pounce", scratch: "Scratch", knead: "Knead", yawn: "Yawn", sleep: "Sleep → stretch", run: "Run (as on click)", swat: "Swat → meow", stand: "Stand", stretch: "Waking stretch",
 };
 const secs = (d: number | [number, number]) => (Array.isArray(d) ? `${d[0] / 1000}–${d[1] / 1000} s` : `${d / 1000} s`);
 
@@ -49,7 +49,7 @@ export function MotionLab() {
         <span>Frame cost: {cost.toFixed(2)} ms (a frame at 60 fps has 16.7 ms)</span>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5 text-[13px]">
-        {([...BEHAVIOURS, "run", "swat"] as Behaviour[]).map((b) => (
+        {([...BEHAVIOURS, "stretch", "run", "swat"] as Behaviour[]).map((b) => (
           <button key={b} className={btn(now === b)} onClick={() => stage.current?.play(b)} title={secs(DURATION[b])}>{LABEL[b]} <span className="text-faint">{secs(DURATION[b])}</span></button>
         ))}
       </div>

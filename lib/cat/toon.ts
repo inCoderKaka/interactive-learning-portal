@@ -69,11 +69,14 @@ export const shade = hexMix;
 export interface ToonFrame {
   far: string[];        // far hind leg, far front leg, far ear (drawn darker, behind)
   tailBack: string;     // the tail when it's behind the body ("" otherwise)
-  near: string[];       // tail (when blended), body, haunch, near hind leg, near front leg, head, near ear
+  near: string[];       // tail (when blended), body, neck, haunch, near hind leg, near front leg, head, near ear
   tailFront: string;    // the tail when it's curled in front ("" otherwise)
   /** The near forearm and paw again, drawn on top with its own outline when the paw is raised (grooming, swatting),
    * so it reads in front of the face; `pawLift` 0..1 fades it in as the paw rises past the elbow. */
   forearm: string; pawLift: number;
+  /** Where the tail meets the body: the body, haunch and tail fills painted again without outlines, clipped to
+   * `rootClip`, so no line shows at the root whether the tail is behind, blended, or curled in front. */
+  rootPatch: string; rootClip: string;
   innerEar: string; eyes: string; eyeShine: string; nose: string; mouth: string; tongue: string;
   lines: string;        // closed-eye lids, mouth line, whiskers: stroked, not filled
 }
@@ -126,27 +129,28 @@ export function toonFrame(p: Pose): ToonFrame {
   const up = (i: number) => perp(T(i));
   const tA = T(0), tB = T(8), downB = mul(up(8), -1);
   const depth = [10.6, 11.6, 12.0, 11.8, 11.6, 11.8, 12.3, 12.9 * chest, 12.8 * chest].map((x) => x * TOON.depth);
-  const neckDir = norm(sub(s.atlas, s.neckBase)), neckUp = perp(neckDir);
+  const neckDir = norm(sub(s.atlas, s.neckBase));
   const H = (q: V) => toWorld(s.headF, q);
 
-  // body: top line, neck, chest, belly and rump as one smooth closed shape
+  // body: top line, chest, belly and rump as one smooth closed shape (the neck is its own shape: folded into the body
+  // outline it crossed itself when the head turned far round, leaving a hole)
   const body: V[] = [
-    add(add(sp[0], mul(up(0), 0.3)), mul(tA, -1.8)),
+    add(add(sp[0], mul(up(0), 0.3)), mul(tA, -1.0)),
     add(sp[2], mul(up(2), 0.85)), add(sp[4], mul(up(4), 0.95)), add(sp[6], mul(up(6), 0.9)),
     add(sp[8], mul(up(8), 0.7)),
-    add(lerp(s.neckBase, s.atlas, 0.55), mul(neckUp, 2.9)),
-    add(s.atlas, mul(neckUp, 1.6)),
-    add(s.atlas, mul(neckUp, -2.4)),
+    add(add(sp[8], mul(tB, 2.6)), mul(downB, 1.2)),
     add(add(s.shoulderN, mul(tB, 3.4)), mul(downB, 1.2)),
     add(add(s.shoulderN, mul(tB, 1.6)), mul(downB, 5.6)),
     ...[7, 5, 3, 2].map((i) => add(sp[i], mul(up(i), -depth[i]))),
     add(sp[1], mul(up(1), -depth[1] * 0.9)),
-    add(add(sp[0], mul(up(0), -depth[0] * 0.75)), mul(tA, -2.6)),
-    add(add(sp[0], mul(up(0), -depth[0] * 0.35)), mul(tA, -3.5)),
+    add(add(sp[0], mul(up(0), -depth[0] * 0.62)), mul(tA, -0.2)),
+    add(add(sp[0], mul(up(0), -depth[0] * 0.3)), mul(tA, -1.6)),
   ];
 
+  const neck = capsule(add(s.neckBase, mul(neckDir, -1.5)), s.atlas, 4.6, 3.1);
   const [hip, knee] = s.legs.hn;
-  const haunch = tube([add(add(hip, mul(up(0), -0.4)), mul(tA, 0.8)), lerp(hip, knee, 0.55), knee], [5.0, 4.3, 2.8]);
+  // the thigh is the round back end of the cat: the hind leg comes down from the rear, not from mid-belly
+  const haunch = tube([add(add(hip, mul(up(0), 0.1)), mul(tA, -0.6)), lerp(hip, knee, 0.5), knee], [5.0, 4.3, 2.8]);
   const hindLeg = (l: V[], w = 1) => tube([l[1], l[2], l[3]], [2.55 * w, 1.85 * w, 1.75 * w]) + tube([add(l[3], mul(norm(sub(l[4], l[3])), -0.6)), l[4]], [1.95 * w, 1.75 * w]);
   // the leg's top starts a little behind and inside the shoulder so it never bulges out of the chest
   const frontLeg = (l: V[], w = 1) => tube([add(l[0], mul(tB, -1.2)), l[1], l[2], l[3]], [2.9 * w, 2.35 * w, 1.9 * w, 1.8 * w]) + tube([add(l[3], mul(norm(sub(l[4], l[3])), -0.5)), l[4]], [1.95 * w, 1.75 * w]);
@@ -186,12 +190,16 @@ export function toonFrame(p: Pose): ToonFrame {
   }
 
   const tz = p.tailZ;
+  // every shape is wound the same way (capsules are counter-clockwise), so overlapping fills never cancel into holes
+  const bodyD = smoothClosed(body.slice().reverse());
   const pawLift = clamp((s.legs.fn[3][1] - s.legs.fn[1][1] - 1.5) / 1.5, 0, 1);
   return {
     far: [farHind, frontLeg(s.legs.ff, 0.96), earF],
     tailBack: tz === "behind" ? tail : "",
-    near: [tz ? "" : tail, smoothClosed(body), haunch, hindLeg(s.legs.hn), frontLeg(s.legs.fn), head, earN],
+    near: [tz ? "" : tail, bodyD, neck, haunch, hindLeg(s.legs.hn), frontLeg(s.legs.fn), head, earN],
     tailFront: tz === "front" ? tail : "",
+    rootPatch: [bodyD, haunch, tail].join(" "),
+    rootClip: capsule(add(tailPts[0], mul(up(0), 0.8)), tailPts[2], 4.4, 3.6),
     forearm: pawLift > 0 ? tube([s.legs.fn[1], s.legs.fn[2], s.legs.fn[3]], [2.3, 1.9, 1.8]) + tube([add(s.legs.fn[3], mul(norm(sub(s.legs.fn[4], s.legs.fn[3])), -0.5)), s.legs.fn[4]], [1.95, 1.75]) : "",
     pawLift,
     innerEar, eyes, eyeShine, nose, mouth, tongue,

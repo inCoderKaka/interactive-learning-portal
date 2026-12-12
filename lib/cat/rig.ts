@@ -86,7 +86,7 @@ export function solve(p: Pose): Skeleton {
   const tB = norm(sub(spine[8], spine[7]));
   const downA = mul(perp(tA), -1), downB = mul(perp(tB), -1);
   // hip joint sits below and a little behind the sacrum; the shoulder joint hangs off the scapula
-  const hip = add(add(p.rump, mul(downA, 4.2)), mul(tA, 1.2));
+  const hip = add(add(p.rump, mul(downA, 4.2)), mul(tA, 0.2));
   const scap = (deg: number) => add(p.withers, mul(norm(rot(downB, deg)), DIM.scapula));
   const shoulderN = scap(p.scapNear ?? 28), shoulderF = scap(p.scapFar ?? 28);
   const neckBase = add(add(p.withers, mul(tB, 1.6)), mul(downB, 2.2));
