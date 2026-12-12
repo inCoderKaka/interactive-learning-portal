@@ -66,3 +66,43 @@ export function moveItemTo(c: PortfolioContent, id: string, sectionId: string, i
   const moved = it;
   return { ...without, sections: mapSecs(without.sections, sectionId, (s) => { const items = [...s.items]; items.splice(index ?? items.length, 0, moved); return { ...s, items }; }) };
 }
+
+/** Where an item lives: its section id and index. */
+export function locateItem(secs: PSection[], id: string): { section: string; index: number } | undefined {
+  for (const s of secs) {
+    const i = s.items.findIndex((x) => x.id === id);
+    if (i >= 0) return { section: s.id, index: i };
+    const n = locateItem(s.subsections, id); if (n) return n;
+  }
+}
+
+/** Drag-and-drop: drop item `active` onto item `over` (same or another section) or onto an empty section. */
+export function dropItem(c: PortfolioContent, active: string, over: { item?: string; section?: string }): PortfolioContent {
+  const from = locateItem(c.sections, active);
+  if (!from) return c;
+  if (over.item) {
+    const to = locateItem(c.sections, over.item);
+    if (!to || over.item === active) return c;
+    if (to.section === from.section) {
+      const out = structuredClone(c);
+      const s = findSection(out.sections, from.section)!;
+      const [x] = s.items.splice(from.index, 1);
+      s.items.splice(to.index, 0, x);
+      return out;
+    }
+    return moveItemTo(c, active, to.section, to.index);
+  }
+  if (over.section && over.section !== from.section) return moveItemTo(c, active, over.section);
+  return c;
+}
+
+/** Drag-and-drop for sections at the same level. */
+export function dropSection(c: PortfolioContent, active: string, over: string): PortfolioContent {
+  const out = structuredClone(c);
+  const a = parentOf(out.sections, active), b = parentOf(out.sections, over);
+  if (!a || !b || a.list !== b.list || active === over) return c;
+  const i = a.list.findIndex((s) => s.id === active), j = a.list.findIndex((s) => s.id === over);
+  const [x] = a.list.splice(i, 1);
+  a.list.splice(j, 0, x);
+  return out;
+}

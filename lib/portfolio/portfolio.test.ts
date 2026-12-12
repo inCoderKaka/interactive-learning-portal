@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { applyBaseChanges, baseChanges, countItems, dateRange, diffContent, normalize, profileUpdates, applyProfileUpdates, seedFromFacts } from "./model.ts";
-import { addItem, addSection, deleteItem, moveItem, moveItemTo, moveSection, updateItem } from "./edit.ts";
+import { addItem, addSection, deleteItem, dropItem, dropSection, moveItem, moveItemTo, moveSection, updateItem } from "./edit.ts";
 import type { Fact } from "../career/types.ts";
 
 const f = (section: Fact["section"], data: unknown, extra: Partial<Fact> = {}): Fact => ({ id: Math.random().toString(36).slice(2, 12), section, key: "k", data: data as never, source: "user", status: "active", created: 1, updated: 1, ...extra });
@@ -98,3 +98,19 @@ test("date ranges", () => {
   assert.equal(dateRange({ start: "2018-07", end: "2020-06" }), "2018 — 2020");
   assert.equal(dateRange({ end: "2023" }), "2023");
 });
+
+test("drag and drop: reorder in a section, move across groups, reorder sections", () => {
+  let c = seedFromFacts(FACTS);
+  const exp = c.sections[1];
+  const [a, b] = exp.items.map((i) => i.id);
+  c = dropItem(c, a, { item: b });
+  assert.deepEqual(c.sections[1].items.map((i) => i.id), [b, a]);
+  const groups = c.sections[3].subsections;
+  c = dropItem(c, groups[1].items[0].id, { item: groups[0].items[0].id });
+  assert.equal(c.sections[3].subsections[0].items.length, 2);
+  assert.equal(c.sections[3].subsections[1].items.length, 0);
+  const ids = c.sections.map((s) => s.id);
+  c = dropSection(c, ids[0], ids[2]);
+  assert.deepEqual(c.sections.map((s) => s.id), [ids[1], ids[2], ids[0], ids[3]]);
+});
+
