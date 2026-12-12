@@ -8,7 +8,7 @@ import { careerConfig } from "@/lib/career/config";
 import { readImport } from "@/lib/career/import/run";
 import { normText } from "@/lib/career/identity";
 import type { Fact } from "@/lib/career/types";
-import { proposeEdit, statsFromText, suggestStats, type ChatTurn, type Proposal, type StatSuggestion } from "@/lib/portfolio/ai";
+import { proposeEdit, statsFromText, suggestStats, suggestSummaries, type ChatTurn, type Proposal, type StatSuggestion } from "@/lib/portfolio/ai";
 import { addFacts, diffContent, itemFromFact, type PortfolioContent, type PSection } from "@/lib/portfolio/model";
 import { Button, cn } from "@/components/ui";
 import { closeDrawer } from "@/components/career/Drawer";
@@ -139,6 +139,33 @@ export function StatsPanel({ current, onApply }: { current: PortfolioContent; on
       {err && <p role="alert" className="text-[12.5px] text-bad">{err}</p>}
       {all.length ? <ul className="grid gap-1">{all.map((x) => <li key={k(x)}><label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={!!pick[k(x)]} onChange={(e) => setPick({ ...pick, [k(x)]: e.target.checked })} className="accent-[var(--color-accent)]" /><b className="num">{x.value}</b><span className="flex-1">{x.label}</span><span className="truncate text-[11.5px] text-faint">{x.from}</span></label></li>)}</ul> : <p className="text-[13px] text-faint">No numbers found in your text yet.</p>}
       <div><Button variant="primary" disabled={!Object.values(pick).some(Boolean)} onClick={() => { const add = all.filter((x) => pick[k(x)]).map(({ value, label }) => ({ value, label })); onApply({ ...current, stats: [...current.stats, ...add].slice(0, 4) }); closeDrawer(); }}><Check size={14} />Add to the top</Button></div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- summary versions (P17)
+export function SummaryPanel({ current, onApply }: { current: PortfolioContent; onApply: (c: PortfolioContent) => void }) {
+  const settings = useStore((s) => s.settings);
+  const [res, setRes] = useState<{ pitches: string[]; abouts: string[] } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  if (!aiReady(settings)) return NEED_KEY;
+  const about = current.sections.find((x) => x.kind === "about");
+  const applyAbout = (text: string) => {
+    if (about) onApply({ ...current, sections: current.sections.map((x) => (x.id === about.id ? { ...x, items: [{ ...(x.items[0] ?? { id: `i${Date.now().toString(36)}`, kind: "text" as const, title: "", tags: [], bullets: [] }), description: text }, ...x.items.slice(1)] } : x)) });
+    else onApply({ ...current, sections: [{ id: `s${Date.now().toString(36)}`, kind: "about", title: "About", subsections: [], items: [{ id: `i${Date.now().toString(36)}`, kind: "text", title: "", description: text, tags: [], bullets: [] }] }, ...current.sections] });
+  };
+  return (
+    <div className="grid gap-3">
+      <p className="text-[12.5px] text-mute">Three takes on your opening, written from what&apos;s already in your portfolio. Pick one, then edit it as you like.</p>
+      <div><Button disabled={busy} onClick={async () => { setBusy(true); setErr(null); try { setRes(await suggestSummaries(settings, current)); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } }}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}{res ? "Write three more" : "Write three versions"}</Button></div>
+      {err && <p role="alert" className="text-[12.5px] text-bad">{err}</p>}
+      {res && <>
+        <div className="eyebrow">One line</div>
+        <ul className="grid gap-1.5">{res.pitches.map((p) => <li key={p} className="flex items-start gap-2 rounded-lg border border-line px-3 py-2 text-[13px]"><span className="flex-1">{p}</span><Button size="sm" variant="ghost" onClick={() => onApply({ ...current, pitch: p })}>Use</Button></li>)}</ul>
+        <div className="eyebrow">About</div>
+        <ul className="grid gap-1.5">{res.abouts.map((p) => <li key={p} className="flex items-start gap-2 rounded-lg border border-line px-3 py-2 text-[13px]"><span className="flex-1">{p}</span><Button size="sm" variant="ghost" onClick={() => applyAbout(p)}>Use</Button></li>)}</ul>
+      </>}
     </div>
   );
 }

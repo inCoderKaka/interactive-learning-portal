@@ -7,6 +7,7 @@ import { createContext, useContext, useEffect, useId, useMemo, useState, type CS
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useDroppable } from "@dnd-kit/core";
 import { dateRange, DEFAULT_ACCENT, type Layout, type PItem, type PortfolioContent, type PSection } from "@/lib/portfolio/model";
+import { Ambience } from "./Ambience";
 import { AddHere, EditCtx, EditDnd, EdItem, SectionTools, SortList, SortSections, T, updateItem, updateSection, useEdit, type EditApi } from "./Editable";
 
 const serif = Newsreader({ subsets: ["latin"], variable: "--pf-serif", style: ["normal", "italic"], weight: ["300", "400", "500"] });
@@ -21,6 +22,7 @@ export interface ViewProps {
   footer?: ReactNode;
   motion?: boolean;
   edit?: EditApi;               // the editor: edit in place (P4)
+  thumb?: boolean;              // a small preview: no ambience
 }
 
 const LEVEL_DOTS = { beginner: 1, intermediate: 2, advanced: 3, expert: 4 } as const;
@@ -328,7 +330,7 @@ function Gallery({ c, footer }: { c: PortfolioContent; footer?: ReactNode }) {
 }
 
 // ---------------------------------------------------------------- the frame
-export function PortfolioView({ content: c, layout, mode, embedded, showToggle, footer, motion = true, edit }: ViewProps) {
+export function PortfolioView({ content: c, layout, mode, embedded, showToggle, footer, motion = true, edit, thumb }: ViewProps) {
   const sys = useSystemMode();
   const [pick, setPick] = useState<"system" | Mode | null>(null);
   const themeMode = pick ?? c.theme.mode;
@@ -353,6 +355,7 @@ export function PortfolioView({ content: c, layout, mode, embedded, showToggle, 
           {([["light", Sun], ["system", Monitor], ["dark", Moon]] as const).map(([k, I]) => <button key={k} aria-pressed={(pick ?? c.theme.mode) === k} aria-label={`${k} theme`} title={k === "system" ? "Match my device" : `${k[0].toUpperCase()}${k.slice(1)}`} onClick={() => setPick(k)}><I size={14} /></button>)}
         </div>
       )}
+      <Ambience kind={thumb ? "none" : c.theme.ambience} dark={m === "dark"} accent={c.theme.accent || DEFAULT_ACCENT} embedded={embedded} motion={motion} parallax={c.theme.parallax} />
       <div className="pf-c">
       {empty ? (
         <div className="pf-empty"><div><h1 style={{ fontSize: 28 }}>{c.name}</h1><p className="pf-muted" style={{ marginTop: 10 }}>This portfolio is still being written. Check back soon.</p></div></div>

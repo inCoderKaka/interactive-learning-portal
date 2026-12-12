@@ -16,7 +16,7 @@ export type TaskId =
   | "notes.map" | "notes.extract" | "notes.dedup" | "notes.verify" | "notes.enrich" | "notes.coverage"
   | "paths.tag"
   | "career.extract" | "career.keywords" | "career.tailor" | "career.selection" | "career.profiles" | "career.answer"
-  | "profile.mistakes" | "portfolio.plan" | "portfolio.section" | "portfolio.stats";
+  | "profile.mistakes" | "portfolio.plan" | "portfolio.section" | "portfolio.stats" | "portfolio.summary";
 
 export const TASKS: { id: TaskId; label: string; what: string; latency: "high" | "medium" | "low" }[] = [
   { id: "interviewer.turn", label: "Interviewer reply", what: "Each interviewer turn in text and Ascent Voice rounds.", latency: "high" },
@@ -41,6 +41,7 @@ export const TASKS: { id: TaskId; label: string; what: string; latency: "high" |
   { id: "career.answer", label: "Career: application answers", what: "Drafts answers to job-form questions from your facts and saved answers.", latency: "medium" },
   { id: "portfolio.plan", label: "Portfolio: plan a chat edit", what: "Reads your request and decides which section to change, or which move, rename, merge or split to make.", latency: "medium" },
   { id: "portfolio.section", label: "Portfolio: edit one section", what: "Rewrites only the one section a chat edit targets, keeping everything else.", latency: "medium" },
+  { id: "portfolio.summary", label: "Portfolio: summary versions", what: "Writes three versions of your one-line pitch and About paragraph to choose from.", latency: "low" },
   { id: "portfolio.stats", label: "Portfolio: proof numbers", what: "Suggests 3–4 numbers for the top of your portfolio from your experience.", latency: "low" },
   { id: "profile.mistakes", label: "Profile: name your mistakes", what: "Matches AI feedback and mock notes to the list of common mistakes, so repeats are counted together.", latency: "low" },
   { id: "committee", label: "Loop committee", what: "Reads every scorecard of a loop day and writes the final decision.", latency: "low" },
@@ -108,6 +109,7 @@ const RECOMMENDED: Record<TaskId, TaskProfile> = {
   "career.answer": P("", "", { temperature: 0.5, maxOutputTokens: 600, reasoning: "off" }, { timeoutMs: 45000, retries: 0 }),
   "portfolio.plan": P("", "", { temperature: 0.2, maxOutputTokens: 1500, json: true, reasoning: "off" }, { timeoutMs: 60000, retries: 1 }),
   "portfolio.section": P("", "tier:strong", { temperature: 0.3, maxOutputTokens: 5000, json: true }, { timeoutMs: 120000, retries: 1 }),
+  "portfolio.summary": P("", "", { temperature: 0.8, maxOutputTokens: 1500, json: true, reasoning: "off" }, { timeoutMs: 60000 }),
   "portfolio.stats": P("", "", { temperature: 0.3, maxOutputTokens: 800, json: true, reasoning: "off" }, { timeoutMs: 60000 }),
   "profile.mistakes": P("", "tier:small", { temperature: 0, maxOutputTokens: 3000, json: true, reasoning: "off" }, { timeoutMs: 90000, retries: 1 }),
 };

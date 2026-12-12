@@ -237,3 +237,20 @@ section:hover .pf-ed-sectools, .pf-ed-section:hover .pf-ed-sectools, div:hover >
 .pf-ed-over { outline: 2px dashed color-mix(in oklab, var(--accent) 50%, transparent); outline-offset: 4px; border-radius: 8px; }
 .pf-label-block { display: block; margin-bottom: 14px; }
 .pf-split-main .pf-sechead:has(.pf-ed-sectools) { display: block; }
+
+/* ambience (P15): behind the content, never above it */
+.pf-c { position: relative; z-index: 1; }
+.pf-amb-mesh { position: absolute; inset: -20%; background:
+  radial-gradient(40% 35% at 20% 25%, color-mix(in oklab, var(--a) 55%, transparent), transparent 70%),
+  radial-gradient(35% 40% at 80% 20%, color-mix(in oklab, var(--a) 30%, #ff8fb3), transparent 70%),
+  radial-gradient(45% 40% at 60% 85%, color-mix(in oklab, var(--a) 35%, #4fd1c5), transparent 70%);
+  filter: blur(40px); }
+.pf-amb-mesh.moving { animation: pf-drift 28s ease-in-out infinite alternate; }
+@keyframes pf-drift { from { transform: translate3d(-3%, -2%, 0) rotate(0deg); } to { transform: translate3d(3%, 2%, 0) rotate(8deg); } }
+.pf-amb-solar { position: absolute; right: -320px; top: -320px; width: 1240px; height: 1240px; display: grid; place-items: center; }
+.pf-amb-solar::before { content: ""; position: absolute; width: 40px; height: 40px; border-radius: 99px; background: radial-gradient(circle, var(--a), transparent 70%); }
+.pf-amb-solar .orbit { position: absolute; border-radius: 99px; border: 1px solid color-mix(in oklab, var(--fg) 14%, transparent); }
+.pf-amb-solar.moving .orbit { animation: pf-orbit linear infinite; }
+.pf-amb-solar .orbit i { position: absolute; top: 50%; left: -4px; border-radius: 99px; background: var(--a); }
+@keyframes pf-orbit { to { transform: rotate(360deg); } }
+@media print { .pf-amb { display: none; } }

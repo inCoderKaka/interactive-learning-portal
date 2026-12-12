@@ -7,7 +7,7 @@ import type { Drill } from "@/lib/types";
 import { Button, Md, cn } from "@/components/ui";
 
 type Of<K extends Drill["kind"]> = Extract<Drill, { kind: K }>;
-export interface DrillProps<D extends Drill = Drill> { d: D; done: boolean; seed: number; onAnswer: (ok: boolean) => void }
+export interface DrillProps<D extends Drill = Drill> { d: D; done: boolean; seed: number; onAnswer: (ok: boolean, picked?: number) => void }
 
 /** Key presses for the active drill only. */
 function useKeys(on: boolean, f: (e: KeyboardEvent) => void) {
@@ -56,11 +56,11 @@ function Choices({ options, answer, done, onPick, grid }: { options: string[]; a
 }
 
 function Pick({ d, done, onAnswer }: DrillProps<Of<"pick">>) {
-  return <Choices options={d.options} answer={d.answer} done={done} onPick={(i) => onAnswer(i === d.answer)} />;
+  return <Choices options={d.options} answer={d.answer} done={done} onPick={(i) => onAnswer(i === d.answer, i)} />;
 }
 
 function Odd({ d, done, onAnswer }: DrillProps<Of<"odd">>) {
-  return <Choices grid options={d.items} answer={d.odd} done={done} onPick={(i) => onAnswer(i === d.odd)} />;
+  return <Choices grid options={d.items} answer={d.odd} done={done} onPick={(i) => onAnswer(i === d.odd, i)} />;
 }
 
 function Blank({ d, done, onAnswer }: DrillProps<Of<"blank">>) {
@@ -78,7 +78,7 @@ function Blank({ d, done, onAnswer }: DrillProps<Of<"blank">>) {
         {fill !== null && fill !== d.answer && <span className="mx-1 rounded-lg border-b-2 border-ok bg-ok/10 px-2 text-ok">{d.options[d.answer]}</span>}
         {b}
       </p>
-      <Choices options={d.options} answer={d.answer} done={done} onPick={(i) => { setFill(i); onAnswer(i === d.answer); }} />
+      <Choices options={d.options} answer={d.answer} done={done} onPick={(i) => { setFill(i); onAnswer(i === d.answer, i); }} />
     </div>
   );
 }

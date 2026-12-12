@@ -1,5 +1,6 @@
 // Default system prompts for Explain and Doubt chats (req4). Editable in Settings, one per mode, with "Reset to
 // default". The version id is stored with every chat so a shared chat says which prompt produced it.
+import { readBrief } from "../profile/brief";
 import { hash } from "@/lib/drills";
 import type { Settings } from "@/lib/types";
 
@@ -31,5 +32,8 @@ export function promptFor(s: Settings, mode: ChatMode): { text: string; version:
   const custom = s.chat?.[mode]?.trim();
   const raw = custom || DEFAULT_PROMPTS[mode];
   const lang = { cpp: "C++", java: "Java", python: "Python", javascript: "JavaScript" }[s.lang] ?? "Python";
-  return { text: raw.replaceAll("{lang}", lang), version: custom ? `custom-${hash(custom).toString(36)}` : DEFAULT_VERSION };
+  // Profile → Privacy → "AI summary of you in prompts" (req6 U10): off by default; empty unless switched on
+  const brief = readBrief();
+  const text = raw.replaceAll("{lang}", lang) + (brief ? `\n\nAbout this learner (from their practice; use it to pitch the answer, don't mention it): ${brief}` : "");
+  return { text, version: custom ? `custom-${hash(custom).toString(36)}` : DEFAULT_VERSION };
 }
