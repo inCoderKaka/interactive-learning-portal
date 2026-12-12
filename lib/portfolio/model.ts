@@ -35,6 +35,8 @@ export type Typography = "default" | "editorial" | "terminal" | "poster" | "airy
 export type Ambience = "none" | "mesh" | "code-rain" | "snow" | "starfield" | "solar";
 export const CAT_BEHAVIOURS = ["walk", "sit", "loaf", "look", "groom", "sniff", "swish", "chase-tail", "pounce", "scratch", "knead", "yawn", "sleep"] as const;
 export type CatBehaviour = (typeof CAT_BEHAVIOURS)[number];
+export { CAT_COATS, type CatCoat } from "../cat/coat.ts";
+import type { CatCoat } from "../cat/coat.ts";
 
 export interface PTheme {
   layout: Layout | null;   // null = not picked yet: the editor opens on the layout picker
@@ -44,7 +46,7 @@ export interface PTheme {
   ambience: Ambience;      // off ("none") by default
   parallax?: boolean;      // the ambience drifts with scroll
   verified: boolean;       // practice-verified marks on skills (on by default)
-  cat: { on: boolean; behaviours: CatBehaviour[]; color: string | null; size: "s" | "m" | "l"; sound: boolean };
+  cat: { on: boolean; behaviours: CatBehaviour[]; color: string | null; size: "s" | "m" | "l"; sound: boolean; coat?: CatCoat }; // coat: "none" (line only) unless picked
 }
 
 export interface PortfolioContent {
@@ -64,7 +66,7 @@ export const ACCENTS = ["#3d63dd", "#2f7d6d", "#b4532a", "#8a4fd8", "#c2185b", "
 
 export const defaultTheme = (): PTheme => ({
   layout: null, mode: "system", accent: DEFAULT_ACCENT, typography: "default", ambience: "none", verified: true,
-  cat: { on: true, behaviours: [...CAT_BEHAVIOURS], color: null, size: "m", sound: true },
+  cat: { on: true, behaviours: [...CAT_BEHAVIOURS], color: null, size: "m", sound: true, coat: "none" },
 });
 
 let seq = 0;

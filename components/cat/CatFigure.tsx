@@ -1,17 +1,22 @@
-// Renders a cat Drawing (lib/cat/rig.ts) as one-colour SVG. Each layer's ink is masked by the silhouettes of the layers
-// in front of it, so the far legs disappear behind the body without painting any background colour.
+// Renders a cat Drawing (lib/cat/rig.ts) as SVG. Each layer's ink is masked by the silhouettes of the layers in front of
+// it, so the far legs disappear behind the body without painting any background colour. An optional coat fills each
+// layer's silhouette and its markings are clipped to it.
 import type { Drawing } from "@/lib/cat/rig";
+import type { CoatMarks } from "@/lib/cat/coat";
+
+export interface CoatPaint { base: string; marks?: CoatMarks }
 
 export function CatFigure({ d, id, color = "currentColor", coat, scale, className, rig, ground }: {
   d: Drawing; id: string; color?: string; scale: number; className?: string;
-  /** Optional coat colour filled inside the outline (each layer paints over the ones behind it). */
-  coat?: string;
+  /** Optional coat: a base colour filled inside the outline, plus markings (see lib/cat/coat.ts). */
+  coat?: CoatPaint;
   /** Optional debug overlay: the blended shapes the outline is traced from. */
   rig?: { g: [number, number][]; r?: number[] }[];
   ground?: boolean;
 }) {
   const { x, y, w, h } = d.box;
   const fmt = (n: number) => Math.round(n * 100) / 100;
+  const marks = coat?.marks ? [coat.marks.far, coat.marks.body, coat.marks.front] : [];
   return (
     <svg viewBox={`${fmt(x)} ${fmt(y)} ${fmt(w)} ${fmt(h)}`} width={fmt(w * scale)} height={fmt(h * scale)} className={className} role="img" aria-hidden>
       <defs>
@@ -21,11 +26,13 @@ export function CatFigure({ d, id, color = "currentColor", coat, scale, classNam
             {d.layers.slice(i + 1).map((l, j) => <path key={j} d={l.fill} fill="black" fillRule="evenodd" />)}
           </mask>
         ))}
+        {coat && d.layers.map((l, i) => <clipPath key={i} id={`${id}-c${i}`}><path d={l.fill} clipRule="evenodd" /></clipPath>)}
       </defs>
       {ground && <line x1={x} x2={x + w} y1={0} y2={0} stroke={color} strokeOpacity={0.14} strokeWidth={0.12} />}
       {d.layers.map((l, i) => (
         <g key={i}>
-          {coat && <path d={l.fill} fill={coat} fillRule="evenodd" />}
+          {coat && <path d={l.fill} fill={coat.base} fillRule="evenodd" />}
+          {marks[i]?.length ? <g clipPath={`url(#${id}-c${i})`}>{marks[i].map((m, j) => <path key={j} d={m.d} fill={m.fill} />)}</g> : null}
           <path d={l.ink} fill={color} mask={i < d.layers.length - 1 ? `url(#${id}-m${i})` : undefined} />
         </g>
       ))}

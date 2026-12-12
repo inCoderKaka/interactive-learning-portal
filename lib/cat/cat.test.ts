@@ -4,6 +4,7 @@ import { dist, ik2, contours } from "./geom.ts";
 import { draw, solve, DIM } from "./rig.ts";
 import { POSES } from "./poses.ts";
 import { walk } from "./gait.ts";
+import { CAT_COATS, coatMarks } from "./coat.ts";
 
 test("two-bone IK keeps bone lengths", () => {
   const a = [0, 0] as const, c = [3, -12] as const;
@@ -54,4 +55,21 @@ test("fur is a separate, switchable layer of tufts on top of the same outline", 
   const furry = draw(pose, { cell: 0.45 }), smooth = draw(pose, { cell: 0.45, fur: false });
   assert.equal(furry.layers[1].fill, smooth.layers[1].fill, "fur never changes the silhouette");
   assert.ok(furry.layers[1].ink.length > smooth.layers[1].ink.length * 1.2, "fur adds tuft strokes");
+});
+
+test("every coat places finite markings on every pose, on the right layers", () => {
+  for (const coat of CAT_COATS) for (const { id, pose } of POSES) {
+    const m = coatMarks(solve(pose), coat);
+    const all = [...m.far, ...m.body, ...m.front];
+    if (coat === "none") { assert.equal(all.length, 0); continue; }
+    assert.ok(m.body.length > 3, `${coat} ${id} body`);
+    for (const x of all) assert.ok(x.d.startsWith("M") && !/NaN|Infinity/.test(x.d), `${coat} ${id} bad path`);
+    if (pose.tailZ === "front") assert.ok(m.front.length > 0, `${coat} ${id}: a tail curled in front carries its own markings`);
+  }
+});
+
+test("thick tail fur: the tail's own outline is thinned under it", async () => {
+  const { outlineScale } = await import("./fur.ts");
+  assert.ok(outlineScale("tail") < 0.5);
+  assert.equal(outlineScale("torso"), 1);
 });
