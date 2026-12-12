@@ -89,12 +89,12 @@ export const POSES: { id: string; name: string; note: string; pose: Pose; group:
   } },
   { group: "Play", id: "chase-tail", name: "Chase its tail", note: "Looks back at its own tail, which curls toward it.", pose: {
     ...CROUCH, rump: [0, 15], withers: [20, 15.5], arch: 3.2, lookBack: true, neck: 72, head: -14,
-    tail: { base: 92, bend: -15, curl: -10 },
+    tail: { base: 92, bend: -15, curl: -10 }, tailZ: "behind",
   } },
   { group: "Play", id: "pounce-crouch", name: "Pounce: crouch", note: "Low and still, rump up for the wiggle.", pose: CROUCH },
   { group: "Play", id: "pounce-leap", name: "Pounce: leap", note: "Stretched out in the air.", pose: {
     rump: [0, 20], withers: [26.5, 23], arch: -0.6, scapNear: 0, scapFar: 8, neck: 34, head: -10, ears: 0.1,
-    tail: { base: 182, bend: 2, curl: 12 },
+    tail: { base: 158, bend: -3, curl: 14 },
     legs: { hn: { paw: [-21.5, 10], low: 28, toe: -40 }, hf: { paw: [-20, 8.4], low: 28, toe: -40 }, fn: { paw: [43.5, 10], low: 150, toe: -40 }, ff: { paw: [42, 8], low: 150, toe: -40 } },
   } },
   { group: "Run", id: "gallop-gather", name: "Gallop: gathered", note: "Spine bunched, hind paws land ahead of the front paws.", pose: {

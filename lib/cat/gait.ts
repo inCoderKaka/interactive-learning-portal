@@ -25,7 +25,8 @@ function foot(f: Foot, u: number): LegPose {
   // in swing the paw folds: the hind hock flexes, the front wrist curls the paw back
   return f.hind
     ? { paw: [x, y], low: 125 - 30 * w, toe: -40 * Math.sin(Math.PI * w) }
-    : { paw: [x, y + 0.6 * Math.sin(Math.PI * w)], low: 135 - 45 * w + 30 * Math.sin(Math.PI * w), toe: -70 * Math.sin(Math.PI * w) };
+    // the front paw hangs and folds back at the wrist early in the swing, then reaches forward to land flat
+    : { paw: [x, y + 0.6 * Math.sin(Math.PI * w)], low: 76 + 22 * smooth(w), toe: -55 * Math.sin(Math.PI * w) * (1 - 0.45 * w) };
 }
 
 /** Walk at cycle phase t (0..1). Stride ≈ 22 cm per cycle, duty factor 0.62 (each paw is down 62% of the time). */
