@@ -136,7 +136,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const reduced = useStore((s) => s.settings.visuals?.motion === "reduced");
-  const bare = path === "/login";
+  const bare = path === "/login" || path.startsWith("/p/");
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || (href === "/learn" && (path.startsWith("/problem") || path.startsWith("/design"))));
 
   if (bare) return <>{children}</>;
@@ -199,7 +199,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </div>
         )}
         {ready && <BookingBanner />}
-        <main className={cn("relative mx-auto w-full max-w-[1240px] flex-1 px-4 pb-28 pt-8 sm:px-8 lg:pb-16", /^\/(learn|problem)\/./.test(path) && "xl:max-w-none xl:pl-6")}>
+        <main className={cn("relative mx-auto w-full max-w-[1240px] flex-1 px-4 pb-28 pt-8 sm:px-8 lg:pb-16", /^\/(learn|problem)\/./.test(path) && "xl:max-w-none xl:pl-6", /^\/career\/portfolio\/./.test(path) && "max-w-none")}>
           {ready ? children : <div className="grid h-[60vh] place-items-center text-sm text-faint animate-pulse-soft">Loading your trail…</div>}
         </main>
       </div>
