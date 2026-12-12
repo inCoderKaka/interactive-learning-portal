@@ -1,0 +1,366 @@
+// The cat rig (req6 §5.1–5.2). A pose (a few numbers) → a skeleton (joints solved with inverse kinematics) → a body made
+// of soft shapes that blend into each other (signed distance fields) → its outline traced as one continuous contour and
+// inked with a variable-width line. Interior lines (haunch, elbow, eye, nose, mouth, inner ear) are separate tapered
+// strokes. Everything is one colour. Units are centimetres of a domestic short-haired cat, y up, the cat faces +x.
+import {
+  add, angleOf, clamp, contours, cubic, dir, dist, ik2, lerp, loopRibbon, mix, mul, norm, perp, polyPath, resample, rot,
+  sdRoundCone, sdTriangle, smin, smoothLoop, spline, strokeRibbon, sub, toWorld, type Frame, type V,
+} from "./geom.ts";
+
+// ---- proportions (cm), from domestic-cat skeletal measurements ----
+export const DIM = {
+  scapula: 6.5, humerus: 9.5, radius: 9.5, metacarpus: 3.2, frontToe: 1.9,
+  femur: 10.5, tibia: 11.5, metatarsus: 6.8, hindToe: 2.2,
+  neck: 4.4, tailSeg: 2.7, tailN: 10,
+};
+
+/** Head scale: head-local units → cm. Slightly above life size, as illustrators do, so the face reads at small sizes. */
+const HEAD = 1.62;
+
+export interface LegPose {
+  /** Where the paw's pad sits (ground contact point when standing). */
+  paw: V;
+  /** Direction of the lowest bone (metacarpus/metatarsus), degrees, measured from the paw up toward the wrist/hock. */
+  low: number;
+  /** Direction the toes point, degrees (0 = flat forward). */
+  toe?: number;
+}
+
+export interface Pose {
+  /** Sacrum: top of the pelvis, where the spine meets the tail. */
+  rump: V;
+  /** Withers: top of the shoulder blades. */
+  withers: V;
+  /** Spine arch in cm (+ bows the back upward, − sags it). */
+  arch?: number;
+  /** Shoulder-blade angle (deg) from the spine's down-normal toward the head; each side can swing during a stride. */
+  scapNear?: number; scapFar?: number;
+  /** Neck direction (deg) and head angle (deg, 0 = nose forward and level). */
+  neck: number; head: number;
+  /** Head turned to look back over the shoulder (drawn mirrored). */
+  lookBack?: boolean;
+  /** Head detail: eyes 1 open → 0 shut; jaw 0 closed → 1 wide open; ears 0 up → 1 flattened back. */
+  eye?: number; jaw?: number; ears?: number;
+  /** Tail: angle at the base (deg) and per-segment bend (deg), or explicit segment angles (relative bends). */
+  tail: { base: number; bend: number; curl?: number; wave?: number; phase?: number } | { base: number; bends: number[] };
+  /** Where the tail is drawn: blended into the body (default), behind it, or curled in front of it. */
+  tailZ?: "behind" | "front";
+  legs: { fn: LegPose; ff: LegPose; hn: LegPose; hf: LegPose };
+  /** Chest depth multiplier (breathing, crouch). */
+  chest?: number;
+}
+
+export interface Skeleton {
+  spine: V[];               // rump → withers, sampled
+  hip: V; shoulderN: V; shoulderF: V;
+  withersN: V;
+  neckBase: V; atlas: V; headF: Frame;
+  legs: Record<"fn" | "ff" | "hn" | "hf", V[]>; // top, mid, low, pad, toe
+  tail: V[];
+  pose: Pose;
+}
+
+const spinePoint = (p: Pose) => {
+  const a = p.rump, b = p.withers;
+  const n = perp(norm(sub(b, a)));
+  const L = dist(a, b);
+  const up = n[1] >= 0 ? n : mul(n, -1); // the side of the chord that faces "up" for this pose
+  const arch = p.arch ?? 0;
+  const c1 = add(lerp(a, b, 1 / 3), mul(up, arch));
+  const c2 = add(lerp(a, b, 2 / 3), mul(up, arch));
+  return { at: (t: number) => cubic(a, c1, c2, b, t), up, L };
+};
+
+function leg(top: V, lp: LegPose, l1: number, l2: number, l3: number, toeLen: number, bend: 1 | -1): V[] {
+  const low = add(lp.paw, mul(dir(lp.low), l3));
+  const mid = ik2(top, low, l1, l2, bend);
+  const toe = add(lp.paw, mul(dir(lp.toe ?? 0), toeLen));
+  return [top, mid, low, lp.paw, toe];
+}
+
+export function solve(p: Pose): Skeleton {
+  const sp = spinePoint(p);
+  const spine = Array.from({ length: 9 }, (_, i) => sp.at(i / 8));
+  const tA = norm(sub(spine[1], spine[0]));
+  const tB = norm(sub(spine[8], spine[7]));
+  const downA = mul(perp(tA), -1), downB = mul(perp(tB), -1);
+  // hip joint sits below and a little behind the sacrum; the shoulder joint hangs off the scapula
+  const hip = add(add(p.rump, mul(downA, 4.2)), mul(tA, 1.2));
+  const scap = (deg: number) => add(p.withers, mul(norm(rot(downB, deg)), DIM.scapula));
+  const shoulderN = scap(p.scapNear ?? 28), shoulderF = scap(p.scapFar ?? 28);
+  const neckBase = add(add(p.withers, mul(tB, 1.6)), mul(downB, 2.2));
+  const atlas = add(neckBase, mul(dir(p.neck), DIM.neck));
+  const back = !!p.lookBack;
+  const ha = back ? 180 - p.head : p.head;
+  const headF: Frame = { o: add(atlas, rot([2.6 * HEAD, back ? -1.15 * HEAD : 1.15 * HEAD], ha)), a: ha, s: HEAD, flipY: back };
+  const legs = {
+    fn: leg(shoulderN, p.legs.fn, DIM.humerus, DIM.radius, DIM.metacarpus, DIM.frontToe, -1),
+    ff: leg(shoulderF, p.legs.ff, DIM.humerus, DIM.radius, DIM.metacarpus, DIM.frontToe, -1),
+    hn: leg(hip, p.legs.hn, DIM.femur, DIM.tibia, DIM.metatarsus, DIM.hindToe, 1),
+    hf: leg(hip, p.legs.hf, DIM.femur, DIM.tibia, DIM.metatarsus, DIM.hindToe, 1),
+  };
+  // tail: a chain of segments from just behind the sacrum
+  const tail: V[] = [add(p.rump, mul(tA, -1.4))];
+  let ang = p.tail.base;
+  for (let i = 0; i < DIM.tailN; i++) {
+    const t = i / (DIM.tailN - 1);
+    if ("bends" in p.tail) ang += p.tail.bends[i] ?? 0;
+    else ang += (i ? p.tail.bend : 0) + (p.tail.curl ?? 0) * t * t * t + (p.tail.wave ?? 0) * Math.sin((p.tail.phase ?? 0) - t * 3) * t;
+    const segL = DIM.tailSeg * (1 - 0.15 * t);
+    tail.push(add(tail[tail.length - 1], mul(dir(ang), segL)));
+  }
+  // the tail rests on the floor rather than passing through it
+  for (let i = 1; i < tail.length; i++) if (tail[i][1] < 1.25) tail[i] = [tail[i][0], 1.25];
+  return { spine, hip, shoulderN, shoulderF, withersN: p.withers, neckBase, atlas, headF, legs, tail, pose: p };
+}
+
+// ---- the body as blended shapes ----
+
+interface Prim { d: (q: V) => number; k: number; ink: (q: V) => number; g?: V[]; r?: number[] }
+
+const cone = (a: V, b: V, ra: number, rb: number, k: number, ia: number, ib = ia): Prim => {
+  const ab = sub(b, a), L2 = ab[0] * ab[0] + ab[1] * ab[1] || 1;
+  return {
+    d: (q) => sdRoundCone(q, a, b, ra, rb), k,
+    ink: (q) => mix(ia, ib, clamp(((q[0] - a[0]) * ab[0] + (q[1] - a[1]) * ab[1]) / L2, 0, 1)),
+    g: [a, b], r: [ra, rb],
+  };
+};
+const tri = (a: V, b: V, c: V, r: number, k: number, ink: number): Prim => ({ d: (q) => sdTriangle(q, a, b, c, r), k, ink: () => ink, g: [a, b, c] });
+
+/** Head-local shapes (x toward the nose, origin at the skull's centre; the frame scales them to centimetres). */
+const HINGE: V = [-1.0, -1.0];
+const EAR_PIVOT: V = [-0.7, 2.9];
+function headPrims(s: Skeleton): { prims: Prim[]; farEar: Prim[] } {
+  const f = s.headF, H = (x: number, y: number) => toWorld(f, [x, y]);
+  const jaw = s.pose.jaw ?? 0, ears = s.pose.ears ?? 0;
+  const J = (x: number, y: number) => add(H(...HINGE), rot(sub(H(x, y), H(...HINGE)), -jaw * 26)); // jaw swings down
+  // ear: base on the crown, tip up; flattening rotates it back and down around its base
+  const ear = (dx: number, k: number) => {
+    const pivot = H(EAR_PIVOT[0] + dx, EAR_PIVOT[1]);
+    const R = (x: number, y: number) => add(pivot, rot(sub(H(x + dx, y), pivot), -ears * 62));
+    return [R(0.95, 2.7), R(-2.05, 2.75), R(-0.75, 2.6 + 3.3 * k)] as const;
+  };
+  const [ea, eb, ec] = ear(0, 1);
+  const [fa, fb, fc] = ear(0.6, 0.94);
+  return {
+    prims: [
+      cone(H(-1.3, 0.5), H(0.3, 0.7), 2.75, 2.65, 0.9, 0.62, 0.58),    // cranium (longer than tall, not a circle)
+      cone(H(0.7, 1.0), H(1.3, 0.55), 2.2, 2.0, 0.8, 0.56, 0.54),      // rounded forehead
+      cone(H(1.9, -0.85), H(2.55, -1.0), 1.35, 1.0, 0.6, 0.48, 0.42),  // short muzzle, nose leather at the tip
+      cone(H(-1.5, -0.9), H(1.2, -1.5), 2.3, 1.35, 1.3, 0.54, 0.46),   // cheek and jowl
+      cone(J(-0.6, -1.85), J(2.3, -2.0), 1.05, 0.6, 0.9, 0.46, 0.4),   // lower jaw and chin
+      tri(ea, eb, ec, 0.34, 0.6, 0.42),                                  // near ear
+    ],
+    farEar: [tri(fa, fb, fc, 0.26, 0.4, 0.34)],
+  };
+}
+
+function bodyPrims(s: Skeleton): Prim[] {
+  const p = s.pose, sp = s.spine, chest = p.chest ?? 1;
+  const out: Prim[] = [];
+  // torso: a core line below the spine; thickness profile rump → waist → chest
+  const prof = [6.1, 6.6, 6.6, 6.35, 6.25, 6.35, 6.7, 7.0 * chest, 7.0 * chest];
+  const core = sp.map((c, i) => {
+    const t = norm(sub(sp[Math.min(8, i + 1)], sp[Math.max(0, i - 1)]));
+    const down = mul(perp(t), -1);
+    return add(c, mul(down, prof[i] - 0.6));
+  });
+  for (let i = 0; i < 8; i++) out.push(cone(core[i], core[i + 1], prof[i], prof[i + 1], i ? -1 : 0, mix(0.75, 0.82, i / 8)));
+  // chest/brisket: forward and down from the shoulder joint; the neck rises from the top of the chest
+  const tB = norm(sub(sp[8], sp[7])), downB = mul(perp(tB), -1);
+  const sternum = add(add(s.shoulderN, mul(tB, 1.6)), mul(downB, 2.4));
+  out.push(cone(add(core[7], mul(tB, -1)), sternum, 5.6 * chest, 3.8, 1.6, 0.8, 0.72));
+  out.push(cone(s.neckBase, s.atlas, 4.5, 2.7, 2.0, 0.72, 0.6));
+  // haunch: the thigh is a broad wedge from the pelvis to the knee
+  const [, knee, hock, pad, toe] = s.legs.hn;
+  const tA = norm(sub(sp[1], sp[0]));
+  const buttock = add(add(s.hip, mul(tA, -2.4)), mul(perp(tA), -0.4));
+  out.push(cone(add(s.hip, mul(tA, 0.6)), knee, 6.2, 2.8, 1.8, 0.85, 0.66));
+  out.push(cone(buttock, lerp(knee, hock, 0.62), 4.4, 1.7, 1.6, 0.82, 0.58));
+  out.push(...lowerHind(knee, hock, pad, toe, 1));
+  // near front leg: upper arm hides in the chest; forearm, wrist, paw
+  const [sh, elbow, wrist, fpad, ftoe] = s.legs.fn;
+  out.push(cone(sh, elbow, 4.2, 2.6, 1.4, 0.74, 0.62));
+  out.push(...lowerFront(elbow, wrist, fpad, ftoe, 1));
+    return out;
+}
+
+const lowerHind = (knee: V, hock: V, pad: V, toe: V, w: number): Prim[] => {
+  const heel = add(hock, mul(norm(sub(hock, knee)), 0.5));
+  return [
+    cone(knee, hock, 2.25 * w, 1.25 * w, 0.8, 0.6, 0.5),
+    cone(heel, pad, 1.18 * w, 1.08 * w, -1, 0.48, 0.44),
+    cone(add(pad, [-0.3, 0.55]), toe, 1.08 * w, 0.88 * w, 0.4, 0.44, 0.4),
+  ];
+};
+const lowerFront = (elbow: V, wrist: V, pad: V, toe: V, w: number): Prim[] => [
+  cone(elbow, wrist, 2.1 * w, 1.25 * w, 0.8, 0.6, 0.5),
+  cone(wrist, pad, 1.2 * w, 1.08 * w, -1, 0.46, 0.44),
+  cone(add(pad, [-0.2, 0.55]), toe, 1.08 * w, 0.88 * w, 0.4, 0.44, 0.4),
+];
+const tailPrims = (t: V[], w: number): Prim[] =>
+  t.slice(0, -1).map((a, i) => {
+    const u = i / (t.length - 1), u2 = (i + 1) / (t.length - 1);
+    const r = (x: number) => (1.38 - 0.28 * x - 0.4 * x ** 4) * w;
+    return cone(a, t[i + 1], r(u), r(u2), i === 0 ? 1.2 : -1, mix(0.66, 0.36, u), mix(0.66, 0.36, u2));
+  });
+
+function farPrims(s: Skeleton): Prim[] {
+  const [hip, knee, hock, pad, toe] = s.legs.hf;
+  const [sh, elbow, wrist, fpad, ftoe] = s.legs.ff;
+  return [
+    cone(hip, knee, 4.6, 2.3, 1.4, 0.62, 0.52),
+    ...lowerHind(knee, hock, pad, toe, 0.96),
+    cone(sh, elbow, 3.4, 2.1, 1.4, 0.6, 0.52),
+    ...lowerFront(elbow, wrist, fpad, ftoe, 0.96),
+  ];
+}
+
+// ---- field → contour → ink ----
+
+/** A prim with k < 0 continues the previous prim's chain (hard union, so joints don't bulge); any other prim starts a
+ * new part, smooth-blended into everything before it with its own k. Blending part by part keeps the outline tight. */
+function field(prims: Prim[]) {
+  return (x: number, y: number) => {
+    const q: V = [x, y];
+    let acc = Infinity, cur = Infinity, curK = 0;
+    for (const pr of prims) {
+      const d = pr.d(q);
+      if (pr.k < 0) { cur = Math.min(cur, d); continue; }
+      acc = acc === Infinity ? cur : cur === Infinity ? acc : smin(acc, cur, curK);
+      cur = d; curK = pr.k;
+    }
+    return acc === Infinity ? cur : smin(acc, cur, curK);
+  };
+}
+
+function inkAt(prims: Prim[], q: V): number {
+  let best = Infinity, w = 0.5;
+  for (const pr of prims) { const d = Math.abs(pr.d(q)); if (d < best) { best = d; w = pr.ink(q); } }
+  return w;
+}
+
+function bounds(pts: V[], pad: number) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad };
+}
+
+interface Traced { loops: V[][]; ink: string }
+
+function trace(prims: Prim[], box: ReturnType<typeof bounds>, cell: number, scale: number): Traced {
+  const raw = contours(field(prims), box.x0, box.y0, box.x1, box.y1, cell);
+  const loops = raw.map((l) => resample(smoothLoop(l, 5), 0.42, true)).filter((l) => l.length > 8);
+  const ink = loops.map((l) => {
+    let w = l.map((q) => inkAt(prims, q) * scale);
+    // soften width changes where two shapes meet
+    for (let pass = 0; pass < 14; pass++) w = w.map((x, i) => (w[(i - 1 + w.length) % w.length] + 2 * x + w[(i + 1) % w.length]) / 4);
+    return loopRibbon(l, w);
+  }).join(" ");
+  return { loops, ink };
+}
+
+// ---- interior strokes ----
+
+interface Line { pts: V[]; w: number; taper?: [number, number]; min?: number }
+
+function strokeOf(l: Line, scale: number): string {
+  const pts = resample(spline(l.pts, 10), 0.25, false);
+  const n = pts.length;
+  const [ti, to] = l.taper ?? [0.35, 0.35];
+  const w = pts.map((_, i) => {
+    const t = i / Math.max(1, n - 1);
+    const a = ti > 0 ? Math.min(1, t / ti) : 1, b = to > 0 ? Math.min(1, (1 - t) / to) : 1;
+    const e = Math.sin((Math.min(a, b) * Math.PI) / 2);
+    return Math.max(l.min ?? 0.06, l.w * e) * scale;
+  });
+  return strokeRibbon(pts, w);
+}
+
+function details(s: Skeleton): Line[] {
+  const f = s.headF, H = (x: number, y: number) => toWorld(f, [x, y]);
+  const p = s.pose, eye = clamp(p.eye ?? 1, 0, 1), jaw = p.jaw ?? 0, ears = p.ears ?? 0;
+  const out: Line[] = [];
+  // almond eye: upper lid arcs more than the lower; closed it becomes one gentle downward curve
+  const ex = 1.0, ey = 0.5, eh = 0.6 * eye;
+  out.push({ pts: [H(ex - 0.95, ey - 0.06), H(ex - 0.35, ey + 0.08 + eh * 0.9), H(ex + 0.42, ey + 0.06 + eh * 0.8), H(ex + 0.88, ey + 0.14)], w: 0.36, taper: [0.25, 0.3] });
+  if (eye > 0.25) {
+    out.push({ pts: [H(ex - 0.88, ey - 0.06), H(ex - 0.05, ey - 0.08 - eh * 0.42), H(ex + 0.84, ey + 0.12)], w: 0.2, taper: [0.3, 0.3] });
+    out.push({ pts: [H(ex + 0.18, ey + 0.08 + eh * 0.62), H(ex + 0.1, ey + 0.04 - eh * 0.32)], w: 0.17 * eye, taper: [0.5, 0.5] }); // slit pupil
+  }
+  // nose leather, the line down to the mouth, the lip
+  out.push({ pts: [H(3.0, -0.38), H(3.36, -0.55), H(3.5, -0.88)], w: 0.24, taper: [0.4, 0.2] });
+  const J = (x: number, y: number) => add(H(...HINGE), rot(sub(H(x, y), H(...HINGE)), -jaw * 26));
+  out.push({ pts: [H(3.42, -0.98), H(3.22, -1.38), H(2.82, -1.6)], w: 0.2, taper: [0.2, 0.5] });
+  if (jaw > 0.15) {
+    out.push({ pts: [H(2.8, -1.55), H(1.9, -1.4), H(1.0, -1.3)], w: 0.2 });     // upper lip edge of the open mouth
+    out.push({ pts: [J(2.4, -1.55), J(1.6, -1.45), J(1.0, -1.4)], w: 0.18 });  // lower lip
+  } else out.push({ pts: [H(2.82, -1.6), H(2.3, -1.74), H(1.7, -1.7)], w: 0.16, taper: [0.2, 0.6] });
+  // whisker pad and three fine whiskers
+  out.push({ pts: [H(2.0, -0.55), H(2.4, -0.92), H(2.42, -1.35)], w: 0.13, taper: [0.5, 0.5] });
+  for (const [dy, a] of [[0.05, 6], [-0.18, -3], [-0.4, -12]] as const) {
+    const o = H(2.55, -0.95 + dy);
+    const d1 = norm(sub(H(2.55 + Math.cos(a * Math.PI / 180), -0.95 + dy + Math.sin(a * Math.PI / 180)), o));
+    const side = f.flipY ? -1 : 1;
+    out.push({ pts: [o, add(add(o, mul(d1, 2.6)), mul(perp(d1), 0.25 * side)), add(add(o, mul(d1, 5.0)), mul(perp(d1), 0.1 * side))], w: 0.1, taper: [0.1, 0.9], min: 0.02 });
+  }
+  // inner ear line, parallel to the front edge
+  const pivot = H(...EAR_PIVOT);
+  const E = (x: number, y: number) => add(pivot, rot(sub(H(x, y), pivot), -ears * 62));
+  out.push({ pts: [E(0.35, 3.05), E(0.0, 4.3), E(-0.55, 5.35)], w: 0.18, taper: [0.4, 0.4] });
+  // haunch: the front of the thigh sweeping up from the knee toward the rump
+  const [hip, knee] = s.legs.hn;
+  const tA = norm(sub(s.spine[1], s.spine[0]));
+  const up = perp(tA);
+  out.push({ pts: [lerp(knee, hip, 0.12), add(lerp(knee, hip, 0.5), mul(tA, 2.6)), add(add(hip, mul(tA, 3.4)), mul(up, 1.8)), add(add(hip, mul(tA, 2.0)), mul(up, 3.4))], w: 0.42, taper: [0.3, 0.6] });
+  // elbow and shoulder: the back edge of the near upper arm rising into the chest
+  const [sh, elbow] = s.legs.fn;
+  const toElbow = norm(sub(elbow, sh));
+  out.push({ pts: [add(elbow, mul(perp(toElbow), -1.8)), add(lerp(elbow, sh, 0.5), mul(perp(toElbow), -2.9)), add(sh, mul(perp(toElbow), -2.6))], w: 0.36, taper: [0.25, 0.7] });
+  return out;
+}
+
+// ---- the drawing ----
+
+export interface Layer {
+  /** Ink: the traced outline as a variable-width band, plus interior strokes. One filled path (fill-rule evenodd). */
+  ink: string;
+  /** The layer's filled silhouette. It hides the ink of every layer behind it, so nothing needs a background colour. */
+  fill: string;
+}
+
+export interface Drawing {
+  /** Back to front: far legs and far ear, then the body, then (in some poses) the tail curled in front. */
+  layers: Layer[];
+  /** Bounding box in SVG coordinates (y down). */
+  box: { x: number; y: number; w: number; h: number };
+}
+
+export function draw(p: Pose, opts: { cell?: number; weight?: number } = {}): Drawing {
+  const s = solve(p);
+  const cell = opts.cell ?? 0.32, weight = opts.weight ?? 1;
+  const { prims: head, farEar } = headPrims(s);
+  const tail = tailPrims(s.tail, 1);
+  const body = [...bodyPrims(s), ...head, ...(p.tailZ ? [] : tail)];
+  const far = [...farPrims(s), ...farEar, ...(p.tailZ === "behind" ? tail : [])];
+  const all = [...s.spine, ...Object.values(s.legs).flat(), ...s.tail, s.atlas, toWorld(s.headF, [5, 0]), toWorld(s.headF, [-1, 7.5]), toWorld(s.headF, [8.5, -1.5])];
+  const box = bounds(all, 7.5);
+  const b = trace(body, box, cell, weight);
+  const fa = trace(far, box, cell, weight * 0.85);
+  const layers: Layer[] = [
+    { ink: fa.ink, fill: polyPath(fa.loops) },
+    { ink: b.ink + " " + details(s).map((l) => strokeOf(l, weight)).join(" "), fill: polyPath(b.loops) },
+  ];
+  if (p.tailZ === "front") { const t = trace(tail, box, cell, weight); layers.push({ ink: t.ink, fill: polyPath(t.loops) }); }
+  return { layers, box: { x: box.x0, y: -box.y1, w: box.x1 - box.x0, h: box.y1 - box.y0 } };
+}
+
+/** Debug: the raw shapes (for the review page's "show the rig" toggle). */
+export function rigShapes(p: Pose): { g: V[]; r?: number[] }[] {
+  const s = solve(p);
+  const { prims, farEar } = headPrims(s);
+  return [...bodyPrims(s), ...prims, ...farPrims(s), ...farEar].map((x) => ({ g: x.g ?? [], r: x.r }));
+}
+
+export { angleOf };
