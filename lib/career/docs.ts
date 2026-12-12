@@ -8,7 +8,7 @@ import { createSynced } from "./synced";
 import type { ResumeContent } from "./resume/model";
 import { newId } from "./types";
 
-export interface Doc {
+export interface Doc<C = ResumeContent> {
   id: string;
   kind: "resume" | "portfolio";
   role: "base" | "variant";
@@ -16,19 +16,21 @@ export interface Doc {
   basedOn?: string;          // variants: the base version this variant last synced with
   title: string;
   target?: string;           // e.g. "Razorpay · Backend SDE 2"
-  draft: ResumeContent;
+  draft: C;
   draftAt: number;           // when the draft last changed
   versionedAt?: number;      // draftAt of the last snapshot (draftAt > versionedAt ⇒ unsaved burst)
+  activeVersion?: string;    // portfolios: the published version share links show (Save sets it; restore re-points it)
+  linksOff?: boolean;        // portfolios: every share link of this document switched off at once
   created: number;
   updated: number;
   deleted?: number;
 }
 
-export interface DocVersion {
+export interface DocVersion<C = ResumeContent> {
   id: string;
   docId: string;
   n: number;                 // 1, 2, 3… per document
-  content: ResumeContent;
+  content: C;
   label?: string;
   cause: "auto" | "manual" | "restore" | "seed" | "base-update";
   frozen?: { at: number; note: string };

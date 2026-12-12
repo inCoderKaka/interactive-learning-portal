@@ -1,0 +1,48 @@
+"use client";
+// The visitor's side of a shared portfolio: the page, the password form, and the "not found" page.
+import { useState } from "react";
+import { loadPublic } from "@/lib/portfolio/public";
+import type { PortfolioContent } from "@/lib/portfolio/model";
+import { PortfolioView } from "./View";
+
+const Footer = () => <p className="pf-footer">Made with <a href="/" className="pf-link">Ascent</a></p>;
+
+export function PublicPortfolio({ content }: { content: PortfolioContent }) {
+  return <PortfolioView content={content} showToggle footer={<Footer />} />;
+}
+
+const Frame = ({ children }: { children: React.ReactNode }) => (
+  <div className="grid min-h-dvh place-items-center bg-[#fbfaf7] px-6 text-[#1c1c1f]" style={{ colorScheme: "light" }}>
+    <div className="w-full max-w-sm text-center">{children}</div>
+  </div>
+);
+
+export function PublicMissing() {
+  return <Frame><h1 className="text-xl font-semibold">Portfolio not found</h1><p className="mt-2 text-[14px] text-[#5f5f66]">This link may be wrong, expired, or no longer shared.</p></Frame>;
+}
+
+export function PasswordGate({ token }: { token: string }) {
+  const [pw, setPw] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [content, setContent] = useState<PortfolioContent | null>(null);
+  if (content) return <PublicPortfolio content={content} />;
+  const go = async (e: React.FormEvent) => {
+    e.preventDefault(); setBusy(true); setErr(null);
+    const r = await loadPublic(token, { password: pw }).catch(() => null);
+    setBusy(false);
+    if (r && !("locked" in r)) setContent(r.content);
+    else setErr(r ? "That password isn't right." : "This link isn't available any more.");
+  };
+  return (
+    <Frame>
+      <h1 className="text-xl font-semibold">This portfolio is password-protected</h1>
+      <form onSubmit={go} className="mt-5 grid gap-2.5">
+        <label htmlFor="pf-pw" className="sr-only">Password</label>
+        <input id="pf-pw" type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password" className="h-11 rounded-xl border border-[#e6e3dc] bg-white px-3 text-[15px] outline-none focus:border-[#3d63dd]" />
+        {err && <p role="alert" className="text-[13px] text-[#b42318]">{err}</p>}
+        <button disabled={busy || !pw} className="h-11 rounded-xl bg-[#1c1c1f] text-[14px] font-medium text-white disabled:opacity-50">{busy ? "Checking…" : "View portfolio"}</button>
+      </form>
+    </Frame>
+  );
+}

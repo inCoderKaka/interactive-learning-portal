@@ -1,0 +1,224 @@
+"use client";
+// The portfolio editor (req6 P2–P8, P14): the real design as the preview (what you see is what visitors get), a
+// Content and a Design panel, undo/redo, a save bar, and drawers for versions, share links, variants and profile
+// updates. The draft is kept on this device as you type; Save makes a version and publishes it to your links.
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Check, GitBranch, History, Laptop, Link2, Redo2, RefreshCw, Smartphone, Undo2 } from "lucide-react";
+import { initDocs, useDocs, useVersions } from "@/lib/career/docs";
+import { ACCENTS, CAT_BEHAVIOURS, normalize, type Layout, type PortfolioContent, type Typography } from "@/lib/portfolio/model";
+import { setTheme } from "@/lib/portfolio/edit";
+import { asP, pVersionsOf, renamePortfolio, saveVersion, setDraft, type PDoc } from "@/lib/portfolio/store";
+import { Button, cn } from "@/components/ui";
+import { LAYOUTS, PortfolioView } from "./View";
+import { ContentPanel } from "./ContentPanel";
+import { BaseUpdatesPanel, openPanel, ProfileUpdatesPanel, SharePanel, useBaseChanges, useProfileUpdates, VariantsPanel, VersionsPanel } from "./Panels";
+
+const TYPES: { id: Typography; name: string; hint: string }[] = [
+  { id: "default", name: "Default", hint: "Clean sans-serif" },
+  { id: "editorial", name: "Editorial", hint: "Serif headings" },
+  { id: "terminal", name: "Terminal", hint: "Monospace throughout" },
+  { id: "poster", name: "Poster", hint: "Bold display headings" },
+  { id: "airy", name: "Airy", hint: "Light and spacious" },
+];
+
+function LayoutCards({ c, value, onPick, big }: { c: PortfolioContent; value: Layout | null; onPick: (l: Layout) => void; big?: boolean }) {
+  return (
+    <div className={cn("grid gap-3", big ? "sm:grid-cols-2" : "grid-cols-2")}>
+      {LAYOUTS.map((l) => (
+        <button key={l.id} onClick={() => onPick(l.id)} aria-pressed={value === l.id} className={cn("group overflow-hidden rounded-xl border text-left transition", value === l.id ? "border-accent ring-1 ring-accent" : "border-line hover:border-[#3a4160]")}>
+          {/* zoom also shrinks the box itself, so the inner box is sized at height ÷ zoom */}
+          <div className={cn("pointer-events-none overflow-hidden", big ? "h-56" : "h-28")} aria-hidden>
+            <div style={{ zoom: big ? 0.34 : 0.15, height: `${(big ? 224 : 112) / (big ? 0.34 : 0.15)}px`, width: `${100 / (big ? 0.34 : 0.15)}%` }}>
+              <PortfolioView content={c} layout={l.id} embedded motion={false} />
+            </div>
+          </div>
+          <div className="border-t border-line bg-panel px-3 py-2"><div className="text-[13px] font-semibold">{l.name}</div>{big && <div className="text-[12px] text-mute">{l.hint}</div>}</div>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function DesignPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioContent) => void }) {
+  const t = c.theme;
+  const th = (p: Partial<PortfolioContent["theme"]>) => set(setTheme(c, p));
+  const row = "grid gap-2 border-t border-line pt-4 first:border-t-0 first:pt-0";
+  return (
+    <div className="grid gap-4">
+      <div className={row}><div className="eyebrow">Layout</div><LayoutCards c={c} value={t.layout} onPick={(layout) => th({ layout })} /><Link href="/design/portfolio" target="_blank" className="text-[12px] text-faint hover:text-mute">Compare all layouts side by side ↗</Link></div>
+      <div className={row}>
+        <div className="eyebrow">Light or dark</div>
+        <div className="flex gap-1.5">{(["system", "light", "dark"] as const).map((m) => <button key={m} onClick={() => th({ mode: m })} aria-pressed={t.mode === m} className={cn("rounded-lg border px-3 py-1.5 text-[13px] capitalize", t.mode === m ? "border-accent/60 bg-accent/10" : "border-line text-mute hover:text-text")}>{m === "system" ? "Visitor's device" : m}</button>)}</div>
+        <p className="text-[11.5px] text-faint">Visitors can switch with a small toggle either way.</p>
+      </div>
+      <div className={row}>
+        <div className="eyebrow">Accent colour</div>
+        <div className="flex flex-wrap items-center gap-2">
+          {ACCENTS.map((a) => <button key={a} aria-label={`Accent ${a}`} aria-pressed={t.accent === a} onClick={() => th({ accent: a })} className={cn("h-7 w-7 rounded-full border-2", t.accent === a ? "border-text" : "border-transparent")} style={{ background: a }} />)}
+          <label className="inline-flex items-center gap-1.5 text-[12px] text-mute"><input type="color" aria-label="Custom accent" value={t.accent} onChange={(e) => th({ accent: e.target.value })} className="h-7 w-9 cursor-pointer rounded border border-line bg-transparent" />custom</label>
+        </div>
+      </div>
+      <div className={row}>
+        <div className="eyebrow">Type</div>
+        <div className="grid grid-cols-2 gap-1.5">{TYPES.map((x) => <button key={x.id} onClick={() => th({ typography: x.id })} aria-pressed={t.typography === x.id} className={cn("rounded-lg border px-3 py-2 text-left", t.typography === x.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-[#3a4160]")}><span className="block text-[13px] font-semibold">{x.name}</span><span className="block text-[11.5px] text-mute">{x.hint}</span></button>)}</div>
+      </div>
+      <div className={row}>
+        <label className="flex items-start gap-2.5 text-[13px]"><input type="checkbox" checked={t.verified} onChange={(e) => th({ verified: e.target.checked })} className="mt-1 accent-[var(--color-accent)]" /><span><span className="font-semibold">Practice-verified marks</span><span className="block text-[12px] text-mute">A small check on skills your Ascent practice shows you&apos;re strong at. The marks appear with the next update; this choice is remembered.</span></span></label>
+      </div>
+      <div className={row}>
+        <div className="eyebrow">The cat</div>
+        <label className="flex items-start gap-2.5 text-[13px]"><input type="checkbox" checked={t.cat.on} onChange={(e) => th({ cat: { ...t.cat, on: e.target.checked } })} className="mt-1 accent-[var(--color-accent)]" /><span><span className="font-semibold">Show a cat on this portfolio</span><span className="block text-[12px] text-mute">A small single-line cat that wanders, naps and swats at the cursor. It is being redrawn from scratch and arrives in a later update; your choice ({t.cat.on ? "on" : "off"}, {t.cat.behaviours.length} of {CAT_BEHAVIOURS.length} behaviours) is saved with the portfolio.</span></span></label>
+      </div>
+    </div>
+  );
+}
+
+export function PortfolioEditor({ id }: { id: string }) {
+  const router = useRouter();
+  const raw = useDocs((s) => s.rows[id]);
+  const ready = useDocs((s) => s.ready);
+  const all = useVersions((s) => s.rows);
+  useEffect(() => { initDocs(); }, []);
+  const doc = asP(raw);
+  const versions = useMemo(() => pVersionsOf(all, id), [all, id]);
+
+  const [draft, setLocal] = useState<PortfolioContent | null>(null);
+  const past = useRef<PortfolioContent[]>([]), future = useRef<PortfolioContent[]>([]);
+  const [, bump] = useState(0);
+  const docRef = useRef<PDoc | undefined>(doc); docRef.current = doc;
+  useEffect(() => { if (doc && !draft) setLocal(normalize(doc.draft)); }, [doc, draft]);
+
+  // persist the draft shortly after each change, and on leaving
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const pending = useRef<PortfolioContent | null>(null);
+  const flush = useCallback(() => { clearTimeout(timer.current); if (pending.current && docRef.current) { setDraft(docRef.current, pending.current); pending.current = null; } }, []);
+  useEffect(() => () => flush(), [flush]);
+  const persist = (c: PortfolioContent) => { pending.current = c; clearTimeout(timer.current); timer.current = setTimeout(flush, 400); };
+
+  const set = useCallback((c: PortfolioContent) => {
+    setLocal((prev) => { if (prev) { past.current = [...past.current.slice(-99), prev]; future.current = []; } return c; });
+    persist(c); bump((n) => n + 1);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const undo = useCallback(() => { setLocal((cur) => { const p = past.current.pop(); if (!p || !cur) return cur; future.current.push(cur); persist(p); return p; }); bump((n) => n + 1); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const redo = useCallback(() => { setLocal((cur) => { const n = future.current.pop(); if (!n || !cur) return cur; past.current.push(cur); persist(n); return n; }); bump((x) => x + 1); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const published = versions.find((v) => v.id === doc?.activeVersion) ?? versions[0];
+  const dirty = !!draft && (!published || JSON.stringify(published.content) !== JSON.stringify(draft));
+  const [saved, setSaved] = useState(false);
+  const save = useCallback(() => {
+    if (!draft || !docRef.current) return;
+    pending.current = draft; flush();
+    const d = asP(useDocs.getState().rows[id]);
+    if (d) saveVersion(d, "manual");
+    setSaved(true); setTimeout(() => setSaved(false), 1800);
+  }, [draft, flush, id]);
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (!mod) return;
+      const typing = /^(INPUT|TEXTAREA)$/.test((e.target as HTMLElement)?.tagName ?? "");
+      if (e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
+      else if (e.key.toLowerCase() === "z" && !typing) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [save, undo, redo]);
+  useEffect(() => {
+    if (!dirty) return;
+    const h = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", h);
+    return () => window.removeEventListener("beforeunload", h);
+  }, [dirty]);
+
+  const [tab, setTab] = useState<"content" | "design">("content");
+  const [device, setDevice] = useState<"desktop" | "phone">("desktop");
+  const box = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(900);
+  useEffect(() => { const el = box.current; if (!el) return; const ro = new ResizeObserver(() => setW(el.clientWidth)); ro.observe(el); return () => ro.disconnect(); }, [draft === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  const zoom = device === "phone" ? 1 : Math.min(1, (w - 2) / 1280);
+
+  const profile = useProfileUpdates(draft ?? undefined);
+  const base = useBaseChanges(doc, draft ?? (doc?.draft as PortfolioContent));
+  const [title, setTitle] = useState<string | null>(null);
+
+  if (!ready) return <div className="grid h-[60vh] place-items-center text-sm text-faint">Loading…</div>;
+  if (!doc) return <div className="card mx-auto max-w-lg p-8 text-center"><p className="text-sm text-mute">This portfolio doesn&apos;t exist on this device.</p><Link href="/career/portfolio" className="mt-3 inline-block text-accent hover:underline">Back to your portfolios</Link></div>;
+  if (!draft) return null;
+
+  const leave = () => { flush(); if (dirty && !confirm("You have unsaved changes. Your draft stays on this device, but links show the last saved version. Leave anyway?")) return; router.push("/career/portfolio"); };
+  const nUpdates = profile.updates.length + profile.added.length;
+
+  return (
+    <div className="-mx-4 -mt-8 sm:-mx-8">
+      {/* top bar */}
+      <div className="sticky top-14 z-30 flex flex-wrap items-center gap-2 border-b border-line bg-bg/90 px-4 py-2 backdrop-blur sm:px-6">
+        <button onClick={leave} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] text-mute hover:text-text"><ArrowLeft size={15} />Portfolios</button>
+        <input aria-label="Portfolio name" value={title ?? doc.title} onChange={(e) => setTitle(e.target.value)} onBlur={() => { if (title !== null) { renamePortfolio(doc, title); setTitle(null); } }} className="min-w-0 max-w-56 rounded-md bg-transparent px-1.5 py-1 text-[14px] font-semibold outline-none focus:bg-panel2" />
+        <span className="text-[12px] text-faint">{doc.role === "variant" ? <span className="inline-flex items-center gap-1"><GitBranch size={11} />variant</span> : "base"} · {dirty ? <span className="text-warn">unsaved changes</span> : `saved as v${published?.n ?? 0}`}</span>
+        <div className="ml-auto flex flex-wrap items-center gap-1.5">
+          <button aria-label="Undo" title="Undo (⌘Z)" disabled={!past.current.length} onClick={undo} className="rounded-lg p-1.5 text-mute hover:bg-panel2 hover:text-text disabled:opacity-30"><Undo2 size={15} /></button>
+          <button aria-label="Redo" title="Redo (⇧⌘Z)" disabled={!future.current.length} onClick={redo} className="rounded-lg p-1.5 text-mute hover:bg-panel2 hover:text-text disabled:opacity-30"><Redo2 size={15} /></button>
+          <span className="mx-1 h-5 w-px bg-line" />
+          <Button size="sm" variant="ghost" onClick={() => openPanel("Versions", <VersionsPanel docId={id} onRestore={(c) => { past.current.push(draft); future.current = []; setLocal(normalize(c)); bump((n) => n + 1); }} />)}><History size={14} />Versions <span className="num text-faint">{versions.length}</span></Button>
+          <Button size="sm" variant="ghost" onClick={() => openPanel("Variants", <VariantsPanel docId={id} onCreated={(nid) => router.push(`/career/portfolio/${nid}`)} />, false)}><GitBranch size={14} />Variants</Button>
+          <Button size="sm" variant="ghost" onClick={() => openPanel("Share", <SharePanel docId={id} dirty={dirty} />)}><Link2 size={14} />Share</Button>
+          <Button size="sm" variant="primary" onClick={save} disabled={!dirty && !saved}>{saved ? <Check size={14} /> : null}{saved ? "Saved" : "Save"}</Button>
+        </div>
+      </div>
+
+      {(nUpdates > 0 || (base?.changes.length ?? 0) > 0) && (
+        <div className="flex flex-wrap gap-2 border-b border-line bg-panel px-4 py-2 text-[12.5px] sm:px-6">
+          {nUpdates > 0 && <button onClick={() => openPanel("Updates from your profile", <ProfileUpdatesPanel docId={id} onApply={set} />)} className="inline-flex items-center gap-1.5 rounded-full border border-hld/40 bg-hld/10 px-3 py-1 text-hld hover:bg-hld/15"><RefreshCw size={12} />{nUpdates} update{nUpdates === 1 ? "" : "s"} from your profile → review</button>}
+          {(base?.changes.length ?? 0) > 0 && <button onClick={() => openPanel("Updates from the base", <BaseUpdatesPanel docId={id} onApply={(c, basedOn) => { set(c); useDocs.getState().write([{ ...useDocs.getState().rows[id], basedOn, updated: Date.now() }]); }} />)} className="inline-flex items-center gap-1.5 rounded-full border border-lld/40 bg-lld/10 px-3 py-1 text-lld hover:bg-lld/15"><GitBranch size={12} />{base!.changes.length} update{base!.changes.length === 1 ? "" : "s"} from “{base!.base?.title}” → bring in</button>}
+        </div>
+      )}
+
+      <div className="flex flex-col lg:flex-row">
+        {/* preview */}
+        <div className="min-w-0 flex-1 border-line p-3 lg:border-r">
+          <div className="mb-2 flex items-center gap-1.5 text-[12px] text-mute">
+            <div className="inline-flex rounded-lg border border-line p-0.5">
+              {([["desktop", Laptop], ["phone", Smartphone]] as const).map(([d, I]) => <button key={d} onClick={() => setDevice(d)} aria-pressed={device === d} className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5 capitalize", device === d ? "bg-panel2 text-text" : "hover:text-text")}><I size={13} />{d}</button>)}
+            </div>
+            <span className="text-faint">This is exactly what visitors see{device === "desktop" && zoom < 1 ? ` (shown at ${Math.round(zoom * 100)}%)` : ""}.</span>
+          </div>
+          <div ref={box} className="h-[calc(100dvh-11rem)] overflow-hidden rounded-xl border border-line bg-black/20">
+            <div className={cn("h-full overflow-y-auto", device === "phone" && "mx-auto w-[390px] border-x border-line")} style={device === "desktop" ? { zoom } : undefined}>
+              <PortfolioView content={draft} layout={draft.theme.layout ?? "split"} embedded showToggle={false} />
+            </div>
+          </div>
+        </div>
+        {/* side panel */}
+        <aside className="w-full shrink-0 lg:w-[400px]">
+          <div className="sticky top-[6.6rem] flex max-h-[calc(100dvh-7rem)] flex-col">
+            <div className="flex gap-1 border-b border-line px-3 pt-2">{(["content", "design"] as const).map((t) => <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={cn("rounded-t-lg px-3 py-1.5 text-[13px] capitalize", tab === t ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{t}</button>)}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">{tab === "content" ? <ContentPanel c={draft} set={set} /> : <DesignPanel c={draft} set={set} />}</div>
+          </div>
+        </aside>
+      </div>
+
+      {/* save bar */}
+      {dirty && (
+        <div className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit items-center gap-3 rounded-full border border-line bg-panel px-4 py-2 text-[13px] shadow-2xl">
+          <span className="text-mute">Unsaved changes. Links still show v{published?.n ?? 0}.</span>
+          {published && <button onClick={() => set(structuredClone(published.content))} className="text-faint hover:text-text">Discard</button>}
+          <Button size="sm" variant="primary" onClick={save}>Save <kbd className="text-[10px] opacity-70">⌘S</kbd></Button>
+        </div>
+      )}
+
+      {/* first open: pick a layout */}
+      {!draft.theme.layout && doc.role !== "variant" && !versions.some((v) => v.content.theme.layout) && (
+        <div className="fixed inset-0 z-[60] overflow-y-auto bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-label="Pick a layout">
+          <div className="card mx-auto mt-[6vh] max-w-4xl p-6">
+            <h2 className="display text-xl font-semibold">Pick a layout</h2>
+            <p className="mt-1 text-[13.5px] text-mute">Your content, four ways. You can switch any time in Design.</p>
+            <div className="mt-5"><LayoutCards c={draft} value={null} onPick={(layout) => set(setTheme(draft, { layout }))} big /></div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
