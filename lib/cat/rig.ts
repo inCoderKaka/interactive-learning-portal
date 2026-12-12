@@ -6,6 +6,7 @@ import {
   add, angleOf, clamp, contours, cubic, dir, dist, ik2, lerp, loopRibbon, mix, mul, norm, perp, polyPath, resample, rot,
   sdRoundCone, sdTriangle, smin, smoothLoop, spline, strokeRibbon, sub, toWorld, type Frame, type V,
 } from "./geom.ts";
+import { furTufts } from "./fur.ts";
 
 // ---- proportions (cm), from domestic-cat skeletal measurements ----
 export const DIM = {
@@ -116,13 +117,17 @@ export function solve(p: Pose): Skeleton {
 
 // ---- the body as blended shapes ----
 
-interface Prim { d: (q: V) => number; k: number; ink: (q: V) => number; g?: V[]; r?: number[] }
+interface Prim { d: (q: V) => number; k: number; ink: (q: V) => number; g?: V[]; r?: number[]; part?: string; at?: (q: V) => number; len?: number; seed?: number }
+
+/** Names the body part of a group of shapes (fur.ts reads it). */
+const tag = (part: string, ps: Prim[], seed = 0): Prim[] => ps.map((p, i) => ({ ...p, part, seed: seed + i * 0.37 }));
 
 const cone = (a: V, b: V, ra: number, rb: number, k: number, ia: number, ib = ia): Prim => {
   const ab = sub(b, a), L2 = ab[0] * ab[0] + ab[1] * ab[1] || 1;
   return {
     d: (q) => sdRoundCone(q, a, b, ra, rb), k,
     ink: (q) => mix(ia, ib, clamp(((q[0] - a[0]) * ab[0] + (q[1] - a[1]) * ab[1]) / L2, 0, 1)),
+    at: (q) => clamp(((q[0] - a[0]) * ab[0] + (q[1] - a[1]) * ab[1]) / L2, 0, 1), len: Math.sqrt(L2),
     g: [a, b], r: [ra, rb],
   };
 };
@@ -145,11 +150,11 @@ function headPrims(s: Skeleton): { prims: Prim[]; farEar: Prim[] } {
   const [fa, fb, fc] = ear(0.6, 0.94);
   return {
     prims: [
-      cone(H(-1.3, 0.5), H(0.3, 0.7), 2.75, 2.65, 0.9, 0.62, 0.58),    // cranium (longer than tall, not a circle)
+      ...tag("cranium", [cone(H(-1.3, 0.5), H(0.3, 0.7), 2.75, 2.65, 0.9, 0.62, 0.58)]), // cranium (longer than tall, not a circle)
       cone(H(0.7, 1.0), H(1.3, 0.55), 2.2, 2.0, 0.8, 0.56, 0.54),      // rounded forehead
       cone(H(1.9, -0.85), H(2.55, -1.0), 1.35, 1.0, 0.6, 0.48, 0.42),  // short muzzle, nose leather at the tip
-      cone(H(-1.5, -0.9), H(1.2, -1.5), 2.3, 1.35, 1.3, 0.54, 0.46),   // cheek and jowl
-      cone(J(-0.6, -1.85), J(2.3, -2.0), 1.05, 0.6, 0.9, 0.46, 0.4),   // lower jaw and chin
+      ...tag("cheek", [cone(H(-1.5, -0.9), H(1.2, -1.5), 2.3, 1.35, 1.3, 0.54, 0.46)]), // cheek and jowl
+      ...tag("jaw", [cone(J(-0.6, -1.85), J(2.3, -2.0), 1.05, 0.6, 0.9, 0.46, 0.4)]), // lower jaw and chin
       tri(ea, eb, ec, 0.34, 1.0, 0.42),                                  // near ear
     ],
     farEar: [tri(fa, fb, fc, 0.26, 0.4, 0.34)],
@@ -166,22 +171,22 @@ function bodyPrims(s: Skeleton): Prim[] {
     const down = mul(perp(t), -1);
     return add(c, mul(down, prof[i] - 0.6));
   });
-  for (let i = 0; i < 8; i++) out.push(cone(core[i], core[i + 1], prof[i], prof[i + 1], i ? -1 : 0, mix(0.75, 0.82, i / 8)));
+  for (let i = 0; i < 8; i++) out.push(...tag("torso", [cone(core[i], core[i + 1], prof[i], prof[i + 1], i ? -1 : 0, mix(0.75, 0.82, i / 8))], i * 0.21));
   // chest/brisket: forward and down from the shoulder joint; the neck rises from the top of the chest
   const tB = norm(sub(sp[8], sp[7])), downB = mul(perp(tB), -1);
   const sternum = add(add(s.shoulderN, mul(tB, 1.6)), mul(downB, 2.4));
-  out.push(cone(add(core[7], mul(tB, -1)), sternum, 5.6 * chest, 3.3, 2.0, 0.8, 0.72));
-  out.push(cone(s.neckBase, s.atlas, 4.5, 2.7, 2.0, 0.72, 0.6));
+  out.push(...tag("chest", [cone(add(core[7], mul(tB, -1)), sternum, 5.6 * chest, 3.3, 2.0, 0.8, 0.72)]));
+  out.push(...tag("neck", [cone(s.neckBase, s.atlas, 4.5, 2.7, 2.0, 0.72, 0.6)]));
   // haunch: the thigh is a broad wedge from the pelvis to the knee
   const [, knee, hock, pad, toe] = s.legs.hn;
   const tA = norm(sub(sp[1], sp[0]));
   const buttock = add(add(s.hip, mul(tA, -2.4)), mul(perp(tA), -0.4));
-  out.push(cone(add(s.hip, mul(tA, 0.6)), knee, 5.6, 2.55, 2.2, 0.85, 0.66));
-  out.push(cone(buttock, lerp(knee, hock, 0.62), 4.0, 1.6, 2.0, 0.82, 0.58));
+  out.push(...tag("thigh", [cone(add(s.hip, mul(tA, 0.6)), knee, 5.6, 2.55, 2.2, 0.85, 0.66)]));
+  out.push(...tag("britches", [cone(buttock, lerp(knee, hock, 0.62), 4.0, 1.6, 2.0, 0.82, 0.58)]));
   out.push(...lowerHind(knee, hock, pad, toe, 1));
   // near front leg: upper arm hides in the chest; forearm, wrist, paw
   const [sh, elbow, wrist, fpad, ftoe] = s.legs.fn;
-  out.push(cone(sh, elbow, 3.6, 2.25, 1.8, 0.74, 0.62));
+  out.push(...tag("arm", [cone(sh, elbow, 3.6, 2.25, 1.8, 0.74, 0.62)]));
   out.push(...lowerFront(elbow, wrist, fpad, ftoe, 1));
     return out;
 }
@@ -189,13 +194,13 @@ function bodyPrims(s: Skeleton): Prim[] {
 const lowerHind = (knee: V, hock: V, pad: V, toe: V, w: number): Prim[] => {
   const heel = add(hock, mul(norm(sub(hock, knee)), 0.5));
   return [
-    cone(knee, hock, 1.95 * w, 1.2 * w, 1.0, 0.6, 0.5),
+    ...tag("shin", [cone(knee, hock, 1.95 * w, 1.2 * w, 1.0, 0.6, 0.5)]),
     cone(heel, pad, 1.18 * w, 1.08 * w, -1, 0.48, 0.44),
     cone(add(pad, [-0.3, 0.55]), toe, 1.08 * w, 0.88 * w, 0.4, 0.44, 0.4),
   ];
 };
 const lowerFront = (elbow: V, wrist: V, pad: V, toe: V, w: number): Prim[] => [
-  cone(elbow, wrist, 1.8 * w, 1.2 * w, 1.0, 0.6, 0.5),
+  ...tag("forearm", [cone(elbow, wrist, 1.8 * w, 1.2 * w, 1.0, 0.6, 0.5)]),
   cone(wrist, pad, 1.2 * w, 1.08 * w, -1, 0.46, 0.44),
   cone(add(pad, [-0.2, 0.55]), toe, 1.08 * w, 0.88 * w, 0.4, 0.44, 0.4),
 ];
@@ -203,16 +208,16 @@ const tailPrims = (t: V[], w: number): Prim[] =>
   t.slice(0, -1).map((a, i) => {
     const u = i / (t.length - 1), u2 = (i + 1) / (t.length - 1);
     const r = (x: number) => (1.38 - 0.28 * x - 0.4 * x ** 4) * w;
-    return cone(a, t[i + 1], r(u), r(u2), i === 0 ? 1.2 : -1, mix(0.66, 0.36, u), mix(0.66, 0.36, u2));
+    return { ...cone(a, t[i + 1], r(u), r(u2), i === 0 ? 1.2 : -1, mix(0.66, 0.36, u), mix(0.66, 0.36, u2)), part: "tail", seed: i * 0.53 };
   });
 
 function farPrims(s: Skeleton): Prim[] {
   const [hip, knee, hock, pad, toe] = s.legs.hf;
   const [sh, elbow, wrist, fpad, ftoe] = s.legs.ff;
   return [
-    cone(hip, knee, 4.3, 2.1, 1.6, 0.62, 0.52),
+    ...tag("thigh", [cone(hip, knee, 4.3, 2.1, 1.6, 0.62, 0.52)], 0.4),
     ...lowerHind(knee, hock, pad, toe, 0.96),
-    cone(sh, elbow, 3.1, 1.9, 1.6, 0.6, 0.52),
+    ...tag("arm", [cone(sh, elbow, 3.1, 1.9, 1.6, 0.6, 0.52)], 0.4),
     ...lowerFront(elbow, wrist, fpad, ftoe, 0.96),
   ];
 }
@@ -235,12 +240,6 @@ function field(prims: Prim[]) {
   };
 }
 
-function inkAt(prims: Prim[], q: V): number {
-  let best = Infinity, w = 0.5;
-  for (const pr of prims) { const d = Math.abs(pr.d(q)); if (d < best) { best = d; w = pr.ink(q); } }
-  return w;
-}
-
 function bounds(pts: V[], pad: number) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
@@ -249,14 +248,31 @@ function bounds(pts: V[], pad: number) {
 
 interface Traced { loops: V[][]; ink: string }
 
-function trace(prims: Prim[], box: ReturnType<typeof bounds>, cell: number, scale: number): Traced {
-  const raw = contours(field(prims), box.x0, box.y0, box.x1, box.y1, cell);
+function nearest(prims: Prim[], q: V): Prim {
+  let best = Infinity, pr = prims[0];
+  for (const x of prims) { const d = Math.abs(x.d(q)); if (d < best) { best = d; pr = x; } }
+  return pr;
+}
+
+function trace(prims: Prim[], box: ReturnType<typeof bounds>, cell: number, scale: number, fur: boolean): Traced {
+  const f = field(prims);
+  const raw = contours(f, box.x0, box.y0, box.x1, box.y1, cell);
   const loops = raw.map((l) => resample(smoothLoop(l, 5), 0.42, true)).filter((l) => l.length > 8);
   const ink = loops.map((l) => {
-    let w = l.map((q) => inkAt(prims, q) * scale);
+    let w = l.map((q) => nearest(prims, q).ink(q) * scale);
     // soften width changes where two shapes meet
     for (let pass = 0; pass < 14; pass++) w = w.map((x, i) => (w[(i - 1 + w.length) % w.length] + 2 * x + w[(i + 1) % w.length]) / 4);
-    return loopRibbon(l, w);
+    let out = loopRibbon(l, w);
+    if (fur) {
+      const near = (q: V) => {
+        const p = nearest(prims, q), g = p.g ?? [q, q];
+        const side = Math.sign((g[1][0] - g[0][0]) * (q[1] - g[0][1]) - (g[1][1] - g[0][1]) * (q[0] - g[0][0]));
+        return { part: p.part, t: p.at?.(q) ?? 0, len: p.len ?? 1, bone: norm(sub(g[1], g[0])), seed: p.seed ?? 0, side };
+      };
+      const tufts = furTufts(l, near, (q) => f(q[0], q[1]) < 0, (q) => nearest(prims, q).ink(q));
+      out += " " + tufts.map((t) => strokeOf(t, scale)).join(" ");
+    }
+    return out;
   }).join(" ");
   return { loops, ink };
 }
@@ -333,22 +349,23 @@ export interface Drawing {
   box: { x: number; y: number; w: number; h: number };
 }
 
-export function draw(p: Pose, opts: { cell?: number; weight?: number } = {}): Drawing {
+/** Fur is on by default (see fur.ts); `fur: false` draws the smooth-coated cat. */
+export function draw(p: Pose, opts: { cell?: number; weight?: number; fur?: boolean } = {}): Drawing {
   const s = solve(p);
-  const cell = opts.cell ?? 0.32, weight = opts.weight ?? 1;
+  const cell = opts.cell ?? 0.32, weight = opts.weight ?? 1, fur = opts.fur ?? true;
   const { prims: head, farEar } = headPrims(s);
   const tail = tailPrims(s.tail, 1);
   const body = [...bodyPrims(s), ...head, ...(p.tailZ ? [] : tail)];
   const far = [...farPrims(s), ...farEar, ...(p.tailZ === "behind" ? tail : [])];
   const all = [...s.spine, ...Object.values(s.legs).flat(), ...s.tail, s.atlas, toWorld(s.headF, [5, 0]), toWorld(s.headF, [-1, 7.5]), toWorld(s.headF, [8.5, -1.5])];
   const box = bounds(all, 7.5);
-  const b = trace(body, box, cell, weight);
-  const fa = trace(far, box, cell, weight * 0.85);
+  const b = trace(body, box, cell, weight, fur);
+  const fa = trace(far, box, cell, weight * 0.85, fur);
   const layers: Layer[] = [
     { ink: fa.ink, fill: polyPath(fa.loops) },
     { ink: b.ink + " " + details(s).map((l) => strokeOf(l, weight)).join(" "), fill: polyPath(b.loops) },
   ];
-  if (p.tailZ === "front") { const t = trace(tail, box, cell, weight); layers.push({ ink: t.ink, fill: polyPath(t.loops) }); }
+  if (p.tailZ === "front") { const t = trace(tail, box, cell, weight, fur); layers.push({ ink: t.ink, fill: polyPath(t.loops) }); }
   return { layers, box: { x: box.x0, y: -box.y1, w: box.x1 - box.x0, h: box.y1 - box.y0 } };
 }
 

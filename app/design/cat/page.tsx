@@ -10,8 +10,10 @@ export default function CatStills() {
   const poses = POSES.map((p) => ({
     id: p.id, name: p.name, note: p.note, group: p.group,
     d: draw(p.pose),
+    smooth: draw(p.pose, { fur: false }),
     rig: rigShapes(p.pose) as { g: [number, number][]; r?: number[] }[],
   }));
-  const small = draw(POSES[0].pose, { weight: 1.35 }); // small sizes get a heavier line so it doesn't thin out
+  // small sizes get a heavier line so it doesn't thin out
+  const small = { fur: draw(POSES[0].pose, { weight: 1.35 }), smooth: draw(POSES[0].pose, { weight: 1.35, fur: false }) };
   return <CatReview poses={poses} small={small} />;
 }

@@ -48,3 +48,10 @@ test("walk: planted paws slide back in body space at a steady rate (so they stay
   const lifted = walk(0.8).legs.hn.paw; // left hind is in swing late in the cycle
   assert.ok(lifted[1] > 0, "a swinging paw is off the ground");
 });
+
+test("fur is a separate, switchable layer of tufts on top of the same outline", () => {
+  const pose = POSES[0].pose;
+  const furry = draw(pose, { cell: 0.45 }), smooth = draw(pose, { cell: 0.45, fur: false });
+  assert.equal(furry.layers[1].fill, smooth.layers[1].fill, "fur never changes the silhouette");
+  assert.ok(furry.layers[1].ink.length > smooth.layers[1].ink.length * 1.2, "fur adds tuft strokes");
+});
