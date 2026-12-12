@@ -16,7 +16,7 @@ export type TaskId =
   | "notes.map" | "notes.extract" | "notes.dedup" | "notes.verify" | "notes.enrich" | "notes.coverage"
   | "paths.tag"
   | "career.extract" | "career.keywords" | "career.tailor" | "career.selection" | "career.profiles" | "career.answer"
-  | "profile.mistakes";
+  | "profile.mistakes" | "portfolio.plan" | "portfolio.section" | "portfolio.stats";
 
 export const TASKS: { id: TaskId; label: string; what: string; latency: "high" | "medium" | "low" }[] = [
   { id: "interviewer.turn", label: "Interviewer reply", what: "Each interviewer turn in text and Ascent Voice rounds.", latency: "high" },
@@ -39,6 +39,9 @@ export const TASKS: { id: TaskId; label: string; what: string; latency: "high" |
   { id: "career.selection", label: "Career: improve a bullet", what: "Rewrites one resume bullet: clearer, numbers first, shorter, or with a keyword.", latency: "medium" },
   { id: "career.profiles", label: "Career: profile text", what: "Drafts LinkedIn and Naukri sections from your facts.", latency: "low" },
   { id: "career.answer", label: "Career: application answers", what: "Drafts answers to job-form questions from your facts and saved answers.", latency: "medium" },
+  { id: "portfolio.plan", label: "Portfolio: plan a chat edit", what: "Reads your request and decides which section to change, or which move, rename, merge or split to make.", latency: "medium" },
+  { id: "portfolio.section", label: "Portfolio: edit one section", what: "Rewrites only the one section a chat edit targets, keeping everything else.", latency: "medium" },
+  { id: "portfolio.stats", label: "Portfolio: proof numbers", what: "Suggests 3–4 numbers for the top of your portfolio from your experience.", latency: "low" },
   { id: "profile.mistakes", label: "Profile: name your mistakes", what: "Matches AI feedback and mock notes to the list of common mistakes, so repeats are counted together.", latency: "low" },
   { id: "committee", label: "Loop committee", what: "Reads every scorecard of a loop day and writes the final decision.", latency: "low" },
   { id: "selection.chat", label: "Explain and Doubt", what: "Answers Explain and Doubt chats about text you select in a lesson.", latency: "high" },
@@ -103,6 +106,9 @@ const RECOMMENDED: Record<TaskId, TaskProfile> = {
   "career.selection": P("", "", { temperature: 0.5, maxOutputTokens: 300, reasoning: "off" }, { timeoutMs: 30000, retries: 0 }),
   "career.profiles": P("", "", { temperature: 0.5, maxOutputTokens: 1500, reasoning: "off" }, { timeoutMs: 60000 }),
   "career.answer": P("", "", { temperature: 0.5, maxOutputTokens: 600, reasoning: "off" }, { timeoutMs: 45000, retries: 0 }),
+  "portfolio.plan": P("", "", { temperature: 0.2, maxOutputTokens: 1500, json: true, reasoning: "off" }, { timeoutMs: 60000, retries: 1 }),
+  "portfolio.section": P("", "tier:strong", { temperature: 0.3, maxOutputTokens: 5000, json: true }, { timeoutMs: 120000, retries: 1 }),
+  "portfolio.stats": P("", "", { temperature: 0.3, maxOutputTokens: 800, json: true, reasoning: "off" }, { timeoutMs: 60000 }),
   "profile.mistakes": P("", "tier:small", { temperature: 0, maxOutputTokens: 3000, json: true, reasoning: "off" }, { timeoutMs: 90000, retries: 1 }),
 };
 

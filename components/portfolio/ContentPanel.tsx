@@ -34,6 +34,7 @@ function ItemForm({ it, c, set, groups }: { it: PItem; c: PortfolioContent; set:
           {[undefined, ...LEVELS].map((l) => <button key={l ?? "none"} role="radio" aria-checked={it.level === l} onClick={() => up({ level: l })} className={cn("rounded-md px-1 py-1 capitalize", it.level === l ? "bg-panel2 text-text" : "text-faint hover:text-text")}>{l ? l.slice(0, 5) + (l.length > 5 ? "." : "") : "none"}</button>)}
         </div>
       </div>
+      <label className="flex items-center gap-2 text-[12px] text-mute"><input type="checkbox" checked={!it.noVerify} onChange={(e) => up({ noVerify: e.target.checked ? undefined : true })} className="accent-[var(--color-accent)]" />Practice-verified mark{it.verified ? <span className="text-ok">: {it.verified}</span> : <span className="text-faint"> (shows when your practice proves it)</span>}</label>
       {groups.length > 1 && <label className={lbl}>Group<select className={inp} value={groups.find((g) => g.items.some((x) => x.id === it.id))?.id} onChange={(e) => set(moveItemTo(c, it.id, e.target.value))}>{groups.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}</select></label>}
     </div>
   );
@@ -106,11 +107,13 @@ function SectionBlock({ s, c, set, i, n, nested, groups }: { s: PSection; c: Por
 
 const ADDABLE: SectionKind[] = ["about", "experience", "projects", "skills", "education", "certifications", "links", "custom"];
 
-export function ContentPanel({ c, set }: { c: PortfolioContent; set: Set }) {
+export function ContentPanel({ c, set, onAddSource, onStats }: { c: PortfolioContent; set: Set; onAddSource?: () => void; onStats?: () => void }) {
   const [kind, setKind] = useState<SectionKind>("custom");
   const skillGroups = c.sections.filter((s) => s.kind === "skills").flatMap((s) => (s.subsections.length ? s.subsections : [s]));
   return (
     <div className="grid gap-4">
+      <p className="text-[11.5px] text-faint">Tip: click any text on the preview to edit it there; hover a row for its tools, or drag it.</p>
+      {onAddSource && <button onClick={onAddSource} className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-[12.5px] text-mute hover:border-accent/50 hover:text-text"><Plus size={13} />Add from a document or text</button>}
       <section className="grid gap-2">
         <div className="eyebrow">Intro</div>
         <div className="grid grid-cols-2 gap-2"><Field label="Name" value={c.name} onChange={(v) => set(setHeader(c, { name: v }))} /><Field label="Role" value={c.headline} onChange={(v) => set(setHeader(c, { headline: v }))} /></div>
@@ -138,7 +141,10 @@ export function ContentPanel({ c, set }: { c: PortfolioContent; set: Set }) {
             <button className={cn(iconBtn, "hover:text-bad")} aria-label="Remove number" onClick={() => set(setHeader(c, { stats: c.stats.filter((_, k) => k !== i) }))}><Trash2 size={13} /></button>
           </div>
         ))}
-        {c.stats.length < 4 && <button onClick={() => set(setHeader(c, { stats: [...c.stats, { value: "10k", label: "users" }] }))} className="w-fit text-[12px] text-accent hover:underline">+ Add a number</button>}
+        <div className="flex gap-3">
+          {c.stats.length < 4 && <button onClick={() => set(setHeader(c, { stats: [...c.stats, { value: "10k", label: "users" }] }))} className="w-fit text-[12px] text-accent hover:underline">+ Add a number</button>}
+          {c.stats.length < 4 && onStats && <button onClick={onStats} className="w-fit text-[12px] text-accent hover:underline">Suggest numbers from my experience</button>}
+        </div>
       </section>
       <section className="grid gap-2">
         <div className="eyebrow">Sections</div>
