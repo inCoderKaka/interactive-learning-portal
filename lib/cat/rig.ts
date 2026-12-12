@@ -135,19 +135,28 @@ const tri = (a: V, b: V, c: V, r: number, k: number, ink: number): Prim => ({ d:
 
 /** Head-local shapes (x toward the nose, origin at the skull's centre; the frame scales them to centimetres). */
 const HINGE: V = [-1.0, -1.0];
-const EAR_PIVOT: V = [-0.7, 2.9];
+/** Ear in head space: the base corners stay rooted on the skull. Flattening (0 → 1) doesn't rotate the whole ear (that
+ * lifted its back corner off the skull); like a real cat's ear turning outward and back, the tip lowers backward and the
+ * ear looks shorter from the side. `dx` shifts the far ear forward, `k` scales its height. */
+const EAR_FRONT: V = [0.95, 2.7], EAR_BACK: V = [-2.3, 2.35];
+function earLocal(ears: number, dx = 0, k = 1): { front: V; back: V; tip: V; at: (u: number, h: number) => V } {
+  const front: V = [EAR_FRONT[0] + dx, EAR_FRONT[1]], back: V = [EAR_BACK[0] + dx, EAR_BACK[1]];
+  const mid: V = [(front[0] + back[0]) / 2, (front[1] + back[1]) / 2];
+  const lean = -1.5 - 60 * ears;                   // degrees from upright: upright at rest (as approved), back when flattened
+  const h = 3.38 * k * (1 - 0.45 * ears);          // looks shorter as it turns outward
+  const up = dir(90 + lean);
+  const tip: V = [mid[0] + up[0] * h, mid[1] + up[1] * h];
+  // a point inside the ear: u along the base (0 = front, 1 = back), hh from the base (0) to the tip (1)
+  const at = (u: number, hh: number): V => lerp(lerp(front, back, u), tip, hh);
+  return { front, back, tip, at };
+}
 function headPrims(s: Skeleton): { prims: Prim[]; farEar: Prim[] } {
   const f = s.headF, H = (x: number, y: number) => toWorld(f, [x, y]);
   const jaw = s.pose.jaw ?? 0, ears = s.pose.ears ?? 0;
   const J = (x: number, y: number) => add(H(...HINGE), rot(sub(H(x, y), H(...HINGE)), -jaw * 26)); // jaw swings down
-  // ear: base on the crown, tip up; flattening rotates it back and down around its base
-  const ear = (dx: number, k: number) => {
-    const pivot = H(EAR_PIVOT[0] + dx, EAR_PIVOT[1]);
-    const R = (x: number, y: number) => add(pivot, rot(sub(H(x + dx, y), pivot), -ears * 62));
-    return [R(0.95, 2.7), R(-2.3, 2.35), R(-0.75, 2.6 + 3.3 * k)] as const;
-  };
-  const [ea, eb, ec] = ear(0, 1);
-  const [fa, fb, fc] = ear(0.6, 0.94);
+  const near = earLocal(ears), far = earLocal(ears, 0.6, 0.94);
+  const [ea, eb, ec] = [H(...near.front), H(...near.back), H(...near.tip)];
+  const [fa, fb, fc] = [H(...far.front), H(...far.back), H(...far.tip)];
   return {
     prims: [
       ...tag("cranium", [cone(H(-1.3, 0.5), H(0.3, 0.7), 2.75, 2.65, 0.9, 0.62, 0.58)]), // cranium (longer than tall, not a circle)
@@ -155,7 +164,7 @@ function headPrims(s: Skeleton): { prims: Prim[]; farEar: Prim[] } {
       cone(H(1.9, -0.85), H(2.55, -1.0), 1.35, 1.0, 0.6, 0.48, 0.42),  // short muzzle, nose leather at the tip
       ...tag("cheek", [cone(H(-1.5, -0.9), H(1.2, -1.5), 2.3, 1.35, 1.3, 0.54, 0.46)]), // cheek and jowl
       ...tag("jaw", [cone(J(-0.6, -1.85), J(2.3, -2.0), 1.05, 0.6, 0.9, 0.46, 0.4)]), // lower jaw and chin
-      tri(ea, eb, ec, 0.34, 1.0, 0.42),                                  // near ear
+      tri(ea, eb, ec, 0.34, 1.3, 0.42),                                  // near ear
     ],
     farEar: [tri(fa, fb, fc, 0.26, 0.4, 0.34)],
   };
@@ -322,9 +331,8 @@ function details(s: Skeleton): Line[] {
     out.push({ pts: [o, add(add(o, mul(d1, 2.6)), mul(perp(d1), 0.25 * side)), add(add(o, mul(d1, 5.0)), mul(perp(d1), 0.1 * side))], w: 0.1, taper: [0.1, 0.9], min: 0.02 });
   }
   // inner ear line, parallel to the front edge
-  const pivot = H(...EAR_PIVOT);
-  const E = (x: number, y: number) => add(pivot, rot(sub(H(x, y), pivot), -ears * 62));
-  out.push({ pts: [E(0.35, 3.05), E(0.0, 4.3), E(-0.55, 5.35)], w: 0.18, taper: [0.4, 0.4] });
+  const el = earLocal(ears);
+  out.push({ pts: [H(...el.at(0.2, 0.12)), H(...el.at(0.3, 0.5)), H(...el.at(0.4, 0.82))], w: 0.18, taper: [0.4, 0.4] });
   // haunch: the front of the thigh sweeping up from the knee toward the rump
   const [hip, knee] = s.legs.hn;
   const tA = norm(sub(s.spine[1], s.spine[0]));
