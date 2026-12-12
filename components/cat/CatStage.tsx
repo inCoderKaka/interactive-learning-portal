@@ -2,7 +2,7 @@
 // A live cartoon cat on a strip of ground (req6 §5.3–5.4). The SVG elements are created once; every animation frame
 // the current behaviour gives a pose, the pose gives a frame of paths (lib/cat/toon.ts, well under a millisecond), and
 // the paths are written straight into the same elements. Blends between behaviours ease over a few hundred ms, the cat
-// turns with a short squash instead of a mirror-flip, planted paws don't slide, and the loop pauses with the tab.
+// turns with a quick flip (it never squashes or stretches), planted paws don't slide, and the loop pauses with the tab.
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import { COAT, coatMarks, type CatCoat, type Mark } from "@/lib/cat/coat";
 import { clip, ease, lerpPose, pickNext, type Behaviour } from "@/lib/cat/motion";
@@ -29,7 +29,7 @@ export function CatStage({ coat = "none", ink, bg, width, height = 190, behaviou
   cfg.current = { behaviours, auto, slow, coat, onBehaviour, onFrameMs };
   const scale = height / 46;                  // px per cm: the stage shows 46 cm of height
   const W = width / scale;
-  const eng = useRef({ x: W * 0.35, facing: 1 as 1 | -1, turn: null as null | { at: number; from: 1 | -1 }, t: 0, s: 0, c: clip("stand"), from: STAND as Pose, cur: STAND as Pose, last: null as Behaviour | null, queued: null as Behaviour | null, ptr: null as null | [number, number], engaged: false });
+  const eng = useRef({ x: W * 0.35, facing: 1 as 1 | -1, turn: null as null | { at: number; from: 1 | -1 }, clock: 0, t: 0, s: 0, c: clip("stand"), from: STAND as Pose, cur: STAND as Pose, last: null as Behaviour | null, queued: null as Behaviour | null, ptr: null as null | [number, number], engaged: false });
 
   useImperativeHandle(ref, () => ({ play: (b) => { eng.current.queued = b; } }), []);
 
@@ -49,7 +49,7 @@ export function CatStage({ coat = "none", ink, bg, width, height = 190, behaviou
       const e = eng.current;
       // walks, runs and pounces head for the side with more room; the run and the leap are planned to stop before it
       let face = e.facing;
-      if (b === "walk" || b === "run" || b === "pounce") { face = e.x < W / 2 ? 1 : -1; if (face !== e.facing && !e.turn) e.turn = { at: e.t, from: e.facing }; }
+      if (b === "walk" || b === "run" || b === "pounce") { face = e.x < W / 2 ? 1 : -1; if (face !== e.facing && !e.turn) e.turn = { at: e.clock, from: e.facing }; }
       const room = (face > 0 ? W - e.x : e.x) - HALF - 4;
       e.from = e.cur; e.c = clip(b, Math.random, { room }); e.t = 0; e.s = 0; e.last = b;
       cfg.current.onBehaviour?.(b);
@@ -61,7 +61,9 @@ export function CatStage({ coat = "none", ink, bg, width, height = 190, behaviou
       prev = now;
       const t0 = performance.now();
       e.t += dt;
-      const turn = (to: 1 | -1) => { if (to !== e.facing && !e.turn) e.turn = { at: e.t, from: e.facing }; };
+      // turns run on their own clock: a behaviour starting mid-turn resets e.t, which must not stretch the turn out
+      e.clock += dt;
+      const turn = (to: 1 | -1) => { if (to !== e.facing && !e.turn) e.turn = { at: e.clock, from: e.facing }; };
       // cursor: within ~120 px it turns to face it and swats 4–5 times, then sits and purrs until it moves past ~160 px
       if (e.ptr) {
         const dpx = Math.abs(e.ptr[0] - e.x) * scale;
@@ -77,18 +79,20 @@ export function CatStage({ coat = "none", ink, bg, width, height = 190, behaviou
         const next = e.c.then ?? (e.engaged ? "sit" : c.auto ? pickNext(c.behaviours, e.last) : e.c.name === "walk" || e.c.name === "run" ? "stand" : e.c.name);
         start(next);
       }
-      // the turn: squash through zero, swap facing halfway
-      let sx: number = e.facing;
+      // the turn: a short pause with a clean flip halfway; the body keeps its size and shape throughout
       if (e.turn) {
-        const u = (e.t - e.turn.at) / TURN_MS;
+        const u = (e.clock - e.turn.at) / TURN_MS;
+        if (u >= 0.5) e.facing = (-e.turn.from) as 1 | -1;
         if (u >= 1) e.turn = null;
-        else { if (u >= 0.5) e.facing = (-e.turn.from) as 1 | -1; sx = e.facing * (1 - 0.22 * Math.sin(u * Math.PI)); }
       }
-      // move (not mid-turn), turning before an edge
+      const sx: number = e.facing;
+      // move (not mid-turn), turning before an edge. A clip that plans its distance (the run) moves the cat by exactly
+      // that distance, so the paws it plants stay on the same spot of ground
       const v = e.c.speed?.(e.t) ?? 0;
-      if (v && !e.turn) {
-        e.x += ((v * dt) / 1000) * e.facing;
-        e.s += (v * dt) / 1000;
+      const ds = e.c.dist ? e.c.dist(e.t) - e.c.dist(Math.max(0, e.t - dt)) : (v * dt) / 1000;
+      if (ds > 0 && !e.turn) {
+        e.x += ds * e.facing;
+        e.s += ds;
         const ahead = e.x + e.facing * HALF;
         if ((ahead > W - 2 || ahead < 2) && !(e.c.lift?.(e.t) ?? 0)) turn((-e.facing) as 1 | -1);
       }
@@ -96,8 +100,7 @@ export function CatStage({ coat = "none", ink, bg, width, height = 190, behaviou
       // pose: blend in from the previous pose
       const target = e.c.pose(e.t, e.s);
       e.cur = e.t < e.c.blend ? lerpPose(e.from, target, ease(e.t / e.c.blend)) : target;
-      const sxs = sx;
-      el.cat.setAttribute("transform", `translate(${e.x.toFixed(2)} ${(-(e.c.lift?.(e.t) ?? 0)).toFixed(2)}) scale(${sxs.toFixed(3)} 1) translate(${-CENTER} 0)`);
+      el.cat.setAttribute("transform", `translate(${e.x.toFixed(2)} ${(-(e.c.lift?.(e.t) ?? 0)).toFixed(2)}) scale(${sx} 1) translate(${-CENTER} 0)`);
       const fr = toonFrame(e.cur);
       fr.far.forEach((d, i) => { set(el.farS[i], d); set(el.farF[i], d); set(el.clipFar[i], d); });
       fr.near.forEach((d, i) => { set(el.nearS[i], d); set(el.nearF[i], d); set(el.clipNear[i], d); });

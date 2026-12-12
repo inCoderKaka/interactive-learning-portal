@@ -1,56 +1,15 @@
 // Motion (req6 §5.2–5.4): pose blending, behaviours with exact timings, and the equal-chance scheduler. Pure functions
 // of time, so the stage, tests and the review page all agree. Everything is in milliseconds and centimetres.
-import { gallopAt, gallopStride, walk } from "./gait.ts";
+import { ease, lerpPose, tailAngles } from "./blend.ts";
+import { walk } from "./gait.ts";
+import { runPlan } from "./run.ts";
 import { POSES, STAND } from "./poses.ts";
-import type { LegPose, Pose } from "./rig.ts";
-import { DIM } from "./rig.ts";
+import type { Pose } from "./rig.ts";
 import { TOON } from "./toon.ts";
 
 const P = Object.fromEntries(POSES.map((p) => [p.id, p.pose])) as Record<string, Pose>;
-const lookBack = POSES.find((p) => p.id === "look-back")!.pose;
 
-// ---- blending ----
-
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const mixAngle = (a: number, b: number, t: number) => { let d = ((b - a) % 360 + 540) % 360 - 180; if (!Number.isFinite(d)) d = 0; return a + d * t; };
-export const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-
-/** Absolute angle of each tail segment, as solve() computes them. */
-export function tailAngles(p: Pose): number[] {
-  const out: number[] = [];
-  let ang = p.tail.base;
-  for (let i = 0; i < DIM.tailN; i++) {
-    const t = i / (DIM.tailN - 1);
-    if ("bends" in p.tail) ang += p.tail.bends[i] ?? 0;
-    else ang += (i ? p.tail.bend : 0) + (p.tail.curl ?? 0) * t * t * t + (p.tail.wave ?? 0) * Math.sin((p.tail.phase ?? 0) - t * 3) * t;
-    out.push(ang);
-  }
-  return out;
-}
-
-const legMix = (a: LegPose, b: LegPose, t: number): LegPose => ({
-  paw: [mix(a.paw[0], b.paw[0], t), mix(a.paw[1], b.paw[1], t)], low: mixAngle(a.low, b.low, t), toe: mixAngle(a.toe ?? 0, b.toe ?? 0, t),
-});
-
-/** Blend two poses. Discrete choices (head looking back, tail in front) switch halfway. */
-export function lerpPose(a: Pose, b: Pose, t: number): Pose {
-  if (t <= 0) return a;
-  if (t >= 1) return b;
-  const ta = tailAngles(a), tb = tailAngles(b);
-  const abs = ta.map((x, i) => mixAngle(x, tb[i], t));
-  return {
-    rump: [mix(a.rump[0], b.rump[0], t), mix(a.rump[1], b.rump[1], t)],
-    withers: [mix(a.withers[0], b.withers[0], t), mix(a.withers[1], b.withers[1], t)],
-    arch: mix(a.arch ?? 0, b.arch ?? 0, t), chest: mix(a.chest ?? 1, b.chest ?? 1, t),
-    scapNear: mix(a.scapNear ?? 28, b.scapNear ?? 28, t), scapFar: mix(a.scapFar ?? 28, b.scapFar ?? 28, t),
-    neck: mixAngle(a.neck, b.neck, t), head: mixAngle(a.head, b.head, t),
-    eye: mix(a.eye ?? 1, b.eye ?? 1, t), jaw: mix(a.jaw ?? 0, b.jaw ?? 0, t), ears: mix(a.ears ?? 0, b.ears ?? 0, t),
-    lookBack: t < 0.5 ? a.lookBack : b.lookBack,
-    tailZ: t < 0.5 ? a.tailZ : b.tailZ,
-    tail: { base: 0, bends: abs.map((x, i) => (i ? x - abs[i - 1] : x)) },
-    legs: { fn: legMix(a.legs.fn, b.legs.fn, t), ff: legMix(a.legs.ff, b.legs.ff, t), hn: legMix(a.legs.hn, b.legs.hn, t), hf: legMix(a.legs.hf, b.legs.hf, t) },
-  };
-}
+export { ease, lerpPose, tailAngles };
 
 // ---- living details: breathing, blinking, tail ----
 
@@ -86,6 +45,8 @@ export interface Clip {
   pose: (t: number, s: number) => Pose;
   /** Forward speed (cm/s, in the facing direction) at time t. */
   speed?: (t: number) => number;
+  /** Distance travelled (cm) by time t, when the clip plans it exactly; the stage then moves by this, not by speed. */
+  dist?: (t: number) => number;
   /** Height of the whole cat off the ground (cm) at time t: the pounce's flight. */
   lift?: (t: number) => number;
   /** The clip that always follows (sleep → stretch). */
@@ -98,40 +59,6 @@ export const WALK_SPEED = (STRIDE * TOON.k) / ((DUTY * WALK_T) / 1000);
 
 /** World length of one walk stride (cm, cartoon scale): a stance paw slides back STRIDE·k over DUTY of the cycle. */
 export const WALK_WORLD = (STRIDE * TOON.k) / DUTY;
-
-/**
- * The run, planned like a real sprint over the room available ahead (cm): a startle, a push-off with a hard
- * acceleration, a cruise, then braking at a slightly gentler deceleration (paws grip, the body pitches back) to a stop
- * before the edge, then a look back over the shoulder. Speed, distance and stride phase are integrated together so the
- * gallop's planted paws stay put on the ground throughout.
- */
-export function runPlan(room: number) {
-  const STARTLE = 300, LOOK = 1000, A_UP = 460, A_DN = 380, V_MAX = 115;
-  const D = Math.max(20, room);
-  let v = V_MAX;
-  if ((v * v) / (2 * A_UP) + (v * v) / (2 * A_DN) > D) v = Math.sqrt((2 * D * A_UP * A_DN) / (A_UP + A_DN));
-  const t1 = (v / A_UP) * 1000, d1 = (v * v) / (2 * A_UP), d3 = (v * v) / (2 * A_DN), t3 = (v / A_DN) * 1000;
-  const t2 = (Math.max(0, D - d1 - d3) / v) * 1000;
-  const run = t1 + t2 + t3, dur = STARTLE + run + LOOK;
-  const speedAt = (t: number) => {
-    const u = t - STARTLE;
-    if (u <= 0 || u >= run) return 0;
-    if (u < t1) return A_UP * (u / 1000);
-    if (u < t1 + t2) return v;
-    return Math.max(0, v - A_DN * ((u - t1 - t2) / 1000));
-  };
-  // integrate stride phase over distance with a speed-dependent stride length
-  const STEP = 4, n = Math.ceil(dur / STEP) + 1, phase = new Float32Array(n);
-  for (let i = 1; i < n; i++) { const sp = speedAt(i * STEP); phase[i] = phase[i - 1] + ((sp * STEP) / 1000) / (gallopStride() * TOON.k); }
-  const phaseAt = (t: number) => { const i = Math.min(n - 2, Math.max(0, Math.floor(t / STEP))); const f = t / STEP - i; return phase[i] + (phase[i + 1] - phase[i]) * f; };
-  return { dur, speedAt, phaseAt, t1, t2, t3, STARTLE, LOOK, vMax: v, run };
-}
-
-const BRAKE: Pose = {
-  rump: [0, 17.2], withers: [23.5, 19.4], arch: 0.6, scapNear: 40, scapFar: 40, neck: 48, head: -6, ears: 0.3,
-  tail: { base: 190, bend: 3, curl: 18 },
-  legs: { hn: { paw: [9.5, 0], low: 112 }, hf: { paw: [8, 0], low: 112 }, fn: { paw: [31.5, 0], low: 70, toe: 10 }, ff: { paw: [30, 0], low: 70, toe: 10 } },
-};
 
 /** Eased blend through a list of [time ms, pose] keys. */
 function keys(t: number, k: [number, Pose][]): Pose {
@@ -194,23 +121,9 @@ export function clip(name: Behaviour, rand: () => number = Math.random, ctx: { r
       };
     }
     case "run": {
+      // footfall-built sprint: see run.ts. The stage moves the cat by the plan's own distance, so paws match the ground
       const plan = runPlan(ctx.room ?? 120);
-      const { STARTLE, run } = plan;
-      return {
-        name, dur: plan.dur, blend: 200,
-        pose: (t) => {
-          if (t < STARTLE) return P.startle;
-          const v = plan.speedAt(t);
-          const g = gallopAt(plan.phaseAt(t), gallopStride());
-          if (t < STARTLE + 160) return lerpPose(P.startle, g, ease((t - STARTLE) / 160)); // push off
-          const u = t - STARTLE;
-          // braking: below ~30 cm/s the stride gives way to braced legs, front paws ahead, body pitched back
-          if (u >= run - 1) return lerpPose(BRAKE, lookBack, ease(Math.min(1, (u - run) / 350)));
-          const brake = u > plan.t1 + plan.t2 ? Math.max(0, 1 - v / 30) : 0;
-          return brake > 0 ? lerpPose(g, BRAKE, ease(brake)) : g;
-        },
-        speed: plan.speedAt,
-      };
+      return { name, dur: plan.dur, blend: 200, pose: (t) => plan.pose(t), speed: plan.speedAt, dist: plan.distAt };
     }
     case "swat": return {
       name, dur, blend: 300,
@@ -232,3 +145,5 @@ export function pickNext(enabled: readonly Behaviour[], last: Behaviour | null, 
   if (!pool.length) return enabled[0] ?? "sit";
   return pool[Math.floor(rand() * pool.length) % pool.length];
 }
+
+export { runPlan };

@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { BEHAVIOURS, clip, lerpPose, pickNext, runPlan, WALK_SPEED, WALK_WORLD, type Behaviour } from "./motion.ts";
 import { POSES, STAND } from "./poses.ts";
 import { toonFrame, toonSkeleton } from "./toon.ts";
-import { gallopAt, gallopStride, walk } from "./gait.ts";
+import { walk } from "./gait.ts";
+import { cadence, RUN } from "./run.ts";
+import { DIM, solve } from "./rig.ts";
 
 const seq = (vals: number[]) => { let i = 0; return () => vals[i++ % vals.length]; };
 
@@ -64,21 +66,49 @@ test("the run obeys its plan: starts and ends at rest, never exceeds its top spe
     const p = runPlan(room);
     assert.equal(p.speedAt(0), 0);
     assert.equal(p.speedAt(p.dur - 1), 0);
-    let s = 0, prev = 0, maxAcc = 0;
-    for (let t = 0; t < p.dur; t += 2) { const v = p.speedAt(t); s += (v * 2) / 1000; maxAcc = Math.max(maxAcc, Math.abs(v - prev) / 0.002); prev = v; assert.ok(v <= 115.0001); }
-    assert.ok(s <= Math.max(20, room) + 0.5, `ran ${s.toFixed(1)} cm in ${room}`);
+    let prev = 0, maxAcc = 0;
+    for (let t = 0; t < p.dur; t += 2) { const v = p.speedAt(t); maxAcc = Math.max(maxAcc, Math.abs(v - prev) / 0.002); prev = v; assert.ok(v <= RUN.V_MAX + 1e-6); }
+    assert.ok(p.distAt(p.dur) <= Math.max(20, room) + 0.05, `ran ${p.distAt(p.dur).toFixed(1)} cm in ${room}`);
     assert.ok(maxAcc < 470, `acceleration ${maxAcc.toFixed(0)} cm/s²`);
   }
 });
 
-test("galloping: a paw on the ground stays put while the body runs over it", () => {
+test("running: a paw on the ground never slides, from push-off through braking to the stop", () => {
+  for (const room of [30, 90, 200]) {
+    const p = runPlan(room);
+    for (const L of ["hn", "hf", "fn", "ff"] as const) {
+      let planted: number | null = null;
+      for (let t = p.STARTLE + 170; t < p.dur; t += 2) {
+        const paw = toonSkeleton(p.pose(t)).legs[L][3], x = paw[0] + p.distAt(t);
+        if (paw[1] < 1e-6) { if (planted === null) planted = x; assert.ok(Math.abs(x - planted) < 0.01, `${L} slid ${(x - planted).toFixed(3)} cm at ${t} ms (room ${room})`); }
+        else planted = null;
+      }
+    }
+  }
+});
+
+test("running: the legs keep their rhythm while the body moves, and the spine never stretches or shrinks", () => {
   const p = runPlan(200);
-  // find a moment mid-cruise where the near hind paw is planted, and follow it
-  const t0 = 300 + p.t1 + 50;
-  let s = 0; const sAt: number[] = [];
-  for (let t = 0; t <= p.dur; t += 1) { sAt.push(s); s += p.speedAt(t) / 1000; }
-  const world = (t: number) => { const leg = toonSkeleton(gallopAt(p.phaseAt(t), gallopStride())).legs.hn[3]; return { x: leg[0] + sAt[t], y: leg[1] }; };
-  let t = t0; while (world(t).y > 0.001 || world(t + 1).y > 0.001) t++;
-  const a = world(t), b = world(t + 25);
-  if (b.y === 0) assert.ok(Math.abs(a.x - b.x) < 0.6, `slid ${Math.abs(a.x - b.x).toFixed(2)} cm`);
+  for (let t = p.STARTLE; t < p.stop; t += 10) assert.ok(cadence(p.speedAt(t)) >= 2.6);
+  // no paw hangs in the air for long while the body is moving
+  for (const L of ["hn", "hf", "fn", "ff"] as const) {
+    const st = p.stances[L];
+    for (let i = 1; i < st.length; i++) if (st[i].td < p.stop) assert.ok(st[i].td - st[i - 1].lo < 360, `${L} airborne ${(st[i].td - st[i - 1].lo).toFixed(0)} ms`);
+  }
+  const len = (t: number) => { const q = p.pose(t); return q.withers[0] - q.rump[0]; };
+  for (let t = p.STARTLE + 160; t < p.tb; t += 5) assert.ok(Math.abs(len(t) - 24.5) < 1e-9, `spine ${len(t)} at ${t}`);
+});
+
+test("running: every leg reaches its paw without stretching a bone", () => {
+  for (const room of [30, 200]) {
+    const p = runPlan(room);
+    for (let t = 0; t < p.dur; t += 4) {
+      const s = solve(p.pose(t));
+      for (const L of ["hn", "hf", "fn", "ff"] as const) {
+        const [, mid, low] = s.legs[L], l2 = L[0] === "h" ? DIM.tibia : DIM.radius;
+        const d = Math.hypot(low[0] - mid[0], low[1] - mid[1]);
+        assert.ok(Math.abs(d - l2) < 0.05, `${L} at ${t} ms: lower bone ${d.toFixed(2)} vs ${l2}`);
+      }
+    }
+  }
 });

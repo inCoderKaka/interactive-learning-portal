@@ -699,6 +699,14 @@ C needs Career Phase 2 (the shared document engine). A and B do not depend on Ca
   - **Waking stretch (now 4 s, was 2.5 s):** rise, walk the front paws forward into a deep bow (chest down, rump up) with a yawn, hold with a tremble, shift forward and stretch a hind leg out behind, then stand.
   - **Physics:** walk and gallop advance their legs by distance travelled, not time, so a paw on the ground stays put at any speed, including while speeding up or braking (measured slip under 2 cm/s, from rounding). The gallop is a rotary gallop (hind pair, then fore pair, with flight), with a fixed stride length so only the cadence follows speed (a speed-dependent stride made paws slip ~11 cm/s while accelerating). The run is planned over the room ahead: 300 ms startle, push-off at 460 cm/s², cruise up to 115 cm/s, braking at 380 cm/s² with braced legs and the body pitched back, a stop before the edge, then a 1 s look back. Walks ease in and out. The pounce is a ballistic hop (a parabola, constant speed while airborne, no ground contact, capped to the room ahead, never turning mid-air). Tests cover the run plan (starts and ends at rest, top speed, acceleration limits, stops within the room) and planted paws for walk and gallop.
   - **Tail root:** around where the tail joins, the body, haunch and tail fills are painted again without outlines, so no line shows there whether the tail is behind, blended, or curled in front. The neck is now its own shape (folded into the body outline it crossed itself when the head turned far round), and every shape is wound the same way so overlapping fills never cancel.
+- **Review 6 (run glides, body stretches in width):** the root cause was a stage bug. A turn's start time was recorded on the behaviour clock just before that clock reset to zero, so the turn never ended. While stuck, the old turn squash kept oscillating (the random width stretching) and the body stopped moving while the legs kept running (the glide). Turns now run on their own clock and are a clean flip with no squash. The run was also rebuilt from footfalls (`lib/cat/run.ts`):
+  - Each paw lands at a fixed spot on the ground and stays exactly there until it lifts.
+  - The rhythm holds at 2.6–3.4 strides a second, and stride length grows with speed, so the legs never drift in slow motion.
+  - Each paw spends 42% of its stride on the ground, so the reach is longer.
+  - The body rocks with each pair of paws, and the spine keeps a constant length.
+  - Braking plants the front paws ahead and ends where a standing cat's paws go.
+  - The stage moves the cat by the plan's own distance.
+  - Tests cover paws never sliding (push-off to stop), the rhythm, a constant spine length, and legs reaching every paw.
 - **Next:** your review of the motion. Then step 3, sound (K7), then the editor options (K8).
 
 **E. Portfolio editing+ (2026-12-12, `feat/portfolio-editing`).** Built P4, P10, P11, P12, P13.
