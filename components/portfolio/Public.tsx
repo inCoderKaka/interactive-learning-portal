@@ -1,11 +1,12 @@
 "use client";
 // The visitor's side of a shared portfolio: the page, the password form, and the "not found" page.
+import Link from "next/link";
 import { useState } from "react";
 import { loadPublic } from "@/lib/portfolio/public";
 import type { PortfolioContent } from "@/lib/portfolio/model";
 import { PortfolioView } from "./View";
 
-const Footer = () => <p className="pf-footer">Made with <a href="/" className="pf-link">Ascent</a></p>;
+const Footer = () => <p className="pf-footer">Made with <Link href="/" className="pf-link">Ascent</Link></p>;
 
 export function PublicPortfolio({ content }: { content: PortfolioContent }) {
   return <PortfolioView content={content} showToggle footer={<Footer />} />;
