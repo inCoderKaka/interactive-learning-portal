@@ -12,8 +12,9 @@ import { add, mul, norm, perp, sub, type V } from "./geom.ts";
 
 /** Per part: tuft length (cm), growth direction (+1 = toward the bone's end b, −1 toward its start a), spacing between
  * tufts along the bone (cm), and density (share of slots that grow a tuft). `top` scales the density on the bone's
- * upper side (the back, for the torso). Missing parts grow no fur. */
-export const FUR: Record<string, { len: number; dir: 1 | -1; tuft: number; density: number; top?: number }> = {
+ * upper side (the back, for the torso). `fan` grows several tufts per slot, splayed, for very thick fur; `outline` thins
+ * the part's own outline underneath so the fur, not the line, defines the shape. Missing parts grow no fur. */
+export const FUR: Record<string, { len: number; dir: 1 | -1; tuft: number; density: number; top?: number; fan?: number; outline?: number }> = {
   torso: { len: 1.0, dir: -1, tuft: 2.6, density: 0.5, top: 0.25 }, // belly fluff; only a few along the back (`top`)
   chest: { len: 1.9, dir: 1, tuft: 1.25, density: 0.95 },    // the ruff, falling downward
   neck: { len: 1.5, dir: -1, tuft: 1.3, density: 0.85 },
@@ -24,7 +25,7 @@ export const FUR: Record<string, { len: number; dir: 1 | -1; tuft: number; densi
   arm: { len: 1.0, dir: 1, tuft: 1.8, density: 0.6 },
   forearm: { len: 0.6, dir: 1, tuft: 2.0, density: 0.35 },
   shin: { len: 0.7, dir: 1, tuft: 1.8, density: 0.4 },
-  tail: { len: 1.4, dir: 1, tuft: 1.5, density: 0.85 },
+  tail: { len: 2.3, dir: 1, tuft: 0.62, density: 1, fan: 3, outline: 0.3 }, // a bottle-brush: fur hides the outline
 };
 
 /** The nearest body shape: part, position along its bone (0..1), bone length, bone direction, a per-shape seed, and the
@@ -60,13 +61,22 @@ export function furTufts(loop: V[], near: (q: V) => Near, inside: (q: V) => bool
     let nrm = perp(tan);
     if (inside(add(p, mul(nrm, 0.3)))) nrm = mul(nrm, -1);
     const grow = mul(tan, Math.sign(tan[0] * m.bone[0] + tan[1] * m.bone[1]) * f.dir || 1);
-    const L = f.len * 1.35 * (0.75 + 0.5 * hash(k + 1.7));
-    const lean = 0.4 + 0.25 * hash(k + 4.1);   // how far the tuft lies over toward the growth direction
-    const base = add(p, mul(nrm, -0.15));
-    out.push({
-      pts: [add(base, mul(grow, -L * 0.25)), add(base, add(mul(nrm, L * 0.5), mul(grow, L * lean * 0.3))), add(base, add(mul(nrm, L * 0.8), mul(grow, L * lean)))],
-      w: ink(p) * 0.8, taper: [0.25, 0.65], min: 0.02,
-    });
+    const fan = f.fan ?? 1;
+    for (let j = 0; j < fan; j++) {
+      const hj = k + j * 2.9;
+      const L = f.len * 1.35 * (0.75 + 0.5 * hash(hj + 1.7)) * (1 - 0.2 * j);
+      // how far the tuft lies over toward the growth direction; a fan splays its tufts
+      const lean = 0.4 + 0.25 * hash(hj + 4.1) + (fan > 1 ? (hash(hj + 8.3) - 0.5) * 0.7 : 0);
+      // thick fur starts inside the outline so the tufts cover it
+      const base = add(add(p, mul(nrm, fan > 1 ? -0.45 : -0.15)), mul(grow, (j - (fan - 1) / 2) * 0.28));
+      out.push({
+        pts: [add(base, mul(grow, -L * 0.25)), add(base, add(mul(nrm, L * 0.5), mul(grow, L * lean * 0.3))), add(base, add(mul(nrm, L * 0.8), mul(grow, L * lean)))],
+        w: ink(p) * (fan > 1 ? 0.62 : 0.8), taper: [0.25, 0.65], min: 0.02,
+      });
+    }
   }
   return out;
 }
+
+/** How much of a part's own outline to keep under its fur (1 = all of it). */
+export const outlineScale = (part?: string) => FUR[part ?? ""]?.outline ?? 1;

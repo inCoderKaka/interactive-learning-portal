@@ -6,7 +6,7 @@ import {
   add, angleOf, clamp, contours, cubic, dir, dist, ik2, lerp, loopRibbon, mix, mul, norm, perp, polyPath, resample, rot,
   sdRoundCone, sdTriangle, smin, smoothLoop, spline, strokeRibbon, sub, toWorld, type Frame, type V,
 } from "./geom.ts";
-import { furTufts } from "./fur.ts";
+import { furTufts, outlineScale } from "./fur.ts";
 
 // ---- proportions (cm), from domestic-cat skeletal measurements ----
 export const DIM = {
@@ -268,7 +268,7 @@ function trace(prims: Prim[], box: ReturnType<typeof bounds>, cell: number, scal
   const raw = contours(f, box.x0, box.y0, box.x1, box.y1, cell);
   const loops = raw.map((l) => resample(smoothLoop(l, 5), 0.42, true)).filter((l) => l.length > 8);
   const ink = loops.map((l) => {
-    let w = l.map((q) => nearest(prims, q).ink(q) * scale);
+    let w = l.map((q) => { const p = nearest(prims, q); return p.ink(q) * scale * (fur ? outlineScale(p.part) : 1); });
     // soften width changes where two shapes meet
     for (let pass = 0; pass < 14; pass++) w = w.map((x, i) => (w[(i - 1 + w.length) % w.length] + 2 * x + w[(i + 1) % w.length]) / 4);
     let out = loopRibbon(l, w);
