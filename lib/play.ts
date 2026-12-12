@@ -75,11 +75,11 @@ const MISS_CAP = 400;
  * days out, right twice in a row clears it, wrong again resets it.
  */
 /** Listeners told about every answer (the profile records them as evidence: lib/profile/store.ts). */
-export const answerListeners = new Set<(topic: string, qid: string, ok: boolean, picked?: number) => void>();
+export const answerListeners = new Set<(e: Entry, qid: string, ok: boolean, picked?: number) => void>();
 
 export function recordAnswer(e: Entry, ok: boolean, today = todayISO(), picked?: number) {
   const id = idOf(e), ch = e.chapter ?? chapterOf(e.topic);
-  for (const f of answerListeners) { try { f(e.topic, id, ok, picked); } catch { /* a listener must never break play */ } }
+  for (const f of answerListeners) { try { f(e, id, ok, picked); } catch { /* a listener must never break play */ } }
   updatePlay((s) => {
     const prev = s.seen[id];
     const seen = { ...s.seen, [id]: [(prev?.[0] ?? 0) + (ok ? 1 : 0), (prev?.[1] ?? 0) + (ok ? 0 : 1), today] as [number, number, string] };
@@ -107,9 +107,11 @@ export function recordAnswer(e: Entry, ok: boolean, today = todayISO(), picked?:
 export function bumpWeek(f: (w: Week) => Week) { updatePlay((s) => ({ ...s, week: f(thisWeek(s)) })); }
 
 /** The mistakes deck: every entry, and those due today. */
-export function deckOf(miss: PlayState["miss"], today = todayISO()) {
+export function deckOf(miss: PlayState["miss"], today = todayISO(), first?: (id: string, m: Miss) => boolean) {
   const all = Object.entries(miss).map(([id, m]) => ({ id, ...m }));
-  const due = all.filter((m) => m.due <= today).sort((a, b) => a.due.localeCompare(b.due) || b.n - a.n);
+  // questions that test one of your common mistakes (lib/profile) come first, then the oldest due
+  const pri = (x: Miss & { id: string }) => (first?.(x.id, x) ? 0 : 1);
+  const due = all.filter((m) => m.due <= today).sort((a, b) => pri(a) - pri(b) || a.due.localeCompare(b.due) || b.n - a.n);
   return { all, due };
 }
 export const missEntries = (ms: (Miss & { id: string })[]): Entry[] => ms.map((m) => ({ ...m.e, id: m.id }));

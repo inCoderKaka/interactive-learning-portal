@@ -16,6 +16,7 @@ import type { Quiz } from "@/lib/types";
 import { Warmup } from "@/components/play/Warmup";
 import { kindLabel } from "@/components/TodayTrail";
 import { CareerTodayLine } from "@/components/career/TodayLine";
+import { ProfileTodayLine } from "@/components/profile/TodayFocus";
 
 function WarmUp() {
   const progress = useStore((s) => s.progress);
@@ -106,6 +107,7 @@ export default function Today() {
   return (
     <div className="space-y-6">
       <CareerTodayLine />
+      <ProfileTodayLine />
       <header className="flex flex-wrap items-end justify-between gap-4 animate-rise">
         <div>
           <div className="eyebrow mb-2">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })} · Day {dayNo} of {s.settings.weeks * 7}</div>
