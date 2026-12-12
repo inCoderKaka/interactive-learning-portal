@@ -5,7 +5,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { Command } from "cmdk";
 import confetti from "canvas-confetti";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { BarChart3, Briefcase, CalendarRange, MessageSquarePlus, CloudOff, Flame, Gamepad2, Home, Layers, LogIn, Mic, NotebookPen, RefreshCw, Search, Settings as Cog, Sparkles, Mountain } from "lucide-react";
+import { BarChart3, Briefcase, CalendarRange, MessageSquarePlus, CloudOff, Flame, Gamepad2, Home, Layers, LogIn, Mic, NotebookPen, RefreshCw, Search, Settings as Cog, Sparkles, Mountain, UserRound } from "lucide-react";
 import { useStore, selectXp } from "@/lib/store";
 import { BookingBanner } from "@/components/interview/BookingBanner";
 import { levelOf, streakOf } from "@/lib/gamify";
@@ -35,6 +35,7 @@ const NAV = [
   { href: "/progress", label: "Progress", icon: BarChart3 },
   { href: "/settings", label: "Settings", icon: Cog },
 ];
+const PALETTE_EXTRA = [{ href: "/profile", label: "Profile", icon: UserRound }];
 
 function Palette({ open, setOpen }: { open: boolean; setOpen: (b: boolean) => void }) {
   const items = useItems();
@@ -55,7 +56,7 @@ function Palette({ open, setOpen }: { open: boolean; setOpen: (b: boolean) => vo
               <Command.List className="max-h-[50vh] overflow-y-auto p-2">
                 <Command.Empty className="px-3 py-8 text-center text-sm text-mute">Nothing matches. Try a LeetCode number or a pattern name.</Command.Empty>
                 <Command.Group heading="Pages" className="text-[11px] uppercase tracking-widest text-faint [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2">
-                  {NAV.map((n) => (
+                  {[...NAV, ...PALETTE_EXTRA].map((n) => (
                     <Command.Item key={n.href} value={`page ${n.label}`} onSelect={() => go(n.href)} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm normal-case tracking-normal text-text data-[selected=true]:bg-panel2">
                       <n.icon size={15} className="text-mute" />{n.label}
                     </Command.Item>
@@ -158,13 +159,14 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <div className="mt-auto space-y-3">
-          <div className="card flex items-center gap-3 p-3">
+          <Link href="/profile" title="Your profile" className="card card-hover flex items-center gap-3 p-3">
             <Ring value={lvl.pct} size={46} stroke={4}>{lvl.level}</Ring>
             <div className="min-w-0">
               <div className="truncate text-sm font-semibold">{lvl.rank}</div>
               <div className="num text-[12px] text-mute">{xp} XP · {lvl.next - xp} to next</div>
+              <div className="text-[11.5px] text-accent">Your profile</div>
             </div>
-          </div>
+          </Link>
           {user ? (
             <Link href="/settings" className="block truncate px-2 text-[12px] text-faint hover:text-mute">{syncing ? "Syncing… " : "Synced · "}{user.email}</Link>
           ) : (
