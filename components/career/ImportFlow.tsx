@@ -6,7 +6,8 @@ import { useMemo, useRef, useState } from "react";
 import { ArrowRight, Check, FileUp, Loader2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { aiReady } from "@/lib/ai";
-import { careerConfig, type ImportSource } from "@/lib/career/config";
+import { useCareerConfig } from "@/lib/career/useConfig";
+import { type ImportSource } from "@/lib/career/config";
 import { readImport, SOURCE_UI, type ImportInput, type ImportRead } from "@/lib/career/import/run";
 import { applyPlan, planImport, resolve, shownItems, type PlanItem } from "@/lib/career/merge";
 import { fieldLabel, titleOf } from "@/lib/career/forms";
@@ -39,7 +40,7 @@ const KIND_LABEL: Record<PlanItem["kind"], { label: string; cls: string }> = {
 };
 
 export function ImportFlow({ initial }: { initial?: ImportSource }) {
-  const cfg = careerConfig();
+  const cfg = useCareerConfig();
   const settings = useStore((s) => s.settings);
   const facts = useFacts((s) => s.facts);
   const write = useFacts((s) => s.write);
@@ -123,7 +124,7 @@ export function ImportFlow({ initial }: { initial?: ImportSource }) {
 }
 
 function Review({ read, plan, setPlan, onDone, onBack }: { read: ImportRead; plan: PlanItem[]; setPlan: (p: PlanItem[]) => void; onDone: (n: number) => void; onBack: () => void }) {
-  const cfg = careerConfig();
+  const cfg = useCareerConfig();
   const shown = useMemo(() => shownItems(plan, cfg.importReview), [plan, cfg.importReview]);
   const same = plan.filter((i) => i.kind === "same").length;
   const chosen = plan.filter((i) => i.accept && i.kind !== "same").length;

@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Check, Circle, X } from "lucide-react";
+import { Check, Circle, Settings2, X } from "lucide-react";
 import { careerConfig, type CareerTab } from "@/lib/career/config";
 import { importsOf, useFacts } from "@/lib/career/store";
 import { initDocs, useDocs } from "@/lib/career/docs";
@@ -68,7 +68,8 @@ export function CareerShell({ children }: { children: ReactNode }) {
   const active = tabs.find((t) => (t.href === "/career" ? path === "/career" : path.startsWith(t.href)))?.id;
   return (
     <div>
-      <PageHead eyebrow="Career" title="Your job hunt toolkit" sub="Tools that work alongside any auto-apply service: your details in one place, the right keywords, tailored resumes, and a strong LinkedIn." />
+      <PageHead eyebrow="Career" title="Your job hunt toolkit" sub="Tools that work alongside any auto-apply service: your details in one place, the right keywords, tailored resumes, and a strong LinkedIn."
+        right={<Link href="/settings#career" aria-label="Career settings" title="Career settings" className="grid h-9 w-9 place-items-center rounded-lg border border-line text-mute hover:border-accent/50 hover:text-text"><Settings2 size={16} /></Link>} />
       <Checklist />
       <nav aria-label="Career sections" className="mb-7 flex gap-1 overflow-x-auto rounded-xl border border-line bg-panel p-1">
         {tabs.map((t) => (

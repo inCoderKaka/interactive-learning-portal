@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { aiReady } from "@/lib/ai";
+import { useCareerConfig } from "@/lib/career/useConfig";
 import { careerConfig } from "@/lib/career/config";
 import { draftProfileText } from "@/lib/career/ai";
 import { useFacts } from "@/lib/career/store";
@@ -41,7 +42,7 @@ function useKeywords(): { keywords: Keyword[]; backed: (k: Keyword) => boolean; 
 }
 
 export function Profiles() {
-  const cfg = careerConfig();
+  const cfg = useCareerConfig();
   const [p, setP] = useState<Platform>(cfg.platforms[0]);
   useEffect(() => { useProfiles.getState().init(); useTargets.getState().init(); useFacts.getState().init(); }, []);
   const kw = useKeywords();

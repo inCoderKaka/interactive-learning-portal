@@ -33,7 +33,7 @@ export const ackInbox = (clips: string[], answers: string[]) => post({ type: "ac
 
 const b64 = (u8: Uint8Array) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
 
-export function payload(facts: Fact[], resumes: { id: string; title: string; fileName: string; pdf: Uint8Array }[]) {
+export function payload(facts: Fact[], resumes: { id: string; title: string; fileName: string; pdf: Uint8Array }[], opts: { remember: boolean } = { remember: true }) {
   const act = facts.filter((f) => f.status === "active");
   const field = (s: "basics" | "apply", n: string) => (act.find((f) => f.section === s && (f.data as FieldData).field === n)?.data as FieldData | undefined)?.value ?? "";
   const links = act.filter((f) => f.section === "link").map((f) => f.data as SectionData["link"]);
@@ -42,6 +42,7 @@ export function payload(facts: Fact[], resumes: { id: string; title: string; fil
   const edu = act.find((f) => f.section === "education")?.data as SectionData["education"] | undefined;
   return {
     v: 1,
+    remember: opts.remember, // Settings → Career → "Remember typed answers"
     basics: { name: field("basics", "name"), email: field("basics", "email"), phone: field("basics", "phone"), location: field("basics", "location"), headline: field("basics", "headline") },
     apply: Object.fromEntries(["notice", "currentCtc", "expectedCtc", "workAuth", "relocate", "locations"].map((k) => [k, field("apply", k)])),
     links: { linkedin: links.find((l) => /linkedin/i.test(l.url))?.url ?? "", github: links.find((l) => /github/i.test(l.url))?.url ?? "", website: links.find((l) => !/linkedin|github/i.test(l.url))?.url ?? "" },

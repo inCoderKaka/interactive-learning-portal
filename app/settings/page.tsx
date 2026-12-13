@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AudioLines, Building2, MessageSquare, Users, CalendarRange, Check, Cloud, Download, EyeOff, FileUp, KeyRound, LogOut, PlugZap, RefreshCw, Shapes, Trash2, UserRound } from "lucide-react";
+import { AudioLines, Briefcase, Building2, Fingerprint, MessageSquare, Users, CalendarRange, Check, Cloud, Download, EyeOff, FileUp, KeyRound, LogOut, PlugZap, RefreshCw, Shapes, Trash2, UserRound } from "lucide-react";
 import { DEFAULT_VISUALS } from "@/components/viz/Frame";
 import { vizTitle } from "@/components/viz";
 import { useStore } from "@/lib/store";
@@ -11,6 +11,7 @@ import { cloudEnabled } from "@/lib/supabase";
 import { LANGS, Spinner } from "@/components/Work";
 import { AiSettingsPanel } from "@/components/interview/AiSettingsPanel";
 import { CompanyFocus } from "@/components/CompanyFocus";
+import { CareerSettings } from "@/components/career/CareerSettings";
 import { CommunitySettings, PromptSettings } from "@/components/chat/PromptSettings";
 import { Button, PageHead, Pill, cn } from "@/components/ui";
 import type { Settings } from "@/lib/types";
@@ -191,6 +192,14 @@ export default function SettingsPage() {
       </Section>
 
       <VisualSettings />
+
+      <Section id="career" icon={Briefcase} title="Career" sub="Your region, how imports and AI tailoring behave, file names, application stages and the ATS checks in the resume studio.">
+        <CareerSettings />
+      </Section>
+
+      <Section id="profile" icon={Fingerprint} title="Your profile and privacy" sub="What Ascent works out about you, what it records, and how long it keeps it.">
+        <Link href="/profile?tab=privacy" className="inline-flex items-center gap-2 text-[13.5px] text-accent hover:underline">Open Profile → Privacy: the common-mistake rule, AI summary, usage insights, sensitive insights and history kept.</Link>
+      </Section>
 
       <Section icon={EyeOff} title="Practice conditions" sub="Defaults that keep practice honest. You can still toggle blind mode on any problem.">
         <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-panel2 p-4">

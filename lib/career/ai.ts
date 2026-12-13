@@ -87,7 +87,7 @@ export async function improveBullet(s: Settings, bullet: string, action: BulletA
 /** A profile section written from your facts only (C15): LinkedIn About or a role description, Naukri summary. */
 export async function draftProfileText(s: Settings, o: { kind: "linkedin-about" | "linkedin-position" | "naukri-summary"; facts: Fact[]; keywords: string[]; role?: string; cfg: CareerConfig; limit: number }, signal?: AbortSignal): Promise<string> {
   const what = o.kind === "linkedin-about" ? "the LinkedIn About section" : o.kind === "linkedin-position" ? `the LinkedIn description for the role "${o.role}"` : "the Naukri profile summary";
-  const voice = o.cfg.profileVoice === "first" ? "first person (I …)" : "third person";
+  const voice = o.cfg.profileVoice === "first" ? "first person (I …)" : `third person, using ${{ they: "they/them", she: "she/her", he: "he/him" }[o.cfg.profilePronoun]} and their name`;
   const out = await runTask(s, "career.profiles", `You write ${what} for a software engineer. Use ONLY the facts given; never invent employers, numbers or skills. Tone: ${o.cfg.profileTone}. Voice: ${voice}.
 Work in these keywords where the facts support them: ${o.keywords.join(", ") || "(none)"}.
 The first two lines must say what they do and their strongest result (LinkedIn cuts the rest behind "see more"). Short paragraphs or "• " lines. Hard limit: ${o.limit} characters. Return only the text.`, [{ role: "user", content: `FACTS:\n${factsDigest(o.facts)}` }], { signal });
