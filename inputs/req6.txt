@@ -1,0 +1,80 @@
+the plan for the Career page looks good. go with the recomendations. Additional things before starting this phase. The following things only have to be designed and not implemented right away. only the req5 has to be implemented integrating with the req6 (if at all that changes any req5 things). We have to create the profile of the user, based on the portfolio, things he's studied, areas he's strong on, area he needs to work on, mistakes (alongwith its frequency such that it can be classified into most common ones vs one off mistakes) he's done based on the interview/games/other questions etc (this whole list of user profile is including but not limited to and it can also grow in multiple dimensions and levels so keep them extendable). Deep research best way for us to implement this such that it can be used by users and for the users themselves for potential future features. Next thing, users should also be able to create portfolios directly on the website. This portfolio should also have good versioning, base variants etc and can have copy the link etc. create another plan for both of these features (user profile and portfolio) along with the features list keeping the priority, impact, implementation quick/rich seggregation. The portfolio thing was implemented in one of my other repository called personal-assistant (~/files/Project/personal-assistant OR https://github.com/inCoderKaka/personal-assistant). read its docs+implementation etc and copy all its features over here. We have to implement its UI amazingly from the beginning. It doesn't have to be very structured looking like too much info with a lot of points. Deep research best dev portfolios out there and try to get the best UIs out there looking classy, elegant, minimal in design yet conveying a lot of info in a good flow. We have to implement the cat thing much better than how that repo has implemented it. Use these for reference while building the cat. Since, we're doing this from scratch, dont mess this up:
+
+Redesign the cat as refined, naturalistic single-line anatomy rather than a stick-figure icon or a simple outlined cat.
+
+## Visual Design
+
+- Keep a single-color outline.
+- Use believable feline anatomy.
+- Use a smaller rounded head.
+- Include a distinct muzzle.
+- Use large almond-shaped eyes.
+- Use triangular ears with inner-ear lines.
+- Include a defined neck and shoulders.
+- Use a longer, flexible torso.
+- Draw four correctly jointed legs with clear paws.
+- Include subtle chest and haunch contours.
+- Use a long, tapered, curved tail.
+- Use smooth variable-width strokes.
+- Base the silhouette on a realistic standing or walking domestic short-haired cat.
+- Keep the design minimal, clean, and lightweight enough for SVG animation.
+- Avoid circles for the body or head.
+- Avoid straight stick-like legs.
+- Avoid dot eyes.
+- Avoid geometric shapes.
+
+## Audio
+
+The audio is not at all like a cat's. Replace it with audio that sounds like a real cat.
+
+## Movement & Animation
+
+The walking and running animations are not realistic. Currently, it feels like only the cat's leg lines are moving while the rest of the body remains static. Make the entire body's movement smooth and natural so it resembles how a real cat walks and runs.
+
+Cat runs only ever if clicked on the cat.
+
+The cat should not walk all the time. Walking should occur with the same probability as the other cat behaviors. this can be a random duration activity for 3 - 5 seconds.
+
+When cat sleeps, it should sleep for exactly 10 seconds, time other animations too.
+
+After waking up from the sleeping activity, the cat should stretch its paws forward using both front legs, like a real cat.
+
+I also do not see the cat chasing its tail, maybe I missed it. Implement that behavior if not already present.
+
+## Interaction
+
+When the user right-clicks the cat, they should be able to choose which behavior the cat performs.
+
+When the mouse pointer comes near the cat, the cat should attempt to hit (swat) the cursor, at least 4 - 5 times with different paws and angles, then meow and purr until the cursor moves away.
+
+## Portfolio Editing
+
+Keep the cat optional for the user to choose while editing the portfolio.
+Also allow the user to select the cat behaviors to show (multi select dropdown). The skill: “Data Structures and Algorithms” is using 4 lines vs its level 1 line. either reduce Border radius of the skills box while editing or fix it.
+The cat’s color and portfolio accent should be different options for users to select.
+
+
+[2026-12-11, session 15] Plan written to docs/design/profile-portfolio/plan.md (profile U1–U15, portfolio P1–P18, cat K1–K9; §8 has 9 questions). Career plan updated with the req6 changes R1–R8 (docs/design/job-hunt/plan.md §11). Waiting for answers to §8 and the go to start Career Phase 0.
+
+[2026-12-11, session 15, the user's answers to plan §8 (verbatim)]
+for Common mistake rule: make it user configurable (medium by default). Portfolio default layout. Keep both users can select what they would want. I'll select default later after viewing each. Keep them. 6. sure. User can turn them off if they want to. cat on new portfolios. on by default. use free recordings, otherwise, I can provide it. happy with the rest. For the job hunt thing, list the things that can have multiple options and that can be made dynamically configurable (user setting).
+
+[Recorded in docs/design/profile-portfolio/plan.md §8 (decisions table) and docs/design/job-hunt/plan.md §12 (Career settings list).]
+
+[2026-12-11, session 15, the user (verbatim)]
+Build as if all these would be a setting later but dont make all of these a setting just yet... I'll read the list later and approve what goes as a setting and what not. start implementing now.
+
+[2026-12-12, session 15, decisions]
+- No need to ask before pushing or applying DB migrations; deploy once, at the end of all req5 + req6 work.
+- Ascent is public but has no licence (not open source); the user chose not to relicense it.
+- Resume engine: the user asked "shouldn't there be a simple way?". After research (docs/design/job-hunt/pdf-engines.md) the user chose **Typst in the browser + form mode** (Apache-2.0, ~7 MB, ~4 ms recompiles) instead of LaTeX. LaTeX may come later as an extra engine.
+
+[2026-12-12, the user (verbatim)]
+bring me the options that can be kept as settings alongwith your recommendations. I'll review that now. And also, when I said user profile, I also meant all other common things like experience, skills, website usage patterns etc and not just strengths, gaps, mistakes etc.... think of more things in deeper dimensions that you might've missed.
+
+[Settings review written to docs/design/settings-review.md. Profile plan §3.4 rewritten: 13 families on five axes (family, level, time, origin, audience), new features U16–U27, Profile page tabs updated.]
+
+[2026-12-12, the user (verbatim)]
+Add ATS rules to settings (keep some strong default but also let users update it or reset it back to default). rest all look good. give me the command for me to pass to the next chat to start the implementation (guessing all things are already always saved into files, my answers/prompts etc)
+
+[Settings review approved: section A (12 settings) + #13 ATS rules (strong defaults, per-rule on/off and thresholds, reset to defaults). B/C/D approved. Next chat: build the approved settings, then implement req6 (profile → portfolio → cat, with the cat's two approval gates), then deploy once.]

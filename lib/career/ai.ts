@@ -1,0 +1,102 @@
+"use client";
+// Career AI calls (req5 C12, C14, C21), all with the user's own key (BYOK) through the shared task layer, so each can
+// use its own model (Settings → AI). Every result is a proposal the user accepts or rejects; nothing is saved silently.
+
+import type { Settings } from "@/lib/types";
+import { runTask } from "@/lib/interview/tasks";
+import type { CareerConfig } from "./config";
+import type { Fact } from "./types";
+import { titleOf } from "./forms";
+import { DICT, type KwCategory } from "./keywords/dict";
+import { findTerms, type Importance, type Keyword } from "./keywords/extract";
+import { factEvidence } from "./keywords/evidence";
+import { beforeText, compactResume, TAILOR_SYSTEM, valid, type TailorChange, type TailorOp } from "./resume/tailor";
+import type { ResumeContent } from "./resume/model";
+import { newId } from "./types";
+
+function json<T>(text: string): T {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const body = fenced ? fenced[1] : text;
+  const a = body.indexOf("{"), b = body.lastIndexOf("}");
+  if (a < 0 || b < 0) throw new Error("The AI did not return JSON. Try again or pick a stronger model in Settings → AI.");
+  return JSON.parse(body.slice(a, b + 1)) as T;
+}
+
+const CATS = new Set(DICT.map((d) => d.category));
+
+/** Keywords from JDs by AI (C12 "AI" method), merged later with the free list. */
+export async function aiKeywords(s: Settings, jds: string[], signal?: AbortSignal): Promise<Keyword[]> {
+  const text = jds.map((j, i) => `JD ${i + 1}:\n${j.slice(0, 6000)}`).join("\n\n").slice(0, 24000);
+  const out = await runTask(s, "career.keywords", `You extract the keywords recruiters and applicant tracking systems search for from job descriptions for tech roles: skills, tools, languages, platforms, concepts, domain words and seniority signals.
+Return ONLY JSON: {"keywords":[{"term":"exact spelling used in the JDs","category":"language|frontend|backend|data|cloud|devops|ai|mobile|testing|concept|domain|practice","importance":"must|nice|team","synonyms":["…"]}]}
+"must" = required or stressed in most JDs; "team" = domain or team signal (payments, ads, fintech); else "nice". At most 40, most important first. No generic words like "communication" unless stressed.`, [{ role: "user", content: text }], { signal });
+  const j = json<{ keywords?: { term?: string; category?: string; importance?: string; synonyms?: string[] }[] }>(out);
+  return (j.keywords ?? []).filter((k) => k.term?.trim()).map((k) => ({
+    term: k.term!.trim(),
+    category: (CATS.has(k.category as KwCategory) ? k.category : "other") as Keyword["category"],
+    importance: (["must", "nice", "team"].includes(k.importance ?? "") ? k.importance : "nice") as Importance,
+    share: 0, count: 0, aliases: [k.term!.trim(), ...(k.synonyms ?? []).filter(Boolean)], source: "ai" as const,
+  }));
+}
+
+const factsDigest = (facts: Fact[]) => facts.filter((f) => f.status === "active" && f.section !== "answer" && f.section !== "apply").map((f) => {
+  const d = f.data as unknown as Record<string, unknown>;
+  const extra = [...((d.bullets as string[]) ?? []), ...((d.tech as string[]) ?? [])].join("; ");
+  return `- [${f.section}] ${titleOf(f.section, f.data)}${d.description ? `: ${d.description}` : ""}${extra ? ` (${extra})` : ""}`;
+}).join("\n").slice(0, 9000);
+
+/** Words an edit adds that the old text didn't have (dictionary terms plus what the AI declared). */
+function introduced(before: string | undefined, after: string, declared: string[]): string[] {
+  const was = findTerms(before ?? ""), now = findTerms(after);
+  const added = [...now.keys()].filter((k) => !was.has(k));
+  const decl = declared.filter((k) => k && !(before ?? "").toLowerCase().includes(k.toLowerCase()));
+  return [...new Set([...added, ...decl])];
+}
+
+export async function tailor(s: Settings, content: ResumeContent, o: { keywords: Keyword[]; jd: string; facts: Fact[]; cfg: CareerConfig; signal?: AbortSignal }): Promise<TailorChange[]> {
+  const kw = o.keywords.slice(0, 30).map((k) => `${k.term} (${k.importance})`).join(", ");
+  const user = `TARGET KEYWORDS: ${kw || "(none: tailor to the JD)"}
+JOB DESCRIPTION (excerpt):
+${o.jd.slice(0, 5000) || "(none)"}
+
+THE PERSON'S FACTS (the only allowed source of truth):
+${factsDigest(o.facts)}
+
+RESUME (refer to itemId / sectionId exactly):
+${JSON.stringify(compactResume(content))}`;
+  const out = await runTask(s, "career.tailor", TAILOR_SYSTEM(o.cfg.tailoring), [{ role: "user", content: user }], { signal: o.signal });
+  const j = json<{ changes?: (TailorOp & { reason?: string; keywords?: string[] })[] }>(out);
+  return (j.changes ?? []).filter((c) => c && valid(content, c as TailorOp)).slice(0, 12).map((c) => {
+    const before = beforeText(content, c);
+    const text = "text" in c ? c.text : "name" in c ? c.name : "";
+    const added = text ? introduced(before, text, c.keywords ?? []) : [];
+    const unproven = o.cfg.truthGuard === "off" ? [] : added.filter((k) => !factEvidence(o.facts, { term: k, aliases: DICT.find((d) => d.aliases.some((a) => a.toLowerCase() === k.toLowerCase()))?.aliases ?? [k], category: "other", importance: "nice", share: 0, count: 0, source: "ai" }, o.cfg).length);
+    return { ...c, id: newId(), reason: c.reason ?? "", keywords: added, unproven, before, accept: unproven.length === 0 } as TailorChange;
+  });
+}
+
+export type BulletAction = "rewrite" | "numbers" | "shorten" | "keyword";
+
+/** AI on one bullet (C21): a rewrite you can take or leave. */
+export async function improveBullet(s: Settings, bullet: string, action: BulletAction, context: { role: string; keyword?: string }, signal?: AbortSignal): Promise<string> {
+  const ask = action === "rewrite" ? "Rewrite it to be clearer and stronger." : action === "numbers" ? "Rewrite it so the measurable result (numbers) comes first. Keep only numbers that are in the original." : action === "shorten" ? "Make it shorter, one line, keeping the result." : `Work in the keyword "${context.keyword}" naturally, only if the bullet's content supports it.`;
+  const out = await runTask(s, "career.selection", "You edit one resume bullet for a software engineer. Never invent facts or numbers. Start with a strong past-tense verb (present tense for current work). Return only the new bullet text, no quotes, no prefix.", [{ role: "user", content: `Role: ${context.role}\nBullet: ${bullet}\n${ask}` }], { signal });
+  return out.trim().replace(/^["'•\-\s]+|["']$/g, "").split("\n")[0].trim();
+}
+
+/** A profile section written from your facts only (C15): LinkedIn About or a role description, Naukri summary. */
+export async function draftProfileText(s: Settings, o: { kind: "linkedin-about" | "linkedin-position" | "naukri-summary"; facts: Fact[]; keywords: string[]; role?: string; cfg: CareerConfig; limit: number }, signal?: AbortSignal): Promise<string> {
+  const what = o.kind === "linkedin-about" ? "the LinkedIn About section" : o.kind === "linkedin-position" ? `the LinkedIn description for the role "${o.role}"` : "the Naukri profile summary";
+  const voice = o.cfg.profileVoice === "first" ? "first person (I …)" : "third person";
+  const out = await runTask(s, "career.profiles", `You write ${what} for a software engineer. Use ONLY the facts given; never invent employers, numbers or skills. Tone: ${o.cfg.profileTone}. Voice: ${voice}.
+Work in these keywords where the facts support them: ${o.keywords.join(", ") || "(none)"}.
+The first two lines must say what they do and their strongest result (LinkedIn cuts the rest behind "see more"). Short paragraphs or "• " lines. Hard limit: ${o.limit} characters. Return only the text.`, [{ role: "user", content: `FACTS:\n${factsDigest(o.facts)}` }], { signal });
+  return out.trim().slice(0, o.limit);
+}
+
+/** A first draft of an answer to an application-form question (C17), from your facts and saved answers. */
+export async function draftAnswer(s: Settings, o: { question: string; jd: string; company: string; facts: Fact[]; saved: { question: string; answer: string }[] }, signal?: AbortSignal): Promise<string> {
+  const saved = o.saved.slice(0, 8).map((a) => `Q: ${a.question}\nA: ${a.answer}`).join("\n\n");
+  const out = await runTask(s, "career.answer", "You draft a candidate's answer to a job application question. Use ONLY their facts and earlier answers; never invent. Be specific to the company and job. Plain, confident, under 120 words unless the question asks for more. Return only the answer.", [{ role: "user", content: `COMPANY: ${o.company || "(unknown)"}\nJOB: ${o.jd.slice(0, 3000) || "(none)"}\n\nFACTS:\n${factsDigest(o.facts)}\n\nEARLIER ANSWERS:\n${saved || "(none)"}\n\nQUESTION: ${o.question}` }], { signal });
+  return out.trim();
+}

@@ -14,7 +14,8 @@ export type TaskId =
   | "code.review" | "stage.grade" | "recall.grade" | "twists" | "hint"
   | "candidate.turn" | "reverse.grade" | "committee" | "reader.explain" | "selection.chat"
   | "notes.map" | "notes.extract" | "notes.dedup" | "notes.verify" | "notes.enrich" | "notes.coverage"
-  | "paths.tag";
+  | "paths.tag"
+  | "career.extract" | "career.keywords" | "career.tailor" | "career.selection" | "career.profiles" | "career.answer";
 
 export const TASKS: { id: TaskId; label: string; what: string; latency: "high" | "medium" | "low" }[] = [
   { id: "interviewer.turn", label: "Interviewer reply", what: "Each interviewer turn in text and Ascent Voice rounds.", latency: "high" },
@@ -31,6 +32,12 @@ export const TASKS: { id: TaskId; label: string; what: string; latency: "high" |
   { id: "candidate.turn", label: "AI candidate (reverse mode)", what: "Each reply of the AI candidate you interview in reverse mode.", latency: "high" },
   { id: "reverse.grade", label: "Reverse-mode grading", what: "Compares your interviewer feedback with the planted mistakes.", latency: "low" },
   { id: "paths.tag", label: "Interview paths", what: "After a design mock, marks which interview paths the round covered.", latency: "low" },
+  { id: "career.extract", label: "Career: read your details", what: "Sorts an imported resume, LinkedIn PDF or portfolio page into jobs, projects, skills and more.", latency: "low" },
+  { id: "career.keywords", label: "Career: keywords from JDs", what: "Finds the keywords recruiters search for in the job descriptions of a target.", latency: "low" },
+  { id: "career.tailor", label: "Career: tailor a resume", what: "Proposes edits that fit a resume to a target, using only your facts.", latency: "low" },
+  { id: "career.selection", label: "Career: improve a bullet", what: "Rewrites one resume bullet: clearer, numbers first, shorter, or with a keyword.", latency: "medium" },
+  { id: "career.profiles", label: "Career: profile text", what: "Drafts LinkedIn and Naukri sections from your facts.", latency: "low" },
+  { id: "career.answer", label: "Career: application answers", what: "Drafts answers to job-form questions from your facts and saved answers.", latency: "medium" },
   { id: "committee", label: "Loop committee", what: "Reads every scorecard of a loop day and writes the final decision.", latency: "low" },
   { id: "selection.chat", label: "Explain and Doubt", what: "Answers Explain and Doubt chats about text you select in a lesson.", latency: "high" },
   { id: "reader.explain", label: "Article reader", what: "Explains code, tables and formulas aloud when the reader reaches them.", latency: "medium" },
@@ -88,6 +95,12 @@ const RECOMMENDED: Record<TaskId, TaskProfile> = {
   "notes.enrich": P("", "", { temperature: 0.3, maxOutputTokens: 3000, reasoning: "off" }, { timeoutMs: 180000 }),
   "notes.coverage": P("", "tier:small", { temperature: 0, maxOutputTokens: 4000, json: true, reasoning: "off" }, { timeoutMs: 120000 }),
   "paths.tag": P("", "", { temperature: 0, maxOutputTokens: 1200, json: true, reasoning: "off" }, { timeoutMs: 90000 }),
+  "career.extract": P("", "", { temperature: 0, maxOutputTokens: 6000, json: true, reasoning: "off" }, { timeoutMs: 120000, retries: 1 }),
+  "career.keywords": P("", "tier:small", { temperature: 0.1, maxOutputTokens: 3000, json: true, reasoning: "off" }, { timeoutMs: 90000 }),
+  "career.tailor": P("", "tier:strong", { temperature: 0.3, maxOutputTokens: 4000, json: true }, { timeoutMs: 120000 }),
+  "career.selection": P("", "", { temperature: 0.5, maxOutputTokens: 300, reasoning: "off" }, { timeoutMs: 30000, retries: 0 }),
+  "career.profiles": P("", "", { temperature: 0.5, maxOutputTokens: 1500, reasoning: "off" }, { timeoutMs: 60000 }),
+  "career.answer": P("", "", { temperature: 0.5, maxOutputTokens: 600, reasoning: "off" }, { timeoutMs: 45000, retries: 0 }),
 };
 
 function presetProfiles(id: PresetId): Record<TaskId, TaskProfile> {

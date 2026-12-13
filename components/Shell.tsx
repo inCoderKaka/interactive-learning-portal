@@ -5,7 +5,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { Command } from "cmdk";
 import confetti from "canvas-confetti";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { BarChart3, CalendarRange, MessageSquarePlus, CloudOff, Flame, Gamepad2, Home, Layers, LogIn, Mic, NotebookPen, RefreshCw, Search, Settings as Cog, Sparkles, Mountain } from "lucide-react";
+import { BarChart3, Briefcase, CalendarRange, MessageSquarePlus, CloudOff, Flame, Gamepad2, Home, Layers, LogIn, Mic, NotebookPen, RefreshCw, Search, Settings as Cog, Sparkles, Mountain } from "lucide-react";
 import { useStore, selectXp } from "@/lib/store";
 import { BookingBanner } from "@/components/interview/BookingBanner";
 import { levelOf, streakOf } from "@/lib/gamify";
@@ -30,6 +30,7 @@ const NAV = [
   { href: "/review", label: "Review", icon: RefreshCw },
   { href: "/play", label: "Play", icon: Gamepad2 },
   { href: "/mock", label: "Mock", icon: Mic },
+  { href: "/career", label: "Career", icon: Briefcase },
   { href: "/notes", label: "Notes", icon: NotebookPen },
   { href: "/progress", label: "Progress", icon: BarChart3 },
   { href: "/settings", label: "Settings", icon: Cog },
@@ -201,7 +202,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-panel/95 backdrop-blur lg:hidden">
-        {NAV.filter((n) => n.href !== "/progress").map((n) => (
+        {NAV.filter((n) => n.href !== "/progress" && n.href !== "/career").map((n) => (
           <Link key={n.href} href={n.href} className={cn("relative flex flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px]", isActive(n.href) ? "text-accent" : "text-mute")}>
             <n.icon size={18} />{n.label}
             {n.href === "/review" && due.length > 0 && <span className="absolute right-[22%] top-1.5 h-2 w-2 rounded-full bg-accent" />}

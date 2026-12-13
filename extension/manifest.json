@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Ascent Apply Helper",
+  "version": "0.1.0",
+  "description": "Fills job application forms with your Ascent details and the resume you choose. Stops before Submit.",
+  "action": { "default_popup": "popup.html", "default_title": "Ascent Apply Helper" },
+  "permissions": ["storage", "activeTab", "scripting"],
+  "content_scripts": [
+    {
+      "matches": ["https://ascent-trail.vercel.app/*", "http://localhost:3000/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": { "128": "icon.png" }
+}
