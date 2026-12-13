@@ -16,7 +16,7 @@ import { COAT, coatInk, type CatCoat, type Mark } from "@/lib/cat/coat";
 import { LiveDrawer, type LiveFrame } from "@/lib/cat/live";
 import { clip, ease, lerpPose, pickNext, WALK_SPEED, type Behaviour } from "@/lib/cat/motion";
 import { STAND } from "@/lib/cat/poses";
-import { EYE, PIVOT_X, type Pose } from "@/lib/cat/rig";
+import { EYE, type Pose } from "@/lib/cat/rig";
 import type { CatSound, CatSoundState } from "@/lib/cat/sound";
 
 export interface StageHandle { play: (b: Behaviour) => void }
@@ -27,9 +27,9 @@ export const BEHAVIOUR_LABEL: Record<Behaviour, string> = {
   pounce: "Pounce", scratch: "Scratch", knead: "Knead", yawn: "Yawn", sleep: "Sleep", run: "Run", swat: "Swat", stand: "Stand", stretch: "Waking stretch",
 };
 
-const TURN_MS = 900;         // a turn: rotate to face the viewer, then on round to the other side
+const TURN_MS = 240;
 const HALF = 26;             // about half the cat's length (cm), for keeping it on the stage
-const CENTER = PIVOT_X;      // the cat's vertical axis (cm from the rump): where it stands and what it turns about
+const CENTER = 14.3;         // the cat's middle (cm from the rump): where it stands and what it turns about
 const NEAR_PX = 120, FAR_PX = 160, PURR_BACK_MS = 4000;
 const EDGE = 150;            // within this of a window edge (cm), scratching joins the draw: it walks there to scratch
 const SCRATCH_IN = 10;       // where it stands to scratch: its raised paws then touch the edge (cm from the edge)
@@ -91,8 +91,7 @@ export function CatStage({
       base: q("[data-base]"), clip: q("[data-clip]"), outline: q("[data-outline]"), ink: q("[data-ink]"), fur: q("[data-fur]"),
       mask0: q("[data-mask0]"), mask1: q("[data-mask1]"), hit: q("[data-hit]")[0], ovFill: q("[data-ov-fill]")[0], ovFur: q("[data-ov-fur]")[0],
       marks: q("[data-mark]"),
-      eyes: [0, 1].map((k) => ({ ball: q(`[data-eye=ball${k}]`)[0], pupil: q(`[data-eye=pupil${k}]`)[0], shine: q(`[data-eye=shine${k}]`)[0], lids: q(`[data-eye=lids${k}]`)[0], clip: q(`[data-eye-clip${k}]`)[0] })),
-      ov: root.querySelector<SVGGElement>("[data-ov]"),
+      ball: q("[data-eye=ball]")[0], pupil: q("[data-eye=pupil]")[0], shine: q("[data-eye=shine]")[0], lids: q("[data-eye=lids]")[0], eyeClip: q("[data-eye-clip]")[0],
     };
     const set = (p: SVGElement | undefined, d: string) => { if (p && p.getAttribute("d") !== d) p.setAttribute("d", d); };
     let latest: LiveFrame<Meta> | null = null;
@@ -108,9 +107,8 @@ export function CatStage({
         const by = (list: Mark[], fill: string) => list.filter((x) => x.fill === fill).map((x) => x.d).join(" ");
         for (const p of el.marks) { const layer = (p as SVGElement).dataset.layer as "far" | "body" | "front", fill = (p as SVGElement).dataset.fill!; set(p, by(m[layer], fill)); }
       }
-      el.eyes.forEach((slot, k) => { const e = f.d.eyes[k] ?? { ball: "", pupil: "", shine: "", lids: "" }; set(slot.ball, e.ball); set(slot.pupil, e.pupil); set(slot.shine, e.shine); set(slot.lids, e.lids); set(slot.clip, e.ball); });
-      // the far legs are shaded darker only while they're behind the body; facing you they're alongside
-      if (el.ov && cfg.current.coat !== "none") el.ov.setAttribute("opacity", (0.13 * Math.cos((f.d.yaw * Math.PI) / 180)).toFixed(3));
+      const eye = f.d.eye;
+      set(el.ball, eye.ball); set(el.pupil, eye.pupil); set(el.shine, eye.shine); set(el.lids, eye.lids); set(el.eyeClip, eye.ball);
       const { x, lift, sx } = f.meta;
       el.cat.setAttribute("transform", `translate(${x.toFixed(2)} ${(-lift).toFixed(2)}) scale(${sx} 1) translate(${(-CENTER).toFixed(2)} 0)`);
       if (speaker.current) speaker.current.style.transform = `translate(${(x * scale + 26).toFixed(0)}px, ${((-VIEW_TOP - 40 - lift) * scale).toFixed(0)}px)`;
@@ -134,7 +132,7 @@ export function CatStage({
       else if (b === "walk" || b === "run" || b === "pounce") want(e.x < W / 2 ? 1 : -1);
       else if (b === "scratch") want(e.x > W / 2 ? 1 : -1); // facing the edge it's at
       const room = (face > 0 ? W - e.x : e.x) - HALF - 4;
-      e.from = e.cur; e.c = clip(b, Math.random, { room, face: b === "sit" && e.engaged, dur }); e.t = 0; e.s = 0; e.last = b0; e.meowed = false;
+      e.from = e.cur; e.c = clip(b, Math.random, { room, dur }); e.t = 0; e.s = 0; e.last = b0; e.meowed = false;
       if (b === "run") c.sound?.play("meow");
       c.onBehaviour?.(b);
     };
@@ -176,11 +174,9 @@ export function CatStage({
       if (e.c.name === "swat" && e.t >= 2400 && !e.meowed) { e.meowed = true; c.sound?.play("meow"); }
       const purr = e.engaged && (e.c.name === "sit" || (e.c.name === "swat" && e.t >= 2400));
       if (purr !== e.purring) { e.purring = purr; c.sound?.purr(purr); }
-      // the turn: the cat rotates to face the viewer, then on round to its other side (it never squashes or flips)
-      let turnYaw = 0;
+      // the turn: a short pause with a clean flip halfway; the body keeps its size and shape throughout
       if (e.turn) {
-        const u = Math.min(1, (e.clock - e.turn.at) / TURN_MS);
-        turnYaw = 90 * Math.sin(Math.PI * ease(u));
+        const u = (e.clock - e.turn.at) / TURN_MS;
         if (u >= 0.5) e.facing = (-e.turn.from) as 1 | -1;
         if (u >= 1) e.turn = null;
       }
@@ -204,8 +200,7 @@ export function CatStage({
       // pose: blend in from the previous pose, then ask for it to be drawn; paint the newest finished frame
       const target = e.c.pose(e.t, e.s);
       e.cur = e.t < e.c.blend ? lerpPose(e.from, target, ease(e.t / e.c.blend)) : target;
-      const shown = turnYaw > (e.cur.yaw ?? 0) ? { ...e.cur, yaw: turnYaw, headYaw: Math.min(e.cur.headYaw ?? 0, 90 - turnYaw) } : e.cur;
-      drawer.request(shown, c.coat, { x: e.x, lift: e.c.lift?.(e.t) ?? 0, sx: e.facing });
+      drawer.request(e.cur, c.coat, { x: e.x, lift: e.c.lift?.(e.t) ?? 0, sx: e.facing });
       if (latest) { paint(latest); latest = null; }
       raf = requestAnimationFrame(frame);
     };
@@ -258,7 +253,7 @@ export function CatStage({
             <rect x={-100} y={-120} width={300} height={200} fill="white" /><path data-mask1="" fill="black" fillRule="evenodd" />
           </mask>
           {[0, 1, 2].map((i) => <clipPath key={i} id={`${uid}c${i}`}><path data-clip="" clipRule="evenodd" /></clipPath>)}
-          {[0, 1].map((k) => <clipPath key={k} id={`${uid}eye${k}`}><path {...{ [`data-eye-clip${k}`]: "" }} /></clipPath>)}
+          <clipPath id={`${uid}eye`}><path data-eye-clip="" /></clipPath>
         </defs>
         {ground && <line x1={0} x2={W} y1={0.3} y2={0.3} stroke={line} strokeOpacity={0.12} strokeWidth={0.15} />}
         <g ref={catEl} tabIndex={0} role="button" aria-label="The cat. Press Enter to make it run, Shift+F10 for more." aria-haspopup="menu"
@@ -278,15 +273,11 @@ export function CatStage({
               <path data-ink="" fill={line} mask={mask(i)} />
               <path data-fur="" fill={fur} mask={mask(i)} />
               {/* with no outline, the far legs (and their fur) are set apart by being a shade darker */}
-              {i === 0 && <g data-ov="" opacity={coat === "none" ? 0 : 0.13}><path data-ov-fill="" fillRule="evenodd" /><path data-ov-fur="" /></g>}
+              {i === 0 && <g opacity={coat === "none" ? 0 : 0.13}><path data-ov-fill="" fillRule="evenodd" /><path data-ov-fur="" /></g>}
               {i === 1 && (
                 <g mask={mask(1)}>
-                  {[0, 1].map((k) => (
-                    <g key={k}>
-                      <path data-eye={`ball${k}`} fill={EYE.iris} /><path data-eye={`pupil${k}`} fill={EYE.pupil} clipPath={`url(#${uid}eye${k})`} />
-                      <path data-eye={`shine${k}`} fill={EYE.shine} clipPath={`url(#${uid}eye${k})`} /><path data-eye={`lids${k}`} fill={lids} />
-                    </g>
-                  ))}
+                  <path data-eye="ball" fill={EYE.iris} /><path data-eye="pupil" fill={EYE.pupil} clipPath={`url(#${uid}eye)`} />
+                  <path data-eye="shine" fill={EYE.shine} clipPath={`url(#${uid}eye)`} /><path data-eye="lids" fill={lids} />
                 </g>
               )}
             </g>

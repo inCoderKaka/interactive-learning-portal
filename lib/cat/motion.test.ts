@@ -47,7 +47,7 @@ test("every behaviour, blended in from standing, draws finite frames all the way
     for (let t = 0; t <= c.dur; t += 97) {
       const p = t < c.blend ? lerpPose(STAND, c.pose(t, 0), t / c.blend) : c.pose(t, (t / 1000) * 20);
       const d = draw(p, { cell: 0.7, fur: false });
-      const all = d.layers.map((l) => l.outline + l.ink + l.fill).join(" ") + d.eyes.map((e) => e.lids).join(" ");
+      const all = d.layers.map((l) => l.outline + l.ink + l.fill).join(" ") + d.eye.lids;
       assert.ok(!/NaN|Infinity/.test(all), `${b} at ${t} ms`);
     }
   }
@@ -134,15 +134,9 @@ test("the pounce leaps well forward, but never past the edge", () => {
   assert.ok(travelled(near) <= 34 + 1, `stays within the room: ${travelled(near)} cm`);
 });
 
-test("resting, the cat often faces the viewer", () => {
-  let r = 0.0137; const rand = () => (r = (r * 9301 + 0.49297) % 1);
-  let facing = 0;
-  for (let i = 0; i < 200; i++) { const p = clip("sit", rand).pose(2000, 0); if ((p.yaw ?? 0) >= 45 || (p.headYaw ?? 0) >= 45) facing++; }
-  assert.ok(facing >= 120, `${facing} of 200 sits face the viewer`);
-  // purring while the cursor stays, it sits facing you
-  assert.ok((clip("sit", rand, { face: true }).pose(2000, 0).yaw ?? 0) >= 60);
-  // moving behaviours stay side on
-  for (const b of ["walk", "run", "pounce", "sniff", "scratch"] as const) assert.equal(clip(b, rand).pose(500, 5).yaw ?? 0, 0, b);
+test("the cat is only ever seen side on (facing the viewer was tried and undone, 2026-12-13)", () => {
+  assert.ok(!POSES.some((p) => "yaw" in p.pose || "headYaw" in p.pose));
+  for (const b of BEHAVIOURS) assert.ok(!("yaw" in clip(b, () => 0.5).pose(1500, 5)), b);
 });
 
 test("fur is anchored to the body: from one frame to the next, sleeping, no hair jumps", () => {
@@ -152,14 +146,4 @@ test("fur is anchored to the body: from one frame to the next, sleeping, no hair
   let worst = 0;
   for (const a of A) { let m = Infinity; for (const q of B) m = Math.min(m, Math.hypot(a[0] - q[0], a[1] - q[1])); worst = Math.max(worst, m); }
   assert.ok(worst < 0.1, `a hair moved ${worst} cm in 16 ms`);
-});
-
-test("turned toward the viewer, every key pose draws, with both eyes when it faces you", () => {
-  for (const id of ["stand", "sit", "loaf", "sleep", "yawn", "groom"]) for (const yaw of [30, 60, 90]) {
-    const p = { ...POSES.find((x) => x.id === id)!.pose, yaw };
-    const d = draw(p, { cell: 0.6 });
-    assert.ok(!/NaN|Infinity/.test(d.layers.map((l) => l.outline + l.fill + l.fur + l.ink).join("") + JSON.stringify(d.eyes)), `${id} at ${yaw}°`);
-    if (yaw === 90 && (p.eye ?? 1) > 0.3) assert.equal(d.eyes.length, 2, `${id} facing you shows both eyes`);
-  }
-  assert.equal(draw(POSES[0].pose, { cell: 0.6 }).eyes.length, 1, "side on, one eye");
 });

@@ -108,8 +108,4 @@ export const POSES: { id: string; name: string; note: string; pose: Pose; group:
   { group: "Cursor", id: "swat-high", name: "Swat: high", note: "A front paw raised high, claws toward the cursor.", pose: sitWith({ head: 14, neck: 72, ears: 0.25 }, { fn: { paw: [29, 24], low: 205, toe: 30 } }) },
   { group: "Cursor", id: "swat-hook", name: "Swat: side hook", note: "A low sweeping hook with the other paw.", pose: sitWith({ head: -10, neck: 70, ears: 0.25 }, { ff: { paw: [28, 9], low: 175, toe: -10 } }) },
   { group: "Cursor", id: "meow", name: "Meow", note: "Sits, mouth open, then purrs while the cursor stays.", pose: sitWith({ head: 12, jaw: 0.55, eye: 0.8 }) },
-  { group: "Facing you", id: "sit-front", name: "Sit, facing you", note: "The whole cat turned to the viewer: both eyes, nose, whiskers either side.", pose: sitWith({ yaw: 90 }) },
-  { group: "Facing you", id: "sit-three", name: "Sit, three-quarters", note: "Half turned, eyes on you.", pose: sitWith({ yaw: 50, headYaw: 20 }) },
-  { group: "Facing you", id: "stand-look", name: "Stand, looking at you", note: "Side on, head turned to the viewer.", pose: standWith({ headYaw: 65 }) },
-  { group: "Facing you", id: "loaf-front", name: "Loaf, facing you", note: "Paws tucked, tail behind.", pose: { ...LOAF, yaw: 90 } },
 ];

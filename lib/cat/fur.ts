@@ -22,9 +22,9 @@ const HAIR = { tuft: 0.62, density: 1, fan: 3 } as const;
 
 export const FUR: Record<string, { len: number; dir: 1 | -1; tuft: number; density: number; top?: number; fan?: number; outline?: number }> = {
   torso: { len: 1.0, dir: -1, ...HAIR },      // belly fluff and the back
-  chest: { len: 1.9, dir: 1, ...HAIR },       // the ruff, falling downward
+  chest: { len: 1.9, dir: 1, ...HAIR, density: 3 }, // the ruff, falling downward (thick: as approved on 2026-12-13)
   neck: { len: 1.5, dir: -1, ...HAIR },
-  cheek: { len: 1.5, dir: -1, ...HAIR },      // cheek fluff sweeps backward
+  cheek: { len: 1.5, dir: -1, ...HAIR, density: 3 }, // cheek fluff sweeps backward
   jaw: { len: 0.8, dir: -1, ...HAIR },
   thigh: { len: 0.9, dir: 1, ...HAIR },
   britches: { len: 1.6, dir: 1, ...HAIR },    // the fluffy back of the hind legs

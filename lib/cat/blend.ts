@@ -36,7 +36,6 @@ export function lerpPose(a: Pose, b: Pose, t: number): Pose {
     scapNear: mix(a.scapNear ?? 28, b.scapNear ?? 28, t), scapFar: mix(a.scapFar ?? 28, b.scapFar ?? 28, t),
     neck: mixAngle(a.neck, b.neck, t), head: mixAngle(a.head, b.head, t),
     eye: mix(a.eye ?? 1, b.eye ?? 1, t), jaw: mix(a.jaw ?? 0, b.jaw ?? 0, t), ears: mix(a.ears ?? 0, b.ears ?? 0, t),
-    yaw: mix(a.yaw ?? 0, b.yaw ?? 0, t), headYaw: mix(a.headYaw ?? 0, b.headYaw ?? 0, t),
     lookBack: t < 0.5 ? a.lookBack : b.lookBack,
     tailZ: t < 0.5 ? a.tailZ : b.tailZ,
     tail: { base: 0, bends: abs.map((x, i) => (i ? x - abs[i - 1] : x)) },

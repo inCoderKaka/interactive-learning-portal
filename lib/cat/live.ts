@@ -4,7 +4,8 @@
 // its own metadata (where the cat stands, which way it faces), returned with the drawing, so the pose and the
 // position painted together always belong to the same moment and planted paws stay planted.
 import type { CatCoat, CoatMarks } from "./coat.ts";
-import { draw, marksFor, type Drawing, type Pose } from "./rig.ts";
+import { coatMarks } from "./coat.ts";
+import { draw, solve, type Drawing, type Pose } from "./rig.ts";
 
 export interface LiveFrame<M> { d: Drawing; marks: CoatMarks | null; ms: number; meta: M }
 
@@ -47,7 +48,7 @@ export class LiveDrawer<M> {
       // no worker (very old browser): draw here, synchronously
       const t0 = performance.now();
       const d = draw(p.pose, { cell: LIVE_CELL });
-      this.onFrame({ d, marks: p.coat === "none" ? null : marksFor(p.pose, p.coat), ms: performance.now() - t0, meta: p.meta });
+      this.onFrame({ d, marks: p.coat === "none" ? null : coatMarks(solve(p.pose), p.coat), ms: performance.now() - t0, meta: p.meta });
       return;
     }
     const id = ++this.seq;

@@ -66,66 +66,11 @@ function keys(t: number, k: [number, Pose][]): Pose {
   return k[k.length - 1][1];
 }
 
-/** How a behaviour faces the viewer: the whole cat's turn and the head's own turn on top (deg). */
-export interface View { yaw: number; headYaw: number }
-const VIEWS: Record<"front" | "three" | "look" | "side", View> = {
-  front: { yaw: 90, headYaw: 0 },     // straight at you
-  three: { yaw: 50, headYaw: 20 },    // three-quarters, eyes on you
-  look: { yaw: 0, headYaw: 60 },      // side on, head turned to look at you
-  side: { yaw: 0, headYaw: 0 },
-};
-/** Picks a view per run from weights [front, three-quarters, side with a look, plain side] (2026-12-13: "make the cat
- * face the user a lot of the time"). */
-function pickView(rand: () => number, w: [number, number, number, number]): View {
-  const total = w.reduce((a, b) => a + b, 0);
-  let x = rand() * total;
-  const names = ["front", "three", "look", "side"] as const;
-  for (let i = 0; i < 4; i++) { if ((x -= w[i]) < 0) return VIEWS[names[i]]; }
-  return VIEWS.side;
-}
-const facing = (v: View) => (p: Pose): Pose => ({ ...p, yaw: v.yaw, headYaw: v.headYaw });
-
 /** Builds a behaviour clip. Walk lasts 3–5 s from `rand`; `room` is how far the cat can go before an edge (for the run
- * and the pounce); `face` makes a sit face the viewer (it sits purring while the cursor stays); `dur` overrides the
- * duration (a walk to a set spot). */
-export function clip(name: Behaviour, rand: () => number = Math.random, ctx: { room?: number; face?: boolean; dur?: number } = {}): Clip {
+ * and the pounce); `dur` overrides the duration (a walk to a set spot). */
+export function clip(name: Behaviour, rand: () => number = Math.random, ctx: { room?: number; dur?: number } = {}): Clip {
   const d = DURATION[name];
   const dur = ctx.dur ?? (Array.isArray(d) ? Math.round(d[0] + rand() * (d[1] - d[0])) : d);
-  const inner = plain(name, dur, ctx);
-  const view = withView(name, rand, ctx);
-  return view ? { ...inner, pose: (t, s) => view(inner.pose(t, s), t) } : inner;
-}
-
-/** The view a resting behaviour takes this time, as a function applied to its pose (undefined: side on). */
-function withView(name: Behaviour, rand: () => number, ctx: { face?: boolean }): ((p: Pose, t: number) => Pose) | undefined {
-  const fixed = (w: [number, number, number, number]) => { const f = facing(pickView(rand, w)); return (p: Pose) => f(p); };
-  switch (name) {
-    case "sit": return ctx.face ? (p) => ({ ...p, yaw: 70, headYaw: 20 }) : fixed([0.4, 0.3, 0.2, 0.1]);
-    case "stand": return fixed([0, 0.3, 0.4, 0.3]);
-    case "swish": return fixed([0.3, 0.3, 0.3, 0.1]);
-    case "loaf": return fixed([0.45, 0.3, 0.15, 0.1]);
-    case "groom": return fixed([0, 0.4, 0, 0.6]);
-    case "yawn": return fixed([0.5, 0.3, 0.2, 0]);
-    case "knead": return fixed([0.3, 0.4, 0, 0.3]);
-    case "sleep": { const v = rand() < 0.4 ? { yaw: 35, headYaw: 0 } : VIEWS.side; return (p) => ({ ...p, ...v }); }
-    case "look": {
-      // looks at you, then away, then back to where it was
-      const base = rand() < 0.5 ? VIEWS.three : VIEWS.side;
-      return (p, t) => ({ ...p, yaw: base.yaw, headYaw: keyNum(t, [[0, base.headYaw], [500, base.headYaw], [1000, 75 - base.yaw], [1700, 75 - base.yaw], [2200, -30], [2600, -30], [3000, base.headYaw]]) });
-    }
-    case "swat": return (p, t) => ({ ...p, headYaw: t > 2400 ? 40 * Math.min(1, (t - 2400) / 300) : 0 }); // meows at you
-    default: return undefined;
-  }
-}
-
-/** Eased interpolation through [time ms, value] keys. */
-function keyNum(t: number, k: [number, number][]): number {
-  if (t <= k[0][0]) return k[0][1];
-  for (let i = 1; i < k.length; i++) if (t <= k[i][0]) return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * ease((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0]));
-  return k[k.length - 1][1];
-}
-
-function plain(name: Behaviour, dur: number, ctx: { room?: number }): Clip {
   const sit = P.sit;
   switch (name) {
     // walking speeds up and slows down gently; legs advance with distance, so they slow with the body

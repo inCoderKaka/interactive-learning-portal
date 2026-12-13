@@ -38,7 +38,7 @@ export function CatFigure({ d, id, color = "currentColor", coat, scale, classNam
           </mask>
         ))}
         {coat && d.layers.map((l, i) => <clipPath key={i} id={`${id}-c${i}`}><path d={l.fill} clipRule="evenodd" /></clipPath>)}
-        {d.eyes.map((e, k) => e.ball && <clipPath key={k} id={`${id}-eye${k}`}><path d={e.ball} /></clipPath>)}
+        {d.eye.ball && <clipPath id={`${id}-eye`}><path d={d.eye.ball} /></clipPath>}
       </defs>
       {ground && <line x1={x} x2={x + w} y1={0} y2={0} stroke={color} strokeOpacity={0.14} strokeWidth={0.12} />}
       {d.layers.map((l, i) => (
@@ -51,18 +51,14 @@ export function CatFigure({ d, id, color = "currentColor", coat, scale, classNam
           {/* the interior lines and fur take the coat's colours (the cat colour when there's no coat) */}
           {l.fur && <path d={l.fur} fill={coat?.fur ?? color} mask={i < d.layers.length - 1 ? `url(#${id}-m${i})` : undefined} />}
           {/* with no outline, the far legs (and their fur) are set apart from the near ones by being a shade darker */}
-          {coat && i === 0 && <g opacity={0.13 * Math.cos((d.yaw * Math.PI) / 180)}><path d={l.fill} fillRule="evenodd" /><path d={l.fur} /></g>}
-          {/* the eyes sit on the body layer, in fixed colours so they read on every coat and page */}
+          {coat && i === 0 && <g opacity={0.13}><path d={l.fill} fillRule="evenodd" /><path d={l.fur} /></g>}
+          {/* the near eye sits on the body layer, in fixed colours so it reads on every coat and page */}
           {i === 1 && (
             <g mask={i < d.layers.length - 1 ? `url(#${id}-m${i})` : undefined}>
-              {d.eyes.map((e, k) => (
-                <g key={k}>
-                  {e.ball && <path d={e.ball} fill={EYE.iris} />}
-                  {e.pupil && <path d={e.pupil} fill={EYE.pupil} clipPath={`url(#${id}-eye${k})`} />}
-                  {e.shine && <path d={e.shine} fill={EYE.shine} clipPath={`url(#${id}-eye${k})`} />}
-                  <path d={e.lids} fill={lids} />
-                </g>
-              ))}
+              {d.eye.ball && <path d={d.eye.ball} fill={EYE.iris} />}
+              {d.eye.pupil && <path d={d.eye.pupil} fill={EYE.pupil} clipPath={`url(#${id}-eye)`} />}
+              {d.eye.shine && <path d={d.eye.shine} fill={EYE.shine} clipPath={`url(#${id}-eye)`} />}
+              <path d={d.eye.lids} fill={lids} />
             </g>
           )}
         </g>
