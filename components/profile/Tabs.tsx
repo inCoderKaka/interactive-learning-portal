@@ -18,6 +18,9 @@ import { Details } from "@/components/career/Details";
 import { CareerDrawer } from "@/components/career/Drawer";
 import { Bar, cn } from "@/components/ui";
 import { LabelChip, OriginTag, SkillRow } from "./bits";
+import { CommonMistakes } from "./MistakesTab";
+import { BehaviourCards } from "./Behaviour";
+import type { MistakeRow } from "@/lib/profile/useProfile";
 
 const months = (m: number) => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m >= 24 ? "s" : ""}${m % 12 ? ` ${m % 12} mo` : ""}`);
 
@@ -43,7 +46,7 @@ const Chip = ({ n }: { n: SkillNode }) => (
 );
 
 // ---------------------------------------------------------------- Overview
-export function OverviewTab({ model }: { model: ProfileModel }) {
+export function OverviewTab({ model, mistakes }: { model: ProfileModel; mistakes: MistakeRow[] }) {
   const facts = useCareerFacts();
   const name = useStore((s) => s.settings.name);
   const due = useDue();
@@ -56,7 +59,9 @@ export function OverviewTab({ model }: { model: ProfileModel }) {
     for (const s of model.studied) for (const ch of s.chapters) if (ch.done < ch.total) return { title: ch.title, href: `/learn/${ch.id}` };
     return null;
   }, [model.studied]);
+  const topMistake = mistakes.find((m) => m.status.state === "common" && m.origin !== "guessed" && m.sig?.lesson);
   const actions = [
+    topMistake && { text: `Drill “${topMistake.title}”: it came back ${topMistake.status.times} times.`, href: `/play/${topMistake.sig!.lesson}` },
     model.gaps[0] && { text: `Practise ${model.gaps[0].title}: it's your weakest area right now.`, href: model.gaps[0].href ?? "/play" },
     due.length > 0 && { text: `Do today's review: ${due.length} card${due.length === 1 ? "" : "s"} due.`, href: "/review" },
     nextPage && { text: `Keep going: ${nextPage.title}.`, href: nextPage.href },
@@ -97,14 +102,12 @@ export function OverviewTab({ model }: { model: ProfileModel }) {
           {actions.length ? <ol className="grid gap-2">{actions.map((a, i) => <li key={a.href + i}><Link href={a.href} className="group flex items-start gap-2.5 text-[13.5px]"><span className="num mt-px text-faint">{i + 1}</span><span className="flex-1 group-hover:text-accent">{a.text}</span><ArrowRight size={14} className="mt-1 text-faint group-hover:text-accent" /></Link></li>)}</ol> : <p className="text-[13px] text-faint">You&apos;re all caught up.</p>}
         </Card>
       </div>
-      <Card title="Mistakes that keep coming back" sub="Your common mistakes, sorted by how often they return."><MistakesSlot /></Card>
+      <Card title="Mistakes that keep coming back" sub="Your common mistakes, most frequent first." right={<Link href="/profile?tab=mistakes" className="text-[12.5px] text-accent hover:underline">All mistakes</Link>}><CommonMistakes mistakes={mistakes} /></Card>
     </div>
   );
 }
 
-function MistakesSlot() {
-  return <p className="text-[13px] text-faint">Mistake tracking arrives with the next update.</p>;
-}
+
 
 // ---------------------------------------------------------------- Career
 export function CareerTab() {
@@ -248,7 +251,7 @@ export function LearningTab({ model }: { model: ProfileModel }) {
             <details key={s.area} className="group">
               <summary className="flex cursor-pointer list-none items-center gap-3 text-[13px]">
                 <span className="w-44 shrink-0 font-medium">{s.name}</span>
-                <Bar value={s.total ? s.done / s.total : 0} className="flex-1" />
+                <div className="flex-1"><Bar value={s.total ? s.done / s.total : 0} /></div>
                 <span className="num w-28 shrink-0 text-right text-mute">{s.done}/{s.total} · {Math.round(s.minutes / 60)} h</span>
               </summary>
               <ul className="mt-2 grid gap-1 pl-4 sm:grid-cols-2">
@@ -258,6 +261,8 @@ export function LearningTab({ model }: { model: ProfileModel }) {
           ))}
         </div>
       </Card>
+
+      <BehaviourCards model={model} />
 
       <Card title="Strength by chapter" sub="From quick-play answers, reviews, quizzes, AI-graded attempts and mock interviews. Open a row to see why, practise, or correct it."
         right={<select aria-label="Area" value={area} onChange={(e) => setArea(e.target.value)} className="rounded-lg border border-line bg-panel2 px-2 py-1 text-[12.5px]"><option value="all">All areas</option>{model.studied.map((s) => <option key={s.area} value={s.area}>{s.name}</option>)}</select>}>

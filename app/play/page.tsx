@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { Award, BookA, Building2, CalendarCheck, Crown, Flame, Gauge, Ghost, Heart, Lock, Play, Puzzle, Repeat, Sparkles, Swords, Target, Timer, Trophy } from "lucide-react";
 import { GAMES, type GameId } from "@/lib/games";
+import { useCommonMistakes } from "@/lib/profile/useProfile";
+import { tagDrill } from "@/lib/profile/mistakes";
 import { useStore } from "@/lib/store";
 import { coveredPages, dailyRound, dailyStreak, deckOf, inScope, missEntries, pool, usePlay, type Entry, type Scope } from "@/lib/play";
 import { masteryOf, LEVELS } from "@/lib/mastery";
@@ -55,7 +57,8 @@ export default function Arcade() {
   const doneToday = play.daily[today];
   const streak = dailyStreak(play.daily, today);
   const total = useMemo(() => Object.values(COUNTS).reduce((n, d) => n + d, 0), []);
-  const deck = deckOf(play.miss, today);
+  const common = useCommonMistakes();
+  const deck = deckOf(play.miss, today, (id, m) => common.has(tagDrill(m.e.topic, id, m.e.d) ?? ""));
   const deckShown = deck.all.filter((m) => !hidden.has(m.e.topic) && !hidden.has(m.e.chapter));
   const deckDue = deck.due.filter((m) => !hidden.has(m.e.topic) && !hidden.has(m.e.chapter));
   // pay out finished weekly quests as soon as they are done

@@ -4,27 +4,34 @@ import { useProfile } from "@/lib/profile/useProfile";
 import { PageHead, Tabs } from "@/components/ui";
 import { CareerTab, LearningTab, OverviewTab, SkillsTab } from "./Tabs";
 import { PrivacyTab } from "./PrivacyTab";
+import { MistakesTab } from "./MistakesTab";
+import { HabitsTab } from "./Behaviour";
+import { useProfileConfig } from "@/lib/career/useConfig";
 
-type Tab = "overview" | "career" | "skills" | "learning" | "privacy";
-const TABS: { id: Tab; label: string }[] = [
+type Tab = "overview" | "career" | "skills" | "learning" | "mistakes" | "habits" | "privacy";
+const ALL: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" }, { id: "career", label: "Career" }, { id: "skills", label: "Skills" },
-  { id: "learning", label: "Learning" }, { id: "privacy", label: "Privacy" },
+  { id: "learning", label: "Learning" }, { id: "mistakes", label: "Mistakes" }, { id: "habits", label: "Habits" }, { id: "privacy", label: "Privacy" },
 ];
 
 export function ProfilePage() {
   const q = useSearchParams();
   const router = useRouter();
+  const { usage } = useProfileConfig();
+  const TABS = ALL.filter((t) => t.id !== "habits" || usage); // Habits shows only while Usage insights is on
   const tab = (TABS.find((t) => t.id === q.get("tab"))?.id ?? "overview") as Tab;
-  const { model } = useProfile();
+  const { model, mistakes } = useProfile();
   return (
     <div className="mx-auto max-w-4xl">
       <PageHead eyebrow="You" title="Your profile" sub="What Ascent knows about you, where each part came from, and who can see it. Correct anything that's wrong." />
       <Tabs tabs={TABS} value={tab} onChange={(t) => router.replace(t === "overview" ? "/profile" : `/profile?tab=${t}`, { scroll: false })} />
       <div className="mt-6">
-        {tab === "overview" && <OverviewTab model={model} />}
+        {tab === "overview" && <OverviewTab model={model} mistakes={mistakes} />}
         {tab === "career" && <CareerTab />}
         {tab === "skills" && <SkillsTab model={model} />}
         {tab === "learning" && <LearningTab model={model} />}
+        {tab === "mistakes" && <MistakesTab mistakes={mistakes} />}
+        {tab === "habits" && <HabitsTab />}
         {tab === "privacy" && <PrivacyTab model={model} />}
       </div>
     </div>

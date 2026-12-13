@@ -20,6 +20,7 @@ import { SelectionMenu } from "./select/SelectionMenu";
 import { ChatPanel } from "./chat/ChatPanel";
 import { ImportPill } from "./notes/ImportPill";
 import { FeedbackButton, FeedbackOutbox, FeedbackSheet } from "./feedback/FeedbackSheet";
+import { UsageTracker } from "./profile/UsageTracker";
 import { openFeedback } from "@/lib/feedback";
 import { Ring, cn } from "./ui";
 
@@ -221,6 +222,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {ready && <Suspense><ImportPill /></Suspense>}
       {ready && <FeedbackSheet />}
       {ready && <FeedbackOutbox />}
+      {ready && <UsageTracker />}
       <Breather />
       <ReaderRoot />
     </div>
