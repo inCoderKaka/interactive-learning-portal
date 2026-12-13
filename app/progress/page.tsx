@@ -85,7 +85,7 @@ export default function ProgressPage() {
 
   return (
     <div className="space-y-6">
-      <PageHead eyebrow="Evidence, not feelings" title="Progress" sub="Everything here is measured from what you actually did: time on task, review outcomes, and AI scores against your own predictions." />
+      <PageHead eyebrow="Evidence, not feelings" title="Progress" sub="Everything here is measured from what you actually did: time on task, review outcomes, and AI scores against your own predictions." right={<Link href="/profile" className="rounded-lg border border-line px-3 py-1.5 text-[13px] text-mute hover:border-accent/50 hover:text-text">Your profile: strengths, gaps, career →</Link>} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="card flex items-center gap-4 p-5">

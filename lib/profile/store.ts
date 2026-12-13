@@ -1,0 +1,91 @@
+"use client";
+// The profile's two stored tables (req6 plan §3.9), local-first like notes and career facts:
+//   profile_events  evidence not kept anywhere else: play answers (device-only otherwise) and your corrections
+//   profile_facets  your decisions per facet: hidden, audience, forgotten, guess confirmed or rejected
+// Everything else the profile shows is worked out from data that is already synced (lib/profile/derive.ts).
+
+import { createSynced } from "@/lib/career/synced";
+import { answerListeners, getPlay } from "@/lib/play";
+import { profileConfig, historyLimitMs } from "./config";
+import { fromPlaySeen } from "./derive";
+import { skillKeyForTopic } from "./keys";
+import type { Audience, Evidence, FacetMark, ProfileEvent } from "./types";
+
+const DB = "ascent-profile", STORES = ["events", "marks"];
+
+export const useEvents = createSynced<ProfileEvent>({
+  db: DB, store: "events", stores: STORES, table: "profile_events",
+  toRow: (e) => ({ at: new Date(e.at).toISOString(), source: e.source, facet: e.facet }),
+});
+export const useMarks = createSynced<FacetMark>({
+  db: DB, store: "marks", stores: STORES, table: "profile_facets",
+  toRow: () => ({}),
+});
+
+const newId = () => crypto.randomUUID();
+const BACKFILL = "ascent:profile:play-backfilled";
+
+let started = false;
+/** Start the stores, listen for play answers, and import this device's play history once. */
+export function initProfile() {
+  if (started || typeof window === "undefined") return;
+  started = true;
+  useEvents.getState().init();
+  useMarks.getState().init();
+  answerListeners.add((topic, qid, ok, picked) => {
+    const facet = skillKeyForTopic(topic);
+    if (!facet) return;
+    logEvidence({ source: "drill", ref: qid, facet, outcome: ok ? 1 : 0, weight: 1, origin: "observed", label: `Quick-play answer: ${ok ? "right" : "wrong"}`, picked });
+  });
+  try {
+    if (!localStorage.getItem(BACKFILL)) {
+      const seen = getPlay().seen;
+      const ev = fromPlaySeen(seen);
+      if (ev.length) useEvents.getState().write(ev.map((e) => ({ ...e, updated: e.at })));
+      localStorage.setItem(BACKFILL, "1");
+    }
+  } catch { /* private mode */ }
+}
+
+/** Add one piece of stored evidence. */
+export function logEvidence(e: Omit<Evidence, "id" | "at"> & { at?: number }) {
+  const at = e.at ?? Date.now();
+  useEvents.getState().write([{ ...e, id: newId(), at, updated: at }]);
+}
+
+// ---- marks ----
+const mark = (facet: string, p: Partial<FacetMark>) => {
+  const cur = useMarks.getState().rows[facet];
+  useMarks.getState().write([{ ...cur, ...p, id: facet, updated: Date.now() }]);
+};
+export const hideFacet = (facet: string, hidden = true) => mark(facet, { hidden });
+export const setAudience = (facet: string, audience: Audience | undefined) => mark(facet, { audience });
+export const confirmGuess = (facet: string, yes: boolean) => mark(facet, { confirmed: yes, rejected: !yes });
+
+/** "This is wrong": your correction becomes strong evidence (weight 5) and the facet is worked out again. */
+export function correctSkill(facet: string, stronger: boolean) {
+  logEvidence({ source: "self", facet, outcome: stronger ? 1 : 0, weight: 5, origin: "stated", label: stronger ? "You said: I'm stronger at this than shown" : "You said: I'm weaker at this than shown" });
+}
+
+/** "Forget": evidence before now is ignored for this facet (and everything under it); stored events are deleted. */
+export async function forgetFacet(facet: string) {
+  mark(facet, { forgotAt: Date.now() });
+  const ids = Object.values(useEvents.getState().rows).filter((e) => e.facet === facet || e.facet.startsWith(facet + ".")).map((e) => e.id);
+  await useEvents.getState().remove(ids);
+}
+
+/** Stored events older than the "history kept" setting are removed (their effect has faded to almost nothing anyway). */
+export async function pruneHistory() {
+  const lim = historyLimitMs(profileConfig().historyKept);
+  if (lim === null) return;
+  const cut = Date.now() - lim;
+  const old = Object.values(useEvents.getState().rows).filter((e) => e.at < cut).map((e) => e.id);
+  if (old.length) await useEvents.getState().remove(old);
+}
+
+/** Delete everything the profile stored (events and marks), here and in the cloud. */
+export async function wipeProfile() {
+  await useEvents.getState().remove(Object.keys(useEvents.getState().rows));
+  await useMarks.getState().remove(Object.keys(useMarks.getState().rows));
+  try { localStorage.setItem(BACKFILL, "1"); } catch { /* ignore */ }
+}
