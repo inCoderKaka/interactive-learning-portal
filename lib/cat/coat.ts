@@ -20,6 +20,15 @@ export const COAT: Record<CatCoat, CoatInfo> = {
   "ginger-tabby": { id: "ginger-tabby", name: "Ginger tabby", base: "#eaa660", mark: "#b0602a" },
 };
 
+/** The line and fur colours for a coat (2026-12-13 review: "the outline and the fur should be the colour of the coat").
+ * Both are the coat's base colour made deeper, the line more than the fur, so the line still shows against the coat's
+ * own fill and on light or dark pages. The eyes keep their black outline (rig.ts EYE). */
+export function coatInk(coat: CatCoat): { line: string; fur: string } | null {
+  if (coat === "none") return null;
+  const deeper = (t: number) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(COAT[coat].base.slice(i, i + 2), 16) * (1 - t)).toString(16).padStart(2, "0")).join("");
+  return { line: deeper(0.34), fur: deeper(0.2) };
+}
+
 export interface Mark { d: string; fill: string }
 /** Markings per drawing layer: far side, body, and a tail curled in front. */
 export interface CoatMarks { far: Mark[]; body: Mark[]; front: Mark[] }
