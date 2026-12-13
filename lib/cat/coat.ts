@@ -20,13 +20,13 @@ export const COAT: Record<CatCoat, CoatInfo> = {
   "ginger-tabby": { id: "ginger-tabby", name: "Ginger tabby", base: "#eaa660", mark: "#b0602a" },
 };
 
-/** The colours of a coat's interior lines (nose, mouth, whiskers, ear, haunch) and fur (2026-12-13 review: they follow
- * the coat; a cat with a coat has no outline at all). Both are the coat's base colour made deeper, the lines more than
- * the fur, so they show against the coat and on light or dark pages. The eyes keep their black outline (rig.ts EYE). */
+/** The colours of a coat's interior lines (nose, mouth, whiskers, ear, haunch) and fur (2026-12-13 review: a cat with a
+ * coat has no outline at all, and its fur is exactly the body colour so it reads as part of the coat). The lines are the
+ * base colour made deeper so they show on the coat. The eyes keep their black outline (rig.ts EYE). */
 export function coatInk(coat: CatCoat): { line: string; fur: string } | null {
   if (coat === "none") return null;
   const deeper = (t: number) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(COAT[coat].base.slice(i, i + 2), 16) * (1 - t)).toString(16).padStart(2, "0")).join("");
-  return { line: deeper(0.34), fur: deeper(0.2) };
+  return { line: deeper(0.34), fur: COAT[coat].base };
 }
 
 export interface Mark { d: string; fill: string }
