@@ -4,7 +4,7 @@
 import { EYE, type Drawing } from "@/lib/cat/rig";
 import type { CoatMarks } from "@/lib/cat/coat";
 
-export interface CoatPaint { base: string; marks?: CoatMarks; /** Outline and fur colours from the coat (coatInk); without them both use `color`. */ line?: string; fur?: string }
+export interface CoatPaint { base: string; marks?: CoatMarks; /** Line, fur and edge colours from the coat (coatInk); without them they use `color`. */ line?: string; fur?: string; edge?: string }
 
 /** True for a light hex colour (relative luminance above one half). */
 const isLight = (c: string) => {
@@ -16,7 +16,7 @@ const isLight = (c: string) => {
 
 export function CatFigure({ d, id, color = "currentColor", coat, scale, className, rig, ground }: {
   d: Drawing; id: string; color?: string; scale: number; className?: string;
-  /** Optional coat: a base colour, markings (see lib/cat/coat.ts) and no outline. */
+  /** Optional coat: a base colour, markings (see lib/cat/coat.ts) and an edge close to the base colour. */
   coat?: CoatPaint;
   /** Optional debug overlay: the blended shapes the outline is traced from. */
   rig?: { g: [number, number][]; r?: number[] }[];
@@ -43,14 +43,17 @@ export function CatFigure({ d, id, color = "currentColor", coat, scale, classNam
       {ground && <line x1={x} x2={x + w} y1={0} y2={0} stroke={color} strokeOpacity={0.14} strokeWidth={0.12} />}
       {d.layers.map((l, i) => (
         <g key={i}>
+          {/* a coat: fur and a near-coat-coloured edge behind the body, so only their outer halves show */}
+          {coat && l.fur && <path d={l.fur} fill={coat.fur ?? color} mask={i < d.layers.length - 1 ? `url(#${id}-m${i})` : undefined} />}
+          {coat && <path d={l.outline} fill={coat.edge ?? coat.base} mask={i < d.layers.length - 1 ? `url(#${id}-m${i})` : undefined} />}
           {coat && <path d={l.fill} fill={coat.base} fillRule="evenodd" />}
           {marks[i]?.length ? <g clipPath={`url(#${id}-c${i})`}>{marks[i].map((m, j) => <path key={j} d={m.d} fill={m.fill} />)}</g> : null}
-          {/* a coat has no outline (its own edge is the silhouette); the line-only cat is all outline */}
+          {/* the line-only cat is all outline */}
           {!coat && <path d={l.outline} fill={color} mask={i < d.layers.length - 1 ? `url(#${id}-m${i})` : undefined} />}
           {l.ink && <path d={l.ink} fill={coat?.line ?? color} mask={i < d.layers.length - 1 ? `url(#${id}-m${i})` : undefined} />}
-          {/* the interior lines and fur take the coat's colours (the cat colour when there's no coat) */}
-          {l.fur && <path d={l.fur} fill={coat?.fur ?? color} mask={i < d.layers.length - 1 ? `url(#${id}-m${i})` : undefined} />}
-          {/* with no outline, the far legs (and their fur) are set apart from the near ones by being a shade darker */}
+          {/* the interior lines take the coat's colour (the cat colour when there's no coat) */}
+          {!coat && l.fur && <path d={l.fur} fill={color} mask={i < d.layers.length - 1 ? `url(#${id}-m${i})` : undefined} />}
+          {/* the far legs (and their fur) are set apart from the near ones by being a shade darker */}
           {coat && i === 0 && <g opacity={0.13}><path d={l.fill} fillRule="evenodd" /><path d={l.fur} /></g>}
           {/* the near eye sits on the body layer, in fixed colours so it reads on every coat and page */}
           {i === 1 && (

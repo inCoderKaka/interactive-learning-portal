@@ -267,12 +267,15 @@ export function CatStage({
           <path data-hit="" fill="transparent" style={{ pointerEvents: "all" }} />
           {[0, 1, 2].map((i) => (
             <g key={i}>
+              {/* a coat: fur and a near-coat-coloured edge behind the body, so only their outer halves show (the stage is
+                  keyed by coat, so this order never changes under a running stage). The line-only cat: outline and fur on top */}
+              {ci && <><path data-fur="" fill={fur} mask={mask(i)} /><path data-outline="" fill={ci.edge} mask={mask(i)} /></>}
               <path data-base="" fillRule="evenodd" style={{ fill: coat === "none" ? paper ?? "none" : base }} />
               {fills.length > 0 && <g clipPath={`url(#${uid}c${i})`}>{fills.map((f) => <path key={f} data-mark="" data-layer={layerOf[i]} data-fill={f} fill={f} />)}</g>}
-              <path data-outline="" fill={coat === "none" ? color : "none"} mask={mask(i)} />
+              {!ci && <path data-outline="" fill={color} mask={mask(i)} />}
               <path data-ink="" fill={line} mask={mask(i)} />
-              <path data-fur="" fill={fur} mask={mask(i)} />
-              {/* with no outline, the far legs (and their fur) are set apart by being a shade darker */}
+              {!ci && <path data-fur="" fill={fur} mask={mask(i)} />}
+              {/* the far legs (and their fur) are set apart by being a shade darker */}
               {i === 0 && <g opacity={coat === "none" ? 0 : 0.13}><path data-ov-fill="" fillRule="evenodd" /><path data-ov-fur="" /></g>}
               {i === 1 && (
                 <g mask={mask(1)}>

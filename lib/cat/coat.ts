@@ -20,14 +20,19 @@ export const COAT: Record<CatCoat, CoatInfo> = {
   "ginger-tabby": { id: "ginger-tabby", name: "Ginger tabby", base: "#eaa660", mark: "#b0602a" },
 };
 
-/** The colours of a coat's interior lines (nose, mouth, whiskers, ear, haunch) and fur (2026-12-13 review: a cat with a
- * coat has no outline at all, and its fur is exactly the body colour so it reads as part of the coat). The lines are the
- * base colour made deeper so they show on the coat. The eyes keep their black outline (rig.ts EYE). */
-export function coatInk(coat: CatCoat): { line: string; fur: string } | null {
+/** The colours of a coat's interior lines (nose, mouth, whiskers, ear, haunch), fur and edge. The fur is exactly the
+ * body colour so it reads as part of the coat; the lines are the base made deeper so they show on the coat. The edge is
+ * the base only a little deeper (2026-12-13 review: "as close to the coat colour as possible"): it is drawn behind the
+ * body, so only its outer half shows, just enough to set a white coat apart from a light page. It's never chosen
+ * separately. The eyes keep their black outline (rig.ts EYE). */
+export function coatInk(coat: CatCoat): { line: string; fur: string; edge: string } | null {
   if (coat === "none") return null;
   const deeper = (t: number) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(COAT[coat].base.slice(i, i + 2), 16) * (1 - t)).toString(16).padStart(2, "0")).join("");
-  return { line: deeper(0.34), fur: COAT[coat].base };
+  return { line: deeper(0.34), fur: COAT[coat].base, edge: deeper(EDGE_DEEPER) };
 }
+
+/** How much darker than the coat its edge is (0 = the coat colour itself). */
+export const EDGE_DEEPER = 0.15;
 
 export interface Mark { d: string; fill: string }
 /** Markings per drawing layer: far side, body, and a tail curled in front. */

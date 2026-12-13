@@ -43,7 +43,7 @@ export function PortfolioCat({ cat, dark }: { cat: PortfolioContent["theme"]["ca
   const hide = () => { try { sessionStorage.setItem(HIDE_KEY, "1"); } catch { /* private mode */ } setHidden(true); };
   return (
     <div aria-label="A cat" role="region" style={{ position: "fixed", left: 0, right: 0, bottom: 0, height, zIndex: 40, pointerEvents: "none", color: cat.color ?? "var(--fg)" }}>
-      <CatStage coat={cat.coat ?? "none"} color="currentColor" paper="var(--bg)" dark={dark} width={width} height={height}
+      <CatStage key={cat.coat ?? "none"} coat={cat.coat ?? "none"} color="currentColor" paper="var(--bg)" dark={dark} width={width} height={height}
         behaviours={cat.behaviours as Behaviour[]} reduced={reduced} sound={sound} onHide={hide} ground={false} />
     </div>
   );
