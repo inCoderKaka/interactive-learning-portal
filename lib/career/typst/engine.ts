@@ -1,8 +1,8 @@
 "use client";
 // Client side of the Typst worker: one worker per tab, compiles queued so only the latest request matters.
 
-import type { Diag } from "./worker";
-export type { Diag };
+import type { Diag, FontSrc } from "./worker";
+export type { Diag, FontSrc };
 
 export interface CompileResult { pdf?: Uint8Array; diagnostics: Diag[]; ms: number }
 
@@ -19,7 +19,7 @@ function w(): Worker {
   return worker;
 }
 
-export function compileTypst(main: string, files: Record<string, string | Uint8Array>, fonts: string[]): Promise<CompileResult> {
+export function compileTypst(main: string, files: Record<string, string | Uint8Array>, fonts: FontSrc[]): Promise<CompileResult> {
   const id = ++seq;
   return new Promise((resolve) => { waiting.set(id, resolve); w().postMessage({ id, main, files, fonts }); });
 }

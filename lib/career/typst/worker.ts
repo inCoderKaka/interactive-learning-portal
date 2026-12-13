@@ -1,6 +1,7 @@
 // Typst compiler in a Web Worker (Career → Resumes). Compiles one document to PDF from a main .typ file plus extra
-// files (data.json, images), with exactly the fonts the template asks for. Fonts are fetched once and cached.
-//   in:  { id, main, files: Record<path, string | Uint8Array>, fonts: string[] }
+// files (data.json, images, a PDF background), with exactly the fonts the template asks for. Fonts are URLs (fetched once
+// and cached) or bytes with a key (your own uploaded font files).
+//   in:  { id, main, files: Record<path, string | Uint8Array>, fonts: (string | { key, data })[] }
 //   out: { id, pdf?: Uint8Array, diagnostics: Diag[], ms }
 
 // Import the compiler module directly: the package index also pulls in the renderer, which we don't use.
@@ -8,7 +9,8 @@ import { createTypstCompiler, createTypstFontBuilder, type TypstCompiler } from 
 import { disableDefaultFontAssets } from "@myriaddreamin/typst.ts/dist/esm/options.init.mjs";
 
 export interface Diag { severity: string; message: string; path: string; range: string }
-interface Req { id: number; main: string; files: Record<string, string | Uint8Array>; fonts: string[] }
+export type FontSrc = string | { key: string; data: Uint8Array };
+interface Req { id: number; main: string; files: Record<string, string | Uint8Array>; fonts: FontSrc[] }
 
 const wasmUrl = new URL("@myriaddreamin/typst-ts-web-compiler/wasm", import.meta.url);
 let cc: Promise<TypstCompiler> | null = null;
@@ -29,12 +31,13 @@ const font = (url: string) => {
   return fontCache.get(url)!;
 };
 
-async function setFonts(c: TypstCompiler, urls: string[]) {
-  const key = [...urls].sort().join("|");
+async function setFonts(c: TypstCompiler, srcs: FontSrc[]) {
+  const key = srcs.map((s) => (typeof s === "string" ? s : `bytes:${s.key}`)).sort().join("|");
   if (key === fontKey) return;
   const fb = createTypstFontBuilder();
   await fb.init({ getModule: () => wasmUrl });
-  for (const b of await Promise.all(urls.map(font))) await fb.addFontData(b);
+  const all = await Promise.all(srcs.map((s) => (typeof s === "string" ? font(s).catch(() => null) : Promise.resolve(s.data))));
+  for (const b of all) if (b) await fb.addFontData(b);
   await fb.build(async (resolver) => c.setFonts(resolver));
   fontKey = key;
 }

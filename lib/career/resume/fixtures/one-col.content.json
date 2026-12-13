@@ -1,0 +1,7 @@
+{"v":1,"template":"classic","style":{"size":10.5,"accent":"#1f4e79","margins":"normal","page":"letter","dateStyle":"mon-yyyy"},
+"header":{"name":"Ravi Kumar","headline":"","email":"ravi@example.com","phone":"+91 90000 11111","location":"Pune","links":[]},
+"sections":[
+{"id":"e1","kind":"experience","title":"Experience","items":[{"id":"x1","data":{"org":"DataCo","role":"Senior Engineer","location":"","start":"2020-03","end":"present","bullets":["Led a team of five building the analytics pipeline on Spark and Airflow.","Cut nightly batch time from six hours to ninety minutes by partitioning tables."],"tech":[]}}]},
+{"id":"e2","kind":"education","title":"Education","items":[{"id":"x2","data":{"school":"IIT Bombay","degree":"M.Tech","field":"","start":"2018","end":"2020","grade":""}}]},
+{"id":"e3","kind":"skill","title":"Skills","items":[{"id":"k1","data":{"name":"Python","category":""}},{"id":"k2","data":{"name":"Spark","category":""}},{"id":"k3","data":{"name":"Airflow","category":""}},{"id":"k4","data":{"name":"SQL","category":""}},{"id":"k5","data":{"name":"Kubernetes","category":""}}]}
+]}

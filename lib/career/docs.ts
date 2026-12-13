@@ -22,6 +22,7 @@ export interface Doc<C = ResumeContent> {
   target?: string;           // e.g. "Razorpay · Backend SDE 2"
   jobId?: string;            // the job in Apply this is for: its keywords guide the editor
   upload?: UploadMeta;       // resumes: an uploaded file stands in for the editor (draft is then unused)
+  origin?: UploadMeta;       // resumes made editable from an uploaded file: that file (to compare the design with)
   draft: C;
   draftAt: number;           // when the draft last changed
   versionedAt?: number;      // draftAt of the last snapshot (draftAt > versionedAt ⇒ unsaved burst)
@@ -91,6 +92,16 @@ export function setRole(doc: Doc, role: "base" | "variant", parentId?: string) {
   const syncable = role === "variant" && parent && !parent.upload && !doc.upload;
   const basedOn = syncable ? (doc.parentId === parentId && doc.basedOn ? doc.basedOn : latestVersion(useVersions.getState().rows, parent.id)?.id) : undefined;
   useDocs.getState().write([{ ...doc, role, parentId: role === "variant" ? parentId : undefined, basedOn, updated: Date.now() }]);
+}
+
+/** An uploaded resume becomes an editable one (same id, role, job and variants); the file stays as its origin and in
+ *  the version history. */
+export function convertUpload(doc: Doc, content: ResumeContent): Doc {
+  const now = Date.now();
+  const d: Doc = { ...doc, upload: undefined, origin: doc.upload ?? doc.origin, draft: content, draftAt: now, updated: now };
+  useDocs.getState().write([d]);
+  snapshot(d, "manual", `Made editable from ${doc.upload?.name ?? "the file"}`);
+  return useDocs.getState().rows[d.id] ?? d;
 }
 
 export function setJob(doc: Doc, jobId: string | undefined) { useDocs.getState().write([{ ...doc, jobId, updated: Date.now() }]); }

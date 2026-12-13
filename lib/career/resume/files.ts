@@ -67,6 +67,19 @@ export async function addResumeFile(f: File): Promise<UploadMeta> {
   return { fileId: id, name: f.name, type, size: f.size, text, at: Date.now() };
 }
 
+/** Store any file Ascent made for a resume (a design background, a font you uploaded); returns its id. */
+export async function putFile(data: Uint8Array | Blob, type: string, id = newId()): Promise<string> {
+  const blob = data instanceof Blob ? data : new Blob([data.slice()], { type });
+  await put(id, { blob });
+  void upload(id).catch(() => {});
+  return id;
+}
+
+export async function fileBytes(id: string): Promise<Uint8Array | null> {
+  const b = await getFile(id);
+  return b ? new Uint8Array(await b.arrayBuffer()) : null;
+}
+
 /** The file's bytes: this device first, then the cloud copy. */
 export async function getFile(id: string): Promise<Blob | null> {
   const rec = await get(id).catch(() => undefined);

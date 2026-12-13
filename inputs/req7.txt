@@ -5,3 +5,9 @@ We have to move keywords into apply tab of the career section. only the jobs I w
 Answers to the two questions asked (2026-12-13):
 - How to highlight a job's keywords: "Guide only" (the editors show the job's keywords: in / missing but backed / no proof; the PDF and portfolio are not changed, no bolding).
 - Base resumes: "Several bases allowed" (any resume can be a base; a variant names its base).
+
+Follow-up (2026-12-13), verbatim:
+deep research and find a way to fix this gap: ""Make a variant for this job" only appears when you have a base built in Ascent, because an uploaded file can't be copied into the editor. Upload the variant file instead, or make an editable copy of the base first.". I actually personally wanted to add my base resume (already a prepared pdf) and keep making minor edits in ascent and mark as variants etc. so this gap blocks my direct use case.
+
+After the research report (reports/Editing uploaded resume PDFs.md), verbatim:
+go ahead with this plan. implement it fully and merge and deploy.

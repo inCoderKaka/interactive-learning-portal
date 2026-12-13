@@ -14,17 +14,19 @@ import { ACCEPT, addResumeFile, downloadUpload, fileSize, getFile, isPdf, syncFi
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { careerConfig, pdfFileName } from "@/lib/career/config";
 import { useFacts } from "@/lib/career/store";
-import { buildFromFacts, templateData, type ResumeContent, type TemplateId } from "@/lib/career/resume/model";
-import { TEMPLATES, TEMPLATE_FONTS, templateSource } from "@/lib/career/resume/templates";
+import { buildFromFacts, type ResumeContent, type TemplateId } from "@/lib/career/resume/model";
+import { TEMPLATES } from "@/lib/career/resume/templates";
 import { baseChanges } from "@/lib/career/resume/merge";
-import { compileTypst, warmTypst, type CompileResult } from "@/lib/career/typst/engine";
+import { warmTypst, type CompileResult } from "@/lib/career/typst/engine";
+import { compileContent, sourceFor } from "@/lib/career/resume/render";
 import { createDoc, docText, initDocs, latestVersion, removeDoc, replaceUpload, resumeLabel, resumesOf, setRole, snapshot, updateDraft, useDocs, useVersions, versionDue, type Doc } from "@/lib/career/docs";
 import { Button, cn } from "@/components/ui";
 import { openDrawer } from "../Drawer";
 import { FormEditor } from "./FormEditor";
 import { PdfPreview } from "./Preview";
 import { AtsPanel, BaseUpdatesPanel, DesignPanel, HistoryPanel, RenamePanel } from "./Panels";
-import { AddResumePanel, RolePanel, useEditableCopy } from "./AddResume";
+import { AddResumePanel, RolePanel } from "./AddResume";
+import { ImportDesign, OwnDesignPanel, PinnedNotice } from "./OwnDesign";
 import { KeywordGuide } from "../KeywordGuide";
 import { BulletAiPanel, TailorPanel } from "./AiPanels";
 import { factEvidence } from "@/lib/career/keywords/evidence";
@@ -126,8 +128,7 @@ function Editor({ doc: initial, kw, job }: { doc: Doc; kw: string | null; job: s
     let live = true;
     setBusy(true);
     const t = setTimeout(async () => {
-      const src = content.templateSource ?? templateSource(content.template);
-      const r = await compileTypst("/main.typ", { "/main.typ": src, "/data.json": new TextEncoder().encode(JSON.stringify(templateData(content))) }, TEMPLATE_FONTS[content.template]);
+      const r = await compileContent(content, { preview: true });
       if (!live) return;
       if (r.pdf) lastGood.current = r.pdf;
       setResult(r); setBusy(false);
@@ -163,6 +164,7 @@ function Editor({ doc: initial, kw, job }: { doc: Doc; kw: string | null; job: s
     <div className="grid gap-3">
       <KeywordGuide docId={doc.id} preferJob={job} collapsible onPick={(t) => router.replace(`/career/resumes?doc=${doc.id}&kw=${encodeURIComponent(t)}`, { scroll: false })} />
       {kw && <KeywordHint kw={kw} doc={doc} />}
+      <PinnedNotice content={content} set={set} />
       {pendingBase > 0 && (
         <button onClick={() => openDrawer("Updates from the base resume", <BaseUpdatesPanel docId={doc.id} />, true)} className="flex items-center gap-2 rounded-xl border border-hld/30 bg-hld/10 px-4 py-2.5 text-left text-[13px] text-hld">
           <RefreshCw size={14} />{pendingBase} update{pendingBase === 1 ? "" : "s"} from the base resume. Review and bring them in.
@@ -183,13 +185,13 @@ function Editor({ doc: initial, kw, job }: { doc: Doc; kw: string | null; job: s
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className={cn("min-w-0", pane === "preview" && "hidden lg:block")}>
-          {mode === "form" ? <FormEditor content={content} set={set} onAi={(sid, iid) => openDrawer("Improve bullets", <BulletAiPanel docId={doc.id} sectionId={sid} itemId={iid} />, true)} /> : mode === "design" ? <div className="card p-5"><DesignPanel content={content} set={set} /></div> : (
+          {mode === "form" ? <FormEditor content={content} set={set} onAi={(sid, iid) => openDrawer("Improve bullets", <BulletAiPanel docId={doc.id} sectionId={sid} itemId={iid} />, true)} /> : mode === "design" ? <div className="card grid gap-6 p-5">{(content.pinned || content.design) && <OwnDesignPanel doc={doc} content={content} set={set} />}<DesignPanel content={content} set={set} /></div> : (
             <div className="grid gap-2">
               <p className="text-[12.5px] text-mute">The design in <a className="underline" href="https://typst.app/docs/" target="_blank" rel="noreferrer">Typst</a>. Your content still comes from the form (as <code>data</code>), so details stay editable there.
                 {content.templateSource && <button className="ml-2 text-accent hover:underline" onClick={() => { if (confirm("Throw away your code changes and go back to the template?")) set({ ...content, templateSource: undefined }); }}>Back to the template</button>}
               </p>
               <div className="overflow-hidden rounded-xl border border-line">
-                <CodeMirror value={content.templateSource ?? templateSource(content.template)} theme={tokyoNight} height="65vh" basicSetup={{ foldGutter: false }}
+                <CodeMirror value={sourceFor(content)} theme={tokyoNight} height="65vh" basicSetup={{ foldGutter: false }}
                   onChange={(v) => set({ ...content, templateSource: v })} />
               </div>
             </div>
@@ -281,7 +283,7 @@ function UploadedEditor({ doc: initial, kw, job, onSelect }: { doc: Doc; kw: str
   const [busy, setBusy] = useState(false), [err, setErr] = useState("");
   const [pane, setPane] = useState<"file" | "text">("file");
   const input = useRef<HTMLInputElement>(null);
-  const copy = useEditableCopy();
+  const [importing, setImporting] = useState(false);
   useEffect(() => {
     let live = true;
     setBytes(null); setMissing(false);
@@ -295,20 +297,25 @@ function UploadedEditor({ doc: initial, kw, job, onSelect }: { doc: Doc; kw: str
     try { replaceUpload(useDocs.getState().rows[doc.id] ?? doc, await addResumeFile(f)); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
   };
 
+  if (importing) return <ImportDesign doc={doc} onCancel={() => setImporting(false)} onDone={(id) => { setImporting(false); onSelect(id); }} />;
+
   return (
     <div className="grid gap-3">
       <KeywordGuide docId={doc.id} preferJob={job} collapsible onPick={(t) => router.replace(`/career/resumes?doc=${doc.id}&kw=${encodeURIComponent(t)}`, { scroll: false })} />
       {kw && <KeywordHint kw={kw} doc={doc} />}
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-accent/30 bg-accent/5 px-4 py-3">
+        <span className="min-w-0 flex-1 text-[13px] text-mute"><b className="text-text">Want to edit it here and make variants?</b> Ascent reads your words and keeps your design: your PDF with each line set back in place, or your design rebuilt so text can move.</span>
+        <Button size="sm" variant="primary" onClick={() => setImporting(true)}><Pencil size={13} />Edit in Ascent</Button>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 text-[13px] text-mute"><FileUp size={14} className="text-accent" />{meta.name} · {fileSize(meta.size)} · uploaded {new Date(meta.at).toLocaleDateString()}</span>
         <input ref={input} type="file" accept={ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void replace(f); }} />
         <div className="ml-auto flex flex-wrap gap-1.5">
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => input.current?.click()}>{busy ? <Loader2 size={13} className="animate-spin" /> : <FileUp size={13} />}Upload a new version</Button>
-          <Button size="sm" variant="ghost" disabled={copy.busy} title="Read this file into the editor as a new resume; this file stays as it is" onClick={async () => { const id = await copy.run(doc); if (id) onSelect(id); }}>{copy.busy ? <Loader2 size={13} className="animate-spin" /> : <Pencil size={13} />}Make an editable copy</Button>
           <DocMenu doc={doc} />
         </div>
       </div>
-      {(err || copy.err) && <p role="alert" className="text-[13px] text-bad">{err || copy.err}</p>}
+      {err && <p role="alert" className="text-[13px] text-bad">{err}</p>}
       <div className="flex gap-1 self-start rounded-lg border border-line p-1" role="tablist" aria-label="View">
         <button role="tab" aria-selected={pane === "file"} onClick={() => setPane("file")} className={cn("rounded-md px-3 py-1 text-[13px]", pane === "file" ? "bg-panel2 text-text" : "text-mute hover:text-text")}>The file</button>
         <button role="tab" aria-selected={pane === "text"} onClick={() => setPane("text")} className={cn("rounded-md px-3 py-1 text-[13px]", pane === "text" ? "bg-panel2 text-text" : "text-mute hover:text-text")}>What Ascent reads</button>
