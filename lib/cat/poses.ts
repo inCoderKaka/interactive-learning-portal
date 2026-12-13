@@ -87,10 +87,6 @@ export const POSES: { id: string; name: string; note: string; pose: Pose; group:
     tail: { base: 250, bend: -6, curl: -10 }, tailZ: "behind",
     legs: { hn: { paw: [5.2, 0], low: 112 }, hf: { paw: [3.8, 0], low: 112 }, fn: { paw: [23.5, 42], low: 230, toe: 85 }, ff: { paw: [23.2, 37.5], low: 230, toe: 85 } },
   } },
-  { group: "Play", id: "chase-tail", name: "Chase its tail", note: "Looks back at its own tail, which curls toward it.", pose: {
-    ...CROUCH, rump: [0, 15], withers: [20, 15.5], arch: 3.2, lookBack: true, neck: 72, head: -14,
-    tail: { base: 92, bend: -15, curl: -10 }, tailZ: "behind",
-  } },
   { group: "Play", id: "pounce-crouch", name: "Pounce: crouch", note: "Low and still, rump up for the wiggle.", pose: CROUCH },
   { group: "Play", id: "pounce-leap", name: "Pounce: leap", note: "Stretched out in the air.", pose: {
     rump: [0, 20], withers: [26.5, 23], arch: -0.6, scapNear: 0, scapFar: 8, neck: 34, head: -10, ears: 0.1,
@@ -112,4 +108,8 @@ export const POSES: { id: string; name: string; note: string; pose: Pose; group:
   { group: "Cursor", id: "swat-high", name: "Swat: high", note: "A front paw raised high, claws toward the cursor.", pose: sitWith({ head: 14, neck: 72, ears: 0.25 }, { fn: { paw: [29, 24], low: 205, toe: 30 } }) },
   { group: "Cursor", id: "swat-hook", name: "Swat: side hook", note: "A low sweeping hook with the other paw.", pose: sitWith({ head: -10, neck: 70, ears: 0.25 }, { ff: { paw: [28, 9], low: 175, toe: -10 } }) },
   { group: "Cursor", id: "meow", name: "Meow", note: "Sits, mouth open, then purrs while the cursor stays.", pose: sitWith({ head: 12, jaw: 0.55, eye: 0.8 }) },
+  { group: "Facing you", id: "sit-front", name: "Sit, facing you", note: "The whole cat turned to the viewer: both eyes, nose, whiskers either side.", pose: sitWith({ yaw: 90 }) },
+  { group: "Facing you", id: "sit-three", name: "Sit, three-quarters", note: "Half turned, eyes on you.", pose: sitWith({ yaw: 50, headYaw: 20 }) },
+  { group: "Facing you", id: "stand-look", name: "Stand, looking at you", note: "Side on, head turned to the viewer.", pose: standWith({ headYaw: 65 }) },
+  { group: "Facing you", id: "loaf-front", name: "Loaf, facing you", note: "Paws tucked, tail behind.", pose: { ...LOAF, yaw: 90 } },
 ];

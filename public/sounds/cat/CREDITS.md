@@ -1,16 +1,14 @@
 # Cat sounds
 
-All recordings are real cats, released into the public domain (CC0 1.0). Each was trimmed, faded, filtered (a
-high-pass to remove room rumble on the meows) and levelled, then encoded twice from the original recordings: AAC (`.m4a`, every major browser) and Opus (`.webm`,
-for browsers built without AAC). The player uses the first that decodes.
+Recordings supplied by the site owner on 2026-12-13. The originals are kept unchanged in `assets/cat-sounds/`
+(`meow_1…5.mp3`, `purr_1…3.mp3`); the files here are made from them by trimming silence at the ends, mixing to mono
+and levelling the loudness (meows to −18 LUFS, purrs to −25 LUFS so they sit under the meows).
 
-| File | Source | Author | Licence |
-|---|---|---|---|
-| `meow-1` | `cat_mewfood.wav`, first mew (0.05–0.42 s) | Kerzoven, [Cat purr/meow](https://opengameart.org/content/cat-purr-meow) | CC0 |
-| `meow-2` | `cat_softmew.wav`, first mew (0.36–1.00 s) | Kerzoven, same page | CC0 |
-| `meow-3` | `cat_mewpurr2.wav`, the rising mew (0.17–1.72 s) | Kerzoven, same page | CC0 |
-| `chirp` | `cat_softmew.wav`, second short mew (1.34–1.68 s) | Kerzoven, same page | CC0 |
-| `purr` | `cat_purrsleepy_loop.wav`, whole loop | Kerzoven, same page | CC0 |
+To remake them after replacing an original:
 
-Checked 2026-12-13: the page lists the licence as CC0. Not used: "Meow" by IgnasD (CC0, but its perfectly steady
-harmonics suggest a synthesised or imitated meow) and "Kitten mew" (a person imitating a kitten).
+```sh
+# meows
+ffmpeg -i assets/cat-sounds/meow_1.mp3 -af "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,afade=t=in:d=0.08,areverse,afade=t=in:d=0.01,loudnorm=I=-18:TP=-1.5:LRA=11" -ac 1 -ar 44100 -c:a libmp3lame -b:a 96k public/sounds/cat/meow-1.mp3
+# purrs
+ffmpeg -i assets/cat-sounds/purr_1.mp3 -af "areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,areverse,loudnorm=I=-25:TP=-3:LRA=11" -ac 1 -ar 44100 -c:a libmp3lame -b:a 64k public/sounds/cat/purr-1.mp3
+```

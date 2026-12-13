@@ -1,19 +1,18 @@
 "use client";
-// The cat's voice (req6 §5.5): real CC0 recordings (public/sounds/cat), played through Web Audio.
+// The cat's voice (req6 §5.5): your recordings (originals in assets/cat-sounds, levelled copies in public/sounds/cat),
+// played through Web Audio.
 // - Browsers allow sound only after the visitor has clicked or pressed a key on the page, so nothing loads or plays
 //   until then; `state` says "waiting" so the page can show "muted until you click".
 // - Visitors can mute; the choice is remembered on their device. The owner's setting decides how it starts.
-// - Clips are AAC with an Opus fallback (public/sounds/cat).
 // - The purr is a loop. It's crossfaded with itself rather than looped sample-exactly, so the encoder's padding at
 //   the ends never clicks.
 
-export type CatSoundName = "meow" | "chirp";
+export type CatSoundName = "meow";
 export type CatSoundState = "off" | "waiting" | "on";
 
-const FILES = { "meow-1": "meow-1", "meow-2": "meow-2", "meow-3": "meow-3", chirp: "chirp", purr: "purr" } as const;
-/** Each clip comes as AAC (every major browser) and Opus (for browsers built without AAC); the first that decodes wins. */
-const FORMATS = ["m4a", "webm"] as const;
-type Clip = keyof typeof FILES;
+const MEOWS = ["meow-1", "meow-2", "meow-3", "meow-4", "meow-5"] as const;
+const PURRS = ["purr-1", "purr-2", "purr-3"] as const;
+type Clip = (typeof MEOWS)[number] | (typeof PURRS)[number];
 const KEY = "ascent:cat:sound";
 const XFADE = 0.45;   // purr crossfade (s)
 
@@ -62,15 +61,11 @@ export class CatSound {
     if (!AC) return (this.loading = Promise.resolve());
     this.ctx = new AC();
     const ctx = this.ctx;
-    this.loading = Promise.all(Object.entries(FILES).map(async ([k, name]) => {
-      for (const ext of FORMATS) {
-        try {
-          const r = await fetch(`/sounds/cat/${name}.${ext}`);
-          if (!r.ok) continue;
-          this.buf.set(k as Clip, await ctx.decodeAudioData(await r.arrayBuffer()));
-          return;
-        } catch { /* this format didn't decode here: try the next; a sound that never decodes just stays silent */ }
-      }
+    this.loading = Promise.all([...MEOWS, ...PURRS].map(async (name) => {
+      try {
+        const r = await fetch(`/sounds/cat/${name}.mp3`);
+        if (r.ok) this.buf.set(name, await ctx.decodeAudioData(await r.arrayBuffer()));
+      } catch { /* a sound that doesn't load just stays silent */ }
     })).then(() => { if (this.purring) this.startPurr(); });
     return this.loading;
   }
@@ -87,7 +82,7 @@ export class CatSound {
     s.start();
   }
 
-  /** A meow (one of three, never the same twice running, with a touch of pitch variety) or the chirp. */
+  /** A meow: one of five, never the same twice running, with a touch of pitch variety. */
   play(name: CatSoundName) {
     // the very first click both unlocks sound and makes the cat meow: wait briefly for the files instead of dropping it
     if (!this.muted && this.unlocked && this.loading && !this.buf.size) {
@@ -96,11 +91,12 @@ export class CatSound {
       return;
     }
     if (!this.ready()) return;
-    if (name === "chirp") return this.shot("chirp", 0.8, 0.96 + Math.random() * 0.08);
-    let i = Math.floor(Math.random() * 3);
-    if (i === this.lastMeow) i = (i + 1) % 3;
+    const have = MEOWS.filter((m) => this.buf.has(m));
+    if (!have.length) return;
+    let i = Math.floor(Math.random() * have.length);
+    if (have.length > 1 && i === this.lastMeow) i = (i + 1) % have.length;
     this.lastMeow = i;
-    this.shot(`meow-${i + 1}` as Clip, 0.85, 0.95 + Math.random() * 0.1);
+    this.shot(have[i], 0.85, 0.96 + Math.random() * 0.08);
   }
 
   /** Starts or stops the purr loop (soft fade in and out). */
@@ -116,7 +112,9 @@ export class CatSound {
   }
 
   private startPurr() {
-    const ctx = this.ctx, b = this.buf.get("purr");
+    // one of the purrs, chosen per purring session
+    const have = PURRS.filter((p) => this.buf.has(p));
+    const ctx = this.ctx, b = have.length ? this.buf.get(have[Math.floor(Math.random() * have.length)]) : undefined;
     if (!ctx || !b || this.purrGain) return;
     if (ctx.state === "suspended") void ctx.resume();
     const master = ctx.createGain();

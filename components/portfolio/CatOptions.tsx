@@ -7,9 +7,9 @@ import { ChevronDown } from "lucide-react";
 import { CatFigure } from "@/components/cat/CatFigure";
 import { BEHAVIOUR_LABEL } from "@/components/cat/CatStage";
 import { CAT_SIZE_PX } from "@/components/cat/PortfolioCat";
-import { COAT, coatInk, coatMarks } from "@/lib/cat/coat";
+import { COAT, coatInk } from "@/lib/cat/coat";
 import { POSES } from "@/lib/cat/poses";
-import { draw, solve } from "@/lib/cat/rig";
+import { draw, marksFor } from "@/lib/cat/rig";
 import { CAT_BEHAVIOURS, CAT_COATS, type CatBehaviour, type PortfolioContent } from "@/lib/portfolio/model";
 import { cn } from "@/components/ui";
 
@@ -17,7 +17,7 @@ type Cat = PortfolioContent["theme"]["cat"];
 
 /** The still pose that stands for each behaviour in the picker. */
 const PREVIEW: Record<CatBehaviour, string> = {
-  walk: "walk-1", sit: "sit", loaf: "loaf", look: "look", groom: "groom", sniff: "sniff", swish: "sit", "chase-tail": "chase-tail",
+  walk: "walk-1", sit: "sit", loaf: "loaf", look: "look", groom: "groom", sniff: "sniff", swish: "sit",
   pounce: "pounce-crouch", scratch: "scratch", knead: "knead", yawn: "yawn", sleep: "sleep",
 };
 const NOTE: Partial<Record<CatBehaviour, string>> = { sleep: "10 s, then always a waking stretch", walk: "3–5 s", scratch: "near the edge of the window" };
@@ -30,7 +30,7 @@ export function CatOptions({ cat, set }: { cat: Cat; accent?: string; set: (c: C
   const put = (p: Partial<Cat>) => set({ ...cat, ...p });
   // a still of the cat as it will look (drawn here, once per coat; about 10 ms)
   const still = useMemo(() => draw(pose("stand"), { cell: 0.4, weight: 1.3 }), []);
-  const marks = useMemo(() => (coat === "none" ? undefined : coatMarks(solve(pose("stand")), coat)), [coat]);
+  const marks = useMemo(() => (coat === "none" ? undefined : marksFor(pose("stand"), coat)), [coat]);
   const paint = coat === "none" ? undefined : { base: COAT[coat].base, ...coatInk(coat), marks };
   return (
     <div className="grid gap-3">

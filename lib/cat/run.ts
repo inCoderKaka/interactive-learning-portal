@@ -11,7 +11,6 @@ import { POSES } from "./poses.ts";
 import { STAND } from "./poses-base.ts";
 import { ease, lerpPose } from "./blend.ts";
 import type { LegPose, Pose } from "./rig.ts";
-import { TOON } from "./toon.ts";
 
 type Leg = "hn" | "hf" | "fn" | "ff";
 const LEGS: Leg[] = ["hn", "hf", "fn", "ff"];
@@ -54,7 +53,6 @@ export interface Stance { td: number; lo: number; x: number; final?: boolean }
 
 export function runPlan(room: number) {
   const { STARTLE, LOOK, A_UP, A_DN, V_MAX, STANCE: b } = RUN;
-  const k = TOON.k;
   const D = Math.max(20, room);
   let v = V_MAX;
   if ((v * v) / (2 * A_UP) + (v * v) / (2 * A_DN) > D) v = Math.sqrt((2 * D * A_UP * A_DN) / (A_UP + A_DN));
@@ -104,9 +102,9 @@ export function runPlan(room: number) {
     for (let m = 0; m < 50; m++) {
       const td = m === 0 && HIND[L] ? STARTLE : timeOf(m + OFF[L]);
       if (!Number.isFinite(td)) break;
-      if (td >= tCut) { list.push({ td, lo: Infinity, x: sEnd / k + STAND.legs[L].paw[0], final: true }); break; }
+      if (td >= tCut) { list.push({ td, lo: Infinity, x: sEnd + STAND.legs[L].paw[0], final: true }); break; }
       const lo = timeOf(m + OFF[L] + b);
-      const x = m === 0 && HIND[L] ? startle.legs[L].paw[0] : (distAt(td) + distAt(lo)) / 2 / k + CENTRE[L];
+      const x = m === 0 && HIND[L] ? startle.legs[L].paw[0] : (distAt(td) + distAt(lo)) / 2 + CENTRE[L];
       list.push({ td, lo, x });
     }
     stances[L] = list;
@@ -115,7 +113,7 @@ export function runPlan(room: number) {
   const dur = settled + LOOK;
 
   const legAt = (L: Leg, t: number): LegPose => {
-    const list = stances[L], s = distAt(t) / k, hind = HIND[L];
+    const list = stances[L], s = distAt(t), hind = HIND[L];
     let i = list.findIndex((st) => t < st.lo);
     if (i < 0) i = list.length - 1;
     const st = list[i];

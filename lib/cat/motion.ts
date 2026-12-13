@@ -5,7 +5,6 @@ import { walk } from "./gait.ts";
 import { runPlan } from "./run.ts";
 import { POSES, STAND } from "./poses.ts";
 import type { Pose } from "./rig.ts";
-import { TOON } from "./toon.ts";
 
 const P = Object.fromEntries(POSES.map((p) => [p.id, p.pose])) as Record<string, Pose>;
 
@@ -24,14 +23,14 @@ function alive(p: Pose, ms: number, o: { breath?: number; blink?: boolean; swish
 
 // ---- behaviours ----
 
-export const BEHAVIOURS = ["walk", "sit", "loaf", "look", "groom", "sniff", "swish", "chase-tail", "pounce", "scratch", "knead", "yawn", "sleep"] as const;
+export const BEHAVIOURS = ["walk", "sit", "loaf", "look", "groom", "sniff", "swish", "pounce", "scratch", "knead", "yawn", "sleep"] as const;
 export type Behaviour = (typeof BEHAVIOURS)[number] | "stretch" | "run" | "stand" | "swat";
 
 /** Exact durations (§5.3). Walk is 3–5 s, chosen per run; sleep is exactly 10 s and is always followed by the stretch,
  * which is a 4 s sequence (it was a single 2.5 s move; your review asked for a real waking stretch). The run's length
  * comes from its physics (see `runPlan`); 2.2 s is only its default. */
 export const DURATION: Record<Behaviour, number | [number, number]> = {
-  walk: [3000, 5000], sit: 4000, loaf: 5000, look: 3000, groom: 5000, sniff: 3000, swish: 4000, "chase-tail": 4000,
+  walk: [3000, 5000], sit: 4000, loaf: 5000, look: 3000, groom: 5000, sniff: 3000, swish: 4000,
   pounce: 3000, scratch: 3000, knead: 4000, yawn: 2000, sleep: 10000, stretch: 4000, run: 2200, stand: 1500, swat: 3200,
 };
 
@@ -55,10 +54,10 @@ export interface Clip {
 
 const WALK_T = 1000, DUTY = 0.62, STRIDE = 12.5;
 /** Body speed that keeps planted paws still on the ground: a stance paw slides back one stride over the stance time. */
-export const WALK_SPEED = (STRIDE * TOON.k) / ((DUTY * WALK_T) / 1000);
+export const WALK_SPEED = STRIDE / ((DUTY * WALK_T) / 1000);
 
-/** World length of one walk stride (cm, cartoon scale): a stance paw slides back STRIDE·k over DUTY of the cycle. */
-export const WALK_WORLD = (STRIDE * TOON.k) / DUTY;
+/** World length of one walk stride (cm): a stance paw slides back STRIDE over DUTY of the cycle. */
+export const WALK_WORLD = STRIDE / DUTY;
 
 /** Eased blend through a list of [time ms, pose] keys. */
 function keys(t: number, k: [number, Pose][]): Pose {
@@ -67,10 +66,66 @@ function keys(t: number, k: [number, Pose][]): Pose {
   return k[k.length - 1][1];
 }
 
-/** Builds a behaviour clip. Walk lasts 3–5 s from `rand`; `room` is how far the cat can go before an edge (for the run). */
-export function clip(name: Behaviour, rand: () => number = Math.random, ctx: { room?: number } = {}): Clip {
+/** How a behaviour faces the viewer: the whole cat's turn and the head's own turn on top (deg). */
+export interface View { yaw: number; headYaw: number }
+const VIEWS: Record<"front" | "three" | "look" | "side", View> = {
+  front: { yaw: 90, headYaw: 0 },     // straight at you
+  three: { yaw: 50, headYaw: 20 },    // three-quarters, eyes on you
+  look: { yaw: 0, headYaw: 60 },      // side on, head turned to look at you
+  side: { yaw: 0, headYaw: 0 },
+};
+/** Picks a view per run from weights [front, three-quarters, side with a look, plain side] (2026-12-13: "make the cat
+ * face the user a lot of the time"). */
+function pickView(rand: () => number, w: [number, number, number, number]): View {
+  const total = w.reduce((a, b) => a + b, 0);
+  let x = rand() * total;
+  const names = ["front", "three", "look", "side"] as const;
+  for (let i = 0; i < 4; i++) { if ((x -= w[i]) < 0) return VIEWS[names[i]]; }
+  return VIEWS.side;
+}
+const facing = (v: View) => (p: Pose): Pose => ({ ...p, yaw: v.yaw, headYaw: v.headYaw });
+
+/** Builds a behaviour clip. Walk lasts 3–5 s from `rand`; `room` is how far the cat can go before an edge (for the run
+ * and the pounce); `face` makes a sit face the viewer (it sits purring while the cursor stays); `dur` overrides the
+ * duration (a walk to a set spot). */
+export function clip(name: Behaviour, rand: () => number = Math.random, ctx: { room?: number; face?: boolean; dur?: number } = {}): Clip {
   const d = DURATION[name];
-  const dur = Array.isArray(d) ? Math.round(d[0] + rand() * (d[1] - d[0])) : d;
+  const dur = ctx.dur ?? (Array.isArray(d) ? Math.round(d[0] + rand() * (d[1] - d[0])) : d);
+  const inner = plain(name, dur, ctx);
+  const view = withView(name, rand, ctx);
+  return view ? { ...inner, pose: (t, s) => view(inner.pose(t, s), t) } : inner;
+}
+
+/** The view a resting behaviour takes this time, as a function applied to its pose (undefined: side on). */
+function withView(name: Behaviour, rand: () => number, ctx: { face?: boolean }): ((p: Pose, t: number) => Pose) | undefined {
+  const fixed = (w: [number, number, number, number]) => { const f = facing(pickView(rand, w)); return (p: Pose) => f(p); };
+  switch (name) {
+    case "sit": return ctx.face ? (p) => ({ ...p, yaw: 70, headYaw: 20 }) : fixed([0.4, 0.3, 0.2, 0.1]);
+    case "stand": return fixed([0, 0.3, 0.4, 0.3]);
+    case "swish": return fixed([0.3, 0.3, 0.3, 0.1]);
+    case "loaf": return fixed([0.45, 0.3, 0.15, 0.1]);
+    case "groom": return fixed([0, 0.4, 0, 0.6]);
+    case "yawn": return fixed([0.5, 0.3, 0.2, 0]);
+    case "knead": return fixed([0.3, 0.4, 0, 0.3]);
+    case "sleep": { const v = rand() < 0.4 ? { yaw: 35, headYaw: 0 } : VIEWS.side; return (p) => ({ ...p, ...v }); }
+    case "look": {
+      // looks at you, then away, then back to where it was
+      const base = rand() < 0.5 ? VIEWS.three : VIEWS.side;
+      return (p, t) => ({ ...p, yaw: base.yaw, headYaw: keyNum(t, [[0, base.headYaw], [500, base.headYaw], [1000, 75 - base.yaw], [1700, 75 - base.yaw], [2200, -30], [2600, -30], [3000, base.headYaw]]) });
+    }
+    case "swat": return (p, t) => ({ ...p, headYaw: t > 2400 ? 40 * Math.min(1, (t - 2400) / 300) : 0 }); // meows at you
+    default: return undefined;
+  }
+}
+
+/** Eased interpolation through [time ms, value] keys. */
+function keyNum(t: number, k: [number, number][]): number {
+  if (t <= k[0][0]) return k[0][1];
+  for (let i = 1; i < k.length; i++) if (t <= k[i][0]) return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * ease((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0]));
+  return k[k.length - 1][1];
+}
+
+function plain(name: Behaviour, dur: number, ctx: { room?: number }): Clip {
   const sit = P.sit;
   switch (name) {
     // walking speeds up and slows down gently; legs advance with distance, so they slow with the body
@@ -82,17 +137,21 @@ export function clip(name: Behaviour, rand: () => number = Math.random, ctx: { r
     case "look": return { name, dur, blend: 450, pose: (t) => (t > 900 && t < 2100 ? alive(P.look, t, { blink: false }) : alive(sit, t)) };
     case "groom": return { name, dur, blend: 500, pose: (t) => { const lick = 0.5 + 0.5 * Math.sin(t / 180); const low = { ...P.groom, head: P.groom.head - 8, legs: { ...P.groom.legs, fn: { ...P.groom.legs.fn, paw: [P.groom.legs.fn.paw[0] - 0.6, P.groom.legs.fn.paw[1] - 1.2] as const } } }; return alive(lerpPose(P.groom, low, lick), t, { blink: false }); } };
     case "sniff": return { name, dur, blend: 500, pose: (t) => { const p = alive(P.sniff, t); return { ...p, head: p.head + 3 * Math.sin(t / 70) * (Math.sin(t / 600) > 0 ? 1 : 0) }; } };
-    case "chase-tail": return { name, dur, blend: 450, pose: (t) => { const u = t / dur; const spin = Math.sin(u * Math.PI * 6); return alive({ ...P["chase-tail"], rump: [P["chase-tail"].rump[0] + spin * 2.5, P["chase-tail"].rump[1]], arch: 3.2 + spin }, t, { swish: 14 }); } };
     case "pounce": {
-      // crouch, wiggle, then a ballistic hop: lift off at 1.8 s, 0.45 s in the air, forward at a constant 60 cm/s while
-      // airborne (no ground contact, so nothing slides), land in a crouch and stand
-      const up = 1800, air = 450, H = 7;
-      const flight = Math.max(0, Math.min(60, ((ctx.room ?? 60) - 4) / (air / 1000))); // never leap past the edge
+      // crouch, wiggle, then a long ballistic leap forward (2026-12-13: "it should go more forward in the direction it's
+      // facing"): lift off at 1.8 s, 0.55 s in the air covering up to 75 cm (never past the edge), forward at a constant
+      // speed while airborne (no ground contact, so nothing slides), the body pitched up as it rises and down as it
+      // comes in, front paws reaching for the landing; land in a crouch and stand
+      const up = 1800, air = 550, H = 12;
+      const D = Math.max(0, Math.min(75, (ctx.room ?? 75) - 6));
+      const flight = D / (air / 1000);
+      const leap = P["pounce-leap"];
+      const pitched = (u: number): Pose => { const k = 5 * (1 - 2 * u); return { ...leap, withers: [leap.withers[0], leap.withers[1] + k], neck: leap.neck + 3 * k }; };
       return {
         name, dur, blend: 400,
         pose: (t) => t < up ? alive({ ...P["pounce-crouch"], rump: [P["pounce-crouch"].rump[0] + 0.7 * Math.sin(t / 45) * (t > 800 ? 1 : 0), P["pounce-crouch"].rump[1]] }, t, { blink: false })
-          : t < up + air ? lerpPose(P["pounce-crouch"], P["pounce-leap"], ease(Math.min(1, (t - up) / 180)))
-          : t < up + air + 250 ? lerpPose(P["pounce-leap"], P["pounce-crouch"], ease((t - up - air) / 250))
+          : t < up + air ? lerpPose(P["pounce-crouch"], pitched((t - up) / air), ease(Math.min(1, (t - up) / 160)))
+          : t < up + air + 250 ? lerpPose(pitched(1), P["pounce-crouch"], ease((t - up - air) / 250))
           : lerpPose(P["pounce-crouch"], STAND, ease(Math.min(1, (t - up - air - 250) / 450))),
         speed: (t) => (t >= up && t < up + air ? flight : 0),
         lift: (t) => { const u = (t - up) / air; return u > 0 && u < 1 ? 4 * H * u * (1 - u) : 0; },

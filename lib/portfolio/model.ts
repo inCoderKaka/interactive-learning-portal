@@ -33,7 +33,7 @@ export interface PSection { id: string; kind: SectionKind; title: string; items:
 export type Layout = "split" | "column" | "editorial" | "gallery";
 export type Typography = "default" | "editorial" | "terminal" | "poster" | "airy";
 export type Ambience = "none" | "mesh" | "code-rain" | "snow" | "starfield" | "solar";
-export const CAT_BEHAVIOURS = ["walk", "sit", "loaf", "look", "groom", "sniff", "swish", "chase-tail", "pounce", "scratch", "knead", "yawn", "sleep"] as const;
+export const CAT_BEHAVIOURS = ["walk", "sit", "loaf", "look", "groom", "sniff", "swish", "pounce", "scratch", "knead", "yawn", "sleep"] as const;
 export type CatBehaviour = (typeof CAT_BEHAVIOURS)[number];
 export { CAT_COATS, type CatCoat } from "../cat/coat.ts";
 import type { CatCoat } from "../cat/coat.ts";
@@ -193,13 +193,20 @@ export function addFacts(c: PortfolioContent, facts: Fact[]): PortfolioContent {
 }
 
 // ---- ids and shape (personal-assistant bugs designed out: duplicate section ids, empty saves) ----
+/** A saved cat theme with defaults filled in; behaviours that no longer exist (chase-tail, removed 2026-12-13) drop out. */
+function normCat(cat: Partial<PortfolioContent["theme"]["cat"]> | undefined): PortfolioContent["theme"]["cat"] {
+  const d = defaultTheme().cat, known = new Set<string>(CAT_BEHAVIOURS);
+  const behaviours = (cat?.behaviours ?? d.behaviours).filter((b) => known.has(b));
+  return { ...d, ...cat, behaviours: behaviours.length ? behaviours : d.behaviours };
+}
+
 export function normalize(c: PortfolioContent): PortfolioContent {
   const seen = new Set<string>();
   const fix = (s: PSection): PSection => {
     const id = !s.id || seen.has(s.id) ? pid("s") : s.id; seen.add(id);
     return { ...s, id, items: (s.items ?? []).map((i) => ({ ...i, id: !i.id || seen.has(i.id) ? pid("i") : (seen.add(i.id), i.id), tags: i.tags ?? [], bullets: i.bullets ?? [] })), subsections: (s.subsections ?? []).map(fix) };
   };
-  return { ...c, socials: c.socials ?? [], stats: c.stats ?? [], theme: { ...defaultTheme(), ...c.theme, cat: { ...defaultTheme().cat, ...c.theme?.cat } }, sections: (c.sections ?? []).map(fix) };
+  return { ...c, socials: c.socials ?? [], stats: c.stats ?? [], theme: { ...defaultTheme(), ...c.theme, cat: normCat(c.theme?.cat) }, sections: (c.sections ?? []).map(fix) };
 }
 
 export const isPortfolioContent = (x: unknown): x is PortfolioContent =>
