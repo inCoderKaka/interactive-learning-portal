@@ -14,18 +14,22 @@ import { add, mul, norm, perp, sub, type V } from "./geom.ts";
  * tufts along the bone (cm), and density (share of slots that grow a tuft). `top` scales the density on the bone's
  * upper side (the back, for the torso). `fan` grows several tufts per slot, splayed, for very thick fur; `outline` thins
  * the part's own outline underneath so the fur, not the line, defines the shape. Missing parts grow no fur. */
+/** Hair style shared by every part (2026-12-13 review: the body's fur was too bold; make it exactly like the tail's):
+ * dense fans of three thin hairs, one slot every 0.62 cm along the bone. */
+const HAIR = { tuft: 0.62, density: 1, fan: 3 } as const;
+
 export const FUR: Record<string, { len: number; dir: 1 | -1; tuft: number; density: number; top?: number; fan?: number; outline?: number }> = {
-  torso: { len: 1.0, dir: -1, tuft: 2.6, density: 0.5, top: 0.25 }, // belly fluff; only a few along the back (`top`)
-  chest: { len: 1.9, dir: 1, tuft: 1.25, density: 0.95 },    // the ruff, falling downward
-  neck: { len: 1.5, dir: -1, tuft: 1.3, density: 0.85 },
-  cheek: { len: 1.5, dir: -1, tuft: 1.0, density: 0.95 },    // cheek fluff sweeps backward
-  jaw: { len: 0.8, dir: -1, tuft: 1.0, density: 0.6 },
-  thigh: { len: 0.9, dir: 1, tuft: 2.4, density: 0.45 },
-  britches: { len: 1.6, dir: 1, tuft: 1.2, density: 0.9 },   // the fluffy back of the hind legs
-  arm: { len: 1.0, dir: 1, tuft: 1.8, density: 0.6 },
-  forearm: { len: 0.6, dir: 1, tuft: 2.0, density: 0.35 },
-  shin: { len: 0.7, dir: 1, tuft: 1.8, density: 0.4 },
-  tail: { len: 2.3, dir: 1, tuft: 0.62, density: 1, fan: 3, outline: 0.3 }, // a bottle-brush: fur hides the outline
+  torso: { len: 1.0, dir: -1, ...HAIR },      // belly fluff and the back
+  chest: { len: 1.9, dir: 1, ...HAIR },       // the ruff, falling downward
+  neck: { len: 1.5, dir: -1, ...HAIR },
+  cheek: { len: 1.5, dir: -1, ...HAIR },      // cheek fluff sweeps backward
+  jaw: { len: 0.8, dir: -1, ...HAIR },
+  thigh: { len: 0.9, dir: 1, ...HAIR },
+  britches: { len: 1.6, dir: 1, ...HAIR },    // the fluffy back of the hind legs
+  arm: { len: 1.0, dir: 1, ...HAIR },
+  forearm: { len: 0.6, dir: 1, ...HAIR },
+  shin: { len: 0.7, dir: 1, ...HAIR },
+  tail: { len: 2.3, dir: 1, ...HAIR, outline: 0.3 }, // a bottle-brush: fur hides the outline
 };
 
 /** The nearest body shape: part, position along its bone (0..1), bone length, bone direction, a per-shape seed, and the
@@ -71,7 +75,8 @@ export function furTufts(loop: V[], near: (q: V) => Near, inside: (q: V) => bool
       const base = add(add(p, mul(nrm, fan > 1 ? -0.45 : -0.15)), mul(grow, (j - (fan - 1) / 2) * 0.28));
       out.push({
         pts: [add(base, mul(grow, -L * 0.25)), add(base, add(mul(nrm, L * 0.5), mul(grow, L * lean * 0.3))), add(base, add(mul(nrm, L * 0.8), mul(grow, L * lean)))],
-        w: ink(p) * (fan > 1 ? 0.62 : 0.8), taper: [0.25, 0.65], min: 0.02,
+        // thin hairs: the same width everywhere as along the tail, whatever the part's outline weight
+        w: Math.min(ink(p), 0.5) * (fan > 1 ? 0.62 : 0.8), taper: [0.25, 0.65], min: 0.02,
       });
     }
   }
