@@ -46,7 +46,7 @@ export interface PTheme {
   ambience: Ambience;      // off ("none") by default
   parallax?: boolean;      // the ambience drifts with scroll
   verified: boolean;       // practice-verified marks on skills (on by default)
-  cat: { on: boolean; behaviours: CatBehaviour[]; color: string | null; size: "s" | "m" | "l"; sound: boolean; coat?: CatCoat }; // coat: "none" (line only) unless picked
+  cat: { on: boolean; behaviours: CatBehaviour[]; color: string | null; size: "s" | "m" | "l"; sound: boolean; coat?: CatCoat }; // coat: "none" (line only) unless picked; `color` is used only for the line-only cat (a coat sets its own outline and fur colours)
 }
 
 export interface PortfolioContent {

@@ -3,7 +3,7 @@
 // slow motion, light and dark, coats, and the measured cost of a frame.
 import { useEffect, useRef, useState } from "react";
 import { CatStage, type StageHandle } from "@/components/cat/CatStage";
-import { CAT_COATS, COAT, type CatCoat } from "@/lib/cat/coat";
+import { CAT_COATS, COAT, coatInk, type CatCoat } from "@/lib/cat/coat";
 import { BEHAVIOURS, DURATION, type Behaviour } from "@/lib/cat/motion";
 import { cn } from "@/components/ui";
 
@@ -30,7 +30,7 @@ export function MotionLab() {
     const id = setInterval(() => { const a = ms.current; if (a.length) setCost(a.reduce((x, y) => x + y, 0) / a.length); ms.current = []; }, 1000);
     return () => { ro.disconnect(); clearInterval(id); };
   }, []);
-  const bg = mode === "light" ? "#faf9f6" : "#151513", ink = mode === "light" ? "#2a2522" : "#ecebe8";
+  const bg = mode === "light" ? "#faf9f6" : "#151513", ink = coatInk(coat)?.line ?? (mode === "light" ? "#2a2522" : "#ecebe8"); // with a coat the line is the coat's
   const btn = (on: boolean) => cn("rounded-md border px-2 py-0.5", on ? "border-accent/60 bg-accent/10 text-text" : "border-line text-mute hover:text-text");
   return (
     <section className="mb-14">

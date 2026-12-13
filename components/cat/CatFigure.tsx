@@ -6,6 +6,14 @@ import type { CoatMarks } from "@/lib/cat/coat";
 
 export interface CoatPaint { base: string; marks?: CoatMarks; /** Outline and fur colours from the coat (coatInk); without them both use `color`. */ line?: string; fur?: string }
 
+/** True for a light hex colour (relative luminance above one half). */
+const isLight = (c: string) => {
+  const m = /^#([0-9a-f]{6})$/i.exec(c);
+  if (!m) return false;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5;
+};
+
 export function CatFigure({ d, id, color = "currentColor", coat, scale, className, rig, ground }: {
   d: Drawing; id: string; color?: string; scale: number; className?: string;
   /** Optional coat: a base colour filled inside the outline, plus markings (see lib/cat/coat.ts). */
@@ -16,6 +24,9 @@ export function CatFigure({ d, id, color = "currentColor", coat, scale, classNam
 }) {
   const { x, y, w, h } = d.box;
   const fmt = (n: number) => Math.round(n * 100) / 100;
+  // the eye's outline is black, except on a line-only cat on a dark page (its light line means a dark page), where black
+  // would vanish into the page showing through the cat: there it takes the line colour
+  const lids = !coat && isLight(color) ? color : EYE.line;
   const marks = coat?.marks ? [coat.marks.far, coat.marks.body, coat.marks.front] : [];
   return (
     <svg viewBox={`${fmt(x)} ${fmt(y)} ${fmt(w)} ${fmt(h)}`} width={fmt(w * scale)} height={fmt(h * scale)} className={className} role="img" aria-hidden>
@@ -43,7 +54,7 @@ export function CatFigure({ d, id, color = "currentColor", coat, scale, classNam
               {d.eye.ball && <path d={d.eye.ball} fill={EYE.iris} />}
               {d.eye.pupil && <path d={d.eye.pupil} fill={EYE.pupil} clipPath={`url(#${id}-eye)`} />}
               {d.eye.shine && <path d={d.eye.shine} fill={EYE.shine} clipPath={`url(#${id}-eye)`} />}
-              <path d={d.eye.lids} fill={EYE.line} />
+              <path d={d.eye.lids} fill={lids} />
             </g>
           )}
         </g>
