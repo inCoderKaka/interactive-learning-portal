@@ -81,7 +81,7 @@ function DesignPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioConten
       </div>
       <div className={row}>
         <div className="eyebrow">The cat</div>
-        <CatOptions cat={t.cat} accent={t.accent} set={(cat) => th({ cat })} />
+        <CatOptions cat={t.cat} accent={t.accent} mode={t.mode} set={(cat) => th({ cat })} />
       </div>
     </div>
   );

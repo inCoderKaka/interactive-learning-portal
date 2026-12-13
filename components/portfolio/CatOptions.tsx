@@ -1,15 +1,17 @@
 "use client";
 // Design panel → The cat (req6 §5.6): on/off, which behaviours it does (a multi-select with a tiny drawing of each),
 // coat, colour (only for the line-only cat: a coat sets its own), size, and whether sound starts on. All of it lives in
-// the portfolio's theme, so each version keeps its own cat.
-import { useEffect, useMemo, useRef, useState } from "react";
+// the portfolio's theme, so each version keeps its own cat. A live preview shows the cat as chosen, moving, on the
+// portfolio's own page colours (the editor's page preview leaves it out: there it would sit over your content).
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { CatFigure } from "@/components/cat/CatFigure";
-import { BEHAVIOUR_LABEL } from "@/components/cat/CatStage";
+import { BEHAVIOUR_LABEL, CatStage } from "@/components/cat/CatStage";
 import { CAT_SIZE_PX } from "@/components/cat/PortfolioCat";
-import { COAT, coatInk, coatMarks } from "@/lib/cat/coat";
+import { COAT } from "@/lib/cat/coat";
+import type { Behaviour } from "@/lib/cat/motion";
 import { POSES } from "@/lib/cat/poses";
-import { draw, solve } from "@/lib/cat/rig";
+import { draw } from "@/lib/cat/rig";
 import { CAT_BEHAVIOURS, CAT_COATS, type CatBehaviour, type PortfolioContent } from "@/lib/portfolio/model";
 import { cn } from "@/components/ui";
 
@@ -20,18 +22,17 @@ const PREVIEW: Record<CatBehaviour, string> = {
   walk: "walk-1", sit: "sit", loaf: "loaf", look: "look", groom: "groom", sniff: "sniff", swish: "sit",
   pounce: "pounce-crouch", scratch: "scratch", knead: "knead", yawn: "yawn", sleep: "sleep",
 };
-const NOTE: Partial<Record<CatBehaviour, string>> = { sleep: "10 s, then always a waking stretch", walk: "3–5 s", scratch: "near the edge of the window" };
+const NOTE: Partial<Record<CatBehaviour, string>> = { sleep: "10 s, then always a waking stretch", walk: "3–5 s", scratch: "at the edge of the window (it walks there first)" };
 const pose = (id: string) => POSES.find((p) => p.id === id)!.pose;
 
 const chip = (on: boolean) => cn("inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5", on ? "border-accent/60 bg-accent/10 text-text" : "border-line text-mute hover:text-text");
 
-export function CatOptions({ cat, set }: { cat: Cat; accent?: string; set: (c: Cat) => void }) {
+/** The portfolio page's own colours (portfolio.css), so the preview shows the cat on the page it will walk on. */
+const PAGE = { light: { bg: "#fbfaf7", fg: "#1c1c1f" }, dark: { bg: "#0d0d10", fg: "#ececef" } };
+
+export function CatOptions({ cat, set, mode = "system" }: { cat: Cat; accent?: string; set: (c: Cat) => void; mode?: "system" | "light" | "dark" }) {
   const coat = cat.coat ?? "none";
   const put = (p: Partial<Cat>) => set({ ...cat, ...p });
-  // a still of the cat as it will look (drawn here, once per coat; about 10 ms)
-  const still = useMemo(() => draw(pose("stand"), { cell: 0.4, weight: 1.3 }), []);
-  const marks = useMemo(() => (coat === "none" ? undefined : coatMarks(solve(pose("stand")), coat)), [coat]);
-  const paint = coat === "none" ? undefined : { base: COAT[coat].base, ...coatInk(coat), marks };
   return (
     <div className="grid gap-3">
       <label className="flex items-start gap-2.5 text-[13px]">
@@ -40,12 +41,8 @@ export function CatOptions({ cat, set }: { cat: Cat; accent?: string; set: (c: C
       </label>
       {cat.on && (
         <>
-          <div className="flex items-end gap-4">
-            <div className="grid h-[86px] w-[150px] shrink-0 place-items-end justify-center rounded-lg border border-line bg-panel2 pb-1" style={{ color: cat.color ?? "var(--color-text)" }} aria-hidden>
-              <CatFigure d={still} id="cat-opt" scale={1.15} color="currentColor" coat={paint} />
-            </div>
-            <BehaviourPicker value={cat.behaviours} set={(behaviours) => put({ behaviours })} />
-          </div>
+          <LivePreview cat={cat} mode={mode} />
+          <BehaviourPicker value={cat.behaviours} set={(behaviours) => put({ behaviours })} />
           <div className="flex flex-wrap items-center gap-1.5 text-[12px]" role="radiogroup" aria-label="Cat coat">
             <span className="mr-1 text-mute">Coat</span>
             {CAT_COATS.map((k) => (
@@ -75,6 +72,43 @@ export function CatOptions({ cat, set }: { cat: Cat; accent?: string; set: (c: C
           </label>
         </>
       )}
+    </div>
+  );
+}
+
+/** The cat as chosen, live: its coat, colour, size and behaviours, on the portfolio's page colours. It only runs while
+ * it's on screen (and the tab is visible), it's silent, and it sits still for owners who reduce motion. Your cursor
+ * works on it as a visitor's would: near it, it swats; a click makes it run; right-click opens its menu. */
+function LivePreview({ cat, mode }: { cat: Cat; mode: "system" | "light" | "dark" }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const [env, setEnv] = useState({ dark: false, reduced: false });
+  useEffect(() => {
+    const el = box.current!;
+    const ro = new ResizeObserver(() => setWidth(Math.floor(el.clientWidth)));
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting));
+    ro.observe(el); io.observe(el);
+    const dq = window.matchMedia("(prefers-color-scheme: dark)"), rq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const read = () => setEnv({ dark: dq.matches, reduced: rq.matches });
+    read(); dq.addEventListener("change", read); rq.addEventListener("change", read);
+    return () => { ro.disconnect(); io.disconnect(); dq.removeEventListener("change", read); rq.removeEventListener("change", read); };
+  }, []);
+  const dark = mode === "dark" || (mode === "system" && env.dark);
+  const page = PAGE[dark ? "dark" : "light"], coat = cat.coat ?? "none";
+  const height = Math.round(54 * CAT_SIZE_PX[cat.size]);
+  return (
+    <div>
+      <div className="mb-1 flex items-baseline justify-between text-[12px] text-mute">
+        <span>Preview</span><span className="text-faint">{mode === "system" ? `on a ${dark ? "dark" : "light"} page, as on this device` : `on your ${mode} page`}</span>
+      </div>
+      <div ref={box} className="overflow-hidden rounded-lg border border-line" style={{ background: page.bg, color: cat.color ?? page.fg, height }}>
+        {seen && width > 0 && (
+          // keyed by coat and page: the stage reads its own elements once, and their order depends on the coat
+          <CatStage key={`${coat}-${dark}`} coat={coat} color="currentColor" paper={page.bg} dark={dark} width={width} height={height}
+            behaviours={cat.behaviours as Behaviour[]} reduced={env.reduced} ground={false} />
+        )}
+      </div>
     </div>
   );
 }
