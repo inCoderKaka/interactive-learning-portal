@@ -73,3 +73,13 @@ test("thick tail fur: the tail's own outline is thinned under it", async () => {
   assert.ok(outlineScale("tail") < 0.5);
   assert.equal(outlineScale("torso"), 1);
 });
+
+test("the fast field matches evaluating every shape everywhere (same outline, same inside/outside)", async () => {
+  const { fieldCheck } = await import("./rig.ts");
+  const { POSES } = await import("./poses.ts");
+  for (const p of POSES) {
+    const r = fieldCheck(p.pose);
+    assert.ok(r.near < 1e-4, `${p.id}: differs by ${r.near} near the outline`);
+    assert.equal(r.signs, 0, `${p.id}: inside/outside differs`);
+  }
+});

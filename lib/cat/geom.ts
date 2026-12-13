@@ -50,6 +50,9 @@ export function sdRoundCone(p: V, a: V, b: V, ra: number, rb: number): number {
   const bax = b[0] - a[0], bay = b[1] - a[1];
   const l2 = bax * bax + bay * bay;
   const rr = ra - rb;
+  // one end's circle contains the other: the shape is just the bigger circle (the formula below breaks down here and
+  // returns distances that jump, which the fast field in rig.ts can't allow)
+  if (l2 <= rr * rr) return rr >= 0 ? Math.hypot(p[0] - a[0], p[1] - a[1]) - ra : Math.hypot(p[0] - b[0], p[1] - b[1]) - rb;
   const a2 = l2 - rr * rr;
   const il2 = 1 / l2;
   const pax = p[0] - a[0], pay = p[1] - a[1];
@@ -94,6 +97,12 @@ export function contours(f: (x: number, y: number) => number, x0: number, y0: nu
   const nx = Math.ceil((x1 - x0) / cell) + 1, ny = Math.ceil((y1 - y0) / cell) + 1;
   const g = new Float32Array(nx * ny);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) g[j * nx + i] = f(x0 + i * cell, y0 + j * cell);
+  return gridContours(g, nx, ny, x0, y0, cell);
+}
+
+/** Traces the zero contour of a field already sampled on a grid (row-major, nx × ny, point (i, j) at x0 + i·cell,
+ * y0 + j·cell). The grid's border is forced outside so every contour closes. */
+export function gridContours(g: Float32Array, nx: number, ny: number, x0: number, y0: number, cell: number): V[][] {
   // force the border outside so every contour closes
   for (let i = 0; i < nx; i++) { g[i] = Math.max(g[i], 1); g[(ny - 1) * nx + i] = Math.max(g[(ny - 1) * nx + i], 1); }
   for (let j = 0; j < ny; j++) { g[j * nx] = Math.max(g[j * nx], 1); g[j * nx + nx - 1] = Math.max(g[j * nx + nx - 1], 1); }

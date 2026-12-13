@@ -3,7 +3,7 @@
 // inked with a variable-width line. Interior lines (haunch, elbow, eye, nose, mouth, inner ear) are separate tapered
 // strokes. Everything is one colour. Units are centimetres of a domestic short-haired cat, y up, the cat faces +x.
 import {
-  add, angleOf, clamp, contours, cubic, dir, dist, ik2, lerp, loopRibbon, mix, mul, norm, perp, resample, rot,
+  add, angleOf, clamp, cubic, gridContours, dir, dist, ik2, lerp, loopRibbon, mix, mul, norm, perp, resample, rot,
   sdRoundCone, sdTriangle, smin, smoothLoop, spline, strokeRibbon, sub, toWorld, type Frame, type V,
 } from "./geom.ts";
 import { furTufts, outlineScale } from "./fur.ts";
@@ -257,29 +257,109 @@ function bounds(pts: V[], pad: number) {
 
 interface Traced { loops: V[][]; ink: string; fur: string }
 
-function nearest(prims: Prim[], q: V): Prim {
-  let best = Infinity, pr = prims[0];
-  for (const x of prims) { const d = Math.abs(x.d(q)); if (d < best) { best = d; pr = x; } }
-  return pr;
+/**
+ * The body's field sampled on a grid, fast enough to redraw every animation frame (2026-12-13: the line-art cat is
+ * the live cat now). Two exact shortcuts, both safe because every shape's distance changes by at most 1 cm per cm:
+ * 1. Blocks of B×B grid points first evaluate every shape once at their centre. Shapes too far from the nearest one to
+ *    change the result anywhere in the block are dropped from that block's list (a shape further than its chain's
+ *    nearest member by the block's diameter; a part further than the parts before it by the diameter plus its blend
+ *    width, which is exactly where a smooth union stops blending).
+ * 2. A block whose centre is further from the outline than its radius plus a cell can't contain the outline, so its
+ *    points are filled with the centre's value (right sign, never used for placing the line) without evaluating.
+ * The result is the same outline as sampling everything, at about a tenth of the cost.
+ */
+class SampledField {
+  readonly nx: number; readonly ny: number; readonly g: Float32Array;
+  private readonly lists: (Int32Array | null)[] = [];
+  private readonly part: Int32Array; private readonly partK: number[];
+  private readonly nbx: number; private readonly nby: number;
+  private readonly all: Int32Array;
+  private readonly prims: Prim[]; private readonly x0: number; private readonly y0: number; private readonly cell: number; private readonly B: number;
+  constructor(prims: Prim[], x0: number, y0: number, x1: number, y1: number, cell: number, B = 4) {
+    this.prims = prims; this.x0 = x0; this.y0 = y0; this.cell = cell; this.B = B;
+    this.nx = Math.ceil((x1 - x0) / cell) + 1; this.ny = Math.ceil((y1 - y0) / cell) + 1;
+    this.g = new Float32Array(this.nx * this.ny);
+    // parts: a shape with k ≥ 0 starts one, k < 0 continues the chain (see field())
+    this.part = new Int32Array(prims.length); this.partK = [];
+    prims.forEach((pr, i) => { if (pr.k >= 0 || i === 0) this.partK.push(Math.max(0, pr.k)); this.part[i] = this.partK.length - 1; });
+    this.all = Int32Array.from(prims.keys());
+    this.nbx = Math.ceil(this.nx / B); this.nby = Math.ceil(this.ny / B);
+    const r = ((B - 1) / 2) * cell * Math.SQRT2;
+    // big blocks (4×4 blocks) cull first, so each block only checks the shapes its big block kept
+    const S = 4, nsx = Math.ceil(this.nbx / S), nsy = Math.ceil(this.nby / S), R = ((S * B - 1) / 2) * cell * Math.SQRT2;
+    const big: Int32Array[] = [];
+    for (let sj = 0; sj < nsy; sj++) for (let si = 0; si < nsx; si++)
+      big.push(this.cull([x0 + (si * S * B + (S * B - 1) / 2) * cell, y0 + (sj * S * B + (S * B - 1) / 2) * cell], R, this.all));
+    for (let bj = 0; bj < this.nby; bj++) for (let bi = 0; bi < this.nbx; bi++) {
+      const c: V = [x0 + (bi * B + (B - 1) / 2) * cell, y0 + (bj * B + (B - 1) / 2) * cell];
+      const list = this.cull(c, r, big[Math.floor(bj / S) * nsx + Math.floor(bi / S)]);
+      this.lists.push(list);
+      const fc = this.evalList(list, c);
+      const far = Math.abs(fc) > r + 1.5 * cell;
+      for (let j = bj * B; j < Math.min(this.ny, bj * B + B); j++) for (let i = bi * B; i < Math.min(this.nx, bi * B + B); i++)
+        this.g[j * this.nx + i] = far ? fc : this.evalList(list, [x0 + i * cell, y0 + j * cell]);
+    }
+  }
+  /** The candidates that can change the field anywhere within r of c (see the class comment). */
+  private cull(c: V, r: number, cand: Int32Array): Int32Array {
+    const d = new Float64Array(cand.length), pv = new Float64Array(this.partK.length).fill(Infinity);
+    for (let n = 0; n < cand.length; n++) { const i = cand[n]; d[n] = this.prims[i].d(c); if (d[n] < pv[this.part[i]]) pv[this.part[i]] = d[n]; }
+    const keep: number[] = [];
+    let before = Infinity;
+    for (let n = 0, j = -1; n < cand.length; n++) {
+      const i = cand[n], pj = this.part[i];
+      if (pj !== j) { if (j >= 0) before = Math.min(before, pv[j]); j = pj; }
+      if ((pj === 0 || pv[pj] - 2 * r - this.partK[pj] < before) && d[n] - 2 * r <= pv[pj]) keep.push(i);
+    }
+    return Int32Array.from(keep);
+  }
+  private evalList(list: Int32Array, q: V): number {
+    let acc = Infinity, cur = Infinity, curPart = -1, curK = 0;
+    for (let n = 0; n < list.length; n++) {
+      const i = list[n], pid = this.part[i];
+      if (pid !== curPart) {
+        if (cur !== Infinity) acc = acc === Infinity ? cur : smin(acc, cur, curK);
+        cur = Infinity; curPart = pid; curK = this.partK[pid];
+      }
+      const dd = this.prims[i].d(q);
+      if (dd < cur) cur = dd;
+    }
+    return acc === Infinity ? cur : cur === Infinity ? acc : smin(acc, cur, curK);
+  }
+  private listAt(q: V): Int32Array {
+    const bi = Math.floor((q[0] - this.x0) / this.cell / this.B), bj = Math.floor((q[1] - this.y0) / this.cell / this.B);
+    if (bi < 0 || bj < 0 || bi >= this.nbx || bj >= this.nby) return this.all;
+    return this.lists[bj * this.nbx + bi] ?? this.all;
+  }
+  at(q: V): number { return this.evalList(this.listAt(q), q); }
+  /** The shape whose surface is nearest q (for the line's width and the fur), among the shapes that matter there. */
+  nearest(q: V): Prim {
+    const list = this.listAt(q);
+    let best = Infinity, pr = this.prims[list[0] ?? 0];
+    for (let n = 0; n < list.length; n++) { const x = this.prims[list[n]]; const dd = Math.abs(x.d(q)); if (dd < best) { best = dd; pr = x; } }
+    return pr;
+  }
+  contours(): V[][] { return gridContours(this.g, this.nx, this.ny, this.x0, this.y0, this.cell); }
 }
 
 function trace(prims: Prim[], box: ReturnType<typeof bounds>, cell: number, scale: number, fur: boolean): Traced {
-  const f = field(prims);
-  const raw = contours(f, box.x0, box.y0, box.x1, box.y1, cell);
+  const sf = new SampledField(prims, box.x0, box.y0, box.x1, box.y1, cell);
+  const raw = sf.contours();
   const loops = raw.map((l) => resample(smoothLoop(l, 5), 0.42, true)).filter((l) => l.length > 8);
   const furInk: string[] = [];
   const ink = loops.map((l) => {
-    let w = l.map((q) => { const p = nearest(prims, q); return p.ink(q) * scale * (fur ? outlineScale(p.part) : 1); });
+    const near0 = l.map((q) => sf.nearest(q));
+    let w = l.map((q, i) => near0[i].ink(q) * scale * (fur ? outlineScale(near0[i].part) : 1));
     // soften width changes where two shapes meet
     for (let pass = 0; pass < 14; pass++) w = w.map((x, i) => (w[(i - 1 + w.length) % w.length] + 2 * x + w[(i + 1) % w.length]) / 4);
-    let out = loopRibbon(l, w);
+    const out = loopRibbon(l, w);
     if (fur) {
       const near = (q: V) => {
-        const p = nearest(prims, q), g = p.g ?? [q, q];
+        const p = sf.nearest(q), g = p.g ?? [q, q];
         const side = Math.sign((g[1][0] - g[0][0]) * (q[1] - g[0][1]) - (g[1][1] - g[0][1]) * (q[0] - g[0][0]));
         return { part: p.part, t: p.at?.(q) ?? 0, len: p.len ?? 1, bone: norm(sub(g[1], g[0])), seed: p.seed ?? 0, side };
       };
-      const tufts = furTufts(l, near, (q) => f(q[0], q[1]) < 0, (q) => nearest(prims, q).ink(q));
+      const tufts = furTufts(l, near, (q) => sf.at(q) < 0, (q) => sf.nearest(q).ink(q));
       furInk.push(tufts.map((t) => strokeOf(t, scale)).join(" "));
     }
     return out;
@@ -419,6 +499,25 @@ export function draw(p: Pose, opts: { cell?: number; weight?: number; fur?: bool
   ];
   if (p.tailZ === "front") { const t = trace(tail, box, cell, weight, fur); layers.push({ outline: t.ink, ink: "", fur: t.fur, fill: silhouette(t.loops) }); }
   return { layers, eye: eyeOf(s, weight), box: { x: box.x0, y: -box.y1, w: box.x1 - box.x0, h: box.y1 - box.y0 } };
+}
+
+/** Test hook: compares the fast sampled field with evaluating every shape at every grid point, for one pose. Returns
+ * the largest difference near the outline (within a cell: only these points place the line) and the number of points whose
+ * inside/outside sign differs anywhere. Both should be zero. */
+export function fieldCheck(p: Pose, cell = 0.32): { near: number; signs: number } {
+  const s = solve(p);
+  const { prims: head } = headPrims(s);
+  const prims = [...bodyPrims(s), ...head, ...(p.tailZ ? [] : tailPrims(s.tail, 1))];
+  const all = [...s.spine, ...Object.values(s.legs).flat(), ...s.tail, s.atlas, toWorld(s.headF, [5, 0])];
+  const box = bounds(all, 7.5);
+  const sf = new SampledField(prims, box.x0, box.y0, box.x1, box.y1, cell), f = field(prims);
+  let near = 0, signs = 0;
+  for (let j = 0; j < sf.ny; j++) for (let i = 0; i < sf.nx; i++) {
+    const exact = f(box.x0 + i * cell, box.y0 + j * cell), fast = sf.g[j * sf.nx + i];
+    if (Math.sign(exact) !== Math.sign(fast)) signs++;
+    if (Math.abs(exact) < cell) near = Math.max(near, Math.abs(exact - fast)); // the line is placed only from these
+  }
+  return { near, signs };
 }
 
 /** Debug: the raw shapes (for the review page's "show the rig" toggle). */
