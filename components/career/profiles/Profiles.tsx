@@ -14,6 +14,9 @@ import { useFacts } from "@/lib/career/store";
 import { useTargets } from "@/lib/career/keywords/store";
 import { factEvidence } from "@/lib/career/keywords/evidence";
 import type { Keyword } from "@/lib/career/keywords/extract";
+import { initDocs, useDocs, useVersions } from "@/lib/career/docs";
+import { portfoliosOf, pVersionsOf, type PDoc } from "@/lib/portfolio/store";
+import type { PortfolioContent, PSection } from "@/lib/portfolio/model";
 import { checkGithub, checkLinkedIn, checkNaukri, checkPortfolioHtml, githubFromFacts, LI, linkedinFromFacts, score, type LinkedInSnapshot, type NaukriSnapshot, type Platform, type ProfileCheck } from "@/lib/career/profiles/checks";
 import { saveProfile, useProfiles, type OnlineProfile } from "@/lib/career/apply/store";
 import { Button, Ring, cn } from "@/components/ui";
@@ -186,8 +189,22 @@ function GithubView({ keywords }: { keywords: Keyword[] }) {
   );
 }
 
+/** An Ascent portfolio as the HTML its public page serves (title, description, viewport, text, links). */
+function asHtml(c: PortfolioContent): string {
+  const esc = (x: string) => x.replace(/[<>&"]/g, " ");
+  const text: string[] = [c.name, c.headline, c.pitch];
+  const walk = (s: PSection) => { text.push(s.title); for (const i of s.items) if (!i.hidden) text.push(i.title, i.subtitle ?? "", i.description ?? "", i.tags.join(" "), i.bullets.join(" ")); s.subsections.forEach(walk); };
+  c.sections.filter((s) => !s.hidden).forEach(walk);
+  return `<title>${esc([c.name, c.headline].filter(Boolean).join(" · "))}</title><meta name="description" content="${esc(c.pitch)}"><meta name="viewport" content="width=device-width">${c.socials.map((x) => `<a href="${esc(x.url)}">${esc(x.label)}</a>`).join("")}${c.email ? `<a href="mailto:${esc(c.email)}">email</a>` : ""}<main>${esc(text.join(" "))}</main>`;
+}
+
 function PortfolioView({ keywords }: { keywords: Keyword[] }) {
   const facts = useFacts((s) => s.facts);
+  const docs = useDocs((s) => s.rows);
+  const versions = useVersions((s) => s.rows);
+  useEffect(() => { initDocs(); }, []);
+  const mine = useMemo(() => portfoliosOf(docs), [docs]);
+  const publishedOf = (d: PDoc) => { const vs = pVersionsOf(versions, d.id); return (vs.find((v) => v.id === d.activeVersion) ?? vs[0])?.content ?? d.draft; };
   const stored = useProfiles((s) => s.rows.portfolio);
   const name = (Object.values(facts).find((f) => f.status === "active" && f.section === "basics" && (f.data as { field: string }).field === "name")?.data as { value?: string } | undefined)?.value ?? "";
   const linked = Object.values(facts).find((f) => f.status === "active" && f.section === "link" && (f.data as { label: string }).label === "Portfolio")?.data as { url?: string } | undefined;
@@ -207,7 +224,13 @@ function PortfolioView({ keywords }: { keywords: Keyword[] }) {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <section className="card grid content-start gap-3 p-4">
         <h3 className="font-medium">Your portfolio site</h3>
-        <p className="text-[12.5px] text-mute">A site hosted anywhere. Portfolios you build in Ascent (coming next) are checked directly.</p>
+        {mine.length > 0 && (
+          <div className="grid gap-1.5">
+            <p className="text-[12.5px] text-mute">Your Ascent portfolios are checked directly (their saved version), with no fetching:</p>
+            <div className="flex flex-wrap gap-1.5">{mine.map((d) => <Button key={d.id} size="sm" onClick={() => setChecks(checkPortfolioHtml(asHtml(publishedOf(d)), keywords, name))}>Check “{d.title}”</Button>)}</div>
+          </div>
+        )}
+        <p className="text-[12.5px] text-mute">{mine.length ? "Or a site hosted anywhere else:" : "A site hosted anywhere. Portfolios you build in Career → Portfolio are checked directly."}</p>
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (url.trim()) void run(); }}>
           <input className={inputClass} placeholder="https://janedoe.dev" value={url} onChange={(e) => setUrl(e.target.value)} />
           <Button type="submit" variant="primary" disabled={busy || !url.trim()}>{busy ? <Loader2 size={14} className="animate-spin" /> : "Check"}</Button>

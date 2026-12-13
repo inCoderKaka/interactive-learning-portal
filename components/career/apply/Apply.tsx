@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDownToLine, BookOpen, ExternalLink, GitBranch, Loader2, Mic, Plus, Search, Sparkles, Trash2 } from "lucide-react";
+import { useLinks } from "@/components/portfolio/List";
+import { asP, freezeVersion, isLive, pVersionsOf, shareUrl } from "@/lib/portfolio/store";
 import { useStore } from "@/lib/store";
 import { aiReady } from "@/lib/ai";
 import { useCareerConfig } from "@/lib/career/useConfig";
@@ -61,6 +63,9 @@ function Kit({ onLogged }: { onLogged: () => void }) {
   const [link, setLink] = useState(""), [jd, setJd] = useState(""), [company, setCompany] = useState(""), [role, setRole] = useState("");
   const [busy, setBusy] = useState<string | null>(null), [err, setErr] = useState("");
   const [pick, setPick] = useState<string | null>(null);
+  const { links: shareLinks } = useLinks();
+  const [plink, setPlink] = useState("");
+  const liveLinks = useMemo(() => (shareLinks ?? []).filter((l) => isLive(l, asP(docs[l.document_id])) && docs[l.document_id]), [shareLinks, docs]);
   const resumes = useMemo(() => Object.values(docs).filter((d) => d.kind === "resume" && !d.deleted), [docs]);
   const kws = useMemo(() => (jd.trim().length > 40 ? buildBank([jd], { mustHavePct: 100, max: 40 }) : []), [jd]);
   const ranked = useMemo(() => rankResumes(resumes.map((d) => ({ id: d.id, title: d.role === "base" ? "Base resume" : d.title, text: resumeLines(d.draft).join("\n") })), kws), [resumes, kws]);
@@ -103,7 +108,14 @@ function Kit({ onLogged }: { onLogged: () => void }) {
     let version = chosen ? latestVersion(versions, chosen.id) : undefined;
     if (chosen && (!version || chosen.draftAt > (chosen.versionedAt ?? 0))) version = snapshot(chosen, "manual", `Sent to ${company || role}`) ?? version;
     if (version && cfg.freezeOnLog === "auto") setVersion(version, { frozen: { at: Date.now(), note: [company, role].filter(Boolean).join(", ") } });
-    logApplication({ company: company.trim(), role: role.trim(), link: link.trim() || undefined, jd: jd.trim() || undefined, appliedOn: todayISO(), stage: cfg.stages[0].id, docId: chosen?.id, versionId: version?.id, versionN: version?.n });
+    // the portfolio link sent (req6 P18): its published version is frozen too, so you know what they saw
+    const sent = liveLinks.find((l) => l.id === plink);
+    if (sent && cfg.freezeOnLog === "auto") {
+      const pd = asP(docs[sent.document_id]);
+      const pv = pd ? pVersionsOf(versions, pd.id).find((v) => v.id === pd.activeVersion) ?? pVersionsOf(versions, pd.id)[0] : undefined;
+      if (pv) freezeVersion(pv, `Sent to ${[company, role].filter(Boolean).join(", ")}`);
+    }
+    logApplication({ company: company.trim(), role: role.trim(), link: link.trim() || undefined, jd: jd.trim() || undefined, appliedOn: todayISO(), stage: cfg.stages[0].id, docId: chosen?.id, versionId: version?.id, versionN: version?.n, portfolioLink: sent ? shareUrl(sent.token) : undefined });
     onLogged();
   };
 
@@ -145,8 +157,16 @@ function Kit({ onLogged }: { onLogged: () => void }) {
               </div>
             </>
           )}
-          <div className="border-t border-line pt-3">
-            <Button variant="soft" onClick={log}><Plus size={14} />Log this application</Button>
+          <div className="grid gap-2 border-t border-line pt-3">
+            {liveLinks.length > 0 && (
+              <label className="grid gap-1 text-[12.5px] text-mute">Portfolio link sent (optional)
+                <select value={plink} onChange={(e) => setPlink(e.target.value)} className="rounded-lg border border-line bg-panel2 px-2.5 py-1.5 text-[13px] text-text">
+                  <option value="">None</option>
+                  {liveLinks.map((l) => <option key={l.id} value={l.id}>{docs[l.document_id]?.title}{l.label ? ` · ${l.label}` : ""}</option>)}
+                </select>
+              </label>
+            )}
+            <div><Button variant="soft" onClick={log}><Plus size={14} />Log this application</Button></div>
             <p className="mt-1.5 text-[12px] text-faint">Logging {cfg.freezeOnLog === "auto" ? "freezes" : "records"} the exact resume version you send, so you always know what each company received.</p>
           </div>
         </section>
@@ -266,7 +286,7 @@ function LogRow({ a, docTitle, stages }: { a: Application; docTitle?: string; st
       <tr className="border-b border-line/60 align-top hover:bg-white/[0.02]">
         <td className="px-3 py-2">
           <div className="font-medium">{a.company || "—"}</div>
-          <div className="text-[12px] text-mute">{a.role}{a.link && <a href={a.link} target="_blank" rel="noreferrer" className="ml-1.5 inline-flex text-faint hover:text-text"><ExternalLink size={11} /></a>}</div>
+          <div className="text-[12px] text-mute">{a.role}{a.link && <a href={a.link} target="_blank" rel="noreferrer" className="ml-1.5 inline-flex text-faint hover:text-text"><ExternalLink size={11} /></a>}{a.portfolioLink && <a href={a.portfolioLink} target="_blank" rel="noreferrer" title="Portfolio link sent" className="ml-1.5 text-[11px] text-faint hover:text-text">portfolio</a>}</div>
         </td>
         <td className="num px-2 py-2 text-[12.5px] text-mute">{a.appliedOn}</td>
         <td className="px-2 py-2 text-[12.5px]">{a.docId ? <Link href={`/career/resumes?doc=${a.docId}`} className="hover:underline">{docTitle ?? "Resume"}{a.versionN ? ` · v${a.versionN}` : ""}</Link> : <span className="text-faint">—</span>}</td>

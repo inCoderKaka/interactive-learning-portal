@@ -20,6 +20,7 @@ const TABS: { id: CareerTab; href: string; label: string }[] = [
   { id: "resumes", href: "/career/resumes", label: "Resumes" },
   { id: "profiles", href: "/career/profiles", label: "Online profiles" },
   { id: "apply", href: "/career/apply", label: "Apply" },
+  { id: "portfolio", href: "/career/portfolio", label: "Portfolio" },
 ];
 
 const HIDE_KEY = "ascent:career:checklist-hidden";
@@ -64,6 +65,8 @@ export function CareerShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const init = useFacts((s) => s.init);
   useEffect(() => { init(); initDocs(); useTargets.getState().init(); }, [init]);
+  // the portfolio editor takes the whole width: no header, checklist or tabs
+  if (/^\/career\/portfolio\/./.test(path)) return <>{children}<CareerDrawer /></>;
   const tabs = TABS.filter((t) => careerConfig().visibleTabs.includes(t.id));
   const active = tabs.find((t) => (t.href === "/career" ? path === "/career" : path.startsWith(t.href)))?.id;
   return (

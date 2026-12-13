@@ -1,0 +1,100 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { applyBaseChanges, baseChanges, countItems, dateRange, diffContent, normalize, profileUpdates, applyProfileUpdates, seedFromFacts } from "./model.ts";
+import { addItem, addSection, deleteItem, moveItem, moveItemTo, moveSection, updateItem } from "./edit.ts";
+import type { Fact } from "../career/types.ts";
+
+const f = (section: Fact["section"], data: unknown, extra: Partial<Fact> = {}): Fact => ({ id: Math.random().toString(36).slice(2, 12), section, key: "k", data: data as never, source: "user", status: "active", created: 1, updated: 1, ...extra });
+const FACTS = [
+  f("basics", { field: "name", value: "Asha Rao" }), f("basics", { field: "summary", value: "I build payment systems. I like fast things." }),
+  f("experience", { org: "Flipkart", role: "SDE 1", start: "2018-07", end: "2020-06", bullets: ["Built checkout."], tech: ["Java"] }),
+  f("experience", { org: "Razorpay", role: "SDE 2", start: "Jun 2021", end: "Present", bullets: ["Led UPI routing."], tech: ["Go"] }),
+  f("skill", { name: "Go", category: "Languages", level: "Advanced" }), f("skill", { name: "Kafka", category: "Systems" }),
+  f("project", { name: "tollbooth", description: "A rate limiter.", tech: ["Go"], bullets: [], stars: 940 }),
+];
+
+test("seed builds sections from facts, newest job first, skills grouped, stats", () => {
+  const c = seedFromFacts(FACTS, { years: 7.6 });
+  assert.equal(c.name, "Asha Rao");
+  assert.deepEqual(c.sections.map((s) => s.kind), ["about", "experience", "projects", "skills"]);
+  assert.equal(c.sections[1].items[0].subtitle, "Razorpay");
+  assert.equal(c.sections[3].subsections.length, 2);
+  assert.equal(c.sections[3].subsections[0].items[0].level, "advanced");
+  assert.ok(c.stats.some((s) => s.value === "7+"));
+  assert.ok(c.sections[1].items.every((i) => i.factId));
+  assert.equal(c.theme.layout, null);
+  assert.equal(c.theme.cat.on, true);
+  assert.equal(c.theme.verified, true);
+});
+
+test("profile updates: changed and removed facts; new facts listed", () => {
+  const c = seedFromFacts(FACTS);
+  const exp = FACTS[3];
+  const changed: Fact = { ...exp, id: "new1", data: { ...(exp.data as object), role: "Senior SDE" } as never };
+  const facts = [...FACTS.filter((x) => x !== exp), { ...exp, status: "superseded" as const, supersededBy: "new1" }, changed, f("certification", { name: "CKAD" })];
+  const { updates, added } = profileUpdates(c, facts);
+  assert.equal(updates.length, 1);
+  assert.equal(updates[0].next?.title, "Senior SDE");
+  assert.equal(added.length, 1);
+  const next = applyProfileUpdates(c, updates);
+  assert.ok(JSON.stringify(next).includes("Senior SDE"));
+});
+
+test("normalize makes duplicate ids unique and fills defaults", () => {
+  const c = seedFromFacts(FACTS);
+  c.sections[2].id = c.sections[1].id;
+  const n = normalize(c);
+  assert.equal(new Set(n.sections.map((s) => s.id)).size, n.sections.length);
+});
+
+test("edit ops: add, update, move, delete, move to another group", () => {
+  let c = seedFromFacts(FACTS);
+  const exp = c.sections[1];
+  const r = addItem(c, exp.id); c = r.content;
+  assert.equal(c.sections[1].items.length, 3);
+  c = updateItem(c, r.id, { title: "Staff Engineer" });
+  c = moveItem(c, r.id, -1);
+  assert.equal(c.sections[1].items[1].title, "Staff Engineer");
+  c = deleteItem(c, r.id);
+  assert.equal(c.sections[1].items.length, 2);
+  c = moveSection(c, exp.id, -1);
+  assert.equal(c.sections[0].kind, "experience");
+  const groups = c.sections.find((s) => s.kind === "skills")!.subsections;
+  const kafka = groups[1].items[0];
+  c = moveItemTo(c, kafka.id, groups[0].id);
+  assert.equal(c.sections.find((s) => s.kind === "skills")!.subsections[0].items.length, 2);
+  const s = addSection(c, "custom", "Talks"); c = s.content;
+  assert.equal(c.sections.at(-1)!.title, "Talks");
+  assert.equal(countItems(c) > 0, true);
+});
+
+test("diff and base updates: clean changes come in, conflicts need a choice", () => {
+  const base1 = seedFromFacts(FACTS);
+  const variant = structuredClone(base1);
+  const base2 = updateItem(base1, base1.sections[2].items[0].id, { description: "A faster rate limiter." });
+  const base3 = updateItem(base2, base1.sections[1].items[0].id, { description: "Base edit" });
+  const mine = updateItem(variant, base1.sections[1].items[0].id, { description: "My edit" });
+  const ch = baseChanges(base1, base3, mine);
+  assert.equal(ch.length, 2);
+  const proj = ch.find((x) => x.id === base1.sections[2].id)!, exp = ch.find((x) => x.id === base1.sections[1].id)!;
+  assert.equal(proj.conflict, false);
+  assert.equal(exp.conflict, true);
+  const merged = applyBaseChanges(mine, ch, {}, base3);
+  assert.ok(JSON.stringify(merged).includes("A faster rate limiter."));
+  assert.ok(JSON.stringify(merged).includes("My edit"));
+  assert.equal(diffContent(base1, merged).length, 2);
+});
+
+test("intro changes in the base come into a variant", () => {
+  const base1 = seedFromFacts(FACTS), variant = structuredClone(base1);
+  const base2 = { ...base1, headline: "Staff engineer" };
+  const ch = baseChanges(base1, base2, variant);
+  assert.deepEqual(ch.map((c) => [c.id, c.conflict]), [["intro", false]]);
+  assert.equal(applyBaseChanges(variant, ch, {}, base2).headline, "Staff engineer");
+});
+
+test("date ranges", () => {
+  assert.equal(dateRange({ start: "2021-06", end: "present" }), "2021 — Now");
+  assert.equal(dateRange({ start: "2018-07", end: "2020-06" }), "2018 — 2020");
+  assert.equal(dateRange({ end: "2023" }), "2023");
+});
