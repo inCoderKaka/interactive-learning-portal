@@ -58,7 +58,8 @@ export function problemSolving(points: MockPoint[], attempts: Attempt[]): StyleL
 // ---- job search (U22) ----
 export interface JobSearch { total: number; funnel: { id: string; label: string; color: string; n: number }[]; byResume: { doc: string; sent: number; replies: number }[]; daysToInterview: number | null }
 export function jobSearch(apps: Application[], stages: { id: string; label: string; color: string }[], docTitle: (id: string) => string): JobSearch {
-  const live = apps.filter((a) => !a.deleted);
+  // only jobs you've applied to count (jobs you're still deciding on have no appliedOn)
+  const live = apps.filter((a): a is Application & { appliedOn: string } => !a.deleted && !!a.appliedOn);
   const idx = (s: string) => Math.max(0, stages.findIndex((x) => x.id === s));
   const funnel = stages.map((s, i) => ({ ...s, n: live.filter((a) => idx(a.stage) >= i && !(s.id === "closed")).length + (s.id === "closed" ? live.filter((a) => a.stage === "closed").length : 0) }));
   const by = new Map<string, { sent: number; replies: number }>();

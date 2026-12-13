@@ -41,6 +41,6 @@ $("clip").addEventListener("click", async () => {
     const { clips = [] } = await chrome.storage.local.get("clips");
     clips.push({ id: crypto.randomUUID(), ...result, at: Date.now() });
     await chrome.storage.local.set({ clips });
-    say(`Clipped “${result.title.slice(0, 60)}”. Ascent will offer to add it to a target next time you open it.`, "ok");
+    say(`Clipped “${result.title.slice(0, 60)}”. Ascent will add it to your jobs (in Apply) next time you open it.`, "ok");
   } catch (err) { say(`Can't clip this page: ${err.message}`, "warn"); }
 });

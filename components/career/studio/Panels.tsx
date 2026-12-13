@@ -1,5 +1,5 @@
 "use client";
-// Studio side panels, each opened in the Career drawer: design, history, ATS check, base updates, new variant.
+// Studio side panels, each opened in the Career drawer: design, history, ATS check, base updates, rename.
 
 import { useEffect, useMemo, useState } from "react";
 import { Check, History, Lock, RotateCcw, Snowflake, Tag } from "lucide-react";
@@ -9,10 +9,13 @@ import { atsRules, pdfText, type AtsCheck } from "@/lib/career/resume/ats";
 import { diffLines, resumeLines } from "@/lib/career/resume/diff";
 import { applyBaseChanges, baseChanges, type BaseChange } from "@/lib/career/resume/merge";
 import { careerConfig } from "@/lib/career/config";
-import { latestVersion, renameDoc, restore, setVersion, snapshot, updateDraft, useDocs, useVersions, versionsOf, type Doc } from "@/lib/career/docs";
+import { latestVersion, renameDoc, restore, setVersion, snapshot, updateDraft, useDocs, useVersions, versionsOf, type Doc, type DocVersion } from "@/lib/career/docs";
 import { Button, cn } from "@/components/ui";
 import { closeDrawer } from "../Drawer";
 import { inputClass } from "../FactForm";
+
+/** Readable lines of a version: an uploaded file's text, or the editor's content. */
+const linesOf = (c: ResumeContent, upload?: DocVersion["upload"]) => (upload ? upload.text.split("\n").map((l) => l.trim()).filter(Boolean) : resumeLines(c));
 
 const ago = (t: number) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(t).toLocaleDateString(); };
 
@@ -107,7 +110,7 @@ export function HistoryPanel({ docId }: { docId: string }) {
         <div className="card p-3">
           <div className="mb-2 flex items-center justify-between"><span className="text-[13px] font-medium">v{cmp.n} → your current draft</span><button className="text-[12px] text-mute hover:text-text" onClick={() => setCompare(null)}>Close</button></div>
           <div className="max-h-80 overflow-auto font-mono text-[11.5px] leading-relaxed">
-            {diffLines(resumeLines(cmp.content), resumeLines(doc.draft)).filter((l, i, a) => l.t !== " " || a[i - 1]?.t !== " " || a[i + 1]?.t !== " ").map((l, i) => (
+            {diffLines(linesOf(cmp.content, cmp.upload), linesOf(doc.draft, doc.upload)).filter((l, i, a) => l.t !== " " || a[i - 1]?.t !== " " || a[i + 1]?.t !== " ").map((l, i) => (
               <div key={i} className={cn("whitespace-pre-wrap px-1", l.t === "+" && "bg-ok/10 text-ok", l.t === "-" && "bg-bad/10 text-bad line-through decoration-bad/40", l.t === " " && "text-faint")}>{l.t === " " ? "  " : `${l.t} `}{l.s}</div>
             ))}
           </div>
@@ -119,6 +122,7 @@ export function HistoryPanel({ docId }: { docId: string }) {
             <div className="flex flex-wrap items-center gap-2">
               <span className="num text-sm font-medium">v{v.n}</span>
               {v.label && <span className="text-sm">{v.label}</span>}
+              {v.upload && !v.label?.includes(v.upload.name) && <span className="text-[12px] text-mute">{v.upload.name}</span>}
               <span className="text-[12px] text-faint">{v.cause === "auto" ? "autosave" : v.cause === "seed" ? "created" : v.cause === "base-update" ? "base updates" : v.cause === "restore" ? "restore" : "saved"} · {ago(v.created)}</span>
               {v.frozen && <span title={v.frozen.note} className="inline-flex items-center gap-1 rounded-full border border-hld/30 px-2 py-px text-[11px] text-hld"><Snowflake size={11} />Frozen</span>}
             </div>
@@ -136,7 +140,7 @@ export function HistoryPanel({ docId }: { docId: string }) {
           </li>
         ))}
       </ul>
-      <p className="text-[12px] text-faint">A version is saved automatically after {careerConfig().versionIdleMin} minutes without edits, when you leave the page, and whenever you save one yourself.</p>
+      <p className="text-[12px] text-faint">{doc.upload ? "Each file you upload is a version. Restoring one makes it the current file again." : `A version is saved automatically after ${careerConfig().versionIdleMin} minutes without edits, when you leave the page, and whenever you save one yourself.`}</p>
     </div>
   );
 }
@@ -166,7 +170,7 @@ export function AtsPanel({ pdf }: { pdf: Uint8Array | null }) {
         <p className="mb-2 text-[12px] text-faint">The plain text read from your PDF, in reading order. If it reads in the right order here, a parser can follow it.</p>
         <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-panel2 p-3 font-mono text-[11.5px] leading-relaxed text-mute">{res.text}</pre>
       </section>
-      <p className="text-[12px] text-faint">A guide, not a guarantee: each company&apos;s system differs. Keyword coverage for a target comes with the Keywords tab. Turn rules on or off, or change their limits, in <a href="/settings#career" className="text-accent hover:underline">Settings → Career</a>.</p>
+      <p className="text-[12px] text-faint">A guide, not a guarantee: each company&apos;s system differs. Keyword coverage for a job is in Career → Apply, on the job. Turn rules on or off, or change their limits, in <a href="/settings#career" className="text-accent hover:underline">Settings → Career</a>.</p>
     </div>
   );
 }
@@ -218,26 +222,13 @@ export function BaseUpdatesPanel({ docId }: { docId: string }) {
   );
 }
 
-export function NewVariantPanel({ base, onCreate }: { base: Doc; onCreate: (title: string, target: string) => void }) {
-  const [title, setTitle] = useState("");
-  const [target, setTarget] = useState("");
-  return (
-    <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); if (title.trim()) onCreate(title.trim(), target.trim()); }}>
-      <p className="text-sm text-mute">A variant starts as a copy of <b>{base.title}</b> and remembers it, so later changes to the base can be brought in.</p>
-      <label className="grid gap-1 text-[12.5px] text-mute">Name<input autoFocus className={inputClass} placeholder="Razorpay · payments" value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-      <label className="grid gap-1 text-[12.5px] text-mute">For which job or team (optional)<input className={inputClass} placeholder="Backend SDE 2, payments team" value={target} onChange={(e) => setTarget(e.target.value)} /></label>
-      <div><Button type="submit" variant="primary" disabled={!title.trim()}>Create variant</Button></div>
-    </form>
-  );
-}
-
 export function RenamePanel({ doc }: { doc: Doc }) {
   const [title, setTitle] = useState(doc.title);
   const [target, setTarget] = useState(doc.target ?? "");
   return (
     <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); if (title.trim()) { renameDoc(doc, title.trim(), target.trim() || undefined); closeDrawer(); } }}>
       <label className="grid gap-1 text-[12.5px] text-mute">Name<input autoFocus className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-      {doc.role === "variant" && <label className="grid gap-1 text-[12.5px] text-mute">For which job or team<input className={inputClass} value={target} onChange={(e) => setTarget(e.target.value)} /></label>}
+      {doc.role === "variant" && <label className="grid gap-1 text-[12.5px] text-mute">For which team (a label; the job it&apos;s for is picked in the keyword bar)<input className={inputClass} value={target} onChange={(e) => setTarget(e.target.value)} /></label>}
       <div><Button type="submit" variant="primary" disabled={!title.trim()}>Save</Button></div>
     </form>
   );

@@ -1,12 +1,16 @@
 "use client";
-// Career → Resumes (req5 C7–C11, Typst engine): one base resume built from My details, variants for jobs and teams,
-// form mode by default and a Typst code mode for the design, a live PDF preview, versions, and an ATS check.
+// Career → Resumes (req5 C7–C11, Typst engine; req7): resumes built here from My details (form mode by default and a
+// Typst code mode for the design, a live PDF preview) or uploaded as files; any of them marked base or variant; versions,
+// an ATS check, and the keywords of the job each one is for.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { tokyoNight } from "@uiw/codemirror-theme-tokyo-night";
-import { AlertTriangle, ArrowDownToLine, CircleDot, Code2, FileText, GitBranch, History, Loader2, MoreHorizontal, Palette, Plus, RefreshCw, ScanSearch, Sparkles, Trash2, X } from "lucide-react";
+import { AlertTriangle, ArrowDownToLine, CircleDot, Code2, FileText, FileUp, GitBranch, History, Loader2, MoreHorizontal, Palette, Pencil, Plus, RefreshCw, ScanSearch, Sparkles, Trash2, X } from "lucide-react";
+import { useStore } from "@/lib/store";
+import { useApplications } from "@/lib/career/apply/store";
+import { ACCEPT, addResumeFile, downloadUpload, fileSize, getFile, isPdf, syncFiles } from "@/lib/career/resume/files";
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { careerConfig, pdfFileName } from "@/lib/career/config";
 import { useFacts } from "@/lib/career/store";
@@ -14,17 +18,18 @@ import { buildFromFacts, templateData, type ResumeContent, type TemplateId } fro
 import { TEMPLATES, TEMPLATE_FONTS, templateSource } from "@/lib/career/resume/templates";
 import { baseChanges } from "@/lib/career/resume/merge";
 import { compileTypst, warmTypst, type CompileResult } from "@/lib/career/typst/engine";
-import { createDoc, initDocs, latestVersion, removeDoc, snapshot, updateDraft, useDocs, useVersions, versionDue, type Doc } from "@/lib/career/docs";
+import { createDoc, docText, initDocs, latestVersion, removeDoc, replaceUpload, resumeLabel, resumesOf, setRole, snapshot, updateDraft, useDocs, useVersions, versionDue, type Doc } from "@/lib/career/docs";
 import { Button, cn } from "@/components/ui";
 import { openDrawer } from "../Drawer";
 import { FormEditor } from "./FormEditor";
 import { PdfPreview } from "./Preview";
-import { AtsPanel, BaseUpdatesPanel, DesignPanel, HistoryPanel, NewVariantPanel, RenamePanel } from "./Panels";
+import { AtsPanel, BaseUpdatesPanel, DesignPanel, HistoryPanel, RenamePanel } from "./Panels";
+import { AddResumePanel, RolePanel, useEditableCopy } from "./AddResume";
+import { KeywordGuide } from "../KeywordGuide";
 import { BulletAiPanel, TailorPanel } from "./AiPanels";
 import { factEvidence } from "@/lib/career/keywords/evidence";
 import { DICT } from "@/lib/career/keywords/dict";
 import { mentions } from "@/lib/career/keywords/extract";
-import { resumeLines } from "@/lib/career/resume/diff";
 
 const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, loading: () => <div className="h-[60vh] animate-pulse-soft rounded-xl bg-[#1a1b26]" /> });
 
@@ -32,56 +37,65 @@ export function Studio() {
   const docsReady = useDocs((s) => s.ready);
   const factsReady = useFacts((s) => s.ready);
   const docs = useDocs((s) => s.rows);
+  const user = useStore((s) => s.user?.id);
   const params = useSearchParams();
   const router = useRouter();
-  useEffect(() => { initDocs(); useFacts.getState().init(); warmTypst(); }, []);
+  useEffect(() => { initDocs(); useFacts.getState().init(); useApplications.getState().init(); warmTypst(); }, []);
 
-  const resumes = useMemo(() => Object.values(docs).filter((d) => d.kind === "resume" && !d.deleted).sort((a, b) => (a.role === b.role ? a.created - b.created : a.role === "base" ? -1 : 1)), [docs]);
-  const base = resumes.find((d) => d.role === "base");
-  const selected = resumes.find((d) => d.id === params.get("doc")) ?? base ?? resumes[0];
+  const resumes = useMemo(() => resumesOf(docs), [docs]);
+  // files uploaded while signed out go to your account once you're signed in
+  const fileIds = resumes.flatMap((d) => (d.upload ? [d.upload.fileId] : [])).join(",");
+  useEffect(() => { if (user && fileIds) void syncFiles(fileIds.split(",")); }, [user, fileIds]);
+  const selected = resumes.find((d) => d.id === params.get("doc")) ?? resumes.find((d) => d.role === "base") ?? resumes[0];
   const select = (id: string) => router.replace(`/career/resumes?doc=${id}`, { scroll: false });
 
   if (!docsReady || !factsReady) return <div className="grid h-60 place-items-center text-sm text-faint animate-pulse-soft">Loading your resumes…</div>;
-  if (!selected) return <StartBase onCreated={select} />;
+  if (!selected) return <Start onCreated={select} />;
+  const baseOf = selected.role === "base" ? selected : selected.parentId ? docs[selected.parentId] : undefined;
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-1.5">
         {resumes.map((d) => (
-          <button key={d.id} onClick={() => select(d.id)} className={cn("inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[13px] transition", d.id === selected.id ? "border-accent/50 bg-accent/10 text-text" : "border-line text-mute hover:text-text")}>
-            {d.role === "base" ? <FileText size={13} /> : <GitBranch size={13} />}{d.role === "base" ? "Base" : d.title}
+          <button key={d.id} onClick={() => select(d.id)} title={d.upload ? `Uploaded file: ${d.upload.name}` : undefined} className={cn("inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[13px] transition", d.id === selected.id ? "border-accent/50 bg-accent/10 text-text" : "border-line text-mute hover:text-text")}>
+            {d.role === "base" ? <FileText size={13} /> : <GitBranch size={13} />}{resumeLabel(d, resumes)}{d.upload && <FileUp size={11} className="text-faint" aria-label="uploaded" />}
           </button>
         ))}
-        {base && <Button size="sm" variant="ghost" onClick={() => openDrawer("New variant", <NewVariantPanel base={base} onCreate={(title, target) => {
-          const v = latestVersion(useVersions.getState().rows, base.id) ?? snapshot(base, "manual");
-          const d = createDoc(structuredClone(base.draft), { title, target: target || undefined, role: "variant", parentId: base.id, basedOn: v?.id });
-          select(d.id);
-          import("../Drawer").then((m) => m.closeDrawer());
-        }} />)}><Plus size={13} />New variant</Button>}
+        <Button size="sm" variant="ghost" onClick={() => openDrawer("New resume", <AddResumePanel how={baseOf && !baseOf.upload ? "copy" : "details"} from={selected} role="variant" onCreated={select} />, true)}><Plus size={13} />New variant</Button>
+        <Button size="sm" variant="ghost" onClick={() => openDrawer("Upload a resume", <AddResumePanel how="upload" from={selected} onCreated={select} />, true)}><FileUp size={13} />Upload</Button>
       </div>
-      <Editor key={selected.id} doc={selected} kw={params.get("kw")} />
+      {selected.upload
+        ? <UploadedEditor key={selected.id} doc={selected} kw={params.get("kw")} job={params.get("job")} onSelect={select} />
+        : <Editor key={selected.id} doc={selected} kw={params.get("kw")} job={params.get("job")} />}
     </div>
   );
 }
 
-function StartBase({ onCreated }: { onCreated: (id: string) => void }) {
+function Start({ onCreated }: { onCreated: (id: string) => void }) {
   const facts = useFacts((s) => s.facts);
   const [template, setTemplate] = useState<TemplateId>("classic");
   const active = Object.values(facts).filter((f) => f.status === "active");
   const cfg = useCareerConfig();
   return (
-    <div className="card max-w-3xl px-6 py-7">
-      <h2 className="display text-xl font-semibold">Make your base resume</h2>
-      <p className="mt-1 text-sm text-mute">Your one main resume, holding everything true about you. It starts from My details ({active.length} item{active.length === 1 ? "" : "s"}); you then choose what shows, and make variants for each job.</p>
-      {active.length < 3 && <p className="mt-3 rounded-lg border border-warn/30 bg-warn/5 px-3 py-2 text-[13px] text-warn">My details is nearly empty. Import your resume or LinkedIn there first for a head start, or start blank and fill it in here.</p>}
-      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {TEMPLATES.map((t) => (
-          <button key={t.id} onClick={() => setTemplate(t.id)} className={cn("rounded-xl border px-3 py-2.5 text-left transition", template === t.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-[#3a4160]")}>
-            <span className="block text-sm font-medium">{t.name}</span><span className="text-[11.5px] text-mute">{t.hint}</span>
-          </button>
-        ))}
+    <div className="grid max-w-3xl gap-4">
+      <div className="card px-6 py-7">
+        <h2 className="display text-xl font-semibold">Add your resume</h2>
+        <p className="mt-1 text-sm text-mute">Already have one? Upload it as it is: Ascent checks it against the jobs you add, and you can mark it as your base or as a variant. Or build one here from My details, with a live PDF preview.</p>
+        <Button className="mt-4" variant="primary" onClick={() => openDrawer("Upload a resume", <AddResumePanel how="upload" role="base" onCreated={onCreated} />, true)}><FileUp size={14} />Upload your resume</Button>
       </div>
-      <Button className="mt-5" variant="primary" onClick={() => { const d = createDoc(buildFromFacts(active, { template, page: cfg.pageSize, dateStyle: cfg.dateDisplay }), { title: "Base resume" }); onCreated(d.id); }}>Create base resume</Button>
+      <div className="card px-6 py-7">
+        <h3 className="display text-lg font-semibold">Or build your base resume here</h3>
+        <p className="mt-1 text-sm text-mute">Your main resume, holding everything true about you. It starts from My details ({active.length} item{active.length === 1 ? "" : "s"}); you then choose what shows, and make variants for each job.</p>
+        {active.length < 3 && <p className="mt-3 rounded-lg border border-warn/30 bg-warn/5 px-3 py-2 text-[13px] text-warn">My details is nearly empty. Import your resume or LinkedIn there first for a head start, or start blank and fill it in here.</p>}
+        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {TEMPLATES.map((t) => (
+            <button key={t.id} onClick={() => setTemplate(t.id)} className={cn("rounded-xl border px-3 py-2.5 text-left transition", template === t.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-[#3a4160]")}>
+              <span className="block text-sm font-medium">{t.name}</span><span className="text-[11.5px] text-mute">{t.hint}</span>
+            </button>
+          ))}
+        </div>
+        <Button className="mt-5" onClick={() => { const d = createDoc(buildFromFacts(active, { template, page: cfg.pageSize, dateStyle: cfg.dateDisplay }), { title: "Base resume" }); onCreated(d.id); }}>Create base resume</Button>
+      </div>
     </div>
   );
 }
@@ -91,7 +105,8 @@ function fileName(doc: Doc, name: string) {
   return pdfFileName(careerConfig().pdfName, { name, company, variant: doc.role === "variant" ? doc.title : "" });
 }
 
-function Editor({ doc: initial, kw }: { doc: Doc; kw: string | null }) {
+function Editor({ doc: initial, kw, job }: { doc: Doc; kw: string | null; job: string | null }) {
+  const router = useRouter();
   const doc = useDocs((s) => s.rows[initial.id]) ?? initial;
   const docs = useDocs((s) => s.rows);
   const versions = useVersions((s) => s.rows);
@@ -146,6 +161,7 @@ function Editor({ doc: initial, kw }: { doc: Doc; kw: string | null }) {
 
   return (
     <div className="grid gap-3">
+      <KeywordGuide docId={doc.id} preferJob={job} collapsible onPick={(t) => router.replace(`/career/resumes?doc=${doc.id}&kw=${encodeURIComponent(t)}`, { scroll: false })} />
       {kw && <KeywordHint kw={kw} doc={doc} />}
       {pendingBase > 0 && (
         <button onClick={() => openDrawer("Updates from the base resume", <BaseUpdatesPanel docId={doc.id} />, true)} className="flex items-center gap-2 rounded-xl border border-hld/30 bg-hld/10 px-4 py-2.5 text-left text-[13px] text-hld">
@@ -211,15 +227,22 @@ function Editor({ doc: initial, kw }: { doc: Doc; kw: string | null }) {
 function DocMenu({ doc }: { doc: Doc }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  const docs = useDocs((s) => s.rows);
+  const del = () => {
+    const kids = resumesOf(docs).filter((d) => d.parentId === doc.id);
+    if (!confirm(`Delete “${doc.title}”? Its versions are deleted too.${kids.length ? ` Its ${kids.length} variant${kids.length === 1 ? "" : "s"} stay, without a base.` : ""}`)) return;
+    for (const k of kids) setRole(k, "variant", undefined);
+    removeDoc(doc);
+    router.replace("/career/resumes");
+  };
   return (
     <div className="relative">
       <Button size="sm" variant="ghost" aria-label="More" aria-expanded={open} onClick={() => setOpen(!open)}><MoreHorizontal size={15} /></Button>
       {open && (
-        <div className="absolute right-0 z-20 mt-1 grid w-52 gap-0.5 rounded-xl border border-line bg-panel p-1 shadow-xl" onMouseLeave={() => setOpen(false)}>
+        <div className="absolute right-0 z-20 mt-1 grid w-56 gap-0.5 rounded-xl border border-line bg-panel p-1 shadow-xl" onMouseLeave={() => setOpen(false)}>
           <button className="rounded-lg px-3 py-1.5 text-left text-[13px] hover:bg-panel2" onClick={() => { openDrawer("Rename", <RenamePanel doc={doc} />); setOpen(false); }}>Rename</button>
-          {doc.role === "variant" && (
-            <button className="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[13px] text-bad hover:bg-bad/10" onClick={() => { if (confirm(`Delete the variant “${doc.title}”? Its versions are deleted too.`)) { removeDoc(doc); router.replace("/career/resumes"); } setOpen(false); }}><Trash2 size={13} />Delete variant</button>
-          )}
+          <button className="rounded-lg px-3 py-1.5 text-left text-[13px] hover:bg-panel2" onClick={() => { openDrawer("Base or variant", <RolePanel doc={doc} />); setOpen(false); }}>{doc.role === "base" ? "Mark as a variant…" : "Mark as base or move…"}</button>
+          <button className="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[13px] text-bad hover:bg-bad/10" onClick={() => { setOpen(false); del(); }}><Trash2 size={13} />Delete</button>
         </div>
       )}
     </div>
@@ -233,16 +256,82 @@ function KeywordHint({ kw, doc }: { kw: string; doc: Doc }) {
   const entry = DICT.find((d) => d.aliases.some((a) => a.toLowerCase() === kw.toLowerCase()));
   const k = { term: kw, aliases: entry?.aliases ?? [kw], category: "other" as const, importance: "nice" as const, share: 0, count: 0, source: "you" as const };
   const ev = factEvidence(Object.values(facts), k, careerConfig());
-  const present = mentions(resumeLines(doc.draft).join("\n"), k);
+  const present = mentions(docText(doc), k);
   const dismiss = () => router.replace(`/career/resumes?doc=${doc.id}`, { scroll: false });
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-hld/30 bg-hld/10 px-4 py-2.5 text-[13px] text-hld">
       <CircleDot size={14} />
-      {present ? <span>“{kw}” is in this resume now.</span> : <span>Add “{kw}”. {ev.length ? <>Your details back it: {ev.slice(0, 3).map((e) => e.title).join(" · ")}. Work it into one of those items (pencil or ✨ on the item).</> : "No proof in My details yet."}</span>}
+      {present ? <span>“{kw}” is in this resume now.</span> : <span>Add “{kw}”. {ev.length ? <>Your details back it: {ev.slice(0, 3).map((e) => e.title).join(" · ")}. {doc.upload ? "Work it into those parts in your own file, then upload the new version." : "Work it into one of those items (pencil or ✨ on the item)."}</> : "No proof in My details yet."}</span>}
       <span className="ml-auto flex gap-2">
-        {!present && <button className="underline" onClick={() => openDrawer("Tailor with AI", <TailorPanel docId={doc.id} />, true)}>Tailor with AI</button>}
+        {!present && !doc.upload && <button className="underline" onClick={() => openDrawer("Tailor with AI", <TailorPanel docId={doc.id} />, true)}>Tailor with AI</button>}
         <button aria-label="Dismiss" onClick={dismiss}><X size={14} /></button>
       </span>
+    </div>
+  );
+}
+
+/** An uploaded resume: the file as it is (PDFs previewed), the text Ascent read from it, versions, and the keyword guide. */
+function UploadedEditor({ doc: initial, kw, job, onSelect }: { doc: Doc; kw: string | null; job: string | null; onSelect: (id: string) => void }) {
+  const doc = useDocs((s) => s.rows[initial.id]) ?? initial;
+  const versions = useVersions((s) => s.rows);
+  const router = useRouter();
+  const meta = doc.upload!;
+  const [bytes, setBytes] = useState<Uint8Array | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [busy, setBusy] = useState(false), [err, setErr] = useState("");
+  const [pane, setPane] = useState<"file" | "text">("file");
+  const input = useRef<HTMLInputElement>(null);
+  const copy = useEditableCopy();
+  useEffect(() => {
+    let live = true;
+    setBytes(null); setMissing(false);
+    getFile(meta.fileId).then(async (b) => { if (!live) return; if (!b) setMissing(true); else setBytes(new Uint8Array(await b.arrayBuffer())); }).catch(() => live && setMissing(true));
+    return () => { live = false; };
+  }, [meta.fileId]);
+  const last = latestVersion(versions, doc.id);
+  const pdf = isPdf(meta) ? bytes : null;
+  const replace = async (f: File) => {
+    setBusy(true); setErr("");
+    try { replaceUpload(useDocs.getState().rows[doc.id] ?? doc, await addResumeFile(f)); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="grid gap-3">
+      <KeywordGuide docId={doc.id} preferJob={job} collapsible onPick={(t) => router.replace(`/career/resumes?doc=${doc.id}&kw=${encodeURIComponent(t)}`, { scroll: false })} />
+      {kw && <KeywordHint kw={kw} doc={doc} />}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 text-[13px] text-mute"><FileUp size={14} className="text-accent" />{meta.name} · {fileSize(meta.size)} · uploaded {new Date(meta.at).toLocaleDateString()}</span>
+        <input ref={input} type="file" accept={ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void replace(f); }} />
+        <div className="ml-auto flex flex-wrap gap-1.5">
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => input.current?.click()}>{busy ? <Loader2 size={13} className="animate-spin" /> : <FileUp size={13} />}Upload a new version</Button>
+          <Button size="sm" variant="ghost" disabled={copy.busy} title="Read this file into the editor as a new resume; this file stays as it is" onClick={async () => { const id = await copy.run(doc); if (id) onSelect(id); }}>{copy.busy ? <Loader2 size={13} className="animate-spin" /> : <Pencil size={13} />}Make an editable copy</Button>
+          <DocMenu doc={doc} />
+        </div>
+      </div>
+      {(err || copy.err) && <p role="alert" className="text-[13px] text-bad">{err || copy.err}</p>}
+      <div className="flex gap-1 self-start rounded-lg border border-line p-1" role="tablist" aria-label="View">
+        <button role="tab" aria-selected={pane === "file"} onClick={() => setPane("file")} className={cn("rounded-md px-3 py-1 text-[13px]", pane === "file" ? "bg-panel2 text-text" : "text-mute hover:text-text")}>The file</button>
+        <button role="tab" aria-selected={pane === "text"} onClick={() => setPane("text")} className={cn("rounded-md px-3 py-1 text-[13px]", pane === "text" ? "bg-panel2 text-text" : "text-mute hover:text-text")}>What Ascent reads</button>
+      </div>
+      {pane === "text" || !isPdf(meta) ? (
+        <div className="grid gap-1.5">
+          {!isPdf(meta) && pane === "file" && <p className="text-[12.5px] text-mute">Word files can&apos;t be shown here, so this is the text Ascent read from it. Download it to see the file itself.</p>}
+          <p className="text-[12px] text-faint">Keywords are matched against this text. If something is missing here, an applicant tracking system may miss it too.</p>
+          <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap rounded-xl border border-line bg-panel px-4 py-3 font-sans text-[12.5px] leading-relaxed text-mute">{meta.text || "No text could be read from this file. If it's a scanned PDF, export it from your editor as a text PDF."}</pre>
+        </div>
+      ) : (
+        <div className="max-h-[78vh] max-w-3xl overflow-auto rounded-xl border border-line bg-[#2a2d3a] p-3">
+          {pdf ? <PdfPreview pdf={pdf} /> : missing ? <p className="p-6 text-sm text-mute">This file isn&apos;t on this device, and it couldn&apos;t be fetched from your account. Sign in, or open it on the device you uploaded it from.</p> : <div className="grid aspect-[1/1.41] place-items-center text-sm text-faint"><Loader2 className="animate-spin" /></div>}
+        </div>
+      )}
+      <div className="sticky bottom-20 z-10 mr-14 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-panel/95 px-3 py-2 backdrop-blur lg:bottom-3">
+        <span className="text-[12.5px] text-mute">{last ? <>● v{last.n}{last.label ? ` “${last.label}”` : ""}</> : "No versions yet"}</span>
+        <div className="ml-auto flex flex-wrap gap-1.5">
+          <Button size="sm" variant="ghost" onClick={() => openDrawer("Versions", <HistoryPanel docId={doc.id} />, true)}><History size={14} />History</Button>
+          {isPdf(meta) && <Button size="sm" variant="ghost" onClick={() => openDrawer("ATS check", <AtsPanel pdf={pdf} />, true)}><ScanSearch size={14} />ATS check</Button>}
+          <Button size="sm" variant="primary" disabled={missing} onClick={() => downloadUpload(meta).catch((e) => setErr(e instanceof Error ? e.message : String(e)))}><ArrowDownToLine size={14} />Download</Button>
+        </div>
+      </div>
     </div>
   );
 }

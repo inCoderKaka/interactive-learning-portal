@@ -24,7 +24,7 @@ export interface ImportRead { candidates: Candidate[]; source: FactSource; label
 const MAX_CHARS = 40_000;
 
 /** Text → candidates: AI with the user's key when available, else the heading rules. */
-async function fromText(md: string, s: Settings, cfg: CareerConfig, signal?: AbortSignal): Promise<{ candidates: Candidate[]; method: "rules" | "ai"; notes: string[] }> {
+export async function fromText(md: string, s: Settings, cfg: CareerConfig, signal?: AbortSignal): Promise<{ candidates: Candidate[]; method: "rules" | "ai"; notes: string[] }> {
   if (!md.trim()) throw new Error("No text found. If this is a scanned PDF, export it as Word or paste the text instead.");
   const notes: string[] = [];
   if (md.length > MAX_CHARS) notes.push(`Only the first ${MAX_CHARS.toLocaleString()} characters were read.`);

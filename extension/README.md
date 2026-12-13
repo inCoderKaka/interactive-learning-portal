@@ -15,7 +15,7 @@ Fills job application forms with your Ascent details and attaches the resume you
   fields it couldn't fill get a yellow dashed outline.
 - Open questions are filled from your saved answers when one matches closely. Answers you type yourself (20+ characters)
   are remembered on this device; Ascent offers to save them next time you open Career → Apply.
-- **Clip this job** saves the page's job description (or your selection); Ascent offers to add it to a keyword target.
+- **Clip this job** saves the page's job description (or your selection); Ascent offers to add it as a job in Career → Apply.
 
 ## Privacy
 

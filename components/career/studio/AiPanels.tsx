@@ -2,7 +2,7 @@
 // AI help in the studio (req5 C14, C21), with the user's key: tailoring to a target as changes to accept or reject
 // (with the truth guard), and quick rewrites of one bullet.
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { AlertTriangle, Check, Loader2, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { aiReady } from "@/lib/ai";
@@ -13,12 +13,14 @@ import { useFacts } from "@/lib/career/store";
 import { snapshot, updateDraft, useDocs } from "@/lib/career/docs";
 import { applyTailor, type TailorChange } from "@/lib/career/resume/tailor";
 import { mentions } from "@/lib/career/keywords/extract";
-import { useTargets } from "@/lib/career/keywords/store";
+import { jobKeywords } from "@/lib/career/keywords/job";
+import { jobTitle } from "@/lib/career/apply/store";
 import { resumeLines } from "@/lib/career/resume/diff";
+import { setJob } from "@/lib/career/docs";
 import type { ResumeItem } from "@/lib/career/resume/model";
 import { Button, cn } from "@/components/ui";
 import { closeDrawer } from "../Drawer";
-import { targetKeywords } from "../keywords/Keywords";
+import { JobSelect, useKeywordJobs } from "../KeywordGuide";
 
 const NEED_KEY = <p className="rounded-lg border border-warn/30 bg-warn/5 px-3 py-2 text-[13px] text-warn">This needs an AI key. Add one in Settings → AI (your key, your cost; Ascent charges nothing).</p>;
 
@@ -47,11 +49,8 @@ export function TailorPanel({ docId }: { docId: string }) {
   const doc = useDocs((s) => s.rows[docId]);
   const settings = useStore((s) => s.settings);
   const facts = useFacts((s) => s.facts);
-  const targets = useTargets((s) => s.rows);
-  useEffect(() => { useTargets.getState().init(); }, []);
-  const list = useMemo(() => Object.values(targets).filter((t) => !t.deleted), [targets]);
-  const [tid, setTid] = useState<string>("");
-  const target = list.find((t) => t.id === tid) ?? list.find((t) => doc?.target && t.name.toLowerCase().includes(doc.target.toLowerCase())) ?? list[0];
+  const list = useKeywordJobs();
+  const target = list.find((j) => j.id === doc?.jobId);
   const [changes, setChanges] = useState<TailorChange[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -60,33 +59,31 @@ export function TailorPanel({ docId }: { docId: string }) {
   const level = strength ?? cfg.tailoring;
   if (!doc) return null;
   if (!aiReady(settings)) return NEED_KEY;
-  const keywords = target ? targetKeywords(target) : [];
+  const keywords = target ? jobKeywords(target, cfg.keywordMethod) : [];
   const text = resumeLines(doc.draft).join("\n");
   const missing = keywords.filter((k) => !mentions(text, k));
 
   const run = async () => {
     setBusy(true); setErr(null); setChanges(null);
-    try { setChanges(await tailor(settings, doc.draft, { keywords: missing.length ? missing : keywords, jd: target?.jds.map((j) => j.text).join("\n\n---\n\n") ?? "", facts: Object.values(facts), cfg: { ...cfg, tailoring: level } })); }
+    try { setChanges(await tailor(settings, doc.draft, { keywords: missing.length ? missing : keywords, jd: target?.jd ?? "", facts: Object.values(facts), cfg: { ...cfg, tailoring: level } })); }
     catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
     finally { setBusy(false); }
   };
   const apply = () => {
     if (!changes) return;
     const d = updateDraft(useDocs.getState().rows[docId], applyTailor(doc.draft, changes));
-    snapshot(d, "manual", `Tailored${target ? ` to ${target.name}` : ""}`);
+    snapshot(d, "manual", `Tailored${target ? ` to ${jobTitle(target)}` : ""}`);
     closeDrawer();
   };
 
   return (
     <div className="grid gap-4">
       {list.length ? (
-        <label className="grid gap-1 text-[12.5px] text-mute">Tailor to
-          <select className="rounded-lg border border-line bg-panel2 px-3 py-2 text-sm text-text" value={target?.id} onChange={(e) => setTid(e.target.value)}>
-            {list.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.jds.length} JD{t.jds.length === 1 ? "" : "s"})</option>)}
-          </select>
+        <label className="grid gap-1 text-[12.5px] text-mute">Tailor to the job
+          <JobSelect jobs={list} value={target?.id} onChange={(id) => setJob(doc, id)} className="px-3 py-2 text-sm" />
         </label>
-      ) : <p className="text-[13px] text-mute">No targets yet: the AI will tailor for clarity only. Add a target in the Keywords tab to tailor to a role.</p>}
-      {target && <p className="text-[12.5px] text-mute">{missing.length} of {keywords.length} target keywords are missing from this resume{missing.length ? `: ${missing.slice(0, 8).map((k) => k.term).join(", ")}${missing.length > 8 ? "…" : ""}` : ""}.</p>}
+      ) : <p className="text-[13px] text-mute">No jobs yet: the AI will tailor for clarity only. Add the job, with its description, in Career → Apply to tailor to it.</p>}
+      {target && <p className="text-[12.5px] text-mute">{missing.length} of {keywords.length} of the job&apos;s keywords are missing from this resume{missing.length ? `: ${missing.slice(0, 8).map((k) => k.term).join(", ")}${missing.length > 8 ? "…" : ""}` : ""}.</p>}
       <div className="grid gap-1.5">
         <span className="text-[12.5px] text-mute">How much to change</span>
         <div role="radiogroup" aria-label="Tailoring strength" className="inline-flex w-fit rounded-lg border border-line bg-panel2 p-0.5">

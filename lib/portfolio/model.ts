@@ -280,3 +280,16 @@ export function dateRange(it: Pick<PItem, "start" | "end">): string {
   if (s && e) return sy === ey && it.end !== "present" ? sy : `${sy} — ${e === "Present" ? "Now" : ey}`;
   return ey || sy;
 }
+
+/** Every visible word of a portfolio, for keyword matching (req7: a job's keywords guide the portfolio editor too). */
+export function portfolioText(c: PortfolioContent): string {
+  const out: string[] = [c.name, c.headline, c.pitch, ...c.stats.map((s) => `${s.value} ${s.label}`)];
+  const walk = (s: PSection) => {
+    if (s.hidden) return;
+    out.push(s.title);
+    for (const i of s.items) if (!i.hidden) out.push(i.title, i.subtitle ?? "", i.description ?? "", i.tags.join(", "), ...i.bullets);
+    s.subsections.forEach(walk);
+  };
+  c.sections.forEach(walk);
+  return out.filter(Boolean).join("\n");
+}

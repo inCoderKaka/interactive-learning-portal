@@ -1,6 +1,6 @@
 "use client";
-// The Career area frame (req5 §2.1): one header, five tabs as sub-routes (each tab loads only its own code), the
-// first-visit checklist, and the single drawer.
+// The Career area frame (req5 §2.1): one header, the tabs as sub-routes (each tab loads only its own code), the
+// first-visit checklist, and the single drawer. Keywords live inside Apply since req7 (one list per job).
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,14 +9,15 @@ import { Check, Circle, Settings2, X } from "lucide-react";
 import { careerConfig, type CareerTab } from "@/lib/career/config";
 import { importsOf, useFacts } from "@/lib/career/store";
 import { initDocs, useDocs } from "@/lib/career/docs";
-import { useTargets } from "@/lib/career/keywords/store";
+import { useApplications } from "@/lib/career/apply/store";
+import { hasJd } from "@/lib/career/keywords/job";
+import { watchTargetMigration } from "@/lib/career/apply/migrate";
 import { PageHead, cn } from "@/components/ui";
 import { CareerDrawer } from "./Drawer";
 import { openImport } from "./Details";
 
 const TABS: { id: CareerTab; href: string; label: string }[] = [
   { id: "details", href: "/career", label: "My details" },
-  { id: "keywords", href: "/career/keywords", label: "Keywords" },
   { id: "resumes", href: "/career/resumes", label: "Resumes" },
   { id: "profiles", href: "/career/profiles", label: "Online profiles" },
   { id: "apply", href: "/career/apply", label: "Apply" },
@@ -29,15 +30,15 @@ function Checklist() {
   const facts = useFacts((s) => s.facts);
   const docs = useDocs((s) => s.rows);
   const hasResume = Object.values(docs).some((d) => d.kind === "resume" && !d.deleted);
-  const targets = useTargets((s) => s.rows);
-  const hasTarget = Object.values(targets).some((t) => !t.deleted && t.jds.length > 0);
+  const jobs = useApplications((s) => s.rows);
+  const hasJob = Object.values(jobs).some((j) => !j.deleted && hasJd(j));
   const [hidden, setHidden] = useState(true);
   useEffect(() => { setHidden(localStorage.getItem(HIDE_KEY) === "1"); }, []);
   const imported = useMemo(() => importsOf(facts).length > 0 || Object.values(facts).filter((f) => f.status === "active").length >= 5, [facts]);
   const steps: { label: string; done?: boolean; action?: () => void; href?: string; soon?: string }[] = [
     { label: "Import your details", done: imported, action: () => openImport() },
-    { label: "Pick target roles", done: hasTarget, href: "/career/keywords" },
-    { label: "Make your base resume", done: hasResume, href: "/career/resumes" },
+    { label: "Add your resume", done: hasResume, href: "/career/resumes" },
+    { label: "Add a job you want", done: hasJob, href: "/career/apply" },
     { label: "Check LinkedIn", soon: "Online profiles tab, later" },
   ];
   if (hidden || !careerConfig().checklist) return null;
@@ -64,7 +65,7 @@ function Checklist() {
 export function CareerShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const init = useFacts((s) => s.init);
-  useEffect(() => { init(); initDocs(); useTargets.getState().init(); }, [init]);
+  useEffect(() => { init(); initDocs(); return watchTargetMigration(); }, [init]);
   // the portfolio editor takes the whole width: no header, checklist or tabs
   if (/^\/career\/portfolio\/./.test(path)) return <>{children}<CareerDrawer /></>;
   const tabs = TABS.filter((t) => careerConfig().visibleTabs.includes(t.id));

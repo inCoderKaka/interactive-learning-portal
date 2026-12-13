@@ -38,3 +38,57 @@ test("bank: share of JDs decides must-have; domain words are team signals", () =
   assert.equal(merged.find((k) => k.term === "Kubernetes")?.importance, "must");
   assert.ok(merged.some((k) => k.term === "Temporal"));
 });
+
+import { buildJobBank, isTargetRole, jobKeywords, rolesKeywords } from "./job.ts";
+
+test("one job: requirements are must-haves, 'nice to have' words are nice, domain words are team signals", () => {
+  const jd = `About the team
+We build the payments platform.
+
+What you'll do:
+- Design services in Java and Kafka.
+
+## Requirements
+- 3+ years with Java, Spring Boot and PostgreSQL
+- Kubernetes in production
+
+## Nice to have
+- Terraform, Go
+
+Experience with Redis is a plus.`;
+  const by = Object.fromEntries(buildJobBank(jd).map((k) => [k.term, k.importance]));
+  assert.equal(by.Java, "must");
+  assert.equal(by.PostgreSQL, "must");
+  assert.equal(by.Kubernetes, "must");
+  assert.equal(by.Kafka, "nice"); // said once, outside the requirements
+  assert.equal(by.Terraform, "nice");
+  assert.equal(by.Go, "nice");
+  assert.equal(by.Redis, "nice");
+  assert.equal(by.Payments, "team");
+});
+
+test("one job with no headings: every word it names is a must-have", () => {
+  const by = Object.fromEntries(buildJobBank("We need a backend engineer who knows Python, Django and AWS well to build our APIs.").map((k) => [k.term, k.importance]));
+  assert.deepEqual([by.Python, by.Django, by.AWS], ["must", "must", "must"]);
+});
+
+test("your edits win; no description means no keywords; target roles combine", () => {
+  const jd = "Requirements:\n- Java and Kafka\n- Redis\n\nNice to have:\n- Docker";
+  const j = { jd, kw: { added: [{ term: "Temporal", category: "other" as const, importance: "must" as const, share: 0, count: 0, aliases: ["Temporal"], source: "you" as const }], removed: ["Redis"], importance: { Docker: "must" as const } } };
+  const ks = jobKeywords(j);
+  assert.ok(ks.some((k) => k.term === "Temporal"));
+  assert.ok(!ks.some((k) => k.term === "Redis"));
+  assert.equal(ks.find((k) => k.term === "Docker")?.importance, "must");
+  assert.deepEqual(jobKeywords({ jd: "short" }), []);
+  const both = rolesKeywords([{ jd: "We want Java, Kafka and Redis for our backend platform team." }, { jd: "Java and Spring Boot engineers wanted for the core platform team." }], { mustHavePct: 100 });
+  assert.equal(both.find((k) => k.term === "Java")?.importance, "must");
+  assert.equal(both.find((k) => k.term === "Kafka")?.importance, "nice");
+});
+
+test("a job is a target role while an interview is lined up", () => {
+  assert.ok(isTargetRole({ interviewAt: "2026-12-20" }, "2026-12-13"));
+  assert.ok(isTargetRole({ stage: "interview" }, "2026-12-13"));
+  assert.ok(!isTargetRole({ interviewAt: "2026-12-01", stage: "applied" }, "2026-12-13"));
+  assert.ok(!isTargetRole({ interviewAt: "2026-12-20", stage: "closed" }, "2026-12-13"));
+  assert.ok(!isTargetRole({ interviewAt: "2026-12-20", deleted: 1 }, "2026-12-13"));
+});

@@ -75,7 +75,10 @@
     if (!resume?.pdf) return false;
     const bytes = Uint8Array.from(atob(resume.pdf), (c) => c.charCodeAt(0));
     const dt = new DataTransfer();
-    dt.items.add(new File([bytes], resume.fileName || "Resume.pdf", { type: "application/pdf" }));
+    const name = resume.fileName || "Resume.pdf";
+    // uploaded Word resumes are sent as they are (Ascent req7)
+    const type = /\.docx$/i.test(name) ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/pdf";
+    dt.items.add(new File([bytes], name, { type }));
     input.files = dt.files;
     input.dispatchEvent(new Event("input", { bubbles: true }));
     input.dispatchEvent(new Event("change", { bubbles: true }));
