@@ -4,6 +4,8 @@
 
 import type { Fact, FactSection, SectionData } from "../types.ts";
 import { normDate, showDate } from "../identity.ts";
+import type { FlowDesign, PinnedLayout } from "./design.ts";
+import type { DesignFont } from "./fonts.ts";
 
 export type TemplateId = "classic" | "modern" | "elegant" | "accent";
 export type ResumeSectionKind = "summary" | "experience" | "project" | "education" | "skill" | "achievement" | "certification";
@@ -27,6 +29,12 @@ export interface ResumeContent {
   template: TemplateId;
   /** code mode: the user's own copy of the template's Typst source (data still comes from the form) */
   templateSource?: string;
+  /** imported from your own PDF (req7 follow-up): "pinned" sets text on your original design, "flow" rebuilds the
+   *  design from measurements; unset = one of the built-in templates */
+  render?: "pinned" | "flow";
+  design?: FlowDesign;
+  pinned?: PinnedLayout;
+  fonts?: DesignFont[];
   style: ResumeStyle;
   header: ResumeHeader;
   sections: ResumeSection[];
@@ -81,37 +89,40 @@ const dates = (a: string | undefined, b: string | undefined, st: ResumeStyle["da
   const x = showDate(normDate(a), st), y = showDate(normDate(b), st);
   return x && y ? `${x} – ${y}` : x || y;
 };
-const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+export const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 const href = (u: string) => (/^(https?:|mailto:)/.test(u) ? u : `https://${u}`);
 
-export interface TemplateSection { kind: ResumeSectionKind; title: string; items?: Record<string, unknown>[]; groups?: { name: string; skills: string[] }[] }
-export interface TemplateData { name: string; headline: string; contacts: { text: string; url: string }[]; style: { size: number; accent: string; margins: string; page: string }; sections: TemplateSection[] }
+export interface TemplateSection { id?: string; kind: ResumeSectionKind; title: string; items?: Record<string, unknown>[]; groups?: { name: string; skills: string[] }[] }
+export interface TemplateData { name: string; headline: string; contacts: { text: string; url: string }[]; style: { size: number; accent: string; margins: string; page: string }; sections: TemplateSection[]; design?: unknown; pinned?: unknown; preview?: boolean }
+
+/** One item as templates see it: plain strings and lists, already formatted. */
+export function itemView(kind: ResumeSectionKind, data: unknown, st: ResumeStyle["dateStyle"]): Record<string, unknown> {
+  const d = (data ?? {}) as Record<string, unknown>;
+  const str = (k: string) => (typeof d[k] === "string" ? (d[k] as string) : "");
+  const list = (k: string) => (Array.isArray(d[k]) ? (d[k] as string[]).filter(Boolean) : []);
+  switch (kind) {
+    case "summary": return { text: str("text") };
+    case "experience": return { title: str("role"), org: str("org"), location: str("location"), dates: dates(str("start"), str("end"), st), bullets: list("bullets"), tags: list("tech") };
+    case "project": return { title: str("name"), org: str("description"), url: str("url") ? href(str("url")) : "", urlText: str("url") ? host(str("url")) : "", dates: dates(str("start"), str("end"), st), bullets: list("bullets"), tags: list("tech") };
+    case "education": return { title: [str("degree"), str("field")].filter(Boolean).join(", "), org: str("school"), dates: dates(str("start"), str("end"), st), detail: str("grade"), bullets: [] as string[], tags: [] as string[] };
+    case "skill": return { name: str("name"), group: str("category") || "", level: str("level") };
+    case "achievement": return { text: str("text") };
+    case "certification": return { title: str("name"), org: str("issuer"), dates: showDate(normDate(str("date")), st), url: str("url") ? href(str("url")) : "" };
+  }
+}
 
 /** What a template sees: plain strings and lists, already formatted. Hidden things are left out. */
 export function templateData(c: ResumeContent): TemplateData {
   const st = c.style.dateStyle;
   const sections: TemplateSection[] = c.sections.filter((s) => !s.hidden && s.items.some((i) => !i.hidden)).map((s) => {
-    const items = s.items.filter((i) => !i.hidden).map((i) => {
-      const d = i.data as unknown as Record<string, unknown>;
-      const str = (k: string) => (typeof d[k] === "string" ? (d[k] as string) : "");
-      const list = (k: string) => (Array.isArray(d[k]) ? (d[k] as string[]).filter(Boolean) : []);
-      switch (s.kind) {
-        case "summary": return { text: str("text") };
-        case "experience": return { title: str("role"), org: str("org"), location: str("location"), dates: dates(str("start"), str("end"), st), bullets: list("bullets"), tags: list("tech") };
-        case "project": return { title: str("name"), org: str("description"), url: str("url") ? href(str("url")) : "", urlText: str("url") ? host(str("url")) : "", dates: dates(str("start"), str("end"), st), bullets: list("bullets"), tags: list("tech") };
-        case "education": return { title: [str("degree"), str("field")].filter(Boolean).join(", "), org: str("school"), dates: dates(str("start"), str("end"), st), detail: str("grade"), bullets: [] as string[], tags: [] as string[] };
-        case "skill": return { name: str("name"), group: str("category") || "", level: str("level") };
-        case "achievement": return { text: str("text") };
-        case "certification": return { title: str("name"), org: str("issuer"), dates: showDate(normDate(str("date")), st), url: str("url") ? href(str("url")) : "" };
-      }
-    });
+    const items = s.items.filter((i) => !i.hidden).map((i) => ({ id: i.id, ...itemView(s.kind, i.data, st) }));
     // skills are rendered as groups: "Languages: Go, Java"
     if (s.kind === "skill") {
       const groups = new Map<string, string[]>();
-      for (const it of items as { name: string; group: string }[]) groups.set(it.group, [...(groups.get(it.group) ?? []), it.name]);
-      return { kind: s.kind, title: s.title, groups: [...groups].map(([name, skills]) => ({ name, skills })) };
+      for (const it of items as unknown as { name: string; group: string }[]) groups.set(it.group, [...(groups.get(it.group) ?? []), it.name]);
+      return { id: s.id, kind: s.kind, title: s.title, groups: [...groups].map(([name, skills]) => ({ name, skills })) };
     }
-    return { kind: s.kind, title: s.title, items: items as Record<string, unknown>[] };
+    return { id: s.id, kind: s.kind, title: s.title, items: items as Record<string, unknown>[] };
   });
   const h = c.header;
   const contacts = [

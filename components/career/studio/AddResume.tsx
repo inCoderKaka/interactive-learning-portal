@@ -4,16 +4,13 @@
 
 import { useMemo, useRef, useState } from "react";
 import { FileUp, Loader2 } from "lucide-react";
-import { useStore } from "@/lib/store";
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { useFacts } from "@/lib/career/store";
 import { createDoc, resumesOf, setRole, useDocs, type Doc } from "@/lib/career/docs";
 import { buildFromFacts, type TemplateId } from "@/lib/career/resume/model";
 import { TEMPLATES } from "@/lib/career/resume/templates";
 import { ACCEPT, addResumeFile } from "@/lib/career/resume/files";
-import { fromText } from "@/lib/career/import/run";
 import { useApplications, jobTitle } from "@/lib/career/apply/store";
-import { newId, type Fact } from "@/lib/career/types";
 import { Button, cn } from "@/components/ui";
 import { closeDrawer } from "../Drawer";
 import { inputClass } from "../FactForm";
@@ -169,24 +166,4 @@ export function RolePanel({ doc }: { doc: Doc }) {
       <div><Button type="submit" variant="primary">Save</Button></div>
     </form>
   );
-}
-
-/** An uploaded resume, read into the editor as a new resume (the file itself stays as it is). */
-export function useEditableCopy() {
-  const settings = useStore((s) => s.settings);
-  const cfg = useCareerConfig();
-  const [busy, setBusy] = useState(false), [err, setErr] = useState("");
-  const run = async (doc: Doc): Promise<string | null> => {
-    if (!doc.upload) return null;
-    setBusy(true); setErr("");
-    try {
-      const r = await fromText(doc.upload.text, settings, { ...cfg, noKeySplit: "rules" });
-      const now = Date.now();
-      const facts = r.candidates.map((c, i) => ({ id: newId(), key: "", section: c.section, data: c.data, source: "resume", status: "active", created: now + i, updated: now + i }) as Fact);
-      const d = createDoc(buildFromFacts(facts, { page: cfg.pageSize, dateStyle: cfg.dateDisplay }), { title: `${doc.title} (editable)`, role: doc.role, jobId: doc.jobId, target: doc.target });
-      if (doc.role === "variant") setRole(useDocs.getState().rows[d.id] ?? d, "variant", doc.parentId);
-      return d.id;
-    } catch (e) { setErr(e instanceof Error ? e.message : String(e)); return null; } finally { setBusy(false); }
-  };
-  return { run, busy, err };
 }

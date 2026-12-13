@@ -21,14 +21,15 @@ const ago = (t: number) => { const m = Math.round((Date.now() - t) / 60000); ret
 
 export function DesignPanel({ content, set }: { content: ResumeContent; set: (c: ResumeContent) => void }) {
   const st = content.style;
-  const upd = (p: Partial<ResumeContent["style"]>, template?: TemplateId) => set({ ...content, ...(template && { template }), style: { ...st, ...p } });
+  // picking an Ascent template leaves your own design (it stays saved, to switch back in "Your own design")
+  const upd = (p: Partial<ResumeContent["style"]>, template?: TemplateId) => set({ ...content, ...(template && { template, render: undefined }), style: { ...st, ...p } });
   return (
     <div className="grid gap-5">
       <section className="grid gap-2">
-        <h3 className="eyebrow">Template</h3>
+        <h3 className="eyebrow">{content.pinned || content.design ? "Or an Ascent template" : "Template"}</h3>
         <div className="grid grid-cols-2 gap-2">
           {TEMPLATES.map((t) => (
-            <button key={t.id} onClick={() => upd({}, t.id)} className={cn("rounded-xl border px-3 py-2.5 text-left transition", content.template === t.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-[#3a4160]")}>
+            <button key={t.id} onClick={() => upd({}, t.id)} className={cn("rounded-xl border px-3 py-2.5 text-left transition", content.template === t.id && !content.render ? "border-accent/60 bg-accent/10" : "border-line hover:border-[#3a4160]")}>
               <span className="block text-sm font-medium">{t.name}</span><span className="text-[11.5px] text-mute">{t.hint}</span>
             </button>
           ))}

@@ -8,7 +8,7 @@ import type { ResumeContent, ResumeHeader, ResumeItem, ResumeSection } from "./m
 export type ChangeKind = "added" | "changed" | "removed";
 export interface BaseChange {
   key: string;                 // stable id for UI choices
-  scope: "item" | "section" | "header";
+  scope: "item" | "section" | "header" | "design";
   kind: ChangeKind;
   sectionId: string;
   sectionTitle: string;
@@ -29,8 +29,14 @@ const itemLabel = (i: ResumeItem | undefined) => {
 const findItem = (c: ResumeContent, sid: string, iid: string) => c.sections.find((s) => s.id === sid)?.items.find((i) => i.id === iid);
 const sectionOf = (c: ResumeContent, sid: string) => c.sections.find((s) => s.id === sid);
 
+/** Everything about the look (template, code, style, your own design and its fonts): one change in the merge. */
+const DESIGN_KEYS = ["template", "templateSource", "style", "render", "design", "pinned", "fonts"] as const;
+const designOf = (c: ResumeContent) => Object.fromEntries(DESIGN_KEYS.map((k) => [k, c[k] ?? null]));
+
 export function baseChanges(then: ResumeContent, now: ResumeContent, mine: ResumeContent): BaseChange[] {
   const out: BaseChange[] = [];
+  const dThen = designOf(then), dNow = designOf(now), dMine = designOf(mine);
+  if (!eq(dThen, dNow) && !eq(dMine, dNow)) out.push({ key: "design", scope: "design", kind: "changed", sectionId: "", sectionTitle: "Design", label: "Design: layout, fonts, colours or spacing", before: dThen, after: dNow, mine: dMine, conflict: !eq(dMine, dThen) });
   // header fields
   for (const f of Object.keys(now.header) as (keyof ResumeHeader)[]) {
     if (eq(then.header[f], now.header[f])) continue;
@@ -66,6 +72,11 @@ export function applyBaseChanges(mine: ResumeContent, changes: BaseChange[], tak
   for (const ch of changes) {
     if (ch.conflict && !take[ch.key]) continue;
     if (!ch.conflict && take[ch.key] === false) continue;
+    if (ch.scope === "design") {
+      const d = ch.after as Record<string, unknown>;
+      for (const k of DESIGN_KEYS) { if (d[k] === null || d[k] === undefined) delete (c as unknown as Record<string, unknown>)[k]; else (c as unknown as Record<string, unknown>)[k] = structuredClone(d[k]); }
+      continue;
+    }
     if (ch.scope === "header" && ch.field) { (c.header as unknown as Record<string, unknown>)[ch.field] = structuredClone(ch.after); continue; }
     if (ch.scope === "section" && ch.kind === "added") { c.sections.push(structuredClone(ch.after as ResumeSection)); continue; }
     const sec = sectionOf(c, ch.sectionId);

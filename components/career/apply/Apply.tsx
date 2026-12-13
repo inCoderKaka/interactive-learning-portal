@@ -460,7 +460,8 @@ function SendSection({ j }: { j: Job }) {
           </ul>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="primary" disabled={!chosen || busy} onClick={download}>{busy ? <Loader2 size={13} className="animate-spin" /> : <ArrowDownToLine size={13} />}Download</Button>
-            {studioBase && <Button size="sm" variant="ghost" onClick={makeVariant}><GitBranch size={13} />Make a variant for this job</Button>}
+            {studioBase ? <Button size="sm" variant="ghost" onClick={makeVariant}><GitBranch size={13} />Make a variant for this job</Button>
+              : chosen?.upload && <Link href={`/career/resumes?doc=${chosen.id}`} className="inline-flex items-center gap-1 px-2 text-[12.5px] text-accent hover:underline"><GitBranch size={13} />Edit it in Ascent to make variants (keeps your design)</Link>}
             {chosen && <Link href={`/career/resumes?doc=${chosen.id}&job=${j.id}`} className="inline-flex items-center gap-1 px-2 text-[12.5px] text-mute hover:text-text">Open it</Link>}
           </div>
           {err && <p role="alert" className="text-[12.5px] text-bad">{err}</p>}
