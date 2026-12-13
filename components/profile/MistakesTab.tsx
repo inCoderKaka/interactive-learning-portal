@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Check, ChevronDown, EyeOff, Loader2, Plus, Sparkles, X } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { sendFeedback } from "@/lib/feedback";
 import { aiReady } from "@/lib/ai";
 import { SIGNATURES, sigKey } from "@/content/mistakes";
 import { STATE_TEXT, type MistakeState } from "@/lib/profile/classify";
@@ -104,6 +105,8 @@ export function MistakesTab({ mistakes }: { mistakes: MistakeRow[] }) {
         </div>
       </section>
 
+      <OtherProposals mistakes={shown} />
+
       {ORDER.map((st) => {
         const list = shown.filter((m) => m.status.state === st);
         if (!list.length && st !== "common") return null;
@@ -116,6 +119,25 @@ export function MistakesTab({ mistakes }: { mistakes: MistakeRow[] }) {
         );
       })}
     </div>
+  );
+}
+
+/** "Other" mistakes the AI named that aren't in the list yet (U14): suggest them to Ascent; the admin approves in /feedback. */
+function OtherProposals({ mistakes }: { mistakes: MistakeRow[] }) {
+  const others = mistakes.filter((m) => m.key.startsWith("mistake:other.")).slice(0, 6);
+  const [sent, setSent] = useState<Record<string, string>>({});
+  if (!others.length) return null;
+  const send = async (m: MistakeRow) => {
+    setSent((x) => ({ ...x, [m.key]: "…" }));
+    const r = await sendFeedback({ kind: "suggestion", summary: `New mistake for the list: “${m.title}”`, details: `Seen ${m.status.times}× on ${m.status.days} day(s). Examples:\n${m.ev.slice(0, 3).map((e) => `- ${e.label}`).join("\n")}\n\n(Suggested from Profile → Mistakes → Other. Approving it means adding a signature to content/mistakes/index.ts.)`, severity: "minor", component: "Everything / not sure", feature: "Drills", page: "/profile?tab=mistakes", contactOk: false }).catch(() => "queued" as const);
+    setSent((x) => ({ ...x, [m.key]: r === "sent" ? "Sent" : "Queued" }));
+  };
+  return (
+    <section className="card p-5">
+      <h3 className="text-[15px] font-semibold">Not in the list yet</h3>
+      <p className="mb-3 mt-0.5 text-[12.5px] text-mute">Mistakes the AI found that don&apos;t match a known one. Suggest one to Ascent and it can join the list for everyone, with an explanation and practice.</p>
+      <ul className="grid gap-1.5">{others.map((m) => <li key={m.key} className="flex items-center gap-3 text-[13px]"><span className="flex-1">{m.title} <span className="text-faint">· {m.status.times}×</span></span>{sent[m.key] ? <span className="text-[12px] text-ok">{sent[m.key]}</span> : <Button size="sm" variant="ghost" onClick={() => send(m)}>Suggest it</Button>}</li>)}</ul>
+    </section>
   );
 }
 

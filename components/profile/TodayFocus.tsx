@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { Target } from "lucide-react";
 import { useProfile } from "@/lib/profile/useProfile";
+import { useBriefSync } from "./brief";
 
 export function ProfileTodayLine() {
   const { model, mistakes } = useProfile();
+  useBriefSync(model, mistakes);
   const gap = model.gaps.find((g) => g.href);
   const m = mistakes.find((x) => x.status.state === "common" && x.origin !== "guessed" && x.sig?.lesson);
   if (!gap && !m) return null;

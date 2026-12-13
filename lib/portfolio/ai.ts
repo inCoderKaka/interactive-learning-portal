@@ -194,3 +194,11 @@ export async function suggestStats(s: Settings, c: PortfolioContent, signal?: Ab
   const j = json<{ stats?: StatSuggestion[] }>(out);
   return (j.stats ?? []).filter((x) => x.value && x.label).slice(0, 4).map((x) => ({ value: String(x.value).slice(0, 10), label: String(x.label).slice(0, 40), from: String(x.from ?? "") }));
 }
+
+// ---- summary variants (P17) ----
+export async function suggestSummaries(s: Settings, c: PortfolioContent, signal?: AbortSignal): Promise<{ pitches: string[]; abouts: string[] }> {
+  const out = await runTask(s, "portfolio.summary", `You write the opening of a software engineer's portfolio. From the OUTLINE and TEXT, write three different one-line pitches (under 20 words, first person, concrete, no buzzwords) and three different About paragraphs (2-3 sentences, first person, plain and specific). Use only facts given; never invent employers, numbers or skills. Vary the angle: impact, craft, what you're looking for. Return ONLY JSON: {"pitches":["…","…","…"],"abouts":["…","…","…"]}`,
+    [{ role: "user", content: `OUTLINE:\n${outline(c)}\n\nTEXT:\n${c.sections.flatMap((x) => x.items).map((i) => [i.title, i.subtitle, i.description, ...i.bullets].filter(Boolean).join(" · ")).join("\n").slice(0, 5000)}` }], { signal });
+  const j = json<{ pitches?: string[]; abouts?: string[] }>(out);
+  return { pitches: (j.pitches ?? []).map(String).filter(Boolean).slice(0, 3), abouts: (j.abouts ?? []).map(String).filter(Boolean).slice(0, 3) };
+}

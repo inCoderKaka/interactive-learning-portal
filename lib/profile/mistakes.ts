@@ -15,6 +15,38 @@ import type { Evidence } from "./types";
 /** Hand tags: question id (bank qid) → signature id. The most-played drills first; grows over time. */
 export const DRILL_TAGS: Record<string, string> = {};
 
+/**
+ * Option tracing (U13): for a multiple-choice drill, which wrong option names which mistake. Keyed by the drill's
+ * question text (stable across shuffles and ids); value = option index → signature id. A wrong pick on a traced option
+ * counts as that mistake even when the drill as a whole isn't tagged.
+ */
+export const OPTION_TRAPS: Record<string, Record<number, string>> = {
+  // complexity: picking the wrong bound is a complexity-claim mistake
+  "for i in range(n): j = 1; while j < n: j *= 2. Total time?": { 0: "wrong-complexity", 2: "wrong-complexity", 3: "wrong-complexity" },
+  "Each index enters and leaves the deque at most once. Total cost for n elements?": { 0: "wrong-complexity", 2: "wrong-complexity", 3: "wrong-complexity" },
+  "Quickselect finds the k-th smallest in average time…": { 1: "wrong-complexity", 2: "wrong-complexity", 3: "wrong-complexity" },
+  // duplicates
+  "Subsets II (input has duplicates). How do you avoid duplicate subsets?": { 0: "duplicates", 2: "duplicates", 3: "duplicates" },
+  // graphs: no visited map on cycles
+  "Clone Graph: what stops infinite recursion on cycles?": { 1: "visited-set", 3: "visited-set" },
+  // heaps: the wrong end of the heap
+  "K closest points to the origin, n points, small k. The best fit?": { 2: "heap-direction" },
+  "Median of a data stream. Which structure?": { 2: "heap-direction" },
+  // concurrency: a race on shared state
+  "Two threads run count += 1 and updates go missing. Why?": { 1: "race-condition", 2: "race-condition", 3: "race-condition" },
+  // ML: leakage and numerical stability
+  "What do a feature store's point-in-time joins prevent?": { 1: "leakage", 2: "leakage", 3: "leakage" },
+  "Why subtract the max before exponentiating in softmax?": { 1: "numerical-stability", 2: "numerical-stability", 3: "numerical-stability" },
+};
+
+/** The signature a specific wrong pick shows, if the option is traced. */
+export function trapFor(d: Drill, picked: number | undefined): string | null {
+  if (picked === undefined || !("q" in d)) return null;
+  const id = OPTION_TRAPS[d.q]?.[picked];
+  const s = id ? SIGNATURES.find((x) => x.id === id) : undefined;
+  return s ? sigKey(s) : null;
+}
+
 const chapterOf = (topic: string) => topicById.get(topic)?.chapter ?? topic;
 const drillText = (d: Drill) => JSON.stringify(d).replace(/[{}"[\]]/g, " ");
 

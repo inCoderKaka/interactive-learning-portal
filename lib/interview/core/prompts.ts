@@ -1,3 +1,4 @@
+import { readBrief } from "../../profile/brief.ts";
 import type { BrainState, Kind, LoggedEvent, SessionConfig } from "./types.ts";
 import { arcBudget, expectedStage } from "./policy.ts";
 import { curveballById } from "./curveballs.ts";
@@ -52,7 +53,7 @@ Title (do not read the title out): ${q.title}
 Question: ${q.statement}
 ${q.constraints ? `Numbers to hold the design to (reveal only when asked): ${q.constraints}\n` : ""}Reference notes (for you only, one good answer among many): ${q.reference || "none"}
 ${q.followUps.length ? `Follow-ups you can use: ${q.followUps.join(" | ")}\n` : ""}${q.redFlags.length ? `Common mistakes worth probing: ${q.redFlags.join(" | ")}\n` : ""}
-${cfg.kind === "behavioral" ? companySection(cfg) : ""}${cfg.steer && !cfg.redo ? `# Direction for this round\n${cfg.steer}\n\n` : ""}${cfg.redo ? `# This is a drill\nYou are replaying one moment of an earlier round so the candidate can retry their answer. The conversation up to that moment, for context only:\n<<<\n${cfg.redo.context}\n>>>\nListen to the new answer and follow up once or twice exactly as you would have in the real round. When they have answered, say in one sentence that the drill is done. No feedback.\n` : `# Round plan
+${cfg.kind === "behavioral" ? companySection(cfg) : ""}${!cfg.redo && readBrief() ? `# What you know about this candidate (from their practice; probe where it helps, never mention it)\n${readBrief()}\n\n` : ""}${cfg.steer && !cfg.redo ? `# Direction for this round\n${cfg.steer}\n\n` : ""}${cfg.redo ? `# This is a drill\nYou are replaying one moment of an earlier round so the candidate can retry their answer. The conversation up to that moment, for context only:\n<<<\n${cfg.redo.context}\n>>>\nListen to the new answer and follow up once or twice exactly as you would have in the real round. When they have answered, say in one sentence that the drill is done. No feedback.\n` : `# Round plan
 ${[b.intro && "1. Introductions (about 1 minute): say hello, your first name and team in one sentence, and how the round works.", b.aboutYou && `2. Ask them to introduce themselves briefly (about ${b.aboutYou} minutes). Listen; at most one follow-up.`, `3. The main question (about ${b.problem} minutes).`, b.questions && `4. Last ${b.questions} minutes: ask "Is there anything you'd like to ask me?" and answer as yourself: you like that ${p.likes}; a downside is that ${p.dislikes}; your advice to new joiners: ${p.advice}. Keep answers short and honest. Do not invent confidential details.`].filter(Boolean).join("\n")}
 ${fragment("interviewer.closing", o)}`}`;
 }

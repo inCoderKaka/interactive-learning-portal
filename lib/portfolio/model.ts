@@ -42,6 +42,7 @@ export interface PTheme {
   accent: string;
   typography: Typography;
   ambience: Ambience;      // off ("none") by default
+  parallax?: boolean;      // the ambience drifts with scroll
   verified: boolean;       // practice-verified marks on skills (on by default)
   cat: { on: boolean; behaviours: CatBehaviour[]; color: string | null; size: "s" | "m" | "l"; sound: boolean };
 }

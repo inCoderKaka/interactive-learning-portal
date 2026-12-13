@@ -128,10 +128,10 @@ export function QuickPlay({ entries, mode, color = "var(--color-accent)", topicI
     setI((x) => x + 1);
   }, [over, endless, hasLives, i, deck.length, mode, lives, finish, res, bestCombo, xp, entries]);
 
-  const onAnswer = (ok: boolean) => {
+  const onAnswer = (ok: boolean, picked?: number) => {
     if (answered || over) return;
     const nr = [...res]; nr[i] = ok; setRes(nr);
-    recordAnswer(cur, ok);
+    recordAnswer(cur, ok, undefined, picked);
     if (ok) hits.current.push(Date.now() - t0);
     const c = ok ? combo + 1 : 0;
     setCombo(c);

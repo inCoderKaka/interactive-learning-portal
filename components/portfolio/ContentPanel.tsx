@@ -107,7 +107,7 @@ function SectionBlock({ s, c, set, i, n, nested, groups }: { s: PSection; c: Por
 
 const ADDABLE: SectionKind[] = ["about", "experience", "projects", "skills", "education", "certifications", "links", "custom"];
 
-export function ContentPanel({ c, set, onAddSource, onStats }: { c: PortfolioContent; set: Set; onAddSource?: () => void; onStats?: () => void }) {
+export function ContentPanel({ c, set, onAddSource, onStats, onSummary }: { c: PortfolioContent; set: Set; onAddSource?: () => void; onStats?: () => void; onSummary?: () => void }) {
   const [kind, setKind] = useState<SectionKind>("custom");
   const skillGroups = c.sections.filter((s) => s.kind === "skills").flatMap((s) => (s.subsections.length ? s.subsections : [s]));
   return (
@@ -118,6 +118,7 @@ export function ContentPanel({ c, set, onAddSource, onStats }: { c: PortfolioCon
         <div className="eyebrow">Intro</div>
         <div className="grid grid-cols-2 gap-2"><Field label="Name" value={c.name} onChange={(v) => set(setHeader(c, { name: v }))} /><Field label="Role" value={c.headline} onChange={(v) => set(setHeader(c, { headline: v }))} /></div>
         <Field label="One line about you" area value={c.pitch} onChange={(v) => set(setHeader(c, { pitch: v }))} />
+        {onSummary && <button onClick={onSummary} className="w-fit text-[12px] text-accent hover:underline">Write 3 versions with AI</button>}
         <div className="grid grid-cols-2 gap-2"><Field label="Location" value={c.location} onChange={(v) => set(setHeader(c, { location: v || undefined }))} /><Field label="Email (shown publicly)" value={c.email} onChange={(v) => set(setHeader(c, { email: v || undefined }))} /></div>
       </section>
       <section className="grid gap-1.5">

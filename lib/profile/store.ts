@@ -9,7 +9,7 @@ import { answerListeners, getPlay } from "@/lib/play";
 import { profileConfig, historyLimitMs } from "./config";
 import { fromPlaySeen } from "./derive";
 import { skillKeyForTopic } from "./keys";
-import { tagDrill } from "./mistakes";
+import { tagDrill, trapFor } from "./mistakes";
 import type { Audience, Evidence, FacetMark, ProfileEvent } from "./types";
 
 const DB = "ascent-profile", STORES = ["events", "marks"];
@@ -36,7 +36,8 @@ export function initProfile() {
   answerListeners.add((e, qid, ok, picked) => {
     const facet = skillKeyForTopic(e.topic);
     if (!facet) return;
-    const mistake = tagDrill(e.topic, qid, e.d) ?? undefined;
+    // a traced wrong option names the exact mistake; otherwise the drill's own tag (wrong = occurrence, right = clean chance)
+    const mistake = (!ok ? trapFor(e.d, picked) : null) ?? tagDrill(e.topic, qid, e.d) ?? undefined;
     logEvidence({ source: "drill", ref: qid, facet, outcome: ok ? 1 : 0, weight: 1, origin: "observed", label: `Quick-play answer: ${ok ? "right" : "wrong"}`, picked, mistake });
   });
   try {

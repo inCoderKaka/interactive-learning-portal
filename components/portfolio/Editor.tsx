@@ -16,7 +16,8 @@ import { asP, pVersionsOf, renamePortfolio, saveVersion, setDraft, type PDoc } f
 import { Button, cn } from "@/components/ui";
 import { LAYOUTS, PortfolioView } from "./View";
 import { ContentPanel } from "./ContentPanel";
-import { AddSourcePanel, ChatPanel, StatsPanel } from "./AiPanels";
+import { AMBIENCES } from "./Ambience";
+import { AddSourcePanel, ChatPanel, StatsPanel, SummaryPanel } from "./AiPanels";
 import { BaseUpdatesPanel, openPanel, ProfileUpdatesPanel, SharePanel, useBaseChanges, useProfileUpdates, VariantsPanel, VersionsPanel } from "./Panels";
 
 const TYPES: { id: Typography; name: string; hint: string }[] = [
@@ -35,7 +36,7 @@ function LayoutCards({ c, value, onPick, big }: { c: PortfolioContent; value: La
           {/* zoom also shrinks the box itself, so the inner box is sized at height ÷ zoom */}
           <div className={cn("pointer-events-none overflow-hidden", big ? "h-56" : "h-28")} aria-hidden>
             <div style={{ zoom: big ? 0.34 : 0.15, height: `${(big ? 224 : 112) / (big ? 0.34 : 0.15)}px`, width: `${100 / (big ? 0.34 : 0.15)}%` }}>
-              <PortfolioView content={c} layout={l.id} embedded motion={false} />
+              <PortfolioView content={c} layout={l.id} embedded motion={false} thumb />
             </div>
           </div>
           <div className="border-t border-line bg-panel px-3 py-2"><div className="text-[13px] font-semibold">{l.name}</div>{big && <div className="text-[12px] text-mute">{l.hint}</div>}</div>
@@ -67,6 +68,12 @@ function DesignPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioConten
       <div className={row}>
         <div className="eyebrow">Type</div>
         <div className="grid grid-cols-2 gap-1.5">{TYPES.map((x) => <button key={x.id} onClick={() => th({ typography: x.id })} aria-pressed={t.typography === x.id} className={cn("rounded-lg border px-3 py-2 text-left", t.typography === x.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-[#3a4160]")}><span className="block text-[13px] font-semibold">{x.name}</span><span className="block text-[11.5px] text-mute">{x.hint}</span></button>)}</div>
+      </div>
+      <div className={row}>
+        <div className="eyebrow">Ambience</div>
+        <select aria-label="Ambience" value={t.ambience} onChange={(e) => th({ ambience: e.target.value as PortfolioContent["theme"]["ambience"] })} className="w-fit rounded-lg border border-line bg-panel2 px-2.5 py-1.5 text-[13px]">{AMBIENCES.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
+        {t.ambience !== "none" && <label className="flex items-center gap-2 text-[12.5px] text-mute"><input type="checkbox" checked={!!t.parallax} onChange={(e) => th({ parallax: e.target.checked })} className="accent-[var(--color-accent)]" />Drift with scroll</label>}
+        <p className="text-[11.5px] text-faint">A quiet moving background. It stays still for visitors who turn off motion on their device.</p>
       </div>
       <div className={row}>
         <label className="flex items-start gap-2.5 text-[13px]"><input type="checkbox" checked={t.verified} onChange={(e) => th({ verified: e.target.checked })} className="mt-1 accent-[var(--color-accent)]" /><span><span className="font-semibold">Practice-verified marks</span><span className="block text-[12px] text-mute">A small ✓ on skills your Ascent practice shows you&apos;re strong at (or a gold medal). Hovering it says what backs it. It never shows weak spots; turn it off per skill in Content.</span></span></label>
@@ -222,7 +229,8 @@ export function PortfolioEditor({ id }: { id: string }) {
             <div className="min-h-0 flex-1 overflow-y-auto p-3">
               {tab === "content" && <ContentPanel c={effective ?? draft} set={set}
                 onAddSource={() => openPanel("Add from a document or text", <AddSourcePanel current={draft} onApply={set} />)}
-                onStats={() => openPanel("Proof in numbers", <StatsPanel current={draft} onApply={set} />, false)} />}
+                onStats={() => openPanel("Proof in numbers", <StatsPanel current={draft} onApply={set} />, false)}
+                onSummary={() => openPanel("Your opening, three ways", <SummaryPanel current={draft} onApply={set} />)} />}
               {tab === "design" && <DesignPanel c={draft} set={set} />}
               <div className={tab === "ai" ? "h-full" : "hidden"}><ChatPanel c={draft} set={set} /></div>
             </div>

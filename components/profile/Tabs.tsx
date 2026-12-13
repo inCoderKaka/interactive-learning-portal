@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, CircleDashed, Lock, X } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { useDue } from "@/lib/hooks";
+import { useDue, usePlan } from "@/lib/hooks";
+import { daysBetween, todayISO } from "@/lib/srs";
+import { CommunityCard, PersonaCard, ReadinessCard } from "./Extras";
 import { topicById } from "@/content";
 import { useFacts } from "@/lib/career/store";
 import { normDate, showDate } from "@/lib/career/identity";
@@ -50,6 +52,7 @@ export function OverviewTab({ model, mistakes }: { model: ProfileModel; mistakes
   const facts = useCareerFacts();
   const name = useStore((s) => s.settings.name);
   const due = useDue();
+  const plan = usePlan();
   const progress = useStore((s) => s.progress);
   const c = useMemo(() => careerSummary(facts), [facts]);
   const skills = useMemo(() => skillRows(facts).filter((s) => s.proven.length).slice(0, 8), [facts]);
@@ -102,6 +105,8 @@ export function OverviewTab({ model, mistakes }: { model: ProfileModel; mistakes
           {actions.length ? <ol className="grid gap-2">{actions.map((a, i) => <li key={a.href + i}><Link href={a.href} className="group flex items-start gap-2.5 text-[13.5px]"><span className="num mt-px text-faint">{i + 1}</span><span className="flex-1 group-hover:text-accent">{a.text}</span><ArrowRight size={14} className="mt-1 text-faint group-hover:text-accent" /></Link></li>)}</ol> : <p className="text-[13px] text-faint">You&apos;re all caught up.</p>}
         </Card>
       </div>
+      <ReadinessCard model={model} coverage={plan.coverage} daysLeft={Math.max(0, daysBetween(todayISO(), plan.endDate))} />
+      <div className="grid gap-5 md:grid-cols-2"><PersonaCard /><CommunityCard /></div>
       <Card title="Mistakes that keep coming back" sub="Your common mistakes, most frequent first." right={<Link href="/profile?tab=mistakes" className="text-[12.5px] text-accent hover:underline">All mistakes</Link>}><CommonMistakes mistakes={mistakes} /></Card>
     </div>
   );

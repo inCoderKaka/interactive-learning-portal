@@ -78,3 +78,8 @@ bring me the options that can be kept as settings alongwith your recommendations
 Add ATS rules to settings (keep some strong default but also let users update it or reset it back to default). rest all look good. give me the command for me to pass to the next chat to start the implementation (guessing all things are already always saved into files, my answers/prompts etc)
 
 [Settings review approved: section A (12 settings) + #13 ATS rules (strong defaults, per-rule on/off and thresholds, reset to defaults). B/C/D approved. Next chat: build the approved settings, then implement req6 (profile → portfolio → cat, with the cat's two approval gates), then deploy once.]
+
+[2026-12-12, session 16, unattended run (the user was away), the user's instruction (verbatim)]
+"...I'll be away so dont wait on me for anything. reserve the cat thing for later chat session."
+
+[Built in this run: the 13 approved settings (PR #33), and req6 steps A (#34), B (#35), C (#36), E (#37) and F (#38), stacked on #32. All pushed, migrations applied, each browser-tested on a production build. Step D (the cat) is not started and is saved for its own session. The default portfolio layout is still the user's choice on /design/portfolio. No production deploy was made: req6 isn't complete until the cat is done. Choices made along the way are listed in docs/design/profile-portfolio/plan.md §11.]
