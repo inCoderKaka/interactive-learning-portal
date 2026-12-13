@@ -6,7 +6,11 @@
 import { careerConfig } from "./config";
 import { createSynced } from "./synced";
 import type { ResumeContent } from "./resume/model";
+import { resumeLines } from "./resume/diff";
 import { newId } from "./types";
+
+/** An uploaded resume file (req7): the file itself lives in lib/career/resume/files.ts; its text is kept for keywords. */
+export interface UploadMeta { fileId: string; name: string; type: string; size: number; text: string; at: number }
 
 export interface Doc<C = ResumeContent> {
   id: string;
@@ -16,6 +20,8 @@ export interface Doc<C = ResumeContent> {
   basedOn?: string;          // variants: the base version this variant last synced with
   title: string;
   target?: string;           // e.g. "Razorpay · Backend SDE 2"
+  jobId?: string;            // the job in Apply this is for: its keywords guide the editor
+  upload?: UploadMeta;       // resumes: an uploaded file stands in for the editor (draft is then unused)
   draft: C;
   draftAt: number;           // when the draft last changed
   versionedAt?: number;      // draftAt of the last snapshot (draftAt > versionedAt ⇒ unsaved burst)
@@ -34,6 +40,7 @@ export interface DocVersion<C = ResumeContent> {
   label?: string;
   cause: "auto" | "manual" | "restore" | "seed" | "base-update";
   frozen?: { at: number; note: string };
+  upload?: UploadMeta;       // uploaded resumes: the file this version had
   created: number;
   updated: number;
 }
@@ -51,22 +58,49 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export function snapshot(doc: Doc, cause: DocVersion["cause"], label?: string): DocVersion | null {
   const vs = useVersions.getState().rows;
   const last = latestVersion(vs, doc.id);
-  if (last && cause === "auto" && same(last.content, doc.draft)) return null;
+  if (last && cause === "auto" && same(last.content, doc.draft) && last.upload?.fileId === doc.upload?.fileId) return null;
   const now = Date.now();
-  const v: DocVersion = { id: newId(), docId: doc.id, n: (last?.n ?? 0) + 1, content: structuredClone(doc.draft), label, cause, created: now, updated: now };
+  const v: DocVersion = { id: newId(), docId: doc.id, n: (last?.n ?? 0) + 1, content: structuredClone(doc.draft), label, cause, created: now, updated: now, ...(doc.upload ? { upload: doc.upload } : {}) };
   useVersions.getState().write([v]);
   const cur = useDocs.getState().rows[doc.id] ?? doc;
   useDocs.getState().write([{ ...cur, versionedAt: cur.draftAt, updated: now }]);
   return v;
 }
 
-export function createDoc(content: ResumeContent, o: { title: string; role?: "base" | "variant"; parentId?: string; basedOn?: string; target?: string }): Doc {
+export function createDoc(content: ResumeContent, o: { title: string; role?: "base" | "variant"; parentId?: string; basedOn?: string; target?: string; jobId?: string; upload?: UploadMeta }): Doc {
   const now = Date.now();
-  const d: Doc = { id: newId(), kind: "resume", role: o.role ?? "base", parentId: o.parentId, basedOn: o.basedOn, title: o.title, target: o.target, draft: content, draftAt: now, created: now, updated: now };
+  const d: Doc = { id: newId(), kind: "resume", role: o.role ?? "base", parentId: o.parentId, basedOn: o.basedOn, title: o.title, target: o.target, jobId: o.jobId, upload: o.upload, draft: content, draftAt: now, created: now, updated: now };
   useDocs.getState().write([d]);
-  snapshot(d, "seed");
+  snapshot(d, "seed", o.upload ? `Uploaded ${o.upload.name}` : undefined);
   return d;
 }
+
+/** A new file for an uploaded resume: a new version, so the old file stays with the versions (and applications) that used it. */
+export function replaceUpload(doc: Doc, upload: UploadMeta): Doc {
+  const now = Date.now();
+  const d: Doc = { ...doc, upload, draftAt: now, updated: now };
+  useDocs.getState().write([d]);
+  snapshot(d, "manual", `Uploaded ${upload.name}`);
+  return useDocs.getState().rows[d.id] ?? d;
+}
+
+/** Base or variant (req7): any resume can be marked either way. A variant may name the base it belongs to; the
+ *  "updates from the base" flow then works when both are built in the editor. */
+export function setRole(doc: Doc, role: "base" | "variant", parentId?: string) {
+  const parent = parentId ? useDocs.getState().rows[parentId] : undefined;
+  const syncable = role === "variant" && parent && !parent.upload && !doc.upload;
+  const basedOn = syncable ? (doc.parentId === parentId && doc.basedOn ? doc.basedOn : latestVersion(useVersions.getState().rows, parent.id)?.id) : undefined;
+  useDocs.getState().write([{ ...doc, role, parentId: role === "variant" ? parentId : undefined, basedOn, updated: Date.now() }]);
+}
+
+export function setJob(doc: Doc, jobId: string | undefined) { useDocs.getState().write([{ ...doc, jobId, updated: Date.now() }]); }
+
+/** The words of a resume, for keyword matching: the uploaded file's text, or the editor's content. */
+export const docText = (d: Doc) => (d.upload ? d.upload.text : resumeLines(d.draft).join("\n"));
+export const resumesOf = (rows: Record<string, Doc>) => Object.values(rows).filter((d) => d.kind === "resume" && !d.deleted)
+  .sort((a, b) => (a.role === b.role ? a.created - b.created : a.role === "base" ? -1 : 1));
+/** How a resume is named in lists: a lone base keeps the short "Base". */
+export const resumeLabel = (d: Doc, all: Doc[]) => (d.role === "base" && all.filter((x) => x.role === "base").length === 1 && /^base( resume)?$/i.test(d.title) ? "Base" : d.title);
 
 export function updateDraft(doc: Doc, draft: ResumeContent): Doc {
   const now = Date.now();
@@ -81,7 +115,7 @@ export function versionDue(doc: Doc, now = Date.now()): boolean {
 }
 
 export function restore(doc: Doc, v: DocVersion): Doc {
-  const d = updateDraft(doc, structuredClone(v.content));
+  const d = updateDraft(v.upload ? { ...doc, upload: v.upload } : doc, structuredClone(v.content));
   snapshot(d, "restore", `Restored v${v.n}`);
   return d;
 }

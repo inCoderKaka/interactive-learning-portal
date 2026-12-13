@@ -3,9 +3,10 @@
 // Content and a Design panel, undo/redo, a save bar, and drawers for versions, share links, variants and profile
 // updates. The draft is kept on this device as you type; Save makes a version and publishes it to your links.
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, GitBranch, History, Laptop, Link2, Redo2, RefreshCw, Smartphone, Undo2 } from "lucide-react";
+import { ArrowLeft, Check, GitBranch, History, Laptop, Link2, Redo2, RefreshCw, Smartphone, Target, Undo2 } from "lucide-react";
+import { KeywordGuide } from "@/components/career/KeywordGuide";
 import { initDocs, useDocs, useVersions } from "@/lib/career/docs";
 import { ACCENTS, normalize, type Layout, type PortfolioContent, type Typography } from "@/lib/portfolio/model";
 import { setTheme } from "@/lib/portfolio/edit";
@@ -89,6 +90,7 @@ function DesignPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioConten
 
 export function PortfolioEditor({ id }: { id: string }) {
   const router = useRouter();
+  const job = useSearchParams().get("job");
   const raw = useDocs((s) => s.rows[id]);
   const ready = useDocs((s) => s.ready);
   const all = useVersions((s) => s.rows);
@@ -165,6 +167,11 @@ export function PortfolioEditor({ id }: { id: string }) {
   const base = useBaseChanges(doc, draft ?? (doc?.draft as PortfolioContent));
   const [title, setTitle] = useState<string | null>(null);
 
+  // arriving from a job's keyword grid (?job=) opens that job's keywords
+  const openedFor = useRef<string | null>(null);
+  const hasDoc = !!doc, picked = !!draft?.theme.layout; // a new portfolio shows the layout picker first
+  useEffect(() => { if (job && hasDoc && picked && openedFor.current !== job) { openedFor.current = job; openPanel("Job keywords", <KeywordsPanel docId={id} preferJob={job} />); } }, [job, hasDoc, picked, id]);
+
   if (!ready) return <div className="grid h-[60vh] place-items-center text-sm text-faint">Loading…</div>;
   if (!doc) return <div className="card mx-auto max-w-lg p-8 text-center"><p className="text-sm text-mute">This portfolio doesn&apos;t exist on this device.</p><Link href="/career/portfolio" className="mt-3 inline-block text-accent hover:underline">Back to your portfolios</Link></div>;
   if (!draft) return null;
@@ -185,6 +192,7 @@ export function PortfolioEditor({ id }: { id: string }) {
           <span className="mx-1 h-5 w-px bg-line" />
           <Button size="sm" variant="ghost" onClick={() => openPanel("Versions", <VersionsPanel docId={id} onRestore={(c) => { past.current.push(draft); future.current = []; setLocal(normalize(c)); bump((n) => n + 1); }} />)}><History size={14} />Versions <span className="num text-faint">{versions.length}</span></Button>
           <Button size="sm" variant="ghost" onClick={() => openPanel("Variants", <VariantsPanel docId={id} onCreated={(nid) => router.push(`/career/portfolio/${nid}`)} />, false)}><GitBranch size={14} />Variants</Button>
+          <Button size="sm" variant="ghost" title="The keywords of the job this portfolio is for" onClick={() => openPanel("Job keywords", <KeywordsPanel docId={id} />)}><Target size={14} />Keywords</Button>
           <Button size="sm" variant="ghost" onClick={() => openPanel("Share", <SharePanel docId={id} dirty={dirty} />)}><Link2 size={14} />Share</Button>
           <Button size="sm" variant="primary" onClick={save} disabled={!dirty && !saved}>{saved ? <Check size={14} /> : null}{saved ? "Saved" : "Save"}</Button>
         </div>
@@ -258,6 +266,15 @@ export function PortfolioEditor({ id }: { id: string }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function KeywordsPanel({ docId, preferJob }: { docId: string; preferJob?: string | null }) {
+  return (
+    <div className="grid gap-3">
+      <p className="text-[13px] text-mute">Pick the job this portfolio is for. Keywords your details back up but the portfolio doesn&apos;t mention yet are worth working into a project, a skill or your pitch. Changes you make show here as you edit.</p>
+      <KeywordGuide docId={docId} preferJob={preferJob} />
     </div>
   );
 }

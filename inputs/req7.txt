@@ -1,0 +1,7 @@
+req7 (2026-12-13), verbatim:
+
+We have to move keywords into apply tab of the career section. only the jobs I want to apply for and have added descriptions etc for will have keywords such that I can be able to highlight them explicitly in resume and portfolios etc. the ascent portal should itself take care of that. If user say for any of job they have an interview lined up, they should be target roles. Also, its not required that the user creates resume (base or even variant resumes etc) they can choose to upload them as. then they should also be able to mark any uploaded/created resume as base/custom variant etc.
+
+Answers to the two questions asked (2026-12-13):
+- How to highlight a job's keywords: "Guide only" (the editors show the job's keywords: in / missing but backed / no proof; the PDF and portfolio are not changed, no bolding).
+- Base resumes: "Several bases allowed" (any resume can be a base; a variant names its base).

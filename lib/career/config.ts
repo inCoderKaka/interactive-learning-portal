@@ -31,7 +31,7 @@ export interface CareerConfig {
   salaryUnit: SalaryUnit;
   applyFields: ApplyField[];
   sourceTags: boolean;
-  // 12.3 keywords (Phase 3)
+  // 12.3 keywords (Phase 3; per job in Apply since req7)
   keywordMethod: KeywordMethod;
   synonyms: boolean;
   mustHavePct: number;
@@ -100,7 +100,7 @@ export interface CareerPrefs {
   ats?: Partial<{ [K in AtsRuleId]: Partial<AtsRules[K]> }>;
 }
 
-export type CareerTab = "details" | "keywords" | "resumes" | "profiles" | "apply" | "portfolio";
+export type CareerTab = "details" | "resumes" | "profiles" | "apply" | "portfolio";
 
 const REGION: Record<Region, Pick<CareerConfig, "salaryUnit" | "pageSize" | "applyFields">> = {
   india: { salaryUnit: "lpa", pageSize: "a4", applyFields: ["notice", "currentCtc", "expectedCtc", "workAuth", "relocate", "locations"] },
@@ -112,7 +112,7 @@ const REGION: Record<Region, Pick<CareerConfig, "salaryUnit" | "pageSize" | "app
 export function defaultsFor(region: Region = "india"): CareerConfig {
   return {
     region,
-    visibleTabs: ["details", "keywords", "resumes", "profiles", "apply", "portfolio"],
+    visibleTabs: ["details", "resumes", "apply", "profiles", "portfolio"],
     checklist: true,
     storage: "synced",
     importSources: ["resume", "linkedin-zip", "linkedin-pdf", "portfolio", "github", "paste"],

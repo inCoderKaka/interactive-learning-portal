@@ -1,17 +1,18 @@
 "use client";
-// The extension card in Apply (req5 C22/C23): install steps, "send my details", and the inbox of clipped jobs and new
-// answers the extension collected.
+// The extension card in Apply (req5 C22/C23): install steps, "send my details", and the inbox of clipped jobs (added as
+// jobs, req7) and new answers the extension collected.
 
 import { careerConfig } from "@/lib/career/config";
 import { useMemo, useState } from "react";
 import { Loader2, Puzzle, Send } from "lucide-react";
 import { useFacts } from "@/lib/career/store";
-import { useDocs } from "@/lib/career/docs";
+import { resumesOf, useDocs } from "@/lib/career/docs";
 import { compileResume } from "@/lib/career/resume/export";
+import { getFile } from "@/lib/career/resume/files";
 import { ackInbox, payload, sendToExtension, useExtension } from "@/lib/career/extension";
 import { addFact } from "@/lib/career/merge";
-import { saveTarget, useTargets } from "@/lib/career/keywords/store";
-import { newId } from "@/lib/career/types";
+import { addJob } from "@/lib/career/apply/store";
+import { emptyKw } from "@/lib/career/keywords/job";
 import { Button } from "@/components/ui";
 
 export function ExtensionCard() {
@@ -19,16 +20,19 @@ export function ExtensionCard() {
   const facts = useFacts((s) => s.facts);
   const write = useFacts((s) => s.write);
   const docs = useDocs((s) => s.rows);
-  const targets = useTargets((s) => s.rows);
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
-  const resumes = useMemo(() => Object.values(docs).filter((d) => d.kind === "resume" && !d.deleted), [docs]);
-  const tlist = useMemo(() => Object.values(targets).filter((t) => !t.deleted), [targets]);
-  const [tid, setTid] = useState("");
+  const resumes = useMemo(() => resumesOf(docs), [docs]);
 
   const send = async () => {
     setBusy(true); setMsg("");
     const out: { id: string; title: string; fileName: string; pdf: Uint8Array }[] = [];
     for (const d of resumes) {
+      if (d.upload) {
+        // uploaded resumes go as the file itself
+        const b = await getFile(d.upload.fileId).catch(() => null);
+        if (b) out.push({ id: d.id, title: d.title, fileName: d.upload.name, pdf: new Uint8Array(await b.arrayBuffer()) });
+        continue;
+      }
       const r = await compileResume(d.draft);
       if (r.pdf) out.push({ id: d.id, title: d.role === "base" ? "Base resume" : d.title, fileName: `${(d.draft.header.name || "Resume").replace(/\s+/g, "_")}_Resume${d.role === "variant" ? `_${d.title.replace(/\W+/g, "")}` : ""}.pdf`, pdf: r.pdf });
     }
@@ -37,11 +41,9 @@ export function ExtensionCard() {
   };
 
   const addClips = () => {
-    const t = tlist.find((x) => x.id === tid) ?? tlist[0];
-    if (!t) { setMsg("Make a target in the Keywords tab first."); return; }
-    saveTarget({ ...t, jds: [...t.jds, ...ext.clips.map((c) => ({ id: newId(), title: c.title.slice(0, 80), company: new URL(c.url).hostname.replace(/^www\./, ""), text: c.text, at: c.at }))] });
+    for (const c of ext.clips) addJob({ company: new URL(c.url).hostname.replace(/^www\./, "").split(".")[0], role: c.title.slice(0, 80), link: c.url, jd: c.text, kw: emptyKw() });
     ackInbox(ext.clips.map((c) => c.id), []);
-    setMsg(`Added ${ext.clips.length} job${ext.clips.length === 1 ? "" : "s"} to “${t.name}”.`);
+    setMsg(`Added ${ext.clips.length} job${ext.clips.length === 1 ? "" : "s"}. Check each one's company name.`);
   };
   const saveAnswers = () => {
     write(ext.answers.map((a) => addFact("answer", { question: a.question, answer: a.answer, tags: ["from a form"] })));
@@ -54,7 +56,7 @@ export function ExtensionCard() {
       <div className="flex items-center gap-2"><Puzzle size={16} className="text-accent" /><h3 className="font-medium">Chrome extension</h3>{ext.installed && <span className="text-[12px] text-ok">connected (v{ext.version})</span>}</div>
       {!ext.installed ? (
         <div className="grid gap-1.5 text-[13px] text-mute">
-          <p>Fills job forms (Greenhouse, Lever, Ashby, Workday, LinkedIn Easy Apply and others) with your details, attaches the resume you pick, and stops before Submit. It also clips job descriptions into a target.</p>
+          <p>Fills job forms (Greenhouse, Lever, Ashby, Workday, LinkedIn Easy Apply and others) with your details, attaches the resume you pick, and stops before Submit. It also clips job descriptions, which arrive here as jobs.</p>
           <ol className="list-decimal space-y-0.5 pl-5 text-[12.5px]">
             <li>Download the <code>extension</code> folder from the Ascent repository.</li>
             <li>In Chrome, open <code>chrome://extensions</code>, turn on Developer mode, press “Load unpacked”, and pick that folder.</li>
@@ -69,8 +71,7 @@ export function ExtensionCard() {
           {ext.clips.length > 0 && (
             <div className="grid gap-1.5 rounded-lg border border-hld/30 bg-hld/5 p-3 text-[13px]">
               <span>{ext.clips.length} clipped job{ext.clips.length === 1 ? "" : "s"}: {ext.clips.slice(0, 3).map((c) => c.title.slice(0, 50)).join(" · ")}</span>
-              {tlist.length > 0 && <select className="rounded-md border border-line bg-panel2 px-2 py-1 text-[12.5px]" value={tid || tlist[0].id} onChange={(e) => setTid(e.target.value)}>{tlist.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>}
-              <div><Button size="sm" onClick={addClips}>Add to the target</Button></div>
+              <div><Button size="sm" onClick={addClips}>Add as jobs</Button></div>
             </div>
           )}
           {ext.answers.length > 0 && (

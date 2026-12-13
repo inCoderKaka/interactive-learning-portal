@@ -10,7 +10,8 @@ import { CommunityCard, PersonaCard, ReadinessCard } from "./Extras";
 import { topicById } from "@/content";
 import { useFacts } from "@/lib/career/store";
 import { normDate, showDate } from "@/lib/career/identity";
-import { useTargets } from "@/lib/career/keywords/store";
+import { useApplications, jobTitle } from "@/lib/career/apply/store";
+import { isTargetRole } from "@/lib/career/keywords/job";
 import { careerSummary, field, goalsOf, skillRows, type SkillRow as FactSkill } from "@/lib/profile/career";
 import { skillKeyForTopic } from "@/lib/profile/keys";
 import { confirmGuess, useMarks } from "@/lib/profile/store";
@@ -28,7 +29,7 @@ const months = (m: number) => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m
 
 export function useCareerFacts() {
   const facts = useFacts((s) => s.facts);
-  useEffect(() => { useFacts.getState().init(); useTargets.getState().init(); }, []);
+  useEffect(() => { useFacts.getState().init(); useApplications.getState().init(); }, []);
   return useMemo(() => Object.values(facts), [facts]);
 }
 
@@ -118,9 +119,9 @@ export function OverviewTab({ model, mistakes }: { model: ProfileModel; mistakes
 export function CareerTab() {
   const facts = useCareerFacts();
   const settings = useStore((s) => s.settings);
-  const targets = useTargets((s) => s.rows);
+  const jobs = useApplications((s) => s.rows);
   const c = useMemo(() => careerSummary(facts), [facts]);
-  const g = useMemo(() => goalsOf(facts, { targets: Object.values(targets).filter((t) => !t.deleted).map((t) => t.name), companies: settings.companies, startDate: settings.startDate, weeks: settings.weeks, hoursPerDay: settings.hoursPerDay, daysPerWeek: settings.daysPerWeek }), [facts, targets, settings]);
+  const g = useMemo(() => goalsOf(facts, { targets: Object.values(jobs).filter((j) => isTargetRole(j, todayISO())).map((j) => jobTitle(j)), companies: settings.companies, startDate: settings.startDate, weeks: settings.weeks, hoursPerDay: settings.hoursPerDay, daysPerWeek: settings.daysPerWeek }), [facts, jobs, settings]);
   const [showEdit, setShowEdit] = useState(false);
   return (
     <div className="grid gap-5">
@@ -148,9 +149,9 @@ export function CareerTab() {
         ) : <p className="text-[13px] text-faint">No jobs yet. Add them below or import a resume.</p>}
       </Card>
 
-      <Card title="Goals and job preferences" sub={<>From Career targets, your company focus, apply facts and your plan. <Lock size={11} className="inline" /> = private: never in AI prompts, the portfolio or anything shared.</>}>
+      <Card title="Goals and job preferences" sub={<>Target roles are jobs in Career → Apply with an interview lined up. Also your company focus, apply facts and your plan. <Lock size={11} className="inline" /> = private: never in AI prompts, the portfolio or anything shared.</>}>
         <dl className="grid gap-2.5 text-[13px] sm:grid-cols-2">
-          <Pref k="Target roles" v={g.targets.join(", ")} href="/career/keywords" />
+          <Pref k="Target roles" v={g.targets.join(", ")} href="/career/apply" />
           <Pref k="Company focus" v={g.companies.length ? `${g.companies.length} compan${g.companies.length === 1 ? "y" : "ies"}` : "Every company"} href="/settings#companies" />
           <Pref k="Plan finishes" v={g.planEnd ? `${new Date(g.planEnd).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })} · ${g.hoursPerWeek} h a week` : ""} href="/roadmap" />
           <Pref k="Locations" v={[g.locations, g.relocate && `relocate: ${g.relocate}`].filter(Boolean).join(" · ")} href="/career" />

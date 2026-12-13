@@ -1,6 +1,6 @@
-"use client";
-import { Keywords } from "@/components/career/keywords/Keywords";
+import { redirect } from "next/navigation";
 
+// Keywords moved into Apply (req7): each job you add there has its own keywords.
 export default function KeywordsPage() {
-  return <Keywords />;
+  redirect("/career/apply");
 }

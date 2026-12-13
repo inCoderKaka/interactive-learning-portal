@@ -11,7 +11,9 @@ import { useCareerConfig } from "@/lib/career/useConfig";
 import { careerConfig } from "@/lib/career/config";
 import { draftProfileText } from "@/lib/career/ai";
 import { useFacts } from "@/lib/career/store";
-import { useTargets } from "@/lib/career/keywords/store";
+import { useApplications, jobTitle } from "@/lib/career/apply/store";
+import { hasJd, isTargetRole, jobKeywords, rolesKeywords } from "@/lib/career/keywords/job";
+import { todayISO } from "@/lib/srs";
 import { factEvidence } from "@/lib/career/keywords/evidence";
 import type { Keyword } from "@/lib/career/keywords/extract";
 import { initDocs, useDocs, useVersions } from "@/lib/career/docs";
@@ -20,34 +22,40 @@ import type { PortfolioContent, PSection } from "@/lib/portfolio/model";
 import { checkGithub, checkLinkedIn, checkNaukri, checkPortfolioHtml, githubFromFacts, LI, linkedinFromFacts, score, type LinkedInSnapshot, type NaukriSnapshot, type Platform, type ProfileCheck } from "@/lib/career/profiles/checks";
 import { saveProfile, useProfiles, type OnlineProfile } from "@/lib/career/apply/store";
 import { Button, Ring, cn } from "@/components/ui";
-import { targetKeywords } from "../keywords/Keywords";
 import { inputClass } from "../FactForm";
 import { CopyButton } from "../Copy";
 
 const NAMES: Record<Platform, string> = { linkedin: "LinkedIn", naukri: "Naukri", github: "GitHub", portfolio: "Portfolio" };
 
+/** Keywords to check profiles against: your target roles together (jobs with an interview lined up), or one job. */
 function useKeywords(): { keywords: Keyword[]; backed: (k: Keyword) => boolean; picker: React.ReactNode } {
-  const targets = useTargets((s) => s.rows);
+  const rows = useApplications((s) => s.rows);
   const facts = useFacts((s) => s.facts);
-  const list = useMemo(() => Object.values(targets).filter((t) => !t.deleted && t.jds.length), [targets]);
+  const cfg = useCareerConfig();
+  const today = todayISO();
+  const list = useMemo(() => Object.values(rows).filter((j) => !j.deleted && hasJd(j)).sort((a, b) => Number(isTargetRole(b, today)) - Number(isTargetRole(a, today)) || b.created - a.created), [rows, today]);
+  const roles = useMemo(() => list.filter((j) => isTargetRole(j, today)), [list, today]);
   const [tid, setTid] = useState("");
-  const t = list.find((x) => x.id === tid) ?? list[0];
-  const keywords = useMemo(() => (t ? targetKeywords(t) : []), [t]);
+  const pick = tid || (roles.length ? "roles" : list[0]?.id ?? "");
+  const keywords = useMemo(() => (pick === "roles" ? rolesKeywords(roles, { mustHavePct: cfg.mustHavePct, method: cfg.keywordMethod }) : (() => { const j = list.find((x) => x.id === pick); return j ? jobKeywords(j, cfg.keywordMethod) : []; })()), [pick, roles, list, cfg]);
   const factList = useMemo(() => Object.values(facts), [facts]);
   const backedSet = useMemo(() => new Set(keywords.filter((k) => factEvidence(factList, k, careerConfig()).length > 0).map((k) => k.term)), [keywords, factList]);
   const backed = useCallback((k: Keyword) => backedSet.has(k.term), [backedSet]);
   const picker = list.length ? (
     <label className="flex items-center gap-2 text-[12.5px] text-mute">Check against
-      <select className="rounded-lg border border-line bg-panel2 px-2 py-1 text-[13px] text-text" value={t?.id} onChange={(e) => setTid(e.target.value)}>{list.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+      <select className="max-w-[18rem] rounded-lg border border-line bg-panel2 px-2 py-1 text-[13px] text-text" value={pick} onChange={(e) => setTid(e.target.value)}>
+        {roles.length > 0 && <option value="roles">Your target roles ({roles.length})</option>}
+        {list.map((x) => <option key={x.id} value={x.id}>{isTargetRole(x, today) ? "★ " : ""}{jobTitle(x)}</option>)}
+      </select>
     </label>
-  ) : <span className="text-[12.5px] text-warn">Add a target in the Keywords tab to check keywords too.</span>;
+  ) : <span className="text-[12.5px] text-warn">Add the jobs you want in Apply, with their descriptions, to check keywords too.</span>;
   return { keywords, backed, picker };
 }
 
 export function Profiles() {
   const cfg = useCareerConfig();
   const [p, setP] = useState<Platform>(cfg.platforms[0]);
-  useEffect(() => { useProfiles.getState().init(); useTargets.getState().init(); useFacts.getState().init(); }, []);
+  useEffect(() => { useProfiles.getState().init(); useApplications.getState().init(); useFacts.getState().init(); }, []);
   const kw = useKeywords();
   return (
     <div className="grid gap-4">
