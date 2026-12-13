@@ -307,12 +307,15 @@ function details(s: Skeleton): Line[] {
   const f = s.headF, H = (x: number, y: number) => toWorld(f, [x, y]);
   const p = s.pose, eye = clamp(p.eye ?? 1, 0, 1), jaw = p.jaw ?? 0, ears = p.ears ?? 0;
   const out: Line[] = [];
-  // almond eye: upper lid arcs more than the lower; closed it becomes one gentle downward curve
-  const ex = 1.0, ey = 0.5, eh = 0.6 * eye;
-  out.push({ pts: [H(ex - 0.95, ey - 0.06), H(ex - 0.35, ey + 0.08 + eh * 0.9), H(ex + 0.42, ey + 0.06 + eh * 0.8), H(ex + 0.88, ey + 0.14)], w: 0.36, taper: [0.25, 0.3] });
+  // almond eye: upper lid arcs more than the lower; closed it becomes one gentle downward curve. Drawn about half again
+  // larger than life, rounder, with a heavy upper lid and a full dark pupil (2026-12-13 review: "make the eyes more prominent")
+  const ex = 1.0, ey = 0.5, eh = 0.78 * eye, K = 1.45;
+  const E = (x: number, y: number) => H(ex + (x - ex) * K, ey + (y - ey) * K);
+  out.push({ pts: [E(ex - 0.95, ey - 0.06), E(ex - 0.35, ey + 0.08 + eh * 0.9), E(ex + 0.42, ey + 0.06 + eh * 0.8), E(ex + 0.88, ey + 0.14)], w: 0.52, taper: [0.22, 0.28] });
   if (eye > 0.25) {
-    out.push({ pts: [H(ex - 0.88, ey - 0.06), H(ex - 0.05, ey - 0.08 - eh * 0.42), H(ex + 0.84, ey + 0.12)], w: 0.2, taper: [0.3, 0.3] });
-    out.push({ pts: [H(ex + 0.18, ey + 0.08 + eh * 0.62), H(ex + 0.1, ey + 0.04 - eh * 0.32)], w: 0.17 * eye, taper: [0.5, 0.5] }); // slit pupil
+    out.push({ pts: [E(ex - 0.88, ey - 0.06), E(ex - 0.05, ey - 0.08 - eh * 0.42), E(ex + 0.84, ey + 0.12)], w: 0.3, taper: [0.3, 0.3] });
+    // pupil: a tall dark oval (a stroke wide enough to read as a filled shape), filling most of the eye's height
+    out.push({ pts: [E(ex + 0.2, ey + 0.06 + eh * 0.78), E(ex + 0.14, ey + 0.02 + eh * 0.2), E(ex + 0.1, ey - 0.02 - eh * 0.3)], w: 0.8 * eye, taper: [0.42, 0.42], min: 0.1 });
   }
   // nose leather, the line down to the mouth, the lip
   out.push({ pts: [H(3.0, -0.38), H(3.36, -0.55), H(3.5, -0.88)], w: 0.24, taper: [0.4, 0.2] });
