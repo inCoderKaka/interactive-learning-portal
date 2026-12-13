@@ -18,8 +18,8 @@ const NEAR = 8;              // near-side shapes per frame (ToonFrame.near)
 const HALF = 22;             // about half the cat's length (cm), for keeping it on the stage
 const CENTER = 12;           // the cat's middle in its own coordinates (cm from the rump)
 
-export function CatStage({ coat = "none", ink, bg, width, height = 190, behaviours, auto = true, slow = false, onBehaviour, onFrameMs, ref }: {
-  coat?: CatCoat; ink: string; bg: string; width: number; height?: number;
+export function CatStage({ coat = "none", ink, outline = true, bg, width, height = 190, behaviours, auto = true, slow = false, onBehaviour, onFrameMs, ref }: {
+  coat?: CatCoat; ink: string; /** false: no outline round the cat (a coat's own edge is its silhouette) */ outline?: boolean; bg: string; width: number; height?: number;
   behaviours: readonly Behaviour[]; auto?: boolean; slow?: boolean;
   onBehaviour?: (b: Behaviour) => void; onFrameMs?: (ms: number) => void;
   ref?: Ref<StageHandle>;
@@ -123,7 +123,7 @@ export function CatStage({ coat = "none", ink, bg, width, height = 190, behaviou
   const base = coat === "none" ? bg : COAT[coat].base;
   const farFill = shade(base, coat === "none" ? ink : "#000000", coat === "none" ? 0.1 : 0.14);
   const fills = coat === "none" ? [] : [COAT[coat].inner, COAT[coat].mark].filter(Boolean) as string[];
-  const strokeP = { fill: ink, stroke: ink, strokeWidth: INK_W * 2, strokeLinejoin: "round" as const };
+  const strokeP = outline ? { fill: ink, stroke: ink, strokeWidth: INK_W * 2, strokeLinejoin: "round" as const } : { fill: "none", stroke: "none" };
   const toLocal = (ev: React.PointerEvent) => { const r = svg.current!.getBoundingClientRect(); return [(ev.clientX - r.left) / scale, -42 + (ev.clientY - r.top) / scale] as [number, number]; };
   return (
     <svg ref={svg} viewBox={`0 ${-42} ${W} 46`} width={width} height={height} style={{ display: "block", touchAction: "manipulation" }}

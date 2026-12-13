@@ -35,8 +35,8 @@ test("every key pose draws a clean outline: a few loops, finite numbers, layers 
   for (const { id, pose } of POSES) {
     const d = draw(pose, { cell: 0.45 });
     assert.ok(d.layers.length >= 2 && d.layers.length <= 3, id);
-    for (const l of d.layers) assert.ok(!/NaN|Infinity/.test(l.ink + l.fill), `${id} has a bad number`);
-    assert.ok(d.layers[1].ink.length > 1000, `${id} body ink`);
+    for (const l of d.layers) assert.ok(!/NaN|Infinity/.test(l.outline + l.ink + l.fur + l.fill), `${id} has a bad number`);
+    assert.ok(d.layers[1].outline.length > 1000 && d.layers[1].ink.length > 200, `${id} body outline and details`);
     assert.ok(d.box.w > 20 && d.box.h > 10, `${id} box`);
   }
 });

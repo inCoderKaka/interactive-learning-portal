@@ -3,7 +3,7 @@
 // inked with a variable-width line. Interior lines (haunch, elbow, eye, nose, mouth, inner ear) are separate tapered
 // strokes. Everything is one colour. Units are centimetres of a domestic short-haired cat, y up, the cat faces +x.
 import {
-  add, angleOf, clamp, contours, cubic, dir, dist, ik2, lerp, loopRibbon, mix, mul, norm, perp, polyPath, resample, rot,
+  add, angleOf, clamp, contours, cubic, dir, dist, ik2, lerp, loopRibbon, mix, mul, norm, perp, resample, rot,
   sdRoundCone, sdTriangle, smin, smoothLoop, spline, strokeRibbon, sub, toWorld, type Frame, type V,
 } from "./geom.ts";
 import { furTufts, outlineScale } from "./fur.ts";
@@ -351,7 +351,7 @@ export interface Eye {
   lids: string;
 }
 
-/** A closed path at full precision (polyPath is coarser, for silhouettes; the eye is small). */
+/** A closed path at full precision (for the eye and the silhouettes, whose edges show when there is no outline). */
 const fine = (pts: V[]) => `M${pts.map((q) => `${Math.round(q[0] * 100) / 100} ${Math.round(-q[1] * 100) / 100}`).join("L")}Z`;
 
 function eyeOf(s: Skeleton, weight: number): Eye {
@@ -376,13 +376,19 @@ function eyeOf(s: Skeleton, weight: number): Eye {
 
 // ---- the drawing ----
 
+const silhouette = (loops: V[][]) => loops.map(fine).join(" ");
+
 export interface Layer {
-  /** Ink: the traced outline as a variable-width band, plus interior strokes. One filled path (fill-rule evenodd). */
+  /** The traced outline as a variable-width band. Left out on a cat with a coat (2026-12-13 review: "the outline
+   * shouldn't be present at all"): the coat's own edge is the silhouette. */
+  outline: string;
+  /** Interior strokes: haunch, nose, mouth, whiskers, inner ear ("" on layers without them). */
   ink: string;
   /** Fur tufts growing out of the outline, painted apart from the ink so they can take the coat's colour ("" with
    * `fur: false`). */
   fur: string;
-  /** The layer's filled silhouette. It hides the ink of every layer behind it, so nothing needs a background colour. */
+  /** The layer's filled silhouette, along the outline's centre line at full precision (with no outline drawn over it,
+   * its edge is what shows). It hides the ink of every layer behind it, so nothing needs a background colour. */
   fill: string;
 }
 
@@ -408,10 +414,10 @@ export function draw(p: Pose, opts: { cell?: number; weight?: number; fur?: bool
   const b = trace(body, box, cell, weight, fur);
   const fa = trace(far, box, cell, weight * 0.85, fur);
   const layers: Layer[] = [
-    { ink: fa.ink, fur: fa.fur, fill: polyPath(fa.loops) },
-    { fur: b.fur, ink: b.ink + " " + details(s).map((l) => strokeOf(l, weight)).join(" "), fill: polyPath(b.loops) },
+    { outline: fa.ink, ink: "", fur: fa.fur, fill: silhouette(fa.loops) },
+    { outline: b.ink, ink: details(s).map((l) => strokeOf(l, weight)).join(" "), fur: b.fur, fill: silhouette(b.loops) },
   ];
-  if (p.tailZ === "front") { const t = trace(tail, box, cell, weight, fur); layers.push({ ink: t.ink, fur: t.fur, fill: polyPath(t.loops) }); }
+  if (p.tailZ === "front") { const t = trace(tail, box, cell, weight, fur); layers.push({ outline: t.ink, ink: "", fur: t.fur, fill: silhouette(t.loops) }); }
   return { layers, eye: eyeOf(s, weight), box: { x: box.x0, y: -box.y1, w: box.x1 - box.x0, h: box.y1 - box.y0 } };
 }
 

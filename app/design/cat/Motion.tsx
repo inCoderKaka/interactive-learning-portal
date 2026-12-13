@@ -30,7 +30,7 @@ export function MotionLab() {
     const id = setInterval(() => { const a = ms.current; if (a.length) setCost(a.reduce((x, y) => x + y, 0) / a.length); ms.current = []; }, 1000);
     return () => { ro.disconnect(); clearInterval(id); };
   }, []);
-  const bg = mode === "light" ? "#faf9f6" : "#151513", ink = coatInk(coat)?.line ?? (mode === "light" ? "#2a2522" : "#ecebe8"); // with a coat the line is the coat's
+  const bg = mode === "light" ? "#faf9f6" : "#151513", ink = coatInk(coat)?.line ?? (mode === "light" ? "#2a2522" : "#ecebe8"); // with a coat there's no outline; face lines are the coat's
   const btn = (on: boolean) => cn("rounded-md border px-2 py-0.5", on ? "border-accent/60 bg-accent/10 text-text" : "border-line text-mute hover:text-text");
   return (
     <section className="mb-14">
@@ -41,7 +41,7 @@ export function MotionLab() {
         <label className="flex items-center gap-2 text-mute"><input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} className="accent-[var(--color-accent)]" />Slow motion (¼ speed)</label>
       </div>
       <div ref={box} className="overflow-hidden rounded-2xl border border-line" style={{ background: bg }}>
-        <CatStage ref={stage} key={`${mode}-${coat}`} coat={coat} ink={ink} bg={bg} width={w} height={230} behaviours={BEHAVIOURS} auto={auto} slow={slow}
+        <CatStage ref={stage} key={`${mode}-${coat}`} coat={coat} ink={ink} outline={coat === "none"} bg={bg} width={w} height={230} behaviours={BEHAVIOURS} auto={auto} slow={slow}
           onBehaviour={setNow} onFrameMs={(x) => ms.current.push(x)} />
       </div>
       <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-[12px] text-mute">
