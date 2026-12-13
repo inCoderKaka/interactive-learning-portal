@@ -5,6 +5,7 @@ import { CatFigure } from "@/components/cat/CatFigure";
 import { CAT_COATS, COAT, coatMarks, type CatCoat } from "@/lib/cat/coat";
 import { POSES } from "@/lib/cat/poses";
 import { solve } from "@/lib/cat/rig";
+import { shade } from "@/lib/cat/toon";
 import type { Drawing } from "@/lib/cat/rig";
 import { PageHead, cn } from "@/components/ui";
 
@@ -31,7 +32,8 @@ export function CatReview({ poses, small }: { poses: P[]; small: { fur: Drawing;
   const [coat, setCoat] = useState<CatCoat>("none");
   // markings are cheap (no tracing), so they're placed in the browser for whichever coat is picked
   const marks = useMemo(() => coat === "none" ? null : Object.fromEntries(POSES.map((p) => [p.id, coatMarks(solve(p.pose), coat)])), [coat]);
-  const paint = (id: string) => marks ? { base: COAT[coat].base, marks: marks[id] } : undefined;
+  // fur is the coat colour, a touch deeper so a white coat's fur still shows on a light page
+  const paint = (id: string) => marks ? { base: COAT[coat].base, fur: shade(COAT[coat].base, "#000000", 0.12), marks: marks[id] } : undefined;
   const [fur, setFur] = useState(true);
   const groups = [...new Set(poses.map((p) => p.group))];
   const c = COLOURS[colour];

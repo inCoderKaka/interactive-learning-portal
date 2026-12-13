@@ -54,7 +54,7 @@ test("fur is a separate, switchable layer of tufts on top of the same outline", 
   const pose = POSES[0].pose;
   const furry = draw(pose, { cell: 0.45 }), smooth = draw(pose, { cell: 0.45, fur: false });
   assert.equal(furry.layers[1].fill, smooth.layers[1].fill, "fur never changes the silhouette");
-  assert.ok(furry.layers[1].ink.length > smooth.layers[1].ink.length * 1.2, "fur adds tuft strokes");
+  assert.ok(furry.layers[1].fur.length > 1000 && smooth.layers[1].fur === "", "fur adds tuft strokes, kept apart from the ink");
 });
 
 test("every coat places finite markings on every pose, on the right layers", () => {

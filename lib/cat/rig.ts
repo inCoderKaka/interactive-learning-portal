@@ -255,7 +255,7 @@ function bounds(pts: V[], pad: number) {
   return { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad };
 }
 
-interface Traced { loops: V[][]; ink: string }
+interface Traced { loops: V[][]; ink: string; fur: string }
 
 function nearest(prims: Prim[], q: V): Prim {
   let best = Infinity, pr = prims[0];
@@ -267,6 +267,7 @@ function trace(prims: Prim[], box: ReturnType<typeof bounds>, cell: number, scal
   const f = field(prims);
   const raw = contours(f, box.x0, box.y0, box.x1, box.y1, cell);
   const loops = raw.map((l) => resample(smoothLoop(l, 5), 0.42, true)).filter((l) => l.length > 8);
+  const furInk: string[] = [];
   const ink = loops.map((l) => {
     let w = l.map((q) => { const p = nearest(prims, q); return p.ink(q) * scale * (fur ? outlineScale(p.part) : 1); });
     // soften width changes where two shapes meet
@@ -279,11 +280,11 @@ function trace(prims: Prim[], box: ReturnType<typeof bounds>, cell: number, scal
         return { part: p.part, t: p.at?.(q) ?? 0, len: p.len ?? 1, bone: norm(sub(g[1], g[0])), seed: p.seed ?? 0, side };
       };
       const tufts = furTufts(l, near, (q) => f(q[0], q[1]) < 0, (q) => nearest(prims, q).ink(q));
-      out += " " + tufts.map((t) => strokeOf(t, scale)).join(" ");
+      furInk.push(tufts.map((t) => strokeOf(t, scale)).join(" "));
     }
     return out;
   }).join(" ");
-  return { loops, ink };
+  return { loops, ink, fur: furInk.join(" ") };
 }
 
 // ---- interior strokes ----
@@ -307,16 +308,6 @@ function details(s: Skeleton): Line[] {
   const f = s.headF, H = (x: number, y: number) => toWorld(f, [x, y]);
   const p = s.pose, eye = clamp(p.eye ?? 1, 0, 1), jaw = p.jaw ?? 0, ears = p.ears ?? 0;
   const out: Line[] = [];
-  // almond eye: upper lid arcs more than the lower; closed it becomes one gentle downward curve. Drawn about half again
-  // larger than life, rounder, with a heavy upper lid and a full dark pupil (2026-12-13 review: "make the eyes more prominent")
-  const ex = 1.0, ey = 0.5, eh = 0.78 * eye, K = 1.45;
-  const E = (x: number, y: number) => H(ex + (x - ex) * K, ey + (y - ey) * K);
-  out.push({ pts: [E(ex - 0.95, ey - 0.06), E(ex - 0.35, ey + 0.08 + eh * 0.9), E(ex + 0.42, ey + 0.06 + eh * 0.8), E(ex + 0.88, ey + 0.14)], w: 0.52, taper: [0.22, 0.28] });
-  if (eye > 0.25) {
-    out.push({ pts: [E(ex - 0.88, ey - 0.06), E(ex - 0.05, ey - 0.08 - eh * 0.42), E(ex + 0.84, ey + 0.12)], w: 0.3, taper: [0.3, 0.3] });
-    // pupil: a tall dark oval (a stroke wide enough to read as a filled shape), filling most of the eye's height
-    out.push({ pts: [E(ex + 0.2, ey + 0.06 + eh * 0.78), E(ex + 0.14, ey + 0.02 + eh * 0.2), E(ex + 0.1, ey - 0.02 - eh * 0.3)], w: 0.8 * eye, taper: [0.42, 0.42], min: 0.1 });
-  }
   // nose leather, the line down to the mouth, the lip
   out.push({ pts: [H(3.0, -0.38), H(3.36, -0.55), H(3.5, -0.88)], w: 0.24, taper: [0.4, 0.2] });
   const J = (x: number, y: number) => add(H(...HINGE), rot(sub(H(x, y), H(...HINGE)), -jaw * 26));
@@ -344,11 +335,53 @@ function details(s: Skeleton): Line[] {
   return out;
 }
 
+// ---- the eye (2026-12-13 review: a clear black outline, a coloured eyeball and a black pupil on every coat) ----
+
+/** Fixed eye colours: they don't follow the line colour, so the eye reads on every coat and on light or dark pages. */
+export const EYE = { line: "#111111", iris: "#b5c23a", pupil: "#0b0b0b", shine: "#ffffff" };
+
+export interface Eye {
+  /** The open eye's shape, filled with the iris colour ("" when shut). */
+  ball: string;
+  /** The pupil: a tall dark oval inside the ball. */
+  pupil: string;
+  /** A small catchlight. */
+  shine: string;
+  /** The black outline: the lids as tapered ink (just the upper lid's curve when shut). */
+  lids: string;
+}
+
+/** A closed path at full precision (polyPath is coarser, for silhouettes; the eye is small). */
+const fine = (pts: V[]) => `M${pts.map((q) => `${Math.round(q[0] * 100) / 100} ${Math.round(-q[1] * 100) / 100}`).join("L")}Z`;
+
+function eyeOf(s: Skeleton, weight: number): Eye {
+  const f = s.headF, H = (x: number, y: number) => toWorld(f, [x, y]);
+  const eye = clamp(s.pose.eye ?? 1, 0, 1);
+  // almond eye: upper lid arcs more than the lower; shut it becomes one gentle downward curve
+  const ex = 1.0, ey = 0.5, eh = 0.6 * eye;
+  const upper = [H(ex - 0.95, ey - 0.06), H(ex - 0.35, ey + 0.08 + eh * 0.9), H(ex + 0.42, ey + 0.06 + eh * 0.8), H(ex + 0.88, ey + 0.14)];
+  const lids = [strokeOf({ pts: upper, w: 0.4, taper: [0.2, 0.25], min: 0.1 }, weight)];
+  if (eye <= 0.25) return { ball: "", pupil: "", shine: "", lids: lids.join(" ") };
+  const lower = [H(ex - 0.88, ey - 0.06), H(ex - 0.05, ey - 0.08 - eh * 0.42), H(ex + 0.84, ey + 0.12)];
+  lids.push(strokeOf({ pts: lower, w: 0.28, taper: [0.25, 0.25], min: 0.1 }, weight));
+  // the ball sits just inside the lids: the upper curve one way, the lower curve back
+  const ball = fine([...spline(upper, 10), ...spline(lower, 10).reverse()]);
+  // a vertical oval pupil, a little toward the front of the eye, kept inside the lids
+  const pc: V = [ex + 0.14, ey + 0.02 + eh * 0.22], ph = eh * 0.62, pw = 0.2 + 0.08 * eye;
+  const pupil = fine(Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; return H(pc[0] + Math.cos(a) * pw, pc[1] + Math.sin(a) * ph); }));
+  const sc: V = [pc[0] + 0.1, pc[1] + ph * 0.45], sr = 0.11;
+  const shine = fine(Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return H(sc[0] + Math.cos(a) * sr, sc[1] + Math.sin(a) * sr); }));
+  return { ball, pupil, shine, lids: lids.join(" ") };
+}
+
 // ---- the drawing ----
 
 export interface Layer {
   /** Ink: the traced outline as a variable-width band, plus interior strokes. One filled path (fill-rule evenodd). */
   ink: string;
+  /** Fur tufts growing out of the outline, painted apart from the ink so they can take the coat's colour ("" with
+   * `fur: false`). */
+  fur: string;
   /** The layer's filled silhouette. It hides the ink of every layer behind it, so nothing needs a background colour. */
   fill: string;
 }
@@ -356,6 +389,8 @@ export interface Layer {
 export interface Drawing {
   /** Back to front: far legs and far ear, then the body, then (in some poses) the tail curled in front. */
   layers: Layer[];
+  /** The near eye, drawn over the body layer in fixed colours (see EYE). */
+  eye: Eye;
   /** Bounding box in SVG coordinates (y down). */
   box: { x: number; y: number; w: number; h: number };
 }
@@ -373,11 +408,11 @@ export function draw(p: Pose, opts: { cell?: number; weight?: number; fur?: bool
   const b = trace(body, box, cell, weight, fur);
   const fa = trace(far, box, cell, weight * 0.85, fur);
   const layers: Layer[] = [
-    { ink: fa.ink, fill: polyPath(fa.loops) },
-    { ink: b.ink + " " + details(s).map((l) => strokeOf(l, weight)).join(" "), fill: polyPath(b.loops) },
+    { ink: fa.ink, fur: fa.fur, fill: polyPath(fa.loops) },
+    { fur: b.fur, ink: b.ink + " " + details(s).map((l) => strokeOf(l, weight)).join(" "), fill: polyPath(b.loops) },
   ];
-  if (p.tailZ === "front") { const t = trace(tail, box, cell, weight, fur); layers.push({ ink: t.ink, fill: polyPath(t.loops) }); }
-  return { layers, box: { x: box.x0, y: -box.y1, w: box.x1 - box.x0, h: box.y1 - box.y0 } };
+  if (p.tailZ === "front") { const t = trace(tail, box, cell, weight, fur); layers.push({ ink: t.ink, fur: t.fur, fill: polyPath(t.loops) }); }
+  return { layers, eye: eyeOf(s, weight), box: { x: box.x0, y: -box.y1, w: box.x1 - box.x0, h: box.y1 - box.y0 } };
 }
 
 /** Debug: the raw shapes (for the review page's "show the rig" toggle). */

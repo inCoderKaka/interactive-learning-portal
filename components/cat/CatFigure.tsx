@@ -1,10 +1,10 @@
 // Renders a cat Drawing (lib/cat/rig.ts) as SVG. Each layer's ink is masked by the silhouettes of the layers in front of
 // it, so the far legs disappear behind the body without painting any background colour. An optional coat fills each
 // layer's silhouette and its markings are clipped to it.
-import type { Drawing } from "@/lib/cat/rig";
+import { EYE, type Drawing } from "@/lib/cat/rig";
 import type { CoatMarks } from "@/lib/cat/coat";
 
-export interface CoatPaint { base: string; marks?: CoatMarks }
+export interface CoatPaint { base: string; marks?: CoatMarks; /** Fur colour: the coat's, a touch deeper so it shows against a page of the same tone. */ fur?: string }
 
 export function CatFigure({ d, id, color = "currentColor", coat, scale, className, rig, ground }: {
   d: Drawing; id: string; color?: string; scale: number; className?: string;
@@ -27,6 +27,7 @@ export function CatFigure({ d, id, color = "currentColor", coat, scale, classNam
           </mask>
         ))}
         {coat && d.layers.map((l, i) => <clipPath key={i} id={`${id}-c${i}`}><path d={l.fill} clipRule="evenodd" /></clipPath>)}
+        {d.eye.ball && <clipPath id={`${id}-eye`}><path d={d.eye.ball} /></clipPath>}
       </defs>
       {ground && <line x1={x} x2={x + w} y1={0} y2={0} stroke={color} strokeOpacity={0.14} strokeWidth={0.12} />}
       {d.layers.map((l, i) => (
@@ -34,6 +35,17 @@ export function CatFigure({ d, id, color = "currentColor", coat, scale, classNam
           {coat && <path d={l.fill} fill={coat.base} fillRule="evenodd" />}
           {marks[i]?.length ? <g clipPath={`url(#${id}-c${i})`}>{marks[i].map((m, j) => <path key={j} d={m.d} fill={m.fill} />)}</g> : null}
           <path d={l.ink} fill={color} mask={i < d.layers.length - 1 ? `url(#${id}-m${i})` : undefined} />
+          {/* fur takes the coat's colour (the line colour when there's no coat) and lies over the outline */}
+          {l.fur && <path d={l.fur} fill={coat ? coat.fur ?? coat.base : color} mask={i < d.layers.length - 1 ? `url(#${id}-m${i})` : undefined} />}
+          {/* the near eye sits on the body layer, in fixed colours so it reads on every coat and page */}
+          {i === 1 && (
+            <g mask={i < d.layers.length - 1 ? `url(#${id}-m${i})` : undefined}>
+              {d.eye.ball && <path d={d.eye.ball} fill={EYE.iris} />}
+              {d.eye.pupil && <path d={d.eye.pupil} fill={EYE.pupil} clipPath={`url(#${id}-eye)`} />}
+              {d.eye.shine && <path d={d.eye.shine} fill={EYE.shine} clipPath={`url(#${id}-eye)`} />}
+              <path d={d.eye.lids} fill={EYE.line} />
+            </g>
+          )}
         </g>
       ))}
       {rig && (
