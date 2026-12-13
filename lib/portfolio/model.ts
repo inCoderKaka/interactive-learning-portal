@@ -23,6 +23,8 @@ export interface PItem {
   bullets: string[];       // folded under "more"
   factId?: string;         // the profile fact it came from (for "updates from your profile")
   hidden?: boolean;
+  verified?: string;       // skills: "Practised on Ascent: …" when your profile shows it strong (P13), set by the editor
+  noVerify?: boolean;      // skills: you turned the practice-verified mark off for this one
 }
 
 export type SectionKind = "about" | "highlights" | "experience" | "projects" | "skills" | "education" | "certifications" | "links" | "custom";
@@ -222,7 +224,12 @@ export function diffSections(before: PSection[], after: PSection[]): SectionDiff
 /** Header fields (name, headline, pitch, socials, stats) count as one pseudo-section "Intro" in diffs and merges. */
 const intro = (c: PortfolioContent) => JSON.stringify([c.name, c.headline, c.pitch, c.location, c.email, c.socials, c.stats]);
 export function diffContent(before: PortfolioContent, after: PortfolioContent): SectionDiff[] {
-  return [...(intro(before) !== intro(after) ? [{ id: "intro", title: "Intro", status: "changed" as const }] : []), ...diffSections(before.sections, after.sections)];
+  const order = (c: PortfolioContent) => c.sections.map((s) => s.id).filter((id) => before.sections.some((x) => x.id === id) && after.sections.some((x) => x.id === id)).join();
+  return [
+    ...(intro(before) !== intro(after) ? [{ id: "intro", title: "Intro", status: "changed" as const }] : []),
+    ...(order(before) !== order(after) ? [{ id: "order", title: "Section order", status: "changed" as const }] : []),
+    ...diffSections(before.sections, after.sections),
+  ];
 }
 
 export interface BaseChange { id: string; title: string; status: SectionStatus; conflict: boolean; base?: PSection; mine?: PSection }

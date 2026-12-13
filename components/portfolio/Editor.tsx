@@ -9,10 +9,14 @@ import { ArrowLeft, Check, GitBranch, History, Laptop, Link2, Redo2, RefreshCw, 
 import { initDocs, useDocs, useVersions } from "@/lib/career/docs";
 import { ACCENTS, CAT_BEHAVIOURS, normalize, type Layout, type PortfolioContent, type Typography } from "@/lib/portfolio/model";
 import { setTheme } from "@/lib/portfolio/edit";
+import { applyVerified } from "@/lib/portfolio/verify";
+import { useProfile } from "@/lib/profile/useProfile";
+import { usePlay } from "@/lib/play";
 import { asP, pVersionsOf, renamePortfolio, saveVersion, setDraft, type PDoc } from "@/lib/portfolio/store";
 import { Button, cn } from "@/components/ui";
 import { LAYOUTS, PortfolioView } from "./View";
 import { ContentPanel } from "./ContentPanel";
+import { AddSourcePanel, ChatPanel, StatsPanel } from "./AiPanels";
 import { BaseUpdatesPanel, openPanel, ProfileUpdatesPanel, SharePanel, useBaseChanges, useProfileUpdates, VariantsPanel, VersionsPanel } from "./Panels";
 
 const TYPES: { id: Typography; name: string; hint: string }[] = [
@@ -65,7 +69,7 @@ function DesignPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioConten
         <div className="grid grid-cols-2 gap-1.5">{TYPES.map((x) => <button key={x.id} onClick={() => th({ typography: x.id })} aria-pressed={t.typography === x.id} className={cn("rounded-lg border px-3 py-2 text-left", t.typography === x.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-[#3a4160]")}><span className="block text-[13px] font-semibold">{x.name}</span><span className="block text-[11.5px] text-mute">{x.hint}</span></button>)}</div>
       </div>
       <div className={row}>
-        <label className="flex items-start gap-2.5 text-[13px]"><input type="checkbox" checked={t.verified} onChange={(e) => th({ verified: e.target.checked })} className="mt-1 accent-[var(--color-accent)]" /><span><span className="font-semibold">Practice-verified marks</span><span className="block text-[12px] text-mute">A small check on skills your Ascent practice shows you&apos;re strong at. The marks appear with the next update; this choice is remembered.</span></span></label>
+        <label className="flex items-start gap-2.5 text-[13px]"><input type="checkbox" checked={t.verified} onChange={(e) => th({ verified: e.target.checked })} className="mt-1 accent-[var(--color-accent)]" /><span><span className="font-semibold">Practice-verified marks</span><span className="block text-[12px] text-mute">A small ✓ on skills your Ascent practice shows you&apos;re strong at (or a gold medal). Hovering it says what backs it. It never shows weak spots; turn it off per skill in Content.</span></span></label>
       </div>
       <div className={row}>
         <div className="eyebrow">The cat</div>
@@ -104,16 +108,20 @@ export function PortfolioEditor({ id }: { id: string }) {
   const undo = useCallback(() => { setLocal((cur) => { const p = past.current.pop(); if (!p || !cur) return cur; future.current.push(cur); persist(p); return p; }); bump((n) => n + 1); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const redo = useCallback(() => { setLocal((cur) => { const n = future.current.pop(); if (!n || !cur) return cur; past.current.push(cur); persist(n); return n; }); bump((x) => x + 1); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // practice-verified marks are worked out from your profile and written into what is saved (P13)
+  const { model } = useProfile();
+  const play = usePlay();
+  const effective = useMemo(() => (draft ? applyVerified(draft, model, play) : null), [draft, model, play]);
   const published = versions.find((v) => v.id === doc?.activeVersion) ?? versions[0];
-  const dirty = !!draft && (!published || JSON.stringify(published.content) !== JSON.stringify(draft));
+  const dirty = !!effective && (!published || JSON.stringify(published.content) !== JSON.stringify(effective));
   const [saved, setSaved] = useState(false);
   const save = useCallback(() => {
-    if (!draft || !docRef.current) return;
-    pending.current = draft; flush();
+    if (!effective || !docRef.current) return;
+    pending.current = effective; flush();
     const d = asP(useDocs.getState().rows[id]);
     if (d) saveVersion(d, "manual");
     setSaved(true); setTimeout(() => setSaved(false), 1800);
-  }, [draft, flush, id]);
+  }, [effective, flush, id]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -133,12 +141,17 @@ export function PortfolioEditor({ id }: { id: string }) {
     return () => window.removeEventListener("beforeunload", h);
   }, [dirty]);
 
-  const [tab, setTab] = useState<"content" | "design">("content");
+  const [tab, setTab] = useState<"content" | "design" | "ai">("content");
+  const [folded, setFolded] = useState<Set<string>>(new Set());
+  const fold = useCallback((sid: string) => setFolded((f) => { const n = new Set(f); if (n.has(sid)) n.delete(sid); else n.add(sid); return n; }), []);
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(900);
   useEffect(() => { const el = box.current; if (!el) return; const ro = new ResizeObserver(() => setW(el.clientWidth)); ro.observe(el); return () => ro.disconnect(); }, [draft === null]); // eslint-disable-line react-hooks/exhaustive-deps
   const zoom = device === "phone" ? 1 : Math.min(1, (w - 2) / 1280);
+  const inner = useRef<HTMLDivElement>(null);
+  const [innerH, setInnerH] = useState(800);
+  useEffect(() => { const el = inner.current; if (!el) return; const ro = new ResizeObserver(() => setInnerH(el.offsetHeight)); ro.observe(el); return () => ro.disconnect(); }, [device, draft === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const profile = useProfileUpdates(draft ?? undefined);
   const base = useBaseChanges(doc, draft ?? (doc?.draft as PortfolioContent));
@@ -186,16 +199,33 @@ export function PortfolioEditor({ id }: { id: string }) {
             <span className="text-faint">This is exactly what visitors see{device === "desktop" && zoom < 1 ? ` (shown at ${Math.round(zoom * 100)}%)` : ""}.</span>
           </div>
           <div ref={box} className="h-[calc(100dvh-11rem)] overflow-hidden rounded-xl border border-line bg-black/20">
-            <div className={cn("h-full overflow-y-auto", device === "phone" && "mx-auto w-[390px] border-x border-line")} style={device === "desktop" ? { zoom } : undefined}>
-              <PortfolioView content={draft} layout={draft.theme.layout ?? "split"} embedded showToggle={false} />
-            </div>
+            {device === "phone" ? (
+              <div className="mx-auto h-full w-[390px] overflow-y-auto border-x border-line">
+                <PortfolioView content={effective ?? draft} layout={draft.theme.layout ?? "split"} embedded showToggle={false} edit={{ c: effective ?? draft, set, folded, fold }} />
+              </div>
+            ) : (
+              // desktop: the page laid out at 1280 px and scaled to fit (a transform, which drag-and-drop measures correctly)
+              <div className="h-full overflow-y-auto overflow-x-hidden">
+                <div style={{ height: innerH * zoom }}>
+                  <div ref={inner} style={{ width: 1280, transform: `scale(${zoom})`, transformOrigin: "0 0" }}>
+                    <PortfolioView content={effective ?? draft} layout={draft.theme.layout ?? "split"} embedded showToggle={false} edit={{ c: effective ?? draft, set, folded, fold, zoom }} />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
         {/* side panel */}
         <aside className="w-full shrink-0 lg:w-[400px]">
           <div className="sticky top-[6.6rem] flex max-h-[calc(100dvh-7rem)] flex-col">
-            <div className="flex gap-1 border-b border-line px-3 pt-2">{(["content", "design"] as const).map((t) => <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={cn("rounded-t-lg px-3 py-1.5 text-[13px] capitalize", tab === t ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{t}</button>)}</div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-3">{tab === "content" ? <ContentPanel c={draft} set={set} /> : <DesignPanel c={draft} set={set} />}</div>
+            <div className="flex gap-1 border-b border-line px-3 pt-2">{([["content", "Content"], ["design", "Design"], ["ai", "Ask AI"]] as const).map(([t, l]) => <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={cn("rounded-t-lg px-3 py-1.5 text-[13px]", tab === t ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{l}</button>)}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">
+              {tab === "content" && <ContentPanel c={effective ?? draft} set={set}
+                onAddSource={() => openPanel("Add from a document or text", <AddSourcePanel current={draft} onApply={set} />)}
+                onStats={() => openPanel("Proof in numbers", <StatsPanel current={draft} onApply={set} />, false)} />}
+              {tab === "design" && <DesignPanel c={draft} set={set} />}
+              <div className={tab === "ai" ? "h-full" : "hidden"}><ChatPanel c={draft} set={set} /></div>
+            </div>
           </div>
         </aside>
       </div>

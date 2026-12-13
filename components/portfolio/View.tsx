@@ -5,7 +5,9 @@ import "./portfolio.css";
 import { Newsreader } from "next/font/google";
 import { createContext, useContext, useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
+import { useDroppable } from "@dnd-kit/core";
 import { dateRange, DEFAULT_ACCENT, type Layout, type PItem, type PortfolioContent, type PSection } from "@/lib/portfolio/model";
+import { AddHere, EditCtx, EditDnd, EdItem, SectionTools, SortList, SortSections, T, updateItem, updateSection, useEdit, type EditApi } from "./Editable";
 
 const serif = Newsreader({ subsets: ["latin"], variable: "--pf-serif", style: ["normal", "italic"], weight: ["300", "400", "500"] });
 
@@ -18,6 +20,7 @@ export interface ViewProps {
   showToggle?: boolean;
   footer?: ReactNode;
   motion?: boolean;
+  edit?: EditApi;               // the editor: edit in place (P4)
 }
 
 const LEVEL_DOTS = { beginner: 1, intermediate: 2, advanced: 3, expert: 4 } as const;
@@ -36,73 +39,133 @@ function useSystemMode(): Mode {
 }
 
 // ---------------------------------------------------------------- pieces shared by every layout
+// Every piece reads the edit context: on the public page it is null and the text is plain; in the editor each text is
+// editable in place, rows and sections get hover tools, and lists are sortable (components/portfolio/Editable.tsx).
+const useUp = () => { const e = useEdit(); return { e, up: (id: string, p: Partial<PItem>) => e?.set(updateItem(e.c, id, p)) }; };
+const shown = <T extends { hidden?: boolean }>(xs: T[], editing: boolean) => (editing ? xs : visible(xs));
+
 function Row({ it, dateCol = true }: { it: PItem; dateCol?: boolean }) {
+  const { e, up } = useUp();
   const date = dateRange(it);
-  const title = <>{it.title}{it.subtitle && <span className="pf-row-sub"> · {it.subtitle}</span>}</>;
+  const title = <><T v={it.title} on={(v) => up(it.id, { title: v })} placeholder="Title" />{(it.subtitle || e) && <span className="pf-row-sub"> · <T v={it.subtitle} on={(v) => up(it.id, { subtitle: v || undefined })} placeholder="Where" /></span>}</>;
+  const more = it.bullets.length > (it.description && it.bullets[0]?.startsWith(it.description.slice(0, 30)) ? 1 : 0);
   return (
-    <li className="pf-row">
-      {dateCol && <div className="pf-row-date">{date}</div>}
+    <EdItem id={it.id} className="pf-row" hidden={it.hidden}>
+      {dateCol && <div className="pf-row-date">{e ? <><T v={it.start} on={(v) => up(it.id, { start: v || undefined })} placeholder="from" /> — <T v={it.end} on={(v) => up(it.id, { end: v || undefined })} placeholder="to" /></> : date}</div>}
       <div>
         <h3 className="pf-row-title">
-          {it.url ? <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">{title}<span className="pf-arrow" aria-hidden>↗</span></a> : title}
-          {it.value && <span className="pf-row-value">{it.value}</span>}
+          {it.url && !e ? <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">{title}<span className="pf-arrow" aria-hidden>↗</span></a> : title}
+          {(it.value || e) && <span className="pf-row-value"><T v={it.value} on={(v) => up(it.id, { value: v || undefined })} placeholder="note" /></span>}
         </h3>
-        {it.description && <p className="pf-row-line">{it.description}</p>}
-        {it.tags.length > 0 && <div className="pf-tags">{it.tags.map((t) => <span key={t} className="pf-tag">{t}</span>)}</div>}
-        {it.bullets.length > (it.description && it.bullets[0]?.startsWith(it.description.slice(0, 30)) ? 1 : 0) && (
-          <details className="pf-more"><summary>more</summary><ul>{it.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul></details>
-        )}
+        {(it.description || e) && <p className="pf-row-line"><T v={it.description} on={(v) => up(it.id, { description: v || undefined })} placeholder="One line: what it was and the result." multiline /></p>}
+        {e ? <div className="pf-tags"><span className="pf-tag"><T v={it.tags.join(", ")} on={(v) => up(it.id, { tags: v.split(",").map((x) => x.trim()).filter(Boolean) })} placeholder="tags, comma-separated" /></span></div>
+          : it.tags.length > 0 && <div className="pf-tags">{it.tags.map((t) => <span key={t} className="pf-tag">{t}</span>)}</div>}
+        {e ? <div className="pf-more"><T as="div" className="pf-ed-bullets" v={it.bullets.join("\n")} on={(v) => up(it.id, { bullets: v.split("\n").map((x) => x.trim()).filter(Boolean) })} placeholder="More: one point per line (folded under “more”)" multiline /></div>
+          : more && <details className="pf-more"><summary>more</summary><ul>{it.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul></details>}
       </div>
-    </li>
+    </EdItem>
   );
 }
 
 function Skills({ s }: { s: PSection }) {
+  const { e, up } = useUp();
+  const verifiedOn = useContext(Verified);
+  const showVerified = (it: PItem) => verifiedOn && !!it.verified && !it.noVerify;
   const pill = (it: PItem) => (
-    <span key={it.id} className="pf-skill" title={it.level ? `${it.title}: ${it.level}` : it.title}>
-      <span className="pf-skill-name">{it.title}</span>
-      {it.level && <span className="pf-dots" aria-label={it.level}>{[1, 2, 3, 4].map((n) => <i key={n} className={n <= LEVEL_DOTS[it.level!] ? "on" : ""} />)}</span>}
-    </span>
+    <EdItem key={it.id} id={it.id} as="span" className="pf-skill" hidden={it.hidden}>
+      <span className="pf-skill-name" title={it.level ? `${it.title}: ${it.level}` : it.title}><T v={it.title} on={(v) => up(it.id, { title: v })} placeholder="Skill" /></span>
+      {(it.level || e) && (
+        <span className="pf-dots" aria-label={it.level ?? "no level"} title={e ? "Click to change the level" : undefined}
+          onClick={e ? (ev) => { ev.stopPropagation(); const order = [undefined, "beginner", "intermediate", "advanced", "expert"] as const; up(it.id, { level: order[(order.indexOf(it.level) + 1) % order.length] }); } : undefined}
+          style={e ? { cursor: "pointer" } : undefined}>
+          {[1, 2, 3, 4].map((n) => <i key={n} className={it.level && n <= LEVEL_DOTS[it.level] ? "on" : ""} />)}
+        </span>
+      )}
+      {showVerified(it) && <span className="pf-check" title={it.verified}>✓</span>}
+    </EdItem>
   );
-  const groups = visible(s.subsections);
+  const list = (g: PSection) => <Group id={g.id}><SortList ids={shown(g.items, !!e).map((x) => x.id)} grid><div className="pf-skills">{shown(g.items, !!e).map(pill)}{e && <AddHere section={g.id} label="skill" />}</div></SortList></Group>;
+  const groups = shown(s.subsections, !!e);
   return (
     <div>
-      {visible(s.items).length > 0 && <div className="pf-skills">{visible(s.items).map(pill)}</div>}
-      {groups.map((g) => <div key={g.id} className="pf-skillgroup"><div className="pf-label">{g.title}</div><div className="pf-skills">{visible(g.items).map(pill)}</div></div>)}
+      {(shown(s.items, !!e).length > 0 || (e && !groups.length)) && list(s)}
+      {groups.map((g) => <div key={g.id} className="pf-skillgroup"><div className="pf-label"><T v={g.title} on={(v) => e?.set(updateSection(e.c, g.id, { title: v }))} placeholder="Group" /></div>{list(g)}</div>)}
     </div>
   );
 }
 
-function Compact({ items }: { items: PItem[] }) {
+function Compact({ s }: { s: PSection }) {
+  const { e, up } = useUp();
+  const items = shown(s.items, !!e);
   return (
-    <ul className="pf-compact">
-      {items.map((it) => (
-        <li key={it.id}>
-          <span>{it.url ? <a className="pf-link" href={it.url} target="_blank" rel="noreferrer">{it.title || host(it.url)}</a> : it.title}{it.subtitle && <span className="pf-muted"> · {it.subtitle}</span>}{it.description && <span className="pf-faint"> · {it.description}</span>}</span>
-          <span className="pf-faint">{dateRange(it)}</span>
-        </li>
-      ))}
-    </ul>
+    <SortList ids={items.map((x) => x.id)}>
+      <ul className="pf-compact">
+        {items.map((it) => (
+          <EdItem key={it.id} id={it.id} hidden={it.hidden}>
+            <span>
+              {it.url && !e ? <a className="pf-link" href={it.url} target="_blank" rel="noreferrer">{it.title || host(it.url)}</a> : <T v={it.title} on={(v) => up(it.id, { title: v })} placeholder="Title" />}
+              {(it.subtitle || e) && <span className="pf-muted"> · <T v={it.subtitle} on={(v) => up(it.id, { subtitle: v || undefined })} placeholder="Where" /></span>}
+              {it.description && <span className="pf-faint"> · <T v={it.description} on={(v) => up(it.id, { description: v || undefined })} /></span>}
+              {e && s.kind === "links" && <span className="pf-faint"> · <T v={it.url} on={(v) => up(it.id, { url: v || undefined })} placeholder="https://" /></span>}
+            </span>
+            <span className="pf-faint">{e ? <T v={it.end} on={(v) => up(it.id, { end: v || undefined })} placeholder="year" /> : dateRange(it)}</span>
+          </EdItem>
+        ))}
+      </ul>
+      <AddHere section={s.id} label="item" />
+    </SortList>
   );
 }
 
 function Body({ s, dateCol = true }: { s: PSection; dateCol?: boolean }) {
-  const items = visible(s.items);
-  if (s.kind === "about") return <div className="pf-about">{items.map((it) => <p key={it.id}>{it.description}</p>)}</div>;
+  const { e, up } = useUp();
+  if (e?.folded?.has(s.id)) return <p className="pf-faint" style={{ fontSize: 13 }}>Folded in the editor.</p>;
+  const items = shown(s.items, !!e);
+  if (s.kind === "about" || (items.length > 0 && items.every((i) => i.kind === "text"))) return (
+    <SortList ids={items.map((x) => x.id)}>
+      <div className="pf-about">{items.map((it) => <EdItem key={it.id} id={it.id} as="div" hidden={it.hidden}><p>{(it.title || (e && s.kind !== "about")) && <b><T v={it.title} on={(v) => up(it.id, { title: v })} placeholder="Heading" />{it.title ? ". " : " "}</b>}<T v={it.description} on={(v) => up(it.id, { description: v })} placeholder="Write a paragraph." multiline /></p></EdItem>)}</div>
+      <AddHere section={s.id} label="paragraph" />
+    </SortList>
+  );
   if (s.kind === "skills") return <Skills s={s} />;
-  if (s.kind === "education" || s.kind === "certifications" || s.kind === "links") return <Compact items={items} />;
-  if (items.every((i) => i.kind === "text")) return <div className="pf-about">{items.map((it) => <p key={it.id}>{it.title && <b>{it.title}. </b>}{it.description}</p>)}</div>;
+  if (s.kind === "education" || s.kind === "certifications" || s.kind === "links") return <Compact s={s} />;
   return (
     <>
-      <ul className="pf-list">{items.map((it) => <Row key={it.id} it={it} dateCol={dateCol} />)}</ul>
-      {visible(s.subsections).map((sub) => <div key={sub.id} style={{ marginTop: 28 }}><div className="pf-label" style={{ marginBottom: 8 }}>{sub.title}</div><Body s={sub} dateCol={dateCol} /></div>)}
+      <SortList ids={items.map((x) => x.id)}><Group id={s.id}><ul className="pf-list">{items.map((it) => <Row key={it.id} it={it} dateCol={dateCol} />)}</ul></Group></SortList>
+      <AddHere section={s.id} label={s.kind === "experience" ? "role" : s.kind === "projects" ? "project" : "item"} />
+      {shown(s.subsections, !!e).map((sub) => <div key={sub.id} style={{ marginTop: 28 }}><div className="pf-label" style={{ marginBottom: 8 }}><T v={sub.title} on={(v) => e?.set(updateSection(e.c, sub.id, { title: v }))} /></div><Body s={sub} dateCol={dateCol} /></div>)}
     </>
   );
 }
 
 function Stats({ c }: { c: PortfolioContent }) {
-  if (!c.stats.length) return null;
-  return <div className="pf-stats">{c.stats.map((x, i) => <div key={i} className="pf-stat"><b>{x.value}</b><span>{x.label}</span></div>)}</div>;
+  const e = useEdit();
+  if (!c.stats.length && !e) return null;
+  const setStat = (i: number, p: Partial<{ value: string; label: string }>) => e?.set({ ...e.c, stats: e.c.stats.map((x, k) => (k === i ? { ...x, ...p } : x)) });
+  return (
+    <div className="pf-stats">
+      {c.stats.map((x, i) => <div key={i} className="pf-stat"><b><T v={x.value} on={(v) => setStat(i, { value: v })} placeholder="10k" /></b><span><T v={x.label} on={(v) => setStat(i, { label: v })} placeholder="what it counts" /></span></div>)}
+      {e && c.stats.length < 4 && <button type="button" className="pf-ed-add" onClick={() => e.set({ ...e.c, stats: [...e.c.stats, { value: "", label: "" }] })}>+ number</button>}
+    </div>
+  );
+}
+
+/** Name, role and pitch: editable in place in the editor. */
+function Name({ c }: { c: PortfolioContent }) { const e = useEdit(); return <T v={c.name} on={(v) => e?.set({ ...e.c, name: v })} placeholder="Your name" />; }
+function Headline({ c, className }: { c: PortfolioContent; className?: string }) { const e = useEdit(); return c.headline || e ? <div className={className ?? "pf-headline"}><T v={c.headline} on={(v) => e?.set({ ...e.c, headline: v })} placeholder="Your role" /></div> : null; }
+function Pitch({ c }: { c: PortfolioContent }) { const e = useEdit(); return c.pitch || e ? <p className="pf-pitch"><T v={c.pitch} on={(v) => e?.set({ ...e.c, pitch: v })} placeholder="One line about you" multiline /></p> : null; }
+
+/** A section heading with its editor tools. */
+function SecTitle({ s, className, as = "span" }: { s: PSection; className?: string; as?: "span" | "h2" }) {
+  const e = useEdit();
+  const Tag = as;
+  return <Tag className={className}><T v={s.title} on={(v) => e?.set(updateSection(e.c, s.id, { title: v }))} placeholder="Section" />{e && <SectionTools id={s.id} hidden={s.hidden} folded={e.folded?.has(s.id)} onFold={e.fold ? () => e.fold!(s.id) : undefined} />}</Tag>;
+}
+
+function Group({ id, children }: { id: string; children: ReactNode }) {
+  const e = useEdit();
+  const d = useDroppable({ id: `g:${id}`, disabled: !e });
+  return e ? <div ref={d.setNodeRef} className={d.isOver ? "pf-ed-over" : undefined}>{children}</div> : <>{children}</>;
 }
 
 function Socials({ c }: { c: PortfolioContent }) {
@@ -116,15 +179,18 @@ function Socials({ c }: { c: PortfolioContent }) {
   );
 }
 
+/** Practice-verified marks on or off for the whole portfolio (theme.verified). */
+const Verified = createContext(true);
+
 /** Section anchor ids are unique per rendered portfolio (the gallery shows several at once). */
 const Uid = createContext("pf");
 const useAnchor = () => { const u = useContext(Uid); return (id: string) => `${u}-${id}`; };
 
-const sectionsOf = (c: PortfolioContent) => visible(c.sections).filter((s) => visible(s.items).length || visible(s.subsections).length);
+const sectionsOf = (c: PortfolioContent, editing = false) => (editing ? c.sections : visible(c.sections).filter((s) => visible(s.items).length || visible(s.subsections).length));
 
 // ---------------------------------------------------------------- layouts
 function Split({ c, embedded }: { c: PortfolioContent; embedded?: boolean }) {
-  const secs = sectionsOf(c);
+  const secs = sectionsOf(c, !!useEdit());
   const a = useAnchor();
   const [active, setActive] = useState<string | undefined>(secs[0]?.id);
   useEffect(() => {
@@ -136,17 +202,19 @@ function Split({ c, embedded }: { c: PortfolioContent; embedded?: boolean }) {
   return (
     <div className="pf-split">
       <aside className="pf-split-aside">
-        <h1>{c.name}</h1>
-        {c.headline && <div className="pf-headline">{c.headline}</div>}
-        {c.pitch && <p className="pf-pitch">{c.pitch}</p>}
+        <h1><Name c={c} /></h1>
+        <Headline c={c} />
+        <Pitch c={c} />
         <nav className="pf-nav" aria-label="Sections">
           {secs.map((s) => <a key={s.id} href={`#${a(s.id)}`} aria-current={active === s.id} onClick={embedded ? (e) => { e.preventDefault(); document.getElementById(a(s.id))?.scrollIntoView({ behavior: "smooth", block: "start" }); } : undefined}>{s.title}</a>)}
         </nav>
         <Socials c={c} />
       </aside>
       <main className="pf-split-main">
-        {c.stats.length > 0 && <Stats c={c} />}
-        {secs.map((s) => <section key={s.id} id={a(s.id)} data-sec={s.id} aria-label={s.title} className="pf-reveal"><h2 className="pf-sechead pf-label">{s.title}</h2><Body s={s} /></section>)}
+        <Stats c={c} />
+        <SortSections ids={secs.map((s) => s.id)}>
+          {secs.map((s) => <section key={s.id} id={a(s.id)} data-sec={s.id} aria-label={s.title} className={`pf-reveal${s.hidden ? " pf-ed-hidden" : ""}`}><SecTitle s={s} as="h2" className="pf-sechead pf-label" /><Body s={s} /></section>)}
+        </SortSections>
       </main>
     </div>
   );
@@ -154,16 +222,19 @@ function Split({ c, embedded }: { c: PortfolioContent; embedded?: boolean }) {
 
 function Column({ c, footer }: { c: PortfolioContent; footer?: ReactNode }) {
   const a = useAnchor();
+  const secs = sectionsOf(c, !!useEdit());
   return (
     <div className="pf-column">
       <header className="pf-reveal">
-        <h1>{c.name}</h1>
-        {c.headline && <div className="pf-headline">{c.headline}</div>}
-        {c.pitch && <p className="pf-pitch">{c.pitch}</p>}
+        <h1><Name c={c} /></h1>
+        <Headline c={c} />
+        <Pitch c={c} />
         <div style={{ marginTop: 18 }}><Socials c={c} /></div>
         <Stats c={c} />
       </header>
-      {sectionsOf(c).map((s) => <section key={s.id} id={a(s.id)} className="pf-reveal"><span className="pf-label">{s.title}</span><Body s={s} /></section>)}
+      <SortSections ids={secs.map((s) => s.id)}>
+        {secs.map((s) => <section key={s.id} id={a(s.id)} className={`pf-reveal${s.hidden ? " pf-ed-hidden" : ""}`}><SecTitle s={s} className="pf-label" /><Body s={s} /></section>)}
+      </SortSections>
       {footer && <footer>{footer}</footer>}
     </div>
   );
@@ -171,21 +242,25 @@ function Column({ c, footer }: { c: PortfolioContent; footer?: ReactNode }) {
 
 function Editorial({ c, footer }: { c: PortfolioContent; footer?: ReactNode }) {
   const a = useAnchor();
+  const editing = !!useEdit();
+  const secs = sectionsOf(c, editing);
   return (
     <div className="pf-editorial">
       <header className="pf-reveal">
-        <h1>{c.name}</h1>
-        {c.headline && <div className="pf-headline">{c.headline}</div>}
-        {c.pitch && <p className="pf-pitch">{c.pitch}</p>}
+        <h1><Name c={c} /></h1>
+        <Headline c={c} />
+        <Pitch c={c} />
         <div className="pf-meta"><Socials c={c} /></div>
       </header>
-      {c.stats.length > 0 && <Stats c={c} />}
-      {sectionsOf(c).map((s, i) => (
-        <section key={s.id} id={a(s.id)} className="pf-ed-section pf-reveal">
-          <div className="pf-ed-label"><span className="pf-ed-num">{String(i + 1).padStart(2, "0")}</span><h2 className="pf-ed-title">{s.title}</h2></div>
-          <div><Body s={s} /></div>
-        </section>
-      ))}
+      {(c.stats.length > 0 || editing) && <Stats c={c} />}
+      <SortSections ids={secs.map((s) => s.id)}>
+        {secs.map((s, i) => (
+          <section key={s.id} id={a(s.id)} className={`pf-ed-section pf-reveal${s.hidden ? " pf-ed-hidden" : ""}`}>
+            <div className="pf-ed-label"><span className="pf-ed-num">{String(i + 1).padStart(2, "0")}</span><SecTitle s={s} as="h2" className="pf-ed-title" /></div>
+            <div><Body s={s} /></div>
+          </section>
+        ))}
+      </SortSections>
       {footer && <div style={{ paddingTop: 40 }}>{footer}</div>}
     </div>
   );
@@ -207,7 +282,8 @@ function Cover({ it, accent }: { it: PItem; accent: string }) {
 
 function Gallery({ c, footer }: { c: PortfolioContent; footer?: ReactNode }) {
   const a = useAnchor();
-  const secs = sectionsOf(c);
+  const { e, up } = useUp();
+  const secs = sectionsOf(c, !!e);
   const projects = secs.find((s) => s.kind === "projects");
   const rest = secs.filter((s) => s !== projects);
   const left = rest.filter((s) => ["experience", "about", "custom"].includes(s.kind));
@@ -215,30 +291,36 @@ function Gallery({ c, footer }: { c: PortfolioContent; footer?: ReactNode }) {
   return (
     <div className="pf-gallery">
       <header className="pf-reveal">
-        <div><h1>{c.name}</h1>{c.headline && <div className="pf-headline">{c.headline}</div>}</div>
-        <div style={{ display: "grid", gap: 16 }}>{c.pitch && <p className="pf-pitch">{c.pitch}</p>}<Socials c={c} /></div>
+        <div><h1><Name c={c} /></h1><Headline c={c} /></div>
+        <div style={{ display: "grid", gap: 16 }}><Pitch c={c} /><Socials c={c} /></div>
       </header>
-      {c.stats.length > 0 && <Stats c={c} />}
+      <Stats c={c} />
       {projects && (
         <section id={a(projects.id)}>
-          <span className="pf-label">{projects.title}</span>
+          <SecTitle s={projects} className="pf-label" />
+          <SortList ids={shown(projects.items, !!e).map((x) => x.id)} grid>
           <div className="pf-grid">
-            {visible(projects.items).map((it, i) => (
-              <article key={it.id} className={`pf-card pf-reveal${i === 0 ? " wide" : ""}`}>
+            {shown(projects.items, !!e).map((it, i) => (
+              <EdItem key={it.id} id={it.id} as="article" hidden={it.hidden} className={`pf-card pf-reveal${i === 0 ? " wide" : ""}`}>
                 <Cover it={it} accent={c.theme.accent} />
                 <div className="pf-card-body">
-                  <h3>{it.url ? <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">{it.title}<span className="pf-arrow" aria-hidden>↗</span></a> : it.title}{it.value && <span className="pf-row-value">{it.value}</span>}</h3>
-                  {it.description && <p className="pf-muted" style={{ fontSize: 14 }}>{it.description}</p>}
-                  {it.tags.length > 0 && <div className="pf-tags">{it.tags.slice(0, 4).map((t) => <span key={t} className="pf-tag">{t}</span>)}</div>}
+                  <h3>{it.url && !e ? <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">{it.title}<span className="pf-arrow" aria-hidden>↗</span></a> : <T v={it.title} on={(v) => up(it.id, { title: v })} placeholder="Project" />}{(it.value || e) && <span className="pf-row-value"><T v={it.value} on={(v) => up(it.id, { value: v || undefined })} placeholder="note" /></span>}</h3>
+                  {(it.description || e) && <p className="pf-muted" style={{ fontSize: 14 }}><T v={it.description} on={(v) => up(it.id, { description: v || undefined })} placeholder="One line about it." multiline /></p>}
+                  {e ? <div className="pf-tags"><span className="pf-tag"><T v={it.tags.join(", ")} on={(v) => up(it.id, { tags: v.split(",").map((x) => x.trim()).filter(Boolean) })} placeholder="tags" /></span></div> : it.tags.length > 0 && <div className="pf-tags">{it.tags.slice(0, 4).map((t) => <span key={t} className="pf-tag">{t}</span>)}</div>}
                 </div>
-              </article>
+              </EdItem>
             ))}
           </div>
+          </SortList>
+          <AddHere section={projects.id} label="project" />
         </section>
       )}
       <section className="pf-two">
-        <div style={{ display: "grid", gap: 56, alignContent: "start" }}>{left.map((s) => <div key={s.id} id={a(s.id)}><span className="pf-label" style={{ display: "block", marginBottom: 14 }}>{s.title}</span><Body s={s} /></div>)}</div>
-        <div style={{ display: "grid", gap: 56, alignContent: "start" }}>{right.map((s) => <div key={s.id} id={a(s.id)}><span className="pf-label" style={{ display: "block", marginBottom: 14 }}>{s.title}</span><Body s={s} /></div>)}</div>
+        {[left, right].map((col, k) => (
+          <SortSections key={k} ids={col.map((s) => s.id)}>
+            <div style={{ display: "grid", gap: 56, alignContent: "start" }}>{col.map((s) => <div key={s.id} id={a(s.id)} className={s.hidden ? "pf-ed-hidden" : undefined}><SecTitle s={s} className="pf-label pf-label-block" /><Body s={s} /></div>)}</div>
+          </SortSections>
+        ))}
       </section>
       {footer && <div style={{ marginTop: 80 }}>{footer}</div>}
     </div>
@@ -246,7 +328,7 @@ function Gallery({ c, footer }: { c: PortfolioContent; footer?: ReactNode }) {
 }
 
 // ---------------------------------------------------------------- the frame
-export function PortfolioView({ content: c, layout, mode, embedded, showToggle, footer, motion = true }: ViewProps) {
+export function PortfolioView({ content: c, layout, mode, embedded, showToggle, footer, motion = true, edit }: ViewProps) {
   const sys = useSystemMode();
   const [pick, setPick] = useState<"system" | Mode | null>(null);
   const themeMode = pick ?? c.theme.mode;
@@ -258,9 +340,12 @@ export function PortfolioView({ content: c, layout, mode, embedded, showToggle, 
     return () => window.removeEventListener("beforeprint", open);
   }, []);
   const style = useMemo(() => ({ "--accent": c.theme.accent || DEFAULT_ACCENT } as CSSProperties), [c.theme.accent]);
-  const empty = !sectionsOf(c).length && !c.pitch;
+  const empty = !edit && !sectionsOf(c).length && !c.pitch;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
+    <EditCtx.Provider value={edit ?? null}>
+    <EditDnd>
+    <Verified.Provider value={c.theme.verified}>
     <Uid.Provider value={`pf${uid}`}>
     <div className={`pf ${serif.variable}${embedded ? " pf-embedded" : ""}`} data-mode={m} data-layout={lay} data-type={c.theme.typography} data-motion={motion ? "on" : "off"} style={style}>
       {showToggle && (
@@ -277,6 +362,9 @@ export function PortfolioView({ content: c, layout, mode, embedded, showToggle, 
       </div>
     </div>
     </Uid.Provider>
+    </Verified.Provider>
+    </EditDnd>
+    </EditCtx.Provider>
   );
 }
 
