@@ -7,8 +7,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, GitBranch, History, Laptop, Link2, Redo2, RefreshCw, Smartphone, Undo2 } from "lucide-react";
 import { initDocs, useDocs, useVersions } from "@/lib/career/docs";
-import { COAT } from "@/lib/cat/coat";
-import { ACCENTS, CAT_BEHAVIOURS, CAT_COATS, normalize, type Layout, type PortfolioContent, type Typography } from "@/lib/portfolio/model";
+import { ACCENTS, normalize, type Layout, type PortfolioContent, type Typography } from "@/lib/portfolio/model";
 import { setTheme } from "@/lib/portfolio/edit";
 import { applyVerified } from "@/lib/portfolio/verify";
 import { useProfile } from "@/lib/profile/useProfile";
@@ -17,6 +16,7 @@ import { asP, pVersionsOf, renamePortfolio, saveVersion, setDraft, type PDoc } f
 import { Button, cn } from "@/components/ui";
 import { LAYOUTS, PortfolioView } from "./View";
 import { ContentPanel } from "./ContentPanel";
+import { CatOptions } from "./CatOptions";
 import { AMBIENCES } from "./Ambience";
 import { AddSourcePanel, ChatPanel, StatsPanel, SummaryPanel } from "./AiPanels";
 import { BaseUpdatesPanel, openPanel, ProfileUpdatesPanel, SharePanel, useBaseChanges, useProfileUpdates, VariantsPanel, VersionsPanel } from "./Panels";
@@ -81,16 +81,7 @@ function DesignPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioConten
       </div>
       <div className={row}>
         <div className="eyebrow">The cat</div>
-        <label className="flex items-start gap-2.5 text-[13px]"><input type="checkbox" checked={t.cat.on} onChange={(e) => th({ cat: { ...t.cat, on: e.target.checked } })} className="mt-1 accent-[var(--color-accent)]" /><span><span className="font-semibold">Show a cat on this portfolio</span><span className="block text-[12px] text-mute">A small single-line cat that wanders, naps and swats at the cursor. It is being redrawn from scratch and arrives in a later update; your choice ({t.cat.on ? "on" : "off"}, {t.cat.behaviours.length} of {CAT_BEHAVIOURS.length} behaviours) is saved with the portfolio.</span></span></label>
-        {t.cat.on && (
-          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px]" role="radiogroup" aria-label="Cat coat">
-            <span className="mr-1 text-mute">Coat</span>
-            {CAT_COATS.map((k) => {
-              const on = (t.cat.coat ?? "none") === k;
-              return <button key={k} role="radio" aria-checked={on} onClick={() => th({ cat: { ...t.cat, coat: k } })} className={cn("inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5", on ? "border-accent/60 bg-accent/10 text-text" : "border-line text-mute hover:text-text")}>{k !== "none" && <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: `linear-gradient(135deg, ${COAT[k].base} 55%, ${COAT[k].mark} 55%)` }} />}{COAT[k].name}</button>;
-            })}
-          </div>
-        )}
+        <CatOptions cat={t.cat} accent={t.accent} set={(cat) => th({ cat })} />
       </div>
     </div>
   );

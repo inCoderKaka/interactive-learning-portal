@@ -139,9 +139,10 @@ export function clip(name: Behaviour, rand: () => number = Math.random, ctx: { r
 }
 
 /** Picks the next behaviour: equal chances among the enabled ones, never the same twice in a row. Run and stretch are
- * never picked (run only follows a click; stretch only follows sleep). */
-export function pickNext(enabled: readonly Behaviour[], last: Behaviour | null, rand: () => number = Math.random): Behaviour {
-  const pool = enabled.filter((b) => b !== last && b !== "run" && b !== "stretch" && b !== "swat" && b !== "stand");
+ * never picked (run only follows a click; stretch only follows sleep). Scratching needs an edge to scratch, so away
+ * from one (`nearEdge: false`) it's left out. */
+export function pickNext(enabled: readonly Behaviour[], last: Behaviour | null, rand: () => number = Math.random, ctx: { nearEdge?: boolean } = {}): Behaviour {
+  const pool = enabled.filter((b) => b !== last && b !== "run" && b !== "stretch" && b !== "swat" && b !== "stand" && !(b === "scratch" && ctx.nearEdge === false));
   if (!pool.length) return enabled[0] ?? "sit";
   return pool[Math.floor(rand() * pool.length) % pool.length];
 }

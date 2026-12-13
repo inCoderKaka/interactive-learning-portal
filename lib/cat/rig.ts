@@ -386,7 +386,7 @@ function strokeOf(l: Line, scale: number): string {
 
 function details(s: Skeleton): Line[] {
   const f = s.headF, H = (x: number, y: number) => toWorld(f, [x, y]);
-  const p = s.pose, eye = clamp(p.eye ?? 1, 0, 1), jaw = p.jaw ?? 0, ears = p.ears ?? 0;
+  const p = s.pose, jaw = p.jaw ?? 0, ears = p.ears ?? 0;
   const out: Line[] = [];
   // nose leather, the line down to the mouth, the lip
   out.push({ pts: [H(3.0, -0.38), H(3.36, -0.55), H(3.5, -0.88)], w: 0.24, taper: [0.4, 0.2] });

@@ -1,6 +1,7 @@
 "use client";
 // The portfolio renderer (req6 P2, P3, P9, P14): one component for the editor preview, the layout gallery and the
 // public page, so what you edit is what visitors get. Four layouts share the same section renderers.
+import { PortfolioCat } from "@/components/cat/PortfolioCat";
 import "./portfolio.css";
 import { Newsreader } from "next/font/google";
 import { createContext, useContext, useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
@@ -355,6 +356,8 @@ export function PortfolioView({ content: c, layout, mode, embedded, showToggle, 
           {([["light", Sun], ["system", Monitor], ["dark", Moon]] as const).map(([k, I]) => <button key={k} aria-pressed={(pick ?? c.theme.mode) === k} aria-label={`${k} theme`} title={k === "system" ? "Match my device" : `${k[0].toUpperCase()}${k.slice(1)}`} onClick={() => setPick(k)}><I size={14} /></button>)}
         </div>
       )}
+      {/* the cat walks along the bottom of the window on the full page (not in the editor, thumbnails or the gallery) */}
+      {!embedded && !thumb && motion && <PortfolioCat cat={c.theme.cat} dark={m === "dark"} />}
       <Ambience kind={thumb ? "none" : c.theme.ambience} dark={m === "dark"} accent={c.theme.accent || DEFAULT_ACCENT} embedded={embedded} motion={motion} parallax={c.theme.parallax} />
       <div className="pf-c">
       {empty ? (

@@ -112,3 +112,13 @@ test("running: every leg reaches its paw without stretching a bone", () => {
     }
   }
 });
+
+test("scratching is only picked near an edge of the window", () => {
+  const all = ["walk", "sit", "scratch", "groom"] as const;
+  let r = 0; const rand = () => (r = (r + 0.137) % 1);
+  for (let i = 0; i < 400; i++) assert.notEqual(pickNext(all, null, rand, { nearEdge: false }), "scratch");
+  const seen = new Set(Array.from({ length: 400 }, () => pickNext(all, null, rand, { nearEdge: true })));
+  assert.ok(seen.has("scratch"));
+  // if scratching is all that's enabled, it still does something
+  assert.ok(["scratch", "sit"].includes(pickNext(["scratch"], null, rand, { nearEdge: false })));
+});
