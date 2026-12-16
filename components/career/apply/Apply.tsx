@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowDownToLine, ArrowLeft, BookOpen, CalendarPlus, Check, Circle, CircleDot, Columns3, ExternalLink, GitBranch, LayoutTemplate, List, Loader2, Mic, Pencil, Plus, Search, Sparkles, Star, Trash2, X } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, BarChart3, BookOpen, CalendarPlus, Check, Circle, CircleDot, Columns3, ExternalLink, GitBranch, LayoutTemplate, List, Loader2, Mic, Pencil, Plus, Search, Sparkles, Star, Trash2, X } from "lucide-react";
 import { useLinks } from "@/components/portfolio/List";
 import { asP, freezeVersion, isLive, portfoliosOf, pVersionsOf, shareUrl } from "@/lib/portfolio/store";
 import { portfolioText, type PortfolioContent } from "@/lib/portfolio/model";
@@ -41,6 +41,8 @@ import { StateControl, Timeline } from "./State";
 import { calendarFile, DueStrip, NextChip } from "./Steps";
 import { PaceLine } from "./Pace";
 import { Board } from "./Board";
+import { Insights } from "./Insights";
+import { Rounds } from "./Debrief";
 import { QuickAdd } from "./QuickAdd";
 import { currentState, groupOf } from "@/lib/career/apply/states";
 import { logApplied, runRules, toast } from "@/lib/career/apply/actions";
@@ -65,7 +67,7 @@ const TargetBadge = () => (
 
 type Filter = "all" | "todo" | "applied" | "targets" | "closed";
 const FILTERS: [Filter, string][] = [["all", "All"], ["todo", "Not applied yet"], ["applied", "Applied"], ["targets", "Target roles"], ["closed", "Closed"]];
-type View = "list" | "board";
+type View = "list" | "board" | "insights";
 const VIEW_KEY = "ascent:career:apply-view";
 
 function Jobs() {
@@ -74,16 +76,19 @@ function Jobs() {
   const rows = useApplications((s) => s.rows);
   const docs = useDocs((s) => s.rows);
   const router = useRouter();
+  const params = useSearchParams();
   const [filter, setFilter] = useState<Filter>("all");
   const [view, setViewState] = useState<View>("list");
-  useEffect(() => { if (localStorage.getItem(VIEW_KEY) === "board") setViewState("board"); }, []);
-  const setView = (v: View) => { setViewState(v); localStorage.setItem(VIEW_KEY, v); };
+  const [only, setOnly] = useState<{ ids: string[]; label: string } | null>(null);
+  useEffect(() => { const v = params.get("view") ?? localStorage.getItem(VIEW_KEY); if (v === "board" || v === "insights") setViewState(v); }, [params]);
+  const setView = (v: View) => { setViewState(v); setOnly(null); localStorage.setItem(VIEW_KEY, v); };
+  const showIds = (ids: string[], label: string) => { setOnly({ ids, label }); setViewState("list"); setFilter("all"); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const today = todayISO();
   const group = useMemo(() => (j: Job) => groupOf(currentState(j, cfg.states), cfg.states), [cfg.states]);
   const target = useMemo(() => (j: Job) => isTargetRole(j, today, (st) => cfg.states.find((x) => x.id === st)?.group), [cfg.states, today]);
   const all = useMemo(() => Object.values(rows).filter((j) => !j.deleted).sort((a, b) => Number(target(b)) - Number(target(a)) || Number(group(a) === "closed") - Number(group(b) === "closed") || (b.appliedOn ?? "9999").localeCompare(a.appliedOn ?? "9999") || b.created - a.created), [rows, target, group]);
   const match = (f: Filter, j: Job) => { const g = group(j); return f === "all" ? true : f === "todo" ? g === "saved" : f === "applied" ? g === "open" || g === "active" || g === "won" : f === "targets" ? target(j) : g === "closed"; };
-  const shown = all.filter((j) => match(filter, j));
+  const shown = all.filter((j) => (only ? only.ids.includes(j.id) : match(filter, j)));
   const count = (f: Filter) => all.filter((j) => match(f, j)).length;
   const add = () => openDrawer("Add a job", <AddJob onDone={(id) => router.push(`/career/applications?job=${id}`)} />, true);
   if (!ready) return <div className="grid h-40 place-items-center text-sm text-faint animate-pulse-soft">Loading…</div>;
@@ -104,7 +109,14 @@ function Jobs() {
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            {view === "list" && (
+            {view === "list" && only && (
+              <div className="flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/5 px-3 py-1.5 text-[12.5px]">
+                Showing {only.ids.length} job{only.ids.length === 1 ? "" : "s"}: {only.label}
+                <button onClick={() => setOnly(null)} className="text-accent hover:underline">Show all</button>
+                <button onClick={() => { setOnly(null); setView("insights"); }} className="text-mute hover:text-text">Back to insights</button>
+              </div>
+            )}
+            {view === "list" && !only && (
               <div className="flex flex-wrap gap-1 rounded-lg border border-line p-1" role="tablist" aria-label="Show">
                 {FILTERS.filter(([f]) => f === "all" || count(f) > 0).map(([f, label]) => (
                   <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)} className={cn("rounded-md px-2.5 py-1 text-[12.5px]", filter === f ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{label}<span className="num ml-1.5 text-faint">{count(f)}</span></button>
@@ -112,12 +124,12 @@ function Jobs() {
               </div>
             )}
             <div className="ml-auto flex gap-1 rounded-lg border border-line p-1" role="tablist" aria-label="View">
-              {([["list", "List", List], ["board", "Board", Columns3]] as const).map(([v, label, Icon]) => (
+              {([["list", "List", List], ["board", "Board", Columns3], ["insights", "Insights", BarChart3]] as const).map(([v, label, Icon]) => (
                 <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={cn("inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12.5px]", view === v ? "bg-panel2 text-text" : "text-mute hover:text-text")}><Icon size={13} />{label}</button>
               ))}
             </div>
           </div>
-          {view === "board" ? <Board jobs={all} /> : !shown.length ? <p className="text-sm text-mute">Nothing here.</p> : (
+          {view === "insights" ? <Insights jobs={all} show={showIds} /> : view === "board" ? <Board jobs={all} /> : !shown.length ? <p className="text-sm text-mute">Nothing here.</p> : (
             <div className="overflow-x-auto rounded-xl border border-line">
               <table className="w-full min-w-[900px] text-[13px]">
                 <thead><tr className="border-b border-line bg-panel text-left text-[11.5px] text-mute">
@@ -287,6 +299,7 @@ function JobView({ id }: { id: string }) {
             <h3 className="font-medium">History</h3>
             <Timeline j={j} />
           </section>
+          <Rounds j={j} />
           <Details facts={Object.values(facts)} />
           <Answers jd={j.jd ?? ""} company={j.company} aiOn={aiReady(settings)} />
         </div>
