@@ -115,3 +115,10 @@ export async function reviewSummary(s: Settings, o: { week: string; done: number
     [{ role: "user", content: `WEEK FROM: ${o.week}\nAPPLIED: ${o.done} of a target of ${o.target}\nMOVES: ${o.moves.join(", ") || "none"}\nSTEPS DUE NEXT WEEK: ${o.dueNext}\nRULE-BASED SUGGESTIONS: ${o.suggestions.join(" | ") || "none"}` }], { signal });
   return out.trim();
 }
+
+/** A short referral ask to someone you know (req8 feature 7). Copy-only: Ascent never sends anything. */
+export async function draftReferralAsk(s: Settings, o: { name: string; relation: string; company: string; role: string; link?: string; facts: string[]; fit?: string; me?: string }, signal?: AbortSignal): Promise<string> {
+  const out = await runTask(s, "career.outreach", "You write a short LinkedIn or email message from a software engineer asking someone they know for a referral. Under 120 words. Warm, direct, easy to say no to. Mention the role and link, and at most three reasons the candidate fits, taken only from the facts given (never invent). No subject line, no flattery, no exclamation marks. End with the candidate's name if given. Return only the message.",
+    [{ role: "user", content: `TO: ${o.name} (${o.relation})\nCOMPANY: ${o.company}\nROLE: ${o.role}\nLINK: ${o.link ?? "-"}\nCANDIDATE FACTS:\n${o.facts.map((f) => `- ${f}`).join("\n") || "-"}\nFIT: ${o.fit ?? "-"}\nCANDIDATE NAME: ${o.me || "-"}` }], { signal });
+  return out.trim();
+}

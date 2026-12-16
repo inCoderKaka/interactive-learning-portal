@@ -9,7 +9,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, BookOpen, Check, Clock, ExternalLink, Loader2, MapPin, Plus, RefreshCw, Rss, Search, Star, X } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Clock, ExternalLink, Loader2, MapPin, Plus, RefreshCw, Rss, Search, Star, Users, X } from "lucide-react";
+import { useContacts } from "@/lib/career/contactsStore";
+import { contactsAt } from "@/lib/career/referrals";
 import { useStore } from "@/lib/store";
 import { useCareerConfig } from "@/lib/career/useConfig";
 import type { CareerPrefs, FindPrefs } from "@/lib/career/config";
@@ -81,7 +83,7 @@ function WeekChip() {
 
 // ---------------------------------------------------------------- Up next
 
-type Item = Candidate & { lead?: Lead; job?: Application; link?: string; location?: string; missing?: string[] };
+type Item = Candidate & { lead?: Lead; job?: Application; link?: string; location?: string; missing?: string[]; contactName?: string };
 const PICKS_KEY = "ascent:career:picks";
 
 function useItems(): Item[] {
@@ -89,7 +91,11 @@ function useItems(): Item[] {
   const leads = useLeads((s) => s.rows);
   const jobs = useApplications((s) => s.rows);
   const docs = useDocs((s) => s.rows);
+  const people = useContacts((s) => s.rows);
+  useEffect(() => { useContacts.getState().init(); }, []);
   return useMemo(() => {
+    const contactsList = Object.values(people);
+    const who = (company: string) => contactsAt(company, contactsList)[0]?.name;
     const today = dayOf(Date.now());
     const follow = cfg.find.follow;
     const rank = (companyId?: string, name?: string) => { const id = companyId ?? COMPANIES.find((c) => c.name.toLowerCase() === (name ?? "").trim().toLowerCase())?.id; const i = id ? follow.indexOf(id) : -1; return i >= 0 ? i : undefined; };
@@ -99,16 +105,16 @@ function useItems(): Item[] {
     for (const l of Object.values(leads)) {
       if (l.deleted || !(l.status === "new" || (l.status === "snoozed" && (l.snoozeUntil ?? "") <= today))) continue;
       const b = fit(l.jd);
-      out.push({ key: `lead:${l.id}`, kind: "lead", company: l.company, role: l.role, postedAt: l.postedAt, created: l.seenAt, fitPct: b?.pct, missing: b?.missing, companyRank: rank(l.companyId, l.company), followed: follow.length, lead: l, link: l.link, location: l.location });
+      out.push({ key: `lead:${l.id}`, kind: "lead", company: l.company, role: l.role, postedAt: l.postedAt, created: l.seenAt, fitPct: b?.pct, missing: b?.missing, companyRank: rank(l.companyId, l.company), followed: follow.length, lead: l, link: l.link, location: l.location, contactName: who(l.company), contact: !!who(l.company) });
     }
     for (const j of Object.values(jobs)) {
       if (j.deleted || groupOf(currentState(j, cfg.states), cfg.states) !== "saved") continue;
       const b = fit(j.jd);
-      out.push({ key: `job:${j.id}`, kind: "job", company: j.company, role: j.role, postedAt: j.postedAt ?? dayOf(j.created), created: j.created, fitPct: b?.pct ?? j.fit?.pct, missing: b?.missing ?? j.fit?.missing, companyRank: rank(undefined, j.company), followed: follow.length, job: j, link: j.link, location: j.location });
+      out.push({ key: `job:${j.id}`, kind: "job", company: j.company, role: j.role, postedAt: j.postedAt ?? dayOf(j.created), created: j.created, fitPct: b?.pct ?? j.fit?.pct, missing: b?.missing ?? j.fit?.missing, companyRank: rank(undefined, j.company), followed: follow.length, job: j, link: j.link, location: j.location, contactName: who(j.company), contact: !!who(j.company) });
     }
     return out;
     // docs: fit depends on your resumes
-  }, [leads, jobs, docs, cfg.find.follow, cfg.states]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [leads, jobs, docs, people, cfg.find.follow, cfg.states]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 function UpNext({ onCompanies, onSearch }: { onCompanies: () => void; onSearch: () => void }) {
@@ -236,6 +242,7 @@ function Meta({ i, today }: { i: Item; today: string }) {
       {i.postedAt && <span>{postedLabel(i.postedAt, today)}</span>}
       {i.fitPct !== undefined && <span className={cn(i.fitPct >= 60 ? "text-ok" : i.fitPct >= 35 ? "text-warn" : "text-bad")} title="How many of this posting's keywords your best resume already has">{i.fitPct}% keyword match</span>}
       {i.companyRank !== undefined && <span className="inline-flex items-center gap-0.5 text-warn"><Star size={10} />following</span>}
+      {i.contactName && <span className="inline-flex items-center gap-0.5 text-ok" title="Ask for a referral before applying: open the kit"><Users size={11} />{i.contactName.split(" ")[0]} can refer you</span>}
     </div>
   );
 }

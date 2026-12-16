@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowDownToLine, ArrowLeft, BarChart3, BookOpen, CalendarPlus, Check, Circle, CircleDot, Columns3, ExternalLink, GitBranch, LayoutTemplate, List, Loader2, Mic, Pencil, Plus, Search, Sparkles, Star, Trash2, X } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, BarChart3, BookOpen, CalendarPlus, Check, Circle, CircleDot, Columns3, ExternalLink, GitBranch, LayoutTemplate, List, Loader2, Mic, Pencil, Plus, Search, Sparkles, Star, Trash2, Users, X } from "lucide-react";
 import { useLinks } from "@/components/portfolio/List";
 import { asP, freezeVersion, isLive, portfoliosOf, pVersionsOf, shareUrl } from "@/lib/portfolio/store";
 import { portfolioText, type PortfolioContent } from "@/lib/portfolio/model";
@@ -43,6 +43,7 @@ import { PaceLine } from "./Pace";
 import { Board } from "./Board";
 import { Insights } from "./Insights";
 import { Rounds } from "./Debrief";
+import { openPeople, ReferralCard } from "./Referrals";
 import { QuickAdd } from "./QuickAdd";
 import { currentState, groupOf } from "@/lib/career/apply/states";
 import { logApplied, runRules, toast } from "@/lib/career/apply/actions";
@@ -123,7 +124,8 @@ function Jobs() {
                 ))}
               </div>
             )}
-            <div className="ml-auto flex gap-1 rounded-lg border border-line p-1" role="tablist" aria-label="View">
+            <button onClick={openPeople} title="People who could refer you" className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-[12.5px] text-mute hover:text-text"><Users size={13} />People</button>
+            <div className="flex gap-1 rounded-lg border border-line p-1" role="tablist" aria-label="View">
               {([["list", "List", List], ["board", "Board", Columns3], ["insights", "Insights", BarChart3]] as const).map(([v, label, Icon]) => (
                 <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={cn("inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12.5px]", view === v ? "bg-panel2 text-text" : "text-mute hover:text-text")}><Icon size={13} />{label}</button>
               ))}
@@ -299,6 +301,7 @@ function JobView({ id }: { id: string }) {
             <h3 className="font-medium">History</h3>
             <Timeline j={j} />
           </section>
+          <ReferralCard j={j} />
           <Rounds j={j} />
           <Details facts={Object.values(facts)} />
           <Answers jd={j.jd ?? ""} company={j.company} aiOn={aiReady(settings)} />

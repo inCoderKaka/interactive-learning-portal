@@ -24,6 +24,15 @@ import { closeDrawer, openDrawer } from "../Drawer";
 import { inputClass } from "../FactForm";
 import { CopyButton } from "../Copy";
 import { openDebrief } from "./Debrief";
+import { openAsk, openPeople } from "./Referrals";
+import { useContacts } from "@/lib/career/contactsStore";
+import { contactsAt } from "@/lib/career/referrals";
+
+function ReferralStep({ j }: { j: Application }) {
+  const rows = useContacts((s) => s.rows);
+  const c = j.referral ? rows[j.referral.contactId] : contactsAt(j.company, Object.values(rows))[0];
+  return c ? <Button size="sm" onClick={() => openAsk(j, c)}>{j.referral?.status === "asked" ? `Nudge ${c.name.split(" ")[0]}` : `Ask ${c.name.split(" ")[0]}`}</Button> : <Button size="sm" onClick={openPeople}>Add someone who could refer you</Button>;
+}
 
 const title = (j: Application) => j.company || j.role || "Untitled job";
 
@@ -108,6 +117,7 @@ function StepAction({ j, st }: { j: Application; st: Step }) {
       {j.interviewAt && <button onClick={() => calendarFile(j, "Interview", j.interviewAt!)} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-mute hover:text-text"><CalendarPlus size={12} />Interview to calendar</button>}
     </div>
   );
+  if (st.kind === "referral") return <ReferralStep j={j} />;
   if (st.kind === "debrief") return <Button size="sm" onClick={() => openDebrief(j)}>Write the debrief</Button>;
   if (st.kind === "apply" || st.kind === "tailor") return <Link href={`/career/applications?job=${j.id}`} onClick={closeDrawer} className="text-[13px] text-accent hover:underline">Open the job: pick the best resume and log it</Link>;
   return null;

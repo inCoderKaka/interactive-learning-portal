@@ -32,5 +32,5 @@ for (const id of ["classic", "modern", "elegant", "accent"] as const) {
   const r = await cc.compile({ mainFilePath: "/main.typ", format: 1, diagnostics: "full" });
   const ms = Math.round(performance.now() - t0);
   if (r.result) fs.writeFileSync(`${OUT}/tpl-${id}.pdf`, r.result);
-  console.log(id, r.result ? `OK ${r.result.byteLength}B ${ms}ms` : "FAIL", JSON.stringify((r.diagnostics ?? []).map((d: any) => `${d.severity} ${d.range} ${d.message}`)).slice(0, 600));
+  console.log(id, r.result ? `OK ${r.result.byteLength}B ${ms}ms` : "FAIL", JSON.stringify(((r.diagnostics ?? []) as { severity?: string; range?: string; message?: string }[]).map((d) => `${d.severity} ${d.range} ${d.message}`)).slice(0, 600));
 }
