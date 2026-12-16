@@ -15,12 +15,14 @@ import { watchTargetMigration } from "@/lib/career/apply/migrate";
 import { PageHead, cn } from "@/components/ui";
 import { CareerDrawer } from "./Drawer";
 import { openImport } from "./Details";
+import { UndoToast } from "./UndoToast";
+import { useRuleRunner } from "@/lib/career/apply/actions";
 
 const TABS: { id: CareerTab; href: string; label: string }[] = [
   { id: "details", href: "/career", label: "My details" },
   { id: "resumes", href: "/career/resumes", label: "Resumes" },
   { id: "profiles", href: "/career/profiles", label: "Online profiles" },
-  { id: "apply", href: "/career/apply", label: "Apply" },
+  { id: "apply", href: "/career/applications", label: "Applications" },
   { id: "portfolio", href: "/career/portfolio", label: "Portfolio" },
 ];
 
@@ -38,7 +40,7 @@ function Checklist() {
   const steps: { label: string; done?: boolean; action?: () => void; href?: string; soon?: string }[] = [
     { label: "Import your details", done: imported, action: () => openImport() },
     { label: "Add your resume", done: hasResume, href: "/career/resumes" },
-    { label: "Add a job you want", done: hasJob, href: "/career/apply" },
+    { label: "Add a job you want", done: hasJob, href: "/career/applications" },
     { label: "Check LinkedIn", soon: "Online profiles tab, later" },
   ];
   if (hidden || !careerConfig().checklist) return null;
@@ -66,8 +68,9 @@ export function CareerShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const init = useFacts((s) => s.init);
   useEffect(() => { init(); initDocs(); return watchTargetMigration(); }, [init]);
+  useRuleRunner();
   // the portfolio editor takes the whole width: no header, checklist or tabs
-  if (/^\/career\/portfolio\/./.test(path)) return <>{children}<CareerDrawer /></>;
+  if (/^\/career\/portfolio\/./.test(path)) return <>{children}<CareerDrawer /><UndoToast /></>;
   const tabs = TABS.filter((t) => careerConfig().visibleTabs.includes(t.id));
   const active = tabs.find((t) => (t.href === "/career" ? path === "/career" : path.startsWith(t.href)))?.id;
   return (
@@ -85,6 +88,7 @@ export function CareerShell({ children }: { children: ReactNode }) {
       </nav>
       {children}
       <CareerDrawer />
+      <UndoToast />
     </div>
   );
 }

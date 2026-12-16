@@ -100,3 +100,11 @@ export async function draftAnswer(s: Settings, o: { question: string; jd: string
   const out = await runTask(s, "career.answer", "You draft a candidate's answer to a job application question. Use ONLY their facts and earlier answers; never invent. Be specific to the company and job. Plain, confident, under 120 words unless the question asks for more. Return only the answer.", [{ role: "user", content: `COMPANY: ${o.company || "(unknown)"}\nJOB: ${o.jd.slice(0, 3000) || "(none)"}\n\nFACTS:\n${factsDigest(o.facts)}\n\nEARLIER ANSWERS:\n${saved || "(none)"}\n\nQUESTION: ${o.question}` }], { signal });
   return out.trim();
 }
+
+/** A follow-up or thank-you note for one job (req8 feature 4). Copy-only: Ascent never sends anything. */
+export async function draftFollowUp(s: Settings, o: { kind: "follow_up" | "thank_you"; company: string; role: string; appliedOn?: string; interviewAt?: string; notes?: string; jd?: string; name?: string }, signal?: AbortSignal): Promise<string> {
+  const what = o.kind === "thank_you" ? "a thank-you note after an interview" : "a polite follow-up on an application with no reply yet";
+  const out = await runTask(s, "career.followup", `You write ${what} from a job candidate to a recruiter or interviewer. Under 110 words, warm and specific, no flattery, no exclamation marks, no made-up facts. If an interviewer's name appears in the notes, address them; otherwise "Hi there". End with the candidate's name if given. Return only the message, with a subject line first ("Subject: …").`,
+    [{ role: "user", content: `COMPANY: ${o.company}\nROLE: ${o.role}\nAPPLIED ON: ${o.appliedOn ?? "?"}\nINTERVIEW ON: ${o.interviewAt ?? "-"}\nNOTES: ${(o.notes ?? "").slice(0, 800) || "-"}\nCANDIDATE NAME: ${o.name || "-"}\nJOB (excerpt): ${(o.jd ?? "").slice(0, 1500) || "-"}` }], { signal });
+  return out.trim();
+}

@@ -82,7 +82,7 @@ export function TailorPanel({ docId }: { docId: string }) {
         <label className="grid gap-1 text-[12.5px] text-mute">Tailor to the job
           <JobSelect jobs={list} value={target?.id} onChange={(id) => setJob(doc, id)} className="px-3 py-2 text-sm" />
         </label>
-      ) : <p className="text-[13px] text-mute">No jobs yet: the AI will tailor for clarity only. Add the job, with its description, in Career → Apply to tailor to it.</p>}
+      ) : <p className="text-[13px] text-mute">No jobs yet: the AI will tailor for clarity only. Add the job, with its description, in Career → Applications to tailor to it.</p>}
       {target && <p className="text-[12.5px] text-mute">{missing.length} of {keywords.length} of the job&apos;s keywords are missing from this resume{missing.length ? `: ${missing.slice(0, 8).map((k) => k.term).join(", ")}${missing.length > 8 ? "…" : ""}` : ""}.</p>}
       <div className="grid gap-1.5">
         <span className="text-[12.5px] text-mute">How much to change</span>

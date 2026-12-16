@@ -149,9 +149,9 @@ export function CareerTab() {
         ) : <p className="text-[13px] text-faint">No jobs yet. Add them below or import a resume.</p>}
       </Card>
 
-      <Card title="Goals and job preferences" sub={<>Target roles are jobs in Career → Apply with an interview lined up. Also your company focus, apply facts and your plan. <Lock size={11} className="inline" /> = private: never in AI prompts, the portfolio or anything shared.</>}>
+      <Card title="Goals and job preferences" sub={<>Target roles are jobs in Career → Applications with an interview lined up. Also your company focus, apply facts and your plan. <Lock size={11} className="inline" /> = private: never in AI prompts, the portfolio or anything shared.</>}>
         <dl className="grid gap-2.5 text-[13px] sm:grid-cols-2">
-          <Pref k="Target roles" v={g.targets.join(", ")} href="/career/apply" />
+          <Pref k="Target roles" v={g.targets.join(", ")} href="/career/applications" />
           <Pref k="Company focus" v={g.companies.length ? `${g.companies.length} compan${g.companies.length === 1 ? "y" : "ies"}` : "Every company"} href="/settings#companies" />
           <Pref k="Plan finishes" v={g.planEnd ? `${new Date(g.planEnd).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })} · ${g.hoursPerWeek} h a week` : ""} href="/roadmap" />
           <Pref k="Locations" v={[g.locations, g.relocate && `relocate: ${g.relocate}`].filter(Boolean).join(" · ")} href="/career" />

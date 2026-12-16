@@ -136,6 +136,45 @@
       }
       if (el.required || el.getAttribute("aria-required") === "true") { left++; mark(el, false); }
     }
+    if (filled) watchForConfirmation(resume); // the frame that holds the form (embedded forms show their thank-you there)
     return { filled, left };
   };
+
+  // After a fill, watch this page for 10 minutes for a "thank you for applying" screen (Greenhouse, Lever, Ashby and
+  // many others show it in place). Then ask, in the page, whether to log the application in Ascent. Nothing is logged
+  // without your yes, and nothing is ever submitted for you.
+  const DONE = /thank(s| you) for (applying|your application|your interest)|application (has been )?(submitted|received|sent)|we('|’)ve received your application|successfully applied/i;
+  function watchForConfirmation(resume) {
+    if (window.__ascentWatch) return;
+    window.__ascentWatch = true;
+    const jobUrl = location.href, jobTitle = document.title;
+    const main = document.querySelector("main, [role=main], article, #content, .job-description, [class*=description]") || document.body;
+    const snippet = (main.innerText || "").slice(0, 4000);
+    const until = Date.now() + 10 * 60 * 1000;
+    const check = () => {
+      if (Date.now() > until) { obs.disconnect(); return; }
+      const head = [...document.querySelectorAll("h1, h2, h3, [role=alert], [class*=confirm], [class*=success], [class*=thank]")].map((e) => e.innerText).join(" ");
+      if (DONE.test(head) || DONE.test(location.href.replace(/[-_/]/g, " "))) { obs.disconnect(); offer(); }
+    };
+    const obs = new MutationObserver(() => { clearTimeout(obs.t); obs.t = setTimeout(check, 400); });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    function offer() {
+      if (document.getElementById("ascent-log")) return;
+      const box = document.createElement("div");
+      box.id = "ascent-log";
+      box.setAttribute("style", "position:fixed;right:16px;bottom:16px;z-index:2147483647;background:#10121a;color:#e9ebf4;border:1px solid #242838;border-radius:12px;padding:12px 14px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:300px");
+      box.innerHTML = '<div style="font-weight:600;margin-bottom:6px">Log this application in Ascent?</div><div style="color:#9096ad;font-size:12px;margin-bottom:10px">Ascent adds it to your applications with the resume you attached.</div>';
+      const yes = document.createElement("button"), no = document.createElement("button");
+      yes.textContent = "Yes, log it"; no.textContent = "No";
+      for (const [b, bg, fg] of [[yes, "#c8f547", "#0b1000"], [no, "#171a26", "#e9ebf4"]]) b.setAttribute("style", `font:inherit;border:1px solid #242838;background:${bg};color:${fg};border-radius:8px;padding:6px 10px;margin-right:6px;cursor:pointer`);
+      yes.onclick = () => chrome.storage.local.get("applied", ({ applied = [] }) => {
+        applied.push({ id: crypto.randomUUID(), url: jobUrl, title: jobTitle, jdSnippet: snippet, resumeDocId: resume?.id ?? null, at: Date.now() });
+        chrome.storage.local.set({ applied }, () => { box.innerHTML = '<div style="color:#5be49b">Saved. Open Ascent → Career → Applications to see it.</div>'; setTimeout(() => box.remove(), 4000); });
+      });
+      no.onclick = () => box.remove();
+      box.append(yes, no);
+      document.body.append(box);
+    }
+    check();
+  }
 })();

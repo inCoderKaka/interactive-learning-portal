@@ -1,7 +1,7 @@
 import type { DayLog, Item, Progress } from "./types";
 import { addDays, todayISO } from "./srs";
 
-export const XP = { topic: 40, E: 30, M: 50, H: 80, design: 100, mock: 150, review: 15, quiz: 5 };
+export const XP = { topic: 40, E: 30, M: 50, H: 80, design: 100, mock: 150, review: 15, quiz: 5, apply: 30 };
 
 export function xpFor(item: Item): number {
   if (item.kind === "topic") return XP.topic;

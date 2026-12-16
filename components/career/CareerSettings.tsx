@@ -1,12 +1,13 @@
 "use client";
-// Settings → Career (settings review §A, approved 2026-12-12): the eight career settings. Stored as the `career` pref;
+// Settings → Career (settings review §A, approved 2026-12-12; req8 states, rules and weekly target). Stored as the `career` pref;
 // lib/career/config.ts merges them over the defaults. Every row shows what it changes in plain words.
 
-import { ArrowDown, ArrowUp, Plus, RotateCcw, X } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useCareerConfig } from "@/lib/career/useConfig";
-import { DEFAULT_ATS, defaultsFor, pdfFileName, REGION_LABEL, STAGE_COLORS, type AtsRuleId, type AtsRules, type CareerPrefs, type Region } from "@/lib/career/config";
+import { DEFAULT_ATS, defaultsFor, pdfFileName, REGION_LABEL, type AtsRuleId, type AtsRules, type CareerPrefs, type Region } from "@/lib/career/config";
 import { Button, cn } from "@/components/ui";
+import { ApplicationSettings } from "./StateSettings";
 
 type Opt<T extends string> = { id: T; label: string; hint?: string };
 
@@ -61,9 +62,6 @@ export function CareerSettings() {
   const cfg = useCareerConfig();
   const set = (p: Partial<CareerPrefs>) => setSettings({ career: { ...prefs, ...p } });
   const setAts = <K extends AtsRuleId>(k: K, p: Partial<AtsRules[K]>) => set({ ats: { ...prefs.ats, [k]: { ...prefs.ats?.[k], ...p } } });
-  const stages = cfg.stages;
-  const setStages = (next: typeof stages) => set({ stages: next });
-  const move = (i: number, d: number) => { const n = [...stages]; const [x] = n.splice(i, 1); n.splice(i + d, 0, x); setStages(n); };
   const atsChanged = JSON.stringify(cfg.ats) !== JSON.stringify(DEFAULT_ATS);
 
   return (
@@ -105,29 +103,11 @@ export function CareerSettings() {
         </div>
       </Row>
 
-      <Row title="Application stages" sub="The stages in your application log. Applications in a removed stage show under the first one.">
-        <ul className="grid gap-1.5">
-          {stages.map((st, i) => (
-            <li key={st.id} className="flex items-center gap-2">
-              <button aria-label={`Colour of ${st.label || "this stage"}: click to change`} title="Click to change the colour"
-                onClick={() => setStages(stages.map((x) => (x.id === st.id ? { ...x, color: STAGE_COLORS[(STAGE_COLORS.indexOf(x.color) + 1) % STAGE_COLORS.length] } : x)))}
-                className="h-4 w-4 shrink-0 rounded-full ring-2 ring-transparent transition hover:ring-line" style={{ background: st.color }} />
-              <input aria-label={`Stage ${i + 1} name`} className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-bg px-2.5 text-[13px] outline-none focus:border-accent/60" value={st.label} onChange={(e) => setStages(stages.map((x) => (x.id === st.id ? { ...x, label: e.target.value } : x)))} />
-              <button aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)} className="rounded p-1 text-faint hover:text-text disabled:opacity-30"><ArrowUp size={14} /></button>
-              <button aria-label="Move down" disabled={i === stages.length - 1} onClick={() => move(i, 1)} className="rounded p-1 text-faint hover:text-text disabled:opacity-30"><ArrowDown size={14} /></button>
-              <button aria-label={`Remove ${st.label}`} disabled={stages.length <= 1} onClick={() => setStages(stages.filter((x) => x.id !== st.id))} className="rounded p-1 text-faint hover:text-bad disabled:opacity-30"><X size={14} /></button>
-            </li>
-          ))}
-        </ul>
-        <div className="flex gap-2">
-          <Button size="sm" disabled={stages.length >= 10} onClick={() => setStages([...stages, { id: `s-${Date.now().toString(36)}`, label: "New stage", color: STAGE_COLORS[stages.length % STAGE_COLORS.length] }])}><Plus size={13} />Add a stage</Button>
-          {prefs.stages && <Button size="sm" variant="ghost" onClick={() => set({ stages: undefined })}><RotateCcw size={13} />Reset</Button>}
-        </div>
-      </Row>
+      <ApplicationSettings />
 
       <Row title="Apply Helper extension: answers you type" sub="When you type a long answer into a job form, the extension can keep it on your device so Ascent can offer to save it.">
         <Seg label="Remember typed answers" value={cfg.extRemember} onChange={(extRemember) => set({ extRemember })} options={[{ id: "ask", label: "Remember, and ask me to save" }, { id: "never", label: "Never remember" }]} />
-        <p className="text-[12px] text-faint">Takes effect the next time you press “Send my details” in Apply.</p>
+        <p className="text-[12px] text-faint">Takes effect the next time you press “Send my details” in Applications.</p>
       </Row>
 
       <Row id="ats" title="ATS checks" sub="The checks the resume studio runs on your compiled PDF. Strong defaults; change any rule or its limit.">

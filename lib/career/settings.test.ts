@@ -17,9 +17,13 @@ test("career prefs merge over region defaults", () => {
   assert.equal(us.importReview, "accept-all");
 });
 
-test("stages: custom list kept, empty list falls back", () => {
-  assert.deepEqual(resolveCareer({ stages: [{ id: "a", label: "Recruiter call", color: "x" }] }).stages.map((s) => s.label), ["Recruiter call"]);
-  assert.equal(resolveCareer({ stages: [] }).stages.length, 4);
+test("old stages become states: labels and colours kept, custom stages added, empty list gives defaults", () => {
+  const c = resolveCareer({ stages: [{ id: "applied", label: "Sent", color: "x" }, { id: "interview", label: "Loop", color: "y" }, { id: "s-1", label: "Recruiter call", color: "z" }] });
+  assert.equal(c.states.find((s) => s.id === "applied")?.label, "Sent");
+  assert.equal(c.states.find((s) => s.id === "interviewing")?.label, "Loop");
+  assert.equal(c.states.find((s) => s.id === "s-1")?.group, "active");
+  assert.equal(resolveCareer({ stages: [] }).states.length, 10);
+  assert.equal(resolveCareer().weeklyTarget, 10);
 });
 
 test("ATS rules: per-rule changes, clamping, page warning follows the rule", () => {

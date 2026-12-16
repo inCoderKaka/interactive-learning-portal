@@ -197,7 +197,7 @@ Reading your own LinkedIn page with an extension is **not** in the plan. LinkedI
 | C24 | Connect LinkedIn sign-in (name, email, photo only) | My details | L | L | Quick |
 | C25 | Form mode: edit bullets without touching LaTeX | Resumes | L | H | Rich |
 
-Left out on purpose (Arya already does these, or they need data we don't have): job feed, recruiter contacts, sending emails from Gmail, follow-ups, reply tracking, market reports.
+Left out on purpose (Arya already does these, or they need data we don't have): job feed, recruiter contacts, sending emails from Gmail, reply tracking, market reports. (Follow-ups were added by req8, §15.)
 
 ---
 
@@ -417,3 +417,46 @@ Request: make an uploaded PDF base resume editable in Ascent, with variants, wit
 - Choosing a look converts the uploaded resume in place (same id, role, job and variants; the file stays as `doc.origin` and in the version history) or, if ticked, makes a separate editable resume. Both designs are kept, so the Design tab can switch between pinned, flow and templates later.
 - Variants: "Make a variant for this job" now works from a converted base. `baseChanges` treats the whole look (template, code, style, render, design, pinned layout, fonts) as one "Design" change, so a design edit on the base reaches its variants.
 - Storage: the background and uploaded fonts are files in `career-files` (migration `20261214010000` allows font types). Pinned output was checked: every piece of text appears once in the exported PDF.
+
+## 15. Consistency features (req8)
+
+Request: `inputs/req8.txt` (the user's words), plan `docs/req8.plan.md` (features 0–9 from Claude Duet; kept out of git because it quotes the user's mail), plus the user's
+2026-12-17 additions: a curated list of where to find India software roles (feature 10), a **Find jobs** tab, and the
+Apply tab renamed **Applications** (it tracks jobs you've applied to; `/career/apply` redirects to `/career/applications`).
+Weekly target 10. Default locations: Bengaluru, Hyderabad, Remote India, Pune, NCR, Chennai. Inbox sync (feature 8) is
+deferred by the user's choice.
+
+### 15.1 Batch A: states, pace, one-tap logging, next steps
+
+- **Application states** (feature 0). `CareerConfig.states` replaces the four fixed stages; old prefs are read into it
+  with their labels and colours (`migrateStages`), old row ids map applied → Applied, interview → Interviewing,
+  offer → Offer, closed → Rejected. Defaults: Saved ("Not applied yet"), Applied, Screen, Assessment, Interviewing,
+  Offer, Accepted, Rejected, Withdrawn, No reply. Each state has a group (saved, open, active, won, closed) that drives
+  filters, colours and dashboards, up to two likeliest moves (buttons) and optional steps. Every move is an event on the
+  job (`Application.events`: when, from, to, by you / rule / inbox / extension / import, rule id, evidence); the current
+  state is the latest event; `stage` stays as a cache so older code and rows keep working. Rows from before req8 get a
+  history on read (backfill, "From before"). Engine: `lib/career/apply/states.ts` (pure, tested).
+- **Time rules** (`CareerConfig.rules`): interview date set → Interviewing + prep (do it); interview passed → thank-you
+  and debrief steps; quiet after applying/screen/assessment → follow-up (10 days); still quiet → suggest No reply
+  (21 days); offer deadline in 2 days → decide. Rules run when Career opens and hourly while it's open. A rule fires once
+  per trigger (`event.key`), only moves forward, never out of a closed state, and never undoes a later move of yours;
+  suggestions you dismiss are remembered per job. Inbox and extension moves go through `applyExternal` (same mail never
+  applied twice).
+- **UI**: each row shows a state pill (menu of every state), the two likely moves, the next-step chip, the interview
+  date. Every move shows a 10-second Undo. **Board** view beside the list (drag between state columns; closed columns
+  folded). The job page has a **History** timeline (re-date or remove a move). Settings → Career → Applications: weekly
+  target, states editor (rename, recolour, reorder, group, archive with "move its jobs to…", likely moves, steps) and
+  time rules (on/off, do it or suggest, days).
+- **Weekly target, pace, streak** (feature 1): one line above the list, "4 of 10 this week · 6 to go, 3 days left ·
+  3-week streak · 2 in interviews", target editable in place (`lib/career/apply/pace.ts`, weeks Monday–Sunday in India
+  time). Applying earns XP (30) through the normal activity log. Today's Career line: interview soon > steps due >
+  behind pace, never more than one line.
+- **One-tap logging** (feature 2): "Paste a job link" at the top of Applications reads the page through
+  `/api/career/fetch` and `lib/career/apply/posting.ts` (schema.org JobPosting, then title tags, then address shapes for
+  Greenhouse, Lever, Ashby, Workday, LinkedIn, big-company careers sites; fixtures from real pages), picks the best
+  resume by keywords, freezes the version sent, and logs it ("I've applied") or saves it. Duplicates (same cleaned link,
+  or same company and role within 30 days) are offered instead of a copy. Extension 0.2.0: **Mark as applied**, and after
+  a fill an in-page "Log this application in Ascent?" when a thank-you screen appears; Ascent then offers to log them.
+- **Next steps** (feature 4, `lib/career/apply/next.ts`): one step per open job, yours or the earliest suggested;
+  Done / Snooze 3 days / Skip; a **Due now** strip; follow-up and thank-you notes to copy (template without a key,
+  `career.followup` with one; Ascent never sends anything); calendar (.ics) files for interviews and steps.

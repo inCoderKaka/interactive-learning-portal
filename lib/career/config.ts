@@ -3,6 +3,9 @@
 // (docs/design/settings-review.md §A) are `CareerPrefs`: the `career` key in user_prefs, merged over these defaults by
 // `resolveCareer`. Everything else stays a fixed default. Per-run choices (tailoring strength) are passed per call.
 
+import { DEFAULT_RULES, migrateStages, normaliseRules, normaliseStates, type RuleDef, type StateDef } from "./apply/statedefs.ts";
+export type { RuleDef, StateDef, StepDef, StateGroup } from "./apply/statedefs.ts";
+
 export type Region = "india" | "us" | "uk-eu" | "global";
 export type ImportSource = "resume" | "linkedin-zip" | "linkedin-pdf" | "portfolio" | "github" | "paste";
 export type ImportReview = "every" | "conflicts-and-new" | "accept-all";
@@ -59,7 +62,11 @@ export interface CareerConfig {
   profilePronoun: "they" | "she" | "he";
   bestVariant: "keywords" | "last-for-company" | "ask";
   copyFormat: "value" | "label-value";
-  stages: { id: string; label: string; color: string }[];
+  /** req8: the states a job moves through, and the time rules that move it or add steps (Settings → Career). */
+  states: StateDef[];
+  rules: RuleDef[];
+  weeklyTarget: number;       // applications a week (the user confirmed 10 on 2026-12-13)
+  weekStart: "mon" | "sun";
   prepOnInterview: "auto" | "ask" | "off";
   countdownDays: number;
   // 12.8 extension
@@ -95,7 +102,12 @@ export interface CareerPrefs {
   profileVoice?: CareerConfig["profileVoice"];
   profilePronoun?: CareerConfig["profilePronoun"];
   pdfName?: string;
-  stages?: CareerConfig["stages"];
+  /** Before req8: four fixed stages with the user's labels and colours. Read once into `states`. */
+  stages?: { id: string; label: string; color: string }[];
+  states?: StateDef[];
+  rules?: RuleDef[];
+  weeklyTarget?: number;
+  weekStart?: "mon" | "sun";
   extRemember?: CareerConfig["extRemember"];
   ats?: Partial<{ [K in AtsRuleId]: Partial<AtsRules[K]> }>;
 }
@@ -144,12 +156,10 @@ export function defaultsFor(region: Region = "india"): CareerConfig {
     profilePronoun: "they",
     bestVariant: "keywords",
     copyFormat: "value",
-    stages: [
-      { id: "applied", label: "Applied", color: "var(--color-hld)" },
-      { id: "interview", label: "Interview", color: "var(--color-warn)" },
-      { id: "offer", label: "Offer", color: "var(--color-ok)" },
-      { id: "closed", label: "Closed", color: "var(--color-faint)" },
-    ],
+    states: migrateStages(undefined),
+    rules: structuredClone(DEFAULT_RULES),
+    weeklyTarget: 10,
+    weekStart: "mon",
     prepOnInterview: "ask",
     countdownDays: 7,
     extRemember: "ask",
@@ -183,8 +193,11 @@ export function resolveCareer(p?: CareerPrefs): CareerConfig {
   if (p.profileVoice) c.profileVoice = p.profileVoice;
   if (p.profilePronoun) c.profilePronoun = p.profilePronoun;
   if (p.pdfName?.trim()) c.pdfName = p.pdfName.trim();
-  if (p.stages?.length) c.stages = p.stages.filter((s) => s && s.id); // empty labels are kept so a name can be retyped
-  if (!c.stages.length) c.stages = defaultsFor().stages;
+  // states: the user's own list, else their old stages read into the defaults (labels and colours kept)
+  c.states = p.states?.length ? normaliseStates(p.states) : migrateStages(p.stages?.filter((s) => s && s.id));
+  c.rules = normaliseRules(p.rules, c.states);
+  if (typeof p.weeklyTarget === "number" && Number.isFinite(p.weeklyTarget)) c.weeklyTarget = Math.max(0, Math.min(100, Math.round(p.weeklyTarget)));
+  if (p.weekStart === "sun" || p.weekStart === "mon") c.weekStart = p.weekStart;
   if (p.extRemember) c.extRemember = p.extRemember;
   c.ats = resolveAts(p.ats);
   c.pageWarning = c.ats.pages.on ? c.ats.pages.max : 0;

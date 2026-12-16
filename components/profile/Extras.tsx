@@ -79,8 +79,8 @@ export function JobSearchTab() {
   const docs = useDocs((s) => s.rows);
   const cfg = useCareerConfig();
   useEffect(() => { useApplications.getState().init(); }, []);
-  const js = useMemo(() => jobSearch(Object.values(apps), cfg.stages, (id) => (docs[id]?.role === "base" ? "Base resume" : docs[id]?.title ?? "Resume")), [apps, docs, cfg.stages]);
-  if (!js.total) return <Card title="No applications logged yet">{none("Log applications in Career → Apply to see your funnel and which resume gets replies.")}</Card>;
+  const js = useMemo(() => jobSearch(Object.values(apps), cfg.states, (id) => (docs[id]?.role === "base" ? "Base resume" : docs[id]?.title ?? "Resume")), [apps, docs, cfg.states]);
+  if (!js.total) return <Card title="No applications logged yet">{none("Log applications in Career → Applications to see your funnel and which resume gets replies.")}</Card>;
   const max = Math.max(1, ...js.funnel.map((f) => f.n));
   return (
     <div className="grid gap-5 md:grid-cols-2">
@@ -88,7 +88,7 @@ export function JobSearchTab() {
         <ul className="grid gap-2">{js.funnel.map((f) => <li key={f.id} className="flex items-center gap-3 text-[13px]"><span className="w-24 shrink-0" style={{ color: f.color }}>{f.label}</span><div className="flex-1"><Bar value={f.n / max} color={f.color} /></div><span className="num w-8 text-right">{f.n}</span></li>)}</ul>
         {js.daysToInterview !== null && <p className="mt-3 text-[12px] text-faint">About {js.daysToInterview} days from applying to the first interview.</p>}
       </Card>
-      <Card title="Which resume gets replies" sub="Replies = moved past the first stage.">
+      <Card title="Which resume gets replies" sub="Replies = reached a screen, an assessment, interviews or an offer.">
         <ul className="grid gap-1.5">{js.byResume.map((r) => <li key={r.doc} className="flex items-center justify-between gap-3 text-[13px]"><span className="truncate">{r.doc}</span><span className="text-mute">{r.replies}/{r.sent} · {Math.round((r.replies / r.sent) * 100)}%</span></li>)}</ul>
       </Card>
     </div>

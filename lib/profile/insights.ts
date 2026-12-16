@@ -4,7 +4,10 @@
 import { DECISIONS, DECISION_LABEL, type Decision } from "@/lib/interview/core/scoring";
 import type { SessionRecord } from "@/lib/interview/results";
 import type { Attempt } from "@/lib/types";
-import type { Application } from "@/lib/career/apply/store";
+import type { Application } from "@/lib/career/apply/types";
+import type { StateDef } from "@/lib/career/apply/statedefs";
+import { funnel as stateFunnel } from "@/lib/career/apply/pace";
+import { reached, groupOf } from "@/lib/career/apply/states";
 import type { ProfileModel, Studied } from "./model";
 import type { UsageDay } from "./usage";
 
@@ -57,13 +60,14 @@ export function problemSolving(points: MockPoint[], attempts: Attempt[]): StyleL
 
 // ---- job search (U22) ----
 export interface JobSearch { total: number; funnel: { id: string; label: string; color: string; n: number }[]; byResume: { doc: string; sent: number; replies: number }[]; daysToInterview: number | null }
-export function jobSearch(apps: Application[], stages: { id: string; label: string; color: string }[], docTitle: (id: string) => string): JobSearch {
-  // only jobs you've applied to count (jobs you're still deciding on have no appliedOn)
+export function jobSearch(apps: Application[], states: StateDef[], docTitle: (id: string) => string): JobSearch {
+  // only jobs you've applied to count (jobs you're still deciding on have no appliedOn); the funnel reads each job's
+  // history (req8), so a job that reached Interviewing counts for every step before it
   const live = apps.filter((a): a is Application & { appliedOn: string } => !a.deleted && !!a.appliedOn);
-  const idx = (s: string) => Math.max(0, stages.findIndex((x) => x.id === s));
-  const funnel = stages.map((s, i) => ({ ...s, n: live.filter((a) => idx(a.stage) >= i && !(s.id === "closed")).length + (s.id === "closed" ? live.filter((a) => a.stage === "closed").length : 0) }));
+  const funnel = stateFunnel(live, states);
+  const replied = (a: Application) => [...reached(a)].some((id) => { const g = groupOf(id, states); return g === "active" || g === "won"; });
   const by = new Map<string, { sent: number; replies: number }>();
-  for (const a of live) { const k = a.docId ? docTitle(a.docId) : "No resume logged"; const x = by.get(k) ?? { sent: 0, replies: 0 }; x.sent++; if (idx(a.stage) > 0 && a.stage !== "closed") x.replies++; by.set(k, x); }
+  for (const a of live) { const k = a.docId ? docTitle(a.docId) : "No resume logged"; const x = by.get(k) ?? { sent: 0, replies: 0 }; x.sent++; if (replied(a)) x.replies++; by.set(k, x); }
   const waits = live.filter((a) => a.interviewAt && a.appliedOn).map((a) => (new Date(a.interviewAt!).getTime() - new Date(a.appliedOn).getTime()) / 86_400_000).filter((d) => d >= 0);
   return { total: live.length, funnel, byResume: [...by].map(([doc, x]) => ({ doc, ...x })).sort((a, b) => b.sent - a.sent), daysToInterview: waits.length ? Math.round(waits.reduce((a, b) => a + b, 0) / waits.length) : null };
 }

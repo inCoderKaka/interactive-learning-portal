@@ -1,0 +1,33 @@
+Req8 (2026-12-13), verbatim:
+
+The user's messages from the Claude Duet chat about this project, in order, word for word. Times are IST.
+
+[2026-12-13 18:38]
+What can you do to help me apply for new jobs based on my profile... if you see my recently created projects and and i don't know if you have my resume... but it's in the resume_final folder inside PROJECT GOOGLE folder in my Google drive. My main aim is to join Google as a SWE III
+
+[2026-12-13 18:43]
+I already have a website to learn DSA System design etc i can prepare myself. i can also search and apply for Google jobs myself... your job is to increase my consistency somehow like you should be able to help apply for any multiple roles not just Google so at least i get interview experiences etc. and this goes beyond just me trying to apply and prepare.
+
+[2026-12-13 18:50]
+not any google sheet but try to integrate this to my already building career page of the ascent trail project I'm doing. look at its features and suggest more features for me to add into (you to build using claude code) that will help me best for applications and achieving eventual goal.
+
+[2026-12-14 00:05, after reading the plan doc "Ascent Career: features for steady applications"]
+Edit my page https://claude.ai/code/artifact/a463e8dc-85da-42f6-9b10-fbad8035ffd6:
+
+Yes, lets also focus on showcasing the data (highly effective data which can be tracked and be used for achieving more efficiency and representing the data in useful types of dashboards etc). Lets have a good state management system which can be open to new states etc have some optional, next steps if any. basically all aplied jobs can fit those states, which can also auto synchronize based on gmail integration but is also user action and some can be automatic transitions etc ... the UI should remain very intuitive and easy to use and understand. consider these words as my instructions prompts along with the main chat of the duet related to the project and be marked exactly word to word in a new req file in that repository.
+
+Notes (not the user's words):
+- "Yes" answers the question "Does 10 applications a week suit you?", so the weekly target is 10.
+- The plan doc linked above holds the feature plan and one Claude Code prompt per feature: 0 application states (open, configurable states with optional next steps; moves by the user, by time rules and by Gmail), 1 weekly target, pace and streak, 2 one-tap logging, 3 Up next queue and daily picks, 4 next actions and follow-ups, 5 weekly review and dashboards, 6 real-interview debrief, 7 referrals and outreach, 8 inbox sync, 9 company watchlist feeds.
+
+[2026-12-17, Claude Code session that starts the req8 build]
+requirements in req8 and claude duet came up with the docs/req8.plan.md file. The eventual goal is to help me apply for jobs and be eventually shortlisted and this project should help me do that. All of these should be very well organized and easy to look at. The user experience should not degrade at all. In the Arya, I did not find a lot of good companies to apply for. So, I'll rely on both Arya as well as LinkedIn jobs and the job portals. This portal can also contain linkedin redirects or specific company job portals for india software roles.
+
+Notes (not the user's words):
+- "the job portals" and "specific company job portals for india software roles" add a feature to the plan: a curated, checked list of where to find India software roles (LinkedIn job searches with filters, Indian job boards, and the careers pages of companies that hire software engineers in India), each opening the real site in a new tab, so finding roles no longer depends on Arya alone.
+
+[2026-12-17, answers to Claude Code's questions]
+Where should finding jobs live? → "new Find jobs tab is good. but rename the 'apply' tab as it feels to apply one should come here whereas it shows info on already applied job applications"
+Default locations → Bengaluru, Hyderabad, Remote (India), Pune / NCR / Chennai
+Gmail inbox sync → Build it later
+Production deploys → Deploy each PR once tested

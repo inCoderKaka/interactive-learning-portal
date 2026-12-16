@@ -171,7 +171,7 @@ export function AtsPanel({ pdf }: { pdf: Uint8Array | null }) {
         <p className="mb-2 text-[12px] text-faint">The plain text read from your PDF, in reading order. If it reads in the right order here, a parser can follow it.</p>
         <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-panel2 p-3 font-mono text-[11.5px] leading-relaxed text-mute">{res.text}</pre>
       </section>
-      <p className="text-[12px] text-faint">A guide, not a guarantee: each company&apos;s system differs. Keyword coverage for a job is in Career → Apply, on the job. Turn rules on or off, or change their limits, in <a href="/settings#career" className="text-accent hover:underline">Settings → Career</a>.</p>
+      <p className="text-[12px] text-faint">A guide, not a guarantee: each company&apos;s system differs. Keyword coverage for a job is in Career → Applications, on the job. Turn rules on or off, or change their limits, in <a href="/settings#career" className="text-accent hover:underline">Settings → Career</a>.</p>
     </div>
   );
 }

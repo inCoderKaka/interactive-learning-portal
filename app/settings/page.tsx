@@ -193,7 +193,7 @@ export default function SettingsPage() {
 
       <VisualSettings />
 
-      <Section id="career" icon={Briefcase} title="Career" sub="Your region, how imports and AI tailoring behave, file names, application stages and the ATS checks in the resume studio.">
+      <Section id="career" icon={Briefcase} title="Career" sub="Your region, how imports and AI tailoring behave, file names, application states, time rules, your weekly target and the ATS checks in the resume studio.">
         <CareerSettings />
       </Section>
 
