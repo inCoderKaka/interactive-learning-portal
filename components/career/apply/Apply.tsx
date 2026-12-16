@@ -89,7 +89,7 @@ function Jobs() {
   if (!ready) return <div className="grid h-40 place-items-center text-sm text-faint animate-pulse-soft">Loading…</div>;
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       {all.length > 0 && <PaceLine jobs={all} />}
       {all.length > 0 && <DueStrip jobs={all} />}
       <AppliedInbox />
@@ -98,6 +98,7 @@ function Jobs() {
         <div className="card max-w-2xl px-6 py-7">
           <h2 className="display text-xl font-semibold">Your applications, in one place</h2>
           <p className="mt-1.5 text-sm text-mute">Paste the link of a job you applied to (or want to) above. Ascent reads the company and role, picks your best-matching resume and records exactly what you sent. Each job then moves through states (Applied, Screen, Interviewing, Offer…) with a next step and a date, so none goes quiet.</p>
+          <p className="mt-2 text-sm text-mute">Looking for roles first? <Link href="/career/find" className="text-accent hover:underline">Find jobs</Link> has LinkedIn and Naukri searches for your roles and cities, and the careers pages of companies hiring in India.</p>
           <Button className="mt-4" variant="ghost" onClick={add}><Plus size={14} />Add a job by hand</Button>
         </div>
       ) : (

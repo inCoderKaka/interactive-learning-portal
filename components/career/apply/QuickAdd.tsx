@@ -16,7 +16,7 @@ import { inputClass } from "../FactForm";
 
 type Read = Posting & { link: string; error?: string };
 
-export function QuickAdd({ onManual }: { onManual: () => void }) {
+export function QuickAdd({ onManual, placeholder = "Paste a job link to log it (LinkedIn, Greenhouse, Lever, a careers page…)" }: { onManual?: () => void; placeholder?: string }) {
   const router = useRouter();
   const [link, setLink] = useState(""), [busy, setBusy] = useState(false);
   const [got, setGot] = useState<Read | null>(null);
@@ -33,10 +33,10 @@ export function QuickAdd({ onManual }: { onManual: () => void }) {
       <form className="flex min-w-0 flex-1 gap-2" onSubmit={(e) => { e.preventDefault(); void read(); }}>
         <div className="relative min-w-0 flex-1">
           <Link2 size={14} className="pointer-events-none absolute left-3 top-2.5 text-faint" />
-          <input aria-label="Paste a job link" className={cn(inputClass, "h-9 py-1 pl-8")} placeholder="Paste a job link to log it (LinkedIn, Greenhouse, Lever, a careers page…)" value={link} onChange={(e) => { setLink(e.target.value); setGot(null); }} />
+          <input aria-label="Paste a job link" className={cn(inputClass, "h-9 py-1 pl-8")} placeholder={placeholder} value={link} onChange={(e) => { setLink(e.target.value); setGot(null); }} />
         </div>
         <Button type="submit" size="sm" variant="primary" disabled={!link.trim() || busy}>{busy ? <Loader2 size={14} className="animate-spin" /> : "Read it"}</Button>
-        <Button type="button" size="sm" variant="ghost" onClick={onManual} title="Add a job by typing its details"><Plus size={14} />By hand</Button>
+        {onManual && <Button type="button" size="sm" variant="ghost" onClick={onManual} title="Add a job by typing its details"><Plus size={14} />By hand</Button>}
       </form>
       {got && <Confirm got={got} onDone={(id, open) => { setGot(null); setLink(""); if (open) router.push(`/career/applications?job=${id}`); }} onCancel={() => setGot(null)} />}
     </div>

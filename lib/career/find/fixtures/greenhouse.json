@@ -1,0 +1,113 @@
+{
+ "jobs": [
+  {
+   "absolute_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=6918763002",
+   "internal_job_id": 5632983002,
+   "location": {
+    "name": "Bengaluru, India; Mumbai, India"
+   },
+   "id": 6918763002,
+   "updated_at": "2026-12-04T04:21:30-05:00",
+   "requisition_id": "P-985",
+   "title": "Account Executive ",
+   "company_name": "Databricks",
+   "first_published": "2023-12-12T05:19:55-05:00",
+   "language": "en",
+   "application_deadline": null
+  },
+  {
+   "absolute_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8878948002",
+   "education": "education_required",
+   "internal_job_id": 6555584002,
+   "location": {
+    "name": "Bengaluru, India"
+   },
+   "id": 8878948002,
+   "updated_at": "2026-12-14T07:47:06-05:00",
+   "requisition_id": "P-1621",
+   "title": "AI Engineer, AI FDE",
+   "company_name": "Databricks",
+   "first_published": "2026-12-11T00:16:32-05:00",
+   "language": "en",
+   "application_deadline": null
+  },
+  {
+   "absolute_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8756138002",
+   "internal_job_id": 6502383002,
+   "location": {
+    "name": "Bengaluru, India"
+   },
+   "id": 8756138002,
+   "updated_at": "2026-12-15T19:32:34-05:00",
+   "requisition_id": "GAQ427R213",
+   "title": "Credit and Collections Manager",
+   "company_name": "Databricks",
+   "first_published": "2026-08-31T14:35:16-04:00",
+   "language": "en",
+   "application_deadline": null
+  },
+  {
+   "absolute_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8735814002",
+   "internal_job_id": 6492896002,
+   "location": {
+    "name": "Mumbai, India"
+   },
+   "id": 8735814002,
+   "updated_at": "2026-12-15T19:30:50-05:00",
+   "requisition_id": "CSQ427R264",
+   "title": "Delivery Solutions Architect",
+   "company_name": "Databricks",
+   "first_published": "2026-09-16T14:23:37-04:00",
+   "language": "en",
+   "application_deadline": null
+  },
+  {
+   "absolute_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8805655002",
+   "internal_job_id": 6523784002,
+   "location": {
+    "name": "Tokyo, Japan"
+   },
+   "id": 8805655002,
+   "updated_at": "2026-12-15T19:36:52-05:00",
+   "requisition_id": "CSQ427R266",
+   "title": "\u30c7\u30ea\u30d0\u30ea\u30fc\u30bd\u30ea\u30e5\u30fc\u30b7\u30e7\u30f3\u30a2\u30fc\u30ad\u30c6\u30af\u30c8",
+   "company_name": "Databricks",
+   "first_published": "2026-09-16T09:11:57-04:00",
+   "language": "en",
+   "application_deadline": null
+  },
+  {
+   "absolute_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8910832002",
+   "internal_job_id": 6569839002,
+   "location": {
+    "name": "Seoul, South Korea"
+   },
+   "id": 8910832002,
+   "updated_at": "2026-12-16T09:31:53-05:00",
+   "requisition_id": "SLSQ128R129",
+   "title": "Account Executive - Digital Native",
+   "company_name": "Databricks",
+   "first_published": "2026-12-16T09:31:53-05:00",
+   "language": "en",
+   "application_deadline": null
+  },
+  {
+   "absolute_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8910832002",
+   "internal_job_id": 6569839002,
+   "location": {
+    "name": "Remote, Indiana"
+   },
+   "id": 1,
+   "updated_at": "2026-12-16T09:31:53-05:00",
+   "requisition_id": "SLSQ128R129",
+   "title": "Software Engineer",
+   "company_name": "Databricks",
+   "first_published": "2026-12-16T09:31:53-05:00",
+   "language": "en",
+   "application_deadline": null
+  }
+ ],
+ "meta": {
+  "total": 7
+ }
+}

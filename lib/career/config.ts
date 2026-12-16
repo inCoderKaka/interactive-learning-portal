@@ -5,6 +5,20 @@
 
 import { DEFAULT_RULES, migrateStages, normaliseRules, normaliseStates, type RuleDef, type StateDef } from "./apply/statedefs.ts";
 export type { RuleDef, StateDef, StepDef, StateGroup } from "./apply/statedefs.ts";
+import { DEFAULT_PLACES, PLACES, type PlaceId } from "./find/search.ts";
+import { DEFAULT_TITLES, type TitleRules } from "./find/feeds.ts";
+
+/** Find jobs (req8 features 3, 9, 10): what you search for, where, and the companies you follow. */
+export interface FindPrefs {
+  roles: string[];            // empty = picked from your experience (defaultRoles)
+  places: PlaceId[];
+  years?: number;             // experience for search filters; unset = worked out from My details
+  days: 1 | 7 | 30;           // how fresh postings should be
+  easyApply: boolean;         // LinkedIn: only Easy Apply
+  follow: string[];           // content/career/sources.ts ids, in priority order
+  dailyPicks: number;
+  titles: TitleRules;         // which posting titles count (feeds)
+}
 
 export type Region = "india" | "us" | "uk-eu" | "global";
 export type ImportSource = "resume" | "linkedin-zip" | "linkedin-pdf" | "portfolio" | "github" | "paste";
@@ -67,6 +81,7 @@ export interface CareerConfig {
   rules: RuleDef[];
   weeklyTarget: number;       // applications a week (the user confirmed 10 on 2026-12-13)
   weekStart: "mon" | "sun";
+  find: FindPrefs;
   prepOnInterview: "auto" | "ask" | "off";
   countdownDays: number;
   // 12.8 extension
@@ -108,11 +123,12 @@ export interface CareerPrefs {
   rules?: RuleDef[];
   weeklyTarget?: number;
   weekStart?: "mon" | "sun";
+  find?: Partial<FindPrefs>;
   extRemember?: CareerConfig["extRemember"];
   ats?: Partial<{ [K in AtsRuleId]: Partial<AtsRules[K]> }>;
 }
 
-export type CareerTab = "details" | "resumes" | "profiles" | "apply" | "portfolio";
+export type CareerTab = "details" | "resumes" | "profiles" | "find" | "apply" | "portfolio";
 
 const REGION: Record<Region, Pick<CareerConfig, "salaryUnit" | "pageSize" | "applyFields">> = {
   india: { salaryUnit: "lpa", pageSize: "a4", applyFields: ["notice", "currentCtc", "expectedCtc", "workAuth", "relocate", "locations"] },
@@ -124,7 +140,7 @@ const REGION: Record<Region, Pick<CareerConfig, "salaryUnit" | "pageSize" | "app
 export function defaultsFor(region: Region = "india"): CareerConfig {
   return {
     region,
-    visibleTabs: ["details", "resumes", "apply", "profiles", "portfolio"],
+    visibleTabs: ["details", "resumes", "profiles", "find", "apply", "portfolio"],
     checklist: true,
     storage: "synced",
     importSources: ["resume", "linkedin-zip", "linkedin-pdf", "portfolio", "github", "paste"],
@@ -160,6 +176,7 @@ export function defaultsFor(region: Region = "india"): CareerConfig {
     rules: structuredClone(DEFAULT_RULES),
     weeklyTarget: 10,
     weekStart: "mon",
+    find: { roles: [], places: [...DEFAULT_PLACES], days: 7, easyApply: false, follow: [], dailyPicks: 3, titles: structuredClone(DEFAULT_TITLES) },
     prepOnInterview: "ask",
     countdownDays: 7,
     extRemember: "ask",
@@ -198,6 +215,17 @@ export function resolveCareer(p?: CareerPrefs): CareerConfig {
   c.rules = normaliseRules(p.rules, c.states);
   if (typeof p.weeklyTarget === "number" && Number.isFinite(p.weeklyTarget)) c.weeklyTarget = Math.max(0, Math.min(100, Math.round(p.weeklyTarget)));
   if (p.weekStart === "sun" || p.weekStart === "mon") c.weekStart = p.weekStart;
+  if (p.find) {
+    const f = p.find, ids = new Set(PLACES.map((x) => x.id));
+    if (Array.isArray(f.roles)) c.find.roles = f.roles.filter((r) => typeof r === "string" && r.trim()).map((r) => r.trim()).slice(0, 6);
+    if (Array.isArray(f.places)) c.find.places = f.places.filter((x) => ids.has(x));
+    if (typeof f.years === "number" && Number.isFinite(f.years)) c.find.years = Math.max(0, Math.min(40, f.years));
+    if (f.days === 1 || f.days === 7 || f.days === 30) c.find.days = f.days;
+    if (typeof f.easyApply === "boolean") c.find.easyApply = f.easyApply;
+    if (Array.isArray(f.follow)) c.find.follow = [...new Set(f.follow.filter((x) => typeof x === "string"))];
+    if (typeof f.dailyPicks === "number") c.find.dailyPicks = Math.max(1, Math.min(10, Math.round(f.dailyPicks)));
+    if (f.titles && Array.isArray(f.titles.include) && Array.isArray(f.titles.exclude)) c.find.titles = { include: f.titles.include.filter(Boolean), exclude: f.titles.exclude.filter(Boolean) };
+  }
   if (p.extRemember) c.extRemember = p.extRemember;
   c.ats = resolveAts(p.ats);
   c.pageWarning = c.ats.pages.on ? c.ats.pages.max : 0;

@@ -22,6 +22,7 @@ const TABS: { id: CareerTab; href: string; label: string }[] = [
   { id: "details", href: "/career", label: "My details" },
   { id: "resumes", href: "/career/resumes", label: "Resumes" },
   { id: "profiles", href: "/career/profiles", label: "Online profiles" },
+  { id: "find", href: "/career/find", label: "Find jobs" },
   { id: "apply", href: "/career/applications", label: "Applications" },
   { id: "portfolio", href: "/career/portfolio", label: "Portfolio" },
 ];
