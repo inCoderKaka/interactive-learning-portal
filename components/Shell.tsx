@@ -136,7 +136,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const reduced = useStore((s) => s.settings.visuals?.motion === "reduced");
-  const bare = path === "/login" || path.startsWith("/p/");
+  const bare = path === "/login" || path.startsWith("/p/") || path.startsWith("/u/");
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || (href === "/learn" && (path.startsWith("/problem") || path.startsWith("/design"))));
 
   if (bare) return <>{children}</>;

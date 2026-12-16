@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
 import { newId } from "@/lib/career/types";
 import { normalize, type PortfolioContent } from "./model";
+import { handleProblem, HANDLE_LIMIT, normalizeHandle } from "./handle";
 
 export type PDoc = Doc<PortfolioContent>;
 export type PVersion = DocVersion<PortfolioContent>;
@@ -92,6 +93,8 @@ export interface ShareLink {
   expires_at: string | null;
   disabled: boolean;
   label: string | null;
+  /** Custom address: the link also opens at /u/<handle> (req6 P16). */
+  handle: string | null;
   views: number;
   created_at: string;
 }
@@ -100,7 +103,7 @@ const tokenOf = () => { const b = new Uint8Array(16); crypto.getRandomValues(b);
 export const shareUrl = (token: string) => `${typeof window === "undefined" ? "" : window.location.origin}/p/${token}`;
 
 const sb = () => { const c = supabase(); const u = useStore.getState().user?.id; if (!c || !u) throw new Error("Sign in to share portfolios: links are stored in your account."); return { c, u }; };
-const COLS = "id, token, document_id, visibility, password_hash, expires_at, disabled, label, views, created_at";
+const COLS = "id, token, document_id, visibility, password_hash, expires_at, disabled, label, handle, views, created_at";
 const toLink = (r: Record<string, unknown>): ShareLink => ({ ...(r as unknown as ShareLink), has_password: !!r.password_hash });
 
 export async function listLinks(): Promise<ShareLink[]> {
@@ -136,6 +139,27 @@ export async function deleteLink(id: string) {
   const { c, u } = sb();
   const { error } = await c.from("share_links").delete().eq("id", id).eq("user_id", u);
   if (error) throw new Error(error.message);
+}
+
+/** Give a link a custom address (/u/<handle>), or remove it with null. Errors come back in plain words. */
+export async function setLinkHandle(id: string, handle: string | null) {
+  const { c, u } = sb();
+  const h = handle === null ? null : normalizeHandle(handle);
+  if (h !== null) { const why = handleProblem(h); if (why) throw new Error(why); }
+  const { error } = await c.from("share_links").update({ handle: h, updated_at: new Date().toISOString() }).eq("id", id).eq("user_id", u);
+  if (!error) return;
+  if (error.code === "23505") throw new Error("That address is taken. Try another.");
+  if (error.message.includes("handle limit")) throw new Error(`You can have up to ${HANDLE_LIMIT} custom addresses. Remove one first.`);
+  if (error.code === "23514") throw new Error(error.message.includes("reserved") ? "That address is reserved." : "Use 3–30 lowercase letters, digits and single hyphens.");
+  throw new Error(error.message);
+}
+
+/** True when someone else already uses this address. */
+export async function handleTaken(handle: string): Promise<boolean> {
+  const { c } = sb();
+  const { data, error } = await c.rpc("portfolio_handle_taken", { p_handle: handle });
+  if (error) throw new Error(error.message);
+  return !!data;
 }
 
 /** "Live" = enabled, not expired, and the portfolio's links aren't switched off. */

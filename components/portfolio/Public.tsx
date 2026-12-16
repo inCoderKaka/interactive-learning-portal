@@ -22,7 +22,8 @@ export function PublicMissing() {
   return <Frame><h1 className="text-xl font-semibold">Portfolio not found</h1><p className="mt-2 text-[14px] text-[#5f5f66]">This link may be wrong, expired, or no longer shared.</p></Frame>;
 }
 
-export function PasswordGate({ token }: { token: string }) {
+/** The password form for a protected link, reached by token (/p/…) or by custom address (/u/…). */
+export function PasswordGate({ token, handle }: { token?: string; handle?: string }) {
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -30,7 +31,7 @@ export function PasswordGate({ token }: { token: string }) {
   if (content) return <PublicPortfolio content={content} />;
   const go = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setErr(null);
-    const r = await loadPublic(token, { password: pw }).catch(() => null);
+    const r = await loadPublic(handle ? { handle } : { token: token ?? "" }, { password: pw }).catch(() => null);
     setBusy(false);
     if (r && !("locked" in r)) setContent(r.content);
     else setErr(r ? "That password isn't right." : "This link isn't available any more.");
