@@ -316,6 +316,9 @@ Intervals, meeting rooms II, LRU, course schedule, top-k, kth smallest BST, bouq
 Agentic recommender; Copilot-style agent.
 ## Habit
 Every round: one LP story too.
+## Remember
+Linux find tests extensible filters combined with AND/OR (specification / composite).
+Pizza billing tests adding toppings without editing classes (decorator).
 
 --- doubts
 Q: Will I really get object-oriented design rather than system design?
@@ -421,6 +424,11 @@ Applied Scientist II (2026): agentic recommender (+eval, safety).
 8–10 LP stories tagged 2–3 LPs each.
 LLD to full code in 45 min.
 API + data model in first 10 min of HLD.
+## Remember
+Bar raiser: an outside interviewer with a veto, strict on the bar and on LPs, not harder on code.
+Switching mid-design to an LP question: park the diagram, 2-minute STAR, then resume where you were.
+Grid your stories against all 16 LPs; gaps (often Frugality, Learn and Be Curious) need a story.
+SDE I: more coding, OOD instead of distributed design, same LP questions.
 
 --- doubts
 Q: Is the bar raiser harder than other interviewers?
@@ -517,6 +525,12 @@ Instagram auctions, price tracker, Spotify top-k widget, chess, LeetCode.
 LB deep dive; media download client library; comments; metrics dashboard.
 ## ML
 Instagram recs; feed ranking; feature store; scene text from photos.
+## Remember
+Product architecture = Meta's design round for product engineers: APIs, data models, user flows, not infra depth.
+Ask the recruiter which design flavour you get; practise five of that flavour.
+Do coding in timed pairs (two in 40 min), no compiler; say complexity before coding.
+Expect Meta-scale numbers: billions of users, very hot keys.
+Product architecture practice: Instagram auctions, price-drop tracker, Spotify top-k widget, chess.
 
 --- doubts
 Q: Should I choose system design or product architecture?
@@ -616,6 +630,12 @@ Design deeper than expected.
 Level = design depth + behavioural scope.
 ## Do
 Volunteer a deep dive; two scope stories for E5.
+## Remember
+Meta sets your level (E4 vs E5) from the loop itself, mostly from design and behavioural signal.
+Coding misses come from speed and small bugs, not unknown problems: drill the list to automatic.
+Design surprises with depth: failure modes, hot keys, consistency choices.
+Volunteer one deep dive yourself before the interviewer picks one.
+ML loops: end-to-end design (data, training, deployment, business metrics); one final round was PM-style.
 
 --- doubts
 Q: Can I be downlevelled at Meta?
@@ -708,6 +728,12 @@ LRU; integer to English; serialise tree; min edge reversals; merge sorted array.
 Weighted-grid shortest path; meeting rooms.
 ## Habit
 Ask LLD vs HLD at the start.
+## Remember
+Vending machine → State pattern (idle, has money, dispensing).
+URL shortener focus: ID generation and multi-region.
+AA round: final round with a senior manager who decides; behavioural plus a design discussion.
+Levels: 61/62 = SDE II, 63/64 = senior.
+Do three LLD questions in code, each with SOLID and one named pattern.
 
 --- doubts
 Q: Will Microsoft ask HLD at SDE II?
@@ -810,6 +836,12 @@ URL shortener, parking lot, Snake & Ladder, Spotify (pseudocode), leave manager.
 "Why Microsoft?" in most rounds; AA = senior manager.
 ## Do
 Ask LLD/HLD; crisp why-Microsoft; own-project design story.
+## Remember
+Interviewer picks the design flavour; time often runs out before HLD.
+"Why Microsoft?" comes up in most rounds, not only AA: tie it to a product or team.
+DSA is medium: graphs, trees, meeting rooms, weighted-grid shortest path.
+AA: expect a design discussion of your own project plus behavioural questions.
+Some loops run four rounds in a day and a fifth two days later.
 
 --- doubts
 Q: What is the AA round really for?

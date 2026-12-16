@@ -106,6 +106,11 @@ GloVe (fit log co-occurrence). fastText (char n-grams, OOV). Contextual (ELMo, B
 ## Beyond words
 Item2vec/prod2vec (sessions), Airbnb listings, Spotify playlists. Node2vec/DeepWalk (graph walks).
 Embedding layers for IDs trained end-to-end; tables dominate recsys memory.
+## Remember
+Skip-gram is better for rare words; CBOW is faster.
+Full softmax normalises over the whole vocabulary every step: too expensive, hence negative sampling.
+Static embeddings: one vector per word. Contextual (BERT-style): one vector per occurrence.
+Analogy by offsets: king − man + woman ≈ queen (works sometimes, fragile).
 
 --- doubts
 Q: Why does each word have two vectors in word2vec?

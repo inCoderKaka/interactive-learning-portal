@@ -16,6 +16,13 @@ transport mgmt (LLD + schema).
 ## Do
 3 MC questions at 90 min
 schema extension drills.
+## Remember
+Machine coding: a small working, demoable program in about 90–120 minutes in your own editor.
+Judged on working demoable code, edge cases, modularity and extensibility.
+Flight booking = cheapest and fewest-hop routes over a weighted directed graph (+ meal filter bonus).
+Extensible schema: takes new kinds of data without rewriting tables (a July 2025 rejection was for this).
+Transport management design was LLD- and schema-heavy.
+DSA rounds: mediums to hards.
 `,
   "phonepe-questions": `
 ## Loop
@@ -29,6 +36,14 @@ Pendency system; IRCTC seat schema.
 ## Do
 2 MC at 90 min with a self-review
 pendency with tag hierarchies.
+## Remember
+Machine coding values clean, modular design over clever algorithms.
+After machine coding, interviewers review your code with you and ask about choices.
+Pendency system = counts of open items grouped by hierarchical tags (city > state > country).
+IRCTC seat booking was asked as a DB schema question.
+Social network HLD: posts and connections (a news feed).
+One Oct 2025 candidate was rejected right after machine coding: treat it as the gate.
+Four rounds in 2025–26 backend loops: machine coding, DSA, HLD, hiring manager.
 `,
   "razorpay-questions": `
 ## Loop
@@ -42,6 +57,14 @@ Subscriptions on Razorpay payments (fitness app).
 Scheduler: run at timestamp, callback; design Zepto.
 ## Do
 Subscription billing design; one MC at 90 min; practise directing an AI agent.
+## Remember
+Subscription platform needs more than scheduling: retries for failed payments, idempotency, proration, notifications.
+Agentic coding round (2026): you work with an AI coding agent and are judged on directing and checking it.
+Notification service must handle many traffic types (transactional vs bulk).
+Scheduler: run a job at a timestamp and call back
+design for missed and duplicate runs.
+Managerial/culture round can still reject after strong technical rounds (Dec 2024 report).
+Survey / document search service was asked in Java.
 `,
   "swiggy-questions": `
 ## LLD/MC
@@ -53,6 +76,14 @@ Rotated array; subsequence; shortest path ≤ k hops.
 High LLD bar; LLD slides into HLD.
 ## Do
 Timed LLD with UML; Bellman-Ford with k limit.
+## Remember
+SDE-1 (Oct 2025): a fully working Splitwise with UML in 45 minutes.
+Train ticket booking: 60-minute LLD + HLD combined.
+Shortest path with ≤ k hops = Bellman-Ford with a k limit (or Dijkstra over (node, hops) states).
+UML diagram = a standard drawing of classes and their relations.
+Recurring LLD: parking lot, vehicle rental, Splitwise, booking systems.
+Full-stack SDE-2: book search, with most time on HLD.
+A rejected SDE-2's advice: learn all the common LLD/HLD patterns.
 `,
   "zomato-questions": `
 ## Evidence
@@ -67,6 +98,13 @@ Food delivery; quick commerce (Blinkit).
 In-memory; simple structures; single-threaded event loop; epoll multiplexing; no disk on reads.
 ## Do
 Get a referral; caching fundamentals; one delivery design.
+## Remember
+Nov 2025 SDE-2 applications: employee referrals only.
+Eternal = Zomato's parent since 2025 (Zomato, Blinkit, District, Hyperpure).
+In-memory store: data kept in RAM, like Redis.
+Practise one delivery design: food ordering or quick commerce (Blinkit).
+SDE-1 UI roles get a UI interview.
+Evidence is thin: few named questions, so prepare fundamentals broadly.
 `,
   "meesho-questions": `
 ## MC
@@ -81,6 +119,12 @@ Cart with coupons in 60 min
 messaging with pub/sub.
 Timebox features: get each one working before the next.
 Keep an in-memory repository pattern ready.
+## Remember
+Feature-by-feature machine coding: several small features of one system in a timebox (add, remove, coupon, checkout).
+Mar 2025: four cart features from scratch in 60 minutes, starting with add-to-cart.
+SDE-2 machine coding: a Facebook-style message system.
+SDE-3: machine coding, then an HLD + LLD discussion.
+SDE-1 backend (May 2025): a 60-minute LLD round.
 `,
   "cred-questions": `
 ## Evidence
@@ -95,6 +139,12 @@ Payment flows with idempotency
 rewards ledger LLD.
 Two-hour stamina: a long mock.
 Ask recruiter for round topics.
+## Remember
+Rewards ledger = points earned and spent, kept like money (append entries, never edit balances).
+Dec 2025 SDE-2: design + LLD face to face at the office, about 2 hours; problem not named.
+Domain: credit-card bill payments, rewards, cashback.
+Evidence is very thin: practise payments and rewards designs at LLD depth.
+Idempotency: a retried payment must never charge twice.
 `,
   "india-startups-questions": `
 ## Groww
@@ -109,6 +159,16 @@ No named questions; payments domain.
 ## Do
 Order book with price-time priority
 scheduled mass notifications.
+## Remember
+Order matching: pair buy and sell orders at compatible prices.
+Partial fill: an order filled in pieces by several counter-orders.
+Price-time priority: best price first
+at the same price, earliest order first.
+Fantasy sports: users pick real players before a match
+points follow real performance.
+Dream11 lineup notification: millions of messages at T−30 min, so pre-compute audiences and fan out ahead.
+Zepto SDE-2 (Mar 2025): knapsack and next permutation
+React machine coding for frontend roles.
 `,
   "india-ai-labs-questions": `
 ## Sarvam
@@ -120,5 +180,13 @@ Voice assistant; LLM serving; fine-tuning platform.
 ## Do
 Read the lab's model papers and blog posts.
 Explain ASR and TTS pipelines.
+## Remember
+Sarvam ML interviews reportedly skip DSA and go deep on transformers and their own speech models.
+Forward-deployed engineer: builds customer solutions on the company's models.
+ASR = speech to text
+TTS = text to speech.
+Design areas to practise: voice agents, inference serving, fine-tuning platforms.
+Coding to expect: attention from scratch and a KV cache.
+Open roles (2026, Bengaluru): inference, agents, forward-deployed engineering.
 `,
 };

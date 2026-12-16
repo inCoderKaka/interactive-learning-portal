@@ -17,6 +17,10 @@ BOS/EOS, PAD, MASK, SEP, chat roles. Never tokenise user text into specials (inj
 ## Vocab size
 32k (Llama 2), 50k (GPT-2), ~100–128k (Llama 3), 256k (Gemma).
 Bigger → shorter sequences, bigger embed/unembed (256k × 4096 ≈ 1B params), rarer tokens.
+## Remember
+Subwords: no unknown tokens, short sequences for common text, shared pieces across words.
+Byte-level BPE: any string is representable, so there is no unknown token at all.
+WordPiece scores merges by likelihood gain, not raw pair frequency.
 `,
   "tokenization-effects": `
 ## Budgets

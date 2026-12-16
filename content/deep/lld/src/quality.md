@@ -685,6 +685,10 @@ checkout(): Money; cart.subtotal(); MemberTier; Promotion + NoPromotion; separat
 Name smells precisely, fixes in value order. Refactor your own code out loud.
 ## Smells of refactoring itself
 Big-bang rewrites; no tests; mixed with features; early abstraction.
+## Remember
+A smell is a surface sign of a deeper design problem, not itself a bug.
+Shotgun surgery (one change, many classes) → gather. Divergent change (one class, many reasons) → split.
+Comments stay for "why"; "what" goes into well-named methods.
 
 --- doubts
 Q: Is every long method a problem?

@@ -14,6 +14,10 @@ Running balance per vendor + invoices.
 ## Do
 Debug unfamiliar code daily for a week.
 Build against a public API with retries + idempotency keys.
+## Remember
+Idempotency: the same request twice has the same effect as once (no double charge).
+Webhook: an HTTP call a service makes to your server when something happens.
+LeetCode tags are nearly empty: the rounds are practical, not LeetCode-shaped.
 `,
   "databricks-questions": `
 ## Coding
@@ -29,6 +33,14 @@ Metrics ingestion + aggregation.
 SD mainly L4+; CoderPad Draw.
 ## Do
 WAL + LSM basics; outbox pattern; thread-pool code.
+## Remember
+WAL: write each change to an append-only log before applying it, so a crash can be recovered.
+Durable KV: WAL plus periodic snapshots or SSTables.
+Transactional outbox: business change + "event to publish" in one DB transaction
+publish from that table.
+Systems programming round: threads, locks and caches, often in pseudocode, single- and multi-threaded.
+Hard LeetCode-style coding
+system design mainly from L4 up.
 `,
   "airbnb-questions": `
 ## Coding
@@ -42,6 +54,13 @@ Search ranking.
 Core values rounds; outside interviewers.
 ## Do
 Parsers + small stores in code; reservation consistency; values stories.
+## Remember
+Core values interview: scored against Airbnb's values by people outside the team.
+Double booking (two guests, same nights) is the classic reservation bug to prevent.
+KV store with expiration (TTL) has been asked as a coding question.
+Design Excel sum formula (LC 631): cells referencing ranges, recomputed on change.
+Search ranking for ML candidates.
+Waitlist design: who gets the slot when a booking is cancelled, and how they're told.
 `,
   "coinbase-questions": `
 ## Official
@@ -53,6 +72,15 @@ SDE II: millions of records → UI (pagination, streaming, export).
 Crypto wallet; Robinhood-like platform; stock exchange.
 ## Do
 Ledger + idempotency; cursor pagination; one exchange design.
+## Remember
+Custody = holding customers' crypto keys safely.
+Hot wallet keys online (fast withdrawals)
+cold wallet keys offline (safety).
+Cursor pagination: page with a pointer to the last item seen, not page numbers.
+Millions of records in a UI: paginate, stream, or export, never load all.
+Staff (Oct 2025): "you don't need to know anything about crypto".
+Ledger + idempotency underpin every money flow.
+Prep-site prompts: crypto wallet, Robinhood-like platform, stock exchange.
 `,
   "snowflake-questions": `
 ## Coding
@@ -69,6 +97,11 @@ Jun 2026: ~25-min online AI interview.
 ## Do
 Pairs of problems timed
 test your code aloud.
+## Remember
+Trade-off follow-up: "why this and not that?", "what if memory were tight?".
+Topics recur: graphs and trees.
+Onsite: coding, system design, behavioural (after two CoderPad coding rounds).
+Intern questions included "a good data structure for concurrency".
 `,
   "rubrik-questions": `
 ## Design
@@ -81,6 +114,14 @@ Thread-safe parking lot.
 Readers–writers.
 ## Do
 RW locks; LRU page replacement; bidirectional BFS.
+## Remember
+Degrees of connection = hops apart in a social graph (1st, 2nd, 3rd).
+Page fault: requested memory isn't loaded, so it's fetched from slower storage.
+Readers–writers: many readers share at once
+a writer needs it alone.
+Theme across rounds: concurrency and systems thinking.
+Thread-safe parking lot: an LLD classic with locks added.
+Distributed checkout (SDE-2): consistency across inventory, payment, order.
 `,
   "rippling-questions": `
 ## Rippling
@@ -94,6 +135,13 @@ Postman, DoorDash: coding tags.
 ## Do
 Stream aggregation with windows
 implement group-by in code.
+## Remember
+Roll-up: detailed events summarised into coarser totals (per minute → hour → day).
+Enrichment: adding information as events flow (a user's team, a country from an IP).
+Bengaluru loop is selective: OA, LC medium–hard, OOP, DSA, HM.
+Glean's product is search and retrieval: expect that flavour.
+DeepMind Bangalore: research-engineering depth.
+Postman, DoorDash: rely on coding tags and the recruiter.
 `,
   "openai-questions": `
 ## Coding (multi-part)
@@ -109,6 +157,15 @@ Why OpenAI; failure; influence; safety (L5).
 ## Do
 Code each problem in parts with tests
 keep design extensible.
+## Remember
+Progressive coding: one problem, several parts, each adding a requirement
+scored on how far and how cleanly you get.
+CI/CD: build and test every change automatically, then ship it (GitHub Actions design).
+Credit tracking: token balances with grants that expire
+order of use matters.
+Senior behavioural: model-release criteria and AI safety.
+Mini SQL database (L5): parse, filter, join, in memory.
+Follow graph with snapshots: answer "who followed whom at time t".
 `,
   "anthropic-questions": `
 ## Coding
@@ -123,5 +180,12 @@ Prompt playground; AI chat analytics dashboard.
 Conflict; feedback; changing minds.
 ## Do
 Concurrency practice; one AI-infra design; values stories.
+## Remember
+Coding is practical, often with concurrency.
+Batch inference: run a model over many inputs offline (cheaper, slower).
+Prompt playground: try prompts against models and compare outputs.
+Model weights distribution: copy hundreds of GB to many machines quickly (peer-to-peer, chunking, checksums).
+Values questions: conflict, feedback, changing someone's mind, changing your own mind.
+Multithreaded crawler (LC 1242): concurrent set to claim URLs, count in-flight to know when done.
 `,
 };

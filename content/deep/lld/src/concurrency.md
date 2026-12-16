@@ -671,6 +671,10 @@ Reads lock too. One invariant one lock. Short sections: no I/O, sleep, callbacks
 finally unlock. Global lock order. Don't expose locks or guarded state.
 ## Breakage
 Write-only locking; network in locks; missing unlock; locking public objects/strings; RW locks for tiny sections.
+## Remember
+A lock gives two things: one holder at a time (mutual exclusion) and visibility of writes to the next holder.
+Reentrant: the thread holding the lock can take it again without deadlocking itself.
+Lock reads as well as writes: an unlocked read may see stale or half-written state.
 
 --- doubts
 Q: Is `synchronized` slow?

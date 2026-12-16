@@ -289,6 +289,12 @@ No grads/Adam for frozen base. 7B LoRA ≈ 14 GB base + acts (vs 112 GB full).
 NF4 (normal quantiles), blocks of 64 + scale; double quantisation (~0.37 bit saved); paged optimisers.
 Dequantise to bf16 for matmuls; grads into bf16 adapters.
 ~0.5 B/param base: 65B ≈ 35 GB. Matches 16-bit LoRA (Guanaco). Slower; merging needs 16-bit copy.
+## Remember
+B starts at zero, so ΔW = 0: training begins exactly at the pretrained model.
+α/r keeps the update scale stable when you change the rank.
+Merged LoRA adds no inference latency: W₀ + (α/r)BA is an ordinary matrix.
+Adapt all linear layers (Q, K, V, O, MLP): usually beats Q and V only.
+LoRA falls short on very large or very different data (continued-pretraining scale).
 
 --- doubts
 Q: Why would weight updates be low-rank at all?
@@ -451,6 +457,13 @@ Pruning (+distil, Minitron), quantisation, layer-dropped students.
 Cross-encoder/heavy ranker → two-tower/pre-ranker; scores on unshown candidates; Margin-MSE, listwise KD.
 ## Limits
 Student ≤ teacher; long-tail/knowledge gaps; capacity gap → teacher assistants. Evaluate calibration + safety.
+## Remember
+Temperature softens distributions so small "wrong but similar" probabilities (dark knowledge) teach the student.
+× T² keeps gradient size comparable as T changes.
+Token-level KD needs the teacher's logits; sequence-level only its outputs (black-box is fine).
+On-policy distillation: the teacher grades the student's own generations (fixes exposure mismatch).
+Capacity gap: a huge teacher can teach a tiny student poorly; use an intermediate teacher.
+Distil reasoning: train small models on a reasoning model's chains of thought.
 
 --- doubts
 Q: Why not just train the small model on the original labels?

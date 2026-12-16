@@ -69,6 +69,11 @@ O: perf, network, a11y, security, i18n, testing.
 Debounce ~150 ms; cancel stale; prefix cache; ARIA combobox; escape HTML.
 ## Mistakes
 Backend boxes only; no loading/empty/error states; no offline; a11y late.
+## Remember
+RADIO = Requirements, Architecture, Data model, Interface, Optimisations.
+Client-specific needs: perceived speed, resilience on bad networks, accessibility (plus security, i18n).
+Every view needs loading, empty and error states, not only the happy path.
+Escape user and server text before inserting it as HTML (XSS).
 
 --- doubts
 Q: Should I talk about React or a specific framework?
@@ -175,6 +180,10 @@ Dashboards → CSR or SSR shell + client fetch.
 Ranked fresh pages → SSR/ISR + streaming.
 ## Hydration
 Re-runs components in browser; costly; split and defer.
+## Remember
+Fastest first content: SSG from a CDN (ISR close behind).
+Dashboard → CSR is fine: no SEO need, data is per user and live.
+Streaming SSR: users see the page's fast parts before the slow parts are ready.
 
 --- doubts
 Q: Is SSR always better than CSR?
@@ -293,6 +302,11 @@ Subscribe to on-screen data; refetch after reconnect.
 Mutation queue in IndexedDB; replay with keys; versions for conflicts; service worker shell.
 ## SWR
 Show cache, revalidate in background.
+## Remember
+Normalised cache: one entity update re-renders every view showing it.
+WebSockets over SSE only when the client must also push often (chat, presence, collaboration).
+After reconnecting a live stream, refetch visible data: events may have been missed.
+Optimistic updates send an idempotency key so a retried send doesn't apply twice.
 
 --- doubts
 Q: Do I need a global state library?
@@ -391,6 +405,13 @@ Less JS; route splitting; long tasks < 50 ms; web workers; avoid big re-renders;
 Reserve space; no inserts above; stable fonts.
 ## Measure
 Field (RUM, CrUX) vs lab (Lighthouse); budgets in CI.
+## Remember
+LCP = main content appears; INP = response to taps and keys; CLS = layout jumping.
+Thresholds are judged at the 75th percentile of real users (field data), not on your laptop.
+Images: give width/height or aspect-ratio so space is reserved (prevents CLS).
+Lazy-load images below the fold, never the hero image (hurts LCP).
+Lab tools (Lighthouse) find causes; field data (RUM, CrUX) shows what users really get.
+Set performance budgets (JS size, LCP) and check them in CI so regressions fail the build.
 
 --- doubts
 Q: Is a 95 Lighthouse score enough?
@@ -488,6 +509,10 @@ Alt text; captions; aria-live for updates.
 axe/Lighthouse (~1/3) + keyboard + screen readers.
 ## WCAG
 Target AA.
+## Remember
+First rule: semantic HTML before ARIA (a real button element beats a div with role="button").
+Modal focus: move in, trap inside, return to the trigger on close.
+Automated tools catch roughly a third of issues; test with keyboard and a screen reader too.
 
 --- doubts
 Q: Is a div with an onClick handler a button?

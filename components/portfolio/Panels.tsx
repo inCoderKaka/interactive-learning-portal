@@ -2,15 +2,16 @@
 // Editor drawers (req6 P1, P6, P7, P8): versions with compare and a change minimap, share links, variants with
 // "bring in base updates", and updates from your profile. Each opens in the Career drawer (one at a time).
 import { useEffect, useMemo, useState } from "react";
-import { Check, Copy, Eye, GitBranch, KeyRound, Link2, Loader2, Lock, Power, RefreshCw, RotateCcw, Trash2, X } from "lucide-react";
+import { AtSign, Check, Copy, Eye, GitBranch, KeyRound, Link2, Loader2, Lock, Power, RefreshCw, RotateCcw, Trash2, X } from "lucide-react";
 import { useDocs, useVersions } from "@/lib/career/docs";
 import { useFacts } from "@/lib/career/store";
 import { addFacts, applyBaseChanges, applyProfileUpdates, baseChanges, countItems, diffContent, profileUpdates, type PortfolioContent, type SectionDiff } from "@/lib/portfolio/model";
-import { asP, createLink, deleteLink, deleteVersion, isLive, labelVersion, makeVariant, portfoliosOf, pVersionsOf, restoreVersion, setLinkPassword, setLinksOff, shareUrl, updateLink, type PDoc, type PVersion, type ShareLink } from "@/lib/portfolio/store";
+import { asP, createLink, deleteLink, deleteVersion, handleTaken, isLive, labelVersion, makeVariant, portfoliosOf, pVersionsOf, restoreVersion, setLinkHandle, setLinkPassword, setLinksOff, shareUrl, updateLink, type PDoc, type PVersion, type ShareLink } from "@/lib/portfolio/store";
 import { titleOf } from "@/lib/career/forms";
 import { Button, cn } from "@/components/ui";
 import { closeDrawer, openDrawer } from "@/components/career/Drawer";
 import { PortfolioView } from "./View";
+import { handleProblem, handleUrl, normalizeHandle } from "@/lib/portfolio/handle";
 import { ago, useLinks } from "./List";
 
 const CAUSE: Record<string, string> = { manual: "Saved", seed: "Created", restore: "Restored", auto: "Auto", "base-update": "Base updates brought in" };
@@ -85,10 +86,63 @@ export function VersionsPanel({ docId, onRestore }: { docId: string; onRestore: 
 // ---------------------------------------------------------------- share links
 const isoDate = (s: string | null) => (s ? s.slice(0, 10) : "");
 
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return <Button size="sm" onClick={async () => { await navigator.clipboard.writeText(text).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? "Copied" : "Copy"}</Button>;
+}
+
+/** The link's custom address (/u/<handle>, req6 P16): add, change or remove it; availability is checked as you type. */
+function HandleRow({ l, reload }: { l: ShareLink; reload: () => void }) {
+  const [edit, setEdit] = useState<string | null>(null);
+  const [state, setState] = useState<{ h: string; taken?: boolean; checking?: boolean }>({ h: "" });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const h = edit === null ? "" : normalizeHandle(edit);
+  const problem = edit === null || !h ? null : handleProblem(h);
+  useEffect(() => {
+    if (edit === null || !h || problem || h === l.handle) return;
+    let gone = false;
+    setState({ h, checking: true });
+    const t = setTimeout(() => { handleTaken(h).then((taken) => !gone && setState({ h, taken })).catch(() => !gone && setState({ h })); }, 350);
+    return () => { gone = true; clearTimeout(t); };
+  }, [edit, h, problem, l.handle]);
+  const save = async (v: string | null) => {
+    setBusy(true); setErr(null);
+    try { await setLinkHandle(l.id, v); setEdit(null); reload(); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
+  };
+  if (edit === null) {
+    if (!l.handle) return <button onClick={() => { setEdit(""); setErr(null); }} className="inline-flex w-fit items-center gap-1 rounded-md border border-line px-2 py-0.5 text-[12px] text-mute hover:text-text"><AtSign size={12} />Add a custom address</button>;
+    return (
+      <div className="flex items-center gap-1.5">
+        <code className="min-w-0 flex-1 truncate rounded-md bg-panel2 px-2 py-1 text-[12px] text-mute" title="Custom address">{handleUrl(l.handle)}</code>
+        <CopyButton text={handleUrl(l.handle)} />
+        <button onClick={() => { setEdit(l.handle ?? ""); setErr(null); }} className="rounded-md px-1.5 py-0.5 text-[12px] text-mute hover:text-text">Change</button>
+        <button onClick={() => { if (confirm(`Remove ${handleUrl(l.handle!)}? It stops working, and someone else could take the name.`)) void save(null); }} className="rounded-md px-1.5 py-0.5 text-[12px] text-mute hover:text-bad">Remove</button>
+      </div>
+    );
+  }
+  const checked = state.h === h && !state.checking;
+  const status = !h ? "Pick a short name, like your own (arun-k)." : problem ?? (h === l.handle ? "This is the current address." : !checked ? "Checking…" : state.taken ? "That address is taken. Try another." : "Available");
+  const ok = !!h && !problem && h !== l.handle && checked && state.taken === false;
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); if (ok) void save(h); }} className="grid gap-1">
+      <div className="flex items-center gap-1.5">
+        <label className="flex min-w-0 flex-1 items-center rounded-md border border-line bg-panel2 px-2 py-0.5 text-[12.5px] focus-within:border-accent">
+          <span className="shrink-0 text-faint">{handleUrl("").replace(/^https?:\/\//, "")}</span>
+          <input autoFocus aria-label="Custom address" value={edit} maxLength={40} onChange={(e) => setEdit(e.target.value)} spellCheck={false} autoCapitalize="none" style={{ outline: "none" }} className="min-w-0 flex-1 bg-transparent" />
+        </label>
+        <Button size="sm" type="submit" disabled={!ok || busy}>{busy ? <Loader2 size={13} className="animate-spin" /> : "Save"}</Button>
+        <button type="button" onClick={() => setEdit(null)} className="text-faint" aria-label="Cancel"><X size={12} /></button>
+      </div>
+      <p role="status" className={cn("text-[11.5px]", err || (checked && state.taken) || problem ? "text-bad" : ok ? "text-ok" : "text-faint")}>{err ?? (h && !problem && h !== edit.trim() ? `${status} · it will be saved as “${h}”` : status)}</p>
+      <p className="text-[11.5px] text-faint">It opens this same link, so its password, expiry and on/off still apply.</p>
+    </form>
+  );
+}
+
 function LinkRow({ l, doc, others, reload }: { l: ShareLink; doc: PDoc; others: PDoc[]; reload: () => void }) {
   const [busy, setBusy] = useState(false);
   const [pw, setPw] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const run = async (f: () => Promise<unknown>) => { setBusy(true); try { await f(); reload(); } catch (e) { alert(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
   const live = isLive(l, doc);
   return (
@@ -100,8 +154,9 @@ function LinkRow({ l, doc, others, reload }: { l: ShareLink; doc: PDoc; others: 
       </div>
       <div className="flex items-center gap-1.5">
         <code className="min-w-0 flex-1 truncate rounded-md bg-panel2 px-2 py-1 text-[12px] text-mute">{shareUrl(l.token)}</code>
-        <Button size="sm" onClick={async () => { await navigator.clipboard.writeText(shareUrl(l.token)).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? "Copied" : "Copy"}</Button>
+        <CopyButton text={shareUrl(l.token)} />
       </div>
+      <HandleRow l={l} reload={reload} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-mute">
         <select aria-label="Visibility" value={l.visibility} onChange={(e) => run(() => updateLink(l.id, { visibility: e.target.value as ShareLink["visibility"] }))} className="rounded-md border border-line bg-panel2 px-1.5 py-0.5"><option value="unlisted">Unlisted (hidden from search engines)</option><option value="public">Public (search engines may list it)</option></select>
         <label className="inline-flex items-center gap-1">Expires <input type="date" aria-label="Expiry date" value={isoDate(l.expires_at)} onChange={(e) => run(() => updateLink(l.id, { expires_at: e.target.value ? new Date(`${e.target.value}T23:59:59`).toISOString() : null }))} className="rounded-md border border-line bg-panel2 px-1.5 py-0.5 [color-scheme:dark]" /></label>

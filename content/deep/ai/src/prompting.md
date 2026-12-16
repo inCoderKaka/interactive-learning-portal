@@ -101,6 +101,13 @@ Classification (label defs + boundary examples + constrained labels). Extraction
 Summaries (audience, length, include/exclude). RAG ("only from docs, cite [n], say if not covered"). Rewriting (before/after). Routing prompt.
 ## Model notes
 Tags for long docs; question after documents; provider guides; system prompts for instruct models.
+## Remember
+Say what to do ("at most three sentences"), not only what not to do.
+Give reasons for rules: models generalise better from the purpose.
+Grounded Q&A needs a fallback: "say when the documents don't contain the answer".
+Few-shot examples teach format and judgement; uniform examples get their surface copied.
+Dynamic few-shot: retrieve the most similar labelled examples per input.
+Put long documents first and the question after them, in tags.
 
 --- doubts
 Q: Does saying "you are an expert" actually help?
@@ -268,6 +275,13 @@ Full eval + shadow/canary + prompt tweaks + rollback.
 A/B on product metrics. Monitor length, refusals, format errors, tool failures, latency, cost, feedback. Review samples → golden set.
 ## Optimisation
 DSPy (modules, signatures, bootstrapped few-shot), OPRO/APE (LLM proposals). Need reliable metric; overfitting risk.
+## Remember
+Log prompt version, model version and parameters with every output.
+Separate static and dynamic parts: static prefixes can be cached.
+Paired comparison on the same inputs isolates the prompt's effect and shows per-case regressions.
+Prompt sensitivity: small meaning-preserving edits can change outputs a lot; test varied phrasings.
+Pin model versions; on upgrade run the full eval, then shadow/canary, with rollback ready.
+Feed reviewed production failures back into the golden set.
 
 --- doubts
 Q: How big should a golden set be?

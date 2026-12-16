@@ -122,6 +122,11 @@ e^{zₖ}/Σe^{z}; subtract max; temperature T; with CE gradient p − y.
 Universal approximation (existence only). Depth > width (hierarchy).
 Inductive bias: CNN locality, RNN order, transformer attention. FFN blocks in transformers.
 Losses take logits (no softmax in model for CE).
+## Remember
+Sigmoid in hidden layers: saturates, derivative ≤ 0.25 → vanishing gradients, not zero-centred.
+Dead ReLU: input always negative → outputs 0 → never gets a gradient.
+Softmax is shift-invariant, so subtracting the max changes nothing but prevents overflow.
+Multi-label output: one sigmoid per label (not softmax).
 
 --- doubts
 Q: If ReLU is just max(0, x), how can a network of them represent curves?
@@ -337,6 +342,11 @@ Product of L Jacobians → exponential shrink/growth.
 Fixes: ReLU, He/Xavier, BN/LN, residuals (add passes gradient), clipping, LSTM/GRU gates.
 ## Autodiff
 PyTorch tape; backward() accumulates .grad → zero_grad() each step. JAX: jax.grad.
+## Remember
+Gradient at a node = upstream gradient × local gradient.
+"6 × params × tokens": 2 FLOPs per parameter per token forward + 4 backward.
+ReLU backward = multiply by the mask 1[Z > 0]; db = sum of dZ over batch rows.
+Gradient check: compare with finite differences (f(x+h) − f(x−h)) / 2h on a tiny net first.
 
 --- doubts
 Q: Is backpropagation the same as gradient descent?

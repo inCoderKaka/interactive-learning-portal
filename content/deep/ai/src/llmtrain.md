@@ -628,6 +628,13 @@ Checkpointing (~2sbh/layer, +33% compute; selective). Micro-batch + accumulation
 8-bit Adam, Adafactor, Lion. CPU/NVMe offload. LoRA/QLoRA. FP8.
 ## Examples
 7B inference ~14 GB + KV. 7B full FT ~112 GB + acts (4×80 GB FSDP). 7B LoRA: 1 GPU 40–80 GB. 7B QLoRA: 16–24 GB. 70B pretrain: many GPUs.
+## Remember
+Adam mixed precision ≈ 16 bytes/param: 2 weights + 2 grads + 4 master + 4 + 4 Adam moments.
+Activations scale with batch × sequence length × width × layers.
+Checkpointing: store only layer inputs, recompute the rest: ~33% more compute.
+8-bit Adam saves ~6 bytes/param; Adafactor nearly removes optimiser memory.
+ZeRO/FSDP shards weights, grads and optimiser state across GPUs.
+QLoRA 7B: ~4 GB base in 4-bit + adapters + activations, fits one consumer GPU.
 
 --- doubts
 Q: Why keep fp32 master weights if the model computes in bf16?

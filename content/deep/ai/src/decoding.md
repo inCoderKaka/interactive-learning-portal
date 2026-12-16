@@ -126,6 +126,13 @@ Order: T → truncate → renormalise → sample.
 Repetition/frequency/presence penalties; no-repeat n-grams; stop tokens/strings; max tokens; seeds.
 ## Use cases
 Code/JSON T≈0 + constraints · assistants T 0.3–0.7, p 0.9 · creative T 0.8–1, p 0.95/min-p · best-of-N/self-consistency T 0.7–1 · MT/ASR beam 4–5.
+## Remember
+Greedy: myopic, falls into repetition loops in open-ended text.
+Beam search fits single-right-answer tasks (translation, speech recognition), not open chat.
+Truncate the tail because many unlikely tokens add up; sampling them derails text.
+Top-k ignores how confident the model is; top-p adapts the set size to confidence.
+Min-p keeps tokens with probability ≥ min_p × the top token's probability.
+Repetition penalties hurt where repeating is correct (code, names).
 
 --- doubts
 Q: Is temperature 0 fully deterministic?
@@ -277,6 +284,14 @@ Libraries: Outlines, llama.cpp GBNF, XGrammar, vLLM/SGLang guided decoding. Jump
 Tool name + description + JSON Schema in prompt; fine-tuned structured call; app executes; tool message; continue. Parallel/forced calls.
 ## Trade-offs
 Constraints can block reasoning → think first / reasoning field. Field order. Natural formats. Schema ≠ truth: validate + measure accuracy.
+## Remember
+JSON mode guarantees valid JSON, not your schema.
+A schema can't guarantee correct values or cross-field logic: validate semantically.
+Constrained decoding masks tokens that can't continue a valid output, before sampling.
+FSM for regular formats (regex, fixed JSON); grammar parser for nested formats (general JSON, SQL).
+Jump-forward: emit forced text (braces, field names) without calling the model.
+Constraints can block reasoning: think in a free-text or reasoning field first, then the constrained answer.
+Function-calling loop: schemas in prompt → model emits call → app runs it → result back → model continues.
 
 --- doubts
 Q: If the provider supports structured outputs, do I still need validation?
@@ -438,6 +453,11 @@ Best: code, boilerplate, extraction, translation, small batches.
 Small same-tokenizer draft (distilled). Medusa heads + tree attention. EAGLE feature-level draft. Lookahead / prompt lookup (copying). Self-speculative (skip layers).
 ## Serving
 Latency tool; batching for throughput. vLLM, TensorRT-LLM, SGLang. Used in Google products (AI Overviews).
+## Remember
+Works because decoding is memory-bound: verifying several tokens costs about one step.
+Output distribution is unchanged: identical to sampling from the target model.
+Helps most on predictable text at small batch sizes; less with low acceptance or big compute-bound batches.
+Prompt lookup decoding drafts by copying n-grams from the prompt (great for edits and extraction).
 
 --- doubts
 Q: How can a weaker draft model not lower the quality?

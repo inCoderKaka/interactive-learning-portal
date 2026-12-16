@@ -712,6 +712,11 @@ export const TOPIC_REFS: Record<string, Ref[]> = {
     {"kind": "video", "title": "Race conditions and how to prevent them", "by": "Spanning Tree", "url": "https://www.youtube.com/watch?v=MqnpIwN7dz0", "yt": "MqnpIwN7dz0"},
     {"kind": "article", "title": "Java concurrency and multithreading tutorial", "by": "Jakob Jenkov", "url": "https://jenkov.com/tutorials/java-concurrency/index.html"},
   ],
+  "concurrency-practice": [
+    {"kind": "video", "title": "Java multithreading: synchronization, locks, executors, deadlock, CountDownLatch and CompletableFuture", "by": "Engineering Digest", "url": "https://www.youtube.com/watch?v=4aYvLz4E1Ts", "yt": "4aYvLz4E1Ts", "featured": true},
+    {"kind": "article", "title": "High-level concurrency objects (Java tutorial)", "by": "Oracle", "url": "https://docs.oracle.com/javase/tutorial/essential/concurrency/highlevel.html"},
+    {"kind": "article", "title": "java.util.concurrent package summary (Java 21)", "by": "Oracle", "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html"},
+  ],
   "lld-framework": [
     {"kind": "video", "title": "Introduction to LLD: how to approach problems in an interview", "by": "codeWithAryan", "url": "https://www.youtube.com/watch?v=xMNSTBGoGbU", "yt": "xMNSTBGoGbU", "featured": true},
     {"kind": "video", "title": "LLD crash course", "by": "Aryan Mittal", "url": "https://www.youtube.com/watch?v=33o_j_00N-8", "yt": "33o_j_00N-8"},

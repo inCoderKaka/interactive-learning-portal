@@ -16,6 +16,8 @@ Machine coding: music management system.
 Practise in an unfamiliar repo, timed, no AI.
 10-min project deck.
 Tests first-class.
+## Remember
+RBAC: permissions go to roles (admin, editor), users get roles.
 `,
   "intuit-experiences": `
 ## Reports
@@ -30,6 +32,10 @@ Fast unit tests in your stack.
 Know your project's numbers.
 Practise in unfamiliar repos.
 Explain trade-offs aloud.
+## Remember
+SWE-2 (2025) loop: craft demo, notifications design, music-management machine coding.
+Senior: slide deck on your strongest project, 20–30 min Q&A, then ~60 min coding tasks and a demo.
+Case study presentation = a short talk on a real problem you solved, with visuals.
 `,
   "goldman-questions": `
 ## Rounds
@@ -46,6 +52,10 @@ Testing, reviews, releases, your projects.
 Last-6-months coding list.
 1 classic + 1 finance design.
 Release-process story.
+## Remember
+Superday = 3–5 back-to-back interviews near the end.
+Levels: analyst (junior) → associate (≈ mid) → vice president (senior).
+SDLC = how code goes from idea to production: reviews, testing, releases.
 `,
   "goldman-experiences": `
 ## Reports
@@ -60,6 +70,11 @@ Daily mediums 2 weeks.
 Team dev-process story.
 One classic design ready.
 Ask the recruiter which rounds.
+## Remember
+Design-lite = a short design discussion inside a coding round.
+DSA decides whether you reach design: it is the gate.
+London associate got TinyURL
+Bangalore associate got a full Twitter clone.
 `,
   "morgan-stanley-questions": `
 ## DSA
@@ -74,6 +89,13 @@ Parking lot (Bengaluru Jun 2025, R2); rate limiter.
 Few public reports.
 ## Do
 LRU + 2 DP; Java revision; parking-lot LLD in Java.
+## Remember
+Core Java probes: collections, equals/hashCode, threads, memory, exceptions.
+OS and CN (computer networks) are asked as fundamentals.
+Practise LRU cache plus two DP problems.
+A stack implementation has been asked as a coding task.
+Design is occasional: parking lot (round 2, Bengaluru 2025) or a rate limiter.
+Few public reports: weight what your recruiter says.
 `,
   "morgan-stanley-experiences": `
 ## Reports
@@ -88,6 +110,10 @@ OS: processes, threads, memory, scheduling.
 CN: TCP/UDP, HTTP, DNS.
 Java collections + threads.
 One LLD classic.
+## Remember
+Round 1 (Bengaluru 2025): OOP, two easy DSA, OS and networking. Round 2: parking lot.
+Last week: 30 min a day on OS and networks.
+Java depth matters for Java roles.
 `,
   "deshaw-questions": `
 ## OA
@@ -106,6 +132,11 @@ Stack Overflow (caching, search, schema).
 O(1) insert/delete/getRandom.
 ## Do
 3 concurrency exercises; OS + DB revision; shell + trade feed.
+## Remember
+Concurrency and multithreading are probed harder than at most firms.
+System call = a program asking the OS to act: fork, exec, pipe, wait.
+Replay = re-sending past messages to a consumer that fell behind or restarted.
+Revise processes vs threads, virtual memory, database indexes.
 `,
   "deshaw-experiences": `
 ## Reports
@@ -120,5 +151,9 @@ Explain code at OS level.
 Thread-safe singleton (double-checked locking / holder idiom).
 fork/exec/pipe/dup2 basics.
 Randomized set (array + map).
+## Remember
+CodePair = HackerRank's live shared editor for coding screens.
+Rounds mix algorithms, fundamentals and design in one hour.
+Screening is often very tough.
 `,
 };

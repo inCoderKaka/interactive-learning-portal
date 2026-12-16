@@ -172,6 +172,7 @@ export const AI_REFS: Record<string, Ref[]> = {
     book("Designing Machine Learning Systems (chapters 7–9)", "Chip Huyen", "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/"),
   ],
   "ai-kg-rag-case": [
+    yt("hsOJhs3_UCM", "Complete session on knowledge graphs and graph databases with LangChain", "Krish Naik", true),
     p("ContractNLI: a dataset for document-level natural language inference for contracts", "Koreeda & Manning, Findings of EMNLP 2021", "https://aclanthology.org/2021.findings-emnlp.164/"),
     p("A compliance checking framework based on retrieval augmented generation", "Sun, Luo & Li, COLING 2025", "https://aclanthology.org/2025.coling-main.178/"),
     p("LegalBench-RAG: a benchmark for retrieval-augmented generation in the legal domain", "Pipitone & Houir Alami, 2024", "https://arxiv.org/abs/2408.10343"),
