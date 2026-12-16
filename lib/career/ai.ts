@@ -108,3 +108,10 @@ export async function draftFollowUp(s: Settings, o: { kind: "follow_up" | "thank
     [{ role: "user", content: `COMPANY: ${o.company}\nROLE: ${o.role}\nAPPLIED ON: ${o.appliedOn ?? "?"}\nINTERVIEW ON: ${o.interviewAt ?? "-"}\nNOTES: ${(o.notes ?? "").slice(0, 800) || "-"}\nCANDIDATE NAME: ${o.name || "-"}\nJOB (excerpt): ${(o.jd ?? "").slice(0, 1500) || "-"}` }], { signal });
   return out.trim();
 }
+
+/** Three sentences on an application week, from its numbers only (req8 feature 5). */
+export async function reviewSummary(s: Settings, o: { week: string; done: number; target: number; moves: string[]; suggestions: string[]; dueNext: number }, signal?: AbortSignal): Promise<string> {
+  const out = await runTask(s, "career.review", "You coach a software engineer through a steady job search. From the week's numbers only, write exactly three short sentences: how the week went against the target, what the moves say, and the one thing to do next week. Plain, warm, specific; no lists, no made-up numbers.",
+    [{ role: "user", content: `WEEK FROM: ${o.week}\nAPPLIED: ${o.done} of a target of ${o.target}\nMOVES: ${o.moves.join(", ") || "none"}\nSTEPS DUE NEXT WEEK: ${o.dueNext}\nRULE-BASED SUGGESTIONS: ${o.suggestions.join(" | ") || "none"}` }], { signal });
+  return out.trim();
+}

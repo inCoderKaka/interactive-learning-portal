@@ -199,3 +199,10 @@ test("next steps: an old row's guessed dates don't make its state steps late; a 
   const withDate = { ...a, interviewAt: "2026-12-30" };
   assert.equal(nextStep(withDate, S, R, atNoon("2026-12-05"))!.due, "2026-12-23"); // a week before, not the state's day-1 prep
 });
+
+test("next steps: a state's own steps drop two weeks after their date; quiet-job follow-ups stay", () => {
+  let a = move(job(), "applied", "you", S, { at: atNoon("2026-11-01") });
+  a = move(a, "screen", "you", S, { at: atNoon("2026-11-02") });
+  const st = nextStep(a, S, R, atNoon("2026-12-17"))!;
+  assert.equal(st.kind, "follow_up"); // "Prepare your pitch" (due Nov 3) is stale; the quiet follow-up remains
+});

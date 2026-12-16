@@ -5,11 +5,12 @@
 
 import { useEffect, useMemo } from "react";
 import Link from "next/link";
-import { CalendarClock, Clock, Target } from "lucide-react";
+import { BarChart3, CalendarClock, Clock, Target } from "lucide-react";
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { useApplications } from "@/lib/career/apply/store";
 import { dueSteps } from "@/lib/career/apply/next";
 import { paceStatus } from "@/lib/career/apply/pace";
+import { reviewNudgeDay, reviewWeekFor } from "@/lib/career/apply/insights";
 import { COMPANY_LIST } from "@/content/companies/registry";
 import { daysBetween, todayISO } from "@/lib/srs";
 
@@ -36,6 +37,8 @@ export function CareerTodayLine() {
       const p = paceStatus(live, cfg.weeklyTarget, today, cfg.weekStart);
       if (p.behindBy > 0) return { kind: "pace" as const, left: p.target - p.done };
     }
+    // lowest: the weekly review, on the week's last day and the next week's first, until you open it
+    if (live.some((a) => a.appliedOn) && reviewNudgeDay(today, cfg.weekStart) && localStorage.getItem("ascent:career:review-opened") !== reviewWeekFor(today, cfg.weekStart)) return { kind: "review" as const };
     return null;
   }, [apps, cfg]);
   if (!ready || !line) return null;
@@ -45,5 +48,6 @@ export function CareerTodayLine() {
     return <Link href={co ? `/learn/${co.qpage}` : "/career/applications"} className={`${cls} border-warn/30 bg-warn/5 text-warn hover:bg-warn/10`}><CalendarClock size={15} />Interview at {line.job.company || line.job.role} {when} → prep</Link>;
   }
   if (line.kind === "due") return <Link href="/career/applications" className={`${cls} border-hld/30 bg-hld/5 text-hld hover:bg-hld/10`}><Clock size={15} />{line.text} → Applications</Link>;
+  if (line.kind === "review") return <Link href="/career/applications?view=insights" className={`${cls} border-ai/30 bg-ai/5 text-ai hover:bg-ai/10`}><BarChart3 size={15} />Your weekly review is ready → Insights</Link>;
   return <Link href="/career/find" className={`${cls} border-accent/30 bg-accent/5 text-accent hover:bg-accent/10`}><Target size={15} />{line.left} application{line.left === 1 ? "" : "s"} to go this week → Find jobs</Link>;
 }

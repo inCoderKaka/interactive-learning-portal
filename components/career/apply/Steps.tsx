@@ -23,6 +23,7 @@ import { Button, cn } from "@/components/ui";
 import { closeDrawer, openDrawer } from "../Drawer";
 import { inputClass } from "../FactForm";
 import { CopyButton } from "../Copy";
+import { openDebrief } from "./Debrief";
 
 const title = (j: Application) => j.company || j.role || "Untitled job";
 
@@ -107,6 +108,7 @@ function StepAction({ j, st }: { j: Application; st: Step }) {
       {j.interviewAt && <button onClick={() => calendarFile(j, "Interview", j.interviewAt!)} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-mute hover:text-text"><CalendarPlus size={12} />Interview to calendar</button>}
     </div>
   );
+  if (st.kind === "debrief") return <Button size="sm" onClick={() => openDebrief(j)}>Write the debrief</Button>;
   if (st.kind === "apply" || st.kind === "tailor") return <Link href={`/career/applications?job=${j.id}`} onClick={closeDrawer} className="text-[13px] text-accent hover:underline">Open the job: pick the best resume and log it</Link>;
   return null;
 }

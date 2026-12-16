@@ -485,3 +485,24 @@ A new Career tab, **Find jobs**, before Applications (the user's choice, 2026-12
   company at most every 12 hours when Find jobs opens, keeps software titles at your level (no interns, staff,
   principal, managers, sales or support), your places, the last 45 days, at most 15 per company per run.
 - The Today line's "behind pace" nudge now points to Find jobs.
+
+### 15.3 Batch C: Insights and interview debriefs (features 5, 6)
+
+- **Insights** (Applications → List · Board · **Insights**; `lib/career/apply/insights.ts`, all from each job's
+  history, no network calls): a weekly **review** card on top (the week just gone on its first two days, else this week
+  so far: applied against the target, moves, up to three rule-based suggestions from samples of 5 or more, steps due
+  next week, an optional three-sentence AI summary from the numbers only, `career.review`), a range picker (this week,
+  4 weeks, 3 months, all) and six cards: **Pace** (12 weeks against the target line, a weeks-by-days grid, best
+  weekday), **Funnel** (jobs applied in the range that reached each state, the share moving on, the range before in
+  grey), **What gets responses** (reached a screen, assessment, interviews or offer within 30 days; by resume version,
+  where you found it, referral or cold, company, level, days from posting to applying; fewer than 5 jobs = "not enough
+  data yet"), **Speed** (median days per state, days to the first answer, overdue steps, the quietest open jobs),
+  **Interviews** (rounds by kind and pass rate, weak topics linking to their lessons), **Pipeline** (open jobs per
+  state). Every number opens the job list filtered to the jobs behind it. Download the history as CSV. The Today line
+  offers "Your weekly review is ready" on a week's last and first day until it's opened (lowest priority).
+- **Debriefs** (`lib/career/apply/rounds.ts`, `Application.rounds`): on the job page, "Interview rounds" → round kind,
+  date, questions, topics (suggested from the questions by rules, or searched by name), how it went (1–4), result, went
+  well / to improve. Saving writes one profile event per topic (source `interview`, weight 2; 1–2 = a miss), so weak
+  areas, the roadmap and "learn it" pick them up. "Practise again" opens the mock with the round's kind, the company and
+  (for coding) its topics; the mock has no free-text question mode, so the question itself isn't passed. Earlier rounds
+  at the same company show on the job. The "Debrief the round" step opens the form.
