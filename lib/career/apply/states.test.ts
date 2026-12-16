@@ -206,3 +206,10 @@ test("next steps: a state's own steps drop two weeks after their date; quiet-job
   const st = nextStep(a, S, R, atNoon("2026-12-17"))!;
   assert.equal(st.kind, "follow_up"); // "Prepare your pitch" (due Nov 3) is stale; the quiet follow-up remains
 });
+
+test("next steps: a referral ask with no answer for a week adds a nudge", () => {
+  const a = { ...move(job(), "saved", "you", S), referral: { contactId: "c1", status: "asked" as const, askedOn: "2026-12-01" } };
+  const st = candidateSteps(a, S, R, atNoon("2026-12-09")).find((x) => x.kind === "referral")!;
+  assert.equal(st.due, "2026-12-08");
+  assert.ok(!candidateSteps({ ...a, referral: { ...a.referral, status: "referred" as const } }, S, R, atNoon("2026-12-09")).some((x) => x.kind === "referral"));
+});

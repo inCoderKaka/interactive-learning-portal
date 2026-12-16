@@ -29,6 +29,8 @@ export function candidateSteps(a: Application, states: StateDef[], rules: RuleDe
   // a state's own steps go stale: two weeks after their date they're dropped (a prep step a month late helps nobody)
   const stale = addDaysISO(dayOf(now), -14);
   if (!guessed) for (const s of stateDef(cur, states)?.steps ?? []) if (s.dueAfterDays !== undefined && addDaysISO(from, s.dueAfterDays) >= stale) raw.push({ kind: s.kind, label: s.label, due: addDaysISO(from, s.dueAfterDays), key: `${stint}:${s.kind === "custom" ? s.id : s.kind}` });
+  // an ask for a referral with no answer after a week: nudge once
+  if (a.referral?.status === "asked" && a.referral.askedOn) raw.push({ kind: "referral", label: "Nudge your contact about the referral", due: addDaysISO(a.referral.askedOn, 7), key: `ref:${a.referral.askedOn}`, rule: true });
   for (const r of evaluateRules(a, rules, states, now).steps) raw.push({ kind: r.kind, label: stateDef(cur, states)?.steps?.find((s) => s.kind === r.kind)?.label ?? STEP_LABEL[r.kind], due: r.due, key: r.key, rule: true });
   // one step per kind; a rule's date is the more specific one (prep before the interview date), else the earliest
   const byKind = new Map<string, Step & { rule?: boolean }>();

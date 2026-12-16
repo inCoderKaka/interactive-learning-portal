@@ -506,3 +506,20 @@ A new Career tab, **Find jobs**, before Applications (the user's choice, 2026-12
   areas, the roadmap and "learn it" pick them up. "Practise again" opens the mock with the round's kind, the company and
   (for coding) its topics; the mock has no free-text question mode, so the question itself isn't passed. Earlier rounds
   at the same company show on the job. The "Debrief the round" step opens the form.
+
+### 15.4 Batch D: referrals (feature 7); inbox sync deferred
+
+- **Contacts** (table `contacts`, migration `20261217010000`; `lib/career/referrals.ts`, `lib/career/contactsStore.ts`):
+  people who could refer you, added by hand or ticked one by one from your own LinkedIn data export
+  (`Connections.csv`, read in the browser; companies you follow or have jobs at come first; nothing is added unticked).
+  Only you can read them; deleting a contact deletes it here and in the cloud and clears it from your jobs. No scraping.
+- **On each job**, a Referral card: the people you know at that company (names matched loosely: "Google LLC" =
+  "google india"), "Ask <name>" → a short ask to copy (template, or `career.outreach` with a key, using the role, link
+  and up to three of your facts), "I sent it" (status Asked, with the date), then Referred you / Couldn't refer. An ask
+  with no answer for a week adds a "Nudge your contact" step to Due now. The People drawer (Applications toolbar) lists
+  everyone by company with their open asks.
+- **Up next** shows "<name> can refer you" on postings at their company, and a contact there adds 0.1 to the pick score.
+  The plan's `referralFirst` setting became the default behaviour (no setting): the referral card sits above the kit.
+- Insights' "Referral or cold" grouping and the weekly suggestion read `referral.status === "referred"`.
+- **Inbox sync (feature 8)** is deferred by the user's choice (2026-12-17). `applyExternal` and the `inbox` mover are
+  ready for it; it needs a Google Cloud OAuth client with `gmail.readonly`.
