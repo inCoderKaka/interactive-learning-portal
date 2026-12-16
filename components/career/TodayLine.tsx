@@ -45,5 +45,5 @@ export function CareerTodayLine() {
     return <Link href={co ? `/learn/${co.qpage}` : "/career/applications"} className={`${cls} border-warn/30 bg-warn/5 text-warn hover:bg-warn/10`}><CalendarClock size={15} />Interview at {line.job.company || line.job.role} {when} → prep</Link>;
   }
   if (line.kind === "due") return <Link href="/career/applications" className={`${cls} border-hld/30 bg-hld/5 text-hld hover:bg-hld/10`}><Clock size={15} />{line.text} → Applications</Link>;
-  return <Link href="/career/applications" className={`${cls} border-accent/30 bg-accent/5 text-accent hover:bg-accent/10`}><Target size={15} />{line.left} application{line.left === 1 ? "" : "s"} to go this week → Applications</Link>;
+  return <Link href="/career/find" className={`${cls} border-accent/30 bg-accent/5 text-accent hover:bg-accent/10`}><Target size={15} />{line.left} application{line.left === 1 ? "" : "s"} to go this week → Find jobs</Link>;
 }

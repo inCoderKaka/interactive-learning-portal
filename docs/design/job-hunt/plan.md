@@ -460,3 +460,28 @@ deferred by the user's choice.
 - **Next steps** (feature 4, `lib/career/apply/next.ts`): one step per open job, yours or the earliest suggested;
   Done / Snooze 3 days / Skip; a **Due now** strip; follow-up and thank-you notes to copy (template without a key,
   `career.followup` with one; Ascent never sends anything); calendar (.ics) files for interviews and steps.
+
+### 15.2 Batch B: Find jobs (features 3, 9, 10)
+
+A new Career tab, **Find jobs**, before Applications (the user's choice, 2026-12-17), with three views:
+
+- **Up next** (feature 3): today's picks (3 a day, stable all day: a pick leaves only when you act on it) and the queue,
+  ranked by 0.5 × keyword fit of your best resume + 0.2 × freshness + 0.2 × how high the company sits in the ones you
+  follow + 0.1 × a contact there (`lib/career/find/picks.ts`). Items are new postings from followed companies (leads,
+  table `job_leads`, migration `20261217000000`) and your saved jobs ("Not applied yet"). Actions: Posting, Open kit
+  (saves it as a job and opens its page), I applied (logs it with the best resume, frozen), Skip with a reason, Snooze 3
+  days. Paste a link to add one.
+- **Searches** (feature 10): your roles (suggested from years of experience until you add your own), places (default
+  Bengaluru, Hyderabad, Remote India, Pune, Gurugram, Noida, Delhi, Chennai), experience, freshness (24 hours, week,
+  month) and Easy Apply → a grid of links for LinkedIn, Naukri, Google Jobs, Indeed, Wellfound and foundit per place,
+  plus Instahyre, Cutshort, Hirist and YC jobs (`lib/career/find/search.ts`; URL shapes checked 2026-12-17). Ascent never
+  reads these sites.
+- **Companies** (features 9, 10): 96 companies hiring software engineers in India (`content/career/sources.ts`), by
+  kind (big tech, Indian product, global SaaS and infra, banks and fintech, trading, AI labs), each with its careers
+  page (filtered to India where the site allows), a LinkedIn search for it, and its question bank when Ascent has one.
+  **Follow** a company; those marked *live feed* (about 50, whose public Greenhouse, Lever or Ashby boards were checked
+  to list India software roles) send new postings to Up next. `GET /api/career/feed` reads only those three fixed hosts,
+  keeps India postings ("Indiana" is not India), and is cached at the edge for 6 hours; the browser checks a followed
+  company at most every 12 hours when Find jobs opens, keeps software titles at your level (no interns, staff,
+  principal, managers, sales or support), your places, the last 45 days, at most 15 per company per run.
+- The Today line's "behind pace" nudge now points to Find jobs.
