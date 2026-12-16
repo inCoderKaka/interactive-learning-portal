@@ -15,6 +15,15 @@ Stable softmax (subtract max). np.where(tril, S, −inf). PyTorch masked_fill + 
 Attention dominates when n ≳ model width.
 ## Properties
 Soft differentiable lookup. Permutation-equivariant → positional encodings. Cross-attention: Q from decoder, K/V from encoder/image.
+## Remember
+Formula: softmax(QKᵀ/√d_k + M) V.
+Q = what I'm looking for
+K = what I offer for matching
+V = what I pass on.
+Shapes for n tokens: Q, K, V are n × d_k; scores and weights n × n; output n × d_k.
+Causal mask: −∞ above the diagonal, so token i sees only positions ≤ i.
+Cost per head: O(n²d) compute, O(n²) memory.
+Fused call: F.scaled_dot_product_attention(q, k, v, is_causal=True).
 `,
   "transformer-block": `
 ## MHA
@@ -31,6 +40,13 @@ Model: embed (+RoPE in attention) → L blocks → norm → LM head (tied) → l
 Params/block ≈ 12d². Total ≈ 12Ld² + Vd. 7B: d 4096, L 32.
 Forward ≈ 2N FLOPs/token (+4LTd attention). Train ≈ 6ND.
 bf16 weights = 2N bytes (7B → 14 GB).
+## Remember
+Head dimension d_k = d_model / h
+more heads = more independent patterns at the same cost.
+Induction heads copy continuations of earlier patterns (A B … A → B): behind in-context learning.
+FFNs hold about two-thirds of a dense transformer's parameters.
+7B check: 12 × 32 × 4096² ≈ 6.4B + embeddings ≈ 6.7B.
+Inference weights in bf16 = 2 bytes per parameter (7B → 14 GB).
 `,
   "positional-encodings": `
 ## Need
@@ -45,6 +61,14 @@ RoPE: rotate pairs by mθᵢ, θᵢ = 10000^{−2i/d}; ⟨R_m q, R_n k⟩ = ⟨q
 ## Extension
 Position interpolation (m·L_train/L_new) + fine-tune. NTK/base increase (10k → 500k, Llama 3). YaRN (freq-dependent + temperature).
 Long-context training stage; needle-in-haystack + real tasks. Lost in the middle; quadratic cost.
+## Remember
+Learned absolute positions can't go beyond the trained maximum.
+RoPE touches only Q and K (not V) and adds no parameters.
+ALiBi: add −slope × distance to attention scores, a different slope per head
+no position embeddings.
+Position interpolation: scale positions into the trained range, then fine-tune briefly.
+YaRN: frequency-dependent interpolation + attention temperature → big extensions, little fine-tuning.
+Lost in the middle: long-context models under-use information in the middle of the context.
 `,
   "transformer-families": `
 ## Encoder (BERT)
@@ -62,6 +86,11 @@ text-to-text. Translation, summarisation, Whisper. BART, mT5, UL2, Flan-T5.
 One scalable objective, simple, KV cache, prompting for all tasks.
 ## Choose
 Latency-bound classification/embeddings → encoder. Seq2seq at scale → enc-dec/small decoder. Open-ended → LLM.
+## Remember
+BERT masking: 15% of tokens → 80% [MASK], 10% random, 10% unchanged.
+ELECTRA: detect which tokens a small generator replaced; sample-efficient.
+T5: every task as text-to-text with a task prefix.
+Next-token training is data-efficient: every position is a target.
 `,
   "efficient-attention": `
 ## FlashAttention

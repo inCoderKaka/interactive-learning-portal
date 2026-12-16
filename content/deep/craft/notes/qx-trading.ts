@@ -15,6 +15,13 @@ Write a lock-free SPSC queue
 explain false sharing.
 Practise C++ without an IDE.
 Know std containers' costs.
+## Remember
+Feed handler: receives an exchange's price updates (often UDP multicast) and builds an in-memory order book, fast.
+Multicast: one packet delivered to many subscribers at once.
+Cache line: the 64-byte block a CPU loads at a time
+data layout around it decides speed.
+False sharing: two threads writing different variables on the same cache line slow each other down.
+Tower's own CppCon AMA: C++ runs its most latency-sensitive systems.
 `,
   "graviton-questions": `
 ## Reported
@@ -28,6 +35,14 @@ Virtual memory; scheduling; syscalls.
 Explain unique_ptr vs shared_ptr costs.
 Preallocate on hot paths.
 CP-style timed practice.
+## Remember
+RAII: a resource's lifetime tied to an object, freed automatically when it goes away.
+Avoid allocation on hot paths: slow and unpredictable
+preallocate or use pools.
+unique_ptr: single owner, no overhead
+shared_ptr: reference count (atomic) costs.
+Nov 2025 Chennai: grilled on memory management and const.
+Coding is competitive-programming style.
 `,
   "quadeye-questions": `
 ## Evidence
@@ -38,6 +53,15 @@ Low-latency: feed handler, order book.
 ## Do
 Timed CP problems; C++ internals revision.
 Ask recruiter for round list.
+## Remember
+Very little public data: not in the LeetCode tag dataset
+check Glassdoor for older reviews.
+Prepare like other India HFT firms: C++, OS, competitive algorithms, low-latency design.
+Trading technology engineer: builds trading systems alongside researchers.
+Design to practise: a market-data feed and order book.
+Algorithms to drill: range queries, advanced graphs.
+Revise C++ internals and concurrency.
+Ask the recruiter for the round list.
 `,
   "citadel-questions": `
 ## Official
@@ -50,6 +74,14 @@ LC-style + production quality.
 ## Do
 Matching engine in code
 explain determinism and recovery.
+## Remember
+Citadel Securities' own page: onsite assesses system design, code quality, decisions under constraints.
+Matching engine = exchange core pairing buy and sell orders.
+Pricing engine = computes fair prices or quotes from market data and models.
+Decisions under constraints = trade-offs under real limits: latency, reliability, time.
+Code must be LeetCode-correct and production-quality (clean, tested).
+Matching engines must be deterministic and recoverable: replay the input log to rebuild state.
+Price-time priority: best price first, then earliest order.
 `,
   "optiver-questions": `
 ## Coding
@@ -60,6 +92,15 @@ Single-user brokerage: TCP, UDP, multicast.
 Trading server; data structures matter.
 ## Do
 Circular-array queue; lazy heap; latency budget per hop.
+## Remember
+Lazy deletion: mark an item deleted, remove it when it reaches the heap's top.
+Brokerage = a service sending customers' orders to exchanges.
+Queue from scratch: circular array with head, tail and size.
+Debugging task: a long Python block to debug, then make scalable.
+Cross-continent latency: budget each hop
+the speed of light sets the floor.
+Plan data structures well: interviewers weigh that choice heavily.
+Brokerage design networking: TCP for orders, UDP multicast for market data.
 `,
   "jane-street-questions": `
 ## Official guidance
@@ -72,6 +113,15 @@ SWE; ML performance; ML compiler.
 ## Do
 Multi-part problems with clean structure
 talk through decisions.
+## Remember
+Use the language you know best: OCaml is used internally but not required.
+Growing problem: extended step by step, so early code structure matters later.
+Not trick puzzles: clear thinking and communication score.
+No formal system design usually: object-oriented modelling and a project walkthrough.
+Named questions are scarce: candidates are asked not to share them.
+ML performance and ML compiler roles also exist.
+Talk through each decision as you go
+it's collaborative.
 `,
   "hrt-questions": `
 ## Algorithms
@@ -85,6 +135,14 @@ HRT 2025 engineering + interviewing post.
 ## Do
 Codeforces-style practice
 one feed handler design.
+## Remember
+Competitive programming = timed algorithm contests (Codeforces, ICPC) with tricky problems.
+Low-latency component: part of the trading path where microseconds matter (feed handler, order gateway).
+Low-latency topics: CPU caches, lock-free queues, kernel bypass.
+Best first-party source: HRT's 2025 "Engineering and interviewing at HRT" post.
+Not in the LeetCode company-tag dataset.
+Senior: deep past-work discussion plus a component design.
+Drill range queries and DP optimisations.
 `,
   "two-sigma-questions": `
 ## Coding
@@ -99,6 +157,14 @@ Bias–variance.
 Two Sigma's SWE interview guide.
 ## Do
 OMS states; a small Python DB; ML fundamentals refresh.
+## Remember
+OMS: tracks orders from creation through routing, fills and cancellation.
+Bias–variance: simple models miss patterns (bias)
+complex ones chase noise (variance).
+A 2025 reviewer: "very, very easy all the way up until the last step".
+Coding: a standard HackerRank medium (e.g. decode an encoded string).
+Implementation: a small database class in Python.
+Two Sigma publishes its own SWE interview guide: read it.
 `,
   "trading-more-questions": `
 ## Firms
@@ -109,5 +175,14 @@ LeetCode tags only.
 ## Prepare
 Algorithms; C++/Python depth; OS; low-latency design.
 Ask recruiter for rounds.
+## Remember
+Prop firm = trades its own money.
+Multi-manager hedge fund = many independent trading teams under one firm (Millennium).
+IMC: Mumbai office growing. Jump: Mumbai infrastructure, GIFT City.
+Millennium: Bengaluru and Mumbai. Squarepoint: Bengaluru.
+WorldQuant: thin evidence
+brush up ML basics.
+Most concrete public data: LeetCode company tags.
+Prepare like other trading firms: algorithms, language depth, systems, low-latency design.
 `,
 };

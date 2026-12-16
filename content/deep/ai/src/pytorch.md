@@ -371,6 +371,12 @@ loss/accum; backward each; step every accum. BN still sees micro-batches.
 Replace head; freeze (requires_grad_(False)) or param groups with lower backbone LR; optimiser gets trainable params only.
 ## Speed
 Workers, pin_memory, autocast bf16, torch.compile, profiler; GPU util < 80% → data bottleneck.
+## Remember
+The five lines of a step: forward, loss, zero_grad, backward, step.
+Shuffle the training loader only; validation stays in order.
+Average validation loss by weighting each batch by its size (last batch is smaller).
+Fine-tuning: smaller LR for the pretrained backbone, larger for the new head (param groups).
+Low GPU utilisation usually means the data loader is the bottleneck.
 
 --- doubts
 Q: Should I call scheduler.step() every batch or every epoch?

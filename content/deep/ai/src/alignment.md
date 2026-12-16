@@ -271,6 +271,12 @@ RM reliable only near SFT distribution → prevents hacking (length, flattery, r
 Over-optimisation: true quality ↑ then ↓ with KL (Gao et al.).
 ## Variants
 RLAIF (AI labels). Constitutional AI (principles → critique/revise SFT → AI prefs RL). DPO (offline, no RM/PPO). Verifiable rewards (reasoning).
+## Remember
+Three stages: SFT → reward model from comparisons → RL (PPO) with a KL penalty.
+Comparisons beat written answers: people judge "which is better" faster and more consistently.
+Reward values are relative: only differences between answers matter.
+Reward hacking: exploiting RM errors (length, flattery) for reward without real quality.
+PPO clipping limits how far each update moves the policy.
 
 --- doubts
 Q: Why not just fine-tune on the preferred responses with SFT?

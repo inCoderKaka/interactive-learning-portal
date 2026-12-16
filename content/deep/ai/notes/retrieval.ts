@@ -61,6 +61,13 @@ Gateway (auth, ACL, rate limit) → rewrite/decompose/route → hybrid retrieve 
 20M docs → 200M chunks; 768-d fp32 ≈ 600 GB (compress). 15k q/day, ~5 QPS peak. 3–6k in, 300 out. Retrieve+rerank 100–200 ms; TTFT 0.5–1 s.
 ## Failures
 Retrieval miss, ranking, missing context, stale/conflicting docs, ignored context, parametric answers → evaluate retrieval + generation separately.
+## Remember
+RAG = private, fresh, citable knowledge without retraining the model.
+Two pipelines: offline ingestion (parse, chunk, embed, index) and online query (retrieve, rerank, generate, verify).
+Parsing must keep headings, lists, tables and code; OCR scans; describe images.
+Small-to-big: retrieve small precise chunks, give the model their parent sections.
+Contextual retrieval: prepend document-level context to each chunk before embedding.
+Query rewriting turns follow-ups into standalone questions.
 `,
   "retrieval-quality": `
 ## Diagnose
@@ -74,6 +81,12 @@ Self-querying filters; recency and version preference; field boosts.
 Fine-tune embeddings (+10–30% recall@10); contextual enrichment; multi-vector (generated questions); ColBERT.
 ## Order
 Parsing/chunking/metadata → hybrid → rerank → rewriting/decomposition → enrichment → fine-tuning → agentic loops. Measure each step.
+## Remember
+First step: labelled questions → gold chunks → measure recall@k → sort failures by type.
+Right chunk ranked low → rerank. Vocabulary mismatch → expansion, hybrid, fine-tuned embeddings.
+HyDE: embed a model-written hypothetical answer and search with it.
+Self-querying: the LLM pulls structured filters (dates, products) out of the question.
+Multi-vector indexing: also index the questions each chunk answers.
 `,
   "advanced-rag": `
 ## Iterative / agentic
@@ -119,5 +132,12 @@ Validate vs humans; rubric + examples; reason first; control length/position/sel
 Thumbs, edits, follow-up corrections, deflection, citation CTR, escalations, sampled review, monitoring, A/B.
 ## Regression
 Every change (chunking, embeddings, index, reranker, prompt, model) → per-question diff → gate on slices.
+## Remember
+Include unanswerable questions to test abstention instead of guessing.
+Faithfulness = share of answer claims supported by the retrieved context.
+Retrieval good, answer bad → fix generation (prompt, model, ordering, chunk count).
+Retrieval bad, answer good → the model used its own memory: ungrounded and risky.
+Known judge biases: length, position, self-preference.
+Run the suite on every change and gate on key slices, comparing per question.
 `,
 };

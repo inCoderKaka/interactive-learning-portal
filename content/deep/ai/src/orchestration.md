@@ -108,6 +108,9 @@ Caps; prompt caching; summarise/trim; references not blobs; small models for eas
 Rules, SQL, regex, lookups when reliable.
 ## Metrics
 Task success, cost/task, steps/task, escalation rate.
+## Remember
+Independent subtasks → parallel fan-out, then combine.
+Resumed runs need idempotency keys: the last step (e.g. a payment) may run again.
 
 --- doubts
 Q: Isn't an autonomous agent always more capable?

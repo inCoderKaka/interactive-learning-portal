@@ -139,11 +139,26 @@ test("the cat is only ever seen side on (facing the viewer was tried and undone,
   for (const b of BEHAVIOURS) assert.ok(!("yaw" in clip(b, () => 0.5).pose(1500, 5)), b);
 });
 
-test("fur is anchored to the body: from one frame to the next, sleeping, no hair jumps", () => {
-  const centres = (d: string) => d.split("M").filter(Boolean).map((sp) => { const n = sp.match(/-?[\d.]+/g)!.map(Number); let x = 0, y = 0; for (let i = 0; i < n.length; i += 2) { x += n[i]; y += n[i + 1]; } return [(2 * x) / n.length, (2 * y) / n.length]; });
-  const c = clip("sleep", () => 0.9);
-  const A = centres(draw(c.pose(2500, 0), { cell: 0.4 }).layers[1].fur), B = centres(draw(c.pose(2516, 0), { cell: 0.4 }).layers[1].fur);
-  let worst = 0;
-  for (const a of A) { let m = Infinity; for (const q of B) m = Math.min(m, Math.hypot(a[0] - q[0], a[1] - q[1])); worst = Math.max(worst, m); }
-  assert.ok(worst < 0.1, `a hair moved ${worst} cm in 16 ms`);
+test("fur is anchored to the body: from one frame to the next, sleeping, no hair jumps or pops", () => {
+  // Each tuft as its centre and size. Both ways round, every visible tuft (0.6 cm or more across) must have one within
+  // 1 mm in the next frame: a tuft that jumps, appears or vanishes is the flicker the user filmed on 2026-12-13
+  // (inputs/flicker.mov: about 78 such tufts a frame with fur on the re-traced outline; about 1 since anchoring).
+  const tufts = (d: string) => d.split("M").filter(Boolean).map((sp) => {
+    const n = sp.match(/-?[\d.]+/g)!.map(Number);
+    let x = 0, y = 0, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < n.length; i += 2) { x += n[i]; y += n[i + 1]; x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]); y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]); }
+    return [(2 * x) / n.length, (2 * y) / n.length, Math.hypot(x1 - x0, y1 - y0)];
+  });
+  const c = clip("sleep", () => 0.9), frame = (t: number) => draw(c.pose(t, 0), { cell: 0.4 }).layers.flatMap((l) => tufts(l.fur));
+  let lost = 0, frames = 0;
+  for (let t = 2500; t < 3000; t += 16.7, frames++) {
+    const A = frame(t), B = frame(t + 16.7);
+    for (const [X, Y] of [[A, B], [B, A]]) for (const a of X) {
+      if (a[2] < 0.6) continue;
+      let m = Infinity;
+      for (const q of Y) m = Math.min(m, Math.hypot(a[0] - q[0], a[1] - q[1]));
+      if (m > 0.1) lost++;
+    }
+  }
+  assert.ok(lost / frames < 5, `${(lost / frames).toFixed(1)} tufts jumped or popped per frame`);
 });

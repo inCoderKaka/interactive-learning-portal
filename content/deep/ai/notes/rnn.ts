@@ -38,5 +38,10 @@ Per-step context, alignment heat maps, long sentences fixed.
 Beam search B, length normalisation.
 ## Evaluation
 BLEU (n-gram precision + brevity), ROUGE (n-gram recall), BLEURT/COMET, humans/judges.
+## Remember
+Exposure bias: trained on true previous tokens, tested on its own (possibly wrong) ones.
+Attention weights = a soft alignment between output and input tokens.
+Dot-product scores are faster than additive (Bahdanau) scores.
+Length normalisation stops beam search preferring short outputs.
 `,
 };

@@ -755,6 +755,10 @@ Decorator: same interface, add behaviour. Proxy: same interface, control access.
 System-scale adapter; legacy/other team's model stays outside.
 ## Smells
 Vendor types in signatures; passed-through vendor errors; god facade; facade blocking advanced use.
+## Remember
+Adapter translates four things: names, units, data shapes and errors (vendor exceptions → yours).
+Domain owns the interface (dependency inversion): switching vendors = a new adapter, nothing else changes.
+Facade example: checkout = reserve → quote → charge → ship → notify, in one call.
 
 --- doubts
 Q: Isn't writing an adapter for every library overkill?
@@ -962,6 +966,10 @@ Self-invocation bypasses the proxy.
 Identical shape; intent differs: add behaviour vs control access.
 ## Smells
 Fat wrapper; wrong order (cache outside auth); retrying non-idempotent calls; unsynchronised lazy init; self-invocation.
+## Remember
+Why not subclass per behaviour: combinations explode and each class mixes concerns.
+Order example: retries outside logging log every attempt; a cache outside authorisation can leak data.
+Remote proxies still leave latency, partial failure and unknown outcomes: add timeouts and idempotency.
 
 --- doubts
 Q: How is a decorator different from inheritance-based extension?

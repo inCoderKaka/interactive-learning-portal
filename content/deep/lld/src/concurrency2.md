@@ -152,6 +152,10 @@ Block / fail fast (offer timeout) / drop / spill durable. Bound = rate × accept
 Poison pill per consumer; or interrupt.
 ## Breakage
 Unbounded; busy polling; if-await; blocked producers holding resources; no shutdown.
+## Remember
+ArrayBlockingQueue: bounded, one lock. LinkedBlockingQueue: separate head and tail locks, so producers and consumers don't block each other.
+SynchronousQueue has no capacity: each put waits for a take (direct hand-off).
+Size the bound as throughput × acceptable delay (200/s × 10 s ≈ 2,000).
 
 --- doubts
 Q: Why reject null items?
@@ -333,6 +337,13 @@ Dynamic parties, phases.
 1 at a time → lock. ≤N → semaphore. Wait for N events once → latch. Meet repeatedly → barrier. Variable → phaser. Result hand-off → future.
 ## Breakage
 Leaked permits; over-release; latch never reaching zero; missing barrier party; wrong tool.
+## Remember
+Semaphore vs lock: no owner, so any thread can release (it can signal); it admits N, not 1.
+Latch of 1 in tests = starting gun: workers await, one countDown releases them together.
+Barrier party fails or times out → barrier breaks → the others get BrokenBarrierException.
+Release permits in finally: a missed release on an exception path leaks a permit for good.
+Releasing more than you acquired silently adds permits (over-release).
+Await latches with a timeout: a latch counted down fewer than N times hangs forever.
 
 --- doubts
 Q: Can a semaphore with one permit replace a lock?
@@ -1314,6 +1325,11 @@ ArrayBlockingQueue(N): offer or leave; barber take().
 ConcurrentHashMap.newKeySet(); seen.add = claim; Phaser/AtomicInteger for in-flight; bounded pool; same-host filter.
 ## Breakage
 Busy waits; stranded threads; unsynchronised counters; check-then-act dedup; early termination.
+## Remember
+Print in order: semaphores (or latches) starting at 0; each step releases the next.
+Ending turn-taking: release every role (or signalAll) at the end so no thread waits forever.
+Crawler termination: count in-flight tasks; an empty queue alone doesn't mean done.
+Most common mistake: busy waiting instead of blocking.
 
 --- doubts
 Q: Semaphores or condition variables for turn-taking?

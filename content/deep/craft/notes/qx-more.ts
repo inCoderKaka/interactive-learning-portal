@@ -17,6 +17,11 @@ Learn CPU/GPU architecture for the team (interviewing.io).
 ## Do
 Revise caches, pipelines, virtual memory.
 Practise a "server is slow" troubleshooting story.
+## Remember
+Memory hierarchy: registers → caches → RAM → disk, each larger and slower.
+CPU pipeline: overlap fetch, decode, execute… so about one instruction finishes per cycle.
+Predictive maintenance: signals (temperatures, error counts) predict hardware failures before they happen.
+Taipei (Apr 2025): about three months end to end.
 `,
   "linkedin-questions": `
 ## Design
@@ -33,6 +38,10 @@ Career, why LinkedIn, conflicts.
 Multi-window counting (bucketed counters).
 Graph-based recs (friends of friends).
 A crisp why-LinkedIn.
+## Remember
+Sliding-window counts ("last N minutes") with bucketed counters per window.
+Celebrity problem: find who everyone knows but who knows no one, with fewest "knows?" questions.
+People you may know: graph-based recs (friends of friends).
 `,
   "salesforce-questions": `
 ## MTS
@@ -48,6 +57,10 @@ Car parking LLD+HLD; BookMyShow; quick commerce.
 Prepare LLD regardless of what HR says.
 Know saga vs two-phase commit.
 One booking HLD.
+## Remember
+MTS / SMTS / LMTS = member / senior member / lead member of technical staff.
+Saga: local transactions, each with a compensating undo, instead of one distributed transaction.
+Some MTS loops have no design round (design seemed reserved for SMTS+ in one 2026 report).
 `,
   "oracle-questions": `
 ## Shape
@@ -63,6 +76,11 @@ Oracle-tagged problems.
 Two classic designs.
 Own project architecture.
 Values stories.
+## Remember
+OCI = Oracle Cloud Infrastructure, Oracle's largest engineering hirer.
+IC2 / IC3 = individual-contributor levels (mid, senior-ish).
+OCI IC3 loop: coding, behavioural (situational), system design, coding.
+Offer holder's advice: Oracle-tagged LeetCode plus popular design questions.
 `,
   "atlassian-questions": `
 ## Karat
@@ -77,6 +95,15 @@ URL shortener; URL scraper.
 P50 → P40 down-level after crawler SD.
 ## Do
 Rate limiter both ways; tagging design; values stories.
+## Remember
+Karat = a company running first-round technical interviews, often quick-fire questions.
+P40 / P50 = mid / senior engineer levels.
+Token bucket: tokens refill at a steady rate
+each request spends one.
+Rate limiter as code: an object-oriented single-client class
+as design: placement, config storage, algorithm trade-offs.
+Values round: Atlassian's values
+a hiring committee decides.
 `,
   "walmart-questions": `
 ## Rounds
@@ -91,6 +118,14 @@ Singleton + thread safety; streams; threads.
 Projects, microservices, A/B tests, canary, CI/CD.
 ## Do
 Multi-region read scaling; LFU; Java concurrency.
+## Remember
+Read-heavy = far more reads than writes: caching and replicas matter most.
+LFU cache evicts the least frequently used item.
+SDE-3 LLD (Dec 2024): validate a tic-tac-toe board.
+HM round: projects, microservices, A/B tests, canary deployments, CI/CD.
+Senior loop: 3–5 rounds
+SDE-3 Bengaluru (Aug 2025) called it moderate to hard.
+One medium LLD in 60 minutes, then Java streams and threads.
 `,
   "qualcomm-questions": `
 ## C
@@ -109,6 +144,11 @@ Walk-in: 3 technical + HR.
 Pass rate ~23% (Jointaro, 26 reports).
 ## Do
 Write a circular buffer in C; pointer exercises.
+## Remember
+Closest to an embedded/systems loop: C, pointers, memory, OS.
+Bare metal = code running on hardware with no operating system.
+Circular buffer = fixed-size array used as a queue whose ends wrap around.
+Union (C) = fields sharing the same memory.
 `,
   "broadcom-questions": `
 ## Evidence
@@ -123,5 +163,11 @@ Networking fundamentals: TCP, routing, LB.
 ## Do
 Use coding tags; ask recruiter for round list.
 One 60-min design rehearsal.
+## Remember
+Thin evidence: your recruiter's description matters more than lists.
+Broadcom's system design round is reported as long and hard: rehearse 60+ minutes.
+VMware has more LeetCode tags than Broadcom: use them.
+CrowdStrike design fit: an event pipeline ingesting endpoint telemetry.
+Cisco: networking fundamentals (TCP, routing, load balancing).
 `,
 };

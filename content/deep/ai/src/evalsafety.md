@@ -288,6 +288,13 @@ Implicit + explicit feedback, business metrics, sampled review (same rubric), mo
 Red-team suites, automated attacks, attack success rate gate.
 ## Launch
 Hard gates (safety, PII, permissions) + quality thresholds overall & per slice + no slice regression > 2 pts + latency/cost + staged rollout + rollback.
+## Remember
+Start by defining quality dimensions with stakeholders and marking the hard gates.
+Keep a held-out split so prompts aren't tuned to the eval set.
+Model-based graders must be validated against human labels, and re-checked when changed.
+Fast suites on every change in CI; full suites nightly.
+Implicit signals: thumbs, regenerations, edits, accepts, follow-up corrections, abandonment.
+Flywheel: production failures → labels → regression sets → fixes → re-evaluation.
 
 --- doubts
 Q: How do we stop the team from overfitting prompts to the evaluation set?

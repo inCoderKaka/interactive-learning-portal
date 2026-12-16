@@ -494,6 +494,12 @@ Quantiles via pinball loss. Check coverage + width. Late rate for ETAs.
 Offline → online (A/B) → business. Primary (with MDE), secondary, guardrails, long-term holdback.
 Guardrails: latency p50/p99, errors, complaints, fairness, revenue, creators.
 Goodhart: pair metrics (accuracy + ETA length; engagement + satisfaction).
+## Remember
+Big RMSE − MAE gap → a few large errors dominate.
+R² = 0: no better than predicting the mean; negative: worse than the mean.
+80% prediction interval: check ≈ 80% coverage on held-out data and a sensible width.
+Three layers: offline model metric → online product metric → business outcome.
+Long-term holdbacks catch effects (retention, satisfaction) that appear only after weeks.
 
 --- doubts
 Q: Should I report RMSE or MAE to non-technical stakeholders?
@@ -679,6 +685,10 @@ Team-draft: alternate picks, credit clicks. 10–100× more sensitive. Preferenc
 Many short-lived options → bandit. Unbiased long-term effects + guardrails → A/B.
 ## Offline ≠ online
 Exposure bias, metric mismatch, skew/latency, low power, ecosystem. Off-policy eval (IPS, doubly robust).
+## Remember
+Shadow mode catches feature bugs, skew, latency and crashes with no user impact.
+A/A test: ~5% false positives expected; more means the platform is broken.
+SRM (observed split ≠ planned split beyond chance) = a bug: don't trust the results.
 
 --- doubts
 Q: Why not randomise by request to get more samples?

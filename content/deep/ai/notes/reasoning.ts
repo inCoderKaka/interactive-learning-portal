@@ -16,6 +16,13 @@ o-series, Gemini Thinking, Claude extended thinking, DeepSeek-R1: RL-trained lon
 Thinking budgets; hidden/summarised reasoning; overthinking easy tasks.
 ## Design
 Use for hard verifiable tasks; route easy queries to fast models; cap budgets; verify; stream.
+## Remember
+CoT helps by giving more computation per answer, a scratchpad and decomposition into easier steps.
+Zero-shot trigger: "Let's think step by step."
+Best-of-N: generate N answers, keep the one a verifier scores highest.
+Process reward model scores each step, so it can guide search.
+Reasoning models: RL on verifiable problems
+better on hard multi-step tasks, slower and costlier, can overthink easy ones.
 `,
   "reasoning-rl": `
 ## Policy gradient

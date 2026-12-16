@@ -159,7 +159,12 @@ public:
     signals: ["'Make this component thread-safe'", "'Implement a bounded blocking queue / a scheduler / a connection pool'", "'Print in order with three threads'"],
     lesson: "Building thread-safe components from standard tools: blocking queues for producer–consumer hand-offs, semaphores, latches and barriers for coordination, thread pools and futures for running work, concurrent maps for shared state, timers for scheduled work, and the classic interview puzzles that combine them.",
     pitfalls: ["Unbounded queues and pools that hide overload until memory runs out", "Blocking a pool thread on a task submitted to the same pool", "Using check-then-act on a ConcurrentHashMap instead of its atomic compute methods"],
-    quiz: [],
+    quiz: [
+      Q("A bounded BlockingQueue is full. Which call waits up to a time limit and then gives up?", ["put(x)", "add(x)", "*offer(x, timeout, unit)", "take()"], "put blocks forever, add throws, offer(x) returns false at once; offer with a timeout waits, then returns false."),
+      Q("Ten workers must all finish before a report runs, once. Which tool fits?", ["Semaphore(10)", "*CountDownLatch(10)", "CyclicBarrier(10)", "ReentrantLock"], "A latch opens after N countDown() calls and is one-shot; a barrier is for threads meeting repeatedly."),
+      Q("Two threads run `if (!map.containsKey(k)) map.put(k, load(k))` on a ConcurrentHashMap. What goes wrong, and the fix?", ["Nothing: ConcurrentHashMap is thread-safe", "Deadlock; lock the map first", "*Both may load and put: use computeIfAbsent(k, this::load)", "A ConcurrentModificationException; copy the map"], "Each call is atomic, but the check-then-act pair is not; computeIfAbsent does it in one atomic step."),
+      Q("Why can a task deadlock when it waits on a future submitted to the same fixed-size pool?", ["Futures can't be waited on", "*Every pool thread may be busy waiting, so the inner task never gets a thread", "The pool rejects nested tasks", "Futures always time out"], "Use a separate pool, or compose asynchronously (thenCompose) instead of blocking on get()."),
+    ],
     prereq: ["concurrency"],
   }),
 ];

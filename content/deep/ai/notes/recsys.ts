@@ -18,6 +18,10 @@ Missing ≠ negative. WMF: p ∈ {0,1}, c = 1 + α·count, all cells (ALS).
 BPR: log σ(r̂ᵤᵢ − r̂ᵤⱼ) with sampled unobserved j.
 ## Limits → two-tower
 No context/features, cold start, batch, biased logs → neural towers generalise MF.
+## Remember
+Item-based CF scales better: item similarities are stable and can be precomputed.
+Low rank forces shared structure instead of memorising each cell.
+Missing in implicit data ≠ dislike: usually just unseen.
 `,
   "two-tower-retrieval": `
 ## Funnel
@@ -35,6 +39,10 @@ Negatives: in-batch + random corpus + hard (shown-not-clicked). Biased logs. Con
 Item tower offline → index. User vector online → top-K → filters → merge sources (subscriptions, co-watch graph, trending, fresh, location) with quotas → dedupe.
 ## Beyond
 Sequence user towers (SASRec), multi-interest vectors, generative retrieval (semantic IDs, TIGER), PinSage GNN.
+## Remember
+Towers can't share features until the score: item vectors must be precomputed for ANN search.
+New items get vectors from the item tower's content features at upload time (cold start).
+logQ correction: subtract log sampling probability from each logit to undo popularity bias in in-batch negatives.
 `,
   "ranking-models": `
 ## LTR

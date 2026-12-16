@@ -197,6 +197,14 @@ Project = we; decisions/actions = I.
 Why not the alternative? Hardest bug? 10× load? Do differently? How measured?
 ## Rule
 Never bluff a number; a volunteered correction costs one claim, being caught costs all.
+## Remember
+Three levels deep: how it works, why you chose it, what broke or what you'd change.
+Narrow an over-stated verb ("architected") yourself, precisely, before you're asked.
+Show the arithmetic behind a number: it proves understanding and shows where the difficulty was.
+Define every metric you quote: what it counts, over what period, compared with what.
+Name the boundary: what you owned and what another team or person did.
+Prepare a 30-second and a 3-minute version of each project.
+Trade up: if a claim is thin, steer to a stronger one you can defend.
 
 --- doubts
 Q: Should I remove numbers I can't fully explain?
@@ -315,6 +323,12 @@ Clarifying; approach; code; testing; complexity; communication; hints; time.
 A 1 in correctness/communication caps the round.
 ## Calibrate
 Log scores vs verdicts; adjust your bar.
+## Remember
+Score yourself before hearing feedback: feedback rewrites your memory.
+Realistic = same timing and tools, a new problem, talking throughout.
+Calibration = compare self-scores with outside verdicts until they agree.
+One action per mock: fix the weakest dimension next time, not everything at once.
+Record the session: you will notice habits you can't hear while talking.
 
 --- doubts
 Q: How many mocks before a loop?

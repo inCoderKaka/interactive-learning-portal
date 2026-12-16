@@ -56,6 +56,11 @@ Project deep dives; debugging stories.
 Fewer candidate reports than Google/Amazon; design prompts mostly prep-site.
 ## Do
 Sync design with conflicts + encryption; two deep project stories.
+## Remember
+ICT3 / ICT4 = Apple's mid / senior levels.
+On-device = work done on the phone or laptop, for speed and privacy.
+End-to-end encryption: only the user's devices can read the data, not Apple's servers.
+Know your team's language and platform basics (Swift, Objective-C, C++ or Java, per the posting).
 
 --- doubts
 Q: Should I learn iOS internals for an Apple backend role?
@@ -152,6 +157,11 @@ Debug unfamiliar code out loud.
 Project talk 20 min without notes.
 ## Caution
 Thin record; recruiter beats lists.
+## Remember
+HireVue = a recorded video interview with no live interviewer.
+Thin public record: candidates share less and loops are team-run.
+ICT3 (Feb 2025): system design and debugging carried the weight.
+Senior loops add a full distributed design and deeper project questions.
 
 --- doubts
 Q: How do I prepare for a recorded HireVue screen?
@@ -246,6 +256,11 @@ Circuit breaker library.
 Movie recommendations.
 ## Do
 Prepare own reverse design: diagram, 3 decisions, failures, changes.
+## Remember
+Reverse system design: you walk them through a system you built and defend each decision.
+Playback licensing = checks a user may play a title and hands out the decryption key (DRM).
+Fan-out = one event (a new show) sent to many users.
+Re-read the culture memo: design answers should show judgement and candour too.
 
 --- doubts
 Q: How long should my reverse system design be?
@@ -339,6 +354,10 @@ Stories for candour, judgement.
 Know your numbers.
 Ask what problem the team is facing.
 Show independent decisions.
+## Remember
+2025 senior: classic URL shortener, focus on scalability and consistency.
+2026 senior full-stack: no drawing; a product-manager-style talk about a real team problem.
+Culture questions run through every round, not one.
 
 --- doubts
 Q: What if the interviewer gives no structure at all?
@@ -431,6 +450,11 @@ Driver ETA updates in a grid; Uber Eats recs (Oct 2025).
 Prep lists: surge pricing, fake driver fraud.
 ## Coding
 Grid shortest path; mediums.
+## Remember
+Machine coding: 60–120 min to build a small working program (classes, logic, demo) in your own editor; called the hardest round.
+Partition rebalancing: moving data between servers as you add or remove them, without downtime.
+Surge pricing: raise prices where demand outstrips drivers, to balance the two.
+Practise two machine-coding questions at full 90-minute length, with a demo and a test.
 
 --- doubts
 Q: How finished must machine-coding code be?
@@ -527,6 +551,11 @@ MC swing round; requirement changes; time management.
 ## Do
 State a round plan; check clock at half.
 Restate a requirement change before redesigning.
+## Remember
+Machine coding is the swing round, and concurrency appears in it.
+HLD interviewers change requirements mid-way: flexibility is scored.
+One candidate never reached the design part: time management matters.
+MLE loops pair an ML design with an unseen coding problem.
 
 --- doubts
 Q: How many rounds should I expect?
@@ -621,6 +650,9 @@ Current project's design; "design a water bottle".
 Coding: implement a Set class.
 ## Do
 2 LLD at code depth; draw own project; FE dashboard.
+## Remember
+MTS-2 = mid level; Computer Scientist 1 is the next level up.
+List virtualisation: render only visible rows so a 100,000-item list stays fast.
 
 --- doubts
 Q: How do I answer "design a water bottle"?
@@ -717,6 +749,9 @@ LLD everywhere; project design probed; finish code.
 Implement a Set / LRU from scratch.
 Name patterns in LLD.
 Ask clarifying questions on open prompts.
+## Remember
+Hiring drive: many candidates interviewed back to back, often same-day results.
+Unfinished code hurts (a Set class in C++ left unfinished): practise small containers fully.
 
 --- doubts
 Q: Are Adobe hiring drives easier?

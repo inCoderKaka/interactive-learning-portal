@@ -110,6 +110,12 @@ Workflows: chaining, routing, parallelisation, orchestrator–workers, evaluator
 Budgets (steps, tokens, time, $), loop detection, limited retries, escalate, ask user, timeouts/circuit breakers, partial results.
 ## Cost
 15 steps × 30k = 450k tokens/task. Prefix cache, summarise trajectory, compact outputs, small model for routine steps, parallel calls.
+## Remember
+The app executes tool calls, after validating arguments and checking permissions; the model only asks.
+Good tool errors are specific and actionable so the model can correct itself.
+Side-effecting tools need confirmation, limits, idempotency keys and audit logs.
+Too many tools: group, namespace, or retrieve a relevant subset per step.
+Simplest first: single call (+RAG) → workflow patterns → autonomous agent.
 
 --- doubts
 Q: Is an "agent" just a prompt with tools?
@@ -261,6 +267,15 @@ Self-critique/evaluator–optimiser. Reflexion: lesson → memory → retry. Gro
 Goal + plan statuses + findings + open questions + files changed; update each step. Summarise old steps. Persist notes/artefacts. Cross-session lessons.
 ## When
 Helps: long, parallel, expensive/irreversible, cheap executors. Hurts: short tasks, volatile environments, planning without information.
+## Remember
+Plan-and-execute: planner writes steps, executor runs them, replanner revises with results.
+Planning up front gives a global view, fewer expensive calls and parallel steps.
+ReWOO: plan all tool calls with placeholders, execute, then synthesise once.
+Search over actions (ToT, LATS): costly, strong only with good evaluators.
+Reflexion: after a failure, write a lesson to memory and retry with it.
+Prefer external feedback (tests, errors, results): self-critique alone can reinforce mistakes.
+Keep context small: summarise old observations, keep notes and artefacts outside the context.
+Planning hurts on short tasks or volatile environments where plans go stale.
 
 --- doubts
 Q: Do reasoning models make explicit planning unnecessary?
@@ -592,6 +607,13 @@ Input/output checks, tool-arg validation, policy engine; constraints in code.
 Scenario suites + mock envs + state checks (SWE-bench, τ-bench, WebArena, GAIA). Outcome (success, cost, steps, latency). Trajectory (tool choice, harmful/unneeded actions, violations, loops; judge traces). pass^k. Adversarial. Online (success, escalations, corrections, incidents, cost).
 ## Observability
 Spans for model/tool calls, timings, tokens, cost; replay; sampled review; anomaly alerts.
+## Remember
+Least privilege: scoped per-user credentials, read-only by default, separate read and write tools.
+Enforce limits in the tools' code: they refuse out-of-policy actions whatever the model asks.
+Approval UI shows exactly what will happen, not a vague "proceed?".
+Indirect prompt injection = instructions hidden in content the agent reads (pages, emails, docs).
+Lethal trifecta: private data + untrusted content + a way to send data out, in one agent.
+pass^k: success in all k repeated attempts, a reliability measure.
 
 --- doubts
 Q: Can't we just tell the model in the system prompt to ignore injected instructions?

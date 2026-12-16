@@ -91,6 +91,13 @@ Per-pair sigmoid loss; no batch normalisation; scales simply. ALIGN, CoCa, EVA-C
 Text→image search; image→image (Lens, dedupe, copyright); zero-shot moderation/tagging; data filtering (CLIP score); conditioning diffusion; VLM vision encoders.
 ## Limits
 Fine-grained, counting, spatial, negation, OCR (early), web biases, typographic attacks.
+## Remember
+CLIP learns one shared image–text space from image–caption pairs.
+CLIP loss: symmetric InfoNCE over the batch's image–text similarity matrix, learned temperature.
+SigLIP: independent sigmoid loss per pair instead of a softmax across the batch.
+A ViT gives multimodal LLMs per-patch output vectors (plus a pooled vector).
+Boost zero-shot: prompt templates/ensembles, linear probes, domain fine-tuning.
+Text→image search: precomputed image embeddings + ANN index + query text embedding + filters + rerank.
 
 --- doubts
 Q: Why does "a photo of a cat" work better than just "cat"?
@@ -256,6 +263,12 @@ Partials every 100–300 ms; endpointing (VAD + semantic end-of-turn); on-device
 Normalise → acoustic (Tacotron 2, FastSpeech) → vocoder (WaveNet, HiFi-GAN). Codec LMs (SoundStream/EnCodec tokens; VALL-E, AudioLM). Voice cloning risk → consent, watermarking. Streaming TTS.
 ## Assistants
 Cascaded ASR→LLM→TTS vs native speech-to-speech (Gemini Live-style). Target < 500–800 ms response; barge-in.
+## Remember
+Log-mel: ~80 mel bands per 10 ms frame, log-scaled.
+CTC: per-frame tokens with a blank; sums over alignments; streamable.
+RNN-T adds a prediction network over past outputs: streaming with better accuracy, on-device.
+Conformer = convolution + self-attention encoder.
+Voice latency's hidden cost: endpointing (detecting the end of the user's turn).
 
 --- doubts
 Q: Why do ASR models hallucinate text during silence?
@@ -421,6 +434,12 @@ OCR/layout text vs page images; hybrid. Field-level evaluation.
 Tool calls to diffusion/TTS or native image/audio tokens → conversational editing.
 ## Eval
 MMMU, DocVQA, ChartQA, TextVQA, MathVista, Video-MME; product sets; POPE hallucination probes.
+## Remember
+LLaVA-style: vision patch features → MLP projector → image tokens in the text sequence.
+Q-Former/resampler compresses many patch features into a few query tokens.
+224² image with 14² patches → 256 tokens.
+Training stages: projector alignment → multimodal pretraining → instruction tuning → preference tuning.
+Image prompt injection: instructions written as text inside images.
 
 --- doubts
 Q: Why not just run OCR and give the text to a normal LLM?
@@ -588,6 +607,11 @@ Problems: mode collapse, oscillation, vanishing gradients. Fixes: WGAN-GP, spect
 One-pass sampling; hard to scale; less diverse.
 ## Conditional & legacy
 cGAN, pix2pix, CycleGAN. Latent diffusion uses VAE latents (8× per side). Adversarial losses in vocoders, SR, distilled samplers. VQ tokens for AR multimodal.
+## Remember
+Plain autoencoders generate poorly: random codes land in gaps of the latent space.
+VAE KL term pulls codes toward N(0, I), filling the space so sampling works.
+VAE samples are blurry: the Gaussian likelihood averages plausible outputs.
+Non-saturating loss −log D(G(z)) gives the generator stronger gradients early.
 
 --- doubts
 Q: Why is it called a "lower bound"?
@@ -781,6 +805,13 @@ Latent diffusion (VAE 8×/side, 64×64×4). Imagen cascade + big T5. DiT. Flow m
 Video (spatio-temporal), audio, 3D, molecules. Inpainting, img2img, ControlNet, DreamBooth/LoRA.
 ## Safety
 Provenance/copyright, likeness, harmful content, watermarking (SynthID, C2PA), filters, GPU cost.
+## Remember
+Training is stable: a plain regression on the added noise, no adversary.
+Predicting the noise ≈ predicting the score ∇ log p(x_t).
+Naive sampling is slow: ~1,000 sequential network evaluations.
+Higher guidance scale: follows the prompt more, less diversity, more saturation.
+Text enters through cross-attention to text-encoder embeddings (CLIP/T5).
+Imagen's lesson: scaling the frozen text encoder matters a lot.
 
 --- doubts
 Q: Why predict the noise rather than the clean image?

@@ -259,6 +259,12 @@ TP in-server (latency), PP across servers, DP replicas (throughput), EP for MoE.
 vLLM, SGLang (RadixAttention), TensorRT-LLM, TGI, llama.cpp, MLC; Google TPU: JetStream, Saxml.
 ## Metrics
 TTFT, TPOT, p50/p95/p99, tokens/s/GPU, goodput under SLOs, cost per 1M tokens = GPU $/h ÷ tokens/h.
+## Remember
+Static batching wastes finished slots until the longest sequence ends; new requests wait.
+Batching helps decode because one weight read serves many sequences (memory-bound).
+Bigger batches → more throughput but higher per-token latency.
+Cache-aware routing sends a request to the replica already holding its prefix cache.
+Disaggregated serving: separate prefill and decode pools, hand the KV cache across.
 
 --- doubts
 Q: Doesn't adding new requests to a running batch slow everyone down?

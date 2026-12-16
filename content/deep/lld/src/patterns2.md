@@ -143,6 +143,10 @@ Strategy: composition, whole algorithm, run time, combinable. Preferred today.
 Template: inheritance, some steps, compile time, one subclass per combination.
 ## Smells
 One-implementation strategies; strategies needing context internals; duplicated selection ifs; hook-heavy bases; stateful shared strategies.
+## Remember
+A small strategy can be a one-line lambda (functional interface).
+Template method is final so subclasses can't reorder or skip the fixed steps.
+Template → strategies: inject each varying step, e.g. ImportJob(parser, validator, saver).
 
 --- doubts
 Q: How is strategy different from state?
@@ -335,6 +339,10 @@ Re-entrancy/cascades → notify after the change completes; no synchronous write
 ## Event bus
 subscribe(Class<E>, Consumer<E>) / publish(event). Guava EventBus (now discouraged for new code).
 In-memory pub/sub question = this + topics, ordering, delivery guarantees.
+## Remember
+Push sends data in the notification; pull just signals and observers query back.
+CopyOnWriteArrayList iterates a snapshot: subscribing or unsubscribing during notify is safe.
+A global event bus hides control flow: hard to see who reacts to what.
 
 --- doubts
 Q: Observer vs pub/sub: are they the same?
@@ -738,6 +746,12 @@ Copy deep enough that the snapshot doesn't share mutable state.
 Command: small, needs inverse. Memento: big, easy. Combine with checkpoints.
 ## Traps
 Redo not cleared; commands missing undo data; unbounded history; collaborative undo; shared mutable mementos.
+## Remember
+Roles: invoker runs and records (History), receiver is acted on (Document), command holds the request.
+New action → clear the redo stack: the old future no longer applies.
+Delete command captures the removed text at execute time, so undo can reinsert it.
+Memento caretaker stores snapshots but never reads them.
+Collaborative undo must transform against others' edits (OT/CRDT) so it doesn't revert their work.
 
 --- doubts
 Q: Why two stacks rather than one list with a pointer?
@@ -925,6 +939,11 @@ Servlet filters, Spring/gRPC/OkHttp interceptors, Express/Koa middleware.
 Logger hierarchy + appenders; UI event bubbling; exception propagation.
 ## Smells
 Handlers calling each other; implicit order; requests falling off the end; swallowed errors; overlong chains.
+## Remember
+Pipeline style: every handler runs unless one short-circuits. Escalation style: the first capable handler takes it.
+Short-circuit = answer or reject early (401, 429, cache hit); later handlers never run.
+Escalation chains need a final handler or an explicit rejection.
+Before/after behaviour: call next.proceed(req) inside try/finally (timing, transactions).
 
 --- doubts
 Q: How is chain of responsibility different from decorator?

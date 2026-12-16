@@ -103,6 +103,10 @@ Fewer recompiles/retests; tiny fakes; honest promises.
 ## In LLD answers
 One facade is fine, but clients take small interfaces: TicketIssuer, ExitHandler, AvailabilityView.
 Not: IOrderService mirroring every method of OrderService.
+## Remember
+Square/Rectangle fix: immutable shapes behind a Shape interface, or no inheritance at all.
+Fat interfaces cause LSP breaks: implementers "implement" methods they can't support by throwing.
+Segregate by client need (Printer, Scanner), not one interface per class.
 `,
   "dip-di": `
 ## DIP
@@ -120,6 +124,10 @@ Storage, network, clock, randomness, distributed ids, config.
 Not: value objects, pure helpers, small stable collaborators.
 ## Smells
 new infrastructure in logic; Instant.now()/getenv/static singletons; service locator; implementation-shaped interfaces; 8-parameter constructors (SRP).
+## Remember
+"Inverted" = the source-code dependency: the DB adapter depends on the business interface, while calls still flow business → DB.
+Inject what is slow, external, non-deterministic or varying: storage, network, clock, randomness, config.
+Testing with DI: pass fakes (in-memory repo, failing gateway, fixed clock) to test rules in isolation.
 `,
   "design-heuristics": `
 ## DRY
