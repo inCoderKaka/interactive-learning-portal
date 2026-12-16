@@ -6,28 +6,10 @@
 
 import { createSynced } from "../synced";
 import { newId } from "../types";
-import type { JobKw } from "../keywords/job";
 import type { LinkedInSnapshot, NaukriSnapshot, GithubSnapshot, Platform } from "../profiles/checks";
 
-export interface Application {
-  id: string;
-  company: string;
-  role: string;
-  link?: string;
-  jd?: string;
-  appliedOn?: string;         // ISO date; unset = not applied yet
-  stage: string;              // careerConfig().stages id once applied; "" before
-  kw?: JobKw;                 // your keyword edits and the AI's list (only jobs with a description have keywords)
-  docId?: string;             // the resume sent
-  versionId?: string;         // the exact (frozen) version sent
-  versionN?: number;
-  portfolioLink?: string;
-  interviewAt?: string;       // ISO date of the next interview
-  notes?: string;
-  created: number;
-  updated: number;
-  deleted?: number;
-}
+export type { Application, StateEvent, Round, NextStep, StepKind, JobSource } from "./types";
+import type { Application } from "./types";
 
 export interface OnlineProfile {
   id: Platform;

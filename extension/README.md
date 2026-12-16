@@ -7,15 +7,18 @@ Fills job application forms with your Ascent details and attaches the resume you
 
 1. Open `chrome://extensions`, turn on **Developer mode**.
 2. **Load unpacked** → pick this `extension` folder.
-3. Open Ascent → Career → Apply. The "Chrome extension" card says **connected**. Press **Send my details and resumes**.
+3. Open Ascent → Career → Applications. The "Chrome extension" card says **connected**. Press **Send my details and resumes**.
 
 ## Use
 
 - On a job form, click the extension → pick the resume → **Fill this page**. Filled fields get a green outline; required
   fields it couldn't fill get a yellow dashed outline.
 - Open questions are filled from your saved answers when one matches closely. Answers you type yourself (20+ characters)
-  are remembered on this device; Ascent offers to save them next time you open Career → Apply.
-- **Clip this job** saves the page's job description (or your selection); Ascent offers to add it as a job in Career → Apply.
+  are remembered on this device; Ascent offers to save them next time you open Career → Applications.
+- After **Fill this page**, the page watches for ten minutes for a "thank you for applying" screen and then asks, in
+  the page, **Log this application in Ascent?** Nothing is logged without your yes. **Mark as applied** does the same by
+  hand. Ascent offers to log these (company and role editable) next time you open Career → Applications.
+- **Clip this job** saves the page's job description (or your selection); Ascent offers to add it as a job in Career → Applications.
 
 ## Privacy
 

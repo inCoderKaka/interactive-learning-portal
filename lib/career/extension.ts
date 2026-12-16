@@ -10,16 +10,17 @@ import { normDate } from "./identity";
 
 export interface Clip { id: string; title: string; url: string; text: string; at: number }
 export interface TypedAnswer { id: string; question: string; answer: string; url: string; at: number }
-export interface ExtState { installed: boolean; version?: string; syncedAt: number | null; clips: Clip[]; answers: TypedAnswer[] }
+export interface AppliedItem { id: string; url: string; title: string; jdSnippet?: string; resumeDocId?: string | null; at: number }
+export interface ExtState { installed: boolean; version?: string; syncedAt: number | null; clips: Clip[]; answers: TypedAnswer[]; applied: AppliedItem[] }
 
 const post = (msg: object) => window.postMessage({ source: "ascent-page", ...msg }, window.location.origin);
 
 export function useExtension(): ExtState {
-  const [st, setSt] = useState<ExtState>({ installed: false, syncedAt: null, clips: [], answers: [] });
+  const [st, setSt] = useState<ExtState>({ installed: false, syncedAt: null, clips: [], answers: [], applied: [] });
   useEffect(() => {
     const on = (e: MessageEvent) => {
       if (e.source !== window || e.data?.source !== "ascent-ext") return;
-      if (e.data.type === "hello") setSt({ installed: true, version: e.data.version, syncedAt: e.data.syncedAt, clips: e.data.clips ?? [], answers: e.data.answers ?? [] });
+      if (e.data.type === "hello") setSt({ installed: true, version: e.data.version, syncedAt: e.data.syncedAt, clips: e.data.clips ?? [], answers: e.data.answers ?? [], applied: e.data.applied ?? [] });
       if (e.data.type === "synced") setSt((s) => ({ ...s, syncedAt: e.data.syncedAt }));
     };
     window.addEventListener("message", on);
@@ -29,7 +30,7 @@ export function useExtension(): ExtState {
   return st;
 }
 
-export const ackInbox = (clips: string[], answers: string[]) => post({ type: "ack-inbox", clips, answers });
+export const ackInbox = (clips: string[], answers: string[], applied: string[] = []) => post({ type: "ack-inbox", clips, answers, applied });
 
 const b64 = (u8: Uint8Array) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
 

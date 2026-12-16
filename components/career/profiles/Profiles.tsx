@@ -48,7 +48,7 @@ function useKeywords(): { keywords: Keyword[]; backed: (k: Keyword) => boolean; 
         {list.map((x) => <option key={x.id} value={x.id}>{isTargetRole(x, today) ? "★ " : ""}{jobTitle(x)}</option>)}
       </select>
     </label>
-  ) : <span className="text-[12.5px] text-warn">Add the jobs you want in Apply, with their descriptions, to check keywords too.</span>;
+  ) : <span className="text-[12.5px] text-warn">Add the jobs you want in Applications, with their descriptions, to check keywords too.</span>;
   return { keywords, backed, picker };
 }
 

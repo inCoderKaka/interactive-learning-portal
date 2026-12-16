@@ -1,5 +1,5 @@
 "use client";
-// Career → Apply (req5 C17–C19, req7): the jobs you want. Each job you add with its description gets its own keywords
+// Career → Applications (req5 C17–C19, req7, req8): the jobs you want and have applied to. Each job you add with its description gets its own keywords
 // (where they appear in your resumes and portfolios, which ones your details back), the resume that fits it best, your
 // details and answers ready to copy, and a log of what you sent (the exact resume version is frozen). A job with an
 // interview lined up is a target role: its keywords also drive Online profiles and your profile's goals.
@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowDownToLine, ArrowLeft, BookOpen, Check, Circle, CircleDot, ExternalLink, GitBranch, LayoutTemplate, Loader2, Mic, Pencil, Plus, Search, Sparkles, Star, Trash2, X } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, BookOpen, CalendarPlus, Check, Circle, CircleDot, Columns3, ExternalLink, GitBranch, LayoutTemplate, List, Loader2, Mic, Pencil, Plus, Search, Sparkles, Star, Trash2, X } from "lucide-react";
 import { useLinks } from "@/components/portfolio/List";
 import { asP, freezeVersion, isLive, portfoliosOf, pVersionsOf, shareUrl } from "@/lib/portfolio/store";
 import { portfolioText, type PortfolioContent } from "@/lib/portfolio/model";
@@ -36,7 +36,14 @@ import { Button, cn } from "@/components/ui";
 import { closeDrawer, openDrawer } from "../Drawer";
 import { inputClass } from "../FactForm";
 import { CopyButton } from "../Copy";
-import { ExtensionCard } from "./ExtensionCard";
+import { AppliedInbox, ExtensionCard } from "./ExtensionCard";
+import { StateControl, Timeline } from "./State";
+import { calendarFile, DueStrip, NextChip } from "./Steps";
+import { PaceLine } from "./Pace";
+import { Board } from "./Board";
+import { QuickAdd } from "./QuickAdd";
+import { currentState, groupOf } from "@/lib/career/apply/states";
+import { logApplied, runRules, toast } from "@/lib/career/apply/actions";
 
 export function Apply() {
   const params = useSearchParams();
@@ -58,6 +65,8 @@ const TargetBadge = () => (
 
 type Filter = "all" | "todo" | "applied" | "targets" | "closed";
 const FILTERS: [Filter, string][] = [["all", "All"], ["todo", "Not applied yet"], ["applied", "Applied"], ["targets", "Target roles"], ["closed", "Closed"]];
+type View = "list" | "board";
+const VIEW_KEY = "ascent:career:apply-view";
 
 function Jobs() {
   const cfg = useCareerConfig();
@@ -66,62 +75,79 @@ function Jobs() {
   const docs = useDocs((s) => s.rows);
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>("all");
+  const [view, setViewState] = useState<View>("list");
+  useEffect(() => { if (localStorage.getItem(VIEW_KEY) === "board") setViewState("board"); }, []);
+  const setView = (v: View) => { setViewState(v); localStorage.setItem(VIEW_KEY, v); };
   const today = todayISO();
-  const all = useMemo(() => Object.values(rows).filter((j) => !j.deleted).sort((a, b) => Number(isTargetRole(b, today)) - Number(isTargetRole(a, today)) || (b.appliedOn ?? "9999").localeCompare(a.appliedOn ?? "9999") || b.created - a.created), [rows, today]);
-  const shown = all.filter((j) => filter === "all" ? true : filter === "todo" ? !j.appliedOn && !j.stage : filter === "applied" ? !!j.appliedOn && j.stage !== "closed" : filter === "targets" ? isTargetRole(j, today) : j.stage === "closed");
-  const count = (f: Filter) => (f === "all" ? all.length : all.filter((j) => f === "todo" ? !j.appliedOn && !j.stage : f === "applied" ? !!j.appliedOn && j.stage !== "closed" : f === "targets" ? isTargetRole(j, today) : j.stage === "closed").length);
-  const add = () => openDrawer("Add a job", <AddJob onDone={(id) => router.push(`/career/apply?job=${id}`)} />, true);
+  const group = useMemo(() => (j: Job) => groupOf(currentState(j, cfg.states), cfg.states), [cfg.states]);
+  const target = useMemo(() => (j: Job) => isTargetRole(j, today, (st) => cfg.states.find((x) => x.id === st)?.group), [cfg.states, today]);
+  const all = useMemo(() => Object.values(rows).filter((j) => !j.deleted).sort((a, b) => Number(target(b)) - Number(target(a)) || Number(group(a) === "closed") - Number(group(b) === "closed") || (b.appliedOn ?? "9999").localeCompare(a.appliedOn ?? "9999") || b.created - a.created), [rows, target, group]);
+  const match = (f: Filter, j: Job) => { const g = group(j); return f === "all" ? true : f === "todo" ? g === "saved" : f === "applied" ? g === "open" || g === "active" || g === "won" : f === "targets" ? target(j) : g === "closed"; };
+  const shown = all.filter((j) => match(filter, j));
+  const count = (f: Filter) => all.filter((j) => match(f, j)).length;
+  const add = () => openDrawer("Add a job", <AddJob onDone={(id) => router.push(`/career/applications?job=${id}`)} />, true);
   if (!ready) return <div className="grid h-40 place-items-center text-sm text-faint animate-pulse-soft">Loading…</div>;
 
   return (
-    <div className="grid gap-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button variant="primary" size="sm" onClick={add}><Plus size={14} />Add a job</Button>
-        {all.length > 0 && (
-          <div className="flex flex-wrap gap-1 rounded-lg border border-line p-1" role="tablist" aria-label="Show">
-            {FILTERS.filter(([f]) => f === "all" || count(f) > 0).map(([f, label]) => (
-              <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)} className={cn("rounded-md px-2.5 py-1 text-[12.5px]", filter === f ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{label}<span className="num ml-1.5 text-faint">{count(f)}</span></button>
-            ))}
-          </div>
-        )}
-      </div>
-
+    <div className="grid gap-4">
+      {all.length > 0 && <PaceLine jobs={all} />}
+      {all.length > 0 && <DueStrip jobs={all} />}
+      <AppliedInbox />
+      <QuickAdd onManual={add} />
       {!all.length ? (
         <div className="card max-w-2xl px-6 py-7">
-          <h2 className="display text-xl font-semibold">Which jobs do you want?</h2>
-          <p className="mt-1.5 text-sm text-mute">Add each job you want to apply for, with its <b>job description</b> (the posting text). Ascent then reads the keywords it asks for, shows which of your resumes and portfolios already use them, which ones your details back up so you can add them, and which you&apos;d still need to learn.</p>
-          <p className="mt-2 text-sm text-mute">When an interview is lined up, the job becomes a <b>target role</b>: its keywords also guide your LinkedIn and other profiles.</p>
-          <Button className="mt-4" variant="primary" onClick={add}><Plus size={14} />Add your first job</Button>
+          <h2 className="display text-xl font-semibold">Your applications, in one place</h2>
+          <p className="mt-1.5 text-sm text-mute">Paste the link of a job you applied to (or want to) above. Ascent reads the company and role, picks your best-matching resume and records exactly what you sent. Each job then moves through states (Applied, Screen, Interviewing, Offer…) with a next step and a date, so none goes quiet.</p>
+          <Button className="mt-4" variant="ghost" onClick={add}><Plus size={14} />Add a job by hand</Button>
         </div>
-      ) : !shown.length ? <p className="text-sm text-mute">Nothing here.</p> : (
-        <div className="overflow-x-auto rounded-xl border border-line">
-          <table className="w-full min-w-[760px] text-[13px]">
-            <thead><tr className="border-b border-line bg-panel text-left text-[11.5px] text-mute">
-              <th className="px-3 py-2 font-medium">Job</th><th className="px-2 py-2 font-medium">Status</th><th className="px-2 py-2 font-medium">Interview</th><th className="px-2 py-2 font-medium">Keywords</th><th className="px-2 py-2 font-medium">Resume sent</th><th className="px-2 py-2 font-medium">Prep</th>
-            </tr></thead>
-            <tbody>{shown.map((j) => <JobRow key={j.id} j={j} docs={docs} stages={cfg.stages} today={today} />)}</tbody>
-          </table>
-        </div>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            {view === "list" && (
+              <div className="flex flex-wrap gap-1 rounded-lg border border-line p-1" role="tablist" aria-label="Show">
+                {FILTERS.filter(([f]) => f === "all" || count(f) > 0).map(([f, label]) => (
+                  <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)} className={cn("rounded-md px-2.5 py-1 text-[12.5px]", filter === f ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{label}<span className="num ml-1.5 text-faint">{count(f)}</span></button>
+                ))}
+              </div>
+            )}
+            <div className="ml-auto flex gap-1 rounded-lg border border-line p-1" role="tablist" aria-label="View">
+              {([["list", "List", List], ["board", "Board", Columns3]] as const).map(([v, label, Icon]) => (
+                <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={cn("inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12.5px]", view === v ? "bg-panel2 text-text" : "text-mute hover:text-text")}><Icon size={13} />{label}</button>
+              ))}
+            </div>
+          </div>
+          {view === "board" ? <Board jobs={all} /> : !shown.length ? <p className="text-sm text-mute">Nothing here.</p> : (
+            <div className="overflow-x-auto rounded-xl border border-line">
+              <table className="w-full min-w-[900px] text-[13px]">
+                <thead><tr className="border-b border-line bg-panel text-left text-[11.5px] text-mute">
+                  <th className="px-3 py-2 font-medium">Job</th><th className="min-w-[280px] px-2 py-2 font-medium">State</th><th className="px-2 py-2 font-medium">Next step</th><th className="px-2 py-2 font-medium">Interview</th><th className="px-2 py-2 font-medium">Resume sent</th><th className="px-2 py-2 font-medium">Prep</th>
+                </tr></thead>
+                <tbody>{shown.map((j) => <JobRow key={j.id} j={j} docs={docs} target={target(j)} closed={group(j) === "closed"} />)}</tbody>
+              </table>
+            </div>
+          )}
+        </>
       )}
       <div className="max-w-xl"><ExtensionCard /></div>
     </div>
   );
 }
 
-function JobRow({ j, docs, stages, today }: { j: Job; docs: Record<string, Doc>; stages: { id: string; label: string; color: string }[]; today: string }) {
+function JobRow({ j, docs, target, closed }: { j: Job; docs: Record<string, Doc>; target: boolean; closed: boolean }) {
   const co = companyOf(j.company);
   const n = useMemo(() => jobKeywords(j, careerConfig().keywordMethod).length, [j]);
   const sent = j.docId ? docs[j.docId] : undefined;
   return (
-    <tr className="border-b border-line/60 align-top last:border-0 hover:bg-white/[0.02]">
+    <tr className={cn("border-b border-line/60 align-top last:border-0 hover:bg-white/[0.02]", closed && "opacity-60 hover:opacity-100")}>
       <td className="px-3 py-2">
-        <Link href={`/career/apply?job=${j.id}`} className="font-medium hover:text-accent">{j.company || j.role || "Untitled job"}</Link>
-        {isTargetRole(j, today) && <span className="ml-2 align-middle"><TargetBadge /></span>}
+        <Link href={`/career/applications?job=${j.id}`} className="font-medium hover:text-accent">{j.company || j.role || "Untitled job"}</Link>
+        {target && <span className="ml-2 align-middle"><TargetBadge /></span>}
         <div className="text-[12px] text-mute">{j.company ? j.role : ""}{j.link && <a href={j.link} target="_blank" rel="noreferrer" aria-label="Job posting" className="ml-1.5 inline-flex text-faint hover:text-text"><ExternalLink size={11} /></a>}</div>
+        <div className="text-[11.5px]">{hasJd(j) ? <Link href={`/career/applications?job=${j.id}`} className="text-faint hover:text-mute">{n} keyword{n === 1 ? "" : "s"}</Link> : <Link href={`/career/applications?job=${j.id}`} className="text-warn/80 hover:underline">Add the description</Link>}{j.appliedOn && <span className="text-faint"> · applied {j.appliedOn}</span>}</div>
       </td>
-      <td className="px-2 py-2"><StageSelect j={j} stages={stages} /></td>
-      <td className="px-2 py-2"><InterviewDate j={j} stages={stages} /></td>
-      <td className="px-2 py-2 text-[12.5px]">{hasJd(j) ? <Link href={`/career/apply?job=${j.id}`} className="text-mute hover:text-text">{n} keyword{n === 1 ? "" : "s"}</Link> : <Link href={`/career/apply?job=${j.id}`} className="text-warn hover:underline">Add the description</Link>}</td>
+      <td className="px-2 py-2"><StateControl j={j} /></td>
+      <td className="px-2 py-2"><NextChip j={j} /></td>
+      <td className="px-2 py-2"><InterviewDate j={j} /></td>
       <td className="px-2 py-2 text-[12.5px]">{sent ? <Link href={`/career/resumes?doc=${sent.id}`} className="hover:underline">{sent.title}{j.versionN ? ` · v${j.versionN}` : ""}</Link> : <span className="text-faint">—</span>}</td>
       <td className="px-2 py-2"><Prep co={co} /></td>
     </tr>
@@ -137,22 +163,19 @@ function Prep({ co }: { co: ReturnType<typeof companyOf> }) {
   );
 }
 
-function StageSelect({ j, stages }: { j: Job; stages: { id: string; label: string; color: string }[] }) {
-  const stage = stages.find((s) => s.id === j.stage);
+/** The interview date. Setting it moves the job to Interviewing and adds a prep step (a time rule you can turn off). */
+function InterviewDate({ j }: { j: Job }) {
   return (
-    <select aria-label="Status" value={stage ? j.stage : ""} onChange={(e) => { const v = e.target.value; saveJob({ ...j, stage: v, appliedOn: v ? j.appliedOn ?? todayISO() : undefined }); }}
-      className="rounded-md border border-line bg-panel2 px-2 py-1 text-[12.5px]" style={{ color: stage?.color ?? "var(--color-mute)" }}>
-      <option value="">Not applied yet</option>
-      {stages.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-    </select>
+    <input type="date" aria-label="Interview date" value={j.interviewAt ?? ""} title="Set when an interview is lined up: the job becomes a target role"
+      onChange={(e) => { const at = e.target.value || undefined; saveJob({ ...j, interviewAt: at }); runRules(); }}
+      className="rounded-md border border-line bg-panel2 px-2 py-1 text-[12.5px] text-text [color-scheme:dark]" />
   );
 }
 
-function InterviewDate({ j, stages }: { j: Job; stages: { id: string; label: string; color: string }[] }) {
-  const interview = stages.find((s) => s.id === "interview")?.id;
+function OfferDeadline({ j }: { j: Job }) {
   return (
-    <input type="date" aria-label="Interview date" value={j.interviewAt ?? ""} title="Set when an interview is lined up: the job becomes a target role"
-      onChange={(e) => { const at = e.target.value || undefined; saveJob({ ...j, interviewAt: at, stage: at && interview && (!j.stage || j.stage === stages[0]?.id) ? interview : j.stage }); }}
+    <input type="date" aria-label="Offer deadline" value={j.offerDeadline ?? ""} title="When you must answer the offer: a decide step comes 2 days before"
+      onChange={(e) => saveJob({ ...j, offerDeadline: e.target.value || undefined })}
       className="rounded-md border border-line bg-panel2 px-2 py-1 text-[12.5px] text-text [color-scheme:dark]" />
   );
 }
@@ -211,14 +234,14 @@ function JobView({ id }: { id: string }) {
   const facts = useFacts((s) => s.facts);
   const [showJd, setShowJd] = useState(false);
   if (!ready) return <div className="grid h-40 place-items-center text-sm text-faint animate-pulse-soft">Loading…</div>;
-  if (!j || j.deleted) return <div className="card max-w-xl px-6 py-7 text-sm text-mute">This job isn&apos;t here any more. <Link href="/career/apply" className="text-accent hover:underline">All jobs</Link></div>;
+  if (!j || j.deleted) return <div className="card max-w-xl px-6 py-7 text-sm text-mute">This job isn&apos;t here any more. <Link href="/career/applications" className="text-accent hover:underline">All jobs</Link></div>;
   const co = companyOf(j.company);
   const edit = () => openDrawer("Edit the job", <JobForm job={j} submit="Save" onSave={(v) => { saveJob({ ...j, company: v.company, role: v.role, link: v.link || undefined, jd: v.jd || undefined }); closeDrawer(); }} />, true);
 
   return (
     <div className="grid gap-5">
       <div className="grid gap-3">
-        <Link href="/career/apply" className="inline-flex w-fit items-center gap-1.5 text-[13px] text-mute hover:text-text"><ArrowLeft size={14} />All jobs</Link>
+        <Link href="/career/applications" className="inline-flex w-fit items-center gap-1.5 text-[13px] text-mute hover:text-text"><ArrowLeft size={14} />All jobs</Link>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h2 className="display text-xl font-semibold">{j.company || j.role || "Untitled job"}</h2>
           {j.company && j.role && <span className="text-[15px] text-mute">{j.role}</span>}
@@ -226,12 +249,14 @@ function JobView({ id }: { id: string }) {
           {j.link && <a href={j.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12.5px] text-faint hover:text-text"><ExternalLink size={12} />Posting</a>}
           <div className="ml-auto flex gap-1.5">
             <Button size="sm" variant="ghost" onClick={edit}><Pencil size={13} />Edit</Button>
-            <Button size="sm" variant="ghost" aria-label="Delete job" onClick={() => { if (confirm(`Delete the job “${jobTitle(j)}”?`)) { saveJob({ ...j, deleted: Date.now() }); router.replace("/career/apply"); } }}><Trash2 size={13} /></Button>
+            <Button size="sm" variant="ghost" aria-label="Delete job" onClick={() => { if (confirm(`Delete the job “${jobTitle(j)}”?`)) { saveJob({ ...j, deleted: Date.now() }); router.replace("/career/applications"); } }}><Trash2 size={13} /></Button>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-[12.5px] text-mute">
-          <label className="flex items-center gap-1.5">Status <StageSelect j={j} stages={cfg.stages} /></label>
-          <label className="flex items-center gap-1.5">Interview <InterviewDate j={j} stages={cfg.stages} /></label>
+          <StateControl j={j} />
+          <span className="flex items-center gap-1.5">Next <NextChip j={j} empty="Set a step" /></span>
+          <label className="flex items-center gap-1.5">Interview <InterviewDate j={j} />{j.interviewAt && <button aria-label="Add the interview to your calendar" title="Add to calendar" onClick={() => calendarFile(j, "Interview", j.interviewAt!)} className="rounded p-1 text-faint hover:text-text"><CalendarPlus size={13} /></button>}</label>
+          {groupOf(currentState(j, cfg.states), cfg.states) === "won" && <label className="flex items-center gap-1.5">Answer by <OfferDeadline j={j} /></label>}
           {j.appliedOn && <span>Applied {j.appliedOn}</span>}
           <Prep co={co} />
         </div>
@@ -257,6 +282,10 @@ function JobView({ id }: { id: string }) {
           <SendSection j={j} />
         </div>
         <div className="grid min-w-0 content-start gap-4">
+          <section className="card grid gap-2 p-4">
+            <h3 className="font-medium">History</h3>
+            <Timeline j={j} />
+          </section>
           <Details facts={Object.values(facts)} />
           <Answers jd={j.jd ?? ""} company={j.company} aiOn={aiReady(settings)} />
         </div>
@@ -432,7 +461,8 @@ function SendSection({ j }: { j: Job }) {
       const pv = pd ? pVersionsOf(versions, pd.id).find((v) => v.id === pd.activeVersion) ?? pVersionsOf(versions, pd.id)[0] : undefined;
       if (pv) freezeVersion(pv, `Sent to ${[j.company, j.role].filter(Boolean).join(", ")}`);
     }
-    saveJob({ ...j, appliedOn: j.appliedOn ?? todayISO(), stage: j.stage || cfg.stages[0].id, docId: chosen?.id, versionId: version?.id, versionN: version?.n, portfolioLink: sent ? shareUrl(sent.token) : j.portfolioLink });
+    logApplied(j, { docId: chosen?.id, versionId: version?.id, versionN: version?.n, portfolioLink: sent ? shareUrl(sent.token) : j.portfolioLink });
+    toast(j.appliedOn ? "Logged what you sent" : `Logged: ${j.company || j.role}. Nice, keep going.`);
   };
 
   const sentDoc = j.docId ? docs[j.docId] : undefined;

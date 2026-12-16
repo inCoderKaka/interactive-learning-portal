@@ -88,9 +88,17 @@ export function rolesKeywords(jobs: KwJob[], o: { mustHavePct: number; method?: 
   return ks.filter((k) => !removedEverywhere(k.term)).sort((a, b) => order(a.importance) - order(b.importance) || b.share - a.share || b.count - a.count);
 }
 
-/** A job counts as a target role while an interview is lined up: a date today or later, or the Interview stage. */
-export function isTargetRole(j: { deleted?: number; stage?: string; interviewAt?: string }, today: string): boolean {
+// State ids that end a job or are past interviews (req8 defaults and the old stage ids), and those that are interviews.
+const DONE_STAGES = new Set(["offer", "accepted", "closed", "rejected", "withdrawn", "ghosted"]);
+const LOOP_STAGES = new Set(["interview", "interviewing", "screen", "oa"]);
+
+/**
+ * A job counts as a target role while an interview is lined up: a date today or later, or an interview state. `group`
+ * (from the user's states) also counts custom states: "active" ones are in process, "won" and "closed" ones are over.
+ */
+export function isTargetRole(j: { deleted?: number; stage?: string; interviewAt?: string }, today: string, group?: (stage: string) => string | undefined): boolean {
   if (j.deleted) return false;
-  if (j.stage === "offer" || j.stage === "closed") return false;
-  return (!!j.interviewAt && j.interviewAt >= today) || j.stage === "interview";
+  const g = j.stage ? group?.(j.stage) : undefined;
+  if (g === "won" || g === "closed" || (!g && DONE_STAGES.has(j.stage ?? ""))) return false;
+  return (!!j.interviewAt && j.interviewAt >= today) || LOOP_STAGES.has(j.stage ?? "") || g === "active";
 }

@@ -11,7 +11,11 @@ import { compileResume } from "@/lib/career/resume/export";
 import { getFile } from "@/lib/career/resume/files";
 import { ackInbox, payload, sendToExtension, useExtension } from "@/lib/career/extension";
 import { addFact } from "@/lib/career/merge";
-import { addJob } from "@/lib/career/apply/store";
+import { addJob, useApplications } from "@/lib/career/apply/store";
+import { findDuplicate, fromUrl, splitTitle } from "@/lib/career/apply/posting";
+import { freezeSent } from "@/lib/career/apply/kit";
+import { logApplied, toast } from "@/lib/career/apply/actions";
+import { inputClass } from "../FactForm";
 import { emptyKw } from "@/lib/career/keywords/job";
 import { Button } from "@/components/ui";
 
@@ -41,7 +45,10 @@ export function ExtensionCard() {
   };
 
   const addClips = () => {
-    for (const c of ext.clips) addJob({ company: new URL(c.url).hostname.replace(/^www\./, "").split(".")[0], role: c.title.slice(0, 80), link: c.url, jd: c.text, kw: emptyKw() });
+    for (const c of ext.clips) {
+      const hint = fromUrl(c.url).company, t = splitTitle(c.title, hint);
+      addJob({ company: hint || t.company || new URL(c.url).hostname.replace(/^www\./, "").split(".")[0], role: (t.role || c.title).slice(0, 80), link: c.url, jd: c.text, kw: emptyKw(), source: "clip" });
+    }
     ackInbox(ext.clips.map((c) => c.id), []);
     setMsg(`Added ${ext.clips.length} job${ext.clips.length === 1 ? "" : "s"}. Check each one's company name.`);
   };
@@ -84,6 +91,49 @@ export function ExtensionCard() {
         </div>
       )}
       {msg && <p className="text-[12.5px] text-ok">{msg}</p>}
+    </section>
+  );
+}
+
+/** Jobs you marked as applied in the extension (or said yes to after a form): log them here, each one editable. */
+export function AppliedInbox() {
+  const ext = useExtension();
+  const docs = useDocs((s) => s.rows);
+  const rows = useApplications((s) => s.rows);
+  const [edits, setEdits] = useState<Record<string, { company: string; role: string }>>({});
+  const items = useMemo(() => ext.applied.map((a) => {
+    const hint = fromUrl(a.url).company;
+    const t = splitTitle(a.title, hint);
+    return { a, company: edits[a.id]?.company ?? (hint || t.company || ""), role: edits[a.id]?.role ?? (t.role || "") };
+  }), [ext.applied, edits]);
+  if (!items.length) return null;
+  const logAll = () => {
+    for (const { a, company, role } of items) {
+      const docId = a.resumeDocId && docs[a.resumeDocId] && !docs[a.resumeDocId].deleted ? a.resumeDocId : undefined;
+      const dup = findDuplicate(Object.values(rows), { link: a.url, company, role });
+      const job = dup ?? addJob({ company, role, link: a.url, jd: a.jdSnippet && a.jdSnippet.length > 200 ? a.jdSnippet : undefined, kw: emptyKw(), source: "extension" });
+      if (dup?.appliedOn) continue;
+      logApplied(job, { docId, ...freezeSent(docId, [company, role].filter(Boolean).join(", ")) }, "extension");
+    }
+    ackInbox([], [], items.map((x) => x.a.id));
+    toast(`Logged ${items.length} application${items.length === 1 ? "" : "s"} from the extension`);
+  };
+  return (
+    <section className="grid gap-2 rounded-xl border border-ok/30 bg-ok/[0.04] p-3.5">
+      <div className="flex items-center gap-2 text-[13px] font-medium"><Puzzle size={14} className="text-ok" />Log {items.length} application{items.length === 1 ? "" : "s"} from the extension?</div>
+      <ul className="grid gap-1.5">
+        {items.map(({ a, company, role }) => (
+          <li key={a.id} className="grid gap-1.5 sm:grid-cols-[1fr_1.4fr_auto] sm:items-center">
+            <input aria-label="Company" className={inputClass} value={company} placeholder="Company" onChange={(e) => setEdits({ ...edits, [a.id]: { company: e.target.value, role } })} />
+            <input aria-label="Role" className={inputClass} value={role} placeholder="Role" onChange={(e) => setEdits({ ...edits, [a.id]: { company, role: e.target.value } })} />
+            <span className="text-[11.5px] text-faint">{new Date(a.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="flex gap-2">
+        <Button size="sm" variant="primary" disabled={items.some((x) => !x.company.trim() && !x.role.trim())} onClick={logAll}>Log {items.length === 1 ? "it" : "them"}</Button>
+        <Button size="sm" variant="ghost" onClick={() => ackInbox([], [], items.map((x) => x.a.id))}>Discard</Button>
+      </div>
     </section>
   );
 }
