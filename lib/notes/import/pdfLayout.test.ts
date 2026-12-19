@@ -60,3 +60,30 @@ test("a link keeps its address, on the words it covers", () => {
   ])]);
   assert.equal(md, "See [Profile](https://example.com/asha) and example.org/me now");
 });
+
+test("a sub-heading printed at body size is a heading; a bold tagline and a bold lead-in are not", () => {
+  const b = { font: "bold" };
+  const md = layoutToMarkdown([page([
+    line("Asha Rao", 40, 760, { size: 20, ...b }), line("Backend Engineer", 40, 735, b),
+    line("Work", 40, 700, { size: 15, ...b }),
+    line("Ledger and settlement", 40, 670, b),
+    line("Refunds:", 60, 650, b), line("Built a service used by thirty merchants.", 102, 650),
+    line("Wrote the plan for moving every account to the new ledger in one night.", 60, 638),
+  ])]);
+  assert.equal(md, "# Asha Rao\n\nBackend Engineer\n\n## Work\n\n### Ledger and settlement\n\n- Refunds: Built a service used by thirty merchants.\n- Wrote the plan for moving every account to the new ledger in one night.");
+});
+
+test("a table over a page break stays one table, its repeated centred titles are dropped", () => {
+  const h = (y: number) => [line("Name", 70, y, { font: "bold" }), line("Use", 230, y, { font: "bold" })];
+  const row = (a: string, b: string, y: number) => [line(a, 50, y), line(b, 200, y)];
+  const md = layoutToMarkdown([
+    page([...h(100), ...row("Orbit", "Tracks jobs", 80), ...row("Tide", "Shows tides", 60)]),
+    page([...h(760), ...row("Loom", "Draws patterns", 740), line("The end of the list.", 50, 650)]),
+  ]);
+  assert.equal(md, "| Name | Use |\n| --- | --- |\n| Orbit | Tracks jobs |\n| Tide | Shows tides |\n| Loom | Draws patterns |\n\nThe end of the list.");
+});
+
+test("a number cut off from its unit at a line end is joined", () => {
+  const md = layoutToMarkdown([page([line("Zero errors over the whole 48-", 40, 700, { w: 300 }), line("hour window that we agreed on", 40, 688, { w: 290 })])]);
+  assert.equal(md, "Zero errors over the whole 48-hour window that we agreed on");
+});

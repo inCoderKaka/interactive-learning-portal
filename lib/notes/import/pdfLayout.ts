@@ -27,7 +27,7 @@ export async function pdfPages(pdf: { numPages: number; getPage(n: number): Prom
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-interface Seg { page: number; x0: number; x1: number; tx: number; y: number; size: number; font: string; /** font the line ends in */ endFont: string; text: string; bullet: boolean; /** two ends of one line set apart (a title and its dates) */ split?: boolean }
+interface Seg { page: number; x0: number; x1: number; tx: number; y: number; size: number; font: string; /** font the line ends in */ endFont: string; text: string; bullet: boolean; /** two ends of one line set apart (a title and its dates) */ split?: boolean; /** fonts change within the line ("Title · Jan 2022" with a bold title) */ mixed?: boolean }
 interface Cell { page: number; x0: number; x1: number; top: number; bottom: number; segs: Seg[] }
 type Block = { kind: "line"; seg: Seg } | { kind: "table"; page: number; cols: number[]; rows: Cell[][] };
 
@@ -89,6 +89,7 @@ function segments(pages: PdfPage[]): Seg[] {
           last.text += text;
           last.x1 = Math.max(last.x1, it.x + it.w);
           last.endFont = it.font;
+          if (it.font !== last.font) last.mixed = true;
           if (it.size > last.size) last.size = it.size;
           continue;
         }
@@ -162,21 +163,24 @@ function blocks(segs: Seg[], leading: number): Block[] {
     for (const s of r.flatMap((c) => c.segs)) {
       const i = ss.findIndex((x) => near(x.y, s.y, 2) && s.x0 >= x.x1 - 1);
       if (i < 0) ss.push(s);
-      else ss[i] = { ...ss[i], x1: s.x1, endFont: s.endFont, size: Math.max(ss[i].size, s.size), split: true, text: `${ss[i].text} ${s.text}` };
+      else ss[i] = { ...ss[i], x1: s.x1, endFont: s.endFont, size: Math.max(ss[i].size, s.size), split: true, mixed: ss[i].mixed || s.mixed || ss[i].font !== s.font, text: `${ss[i].text} ${s.text}` };
     }
     for (const seg of ss) out.push({ kind: "line", seg });
   };
   const fits = (r: Cell[], cols: number[]) => r.every((c) => cols.some((x) => near(x, c.x0, 3)));
+  const rowText = (r: Cell[]) => r.map(cellText).join("|");
   for (let i = 0; i < rows.length;) {
     const prev = out[out.length - 1];
+    // a table that goes on over the page prints its column titles again
+    if (prev?.kind === "table" && rows[i][0].page === prev.page + 1 && rows[i + 1]?.[0].page === rows[i][0].page && rowText(rows[i]) === rowText(prev.rows[0]) && fits(rows[i + 1], prev.cols)) i++;
     // the table the last page ended with goes on
     if (prev?.kind === "table" && rows[i][0].page === prev.page + 1 && fits(rows[i], prev.cols) && (rows[i].length > 1 || !near(rows[i][0].x0, prev.cols[0], 3))) {
       let j = i;
       const first = rows[i];
-      const header = prev.rows[0].map((c) => cellText(c)).join("|");
+      const header = rowText(prev.rows[0]);
       while (j < rows.length && rows[j][0].page === first[0].page && fits(rows[j], prev.cols) && (rows[j].length > 1 || !near(rows[j][0].x0, prev.cols[0], 3))) {
         const r = rows[j];
-        if (r.map((c) => cellText(c)).join("|") !== header) {
+        if (rowText(r) !== header) {
           const tail = prev.rows[prev.rows.length - 1];
           if (j === i && !r.some((c) => near(c.x0, prev.cols[0], 3))) for (const c of r) { const t = tail.find((x) => near(x.x0, c.x0, 3)); if (t) t.segs.push(...c.segs); else tail.push(c); }
           else prev.rows.push(r);
@@ -231,7 +235,7 @@ function joiner(segs: Seg[]) {
   const hyphenates = cuts.filter(Boolean).length > cuts.length / 2;
   return (lines: string[]) => lines.reduce((a, b) => {
     if (!a) return b;
-    const m = a.match(/([A-Za-z]+)-$/);
+    const m = a.match(/([A-Za-z0-9%]+)-$/);
     if (!m || !/^[a-z0-9]/i.test(b)) return /[–/]$/.test(a) && /^\S/.test(b) && !/\s[–/]$/.test(a) ? a + b : `${a} ${b}`;
     const left = m[1].toLowerCase(), right = b.match(/^[a-z]+/)?.[0] ?? "";
     const whole = !!right && (vocab.has(left + right) || (hyphenates && !vocab.has(left) && !vocab.has(right)));
@@ -248,7 +252,8 @@ export function layoutToMarkdown(pages: PdfPage[]): string {
   const join = joiner(segs);
   const weigh = lines.length ? lines : segs;
   const body = mode(weigh.map((s): [number, number] => [Math.round(s.size * 10) / 10, s.text.length])) ?? 10;
-  const bodyFont = mode(weigh.map((s): [string, number] => [s.font, s.text.length]));
+  // counted piece by piece: many list items open with a few bold words
+  const bodyFont = mode(pages.flatMap((p) => p.items.filter((i) => near(i.size, body, 0.15)).map((i): [string, number] => [i.font, i.str.trim().length])));
   const short = (s: Seg) => s.text.replace(/\]\([^)]*\)/g, "]").length < 120;
 
   const isHeading = (s: Seg, prev?: Seg) => {
@@ -256,7 +261,8 @@ export function layoutToMarkdown(pages: PdfPage[]): string {
     if (s.size >= body * 1.18) return true;
     // a slightly larger line on its own, in another font, with room above it ("Data ingestion and pipelines")
     const room = !prev || prev.page !== s.page || prev.y - s.y > s.size * leading * 1.25;
-    return s.size >= body * 1.03 && s.font !== bodyFont && room && !/[.,;:]$/.test(s.text);
+    // the same holds for one printed at body size, as long as the whole line is in the other font
+    return s.size >= body * (s.mixed ? 1.03 : 0.98) && s.font !== bodyFont && room && !/[.,;:]$/.test(s.text);
   };
   const sizes: number[] = [];
   lines.forEach((s, i) => { if (isHeading(s, lines[i - 1]) && !sizes.some((z) => near(z, s.size, 0.35))) sizes.push(s.size); });
@@ -285,7 +291,9 @@ export function layoutToMarkdown(pages: PdfPage[]): string {
   for (const b of bs) {
     if (b.kind === "table") { flush(); out.push(tableMd(b, join)); prev = undefined; prevHeading = 0; indents = []; glyphs = false; continue; }
     const s = b.seg;
-    if (isHeading(s, prev)) {
+    // the tagline under the title is text, even when it is bold
+    const tagline = out.length === 1 && prevHeading === 1 && s.size < body * 1.03;
+    if (!tagline && isHeading(s, prev)) {
       const l = level(s);
       const wraps = prev && prevHeading === l && prev.page === s.page && near(prev.x0, s.x0, 3) && prev.y - s.y < s.size * 1.4;
       if (wraps) out[out.length - 1] += ` ${s.text}`;
