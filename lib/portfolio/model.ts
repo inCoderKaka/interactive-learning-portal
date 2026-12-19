@@ -86,7 +86,7 @@ const monthKey = (s: string | undefined) => { const n = normDate(s); return n ==
 export function itemFromFact(f: Fact): PItem | null {
   const base = { id: pid("i"), tags: [] as string[], bullets: [] as string[], factId: f.id };
   switch (f.section) {
-    case "experience": { const d = f.data as SectionData["experience"]; return { ...base, kind: "experience", title: d.role, subtitle: d.org, description: firstSentence(d.bullets[0]), start: normDate(d.start), end: normDate(d.end) || "present", tags: d.tech.slice(0, 6), bullets: d.bullets }; }
+    case "experience": { const d = f.data as SectionData["experience"]; return { ...base, kind: "experience", title: d.role, subtitle: d.org, description: firstSentence(d.description || d.bullets[0]), start: normDate(d.start), end: normDate(d.end) || "present", tags: d.tech.slice(0, 6), bullets: d.bullets }; }
     case "project": { const d = f.data as SectionData["project"]; return { ...base, kind: "project", title: d.name, description: firstSentence(d.description), url: d.url, tags: d.tech.slice(0, 6), bullets: d.bullets, start: normDate(d.start), end: normDate(d.end), value: d.stars ? `★ ${d.stars}` : undefined }; }
     case "skill": { const d = f.data as SectionData["skill"]; const lv = (d.level ?? "").toLowerCase(); return { ...base, kind: "skill", title: d.name, subtitle: d.category, level: (["beginner", "intermediate", "advanced", "expert"] as const).find((x) => lv.startsWith(x.slice(0, 4))) }; }
     case "education": { const d = f.data as SectionData["education"]; return { ...base, kind: "education", title: [d.degree, d.field].filter(Boolean).join(", "), subtitle: d.school, start: normDate(d.start), end: normDate(d.end), description: d.grade ? `Grade: ${d.grade}` : undefined }; }

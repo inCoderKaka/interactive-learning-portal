@@ -34,7 +34,7 @@ export const TASKS: { id: TaskId; label: string; what: string; latency: "high" |
   { id: "candidate.turn", label: "AI candidate (reverse mode)", what: "Each reply of the AI candidate you interview in reverse mode.", latency: "high" },
   { id: "reverse.grade", label: "Reverse-mode grading", what: "Compares your interviewer feedback with the planted mistakes.", latency: "low" },
   { id: "paths.tag", label: "Interview paths", what: "After a design mock, marks which interview paths the round covered.", latency: "low" },
-  { id: "career.extract", label: "Career: read your details", what: "Sorts an imported resume, LinkedIn PDF or portfolio page into jobs, projects, skills and more.", latency: "low" },
+  { id: "career.extract", label: "Career: read your details", what: "Sorts an imported resume, portfolio document, LinkedIn PDF or portfolio page into jobs, projects, skills and more, part by part for long documents.", latency: "low" },
   { id: "career.keywords", label: "Career: keywords from JDs", what: "Finds the keywords recruiters search for in the job descriptions of a target.", latency: "low" },
   { id: "career.tailor", label: "Career: tailor a resume", what: "Proposes edits that fit a resume to a target, using only your facts.", latency: "low" },
   { id: "career.selection", label: "Career: improve a bullet", what: "Rewrites one resume bullet: clearer, numbers first, shorter, or with a keyword.", latency: "medium" },
@@ -105,7 +105,8 @@ const RECOMMENDED: Record<TaskId, TaskProfile> = {
   "notes.enrich": P("", "", { temperature: 0.3, maxOutputTokens: 3000, reasoning: "off" }, { timeoutMs: 180000 }),
   "notes.coverage": P("", "tier:small", { temperature: 0, maxOutputTokens: 4000, json: true, reasoning: "off" }, { timeoutMs: 120000 }),
   "paths.tag": P("", "", { temperature: 0, maxOutputTokens: 1200, json: true, reasoning: "off" }, { timeoutMs: 90000 }),
-  "career.extract": P("", "", { temperature: 0, maxOutputTokens: 6000, json: true, reasoning: "off" }, { timeoutMs: 120000, retries: 1 }),
+  // long documents are read in ~8k-character parts; an answer copies its part verbatim, so 16k tokens leaves headroom
+  "career.extract": P("", "", { temperature: 0, maxOutputTokens: 16000, json: true, reasoning: "off", promptCaching: true }, { timeoutMs: 180000, retries: 2 }),
   "career.keywords": P("", "tier:small", { temperature: 0.1, maxOutputTokens: 3000, json: true, reasoning: "off" }, { timeoutMs: 90000 }),
   "career.tailor": P("", "tier:strong", { temperature: 0.3, maxOutputTokens: 4000, json: true }, { timeoutMs: 120000 }),
   "career.selection": P("", "", { temperature: 0.5, maxOutputTokens: 300, reasoning: "off" }, { timeoutMs: 30000, retries: 0 }),

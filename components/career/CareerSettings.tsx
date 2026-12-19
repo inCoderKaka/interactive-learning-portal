@@ -78,6 +78,36 @@ export function CareerSettings() {
         ]} />
       </Row>
 
+      <Row title="Same item check" sub="How Ascent decides an imported item is one you already have, so importing the same details again (or the same document as a PDF) merges instead of duplicating.">
+        <Seg label="Same item check" value={cfg.duplicateMatch} onChange={(duplicateMatch) => set({ duplicateMatch })} options={[
+          { id: "normal", label: "Normal (recommended)", hint: "Same company and start date, same project or school name, ignoring spelling, brackets and legal suffixes" },
+          { id: "loose", label: "Loose", hint: "Also near-matching names; fewer duplicates, a small risk of merging two different things" },
+          { id: "exact", label: "Exact", hint: "Only identical text counts as the same" },
+        ]} />
+      </Row>
+
+      <Row title="When an import differs" sub="An item you have, with a different value in the import (a new end date, a longer summary).">
+        <Seg label="When an import differs" value={cfg.conflict} onChange={(conflict) => set({ conflict })} options={[
+          { id: "ask", label: "Ask me (recommended)", hint: "Show both and keep yours unless you pick the imported one" },
+          { id: "newest", label: "Use the import", hint: "The imported value starts picked" },
+          { id: "existing", label: "Keep mine", hint: "Your value starts picked" },
+        ]} />
+      </Row>
+
+      <Row title="Missed-line check" sub="After the AI reads a document, every line is checked against what it found, so nothing is dropped.">
+        <Seg label="Missed-line check" value={cfg.importCheck} onChange={(importCheck) => set({ importCheck })} options={[
+          { id: "recover", label: "Re-read and keep (recommended)", hint: "Missed lines go back to the AI once or twice; any still missing are kept as Other details" },
+          { id: "keep", label: "Keep as is", hint: "Missed lines are kept as Other details without another AI call" },
+          { id: "off", label: "Off", hint: "No check" },
+        ]} />
+      </Row>
+
+      <Row title="Import instructions" sub="Your own notes for the AI when it reads an import, added after Ascent's rules. For example: “Treat the Leadership section as achievements” or “Skill groups are the bold labels”.">
+        <textarea aria-label="Import instructions" rows={3} maxLength={2000} placeholder="Optional"
+          className="w-full rounded-lg border border-line bg-bg px-3 py-2 text-[13px] outline-none focus:border-accent/60"
+          value={prefs.importNotes ?? ""} onChange={(e) => set({ importNotes: e.target.value })} />
+      </Row>
+
       <Row title="Truth guard" sub="When AI tailoring wants to add a keyword that nothing in My details proves.">
         <Seg label="Truth guard" value={cfg.truthGuard} onChange={(truthGuard) => set({ truthGuard })} options={[
           { id: "strict", label: "Strict", hint: "Unproven keywords can't be added" },

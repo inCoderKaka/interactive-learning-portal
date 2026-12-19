@@ -59,7 +59,8 @@ const SKILL_ALIASES: Record<string, string> = {
   "data structures and algorithm": "data structures and algorithms", "spring boot": "springboot", mongo: "mongodb",
 };
 
-export const skillKey = (name: string) => { const n = normText(name); return SKILL_ALIASES[n] ?? n; };
+/** "PostgreSQL (partitioning, replication)" and "PostgreSQL" are one skill: brackets hold detail, not identity. */
+export const skillKey = (name: string) => { const n = normText((name ?? "").replace(/\(.*?\)|\[.*?\]/g, " ")) || normText(name); return SKILL_ALIASES[n] ?? n; };
 
 const host = (url: string | undefined) => { try { const u = new URL(/^https?:/.test(url ?? "") ? url! : `https://${url}`); return (u.host.replace(/^www\./, "") + u.pathname.replace(/\/+$/, "")).toLowerCase(); } catch { return normText(url); } };
 
@@ -75,6 +76,9 @@ export function keyFor<S extends FactSection>(section: S, d: SectionData[S]): st
     case "achievement": return `achievement:${normText(x.text).slice(0, 120)}`;
     case "certification": return `certification:${normText(x.name)}`;
     case "link": return `link:${host(x.url)}`;
+    case "publication": return `publication:${coreName(x.title)}`;
+    case "language": return `language:${coreName(x.name)}`;
+    case "other": return `other:${normText(x.text).slice(0, 120)}`;
     case "answer": return `answer:${normText(x.question)}`;
     default: return `${section}:${normText(JSON.stringify(d))}`;
   }
@@ -102,4 +106,144 @@ export function sameThing(a: string, b: string, mode: DupMatch): boolean {
 /** Exact-mode key: raw text, no normalisation beyond trimming. */
 export function exactKey(c: Candidate): string {
   return `${c.section}:${JSON.stringify(c.data).trim()}`;
+}
+
+// ---------- same real-world thing (req: re-imports from another format must merge, not duplicate) ----------
+// Keys above are exact after normalising. Documents name the same thing differently ("Acme Corp India Pvt Ltd · Pune"
+// vs "Acme", "NIT Nagpur" vs "National Institute of Technology (NIT) Nagpur", a project table row "Orbit: Job Tracker"
+// vs its own section "Orbit: Agentic Job-Search Platform"), so matching compares the data.
+
+const tokens = (s: string) => s.split(" ").filter(Boolean);
+/** Every token of the smaller set is in the larger one. */
+const within = (a: string[], b: string[]) => a.length > 0 && a.every((t) => b.includes(t));
+
+/** The identifying part of a name: brackets and anything after a subtitle separator are detail. */
+export function coreName(s: string | undefined): string {
+  const t = (s ?? "").replace(/\(.*?\)|\[.*?\]/g, " ");
+  return normText(t.split(/\s[:–—|]\s|:\s|\s-\s/)[0]) || normText(s);
+}
+const hasSubtitle = (s: string | undefined) => /\s[:–—|]\s|:\s|\s-\s/.test(s ?? "");
+
+const ORG_NOISE = /\b(pvt|private|ltd|limited|inc|incorporated|llc|llp|corp|corporation|co|company|gmbh|plc|technologies|solutions|services|india|global|international)\b/g;
+/** "Acme Corp India Pvt Ltd · Pune" → "acme". Location after "·", "|" or a comma is dropped. */
+export function orgCore(s: string | undefined): string {
+  const head = (s ?? "").split(/\s[·|•]\s|,\s/)[0];
+  const n = normText(head.replace(/\(.*?\)/g, " ")).replace(ORG_NOISE, " ").replace(/\s+/g, " ").trim();
+  return n || normText(head);
+}
+const sameWords = (a: string, b: string, min = 0.85) => !!a && !!b && (a === b || within(tokens(a), tokens(b)) || within(tokens(b), tokens(a)) || similar(a, b) >= min);
+
+function monthsApart(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a === "present" || b === "present") return 999;
+  const ya = Number(a.slice(0, 4)), yb = Number(b.slice(0, 4));
+  if (!ya || !yb) return 999;
+  if (a.length === 4 || b.length === 4) return ya === yb ? 0 : 12 * Math.abs(ya - yb); // year only: same year counts
+  return Math.abs((ya * 12 + Number(a.slice(5, 7))) - (yb * 12 + Number(b.slice(5, 7))));
+}
+
+const SCHOOL_STOP = new Set(["of", "the", "and", "institute", "university", "college", "school", "public", "model", "national", "technology", "engineering", "science", "sciences", "academy", "senior", "secondary", "higher", "high", "vidyalaya", "campus"]);
+const schoolWords = (s: string) => tokens(normText(s)).filter((t) => !SCHOOL_STOP.has(t));
+function degreeLevel(s: string | undefined): string {
+  const t = ` ${normText(s)} `;
+  if (/\b(ph ?d|doctorate)\b/.test(t)) return "phd";
+  if (/\b(m ?tech|m ?e|m ?s|m ?sc|msc|mba|mca|master|masters)\b/.test(t)) return "master";
+  if (/\b(b ?tech|b ?e|b ?s|b ?sc|bsc|bca|bachelor|bachelors|honours|honors)\b/.test(t)) return "bachelor";
+  if (/\bdiploma\b/.test(t)) return "diploma";
+  if (/\b(xii|12th|12|hsc|intermediate|senior secondary|isc)\b/.test(t)) return "12";
+  if (/\b(x|10th|10|ssc|matric|matriculation|icse)\b/.test(t)) return "10";
+  return "";
+}
+const yearOf = (d: string | undefined) => normDate(d).slice(0, 4);
+
+/** Does an imported item name the same real-world thing as another one? `normal` is the default strictness. */
+export function sameEntity<S extends FactSection>(section: S, a: SectionData[S], b: SectionData[S], mode: DupMatch = "normal"): boolean {
+  if (mode === "exact") return exactKey({ section, data: a }) === exactKey({ section, data: b });
+  const loose = mode === "loose";
+  const x = a as unknown as Record<string, string>, y = b as unknown as Record<string, string>;
+  const textMin = loose ? 0.75 : 0.85;
+  switch (section) {
+    case "basics": case "apply": return x.field === y.field;
+    case "experience": {
+      const oa = orgCore(x.org), ob = orgCore(y.org);
+      if ((oa || ob) && !sameWords(oa, ob, loose ? 0.75 : 0.85)) return false;
+      const sa = normDate(x.start), sb = normDate(y.start);
+      if (sa && sb) return monthsApart(sa, sb) <= (loose ? 3 : 2);
+      const ra = normText(x.role), rb = normText(y.role);
+      return !ra || !rb || sameWords(ra, rb, loose ? 0.7 : 0.8);
+    }
+    case "project": {
+      if (x.url && y.url && host(x.url) === host(y.url)) return true;
+      const ca = coreName(x.name), cb = coreName(y.name);
+      if (ca && ca === cb) {
+        // "Course project: A" and "Course project: B" share a generic prefix: only merge when one has no subtitle
+        // or the shared part is distinctive.
+        const generic = tokens(ca).every((t) => /^(project|projects|app|course|assignment|final|capstone|mini|side|personal|website|site|portfolio|tool|api|system|platform|my|the|a)$/.test(t));
+        return !generic || !hasSubtitle(x.name) || !hasSubtitle(y.name);
+      }
+      return similar(normText(x.name), normText(y.name)) >= textMin;
+    }
+    case "skill": return skillKey(x.name) === skillKey(y.name);
+    case "education": {
+      const ya = yearOf(x.end), yb = yearOf(y.end);
+      if (ya && yb && ya !== yb) return false;
+      const la = degreeLevel(x.degree), lb = degreeLevel(y.degree);
+      if (la && lb && la !== lb) return false;
+      const wa = schoolWords(x.school), wb = schoolWords(y.school);
+      if (wa.length && wb.length) return within(wa, wb) || within(wb, wa) || similar(normText(x.school), normText(y.school)) >= textMin;
+      return !!(la && la === lb) || sameWords(normText(x.degree), normText(y.degree));
+    }
+    case "achievement": case "other": return textSame(x.text, y.text, textMin);
+    case "certification": {
+      const ca = coreName(x.name), cb = coreName(y.name);
+      if (!(ca === cb || similar(ca, cb) >= textMin)) return false;
+      return !x.issuer || !y.issuer || sameWords(orgCore(x.issuer), orgCore(y.issuer), 0.6) || ca === cb;
+    }
+    case "link": return host(x.url) === host(y.url);
+    case "publication": return (!!x.url && !!y.url && host(x.url) === host(y.url)) || similar(coreName(x.title), coreName(y.title)) >= textMin;
+    case "language": return coreName(x.name) === coreName(y.name);
+    case "answer": return similar(normText(x.question), normText(y.question)) >= 0.9;
+    default: return keyFor(section, a) === keyFor(section, b);
+  }
+}
+
+/** Two pieces of free text say the same thing: equal, nearly equal, or one is the other with a little added. */
+export function textSame(a: string | undefined, b: string | undefined, min = 0.85): boolean {
+  const na = normText(a), nb = normText(b);
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  const [s, l] = na.length <= nb.length ? [na, nb] : [nb, na];
+  if (s.length >= 40 && l.includes(s) && s.length / l.length >= 0.4) return true; // the same words, with more added
+  // lines built on one template ("Placed 5th of 95", "Placed 7th of 54") are different facts
+  return numbersOf(na) === numbersOf(nb) && similar(na, nb) >= min;
+}
+
+/** The numbers in a text, in order: two lines that differ in a number say different things. */
+export const numbersOf = (s: string) => (s.match(/\d+(?:[.,]\d+)*/g) ?? []).join(" ");
+
+export type LineMatch = { kind: "dup" } | { kind: "wider"; of: string } | { kind: "near"; of: string } | { kind: "new" };
+/**
+ * How one list line (a bullet, a highlight) relates to the lines you have:
+ *   dup    already there (same words, or a shorter piece of an existing line): skip it
+ *   wider  an existing line plus more detail: replace that line with it
+ *   near   reworded version of an existing line: offered, but unticked
+ *   new    nothing like it
+ */
+export function matchLine(have: string[], line: string, tags = false): LineMatch {
+  if (tags) return have.some((h) => skillKey(h) === skillKey(line)) ? { kind: "dup" } : { kind: "new" };
+  const n = normText(line);
+  if (!n) return { kind: "dup" };
+  let best = 0, bestOf = "";
+  for (const h of have) {
+    const m = normText(h);
+    if (!m) continue;
+    if (m === n) return { kind: "dup" };
+    if (n.length >= 20 && m.includes(n)) return { kind: "dup" };
+    if (m.length >= 20 && n.includes(m)) return { kind: "wider", of: h };
+    const sc = similar(m, n);
+    if (sc > best) { best = sc; bestOf = h; }
+  }
+  if (best >= 0.9 && numbersOf(normText(bestOf)) === numbersOf(n)) return { kind: "dup" };
+  if (best >= 0.72) return { kind: "near", of: bestOf };
+  return { kind: "new" };
 }

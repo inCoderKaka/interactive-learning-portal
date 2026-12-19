@@ -79,7 +79,7 @@ const lines = (s: string) => s.split(/\n|\s[•·▪●]\s+/).map((x) => x.repla
 export interface LinkedInResult { candidates: Candidate[]; files: string[]; skipped: string[] }
 
 /** Files we read, matched by name anywhere in the archive (exports sometimes nest them in a folder). */
-const FILES = ["profile.csv", "positions.csv", "education.csv", "skills.csv", "projects.csv", "certifications.csv", "email addresses.csv", "phonenumbers.csv", "honors.csv", "profile summary.csv"];
+const FILES = ["profile.csv", "positions.csv", "education.csv", "skills.csv", "projects.csv", "certifications.csv", "email addresses.csv", "phonenumbers.csv", "honors.csv", "profile summary.csv", "languages.csv", "publications.csv"];
 
 export function mapLinkedIn(csv: Record<string, Record<string, string>[]>): Candidate[] {
   const out: Candidate[] = [];
@@ -121,6 +121,11 @@ export function mapLinkedIn(csv: Record<string, Record<string, string>[]>): Cand
     add("certification", { name, issuer: col(r, "Authority") || undefined, date: col(r, "Started On") || undefined, url: col(r, "Url") || undefined });
   }
   for (const r of csv["honors.csv"] ?? []) { const t = [col(r, "Title"), col(r, "Description")].filter(Boolean).join(": "); if (t) add("achievement", { text: t }); }
+  for (const r of csv["languages.csv"] ?? []) { const name = col(r, "Name"); if (name) add("language", { name, level: col(r, "Proficiency") || undefined }); }
+  for (const r of csv["publications.csv"] ?? []) {
+    const title = col(r, "Name", "Title");
+    if (title) add("publication", { title, venue: col(r, "Publisher") || undefined, date: col(r, "Published On") || undefined, url: col(r, "Url", "URL") || undefined, description: col(r, "Description") || undefined });
+  }
   return out;
 }
 

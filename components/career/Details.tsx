@@ -85,7 +85,10 @@ export function Details() {
       <ListBlock section="education" />
       <ListBlock section="achievement" />
       <ListBlock section="certification" />
+      <ListBlock section="publication" hideEmpty />
+      <ListBlock section="language" hideEmpty />
       <ListBlock section="link" />
+      <ListBlock section="other" hideEmpty sub="What an import found that fits no other section, kept word for word. Edit an item to move its words where they belong, or remove it." />
       <FieldCard section="apply" fields={APPLY_FIELDS.filter((f) => cfg.applyFields.includes(f))} labels={APPLY_LABEL} title="Apply facts"
         sub="Answers most job forms ask for. Kept here so the Apply kit and, later, the extension can fill them in." />
       <ListBlock section="answer" sub="Answers to questions that come up on many forms. Write them once; reuse them everywhere." />
@@ -169,13 +172,16 @@ function Summary({ section, d }: { section: ListSection; d: SectionData[ListSect
     );
   }
   if (section === "answer") return <div className="min-w-0"><div className="text-[14px] font-medium">{x.question}</div><div className="whitespace-pre-line text-[13px] text-mute">{x.answer}</div></div>;
+  if (section === "other") return <div className="min-w-0">{x.heading && <div className="eyebrow mb-0.5">{x.heading}</div>}<div className="whitespace-pre-line break-words text-[13.5px]">{x.text}</div></div>;
+  if (section === "publication") return <div className="min-w-0"><div className="text-[14px] font-medium">{x.url ? <a href={/^https?:/.test(x.url) ? x.url : `https://${x.url}`} target="_blank" rel="noreferrer" className="hover:text-accent">{x.title}</a> : x.title}</div><div className="text-[13px] text-mute">{[x.venue, x.date, x.authors].filter(Boolean).join(" · ")}</div></div>;
   return <div className="min-w-0 break-words text-[14px]">{titleOf(section, d)}</div>;
 }
 
-function ListBlock({ section, sub }: { section: ListSection; sub?: string }) {
+function ListBlock({ section, sub, hideEmpty }: { section: ListSection; sub?: string; hideEmpty?: boolean }) {
   const list = useActive(section);
   const write = useFacts((s) => s.write);
   const [editing, setEditing] = useState<string | "new" | null>(null);
+  if (hideEmpty && !list.length && editing !== "new") return null;
   return (
     <section>
       <SectionHead title={SECTION_LABEL[section]} sub={sub} count={list.length} onAdd={() => setEditing("new")} />

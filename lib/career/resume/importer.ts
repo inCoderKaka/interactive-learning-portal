@@ -11,6 +11,7 @@ import { aiReady } from "@/lib/ai";
 import { describeImage } from "@/lib/interview/providers/llm";
 import type { CareerConfig } from "../config";
 import { fromText } from "../import/run";
+import { foldCandidates } from "../merge";
 import { newId, type Fact } from "../types";
 import type { UploadMeta } from "../docs";
 import { buildFromFacts, type ResumeContent, type TemplateId } from "./model";
@@ -96,7 +97,9 @@ export async function readUpload(meta: UploadMeta, s: Settings, cfg: CareerConfi
     text = await ocr(pdf, s);
     notes.push("The PDF had no text in it, so your AI read it from the page images. Check the words.");
   }
-  const r = await fromText(text, s, { ...cfg, noKeySplit: "rules" });
+  // the resume's own words, not My details: no coverage pass, but parts of a long resume are folded together
+  const r = await fromText(text, s, { ...cfg, noKeySplit: "rules", importCheck: "off" });
+  r.candidates = foldCandidates(r.candidates);
   notes.push(r.method === "ai" ? "Your AI sorted the words into sections." : "Sorted into sections by headings (add an AI key for a more careful read).");
   const now = Date.now();
   const facts = r.candidates.map((c, i) => ({ id: newId(), key: "", section: c.section, data: c.data, source: "resume", status: "active", created: now + i, updated: now + i }) as Fact);
