@@ -4,7 +4,8 @@ import { RefreshCw, RotateCcw } from "lucide-react";
 import { Button, cn } from "@/components/ui";
 import type { Settings } from "@/lib/types";
 import { CAPABILITY_WHY, capabilities, listModels, type Capabilities, type GenParams } from "@/lib/interview/providers/llm";
-import { PRESETS, TASKS, getAi, profileFor, providerReady, resolved, type AiSettings, type PresetId, type TaskId, type TaskProfile } from "@/lib/interview/tasks";
+import { AI_SECTIONS, PRESETS, getAi, presetFor, presetLabel, profileFor, providerReady, resolved, tasksIn, type AiSettings, type PresetId, type TaskId, type TaskProfile } from "@/lib/interview/tasks";
+import { SectionPresets } from "./AiSections";
 import { BUCKETS, totalOf, type Bucket, type Budgets } from "@/lib/interview/core/usage";
 import { onSpend, resetMonth, spendThisMonth } from "@/lib/interview/meter";
 import { PromptOverrides } from "./PromptOverrides";
@@ -121,13 +122,16 @@ export function AiSettingsPanel({ settings, setSettings }: { settings: Settings;
   return (
     <div className="space-y-6">
       <div>
-        <div className="eyebrow mb-2">Quality preset</div>
+        <div className="eyebrow">Overall preset</div>
+        <p className="mb-2 mt-1 text-[12.5px] text-mute">How every AI action on the site balances cost and quality, unless a part of the site has its own preset below.</p>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{PRESETS.map((p) => (
           <button key={p.id} onClick={() => save({ preset: p.id as PresetId })} aria-pressed={ai.preset === p.id} className={cn("rounded-xl border p-3 text-left transition", ai.preset === p.id ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-[#3a4160]")}>
             <div className="text-[13px] font-semibold">{p.label}</div><div className="mt-0.5 text-[11.5px] leading-snug text-mute">{p.what}</div>
           </button>
         ))}</div>
       </div>
+
+      <SectionPresets settings={settings} ai={ai} save={save} />
 
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="space-y-3 rounded-xl border border-line bg-panel2 p-4">
@@ -211,7 +215,13 @@ export function AiSettingsPanel({ settings, setSettings }: { settings: Settings;
           </div>
 
           <div className="overflow-hidden rounded-xl border border-line">
-            {TASKS.map((t) => {
+            {AI_SECTIONS.map((sec) => (
+              <div key={sec.id}>
+                <div className="flex items-baseline justify-between gap-3 border-b border-line bg-panel px-4 py-2">
+                  <span className="eyebrow">{sec.title}</span>
+                  <span className="text-[11.5px] text-faint">{presetLabel(ai.sections[sec.id] ?? ai.preset)}{ai.sections[sec.id] ? "" : " (overall)"}</span>
+                </div>
+            {tasksIn(sec.id).map((t) => {
               const eff = profileFor(settings, t.id);
               const r = resolved(settings, t.id);
               const cap: Capabilities = capabilities(r.provider, r.model);
@@ -258,13 +268,15 @@ export function AiSettingsPanel({ settings, setSettings }: { settings: Settings;
                       <div className="flex flex-wrap items-end gap-4 sm:col-span-2">
                         <label className="flex items-center gap-2 text-[12.5px] text-mute" title={!cap.json ? CAPABILITY_WHY.json : undefined}><input type="checkbox" disabled={!cap.json} checked={!!p.json} onChange={(e) => setTask(t.id, { params: { json: e.target.checked } })} className="accent-[var(--color-accent)]" />JSON mode</label>
                         <label className="flex items-center gap-2 text-[12.5px] text-mute" title={!cap.promptCaching ? CAPABILITY_WHY.promptCaching : undefined}><input type="checkbox" disabled={!cap.promptCaching} checked={!!p.promptCaching} onChange={(e) => setTask(t.id, { params: { promptCaching: e.target.checked } })} className="accent-[var(--color-accent)]" />Prompt caching</label>
-                        {o && <Button size="sm" variant="ghost" onClick={() => resetTask(t.id)}><RotateCcw size={13} />Reset to {ai.preset}</Button>}
+                        {o && <Button size="sm" variant="ghost" onClick={() => resetTask(t.id)}><RotateCcw size={13} />Reset to {presetLabel(presetFor(settings, t.id))}</Button>}
                       </div>
                     </div>
                   )}
                 </div>
               );
             })}
+              </div>
+            ))}
           </div>
           <p className="text-[12px] leading-relaxed text-faint">Greyed-out fields are not supported by the selected provider or model (hover for why). &ldquo;tier:small&rdquo; and &ldquo;tier:strong&rdquo; pick a model class for the provider; leave the model empty to use the one chosen above.</p>
 
