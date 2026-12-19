@@ -50,7 +50,7 @@ export function contentUnits(md: string): Unit[] {
         // a list ("Stack: Java, Spring Boot, Kafka") is checked item by item: imports keep each item on its own
         const m = sentence.match(/^([^:,]{1,40}):\s+(.*)$/);
         const items = (m ? m[2] : sentence).split(/,\s+(?![^()]*\))|;\s+/);
-        if (items.length >= 3 && items.every((x) => x.split(/\s+/).length <= 6)) {
+        if (items.length >= 3 && items.every((x) => x.replace(/\([^()]*\)/g, " ").trim().split(/\s+/).length <= 6)) {
           if (m) push(line, m[1]);
           items.forEach((x) => push(line, x.replace(/^(and|or)\s+/i, "")));
         } else push(line, sentence);
@@ -80,7 +80,7 @@ export function contentUnits(md: string): Unit[] {
 }
 
 /** Everything an import found, as one searchable text plus its word pairs. */
-export function corpusOf(candidates: Candidate[]) {
+export function corpusOf(candidates: { data: unknown }[]) {
   const strings: string[] = [];
   const walk = (v: unknown) => {
     if (typeof v === "string" || typeof v === "number") strings.push(String(v));
@@ -100,13 +100,15 @@ export function corpusOf(candidates: Candidate[]) {
 }
 
 const urlKey = (u: string) => u.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/.,;]+$/, "");
-const STOP = new Set(["a", "an", "the", "and", "or", "of", "to", "in", "on", "for", "with", "at", "by", "from", "as", "is", "it", "its", "my", "i", "into", "that", "this"]);
+const STOP = new Set(["a", "an", "the", "and", "or", "of", "to", "in", "on", "for", "with", "at", "by", "from", "as", "is", "it", "its", "my", "i", "into", "that", "this", "cgpa", "gpa"]);
+/** Words that only name a link ("Live", "Code"): once the address itself is in, they say nothing more. */
+const LINK_WORD = /^(live|live demo|demo|code|source|repo|repository|link|links|website|portfolio|github|gitlab|linkedin|leetcode|report|paper|certificate|view|docs|api)$/;
 
 /** Is this piece of the source in what the import found? */
 export function isCovered(u: Unit, corpus: ReturnType<typeof corpusOf>): boolean {
   for (const m of u.text.matchAll(URL_IN)) if (!corpus.urls.has(urlKey(m[0]))) return false;
   const n = normText(u.text.replace(URL_IN, " "));
-  if (!n) return true;
+  if (!n || LINK_WORD.test(n)) return true;
   if (corpus.text.includes(` ${n} `) || corpus.text.includes(n)) return true;
   const w = n.split(" ").filter((x) => x && !STOP.has(x));
   if (!w.length) return true;
@@ -115,7 +117,16 @@ export function isCovered(u: Unit, corpus: ReturnType<typeof corpusOf>): boolean
   const all = n.split(" ").filter(Boolean);
   let hit = 0;
   for (let k = 1; k < all.length; k++) if (corpus.pairs.has(`${all[k - 1]} ${all[k]}`)) hit++;
-  return wordHit >= 0.9 && hit / Math.max(1, all.length - 1) >= 0.75;
+  const run = hit / Math.max(1, all.length - 1);
+  // a short line split over several fields ("Intern, Acme (Pune, remote)") keeps every word but not their order
+  return (wordHit >= 0.9 && run >= 0.75) || (wordHit === 1 && w.length <= 14 && run >= 0.5);
+}
+
+/** Is a loose line already said by these facts? Stricter than the coverage check: a short line must appear as it is. */
+export function saidBy(text: string, corpus: ReturnType<typeof corpusOf>): boolean {
+  const n = normText(text);
+  if (LINK_WORD.test(n) || corpus.text.includes(` ${n} `)) return true;
+  return n.split(" ").length > 6 && isCovered({ line: 0, path: "", text }, corpus);
 }
 
 export function uncovered(units: Unit[], candidates: Candidate[]): Unit[] {

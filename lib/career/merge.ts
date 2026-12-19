@@ -6,7 +6,8 @@
 import type { Candidate, Fact, FactSection, FactSource, SectionData } from "./types.ts";
 import { newId } from "./types.ts";
 import type { ConflictPolicy, DupMatch, ImportReview } from "./config.ts";
-import { keyFor, matchLine, normDate, normText, sameEntity, similar, textSame } from "./identity.ts";
+import { corpusOf, saidBy } from "./import/coverage.ts";
+import { keyFor, linkKey, matchLine, normDate, normText, novelPart, sameEntity, similar, skillSaid, textSame, type LineMatch } from "./identity.ts";
 
 export type PlanKind = "new" | "same" | "enrich" | "conflict";
 export interface FieldDiff { field: string; old: string; new: string }
@@ -56,18 +57,40 @@ const PROSE = new Set(["description", "summary", "interests", "openTo", "answer"
 /** List fields compared by skill name rather than wording. */
 const TAG_FIELDS = new Set(["tech", "tags"]);
 const isList = (v: unknown): v is string[] => Array.isArray(v);
-const scalarEq = (field: string, a: string, b: string) => (DATE_FIELDS.has(field) ? normDate(a) === normDate(b) : normText(a) === normText(b));
+/** "CGPA 8.1 / 10" and "8.1 / 10" are one grade. */
+const gradeText = (s: string) => normText(s).replace(/\b(cgpa|gpa|percentage|marks|score|grade)\b/g, " ").replace(/\s+/g, " ").trim();
+const scalarEq = (field: string, a: string, b: string) => (DATE_FIELDS.has(field) ? normDate(a) === normDate(b) : field === "grade" ? gradeText(a) === gradeText(b) : normText(a) === normText(b));
+
+/** Compare one line of a list field with the lines already there. Returns what the line adds and how it relates. */
+function compareLine(field: string, have: string[], line: string): { text: string; m: LineMatch } {
+  if (field === "links") return { text: line, m: { kind: have.some((h) => linkKey(h) === linkKey(line)) ? "dup" : "new" } };
+  if (TAG_FIELDS.has(field)) return { text: line, m: matchLine(have, line, true) };
+  const text = novelPart(have, line);
+  return { text, m: text ? matchLine(have, text) : { kind: "dup" } };
+}
+
+/** The item without its empty fields. */
+const without = (d: object) => Object.fromEntries(Object.entries(d).filter(([, v]) => v !== undefined && v !== ""));
+
+/** An empty field the import would fill with something the item already says ("Pune" when the school is "ABC School, Pune"). */
+function alreadySaid(field: string, value: string, item: Record<string, unknown>): boolean {
+  if (field === "url") return isList(item.links) && item.links.some((l) => linkKey(l) === linkKey(value));
+  if (field === "end") return !!item.start && normDate(value) === normDate(String(item.start));
+  if (DATE_FIELDS.has(field)) return false;
+  const n = normText(value);
+  return n.length >= 3 && Object.values(item).some((v) => typeof v === "string" && ` ${normText(v)} `.includes(` ${n} `));
+}
 const precise = (d: string) => /^\d{4}-\d{2}$/.test(normDate(d));
 
 /** Union two lists: repeats are dropped, a line with more detail replaces the shorter one in place. */
-function unionLines(a: string[] = [], b: string[] = [], tags = false): string[] {
+function unionLines(a: string[] = [], b: string[] = [], field = "bullets"): string[] {
   const out = [...a];
   for (const line of b) {
     if (!line?.trim()) continue;
-    const m = matchLine(out, line, tags);
+    const { text, m } = compareLine(field, out, line);
     if (m.kind === "dup") continue;
-    if (m.kind === "wider") out[out.indexOf(m.of)] = line;
-    else out.push(line);
+    if (m.kind === "wider") out[out.indexOf(m.of)] = text;
+    else out.push(text);
   }
   return out;
 }
@@ -80,7 +103,7 @@ function fold(a: Candidate, b: Candidate): Candidate {
   const richer = weight(b.data) > weight(a.data);
   for (const [k, v] of Object.entries(b.data as object)) {
     const cur = out[k];
-    if (isList(v)) { out[k] = unionLines(isList(cur) ? cur : [], v, TAG_FIELDS.has(k)); continue; }
+    if (isList(v)) { out[k] = unionLines(isList(cur) ? cur : [], v, k); continue; }
     if (v === undefined || v === null || String(v).trim() === "") continue;
     if (cur === undefined || cur === null || String(cur).trim() === "") { out[k] = v; continue; }
     const cs = String(cur), vs = String(v);
@@ -91,7 +114,7 @@ function fold(a: Candidate, b: Candidate): Candidate {
       out[k] = nc.includes(nv) ? cs : nv.includes(nc) ? vs : `${cs}\n\n${vs}`;
       continue;
     }
-    if (a.section === "project" && k === "url") { out.links = unionLines((out.links as string[]) ?? [], [`Link: ${vs}`]); continue; }
+    if (a.section === "project" && k === "url") { out.links = linkKey(vs) === linkKey(cs) ? out.links : unionLines((out.links as string[]) ?? [], [`Link: ${vs}`], "links"); continue; }
     // names: the longer one usually carries the full title ("Orbit: Agentic Job-Search Platform" over "Orbit"); other fields: the richer mention
     if (ID_FIELDS[a.section]?.includes(k)) { if (vs.length > cs.length) out[k] = v; }
     else if (richer) out[k] = v;
@@ -107,7 +130,15 @@ export function foldCandidates(candidates: Candidate[], mode: DupMatch = "normal
     if (i < 0) out.push(c);
     else out[i] = fold(out[i], c);
   }
-  return out;
+  return out.map(tidyLinks);
+}
+
+/** A project's other links, each address once and without its main link. */
+function tidyLinks(c: Candidate): Candidate {
+  const d = c.data as { url?: string; links?: string[] };
+  if (c.section !== "project" || !d.links) return c;
+  const links = unionLines([], d.links, "links").filter((l) => !d.url || linkKey(l) !== linkKey(d.url));
+  return { ...c, data: { ...c.data, links: links.length ? links : undefined } as never };
 }
 
 /** Recompute what an item saves from its resolution and the added lines that are ticked. */
@@ -127,13 +158,37 @@ export function recompute(it: PlanItem): PlanItem {
   return { ...it, merged: base as never };
 }
 
+/** A job or project whose lines you mostly have under another name is that entry, read without its own heading: its lines go there. */
+function rehome(c: Candidate, active: Fact[]): Candidate {
+  if (c.section !== "experience" && c.section !== "project") return c;
+  const d = c.data as { bullets?: string[]; tech?: string[]; start?: string };
+  if (!d.bullets?.length || d.start || active.some((f) => f.section === c.section && sameEntity(c.section, f.data, c.data))) return c;
+  const home = active.find((f) => f.section === c.section && d.bullets!.filter((b) => novelPart((f.data as { bullets?: string[] }).bullets ?? [], b) === "").length >= d.bullets!.length * 0.6);
+  if (!home) return c;
+  const { org, role, start, end, name, description } = home.data as unknown as Record<string, string>;
+  return { section: c.section, data: { ...(c.section === "project" ? { name, description } : { org, role, start, end }), bullets: d.bullets, tech: d.tech ?? [] } as never };
+}
+
 export function planImport(existing: Fact[], candidates: Candidate[], o: PlanOpts): PlanItem[] {
-  const folded = foldCandidates(candidates, o.duplicateMatch);
   const active = existing.filter((f) => f.status === "active");
+  const found = foldCandidates(candidates, o.duplicateMatch);
+  const folded = o.duplicateMatch === "exact" ? found : foldCandidates(found.map((c) => rehome(c, active)), o.duplicateMatch);
   const items: PlanItem[] = [];
+  const said = corpusOf(active);
   for (const c of folded) {
     const ex = active.find((f) => f.section === c.section && sameEntity(c.section, f.data, c.data, o.duplicateMatch));
     if (!ex) {
+      if (c.section === "other" && active.length && o.duplicateMatch !== "exact" && saidBy((c.data as { text: string }).text, said)) {
+        items.push({ id: newId(), kind: "same", section: c.section, candidate: c, merged: c.data, diffs: [], added: [], accept: false });
+        continue;
+      }
+      if (c.section === "skill" && o.duplicateMatch !== "exact") {
+        const skills = active.filter((f) => f.section === "skill");
+        if (skillSaid(skills.map((f) => (f.data as { name: string }).name), (c.data as { name: string }).name)) {
+          items.push({ id: newId(), kind: "same", section: c.section, candidate: c, existing: skills[0], merged: c.data, diffs: [], added: [], accept: false });
+          continue;
+        }
+      }
       let similarTo: string | undefined;
       if (c.section === "achievement" || c.section === "other") {
         const t = normText((c.data as { text: string }).text);
@@ -146,14 +201,16 @@ export function planImport(existing: Fact[], candidates: Candidate[], o: PlanOpt
     const diffs: FieldDiff[] = [], added: AddedField[] = [];
     const keep: Record<string, unknown> = { ...(ex.data as object) }, take: Record<string, unknown> = { ...(ex.data as object) };
     let widerText = false;
+    const addLines = (field: string, items: AddedLine[]) => { const g = added.find((x) => x.field === field); if (g) g.items.push(...items); else added.push({ field, items }); };
     for (const [field, v] of Object.entries(c.data as object)) {
       const old = (ex.data as unknown as Record<string, unknown>)[field];
       if (isList(v)) {
         const have = isList(old) ? [...old] : [];
         const lines: AddedLine[] = [];
-        for (const line of v) {
-          if (!line?.trim()) continue;
-          const m = matchLine([...have, ...lines.filter((l) => !l.replaces).map((l) => l.text)], line, TAG_FIELDS.has(field));
+        const main = field === "links" ? [(ex.data as { url?: string }).url, (c.data as { url?: string }).url].filter((u): u is string => !!u) : [];
+        for (const raw of v) {
+          if (!raw?.trim()) continue;
+          const { text: line, m } = compareLine(field, [...main, ...have, ...lines.filter((l) => !l.replaces).map((l) => l.text)], raw);
           if (m.kind === "dup") continue;
           if (m.kind === "wider") {
             const j = lines.findIndex((l) => l.text === m.of);
@@ -163,7 +220,7 @@ export function planImport(existing: Fact[], candidates: Candidate[], o: PlanOpt
           }
           lines.push(m.kind === "near" ? { text: line, accept: false, similar: m.of } : { text: line, accept: true });
         }
-        if (lines.length) added.push({ field, items: lines });
+        if (lines.length) addLines(field, lines);
       } else if (typeof v === "string" || typeof v === "number") {
         const nv = String(v), ov = old === undefined || old === null ? "" : String(old);
         if (!nv.trim()) continue;
@@ -174,9 +231,17 @@ export function planImport(existing: Fact[], candidates: Candidate[], o: PlanOpt
           }
           continue;
         }
+        if (!ov.trim() && alreadySaid(field, nv, { start: (c.data as { start?: string }).start, ...without(ex.data) })) continue;
         if (!ov.trim()) { added.push({ field, scalar: true, items: [{ text: nv, accept: true }] }); continue; }
         if (scalarEq(field, ov, nv)) continue;
+        // a shorter form of what you have ("Pune" for "Pune, India") is less detail, not a disagreement
+        if (c.section !== "basics" && c.section !== "apply" && field !== "grade" && !DATE_FIELDS.has(field) && ` ${normText(ov)} `.includes(` ${normText(nv)} `)) continue;
+        if (c.section === "link" && field === "label") continue; // the address is what matters; keep your label
         if (PROSE.has(field) && textSame(ov, nv)) continue;
+        if (c.section === "project" && field === "url") { // another address of the same project: one more link, not a disagreement
+          if (linkKey(ov) !== linkKey(nv) && !alreadySaid(field, nv, ex.data as never)) addLines("links", [{ text: `Link: ${nv}`, accept: true }]);
+          continue;
+        }
         diffs.push({ field, old: ov, new: nv }); take[field] = v;
       }
     }
