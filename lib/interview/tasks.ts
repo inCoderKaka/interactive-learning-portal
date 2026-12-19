@@ -105,8 +105,11 @@ const RECOMMENDED: Record<TaskId, TaskProfile> = {
   "notes.enrich": P("", "", { temperature: 0.3, maxOutputTokens: 3000, reasoning: "off" }, { timeoutMs: 180000 }),
   "notes.coverage": P("", "tier:small", { temperature: 0, maxOutputTokens: 4000, json: true, reasoning: "off" }, { timeoutMs: 120000 }),
   "paths.tag": P("", "", { temperature: 0, maxOutputTokens: 1200, json: true, reasoning: "off" }, { timeoutMs: 90000 }),
-  // long documents are read in ~8k-character parts; an answer copies its part verbatim, so 16k tokens leaves headroom
-  "career.extract": P("", "", { temperature: 0, maxOutputTokens: 16000, json: true, reasoning: "off", promptCaching: true }, { timeoutMs: 180000, retries: 2 }),
+  // Long documents are read in ~8k-character parts; an answer copies its part verbatim, so 16k tokens leaves headroom.
+  // The strong tier: sorting a long document into the right sections by a long rule list is where small models slip,
+  // and an import is rare (a whole portfolio is ~25k tokens in, ~15k out). Light reasoning helps the routing without
+  // eating the output budget (Gemini counts thinking tokens against it). Temperature 0 and no penalties: copy verbatim.
+  "career.extract": P("", "tier:strong", { temperature: 0, maxOutputTokens: 16000, json: true, reasoning: "low", promptCaching: true }, { timeoutMs: 180000, retries: 2 }),
   "career.keywords": P("", "tier:small", { temperature: 0.1, maxOutputTokens: 3000, json: true, reasoning: "off" }, { timeoutMs: 90000 }),
   "career.tailor": P("", "tier:strong", { temperature: 0.3, maxOutputTokens: 4000, json: true }, { timeoutMs: 120000 }),
   "career.selection": P("", "", { temperature: 0.5, maxOutputTokens: 300, reasoning: "off" }, { timeoutMs: 30000, retries: 0 }),
