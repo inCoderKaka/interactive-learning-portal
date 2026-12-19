@@ -25,6 +25,8 @@ export type ImportSource = "resume" | "linkedin-zip" | "linkedin-pdf" | "portfol
 export type ImportReview = "every" | "conflicts-and-new" | "accept-all";
 export type ConflictPolicy = "ask" | "newest" | "existing";
 export type DupMatch = "exact" | "normal" | "loose";
+/** After an AI read, check every line of the document made it in: re-read what was missed, then keep the rest as Other details. */
+export type ImportCheck = "recover" | "keep" | "off";
 export type DateDisplay = "mon-yyyy" | "mm/yyyy" | "yyyy-mm";
 export type SalaryUnit = "lpa" | "inr-year" | "usd-year" | "custom";
 export type ApplyField = "notice" | "currentCtc" | "expectedCtc" | "workAuth" | "relocate" | "locations";
@@ -43,6 +45,11 @@ export interface CareerConfig {
   conflict: ConflictPolicy;
   duplicateMatch: DupMatch;
   noKeySplit: "rules" | "wait";
+  importCheck: ImportCheck;
+  /** the user's own instructions, added to the AI read */
+  importNotes: string;
+  /** long documents are read in parts of about this many characters */
+  importPartChars: number;
   github: { include: "pinned" | "all" | "starred"; minStars: number; forks: boolean; max: number };
   dateDisplay: DateDisplay;
   salaryUnit: SalaryUnit;
@@ -112,6 +119,10 @@ export const DEFAULT_ATS: AtsRules = {
 export interface CareerPrefs {
   region?: Region;
   importReview?: ImportReview;
+  duplicateMatch?: DupMatch;
+  conflict?: ConflictPolicy;
+  importCheck?: ImportCheck;
+  importNotes?: string;
   truthGuard?: CareerConfig["truthGuard"];
   profileTone?: CareerConfig["profileTone"];
   profileVoice?: CareerConfig["profileVoice"];
@@ -148,6 +159,9 @@ export function defaultsFor(region: Region = "india"): CareerConfig {
     conflict: "ask",
     duplicateMatch: "normal",
     noKeySplit: "rules",
+    importCheck: "recover",
+    importNotes: "",
+    importPartChars: 8000,
     github: { include: "starred", minStars: 1, forks: false, max: 30 },
     dateDisplay: "mon-yyyy",
     sourceTags: true,
@@ -205,6 +219,10 @@ export function resolveCareer(p?: CareerPrefs): CareerConfig {
   const c = defaultsFor(p?.region ?? "india");
   if (!p) return c;
   if (p.importReview) c.importReview = p.importReview;
+  if (p.duplicateMatch === "exact" || p.duplicateMatch === "normal" || p.duplicateMatch === "loose") c.duplicateMatch = p.duplicateMatch;
+  if (p.conflict === "ask" || p.conflict === "newest" || p.conflict === "existing") c.conflict = p.conflict;
+  if (p.importCheck === "recover" || p.importCheck === "keep" || p.importCheck === "off") c.importCheck = p.importCheck;
+  if (typeof p.importNotes === "string") c.importNotes = p.importNotes.slice(0, 2000);
   if (p.truthGuard) c.truthGuard = p.truthGuard;
   if (p.profileTone) c.profileTone = p.profileTone;
   if (p.profileVoice) c.profileVoice = p.profileVoice;

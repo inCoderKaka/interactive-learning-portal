@@ -16,6 +16,7 @@ export const FORMS: Record<ListSection, FormField[]> = {
     { key: "start", label: "Start", kind: "date", placeholder: "Jun 2019" },
     { key: "end", label: "End", kind: "date", placeholder: "Present" },
     { key: "location", label: "Location", kind: "text", placeholder: "Bengaluru" },
+    { key: "description", label: "About the role (optional)", kind: "area", placeholder: "The team, product or platform you worked on" },
     { key: "bullets", label: "What you did (one per line)", kind: "lines", placeholder: "Built the payouts service handling 2M transactions a day" },
     { key: "tech", label: "Tech used (comma separated)", kind: "tags", placeholder: "Go, Kafka, PostgreSQL" },
   ],
@@ -23,6 +24,9 @@ export const FORMS: Record<ListSection, FormField[]> = {
     { key: "name", label: "Name", kind: "text", required: true },
     { key: "description", label: "One-line description", kind: "area" },
     { key: "url", label: "Link", kind: "text", placeholder: "https://…" },
+    { key: "links", label: "More links (one per line, Label: address)", kind: "lines", placeholder: "Code: https://github.com/you/project" },
+    { key: "start", label: "Start", kind: "date" },
+    { key: "end", label: "End", kind: "date" },
     { key: "tech", label: "Tech (comma separated)", kind: "tags" },
     { key: "bullets", label: "Highlights (one per line)", kind: "lines" },
   ],
@@ -38,6 +42,7 @@ export const FORMS: Record<ListSection, FormField[]> = {
     { key: "start", label: "Start", kind: "date" },
     { key: "end", label: "End", kind: "date" },
     { key: "grade", label: "Grade", kind: "text", placeholder: "CGPA 8.9/10" },
+    { key: "location", label: "Location", kind: "text" },
   ],
   achievement: [{ key: "text", label: "Achievement", kind: "area", required: true }],
   certification: [
@@ -51,6 +56,22 @@ export const FORMS: Record<ListSection, FormField[]> = {
     { key: "label", label: "Label", kind: "text", placeholder: "GitHub" },
     { key: "url", label: "Address", kind: "text", required: true },
   ],
+  publication: [
+    { key: "title", label: "Title", kind: "text", required: true },
+    { key: "venue", label: "Published in", kind: "text", placeholder: "Journal, conference, book or report" },
+    { key: "date", label: "Date", kind: "date" },
+    { key: "url", label: "Link", kind: "text", placeholder: "https://…" },
+    { key: "authors", label: "Authors", kind: "text" },
+    { key: "description", label: "Notes", kind: "area" },
+  ],
+  language: [
+    { key: "name", label: "Language", kind: "text", required: true, placeholder: "Hindi" },
+    { key: "level", label: "Level", kind: "text", placeholder: "Native, full professional, elementary…" },
+  ],
+  other: [
+    { key: "heading", label: "Topic", kind: "text", placeholder: "Where it came from, e.g. At a glance" },
+    { key: "text", label: "Detail", kind: "area", required: true },
+  ],
   answer: [
     { key: "question", label: "Question", kind: "text", placeholder: "Why are you looking for a change?", required: true },
     { key: "answer", label: "Your answer", kind: "area", required: true },
@@ -58,7 +79,7 @@ export const FORMS: Record<ListSection, FormField[]> = {
   ],
 };
 
-export const BASIC_LABEL: Record<string, string> = { name: "Name", headline: "Headline", email: "Email", phone: "Phone", location: "Location", summary: "Summary" };
+export const BASIC_LABEL: Record<string, string> = { name: "Name", headline: "Headline", email: "Email", phone: "Phone", location: "Location", openTo: "Open to", interests: "Interests", summary: "Summary" };
 export const APPLY_LABEL: Record<string, string> = {
   notice: "Notice period", currentCtc: "Current CTC", expectedCtc: "Expected CTC", workAuth: "Work authorisation", relocate: "Open to relocate", locations: "Preferred locations",
 };
@@ -87,6 +108,9 @@ export function titleOf(section: FactSection, d: unknown): string {
     case "achievement": return x.text;
     case "certification": return [x.name, x.issuer].filter(Boolean).join(" · ");
     case "link": return x.label ? `${x.label}: ${x.url}` : x.url;
+    case "publication": return [x.title, x.venue].filter(Boolean).join(" · ");
+    case "language": return x.level ? `${x.name} (${x.level})` : x.name;
+    case "other": return x.heading ? `${x.heading}: ${x.text}` : x.text;
     case "answer": return x.question;
   }
 }

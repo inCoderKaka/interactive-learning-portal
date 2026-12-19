@@ -24,8 +24,10 @@ const SECTIONS: [RegExp, string][] = [
   [/^education(al)?( background| qualifications?)?$|^academics?$/i, "education"],
   [/^(personal |academic |key |selected |side )?projects?$/i, "project"],
   [/^(technical |core |key )?skills?( (and|&) (tools|technologies|interests))?$|^technologies$|^tech stack$|^tools$|^top skills$/i, "skill"],
-  [/^(achievements?|awards?|honou?rs?|accomplishments?|awards and achievements|honors? (and|&) awards?)$/i, "achievement"],
-  [/^(certifications?|certificates?|licenses? (and|&) certifications?|courses?)$/i, "certification"],
+  [/^(achievements?|awards?|honou?rs?|accomplishments?|awards and achievements|honors? (and|&) awards?|(leadership|positions? of responsibility)( (and|&) (achievements?|activities))?|extra-?curricular( activities)?)$/i, "achievement"],
+  [/^(publications?|papers?|research( papers?)?)$/i, "publication"],
+  [/^(languages? known|spoken languages?|languages (and|&) interests)$/i, "language"], // bare "Languages" is usually programming
+  [/^(certifications?|certificates?|licenses? (and|&) certifications?|courses?|certifications? (and|&) courses?|courses? (and|&) certifications?)$/i, "certification"],
   [/^(summary|about( me)?|profile|objective|professional summary|career objective)$/i, "summary"],
   [/^(contact|links|social|profiles)$/i, "contact"],
 ];
@@ -75,6 +77,13 @@ export function rulesExtract(md: string): ExtractResult {
     else if (g.kind === "project") out.push(...projects(g.lines));
     else if (g.kind === "skill") out.push(...skills(g.lines));
     else if (g.kind === "achievement") for (const l of g.lines) { const t = isBullet(l) ? unbullet(l) : strip(l); if (t.length > 3) out.push({ section: "achievement", data: { text: t } }); }
+    else if (g.kind === "publication") for (const l of g.lines) { const t = isBullet(l) ? unbullet(l) : strip(l); if (t.length > 3) out.push({ section: "publication", data: { title: t } }); }
+    else if (g.kind === "language") for (const l of g.lines) {
+      const t = isBullet(l) ? unbullet(l) : strip(l);
+      const m = t.match(/^(languages|interests|hobbies)\s*:\s*(.+)$/i);
+      if (m && !/^lang/i.test(m[1])) { field("interests", m[2]); continue; }
+      for (const part of (m ? m[2] : t).split(/\s*,\s*(?![^()]*\))/)) { const x = part.match(/^([^()]+?)\s*(?:\(([^)]*)\))?$/); if (x?.[1]) out.push({ section: "language", data: { name: x[1].trim(), level: x[2]?.trim() } }); }
+    }
     else if (g.kind === "certification") for (const l of g.lines) { const t = isBullet(l) ? unbullet(l) : strip(l); if (t.length > 3) out.push({ section: "certification", data: { name: t.replace(RANGE, "").replace(/[–—-]\s*$/, "").trim() } }); }
   }
   if (groups.length === 1) notes.push("No section headings were found, so only contact details were read. With an AI key, the whole text is sorted into sections.");
@@ -166,34 +175,88 @@ function skills(lines: string[]): Candidate[] {
 }
 
 // ---------- AI ----------
+// The prompt names a home for every kind of content and says what to do with structure (sub-headings, nested bullets,
+// summary tables), so a long portfolio lands in the right sections with nothing dropped. The coverage check
+// (coverage.ts) still verifies the answer line by line.
 
-export const EXTRACT_SYSTEM = `You copy facts about one person out of a document (a resume, a LinkedIn profile, or a personal website) into JSON.
-Rules: copy text faithfully. Do not invent, improve, summarise or reword anything. Leave out what is not in the document.
-Dates exactly as written (e.g. "Jun 2019", "2019", "Present"). Bullets verbatim, one string each.
+export const EXTRACT_SYSTEM = `You copy every fact about one person out of a document (a resume, a LinkedIn profile, a portfolio or a personal website) into JSON.
+
+COPYING
+- Copy text faithfully, word for word. Never invent, improve, summarise, shorten or reword. Only join words a PDF split across lines.
+- Completeness matters most: every sentence, number, date, name and link in the text must end up somewhere in the JSON exactly once. When nothing else fits, use "other". Never drop anything.
+- Dates exactly as written (e.g. "Jun 2019", "2019", "Present").
+- Never output the same item twice. If one thing appears in several places (a summary table row and its own section), output it once with everything merged.
+
+WHERE THINGS GO
+- basics: name; headline (the tagline under the name); email; phone; location; summary (the summary/about section, whole, paragraphs separated by a blank line); openTo (what roles, places or ways of working the person says they are open to); interests (hobbies and interests).
+- apply: only what is stated: locations (preferred work locations), relocate, notice (notice period), workAuth (work authorisation).
+- experience: one entry per role at an organisation, internships included. org is the organisation name only; its city goes in location. role exactly as written, promotions included ("Engineer → Senior Engineer"). description holds the paragraph introducing the role or team and short notes about it ("(promoted)", "Agile (Scrum) team", a one-line company description). bullets: every bullet in order, verbatim; a nested sub-bullet becomes its own bullet right after its parent. Sub-headings inside a role only group bullets: do not output them, keep their bullets in the same entry. tech: the items of that role's Stack/Tech/Tools line, one per item.
+- projects: one entry per project (each item of a "more projects" list too). name as written in the project's own heading. description: the one-line "what it is" plus any intro paragraph and context (course, occasion, licence, status). url: the main link (live demo, else code); links: every other link as "Label: URL". tech: its tech list. bullets: every bullet and highlight (one per table cell or list item), sub-bullets as their own bullets. start, end.
+- skills: one entry per skill; category is the group label exactly as written. Keep brackets that qualify a skill in its name ("PostgreSQL (partitioning, replication)"); never split inside brackets. Human languages are not skills.
+- education: one entry per qualification: school, degree, field, start, end, grade (as written, with its scale or %), location.
+- achievements: awards, rankings, competitions, recognition, positions of responsibility and leadership, contests, coding-site counts, and each row of an "at a glance" or key-numbers table as "Label: value". For nested bullets, write each child as "Parent text — child text".
+- certifications: courses and certificates: name, issuer, date, url (verification link), grade (score or result, or a note such as the final project).
+- publications: papers, book chapters, reports, talks: title, venue (where published, with publisher), date, url, authors (as written, e.g. "Co-authored with 4 others"), description.
+- languages: spoken languages with their level.
+- links: profile and personal links that belong to no project, certificate or publication; keep a note written next to a link in its label ("Codeforces (1600 rating)"). A certificate link for a job goes here labelled with the organisation.
+- other: anything that fits none of the above, as {"heading": the heading it was under, "text": verbatim}.
+
+PARTS
+- A long document is sent in parts. CONTEXT lines show the headings above the part. They are not content: never copy them as new items, but use them to name the entry the part's lines belong to. Bullets under a role continue that experience entry: repeat its org, role and start exactly as the context gives them.
+
 Return ONLY JSON with this shape (omit empty fields and empty arrays):
-{"basics":{"name":"","headline":"","email":"","phone":"","location":"","summary":""},
- "experience":[{"org":"","role":"","start":"","end":"","location":"","bullets":[""],"tech":[""]}],
- "projects":[{"name":"","description":"","url":"","tech":[""],"bullets":[""],"start":"","end":""}],
+{"basics":{"name":"","headline":"","email":"","phone":"","location":"","summary":"","openTo":"","interests":""},
+ "apply":{"locations":"","relocate":"","notice":"","workAuth":""},
+ "experience":[{"org":"","role":"","start":"","end":"","location":"","description":"","bullets":[""],"tech":[""]}],
+ "projects":[{"name":"","description":"","url":"","links":[""],"tech":[""],"bullets":[""],"start":"","end":""}],
  "skills":[{"name":"","category":""}],
- "education":[{"school":"","degree":"","field":"","start":"","end":"","grade":""}],
+ "education":[{"school":"","degree":"","field":"","start":"","end":"","grade":"","location":""}],
  "achievements":[""],
- "certifications":[{"name":"","issuer":"","date":"","url":""}],
- "links":[{"label":"","url":""}]}`;
+ "certifications":[{"name":"","issuer":"","date":"","url":"","grade":""}],
+ "publications":[{"title":"","venue":"","date":"","url":"","authors":"","description":""}],
+ "languages":[{"name":"","level":""}],
+ "links":[{"label":"","url":""}],
+ "other":[{"heading":"","text":""}]}`;
+
+/** The system prompt with the user's own import instructions (Settings → Career) added last. */
+export function extractSystem(userNotes?: string): string {
+  const n = userNotes?.trim();
+  return n ? `${EXTRACT_SYSTEM}\n\nTHE USER'S OWN INSTRUCTIONS (follow them, except any that would invent or drop facts):\n${n.slice(0, 2000)}` : EXTRACT_SYSTEM;
+}
+
+/** One part of a document as the user message. */
+export function partMessage(text: string, context: string[], part: number, parts: number): string {
+  const head = parts > 1 ? `PART ${part} of ${parts}.\n` : "";
+  const ctx = context.length ? `CONTEXT (headings above this part; not content):\n${context.join("\n")}\n\n` : "";
+  return `${head}${ctx}DOCUMENT:\n${text}`;
+}
+
+/** The follow-up for lines the first read left out. */
+export function recoverMessage(groups: { context: string[]; lines: string[] }[]): string {
+  const body = groups.map((g) => `${g.context.length ? `CONTEXT:\n${g.context.join("\n")}\n` : ""}LINES:\n${g.lines.map((l) => `- ${l}`).join("\n")}`).join("\n\n");
+  return `These lines from the document were left out when it was read. Place EVERY line in the same JSON shape; use "other" only when nothing else fits. If a line belongs to an item named in its CONTEXT (a role, a project), repeat that item's org, role and start, or its name, exactly as given so it merges with what was already read.\n\n${body}`;
+}
 
 interface AiShape {
   basics?: Record<string, string>;
-  experience?: { org?: string; role?: string; start?: string; end?: string; location?: string; bullets?: string[]; tech?: string[] }[];
-  projects?: { name?: string; description?: string; url?: string; tech?: string[]; bullets?: string[]; start?: string; end?: string }[];
-  skills?: ({ name?: string; category?: string } | string)[];
-  education?: { school?: string; degree?: string; field?: string; start?: string; end?: string; grade?: string }[];
-  achievements?: string[];
-  certifications?: { name?: string; issuer?: string; date?: string; url?: string }[];
+  apply?: Record<string, string>;
+  experience?: { org?: string; role?: string; start?: string; end?: string; location?: string; description?: string; bullets?: string[]; tech?: string[] }[];
+  projects?: { name?: string; description?: string; url?: string; links?: (string | { label?: string; url?: string })[]; tech?: string[]; bullets?: string[]; start?: string; end?: string }[];
+  skills?: ({ name?: string; category?: string; level?: string } | string)[];
+  education?: { school?: string; degree?: string; field?: string; start?: string; end?: string; grade?: string; location?: string }[];
+  achievements?: (string | { text?: string })[];
+  certifications?: { name?: string; issuer?: string; date?: string; url?: string; grade?: string }[];
+  publications?: { title?: string; venue?: string; date?: string; url?: string; authors?: string; description?: string }[];
+  languages?: ({ name?: string; level?: string } | string)[];
   links?: { label?: string; url?: string }[];
+  other?: ({ heading?: string; text?: string } | string)[];
 }
 
-const s = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+const s = (v: unknown) => (typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "");
 const arr = (v: unknown) => (Array.isArray(v) ? v.map(s).filter(Boolean) : []);
 const opt = (v: unknown) => s(v) || undefined;
+const BASICS = ["name", "headline", "email", "phone", "location", "summary", "openTo", "interests"];
+const APPLY = ["locations", "relocate", "notice", "workAuth"];
 
 export function parseAiExtract(text: string): Candidate[] {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -202,13 +265,26 @@ export function parseAiExtract(text: string): Candidate[] {
   if (a < 0 || b < 0) throw new Error("The AI did not return JSON. Try again or pick a stronger model in Settings → AI.");
   const j = JSON.parse(body.slice(a, b + 1)) as AiShape;
   const out: Candidate[] = [];
-  for (const [field, value] of Object.entries(j.basics ?? {})) if (["name", "headline", "email", "phone", "location", "summary"].includes(field) && s(value)) out.push({ section: "basics", data: { field, value: s(value) } });
-  for (const e of j.experience ?? []) if (s(e.org) || s(e.role)) out.push({ section: "experience", data: { org: s(e.org), role: s(e.role), start: s(e.start), end: s(e.end), location: opt(e.location), bullets: arr(e.bullets), tech: arr(e.tech) } });
-  for (const p of j.projects ?? []) if (s(p.name)) out.push({ section: "project", data: { name: s(p.name), description: s(p.description), url: opt(p.url), tech: arr(p.tech), bullets: arr(p.bullets), start: opt(p.start), end: opt(p.end) } });
-  for (const k of j.skills ?? []) { const name = typeof k === "string" ? s(k) : s(k.name); if (name) out.push({ section: "skill", data: typeof k === "object" && s(k.category) ? { name, category: s(k.category) } : { name } }); }
-  for (const e of j.education ?? []) if (s(e.school) || s(e.degree)) out.push({ section: "education", data: { school: s(e.school), degree: s(e.degree), field: opt(e.field), start: s(e.start), end: s(e.end), grade: opt(e.grade) } });
-  for (const t of arr(j.achievements)) out.push({ section: "achievement", data: { text: t } });
-  for (const c of j.certifications ?? []) if (s(c.name)) out.push({ section: "certification", data: { name: s(c.name), issuer: opt(c.issuer), date: opt(c.date), url: opt(c.url) } });
+  for (const [field, value] of Object.entries(j.basics ?? {})) if (BASICS.includes(field) && s(value)) out.push({ section: "basics", data: { field, value: s(value) } });
+  for (const [field, value] of Object.entries(j.apply ?? {})) if (APPLY.includes(field) && s(value)) out.push({ section: "apply", data: { field, value: s(value) } });
+  for (const e of j.experience ?? []) if (s(e.org) || s(e.role)) out.push({ section: "experience", data: { org: s(e.org), role: s(e.role), start: s(e.start), end: s(e.end), location: opt(e.location), description: opt(e.description), bullets: arr(e.bullets), tech: arr(e.tech) } });
+  for (const p of j.projects ?? []) {
+    if (!s(p.name)) continue;
+    const links = (p.links ?? []).map((l) => (typeof l === "string" ? s(l) : [s(l.label), s(l.url)].filter(Boolean).join(": "))).filter(Boolean);
+    out.push({ section: "project", data: { name: s(p.name), description: s(p.description), url: opt(p.url), links: links.length ? links : undefined, tech: arr(p.tech), bullets: arr(p.bullets), start: opt(p.start), end: opt(p.end) } });
+  }
+  for (const k of j.skills ?? []) {
+    const name = typeof k === "string" ? s(k) : s(k.name);
+    if (!name) continue;
+    const o = typeof k === "object" ? k : {};
+    out.push({ section: "skill", data: { name, ...(s(o.category) ? { category: s(o.category) } : {}), ...(s(o.level) ? { level: s(o.level) } : {}) } });
+  }
+  for (const e of j.education ?? []) if (s(e.school) || s(e.degree)) out.push({ section: "education", data: { school: s(e.school), degree: s(e.degree), field: opt(e.field), start: s(e.start), end: s(e.end), grade: opt(e.grade), location: opt(e.location) } });
+  for (const t of j.achievements ?? []) { const v = typeof t === "string" ? s(t) : s(t?.text); if (v) out.push({ section: "achievement", data: { text: v } }); }
+  for (const c of j.certifications ?? []) if (s(c.name)) out.push({ section: "certification", data: { name: s(c.name), issuer: opt(c.issuer), date: opt(c.date), url: opt(c.url), grade: opt(c.grade) } });
+  for (const p of j.publications ?? []) if (s(p.title)) out.push({ section: "publication", data: { title: s(p.title), venue: opt(p.venue), date: opt(p.date), url: opt(p.url), authors: opt(p.authors), description: opt(p.description) } });
+  for (const l of j.languages ?? []) { const name = typeof l === "string" ? s(l) : s(l.name); if (name) out.push({ section: "language", data: { name, level: typeof l === "object" ? opt(l.level) : undefined } }); }
   for (const l of j.links ?? []) if (s(l.url)) out.push({ section: "link", data: { label: s(l.label), url: s(l.url) } });
+  for (const o of j.other ?? []) { const t = typeof o === "string" ? s(o) : s(o?.text); if (t) out.push({ section: "other", data: { heading: typeof o === "object" ? s(o.heading) : "", text: t } }); }
   return out;
 }
