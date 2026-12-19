@@ -67,7 +67,7 @@ Return ONLY JSON: {"section":{"title":"...","items":[{"id":"...","kind":"...","t
 
 const clean = (x: Partial<PItem>, kind: PItem["kind"]): Partial<PItem> => ({
   kind: (x.kind as PItem["kind"]) || kind, title: String(x.title ?? ""), subtitle: x.subtitle || undefined, description: x.description || undefined, value: x.value || undefined,
-  tags: Array.isArray(x.tags) ? x.tags.map(String).slice(0, 10) : [], bullets: Array.isArray(x.bullets) ? x.bullets.map(String).slice(0, 12) : [],
+  tags: Array.isArray(x.tags) ? x.tags.map(String).slice(0, 10) : [], bullets: Array.isArray(x.bullets) ? x.bullets.map(String).slice(0, 100) : [], // a role from a long portfolio can have 60+
   start: x.start || undefined, end: x.end || undefined, url: x.url || undefined, level: x.level,
 });
 

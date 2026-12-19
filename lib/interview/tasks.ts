@@ -85,41 +85,48 @@ const RECOMMENDED: Record<TaskId, TaskProfile> = {
   "interviewer.turn": P("", "", { temperature: 0.6, topP: 0.95, maxOutputTokens: 320, reasoning: "off", promptCaching: true }, { timeoutMs: 20000, retries: 0 }),
   "interviewer.judge": P("", "tier:small", { temperature: 0.1, maxOutputTokens: 160, reasoning: "off", json: true }, { timeoutMs: 10000, retries: 0 }),
   summarise: P("", "tier:small", { temperature: 0.2, maxOutputTokens: 300, reasoning: "off" }),
-  "vision.describe": P("", "", { temperature: 0.2, maxOutputTokens: 500 }),
-  "question.generate": P("", "tier:strong", { temperature: 0.9, maxOutputTokens: 1600, json: true }),
+  // Every profile names its reasoning: left unset, Gemini thinks as long as it likes (eating the output budget),
+  // OpenAI defaults to medium and Claude to low, so one setting meant three behaviours.
+  "vision.describe": P("", "", { temperature: 0.2, maxOutputTokens: 500, reasoning: "low" }, { timeoutMs: 30000 }),
+  "question.generate": P("", "tier:strong", { temperature: 0.9, maxOutputTokens: 2500, json: true, reasoning: "medium" }, { timeoutMs: 90000 }),
   scorecard: P("", "tier:strong", { temperature: 0.2, maxOutputTokens: 3000, json: true, reasoning: "medium" }, { timeoutMs: 120000, samples: 3 }),
-  "code.review": P("", "", { temperature: 0.4, maxOutputTokens: 2500 }),
-  "stage.grade": P("", "", { temperature: 0.4, maxOutputTokens: 2500 }),
-  "recall.grade": P("", "", { temperature: 0.4, maxOutputTokens: 1200 }),
-  twists: P("", "", { temperature: 0.8, maxOutputTokens: 1200 }),
-  hint: P("", "", { temperature: 0.4, maxOutputTokens: 300 }),
+  // graders trace code and weigh answers: some thinking, low temperature, JSON mode (their answers are JSON)
+  "code.review": P("", "", { temperature: 0.2, maxOutputTokens: 2500, json: true, reasoning: "medium" }, { timeoutMs: 90000 }),
+  "stage.grade": P("", "", { temperature: 0.2, maxOutputTokens: 2500, json: true, reasoning: "medium" }, { timeoutMs: 90000 }),
+  "recall.grade": P("", "", { temperature: 0.2, maxOutputTokens: 1200, json: true, reasoning: "low" }),
+  twists: P("", "", { temperature: 0.8, maxOutputTokens: 1200, json: true, reasoning: "off" }),
+  hint: P("", "", { temperature: 0.4, maxOutputTokens: 300, reasoning: "low" }, { timeoutMs: 30000 }),
   "candidate.turn": P("", "", { temperature: 0.8, topP: 0.95, maxOutputTokens: 400, reasoning: "off", promptCaching: true }, { timeoutMs: 20000, retries: 0 }),
-  "reverse.grade": P("", "tier:strong", { temperature: 0.2, maxOutputTokens: 1600, json: true }),
+  "reverse.grade": P("", "tier:strong", { temperature: 0.2, maxOutputTokens: 1600, json: true, reasoning: "low" }),
   committee: P("", "tier:strong", { temperature: 0.2, maxOutputTokens: 1400, json: true, reasoning: "medium" }, { timeoutMs: 120000 }),
-  "selection.chat": P("", "", { temperature: 0.4, maxOutputTokens: 1000, reasoning: "off" }, { timeoutMs: 45000, retries: 0 }),
+  // follow-up questions resend the same lesson context: cache it (Claude)
+  "selection.chat": P("", "", { temperature: 0.4, maxOutputTokens: 1000, reasoning: "off", promptCaching: true }, { timeoutMs: 45000, retries: 0 }),
   "reader.explain": P("", "tier:small", { temperature: 0.3, maxOutputTokens: 900, json: true, reasoning: "off" }, { timeoutMs: 25000, retries: 0 }),
   "notes.map": P("", "tier:small", { temperature: 0.1, maxOutputTokens: 4000, json: true, reasoning: "off" }, { timeoutMs: 90000 }),
-  "notes.extract": P("", "", { temperature: 0.2, maxOutputTokens: 8000, json: true, reasoning: "off" }, { timeoutMs: 180000, retries: 2 }),
+  "notes.extract": P("", "", { temperature: 0.2, maxOutputTokens: 8000, json: true, reasoning: "off", promptCaching: true }, { timeoutMs: 180000, retries: 2 }),
   "notes.dedup": P("", "tier:small", { temperature: 0, maxOutputTokens: 1500, json: true, reasoning: "off" }, { timeoutMs: 60000 }),
-  "notes.verify": P("", "", { temperature: 0, maxOutputTokens: 6000, json: true, reasoning: "off" }, { timeoutMs: 180000, retries: 2 }),
+  "notes.verify": P("", "", { temperature: 0, maxOutputTokens: 6000, json: true, reasoning: "off", promptCaching: true }, { timeoutMs: 180000, retries: 2 }),
   "notes.enrich": P("", "", { temperature: 0.3, maxOutputTokens: 3000, reasoning: "off" }, { timeoutMs: 180000 }),
   "notes.coverage": P("", "tier:small", { temperature: 0, maxOutputTokens: 4000, json: true, reasoning: "off" }, { timeoutMs: 120000 }),
-  "paths.tag": P("", "", { temperature: 0, maxOutputTokens: 1200, json: true, reasoning: "off" }, { timeoutMs: 90000 }),
+  // "covered only if the candidate gave a substantive answer" over a long transcript: a little thinking
+  "paths.tag": P("", "", { temperature: 0, maxOutputTokens: 1200, json: true, reasoning: "low" }, { timeoutMs: 90000 }),
   // Long documents are read in ~8k-character parts; an answer copies its part verbatim, so 16k tokens leaves headroom.
   // The strong tier: sorting a long document into the right sections by a long rule list is where small models slip,
   // and an import is rare (a whole portfolio is ~25k tokens in, ~15k out). Light reasoning helps the routing without
   // eating the output budget (Gemini counts thinking tokens against it). Temperature 0 and no penalties: copy verbatim.
   "career.extract": P("", "tier:strong", { temperature: 0, maxOutputTokens: 16000, json: true, reasoning: "low", promptCaching: true }, { timeoutMs: 180000, retries: 2 }),
   "career.keywords": P("", "tier:small", { temperature: 0.1, maxOutputTokens: 3000, json: true, reasoning: "off" }, { timeoutMs: 90000 }),
-  "career.tailor": P("", "tier:strong", { temperature: 0.3, maxOutputTokens: 4000, json: true }, { timeoutMs: 120000 }),
+  "career.tailor": P("", "tier:strong", { temperature: 0.3, maxOutputTokens: 4000, json: true, reasoning: "medium" }, { timeoutMs: 120000 }),
   "career.selection": P("", "", { temperature: 0.5, maxOutputTokens: 300, reasoning: "off" }, { timeoutMs: 30000, retries: 0 }),
   "career.profiles": P("", "", { temperature: 0.5, maxOutputTokens: 1500, reasoning: "off" }, { timeoutMs: 60000 }),
   "career.answer": P("", "", { temperature: 0.5, maxOutputTokens: 600, reasoning: "off" }, { timeoutMs: 45000, retries: 0 }),
   "career.outreach": P("", "tier:small", { temperature: 0.5, maxOutputTokens: 450, reasoning: "off" }, { timeoutMs: 45000, retries: 0 }),
   "career.review": P("", "tier:small", { temperature: 0.4, maxOutputTokens: 300, reasoning: "off" }, { timeoutMs: 45000, retries: 0 }),
   "career.followup": P("", "tier:small", { temperature: 0.5, maxOutputTokens: 500, reasoning: "off" }, { timeoutMs: 45000, retries: 0 }),
-  "portfolio.plan": P("", "", { temperature: 0.2, maxOutputTokens: 1500, json: true, reasoning: "off" }, { timeoutMs: 60000, retries: 1 }),
-  "portfolio.section": P("", "tier:strong", { temperature: 0.3, maxOutputTokens: 5000, json: true }, { timeoutMs: 120000, retries: 1 }),
+  // a wrong plan edits the wrong section; a little thinking is cheap next to that
+  "portfolio.plan": P("", "", { temperature: 0.2, maxOutputTokens: 1500, json: true, reasoning: "low" }, { timeoutMs: 60000, retries: 1 }),
+  // the whole section comes back: an experience section from a long portfolio can pass 5k tokens
+  "portfolio.section": P("", "tier:strong", { temperature: 0.3, maxOutputTokens: 12000, json: true, reasoning: "low" }, { timeoutMs: 150000, retries: 1 }),
   "portfolio.summary": P("", "", { temperature: 0.8, maxOutputTokens: 1500, json: true, reasoning: "off" }, { timeoutMs: 60000 }),
   "portfolio.stats": P("", "", { temperature: 0.3, maxOutputTokens: 800, json: true, reasoning: "off" }, { timeoutMs: 60000 }),
   "profile.mistakes": P("", "tier:small", { temperature: 0, maxOutputTokens: 3000, json: true, reasoning: "off" }, { timeoutMs: 90000, retries: 1 }),
@@ -128,11 +135,20 @@ const RECOMMENDED: Record<TaskId, TaskProfile> = {
 function presetProfiles(id: PresetId): Record<TaskId, TaskProfile> {
   const r = structuredClone(RECOMMENDED);
   if (id === "budget") {
-    for (const t of Object.keys(r) as TaskId[]) r[t].model = "tier:small";
+    for (const t of Object.keys(r) as TaskId[]) {
+      r[t].model = "tier:small";
+      if (r[t].params.reasoning === "medium" || r[t].params.reasoning === "high") r[t].params.reasoning = "low"; // thinking is billed as output
+    }
     r.scorecard.samples = 1;
     r.scorecard.params.reasoning = "off";
   } else if (id === "max") {
-    for (const t of Object.keys(r) as TaskId[]) if (t !== "interviewer.turn" && t !== "interviewer.judge" && t !== "candidate.turn") r[t].model = "tier:strong";
+    const slow = new Set(TASKS.filter((t) => t.latency === "low").map((t) => t.id));
+    for (const t of Object.keys(r) as TaskId[]) {
+      if (t !== "interviewer.turn" && t !== "interviewer.judge" && t !== "candidate.turn") r[t].model = "tier:strong";
+      // more thinking where nobody is waiting on a reply: one step up for tasks that already think
+      const rz = r[t].params.reasoning;
+      if (slow.has(t) && (rz === "low" || rz === "medium")) r[t].params.reasoning = rz === "low" ? "medium" : "high";
+    }
     r["interviewer.turn"].params.temperature = 0.5;
     r.scorecard.samples = 5;
     r.scorecard.params.reasoning = "high";

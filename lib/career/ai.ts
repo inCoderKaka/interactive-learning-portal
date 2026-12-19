@@ -43,7 +43,7 @@ const factsDigest = (facts: Fact[]) => facts.filter((f) => f.status === "active"
   const d = f.data as unknown as Record<string, unknown>;
   const extra = [...((d.bullets as string[]) ?? []), ...((d.tech as string[]) ?? [])].join("; ");
   return `- [${f.section}] ${titleOf(f.section, f.data)}${d.description ? `: ${d.description}` : ""}${extra ? ` (${extra})` : ""}`;
-}).join("\n").slice(0, 9000);
+}).join("\n").slice(0, 30000); // a whole imported portfolio: tailoring can only use the facts it is shown
 
 /** Words an edit adds that the old text didn't have (dictionary terms plus what the AI declared). */
 function introduced(before: string | undefined, after: string, declared: string[]): string[] {

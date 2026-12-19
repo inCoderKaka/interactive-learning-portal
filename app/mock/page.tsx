@@ -375,7 +375,7 @@ export default function Mock() {
     const after = r.log.flatMap(({ e }) => (e.type === "turn.candidate" ? [e.text] : [])).join(" ");
     const question = d.of.log.find((x) => x.seq === d.seq)?.e;
     try {
-      const out = await runTask(settings, "stage.grade", fragment("redo.compare", r.cfg.prompts), [{ role: "user", content: `Interviewer question: ${question && question.type === "turn.interviewer" ? question.text : ""}\n\nFirst answer: ${before || "(no answer)"}\n\nRetry: ${after || "(no answer)"}` }]);
+      const out = await runTask(settings, "stage.grade", fragment("redo.compare", r.cfg.prompts), [{ role: "user", content: `Interviewer question: ${question && question.type === "turn.interviewer" ? question.text : ""}\n\nFirst answer: ${before || "(no answer)"}\n\nRetry: ${after || "(no answer)"}` }], { params: { json: false, reasoning: "low" } }); // plain sentences, not the grader's JSON
       setDrill((x) => (x ? { ...x, comment: out.trim(), loading: false } : x));
     } catch (e) {
       setDrill((x) => (x ? { ...x, comment: `Could not compare: ${e instanceof Error ? e.message : e}`, loading: false } : x));
