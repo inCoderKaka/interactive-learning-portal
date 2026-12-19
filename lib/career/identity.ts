@@ -62,7 +62,20 @@ const SKILL_ALIASES: Record<string, string> = {
 /** "PostgreSQL (partitioning, replication)" and "PostgreSQL" are one skill: brackets hold detail, not identity. */
 export const skillKey = (name: string) => { const n = normText((name ?? "").replace(/\(.*?\)|\[.*?\]/g, " ")) || normText(name); return SKILL_ALIASES[n] ?? n; };
 
+const skillParts = (name: string) => name.replace(/\(.*?\)|\[.*?\]/g, " ").split(/,|&|\band\b/i).map(normText).filter(Boolean);
+/** "REST, gRPC and SOAP APIs" already says "REST" or "gRPC and SOAP APIs", and the other way round. */
+export function skillSaid(have: string[], name: string): boolean {
+  const k = normText(name), parts = skillParts(name);
+  if (have.some((h) => skillParts(h).length > 1 && ` ${normText(h)} `.includes(` ${k} `))) return true;
+  if (parts.length < 2) return false;
+  const said = have.flatMap((h) => [normText(h), ...skillParts(h)]);
+  return parts.every((p) => said.includes(p));
+}
+
 const host = (url: string | undefined) => { try { const u = new URL(/^https?:/.test(url ?? "") ? url! : `https://${url}`); return (u.host.replace(/^www\./, "") + u.pathname.replace(/\/+$/, "")).toLowerCase(); } catch { return normText(url); } };
+
+/** "Live: https://acme.dev/" and "Demo: acme.dev" are one link: the address is the identity, the label is not. */
+export const linkKey = (line: string | undefined) => host((line ?? "").trim().split(/\s+/).pop());
 
 /** The identity key of a fact: which real-world thing it is, ignoring formatting. */
 export function keyFor<S extends FactSection>(section: S, d: SectionData[S]): string {
@@ -220,6 +233,24 @@ export function textSame(a: string | undefined, b: string | undefined, min = 0.8
 
 /** The numbers in a text, in order: two lines that differ in a number say different things. */
 export const numbersOf = (s: string) => (s.match(/\d+(?:[.,]\d+)*/g) ?? []).join(" ");
+
+/**
+ * What a line adds to the lines you have. Some formats run several bullets into one paragraph: sentences you already
+ * have, spread over different lines, are taken out, so only the new ones remain ("" when nothing is new).
+ */
+export function novelPart(have: string[], line: string): string {
+  const all = ` ${have.map(normText).join(" ")} `;
+  const n = normText(line);
+  if (n.length >= 20 && all.includes(` ${n} `)) return "";
+  const parts = line.split(/(?<=[A-Za-z0-9)%"]{2}[.!?])\s+(?=[A-Z0-9"(])/);
+  if (parts.length < 2) return line;
+  const known = parts.map((p) => { const k = normText(p); return !k || all.includes(` ${k} `); });
+  if (known.every(Boolean)) return "";
+  const repeats = parts.filter((_, i) => known[i]);
+  // every repeat sits in one line: that line plus more detail, which replaces it (see matchLine)
+  if (!repeats.length || have.some((h) => repeats.every((p) => normText(h).includes(normText(p))))) return line;
+  return parts.filter((_, i) => !known[i]).join(" ");
+}
 
 export type LineMatch = { kind: "dup" } | { kind: "wider"; of: string } | { kind: "near"; of: string } | { kind: "new" };
 /**

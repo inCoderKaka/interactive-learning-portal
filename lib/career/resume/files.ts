@@ -59,7 +59,7 @@ export async function addResumeFile(f: File): Promise<UploadMeta> {
   if (ext !== "pdf" && ext !== "docx") throw new Error("Upload a PDF or a Word (.docx) file.");
   if (f.size > MAX_BYTES) throw new Error("That file is over 10 MB. Resumes are usually well under 1 MB: export it again with smaller images.");
   const read = await readFile(f);
-  const text = read.md.replace(/[#*_`>]/g, "").replace(/\n{3,}/g, "\n\n").trim();
+  const text = read.md.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/^\|[\s:|-]*\|$/gm, "").replace(/ ?\| ?/g, " ").replace(/[#*_`>]/g, "").replace(/\n{3,}/g, "\n\n").trim();
   const type = ext === "pdf" ? "application/pdf" : DOCX;
   const id = newId();
   await put(id, { blob: new Blob([await f.arrayBuffer()], { type }) });

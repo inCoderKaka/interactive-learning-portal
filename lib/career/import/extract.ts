@@ -36,7 +36,8 @@ const strip = (s: string) => s.replace(/[*_`#>]/g, "").replace(/\s+/g, " ").trim
 const isBullet = (s: string) => /^\s*([-*•●▪◦–]|\d+[.)])\s+/.test(s);
 const unbullet = (s: string) => strip(s.replace(/^\s*([-*•●▪◦–]|\d+[.)])\s+/, ""));
 
-function sectionOf(line: string): string | null {
+/** Which section a line names, if it is a section heading ("Work Experience", "Skills"). */
+export function sectionOf(line: string): string | null {
   const t = strip(line).replace(/[:|]+$/, "").trim();
   if (!t || t.length > 40) return null;
   for (const [re, k] of SECTIONS) if (re.test(t)) return k;
@@ -184,6 +185,8 @@ export const EXTRACT_SYSTEM = `You copy every fact about one person out of a doc
 COPYING
 - Copy text faithfully, word for word. Never invent, improve, summarise, shorten or reword. Only join words a PDF split across lines.
 - Completeness matters most: every sentence, number, date, name and link in the text must end up somewhere in the JSON exactly once. When nothing else fits, use "other". Never drop anything.
+- Plain text only: leave out markdown marks (asterisks, underscores, backticks) and keep the words.
+- A url field takes a web address copied from the text, never the link's words. No address in the text: leave url out.
 - Dates exactly as written (e.g. "Jun 2019", "2019", "Present").
 - Never output the same item twice. If one thing appears in several places (a summary table row and its own section), output it once with everything merged.
 
@@ -191,14 +194,14 @@ WHERE THINGS GO
 - basics: name; headline (the tagline under the name); email; phone; location; summary (the summary/about section, whole, paragraphs separated by a blank line); openTo (what roles, places or ways of working the person says they are open to); interests (hobbies and interests).
 - apply: only what is stated: locations (preferred work locations), relocate, notice (notice period), workAuth (work authorisation).
 - experience: one entry per role at an organisation, internships included. org is the organisation name only; its city goes in location. role exactly as written, promotions included ("Engineer → Senior Engineer"). description holds the paragraph introducing the role or team and short notes about it ("(promoted)", "Agile (Scrum) team", a one-line company description). bullets: every bullet in order, verbatim; a nested sub-bullet becomes its own bullet right after its parent. Sub-headings inside a role only group bullets: do not output them, keep their bullets in the same entry. tech: the items of that role's Stack/Tech/Tools line, one per item.
-- projects: one entry per project (each item of a "more projects" list too). name as written in the project's own heading. description: the one-line "what it is" plus any intro paragraph and context (course, occasion, licence, status). url: the main link (live demo, else code); links: every other link as "Label: URL". tech: its tech list. bullets: every bullet and highlight (one per table cell or list item), sub-bullets as their own bullets. start, end.
+- projects: one entry per project (each item of a "more projects" list too). name as written in the project's own heading. description: the one-line "what it is" plus any intro paragraph and context (course, occasion, licence, status). url: the main link (live demo, else code); links: every other link as "Label: URL" (not the url again). tech: its tech list. bullets: every bullet and highlight (one per table cell or list item), sub-bullets as their own bullets. start, end.
 - skills: one entry per skill; category is the group label exactly as written. Keep brackets that qualify a skill in its name ("PostgreSQL (partitioning, replication)"); never split inside brackets. Human languages are not skills.
-- education: one entry per qualification: school, degree, field, start, end, grade (as written, with its scale or %), location.
+- education: one entry per qualification: school, degree, field, start, end, grade (as written, with its label and scale: "CGPA 8.1 / 10", "91%"), location.
 - achievements: awards, rankings, competitions, recognition, positions of responsibility and leadership, contests, coding-site counts, and each row of an "at a glance" or key-numbers table as "Label: value". For nested bullets, write each child as "Parent text — child text".
 - certifications: courses and certificates: name, issuer, date, url (verification link), grade (score or result, or a note such as the final project).
 - publications: papers, book chapters, reports, talks: title, venue (where published, with publisher), date, url, authors (as written, e.g. "Co-authored with 4 others"), description.
 - languages: spoken languages with their level.
-- links: profile and personal links that belong to no project, certificate or publication; keep a note written next to a link in its label ("Codeforces (1600 rating)"). A certificate link for a job goes here labelled with the organisation.
+- links: profile and personal links that belong to no project, certificate or publication; keep a note written next to a link in its label ("Codeforces (1600 rating)"). A certificate link for a job goes here, labelled with the organisation ("Acme internship certificate").
 - other: anything that fits none of the above, as {"heading": the heading it was under, "text": verbatim}.
 
 PARTS
@@ -232,9 +235,9 @@ export function partMessage(text: string, context: string[], part: number, parts
 }
 
 /** The follow-up for lines the first read left out. */
-export function recoverMessage(groups: { context: string[]; lines: string[] }[]): string {
-  const body = groups.map((g) => `${g.context.length ? `CONTEXT:\n${g.context.join("\n")}\n` : ""}LINES:\n${g.lines.map((l) => `- ${l}`).join("\n")}`).join("\n\n");
-  return `These lines from the document were left out when it was read. Place EVERY line in the same JSON shape; use "other" only when nothing else fits. If a line belongs to an item named in its CONTEXT (a role, a project), repeat that item's org, role and start, or its name, exactly as given so it merges with what was already read.\n\n${body}`;
+export function recoverMessage(groups: { context: string[]; lines: { text: string; from?: string }[] }[]): string {
+  const body = groups.map((g) => `${g.context.length ? `CONTEXT:\n${g.context.join("\n")}\n` : ""}LINES:\n${g.lines.map((l) => `- ${l.text}${l.from ? `\n  (FROM: ${l.from})` : ""}`).join("\n")}`).join("\n\n");
+  return `These lines from the document were left out when it was read. Place EVERY line in the same JSON shape; use "other" only when nothing else fits. If a line belongs to an item named in its CONTEXT (a role, a project), repeat that item's org, role and start, or its name, exactly as given so it merges with what was already read. FROM shows the whole line or table row the words were in: use it to tell which item they belong to, and do not output the rest of it again.\n\n${body}`;
 }
 
 interface AiShape {
@@ -252,7 +255,13 @@ interface AiShape {
   other?: ({ heading?: string; text?: string } | string)[];
 }
 
-const s = (v: unknown) => (typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "");
+/** Markdown marks are layout, not content ("**Billing:** …" is saved as "Billing: …"). */
+const unmark = (t: string) => t.replace(/(\*\*|__)(?=\S)([\s\S]*?\S)\1/g, "$2").replace(/(^|[\s(])([*_])(?=\S)([^*_\n]*?[^\s*_])\2(?=$|[\s).,;:])/g, "$1$3").replace(/`([^`\n]+)`/g, "$1");
+const s = (v: unknown) => { const t = typeof v === "string" ? unmark(v.trim()) : typeof v === "number" ? String(v) : ""; return /^(?:[-–—]+|n\/a|null|none)$/i.test(t) ? "" : t; };
+/** A web address, or nothing: a PDF without link areas leaves only the link's words ("LinkedIn"). */
+const web = (v: unknown) => { const t = typeof v === "string" ? v.trim() : ""; return /^(https?:\/\/|www\.)\S+$|^(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/\S*)?$/i.test(t) ? t : ""; };
+const optWeb = (v: unknown) => web(v) || undefined;
+const linkUrl = (l: string) => web(l.match(/\S+$/)?.[0]);
 const arr = (v: unknown) => (Array.isArray(v) ? v.map(s).filter(Boolean) : []);
 const opt = (v: unknown) => s(v) || undefined;
 const BASICS = ["name", "headline", "email", "phone", "location", "summary", "openTo", "interests"];
@@ -270,8 +279,8 @@ export function parseAiExtract(text: string): Candidate[] {
   for (const e of j.experience ?? []) if (s(e.org) || s(e.role)) out.push({ section: "experience", data: { org: s(e.org), role: s(e.role), start: s(e.start), end: s(e.end), location: opt(e.location), description: opt(e.description), bullets: arr(e.bullets), tech: arr(e.tech) } });
   for (const p of j.projects ?? []) {
     if (!s(p.name)) continue;
-    const links = (p.links ?? []).map((l) => (typeof l === "string" ? s(l) : [s(l.label), s(l.url)].filter(Boolean).join(": "))).filter(Boolean);
-    out.push({ section: "project", data: { name: s(p.name), description: s(p.description), url: opt(p.url), links: links.length ? links : undefined, tech: arr(p.tech), bullets: arr(p.bullets), start: opt(p.start), end: opt(p.end) } });
+    const links = (p.links ?? []).map((l) => (typeof l === "string" ? s(l) : [s(l.label), web(l.url)].filter(Boolean).join(": "))).filter(linkUrl);
+    out.push({ section: "project", data: { name: s(p.name), description: s(p.description), url: optWeb(p.url), links: links.length ? links : undefined, tech: arr(p.tech), bullets: arr(p.bullets), start: opt(p.start), end: opt(p.end) } });
   }
   for (const k of j.skills ?? []) {
     const name = typeof k === "string" ? s(k) : s(k.name);
@@ -281,10 +290,10 @@ export function parseAiExtract(text: string): Candidate[] {
   }
   for (const e of j.education ?? []) if (s(e.school) || s(e.degree)) out.push({ section: "education", data: { school: s(e.school), degree: s(e.degree), field: opt(e.field), start: s(e.start), end: s(e.end), grade: opt(e.grade), location: opt(e.location) } });
   for (const t of j.achievements ?? []) { const v = typeof t === "string" ? s(t) : s(t?.text); if (v) out.push({ section: "achievement", data: { text: v } }); }
-  for (const c of j.certifications ?? []) if (s(c.name)) out.push({ section: "certification", data: { name: s(c.name), issuer: opt(c.issuer), date: opt(c.date), url: opt(c.url), grade: opt(c.grade) } });
-  for (const p of j.publications ?? []) if (s(p.title)) out.push({ section: "publication", data: { title: s(p.title), venue: opt(p.venue), date: opt(p.date), url: opt(p.url), authors: opt(p.authors), description: opt(p.description) } });
+  for (const c of j.certifications ?? []) if (s(c.name)) out.push({ section: "certification", data: { name: s(c.name), issuer: opt(c.issuer), date: opt(c.date), url: optWeb(c.url), grade: opt(c.grade) } });
+  for (const p of j.publications ?? []) if (s(p.title)) out.push({ section: "publication", data: { title: s(p.title), venue: opt(p.venue), date: opt(p.date), url: optWeb(p.url), authors: opt(p.authors), description: opt(p.description) } });
   for (const l of j.languages ?? []) { const name = typeof l === "string" ? s(l) : s(l.name); if (name) out.push({ section: "language", data: { name, level: typeof l === "object" ? opt(l.level) : undefined } }); }
-  for (const l of j.links ?? []) if (s(l.url)) out.push({ section: "link", data: { label: s(l.label), url: s(l.url) } });
-  for (const o of j.other ?? []) { const t = typeof o === "string" ? s(o) : s(o?.text); if (t) out.push({ section: "other", data: { heading: typeof o === "object" ? s(o.heading) : "", text: t } }); }
+  for (const l of j.links ?? []) if (web(l.url)) out.push({ section: "link", data: { label: s(l.label), url: web(l.url) } });
+  for (const o of j.other ?? []) { const t = typeof o === "string" ? s(o) : s(o?.text); const h = typeof o === "object" ? s(o?.heading) : ""; if (t && t.toLowerCase() !== h.toLowerCase()) out.push({ section: "other", data: { heading: h, text: t } }); }
   return out;
 }

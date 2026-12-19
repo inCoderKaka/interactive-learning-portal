@@ -7,7 +7,8 @@ import type { CareerConfig } from "../config.ts";
 import type { Candidate } from "../types.ts";
 import { foldCandidates } from "../merge.ts";
 import { chunkDoc, contextAt, splitChunk, type Chunk } from "./chunk.ts";
-import { contentUnits, keepUnplaced, uncovered, type Unit } from "./coverage.ts";
+import { contentUnits, keepUnplaced, plain, uncovered, type Unit } from "./coverage.ts";
+import { restoreStructure } from "./structure.ts";
 import { extractSystem, parseAiExtract, partMessage, recoverMessage, rulesExtract } from "./extract.ts";
 
 /** One AI call: system prompt and user message in, the reply text out. */
@@ -63,17 +64,20 @@ async function aiRead(text: string, cfg: CareerConfig, ask: Ask, notes: string[]
 
 /** Send lines the first read left out back to the AI, grouped under the headings they sat under. */
 async function aiRecover(missing: Unit[], lines: string[], cfg: CareerConfig, ask: Ask, signal?: AbortSignal): Promise<Candidate[]> {
-  const groups = new Map<string, { context: string[]; lines: string[] }>();
-  for (const u of missing) {
+  const groups = new Map<string, { context: string[]; lines: { text: string; from?: string }[] }>();
+  const byLine = new Map<number, Unit[]>();
+  for (const u of missing) byLine.set(u.line, [...(byLine.get(u.line) ?? []), u]);
+  for (const us of byLine.values()) {
+    const u = us[0], text = us.map((x) => x.text).join(" · "), src = plain(lines[u.line - 1] ?? "");
     const ctx = contextAt(lines, u.line - 1);
     const k = ctx.join("\n");
     if (!groups.has(k)) groups.set(k, { context: ctx, lines: [] });
-    groups.get(k)!.lines.push(u.text);
+    groups.get(k)!.lines.push({ text, from: src.length > text.length + 8 ? src.slice(0, 600) : undefined });
   }
-  const batches: { context: string[]; lines: string[] }[][] = [[]];
+  const batches: { context: string[]; lines: { text: string; from?: string }[] }[][] = [[]];
   let size = 0;
   for (const g of groups.values()) {
-    const n = g.lines.join("").length + g.context.join("").length;
+    const n = g.lines.reduce((a, l) => a + l.text.length + (l.from?.length ?? 0), 0) + g.context.join("").length;
     if (size + n > cfg.importPartChars && batches[batches.length - 1].length) { batches.push([]); size = 0; }
     batches[batches.length - 1].push(g); size += n;
   }
@@ -92,7 +96,7 @@ export async function readDocument(md: string, cfg: CareerConfig, ask: Ask | nul
   if (!md.trim()) throw new Error("No text found. If this is a scanned PDF, export it as Word or paste the text instead.");
   const notes: string[] = [];
   if (md.length > MAX_CHARS) notes.push(`Only the first ${MAX_CHARS.toLocaleString()} characters were read.`);
-  const text = md.slice(0, MAX_CHARS);
+  const text = restoreStructure(md.slice(0, MAX_CHARS));
   let candidates: Candidate[] | null = null;
   let method: "rules" | "ai" = "rules";
   if (ask) {
@@ -128,7 +132,7 @@ export async function readDocument(md: string, cfg: CareerConfig, ask: Ask | nul
   candidates = [...candidates, ...kept];
   const coverage: ImportCoverage = { pieces: units.length, recovered, kept: missing.length, checked: true };
   notes.push(missing.length
-    ? `Coverage check: ${units.length - missing.length} of ${units.length} pieces of the document were placed${recovered ? ` (${recovered} on a second read)` : ""}. The other ${missing.length} are kept word for word under Other details: move or untick them.`
+    ? `Coverage check: ${units.length - missing.length} of ${units.length} pieces of the document were placed${recovered ? ` (${recovered} on a second read)` : ""}. ${missing.length === 1 ? "The other one is" : `The other ${missing.length} are`} kept word for word under Other details: move or untick ${missing.length === 1 ? "it" : "them"}.`
     : `Coverage check: all ${units.length} pieces of the document were placed${recovered ? ` (${recovered} on a second read)` : ""}.`);
   return { candidates, method, notes, coverage };
 }

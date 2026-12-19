@@ -2,6 +2,8 @@
 // Turn whatever the learner brings into markdown: .md/.txt as is, .html and rich-text pastes (Google
 // Docs, Notion, Word) through a DOM walk, .docx through mammoth, .pdf through pdf.js.
 
+import { layoutToMarkdown, pdfPages } from "./pdfLayout";
+
 export const ACCEPT = ".md,.markdown,.txt,.html,.htm,.docx,.pdf,text/markdown,text/plain,text/html,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 const bold = (el: HTMLElement) => /^(b|strong)$/i.test(el.tagName) || Number(el.style?.fontWeight) >= 600 || el.style?.fontWeight === "bold";
@@ -84,49 +86,12 @@ async function docxToMarkdown(buf: ArrayBuffer): Promise<string> {
   return htmlToMarkdown(value);
 }
 
-/** PDF text with headings guessed from font size. Scanned PDFs have no text layer and return "". */
+/** PDF text with its headings, lists, tables and links worked out from the layout. Scanned PDFs have no text layer and return "". */
 async function pdfToMarkdown(buf: ArrayBuffer): Promise<string> {
   const pdfjs = await import("pdfjs-dist");
   if (!pdfjs.GlobalWorkerOptions.workerPort) pdfjs.GlobalWorkerOptions.workerPort = new Worker(new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url), { type: "module" });
   const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
-  type Line = { y: number; size: number; text: string };
-  const pages: Line[][] = [];
-  const sizes: number[] = [];
-  for (let p = 1; p <= pdf.numPages; p++) {
-    const page = await pdf.getPage(p);
-    const tc = await page.getTextContent();
-    const lines: Line[] = [];
-    for (const it of tc.items as { str: string; transform: number[]; hasEOL?: boolean }[]) {
-      if (!("str" in it)) continue;
-      const y = Math.round(it.transform[5]), size = Math.round(Math.hypot(it.transform[2], it.transform[3]) * 10) / 10;
-      const last = lines[lines.length - 1];
-      if (last && Math.abs(last.y - y) <= 2) { last.text += it.str; last.size = Math.max(last.size, size); }
-      else lines.push({ y, size, text: it.str });
-      if (it.str.trim()) sizes.push(size);
-    }
-    pages.push(lines);
-  }
-  sizes.sort((a, b) => a - b);
-  const body = sizes[Math.floor(sizes.length / 2)] ?? 10;
-  const out: string[] = [];
-  let para: string[] = [];
-  const flush = () => { if (para.length) out.push(para.join(" ").replace(/\s+/g, " ").trim()); para = []; };
-  for (const lines of pages) {
-    let prevY: number | null = null;
-    for (const l of lines) {
-      const t = l.text.trim();
-      if (!t) { flush(); continue; }
-      const gap = prevY !== null && prevY - l.y > l.size * 1.8;
-      prevY = l.y;
-      if (l.size >= body * 1.45 && t.length < 120) { flush(); out.push(`# ${t}`); continue; }
-      if (l.size >= body * 1.18 && t.length < 120) { flush(); out.push(`## ${t}`); continue; }
-      if (/^([•●▪◦\-*]|\d+[.)])\s/.test(t)) { flush(); out.push(t.replace(/^[•●▪◦]\s*/, "- ")); continue; }
-      if (gap) flush();
-      para.push(t);
-    }
-    flush();
-  }
-  return out.join("\n\n");
+  return layoutToMarkdown(await pdfPages(pdf));
 }
 
 export interface ReadResult { md: string; name: string; kind: "markdown" | "text" | "html" | "docx" | "pdf"; warning?: string }
@@ -137,7 +102,7 @@ export async function readFile(f: File): Promise<ReadResult> {
   if (ext === "docx") return { md: await docxToMarkdown(await f.arrayBuffer()), name, kind: "docx" };
   if (ext === "pdf" || f.type === "application/pdf") {
     const md = await pdfToMarkdown(await f.arrayBuffer());
-    return { md, name, kind: "pdf", warning: md.trim() ? "PDFs carry no real headings: sections were inferred from font sizes. Check the structure before approving." : "This PDF has no text layer (it is probably scanned). Export it as DOCX or copy its text, then paste it here." };
+    return { md, name, kind: "pdf", warning: md.trim() ? "PDFs carry no real headings: headings, lists and tables were worked out from the layout. Check the structure before approving." : "This PDF has no text layer (it is probably scanned). Export it as DOCX or copy its text, then paste it here." };
   }
   const text = await f.text();
   if (ext === "html" || ext === "htm" || f.type === "text/html") return { md: htmlToMarkdown(text), name, kind: "html" };
