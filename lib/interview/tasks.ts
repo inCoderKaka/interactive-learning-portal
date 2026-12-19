@@ -19,45 +19,135 @@ export type TaskId =
   | "career.followup" | "career.review" | "career.outreach"
   | "profile.mistakes" | "portfolio.plan" | "portfolio.section" | "portfolio.stats" | "portfolio.summary";
 
-export const TASKS: { id: TaskId; label: string; what: string; latency: "high" | "medium" | "low" }[] = [
-  { id: "interviewer.turn", label: "Interviewer reply", what: "Each interviewer turn in text and Ascent Voice rounds.", latency: "high" },
-  { id: "interviewer.judge", label: "Interrupt judge", what: "Decides whether a whiteboard problem is worth interrupting for.", latency: "medium" },
-  { id: "summarise", label: "History summary", what: "Condenses older turns so long rounds stay within budget.", latency: "low" },
-  { id: "vision.describe", label: "Diagram vision", what: "“Look at my diagram”: describes a whiteboard image.", latency: "medium" },
-  { id: "question.generate", label: "New question", what: "Writes an out-of-curriculum question before the round.", latency: "low" },
-  { id: "scorecard", label: "Hiring-committee scorecard", what: "Writes the evidence-based feedback after a mock.", latency: "low" },
-  { id: "code.review", label: "Code review", what: "Reviews code on problem pages.", latency: "low" },
-  { id: "stage.grade", label: "Design stage grading", what: "Grades design answers stage by stage.", latency: "low" },
-  { id: "recall.grade", label: "Recall check", what: "Checks 3-minute recall drills in review.", latency: "medium" },
-  { id: "twists", label: "Variations", what: "Generates new twists and follow-ups for a problem.", latency: "low" },
-  { id: "hint", label: "Hints", what: "Smallest useful nudge on problem pages.", latency: "medium" },
-  { id: "candidate.turn", label: "AI candidate (reverse mode)", what: "Each reply of the AI candidate you interview in reverse mode.", latency: "high" },
-  { id: "reverse.grade", label: "Reverse-mode grading", what: "Compares your interviewer feedback with the planted mistakes.", latency: "low" },
-  { id: "paths.tag", label: "Interview paths", what: "After a design mock, marks which interview paths the round covered.", latency: "low" },
-  { id: "career.extract", label: "Career: read your details", what: "Sorts an imported resume, portfolio document, LinkedIn PDF or portfolio page into jobs, projects, skills and more, part by part for long documents.", latency: "low" },
-  { id: "career.keywords", label: "Career: keywords from JDs", what: "Finds the keywords recruiters search for in the job descriptions of a target.", latency: "low" },
-  { id: "career.tailor", label: "Career: tailor a resume", what: "Proposes edits that fit a resume to a target, using only your facts.", latency: "low" },
-  { id: "career.selection", label: "Career: improve a bullet", what: "Rewrites one resume bullet: clearer, numbers first, shorter, or with a keyword.", latency: "medium" },
-  { id: "career.profiles", label: "Career: profile text", what: "Drafts LinkedIn and Naukri sections from your facts.", latency: "low" },
-  { id: "career.answer", label: "Career: application answers", what: "Drafts answers to job-form questions from your facts and saved answers.", latency: "medium" },
-  { id: "career.outreach", label: "Career: referral asks", what: "Drafts a short message asking someone you know for a referral. You copy and send it yourself.", latency: "medium" },
-  { id: "career.review", label: "Career: weekly review", what: "Writes three sentences about your application week from its numbers (never from job descriptions).", latency: "low" },
-  { id: "career.followup", label: "Career: follow-up notes", what: "Drafts a short follow-up or thank-you note for a job you applied to. You copy and send it yourself.", latency: "medium" },
-  { id: "portfolio.plan", label: "Portfolio: plan a chat edit", what: "Reads your request and decides which section to change, or which move, rename, merge or split to make.", latency: "medium" },
-  { id: "portfolio.section", label: "Portfolio: edit one section", what: "Rewrites only the one section a chat edit targets, keeping everything else.", latency: "medium" },
-  { id: "portfolio.summary", label: "Portfolio: summary versions", what: "Writes three versions of your one-line pitch and About paragraph to choose from.", latency: "low" },
-  { id: "portfolio.stats", label: "Portfolio: proof numbers", what: "Suggests 3–4 numbers for the top of your portfolio from your experience.", latency: "low" },
-  { id: "profile.mistakes", label: "Profile: name your mistakes", what: "Matches AI feedback and mock notes to the list of common mistakes, so repeats are counted together.", latency: "low" },
-  { id: "committee", label: "Loop committee", what: "Reads every scorecard of a loop day and writes the final decision.", latency: "low" },
-  { id: "selection.chat", label: "Explain and Doubt", what: "Answers Explain and Doubt chats about text you select in a lesson.", latency: "high" },
-  { id: "reader.explain", label: "Article reader", what: "Explains code, tables and formulas aloud when the reader reaches them.", latency: "medium" },
-  { id: "notes.map", label: "Import: map sections", what: "Files each section of an imported document under a topic page and suggests what to skip.", latency: "low" },
-  { id: "notes.extract", label: "Import: write notes", what: "Turns each section into faithful, self-contained notes.", latency: "low" },
-  { id: "notes.dedup", label: "Import: duplicate judge", what: "Decides whether two similar notes say the same thing.", latency: "low" },
-  { id: "notes.verify", label: "Import: verify", what: "Checks every imported note reads well and matches its source.", latency: "low" },
-  { id: "notes.enrich", label: "Import: enrich from the web", what: "Adds cited, up-to-date facts and flags claims sources contradict.", latency: "low" },
-  { id: "notes.coverage", label: "Import: missing-content check", what: "Compares each section with its notes and recovers anything left out.", latency: "low" },
+/** The parts of the site AI works in. Each has its own preset (Settings → AI), so you can, say, keep the live
+ *  interview fast and cheap while scorecards get the best model. */
+export type AiSectionId = "mock-live" | "mock-feedback" | "practice" | "lessons" | "notes" | "career-details" | "career-apply" | "portfolio" | "profile";
+
+export interface AiTask { id: TaskId; section: AiSectionId; label: string; what: string; latency: "high" | "medium" | "low" }
+
+/** Every AI task, grouped by the part of the site it works in. `latency`: high = you are waiting mid-conversation. */
+export const TASKS: AiTask[] = [
+  // Mock interview: the live round
+  { id: "question.generate", section: "mock-live", label: "Fresh question", what: "When you pick “New question (not in Ascent)”, writes a brand-new interview question before the round, with the interviewer's private notes: follow-ups, common mistakes and a reference answer.", latency: "low" },
+  { id: "interviewer.turn", section: "mock-live", label: "Interviewer's replies", what: "Everything the interviewer says in text rounds and Ascent Voice rounds. Speed matters most here: a slow reply feels like an awkward pause. (Gemini Live and OpenAI Realtime rounds use the realtime voice settings instead.)", latency: "high" },
+  { id: "interviewer.judge", section: "mock-live", label: "Should the interviewer step in?", what: "While you draw or code quietly, decides whether something is wrong enough for the interviewer to interrupt, the way a real interviewer would.", latency: "medium" },
+  { id: "vision.describe", section: "mock-live", label: "Reading your whiteboard", what: "Turns a snapshot of your diagram into words, so the interviewer can follow what you drew.", latency: "medium" },
+  { id: "summarise", section: "mock-live", label: "Memory for long rounds", what: "In long rounds, condenses the earlier conversation into a short summary, so the interviewer remembers it without resending every word.", latency: "low" },
+  { id: "candidate.turn", section: "mock-live", label: "AI candidate (reverse mode)", what: "In reverse mode you are the interviewer: this plays the candidate, making planted mistakes for you to catch.", latency: "high" },
+  // Mock interview: feedback and scores
+  { id: "scorecard", section: "mock-feedback", label: "Round scorecard", what: "The feedback a hiring committee would read after your round: a hire or no-hire decision, a 1–4 rating per skill, and quotes from your transcript as evidence. It is written a few times and the middle result is kept, so one odd answer does not swing your score.", latency: "low" },
+  { id: "committee", section: "mock-feedback", label: "Loop-day decision", what: "After a full loop day of several rounds, reads every round's scorecard and makes the final hiring decision, as a real committee does.", latency: "low" },
+  { id: "reverse.grade", section: "mock-feedback", label: "Reverse-mode grading", what: "Compares the feedback you wrote as the interviewer with the mistakes the AI candidate made on purpose: which you caught and which you missed.", latency: "low" },
+  { id: "paths.tag", section: "mock-feedback", label: "Topics the round covered", what: "After a design round, marks which follow-up directions the conversation really got into, so your progress shows what you have practised.", latency: "low" },
+  // Practice problems
+  { id: "code.review", section: "practice", label: "Check my code", what: "Reads your solution on a problem page, runs it in its head on normal and tricky inputs, and tells you whether it is correct, its time and memory cost, the edge cases it misses, and a score.", latency: "low" },
+  { id: "stage.grade", section: "practice", label: "Check my design answer", what: "Grades your answer to each stage of a design or behavioural question against reference notes. Also compares a redone answer with your first try after a mock.", latency: "low" },
+  { id: "recall.grade", section: "practice", label: "Recall drill check", what: "In Review, checks the approach you recall from memory in 3 minutes: would it work, and is the complexity right?", latency: "medium" },
+  { id: "hint", section: "practice", label: "Hints", what: "The smallest nudge that gets you unstuck, without giving the answer away.", latency: "medium" },
+  { id: "twists", section: "practice", label: "New variations", what: "Writes clarifying questions, twists and follow-ups for a problem, the way interviewers change a question you may have seen.", latency: "low" },
+  // Lessons
+  { id: "selection.chat", section: "lessons", label: "Explain and Doubt", what: "Select any text in a lesson: Explain says what it means and why it matters there, Doubt answers your own question about it. Replies appear as they are written.", latency: "high" },
+  { id: "reader.explain", section: "lessons", label: "Read-aloud narration", what: "When the read-aloud narrator reaches code, a table or a formula, explains it in spoken words instead of reading symbols out.", latency: "medium" },
+  // Notes import
+  { id: "notes.map", section: "notes", label: "Sort sections into topics", what: "Decides which topic page each section of your document belongs on, and suggests what to skip, such as a table of contents.", latency: "low" },
+  { id: "notes.extract", section: "notes", label: "Write the notes", what: "Turns each section into clean notes for its topic page, keeping every fact from your document.", latency: "low" },
+  { id: "notes.dedup", section: "notes", label: "Spot repeated notes", what: "When a new note looks like one you already have, decides whether they say the same thing.", latency: "low" },
+  { id: "notes.verify", section: "notes", label: "Check against the original", what: "Rereads every new note next to your original text and flags anything changed, lost or unclear.", latency: "low" },
+  { id: "notes.enrich", section: "notes", label: "Add facts from the web", what: "Only when you turn it on: adds up-to-date facts from the web with links to their sources, and flags claims the sources disagree with.", latency: "low" },
+  { id: "notes.coverage", section: "notes", label: "Missing-content check", what: "Compares each section with the notes made from it and brings back anything that was left out.", latency: "low" },
+  // Career: your details and resumes
+  { id: "career.extract", section: "career-details", label: "Read an import", what: "Reads a resume, portfolio document, LinkedIn PDF or web page and sorts everything into My details: jobs, projects, skills, education and more. Long documents are read in parts and checked line by line.", latency: "low" },
+  { id: "career.keywords", section: "career-details", label: "Keywords from job descriptions", what: "Finds the words recruiters and applicant-tracking systems search for in a job's description, so you can see whether your resume covers them.", latency: "low" },
+  { id: "career.tailor", section: "career-details", label: "Tailor a resume to a job", what: "Suggests edits that fit a resume to one job, using only facts from My details. You accept or skip each edit.", latency: "low" },
+  { id: "career.selection", section: "career-details", label: "Improve a bullet", what: "Rewrites one resume bullet when you ask: clearer, numbers first, shorter, or with a keyword worked in.", latency: "medium" },
+  { id: "career.profiles", section: "career-details", label: "LinkedIn and Naukri text", what: "Drafts your LinkedIn About, role descriptions and Naukri summary from My details, in the tone you chose.", latency: "low" },
+  // Career: applying
+  { id: "career.answer", section: "career-apply", label: "Application answers", what: "Drafts answers to job-form questions, like “Why this company?”, from your details and earlier answers.", latency: "medium" },
+  { id: "career.outreach", section: "career-apply", label: "Referral requests", what: "Drafts a short message asking someone you know for a referral. You copy and send it yourself.", latency: "medium" },
+  { id: "career.followup", section: "career-apply", label: "Follow-ups and thank-yous", what: "Drafts a follow-up on an application, or a thank-you note after an interview. You copy and send it yourself.", latency: "medium" },
+  { id: "career.review", section: "career-apply", label: "Weekly review", what: "Writes three sentences about your application week, from its numbers only.", latency: "low" },
+  // Portfolio
+  { id: "portfolio.plan", section: "portfolio", label: "Understand a chat edit", what: "Reads what you ask in the portfolio chat and decides what to change: which section to rewrite, or what to move, rename, merge or split.", latency: "medium" },
+  { id: "portfolio.section", section: "portfolio", label: "Rewrite a section", what: "Rewrites the one section a chat edit targets and leaves everything else as it is.", latency: "medium" },
+  { id: "portfolio.summary", section: "portfolio", label: "Pitch and About drafts", what: "Writes three versions of your one-line pitch and of your About paragraph to choose from.", latency: "low" },
+  { id: "portfolio.stats", section: "portfolio", label: "Proof numbers", what: "Suggests 3 or 4 numbers for the top of your portfolio, like “7+ years” or “12M payments a day”, taken from your experience.", latency: "low" },
+  // Your profile
+  { id: "profile.mistakes", section: "profile", label: "Name your mistakes", what: "Reads the feedback from your practice and mock rounds and names the mistake behind each line, like “off-by-one”, so repeats are counted together on your profile.", latency: "low" },
 ];
+
+type Notes = Record<Exclude<PresetId, "private">, string>;
+export interface AiSection { id: AiSectionId; title: string; where: string; what: string; notes: Notes }
+
+/** What each part of the site is, and what each preset changes there, in plain words. */
+export const AI_SECTIONS: AiSection[] = [
+  { id: "mock-live", title: "Mock interview: the live round", where: "Mock → during a round",
+    what: "The AI interviewer you talk to, and the helpers that work behind it while you speak, draw and code.",
+    notes: {
+      budget: "Small, fast models throughout. The cheapest rounds; follow-up questions can be less sharp.",
+      recommended: "Your own model for the interviewer and the AI candidate, small models for the helpers, a strong model to write fresh questions.",
+      max: "Strong models for the helpers and for fresh questions. The interviewer keeps your model, so replies stay quick.",
+    } },
+  { id: "mock-feedback", title: "Mock interview: feedback and scores", where: "Mock → after a round",
+    what: "What you get after a round: the scorecard, the final decision of a loop day, and reverse-mode grading. Nobody is waiting on a live reply here, so stronger models pay off.",
+    notes: {
+      budget: "Small model, the scorecard written once with little thinking. Fine for a quick read, but scores can swing between runs.",
+      recommended: "Strong model with some thinking; the scorecard is written three times and the middle result kept.",
+      max: "Strong model with deep thinking; the scorecard is written five times. The most consistent scores; slower and costs the most.",
+    } },
+  { id: "practice", title: "Practice problems", where: "Problem pages and Review",
+    what: "Checking your code and design answers, hints, recall drills and new variations of a problem.",
+    notes: {
+      budget: "Small model with light thinking. Cheap, but subtle bugs can slip through.",
+      recommended: "Your model, with time to trace your code on tricky inputs before it judges.",
+      max: "Strong model with more thinking: the most reliable verdicts on hard problems.",
+    } },
+  { id: "lessons", title: "Lessons", where: "Learn → any lesson or article",
+    what: "Explain and Doubt on text you select, and the read-aloud narrator's explanations of code, tables and formulas.",
+    notes: {
+      budget: "Small model for both: quick, shorter answers.",
+      recommended: "Your model for Explain and Doubt, a small model for narration.",
+      max: "Strong model for both: deeper answers, a little slower to start.",
+    } },
+  { id: "notes", title: "Notes import", where: "Notes → Import",
+    what: "Bringing your own notes (Markdown, Word, PDF or Google Docs) into the topic pages. It runs in the background, and a big document makes many calls, so the preset matters for cost.",
+    notes: {
+      budget: "Small models for every step. The cheapest import; read the new notes more carefully.",
+      recommended: "Small models for sorting and the checks, your model for writing and verifying the notes.",
+      max: "Strong models for every step: the most faithful notes, at several times the cost on a big document.",
+    } },
+  { id: "career-details", title: "Career: your details and resumes", where: "Career → My details, Resumes, Online profiles",
+    what: "Reading your resume or documents into My details, and writing resumes and profiles from them. It only uses facts you have, and you approve every change.",
+    notes: {
+      budget: "Small model everywhere. Imports may put a few items in the wrong section; you still review each one.",
+      recommended: "A strong model with some thinking to read imports and tailor resumes; quicker models for short rewrites and keywords.",
+      max: "Strong model everywhere, with more thinking for imports and tailoring.",
+    } },
+  { id: "career-apply", title: "Career: applying", where: "Career → Find jobs, Applications",
+    what: "Short drafts that help you apply and follow up. Ascent never sends anything: you copy and send it yourself.",
+    notes: {
+      budget: "Small model for every draft: the cheapest.",
+      recommended: "Your model for application answers, a small model for messages and the weekly review.",
+      max: "Strong model for every draft.",
+    } },
+  { id: "portfolio", title: "Portfolio", where: "Career → Portfolio",
+    what: "The portfolio editor's chat edits, pitch and About drafts, and the proof numbers at the top.",
+    notes: {
+      budget: "Small model for planning and rewriting. Cheapest, but complex requests are followed less well.",
+      recommended: "Your model plans each chat edit and a strong model rewrites the section.",
+      max: "Strong model for everything.",
+    } },
+  { id: "profile", title: "Your profile", where: "Profile",
+    what: "How Ascent turns feedback from your practice and mocks into the mistakes listed on your profile.",
+    notes: {
+      budget: "Same as Recommended: this already uses a small model.",
+      recommended: "Small model: labelling feedback lines is a simple job.",
+      max: "Strong model: a little more precise when feedback is vague.",
+    } },
+];
+
+const SECTION_OF = new Map(TASKS.map((t) => [t.id, t.section]));
+export const sectionOf = (t: TaskId): AiSectionId => SECTION_OF.get(t) ?? "mock-live";
+export const tasksIn = (id: AiSectionId) => TASKS.filter((t) => t.section === id);
 
 /** "" = the model chosen in Settings → AI reviewer. Tiers resolve per provider. */
 export type ModelChoice = "" | "tier:small" | "tier:strong" | string;
@@ -73,11 +163,12 @@ export interface TaskProfile {
 
 export type PresetId = "recommended" | "budget" | "max" | "private";
 export const PRESETS: { id: PresetId; label: string; what: string }[] = [
-  { id: "recommended", label: "Recommended", what: "Realistic at a sensible cost: your model for the round, a strong model and three samples for the scorecard." },
-  { id: "budget", label: "Budget", what: "Smallest models, one scorecard sample, free browser speech." },
-  { id: "max", label: "Max quality", what: "Strong models everywhere, more reasoning, five scorecard samples." },
-  { id: "private", label: "Private / local", what: "Only your local server. Pair with Ascent Voice for speech." },
+  { id: "budget", label: "Cost-effective", what: "Small, fast models and little thinking. The cheapest; answers are a little less careful." },
+  { id: "recommended", label: "Recommended", what: "The balance Ascent is tuned for: quick models where you wait on a reply, stronger ones where accuracy matters most." },
+  { id: "max", label: "Best results", what: "The strongest models, and more thinking wherever nobody is waiting on a reply. As close to perfect as the models get; slower, and costs more." },
+  { id: "private", label: "Private / local", what: "Only your own local AI server: nothing leaves your machine. Quality depends on the model you run. Pair with Ascent Voice for speech." },
 ];
+export const presetLabel = (id: PresetId) => PRESETS.find((p) => p.id === id)?.label ?? id;
 
 const P = (provider: TaskProfile["provider"], model: ModelChoice, params: GenParams, extra: Partial<TaskProfile> = {}): TaskProfile => ({ provider, model, params, timeoutMs: 60000, retries: 1, ...extra });
 
@@ -194,6 +285,8 @@ export interface CostGuard {
 export interface AiSettings {
   devMode: boolean;
   preset: PresetId;
+  /** a preset per part of the site; a part not listed follows `preset` */
+  sections: Partial<Record<AiSectionId, PresetId>>;
   tasks: Partial<Record<TaskId, Partial<TaskProfile> & { params?: GenParams }>>;
   speech: SpeechSettings;
   realtime: RealtimeSettings;
@@ -207,6 +300,7 @@ export interface AiSettings {
 export const DEFAULT_AI: AiSettings = {
   devMode: false,
   preset: "recommended",
+  sections: {},
   tasks: {},
   speech: { stt: "webspeech", tts: "browser", whisperModel: "Xenova/whisper-base.en", ttsVoice: "", rate: 1, endOfSpeechMs: 0, bargeIn: true, bargeInMs: 250, lang: "en-US", keyterms: true },
   realtime: { provider: "gemini", geminiModel: GEMINI_LIVE_DEFAULT, openaiModel: "gpt-realtime", geminiVoice: "Charon", openaiVoice: "cedar", vad: "semantic" },
@@ -223,6 +317,7 @@ export function getAi(s: Settings): AiSettings {
   return {
     ...DEFAULT_AI,
     ...a,
+    sections: (a.sections ?? {}) as AiSettings["sections"],
     tasks: (a.tasks ?? {}) as AiSettings["tasks"],
     speech: { ...DEFAULT_AI.speech, ...(a.speech ?? {}) },
     realtime: { ...rt, geminiModel: upgradeGeminiLiveModel(rt.geminiModel) },
@@ -239,10 +334,23 @@ export function activePrompts(s: Settings): Overrides | undefined {
   return ai.devMode && Object.keys(ai.prompts).length ? ai.prompts : undefined;
 }
 
-/** The effective profile for a task: preset, then developer-mode overrides. */
+/** The preset a task runs under: its part of the site's own preset, else the overall one. */
+export function presetFor(s: Settings, task: TaskId): PresetId {
+  const ai = getAi(s);
+  return ai.sections[sectionOf(task)] ?? ai.preset;
+}
+
+/** What a preset would run a task with (before developer-mode overrides), with the model resolved for your provider. */
+export function presetPreview(s: Settings, task: TaskId, preset: PresetId) {
+  const prof = presetProfiles(preset)[task];
+  const provider: ProviderId = prof.provider && providerReady(s, prof.provider) ? prof.provider : s.provider;
+  return { ...prof, provider, model: resolveModel(s, provider, prof.model) };
+}
+
+/** The effective profile for a task: its preset (per part of the site), then developer-mode overrides. */
 export function profileFor(s: Settings, task: TaskId): TaskProfile {
   const ai = getAi(s);
-  const base = presetProfiles(ai.preset)[task];
+  const base = presetProfiles(presetFor(s, task))[task];
   const o = ai.devMode ? ai.tasks[task] : undefined;
   if (!o) return base;
   return { ...base, ...o, params: { ...base.params, ...(o.params ?? {}) } };
