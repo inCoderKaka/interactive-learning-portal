@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, HelpCircle, Library, NotebookPen, Radar } from "lucide-react";
+import { AlertTriangle, ArrowRight, BookOpen, Check, ChevronDown, HelpCircle, Library, NotebookPen, Radar } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useItems, useTrackTime } from "@/lib/hooks";
 import { focusText, useFocus, useHidden } from "@/lib/focus";
@@ -20,10 +20,12 @@ import { GlossaryArea } from "@/components/Glossary";
 import { ReviseView } from "@/components/Revise";
 import { useDeepTopic } from "@/lib/deep";
 import { TreeLayout } from "@/components/tree/TreeRail";
-import { AreaPill, Button, DIFF, Empty, Md, Pill, cn, fmtMin } from "@/components/ui";
+import { Button, DIFF, Empty, Md, Pill, cn, fmtMin } from "@/components/ui";
 import { Lesson } from "@/components/Lesson";
+import { Opening } from "@/components/landscape/Opening";
 import { TrailBar, TrailNext } from "@/components/TodayTrail";
 import { TopicPlay } from "@/components/play/TopicPlay";
+import { KeepPractising } from "@/components/KeepPractising";
 import { CompanyBank } from "@/components/companies/CompanyBank";
 import { CompanyPractice } from "@/components/companies/CompanyPractice";
 import { QUESTION_PAGES } from "@/content/companies/registry";
@@ -80,7 +82,7 @@ function QuizBlock({ quiz, onDone }: { quiz: Quiz[]; onDone: (score: number) => 
                 const pick = answers[qi];
                 const st = pick === null ? "idle" : i === q.answer ? "right" : i === pick ? "wrong" : "off";
                 return <button key={i} data-opt={i} disabled={pick !== null} onClick={(e) => { if (i === q.answer) popFrom(e.currentTarget); const next = answers.map((a, k) => (k === qi ? i : a)); setAnswers(next); if (i === q.answer) addXp(XP.quiz); if (next.every((a) => a !== null)) onDone(Math.round((next.filter((a, k) => a === quiz[k].answer).length / quiz.length) * 100)); }}
-                  className={cn("rounded-xl border px-3.5 py-2.5 text-left text-[13.5px] transition", st === "idle" && "border-line bg-panel2 hover:border-[#3a4160]", st === "right" && "border-ok/60 bg-ok/10 text-ok", st === "wrong" && "animate-shake border-bad/60 bg-bad/10 text-bad", st === "off" && "border-line opacity-45")}>{o}</button>;
+                  className={cn("rounded-xl border px-3.5 py-2.5 text-left text-[13.5px] transition", st === "idle" && "border-line bg-panel2 hover:border-line2", st === "right" && "border-ok/60 bg-ok/10 text-ok", st === "wrong" && "animate-shake border-bad/60 bg-bad/10 text-bad", st === "off" && "border-line opacity-45")}>{o}</button>;
               })}
             </div>
             {answers[qi] !== null && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 text-[13px] leading-relaxed text-mute">{q.why}</motion.p>}
@@ -115,7 +117,7 @@ function Doubts({ doubts, math, color }: { doubts: [string, string][]; math?: bo
       <div className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line">
         {doubts.map(([q, a], i) => (
           <div key={i} data-read-block data-read-text={`${q} ${a.replace(/[`*_#>]/g, "")}`}>
-            <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="flex w-full items-start gap-3 px-4 py-3 text-left text-[14.5px] font-medium transition hover:bg-white/[0.02]">
+            <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="flex w-full items-start gap-3 px-4 py-3 text-left text-[14.5px] font-medium transition hover:bg-text/[0.03]">
               <span className="flex-1">{q}</span><ChevronDown size={16} className={cn("mt-1 shrink-0 text-faint transition", open === i && "rotate-180")} />
             </button>
             <AnimatePresence initial={false}>
@@ -140,7 +142,7 @@ function Practice({ list, progress, title = "Practise it", extra = [] }: { list:
           const d = progress[c.id]?.status === "done";
           const diff = c.kind === "problem" ? (c.est <= 20 ? "E" : c.est <= 35 ? "M" : "H") : null;
           return (
-            <Link key={c.id} href={c.href} className="group flex items-center gap-3 px-5 py-3 transition hover:bg-white/[0.025]">
+            <Link key={c.id} href={c.href} className="group flex items-center gap-3 px-5 py-3 transition hover:bg-text/[0.035]">
               <span className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-full border", d ? "border-ok bg-ok text-ink" : "border-line")}>{d && <Check size={13} />}</span>
               <span className={cn("min-w-0 flex-1 truncate text-[14.5px] font-medium", d && "text-mute")}>{c.title}</span>
               {c.tier === 1 && <span className="hidden text-[11px] text-faint sm:block">core</span>}
@@ -151,7 +153,7 @@ function Practice({ list, progress, title = "Practise it", extra = [] }: { list:
         })}
         {extra.length > 0 && (
           <div>
-            <button onClick={() => setMore((m) => !m)} aria-expanded={more} className="flex w-full items-center gap-3 px-5 py-3 text-left text-[13.5px] text-mute transition hover:bg-white/[0.025] hover:text-text">
+            <button onClick={() => setMore((m) => !m)} aria-expanded={more} className="flex w-full items-center gap-3 px-5 py-3 text-left text-[13.5px] text-mute transition hover:bg-text/[0.035] hover:text-text">
               <Library size={15} /><span className="flex-1">{extra.length} {list.length ? "more " : ""}LeetCode problem{extra.length === 1 ? "" : "s"} with video walkthroughs <span className="text-faint">(outside the plan until you start one)</span></span><ChevronDown size={15} className={cn("transition", more && "rotate-180")} />
             </button>
             {more && (
@@ -219,7 +221,7 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
   }, [focus, t, mine]);
   const extras = useMemo(() => mine.filter((p) => p.extra && !p.company && !children.some((c) => c.id === p.id)).sort((a, b) => a.lc! - b.lc!), [mine, children]);
 
-  if (t && !item && (hidden.has(id) || hidden.has(t.chapter ?? ""))) return <Empty title="Not in your company focus">This page is about a company you haven&apos;t selected. <Link href="/settings#companies" className="text-accent underline">Change your company focus</Link> to see it.</Empty>;
+  if (t && !item && (hidden.has(id) || hidden.has(t.chapter ?? ""))) return <Empty title="Not in your company focus">This page is about a company you haven&apos;t selected. <Link href="/learn/settings#companies" className="text-accent underline">Change your company focus</Link> to see it.</Empty>;
   if (!t || !item) return <Empty title="Topic not found"><Link href="/learn" className="text-accent underline">Back to the map</Link></Empty>;
   const a = areaOf(t.area);
   const chapter = t.chapter ? topicById.get(t.chapter) : undefined;
@@ -237,30 +239,15 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
 
   return (
     <GlossaryArea area={t.area}>
-    <TreeLayout current={id}>
-    <article>
+    <ReadScope>
+    <TreeLayout current={id} opening={
+      <Opening read trail={[{ href: "/learn", label: "Journey" }, { href: `/learn#${t.area}`, label: a.name }, ...(chapter ? [{ href: `/learn/${chapter.id}`, label: chapter.title }] : [])]} title={t.title} sub={t.blurb} tall={isFolder ? 66 : 62}
+        meta={<><Pill className="border-line text-mute">{t.tier === 1 ? "Must know" : t.tier === 2 ? "Expected" : "Stretch"}</Pill>{isFolder ? <Pill className="border-line text-mute">{subs.length} pages, {fmtMin(chapterMinutes(t.id))}</Pill> : <Pill className="border-line text-mute">{fmtMin(t.est)}</Pill>}{done && <Pill color="var(--color-ok)"><Check size={13} />Completed</Pill>}</>}
+        actions={<>{canRevise && <div className="inline-flex rounded-xl border border-line bg-panel/80 p-1" role="tablist" aria-label="Learn or revise">{(["learn", "revise"] as const).map((m) => (
+          <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={cn("flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[14.5px] font-medium transition", mode === m ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{m === "learn" ? <BookOpen size={15} /> : <NotebookPen size={15} />}{m === "learn" ? "Learn" : "Revise"}</button>))}</div>}<ListenButton /></>} />}>
+    <article className="space-y-6">
      <ReadingProgress color={a.color} />
-     <ReadScope className="space-y-6">
       <TrailBar current={item.id} />
-      <div data-read-skip className="flex flex-wrap items-center gap-1.5 text-[13px] text-mute">
-        <Link href={`/learn#${t.area}`} className="inline-flex items-center gap-1.5 hover:text-text"><ArrowLeft size={14} />{a.name}</Link>
-        {chapter && <><span className="text-faint">/</span><Link href={`/learn/${chapter.id}`} className="hover:text-text">{chapter.title}</Link></>}
-      </div>
-      <header className="animate-rise">
-        <div data-read-skip className="mb-3 flex flex-wrap items-center gap-2"><AreaPill area={t.area} /><Pill className="border-line text-mute">{t.tier === 1 ? "Must know" : t.tier === 2 ? "Expected" : "Stretch"}</Pill>{isFolder ? <Pill className="border-line text-mute">{subs.length} pages · {fmtMin(chapterMinutes(t.id))}</Pill> : <Pill className="border-line text-mute">{fmtMin(t.est)}</Pill>}{done && <Pill color="var(--color-ok)"><Check size={12} />Completed</Pill>}<ListenButton className="ml-auto" /></div>
-        <h1 data-read-block data-read-kind="heading" data-read-title className="display text-3xl font-semibold sm:text-[2.5rem] sm:leading-[1.1]">{t.title}</h1>
-        <p data-read-block className="mt-3 text-[16px] leading-relaxed text-mute">{t.blurb}</p>
-        {canRevise && (
-          <div data-read-skip className="mt-4 inline-flex rounded-xl border border-line p-1" role="tablist" aria-label="Learn or revise">
-            {(["learn", "revise"] as const).map((m) => (
-              <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={cn("flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[13.5px] font-medium transition", mode === m ? "bg-panel2 text-text" : "text-mute hover:text-text")}>
-                {m === "learn" ? <BookOpen size={14} /> : <NotebookPen size={14} />}{m === "learn" ? "Learn" : "Revise"}
-              </button>
-            ))}
-          </div>
-        )}
-      </header>
-
       {mode === "revise" && canRevise ? <ReviseView t={t} item={item} /> : <>
       <section data-read-block className="card p-5">
         <div className="eyebrow flex items-center gap-1.5" style={{ color: a.color }}><Radar size={13} />Reach for this when</div>
@@ -350,15 +337,17 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
       {!isFolder && <div data-read-skip><RatingBar done={done} suggested={quizScore === null ? undefined : quizScore >= 100 ? 2 : quizScore >= 50 ? 1 : 0} onRate={(r) => complete(item, r, quizScore === null ? {} : { score: quizScore })} /></div>}
       </>}
 
+      <KeepPractising page={t.id} />
+
       <TrailNext current={item.id} />
 
       <nav data-read-skip data-read-next={next ? `/learn/${next.id}` : undefined} data-read-next-title={next?.title} className="flex justify-between gap-3 pt-2">
         {prev ? <Link href={`/learn/${prev.id}${mode === "revise" && (prev.revise || !subsOf(prev.id).length) ? "#revise" : ""}`} className="card card-hover min-w-0 flex-1 p-4"><div className="text-[11.5px] text-faint">Previous</div><div className="truncate text-sm font-semibold">{prev.title}</div></Link> : <span className="flex-1" />}
         {next ? <Link href={`/learn/${next.id}${mode === "revise" && (next.revise || !subsOf(next.id).length) ? "#revise" : ""}`} className="card card-hover min-w-0 flex-1 p-4 text-right"><div className="text-[11.5px] text-faint">Next</div><div className="truncate text-sm font-semibold">{next.title}</div></Link> : <span className="flex-1" />}
       </nav>
-     </ReadScope>
     </article>
     </TreeLayout>
+    </ReadScope>
     </GlossaryArea>
   );
 }

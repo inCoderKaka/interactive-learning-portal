@@ -92,7 +92,7 @@ export function Replay({ record, media, onRedo }: { record: SessionRecord; media
         <Button size="sm" variant="primary" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>{playing ? <Pause size={14} /> : <Play size={14} />}</Button>
         <span className="num w-24 font-mono text-[12.5px] text-mute">{fmtClock(Math.round(t / 1000))} / {fmtClock(Math.round(total / 1000))}</span>
         <div className="relative flex-1">
-          <input type="range" min={0} max={Math.max(1, total)} step={250} value={t} onChange={(e) => seek(+e.target.value)} aria-label="Position in the round" className="w-full accent-[var(--color-accent)]" />
+          <input type="range" min={0} max={Math.max(1, total)} step={250} value={t} onChange={(e) => seek(+e.target.value)} aria-label="Position in the round" className="w-full accent-accent" />
           <div className="pointer-events-none absolute inset-x-0 -bottom-1.5 h-2">
             {marks.filter((m) => m.kind !== "phase").map((m) => <span key={m.seq} title={m.label} className="absolute h-2 w-0.5 rounded" style={{ left: `${(m.t / Math.max(1, total)) * 100}%`, background: MARK_COLOR[m.kind] }} />)}
           </div>
@@ -108,7 +108,7 @@ export function Replay({ record, media, onRedo }: { record: SessionRecord; media
             const past = m.seq <= st.lastTurnSeq;
             return (
               <div key={m.seq} data-seq={m.seq} className={cn("group max-w-[92%] rounded-2xl px-3.5 py-2 text-[13.5px] leading-relaxed transition", m.me ? "ml-auto border border-accent/25 bg-accent/10" : "border border-line bg-panel2", !past && "opacity-40", m.seq === st.lastTurnSeq && "ring-1 ring-accent/50")}>
-                <div className="mb-0.5 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-wider text-faint">
+                <div className="mb-0.5 flex items-center gap-2 text-[10.5px] font-semibold text-faint">
                   <button onClick={() => seek(m.start)} className="hover:text-text">{fmtClock(Math.round(m.start / 1000))}</button>
                   {m.me ? "You" : record.persona.name}{m.origin && m.origin !== "reply" && <span className="text-warn">{m.origin}</span>}
                 </div>

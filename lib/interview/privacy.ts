@@ -14,7 +14,7 @@ export function localVoices(): SpeechSynthesisVoice[] {
 
 /** Why privacy mode cannot run here, or null. */
 export function privacyBlocker(s: Settings): string | null {
-  if (!providerReady(s, "local")) return "Privacy mode needs your own local model server (Settings → AI reviewer → local-server).";
+  if (!providerReady(s, "local")) return "Privacy mode needs your own local model server (Settings → AI → local-server).";
   if (typeof Worker === "undefined" || typeof WebAssembly === "undefined") return "This browser cannot run on-device speech recognition.";
   return null;
 }

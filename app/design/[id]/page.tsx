@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Compass, Eye, GitBranch, ListOrdered, Sparkles, TimerReset, TrendingUp } from "lucide-react";
+import { ArrowLeft, AlertTriangle, ArrowRight, BookOpen, Check, ChevronDown, Compass, Eye, GitBranch, ListOrdered, Sparkles, TimerReset, TrendingUp } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useItems, useStopwatch, useTrackTime } from "@/lib/hooks";
 import { aiReady, gradeStage } from "@/lib/ai";
@@ -20,7 +20,8 @@ import { interviewById, isUnlocked, missing, mockHref } from "@/lib/interviews";
 import { Mic } from "lucide-react";
 import { TrailBar, TrailNext } from "@/components/TodayTrail";
 import { ConfidencePick, FeedbackView, NeedAI, RatingBar, Spinner } from "@/components/Work";
-import { AreaPill, Button, Empty, Md, Pill, btnClass, cn, fmtClock, fmtMin } from "@/components/ui";
+import { Button, Empty, Md, Pill, btnClass, cn, fmtClock, fmtMin } from "@/components/ui";
+import { Opening } from "@/components/landscape/Opening";
 import type { Feedback } from "@/lib/types";
 
 const Loading = () => <div className="grid h-[420px] place-items-center text-sm text-faint animate-pulse-soft">Drawing the diagram…</div>;
@@ -99,37 +100,27 @@ export default function DesignPage() {
   const go = (n: number) => { save(); setStep(n); setErr(""); };
 
   return (
+    <div>
+    <Opening tall={56} title={d.title} trail={from ? [{ href: "/practice", label: "Practice" }, { href: from, label: "Back to where you were" }] : [{ href: "/learn", label: "Journey" }, { href: `/learn#${d.area}`, label: a.name }, ...(topic ? [{ href: `/learn/${topic.id}`, label: topic.title }] : [])]}
+      meta={<><Pill className="border-line text-mute">{d.tier === 1 ? "Must know" : d.tier === 2 ? "Expected" : "Stretch"}</Pill><Pill className="border-line text-mute">{fmtMin(d.est)}</Pill>{prog?.status === "done" && <Pill color="var(--color-ok)"><Check size={13} />Done</Pill>}</>}
+      actions={<>{interviewById.get(d.id) && <Link href={mockHref(d, from)} className={btnClass("primary")}><Mic size={16} />{(progressAll[d.id]?.mocks ?? 0) > 0 ? "Mock interview, another path" : "Mock interview on this"}</Link>}{topic && <Link href={`/learn/${topic.id}`} className={btnClass()}><BookOpen size={16} />Read the lesson</Link>}</>} />
     <div className="space-y-5">
       <TrailBar current={item.id} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href={from ?? (topic ? `/learn/${topic.id}` : "/learn")} className="inline-flex items-center gap-1.5 text-[13px] text-mute hover:text-text"><ArrowLeft size={14} />{from ? "Back to the course" : topic?.title ?? "Curriculum"}</Link>
+<span />
         <div className={cn("num flex h-9 items-center gap-2 rounded-xl border px-3 font-mono text-[13px]", sec > limit ? "border-bad/50 bg-bad/10 text-bad" : sec > limit * 0.75 ? "border-warn/50 text-warn" : "border-line text-mute")} title={`A real round gives you about ${d.est} minutes`}>
           <TimerReset size={14} />{fmtClock(sec)}<span className="text-faint">/ {fmtClock(limit)}</span>
           <button onClick={() => setSec(0)} className="text-faint hover:text-text" aria-label="Reset timer">↺</button>
         </div>
       </div>
 
-      <header className="card relative overflow-hidden p-6 animate-rise">
-        <div className="absolute -right-20 -top-20 h-56 w-56 rounded-full blur-3xl" style={{ background: `color-mix(in srgb, ${a.color} 14%, transparent)` }} />
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <AreaPill area={d.area} />
-          <Pill className="border-line text-mute">{d.tier === 1 ? "Must know" : d.tier === 2 ? "Expected" : "Stretch"}</Pill>
-          <Pill className="border-line text-mute">{fmtMin(d.est)}</Pill>
-          {d.extra && (!focus || companiesOfRef(d.id).some((c) => focus.has(c))) && <Pill className="border-line text-mute">Company question · practice only</Pill>}
-          {prog?.status === "done" && <Pill color="var(--color-ok)"><Check size={12} />Done</Pill>}
-          {avg !== null && <Pill color="var(--color-hld)">avg score {avg}</Pill>}
-        </div>
-        <h1 className="display text-2xl font-semibold sm:text-3xl">{d.title}</h1>
+      <section className="card p-6">
+        <div className="flex flex-wrap items-center gap-2">{avg !== null && <Pill color="var(--color-hld)">Average score {avg}</Pill>}{d.extra && (!focus || companiesOfRef(d.id).some((c) => focus.has(c))) && <Pill className="border-line text-mute">Company question, practice only</Pill>}</div>
         <AskedAt refId={d.id} className="mt-2" />
-        <p className="mt-3 max-w-3xl text-[15.5px] leading-relaxed text-[#d5d8e6]">{d.prompt}</p>
-        {interviewById.get(d.id) && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-accent/25 bg-accent/[0.04] p-3">
-            <Link href={mockHref(d, from)} className={btnClass("primary", "md")}><Mic size={15} />{(progressAll[d.id]?.mocks ?? 0) > 0 ? "Mock interview: explore another path" : "Start mock interview"}</Link>
-            <span className="min-w-0 flex-1 text-[13px] text-mute">{isUnlocked(d, progressAll) ? "The real thing: an AI interviewer, a whiteboard and a 45-minute clock. Or practise stage by stage below." : `You haven't finished ${missing(d, progressAll).length} page${missing(d, progressAll).length > 1 ? "s" : ""} this question needs yet. You can still try it, or practise stage by stage below.`}</span>
-          </div>
-        )}
+        <p className="mt-2 max-w-3xl text-[17px] leading-[28px]">{d.prompt}</p>
+        {interviewById.get(d.id) && !isUnlocked(d, progressAll) && <p className="mt-3 text-[14.5px] text-mute">{`You haven't finished ${missing(d, progressAll).length} page${missing(d, progressAll).length > 1 ? "s" : ""} this question needs yet. You can still try it.`}</p>}
         <div className="mt-4"><ConfidencePick value={conf} onChange={setConf} /></div>
-      </header>
+      </section>
 
       {(d.words || d.flow) && (
         <div className="grid gap-5 lg:grid-cols-2 items-start">
@@ -268,6 +259,7 @@ export default function DesignPage() {
       <RatingBar done={prog?.status === "done"} suggested={avg === null ? undefined : avg >= 90 ? 3 : avg >= 70 ? 2 : avg >= 45 ? 1 : 0}
         onRate={(r) => { save(); complete(item, r, { conf, time: (prog?.time ?? 0) + sec, ...(avg !== null ? { score: avg } : {}) }); }} />
       <TrailNext current={item.id} />
+    </div>
     </div>
   );
 }

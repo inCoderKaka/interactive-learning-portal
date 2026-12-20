@@ -37,17 +37,17 @@ export function RlRace() {
         <Predict q="Which limiter allows the most requests within the 10-second span around the boundary?" options={["Sliding log", "Fixed window", "Token bucket"]} answer={1} why="Its counter resets at 10 s, so 8 requests just before and 8 just after are both within 'their' window's limit." />
         <div className="overflow-x-auto rounded-xl border border-line bg-bg p-2">
           <svg viewBox={`0 0 ${W} ${res.length * 34 + 26}`} style={{ width: "100%", minWidth: 540 }} role="img" aria-label="Accepted and rejected requests per rate limiter">
-            {[0, 10, 20, 30].map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={6} y2={res.length * 34 + 8} stroke="#262b3d" strokeDasharray={t % 10 === 0 ? "3 3" : undefined} /><text x={x(t)} y={res.length * 34 + 20} textAnchor="middle" className="fill-[#5d637c] text-[9px]">{t} s</text></g>)}
+            {[0, 10, 20, 30].map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={6} y2={res.length * 34 + 8} stroke="var(--color-line2)" strokeDasharray={t % 10 === 0 ? "3 3" : undefined} /><text x={x(t)} y={res.length * 34 + 20} textAnchor="middle" className="fill-faint text-[9px]">{t} s</text></g>)}
             {res.map((a, i) => {
               const y = 22 + i * 34, acc = a.r.filter((r) => r.ok).map((r) => r.sentAt ?? r.at);
               return (
                 <g key={a.k}>
-                  <text x={4} y={y + 3} className="fill-[#e9ebf4] text-[10.5px] font-semibold">{a.name}</text>
-                  <text x={4} y={y + 15} className="fill-[#5d637c] text-[9px]">max in any 10 s: {maxIn(acc)} · rejected {a.r.filter((r) => !r.ok).length}</text>
+                  <text x={4} y={y + 3} className="fill-text text-[10.5px] font-semibold">{a.name}</text>
+                  <text x={4} y={y + 15} className="fill-faint text-[9px]">max in any 10 s: {maxIn(acc)} · rejected {a.r.filter((r) => !r.ok).length}</text>
                   {a.r.map((r, k) => (
                     <g key={k}>
-                      {r.sentAt !== undefined && r.sentAt > r.at + 0.05 && <line x1={x(r.at)} x2={x(r.sentAt)} y1={y + 6 - (k % 3) * 3} y2={y + 6 - (k % 3) * 3} stroke="#7aa7ff" strokeOpacity={0.6} />}
-                      <circle cx={x(r.at)} cy={y} r={3} fill={r.ok ? "#5be49b" : "#ff6b6b"} />
+                      {r.sentAt !== undefined && r.sentAt > r.at + 0.05 && <line x1={x(r.at)} x2={x(r.sentAt)} y1={y + 6 - (k % 3) * 3} y2={y + 6 - (k % 3) * 3} stroke="var(--color-hld)" strokeOpacity={0.6} />}
+                      <circle cx={x(r.at)} cy={y} r={3} fill={r.ok ? "var(--color-ok)" : "var(--color-bad)"} />
                     </g>
                   ))}
                 </g>

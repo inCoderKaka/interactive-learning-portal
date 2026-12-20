@@ -43,7 +43,7 @@ export function payload(facts: Fact[], resumes: { id: string; title: string; fil
   const edu = act.find((f) => f.section === "education")?.data as SectionData["education"] | undefined;
   return {
     v: 1,
-    remember: opts.remember, // Settings → Career → "Remember typed answers"
+    remember: opts.remember, // Career settings → Apply Helper
     basics: { name: field("basics", "name"), email: field("basics", "email"), phone: field("basics", "phone"), location: field("basics", "location"), headline: field("basics", "headline") },
     apply: Object.fromEntries(["notice", "currentCtc", "expectedCtc", "workAuth", "relocate", "locations"].map((k) => [k, field("apply", k)])),
     links: { linkedin: links.find((l) => /linkedin/i.test(l.url))?.url ?? "", github: links.find((l) => /github/i.test(l.url))?.url ?? "", website: links.find((l) => !/linkedin|github/i.test(l.url))?.url ?? "" },

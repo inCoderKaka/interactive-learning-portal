@@ -81,7 +81,7 @@ function Checks({ checks }: { checks: ProfileCheck[] }) {
             <div className="flex items-start gap-2.5">
               <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", c.level === "good" ? "bg-ok" : c.level === "warn" ? "bg-warn" : "bg-bad")} />
               <div className="min-w-0 flex-1">
-                <div className="text-[11px] uppercase tracking-wider text-faint">{c.section}</div>
+                <div className="text-[11px] text-faint">{c.section}</div>
                 <div className="text-[13.5px] font-medium">{c.title}</div>
                 <div className="text-[12.5px] text-mute">{c.detail}</div>
                 {c.fix?.map((f) => (
@@ -190,7 +190,7 @@ function GithubView({ keywords }: { keywords: Keyword[] }) {
       <section className="card grid content-start gap-3 p-4">
         <h3 className="font-medium">Your GitHub</h3>
         <p className="text-[12.5px] text-mute">{snap.repos.length ? `${snap.repos.length} repos from your GitHub import in My details.` : "Import your GitHub in My details first."}</p>
-        <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" className="accent-[var(--color-accent)]" checked={snap.readme} onChange={(e) => saveProfile({ id: "github", github: { ...snap, readme: e.target.checked } } as OnlineProfile)} />I have a profile README</label>
+        <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" className="accent-accent" checked={snap.readme} onChange={(e) => saveProfile({ id: "github", github: { ...snap, readme: e.target.checked } } as OnlineProfile)} />I have a profile README</label>
       </section>
       <Checks checks={checks} />
     </div>

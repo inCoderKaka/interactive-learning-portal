@@ -29,7 +29,7 @@ export function DesignPanel({ content, set }: { content: ResumeContent; set: (c:
         <h3 className="eyebrow">{content.pinned || content.design ? "Or an Ascent template" : "Template"}</h3>
         <div className="grid grid-cols-2 gap-2">
           {TEMPLATES.map((t) => (
-            <button key={t.id} onClick={() => upd({}, t.id)} className={cn("rounded-xl border px-3 py-2.5 text-left transition", content.template === t.id && !content.render ? "border-accent/60 bg-accent/10" : "border-line hover:border-[#3a4160]")}>
+            <button key={t.id} onClick={() => upd({}, t.id)} className={cn("rounded-xl border px-3 py-2.5 text-left transition", content.template === t.id && !content.render ? "border-accent/60 bg-accent/10" : "border-line hover:border-line2")}>
               <span className="block text-sm font-medium">{t.name}</span><span className="text-[11.5px] text-mute">{t.hint}</span>
             </button>
           ))}
@@ -38,7 +38,7 @@ export function DesignPanel({ content, set }: { content: ResumeContent; set: (c:
       </section>
       <section className="grid gap-2">
         <h3 className="eyebrow">Text size · {st.size} pt</h3>
-        <input type="range" min={9} max={12} step={0.5} value={st.size} onChange={(e) => upd({ size: Number(e.target.value) })} className="accent-[var(--color-accent)]" />
+        <input type="range" min={9} max={12} step={0.5} value={st.size} onChange={(e) => upd({ size: Number(e.target.value) })} className="accent-accent" />
       </section>
       <section className="grid gap-2">
         <h3 className="eyebrow">Margins</h3>
@@ -171,7 +171,7 @@ export function AtsPanel({ pdf }: { pdf: Uint8Array | null }) {
         <p className="mb-2 text-[12px] text-faint">The plain text read from your PDF, in reading order. If it reads in the right order here, a parser can follow it.</p>
         <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-panel2 p-3 font-mono text-[11.5px] leading-relaxed text-mute">{res.text}</pre>
       </section>
-      <p className="text-[12px] text-faint">A guide, not a guarantee: each company&apos;s system differs. Keyword coverage for a job is in Career → Applications, on the job. Turn rules on or off, or change their limits, in <a href="/settings#career" className="text-accent hover:underline">Settings → Career</a>.</p>
+      <p className="text-[12px] text-faint">A guide, not a guarantee: each company&apos;s system differs. Keyword coverage for a job is in Career → Applications, on the job. Turn rules on or off, or change their limits, in <a href="/career/settings#ats" className="text-accent hover:underline">Career settings</a>.</p>
     </div>
   );
 }
@@ -211,7 +211,7 @@ export function BaseUpdatesPanel({ docId }: { docId: string }) {
               </>
             ) : (
               <label className="flex cursor-pointer items-center gap-2 text-[13px]">
-                <input type="checkbox" className="accent-[var(--color-accent)]" checked={take[c.key] !== false} onChange={(e) => setTake({ ...take, [c.key]: e.target.checked })} />
+                <input type="checkbox" className="accent-accent" checked={take[c.key] !== false} onChange={(e) => setTake({ ...take, [c.key]: e.target.checked })} />
                 {c.label} <span className="text-[11.5px] text-faint">({c.sectionTitle})</span>
               </label>
             )}

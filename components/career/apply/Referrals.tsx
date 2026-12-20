@@ -175,8 +175,8 @@ function ImportPeople({ list, done }: { list: Connection[]; done: () => void }) 
       <input aria-label="Find a person or company" className={inputClass} placeholder="Find a person or company" value={q} onChange={(e) => setQ(e.target.value)} />
       <ul className="grid max-h-[55vh] gap-0.5 overflow-y-auto">
         {rows.slice(0, 300).map(({ c, i, mine }) => (
-          <li key={i}><label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] hover:bg-white/[0.03]">
-            <input type="checkbox" checked={picked.has(i)} onChange={(e) => { const n = new Set(picked); if (e.target.checked) n.add(i); else n.delete(i); setPicked(n); }} className="accent-[var(--color-accent)]" />
+          <li key={i}><label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] hover:bg-text/[0.03]">
+            <input type="checkbox" checked={picked.has(i)} onChange={(e) => { const n = new Set(picked); if (e.target.checked) n.add(i); else n.delete(i); setPicked(n); }} className="accent-accent" />
             <span className="min-w-0 flex-1 truncate"><b className="font-medium">{c.first} {c.last}</b> <span className="text-mute">· {c.position ? `${c.position}, ` : ""}{c.company}</span></span>
             {mine && <span className="text-[11px] text-accent">you&apos;re interested</span>}
           </label></li>

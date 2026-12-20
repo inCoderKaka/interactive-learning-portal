@@ -99,13 +99,13 @@ export function TrailBar({ current, className }: { current?: string; className?:
               const me = i === t.idx;
               return (
                 <li key={s.item.id}>
-                  <Link href={s.href} title={s.reason} onClick={() => setOpen(false)} className={cn("group flex items-center gap-3 px-4 py-2.5 transition hover:bg-white/[0.025]", me && "bg-accent/[0.05]")}>
+                  <Link href={s.href} title={s.reason} onClick={() => setOpen(false)} className={cn("group flex items-center gap-3 px-4 py-2.5 transition hover:bg-text/[0.035]", me && "bg-accent/[0.05]")}>
                     <span className={cn("num grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[11px] font-semibold", s.done ? "border-ok bg-ok text-ink" : me ? "border-accent text-accent" : "border-line text-faint")}>{s.done ? <Check size={12} /> : i + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className={cn("block truncate text-[13.5px] font-medium", s.done && "text-mute line-through decoration-faint")}>{s.title}</span>
                       <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-faint"><span className="h-1.5 w-1.5 rounded-full" style={{ background: a.color }} />{a.short} · {kindLabel(s.item.kind)} · {fmtMin(s.item.est)}</span>
                     </span>
-                    {me ? <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-accent"><MapPin size={12} />You are here</span> : <ArrowRight size={14} className="shrink-0 text-faint transition group-hover:translate-x-0.5 group-hover:text-accent" />}
+                    {me ? <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-accent"><MapPin size={12} />You are here</span> : <ArrowRight size={14} className="shrink-0 text-faint transition group-hover:translate-x-0.5 group-hover:text-accent" />}
                   </Link>
                 </li>
               );

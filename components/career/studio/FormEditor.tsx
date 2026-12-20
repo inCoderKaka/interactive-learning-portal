@@ -106,8 +106,8 @@ function SectionCard({ s, facts, onMove, onChange, onRemove, first, last, onAi }
               </div>
             );
             return (
-              <div key={it.id} className={cn("group flex items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]", it.hidden && "opacity-50")}>
-                <input type="checkbox" aria-label="Include in this resume" className="mt-1 accent-[var(--color-accent)]" checked={!it.hidden} onChange={() => setItems(s.items.map((x) => (x.id === it.id ? { ...x, hidden: !x.hidden } : x)))} />
+              <div key={it.id} className={cn("group flex items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-text/[0.03]", it.hidden && "opacity-50")}>
+                <input type="checkbox" aria-label="Include in this resume" className="mt-1 accent-accent" checked={!it.hidden} onChange={() => setItems(s.items.map((x) => (x.id === it.id ? { ...x, hidden: !x.hidden } : x)))} />
                 <div className="min-w-0 flex-1">
                   <div className="text-[13.5px] [overflow-wrap:anywhere]">{s.kind === "summary" ? (it.data as { text: string }).text.slice(0, 140) : titleOf(s.kind as FactSection, it.data) || "(untitled)"}</div>
                   {changed && <button className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] text-hld hover:underline" onClick={() => setItems(s.items.map((x) => (x.id === it.id ? { ...x, data: structuredClone(cur!.data), factId: cur!.id } as ResumeItem : x)))}><RefreshCw size={11} />Updated in My details: use the update</button>}

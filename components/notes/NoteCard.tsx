@@ -56,7 +56,7 @@ export function VerifyBadge({ v }: { v: PortalNote["verify"] }) {
 export function WebAdditions({ web }: { web: NonNullable<PortalNote["web"]> }) {
   return (
     <div className="rounded-xl border border-hld/25 bg-hld/[0.05] p-3">
-      <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-hld"><Sparkles size={11} />From the web</div>
+      <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-hld"><Sparkles size={11} />From the web</div>
       {web.md && <Md className="note-md text-[13px] leading-relaxed">{web.md}</Md>}
       {!!web.corrections?.length && (
         <ul className="mt-2 space-y-1.5">
@@ -128,7 +128,7 @@ export function NoteCard({ n, showWhere = true, collapsible = false, defaultOpen
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
               <div className="mt-2.5 space-y-2.5">
                 {n.sel && (
-                  <blockquote className="rounded-lg border-l-2 bg-white/[0.02] px-3 py-2 text-[13px] leading-relaxed text-mute" style={{ borderColor: color }}>
+                  <blockquote className="rounded-lg border-l-2 bg-text/[0.03] px-3 py-2 text-[13px] leading-relaxed text-mute" style={{ borderColor: color }}>
                     {n.sel.text.replace(/\s+/g, " ").trim()}
                     {n.sel.changed && <span title="The article changed and this passage can't be found any more. Your note is kept." className="ml-2 inline-flex items-center gap-1 rounded-full bg-warn/10 px-1.5 py-0.5 align-middle text-[10.5px] font-medium text-warn"><AlertTriangle size={10} />Passage changed</span>}
                   </blockquote>
@@ -145,10 +145,10 @@ export function NoteCard({ n, showWhere = true, collapsible = false, defaultOpen
                 <span>{n.kind === "imported" && n.src ? `From “${n.src.doc}”${n.src.path.length ? ` · ${n.src.path.join(" › ")}` : ""}` : `Edited ${ago(n.updated)}`}</span>
                 <span className="ml-auto flex items-center gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                   {n.deleted ? (
-                    <button onClick={() => restore(n.id)} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-white/5 hover:text-text"><RotateCcw size={12} />Restore</button>
+                    <button onClick={() => restore(n.id)} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-text/5 hover:text-text"><RotateCcw size={12} />Restore</button>
                   ) : (<>
-                    {showWhere && <button onClick={go} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-white/5 hover:text-text"><ArrowUpRight size={12} />{n.kind === "adhoc" ? "Open on page" : n.kind === "selection" ? "Show passage" : n.topic ? "Open in article" : "Open"}</button>}
-                    <button onClick={() => { setOpen(true); setEditing(true); }} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-white/5 hover:text-text"><Pencil size={12} />Edit</button>
+                    {showWhere && <button onClick={go} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-text/5 hover:text-text"><ArrowUpRight size={12} />{n.kind === "adhoc" ? "Open on page" : n.kind === "selection" ? "Show passage" : n.topic ? "Open in article" : "Open"}</button>}
+                    <button onClick={() => { setOpen(true); setEditing(true); }} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-text/5 hover:text-text"><Pencil size={12} />Edit</button>
                     <button onClick={() => remove(n.id)} aria-label="Delete note" className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-bad/10 hover:text-bad"><Trash2 size={12} /></button>
                   </>)}
                 </span>

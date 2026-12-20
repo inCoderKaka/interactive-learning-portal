@@ -45,7 +45,7 @@ async function ensureLocalRecognition(lang: string, status: (s: string) => void)
 
 function webSpeechStt(lang: string, onText: (finalText: string, interim: string) => void, onError: (e: Error) => void, local = false): Stt {
   const Ctor = speechRecognition();
-  if (!Ctor) throw new Error("This browser has no built-in speech recognition. Use Chrome or Edge, or choose OpenAI speech-to-text in Settings → Developer mode.");
+  if (!Ctor) throw new Error("This browser has no built-in speech recognition. Use Chrome or Edge, or choose OpenAI speech-to-text in Learn settings → Mock interview voice.");
   const rec = new Ctor();
   if (local) (rec as unknown as { processLocally: boolean }).processLocally = true;
   rec.continuous = true;

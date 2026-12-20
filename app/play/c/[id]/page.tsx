@@ -71,7 +71,7 @@ export default function ChallengePage() {
           <ol className="space-y-1">
             {results.map((r, i) => (
               <li key={`${r.user_id ?? r.display_name}-${r.created_at}`} className={cn("flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px]", user && r.user_id === user.id && "bg-accent/10")}>
-                <span className="num w-5 text-center text-[12px] text-faint">{i < 3 ? <Medal size={14} style={{ color: ["#f5c84b", "#c3cbd9", "#d08b5b"][i] }} /> : i + 1}</span>
+                <span className="num w-5 text-center text-[12px] text-faint">{i < 3 ? <Medal size={14} style={{ color: ["var(--color-warn)", "var(--color-text)", "#d08b5b"][i] }} /> : i + 1}</span>
                 <span className="min-w-0 flex-1 truncate">{r.display_name ?? ANON}{sender === r && <span className="text-faint"> (sender)</span>}{user && r.user_id === user.id && <span className="text-faint"> (you)</span>}</span>
                 <span className="num font-semibold">{r.score}/{r.total}</span><span className="num w-12 text-right text-[11.5px] text-faint">{fmtMs(r.ms)}</span>
               </li>

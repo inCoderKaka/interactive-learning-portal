@@ -19,7 +19,7 @@ export type TaskId =
   | "career.followup" | "career.review" | "career.outreach"
   | "profile.mistakes" | "portfolio.plan" | "portfolio.section" | "portfolio.stats" | "portfolio.summary";
 
-/** The parts of the site AI works in. Each has its own preset (Settings → AI), so you can, say, keep the live
+/** The parts of the site AI works in. Each has its own preset (Learn settings and Career settings), so you can, say, keep the live
  *  interview fast and cheap while scorecards get the best model. */
 export type AiSectionId = "mock-live" | "mock-feedback" | "practice" | "lessons" | "notes" | "career-details" | "career-apply" | "portfolio" | "profile";
 
@@ -145,11 +145,14 @@ export const AI_SECTIONS: AiSection[] = [
     } },
 ];
 
+const IN_CAREER = new Set<AiSectionId>(["career-details", "career-apply", "portfolio"]);
+/** the parts of the site in Learn, or in Career */
+export const partsOf = (place: "learn" | "career") => AI_SECTIONS.filter((s) => IN_CAREER.has(s.id) === (place === "career"));
 const SECTION_OF = new Map(TASKS.map((t) => [t.id, t.section]));
 export const sectionOf = (t: TaskId): AiSectionId => SECTION_OF.get(t) ?? "mock-live";
 export const tasksIn = (id: AiSectionId) => TASKS.filter((t) => t.section === id);
 
-/** "" = the model chosen in Settings → AI reviewer. Tiers resolve per provider. */
+/** "" = the model chosen in Settings → AI. Tiers resolve per provider. */
 export type ModelChoice = "" | "tier:small" | "tier:strong" | string;
 
 export interface TaskProfile {

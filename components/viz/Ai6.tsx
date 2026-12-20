@@ -6,12 +6,12 @@ import { Pause, Play, RotateCcw, StepBack, StepForward } from "lucide-react";
 import { Button, cn } from "../ui";
 import { AI, Chips, Frame, Slider, Stat, fmtBig, gauss, pct, rand } from "./ai-kit";
 
-const LIME = "#c8f547";
-const MUTE = "#5d637c";
-const GRID = "#2a2f44";
-const RED = "#ff8fa3";
-const BLUE = "#7cc4ff";
-const AMBER = "#f5b547";
+const LIME = "var(--color-lime)";
+const MUTE = "var(--color-faint)";
+const GRID = "var(--color-line2)";
+const RED = "var(--color-craft)";
+const BLUE = "var(--color-hld)";
+const AMBER = "var(--color-warn)";
 const sig = (z: number) => 1 / (1 + Math.exp(-z));
 
 function useTicker(on: boolean, ms: number, f: () => void) {
@@ -19,7 +19,7 @@ function useTicker(on: boolean, ms: number, f: () => void) {
   ref.current = f;
   useEffect(() => { if (!on) return; const t = setInterval(() => ref.current(), ms); return () => clearInterval(t); }, [on, ms]);
 }
-const heat = (v: number) => `color-mix(in srgb, var(--color-ai) ${Math.round(Math.max(0, Math.min(1, v)) * 100)}%, #141826)`;
+const heat = (v: number) => `color-mix(in srgb, var(--color-ai) ${Math.round(Math.max(0, Math.min(1, v)) * 100)}%, var(--color-panel2))`;
 
 // ---------- contrastive batch ----------
 
@@ -300,7 +300,7 @@ function CausalMask() {
       </div>
       <table className="mt-3 border-separate border-spacing-1 text-center text-[11.5px]">
         <thead><tr><th />{WORDS.map((x, j) => <th key={j} className="w-14 font-normal text-faint">{x}</th>)}</tr></thead>
-        <tbody>{WORDS.map((x, i) => <tr key={i} onClick={() => setRow(i)} className="cursor-pointer"><td className={cn("pr-2 text-right", row === i ? "text-text" : "text-faint")}>{x}</td>{WORDS.map((_, j) => <td key={j} className="h-7 rounded" style={{ background: allowed(i, j) ? (row === i ? LIME : AI) : "#171b29", opacity: allowed(i, j) ? (row === i ? 0.9 : 0.55) : 1 }} />)}</tr>)}</tbody>
+        <tbody>{WORDS.map((x, i) => <tr key={i} onClick={() => setRow(i)} className="cursor-pointer"><td className={cn("pr-2 text-right", row === i ? "text-text" : "text-faint")}>{x}</td>{WORDS.map((_, j) => <td key={j} className="h-7 rounded" style={{ background: allowed(i, j) ? (row === i ? LIME : AI) : "var(--color-panel2)", opacity: allowed(i, j) ? (row === i ? 0.9 : 0.55) : 1 }} />)}</tr>)}</tbody>
       </table>
       <p className="mt-2 text-[13px] text-mute">“{WORDS[row]}” can attend to: {WORDS.filter((_, j) => allowed(row, j)).join(", ") || "nothing (a fully masked row needs special handling)"}.</p>
       <div className="mt-2 grid grid-cols-2 gap-2"><Stat k="Allowed pairs" v={`${WORDS.reduce((a, _, i) => a + WORDS.filter((__, j) => allowed(i, j)).length, 0)} / ${n * n}`} /><Stat k="Cost grows as" v={mode === "window" ? "n · w" : "n²"} tone={AI} /></div>
@@ -395,7 +395,7 @@ function Rope() {
 function TransformerFamilies() {
   const [fam, setFam] = useState<"enc" | "dec" | "encdec">("dec");
   const N = 6;
-  const grid = (f: (i: number, j: number) => boolean, label: string, col: string) => <div><div className="mb-1 text-[11px] text-faint">{label}</div><div className="grid w-fit grid-cols-6 gap-0.5">{Array.from({ length: N * N }, (_, x) => <div key={x} className="h-5 w-5 rounded-sm" style={{ background: f(Math.floor(x / N), x % N) ? col : "#171b29" }} />)}</div></div>;
+  const grid = (f: (i: number, j: number) => boolean, label: string, col: string) => <div><div className="mb-1 text-[11px] text-faint">{label}</div><div className="grid w-fit grid-cols-6 gap-0.5">{Array.from({ length: N * N }, (_, x) => <div key={x} className="h-5 w-5 rounded-sm" style={{ background: f(Math.floor(x / N), x % N) ? col : "var(--color-panel2)" }} />)}</div></div>;
   const info = {
     enc: { ex: "The [MASK] sat on the mat → predict “cat” using both sides", use: "Classification, embeddings, search, reranking", names: "BERT, RoBERTa, DeBERTa" },
     dec: { ex: "The cat sat on the → predict “mat” from the left only", use: "Generation, chat, code, reasoning, in-context learning", names: "GPT, Llama, Gemini, Claude" },

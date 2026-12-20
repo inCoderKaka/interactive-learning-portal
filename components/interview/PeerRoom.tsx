@@ -107,16 +107,16 @@ export function PeerRoom({ settings, custom, progress, kind, onSaved, onLeave }:
           <label className="block text-[13px] text-mute">Length: {minutes} min<input type="range" min={15} max={60} step={5} value={minutes} onChange={(e) => setMinutes(+e.target.value)} className="mt-3 w-full" /></label>
         </div>
       )}
-      <label className="flex cursor-pointer items-start gap-2 text-[13px] text-mute"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-[var(--color-accent)]" />{CONSENT_TEXT}</label>
+      <label className="flex cursor-pointer items-start gap-2 text-[13px] text-mute"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-accent" />{CONSENT_TEXT}</label>
       {err && <p role="alert" className="text-[13px] text-bad">{err}</p>}
       <div className="flex flex-wrap items-end gap-3">
         <Button variant="primary" disabled={!consent || !name.trim()} onClick={() => void go(true)}>Create a room</Button>
         <span className="text-[12.5px] text-faint">or</span>
-        <input value={joinCode} onChange={(e) => setJoinCode(e.target.value)} placeholder="Room code" aria-label="Room code" className="h-9 w-36 rounded-lg border border-line bg-bg px-3 font-mono text-sm uppercase tracking-widest outline-none focus:border-accent/60" />
+        <input value={joinCode} onChange={(e) => setJoinCode(e.target.value)} placeholder="Room code" aria-label="Room code" className="h-9 w-36 rounded-lg border border-line bg-bg px-3 font-mono text-sm outline-none focus:border-accent/60" />
         <Button disabled={!consent || !name.trim() || !joinCode.trim()} onClick={() => void go(false)}>Join</Button>
         <Button variant="ghost" onClick={onLeave}>Back</Button>
       </div>
-      <p className="text-[12px] text-faint">Most networks connect directly. If yours blocks it, add a TURN relay in Settings → Voice and AI quality.</p>
+      <p className="text-[12px] text-faint">Most networks connect directly. If yours blocks it, add a TURN relay in Learn settings → Mock interview voice.</p>
     </section>
   );
 
@@ -176,7 +176,7 @@ export function PeerRoom({ settings, custom, progress, kind, onSaved, onLeave }:
           <section className="card flex h-[600px] flex-col overflow-hidden">
             <div className="flex-1 space-y-2.5 overflow-y-auto p-4" aria-live="polite">
               {role === "candidate" && v.presented && <div className="rounded-xl border border-hld/30 bg-hld/5 p-3 text-[13.5px]"><div className="eyebrow mb-1">The question</div>{v.presented}</div>}
-              {v.lines.map((l) => <div key={l.seq} className={cn("max-w-[90%] rounded-2xl px-3.5 py-2 text-[13.5px] leading-relaxed", l.role === role ? "ml-auto border border-accent/25 bg-accent/10" : "border border-line bg-panel2")}><div className="mb-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-faint">{l.role === role ? "You" : v.peerName}</div>{l.text}</div>)}
+              {v.lines.map((l) => <div key={l.seq} className={cn("max-w-[90%] rounded-2xl px-3.5 py-2 text-[13.5px] leading-relaxed", l.role === role ? "ml-auto border border-accent/25 bg-accent/10" : "border border-line bg-panel2")}><div className="mb-0.5 text-[10.5px] font-semibold text-faint">{l.role === role ? "You" : v.peerName}</div>{l.text}</div>)}
               {(["interviewer", "candidate"] as const).map((r) => v.partial[r] ? <div key={r} className={cn("max-w-[90%] rounded-2xl border border-dashed px-3.5 py-2 text-[13.5px] italic text-mute", r === role ? "ml-auto border-accent/30" : "border-line")}>{v.partial[r]}</div> : null)}
             </div>
             <div className="border-t border-line p-3">

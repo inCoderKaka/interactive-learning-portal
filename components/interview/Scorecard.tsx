@@ -40,7 +40,7 @@ export function ScorecardView({ r }: { r: SessionRecord }) {
         <div className="min-w-0 flex-1">
           <div className="eyebrow">Hiring-committee packet · {r.question.title}{r.picked && " · practice pick"}</div>
           <div className="display mt-1 text-2xl font-semibold" style={{ color }}>{DECISION_LABEL[c.decision]}</div>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-[#d5d8e6]">{c.summary}</p>
+          <p className="mt-1 text-[13.5px] leading-relaxed text-text">{c.summary}</p>
         </div>
         <div className="text-right text-[12.5px] text-mute">
           {c.level && <div>Supports <b className="text-text">{c.level}</b> (bar {r.cfg.level})</div>}
@@ -55,7 +55,7 @@ export function ScorecardView({ r }: { r: SessionRecord }) {
         </div>
 
         {gap !== null && (
-          <div className={cn("flex items-start gap-2.5 rounded-xl border p-3 text-[13px]", gap === 0 ? "border-ok/30 bg-ok/5 text-ok" : "border-hld/30 bg-hld/5 text-[#cfe0ff]")}>
+          <div className={cn("flex items-start gap-2.5 rounded-xl border p-3 text-[13px]", gap === 0 ? "border-ok/30 bg-ok/5 text-ok" : "border-hld/30 bg-hld/5 text-text")}>
             <Gauge size={16} className="mt-0.5 shrink-0" />
             <span>You predicted <b>{DECISION_LABEL[r.predicted!]}</b>. {gap === 0 ? "Exactly right: you read the room well." : gap > 0 ? `You rated yourself ${gap} step${gap > 1 ? "s" : ""} higher than the committee. Candidates who overrate themselves stop preparing too early.` : `You rated yourself ${-gap} step${gap < -1 ? "s" : ""} lower than the committee. You are doing better than you think.`}</span>
           </div>
@@ -83,8 +83,8 @@ export function ScorecardView({ r }: { r: SessionRecord }) {
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
-          {c.strengths.length > 0 && <div><div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-ok"><Check size={13} />What worked</div><ul className="space-y-1.5 text-[13.5px] leading-relaxed">{c.strengths.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
-          {c.improvements.length > 0 && <div><div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-hld"><Lightbulb size={13} />Do this next time</div><ul className="space-y-1.5 text-[13.5px] leading-relaxed">{c.improvements.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
+          {c.strengths.length > 0 && <div><div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-ok"><Check size={13} />What worked</div><ul className="space-y-1.5 text-[13.5px] leading-relaxed">{c.strengths.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
+          {c.improvements.length > 0 && <div><div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-hld"><Lightbulb size={13} />Do this next time</div><ul className="space-y-1.5 text-[13.5px] leading-relaxed">{c.improvements.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
         </div>
         {(c.curveballs.length > 0 || r.hints > 0) && (
           <div className="space-y-1.5 text-[13px] text-mute">

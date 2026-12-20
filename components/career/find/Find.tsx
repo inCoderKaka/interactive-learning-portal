@@ -224,8 +224,8 @@ function Actions({ i, big }: { i: Item; big?: boolean }) {
         <Menu label="Skip or snooze" align="right" button={() => <span className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[12.5px] text-faint hover:text-text"><X size={13} />Skip</span>}>
           {(close) => (
             <>
-              {SKIP_REASONS.map((r) => <button key={r} role="menuitem" onClick={() => { close(); saveLead({ ...i.lead!, status: "skipped", skipReason: r }); toast(`Skipped: ${i.company}`, () => saveLead(i.lead!)); }} className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[13px] hover:bg-white/5">{r}</button>)}
-              <button role="menuitem" onClick={() => { close(); snooze(); }} className="flex w-full items-center gap-1.5 rounded-lg border-t border-line px-2.5 py-1.5 text-left text-[13px] hover:bg-white/5"><Clock size={12} />Snooze 3 days</button>
+              {SKIP_REASONS.map((r) => <button key={r} role="menuitem" onClick={() => { close(); saveLead({ ...i.lead!, status: "skipped", skipReason: r }); toast(`Skipped: ${i.company}`, () => saveLead(i.lead!)); }} className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[13px] hover:bg-text/5">{r}</button>)}
+              <button role="menuitem" onClick={() => { close(); snooze(); }} className="flex w-full items-center gap-1.5 rounded-lg border-t border-line px-2.5 py-1.5 text-left text-[13px] hover:bg-text/5"><Clock size={12} />Snooze 3 days</button>
             </>
           )}
         </Menu>
@@ -265,7 +265,7 @@ function PickCard({ i, today }: { i: Item; today: string }) {
 function QueueRow({ i, today }: { i: Item; today: string }) {
   const cfg = useCareerConfig();
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3.5 py-2.5 hover:bg-white/[0.02]">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3.5 py-2.5 hover:bg-text/[0.03]">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2 text-[13.5px]"><b className="font-medium">{i.company}</b><span className="truncate text-mute">{i.role}</span>{i.job && <StatePill s={cfg.states.find((s) => s.group === "saved")} />}</div>
         <Meta i={i} today={today} />
@@ -332,7 +332,7 @@ function Searches() {
           <div className="flex gap-1 rounded-lg border border-line p-1" role="radiogroup" aria-label="Posted within">
             {([[1, "Past 24 hours"], [7, "Past week"], [30, "Past month"]] as const).map(([d, l]) => <button key={d} role="radio" aria-checked={f.days === d} onClick={() => set({ days: d })} className={cn("rounded-md px-2 py-0.5", f.days === d ? "bg-panel2 text-text" : "hover:text-text")}>{l}</button>)}
           </div>
-          <label className="flex items-center gap-1.5"><input type="checkbox" checked={f.easyApply} onChange={(e) => set({ easyApply: e.target.checked })} className="accent-[var(--color-accent)]" />LinkedIn Easy Apply only</label>
+          <label className="flex items-center gap-1.5"><input type="checkbox" checked={f.easyApply} onChange={(e) => set({ easyApply: e.target.checked })} className="accent-accent" />LinkedIn Easy Apply only</label>
         </div>
       </section>
 
@@ -392,7 +392,7 @@ function Companies() {
         <div className="flex flex-wrap gap-1 rounded-lg border border-line p-1 text-[12.5px]">
           {([["following", `Following ${f.follow.length}`], ["all", "All"], ...(Object.entries(CAT_LABEL) as [CompanyCat, string][])] as [string, string][]).map(([v, l]) => <button key={v} onClick={() => setCat(v as typeof cat)} className={cn("rounded-md px-2 py-0.5", cat === v ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{l}</button>)}
         </div>
-        <label className="flex items-center gap-1.5 text-[12.5px] text-mute"><input type="checkbox" checked={feedOnly} onChange={(e) => setFeedOnly(e.target.checked)} className="accent-[var(--color-accent)]" />Live feed only</label>
+        <label className="flex items-center gap-1.5 text-[12.5px] text-mute"><input type="checkbox" checked={feedOnly} onChange={(e) => setFeedOnly(e.target.checked)} className="accent-accent" />Live feed only</label>
         {focusIds.length > 0 && <Button size="sm" variant="ghost" className="ml-auto" onClick={() => set({ follow: [...f.follow, ...focusIds] })}><Star size={13} />Follow my {focusIds.length} focus companies</Button>}
       </div>
       {!shown.length ? <p className="text-sm text-mute">{cat === "following" ? "You don't follow any company yet. Pick some under All." : "No company matches."}</p> : groups.map(([k, list]) => (
@@ -402,7 +402,7 @@ function Companies() {
             {list.map((c) => {
               const on = f.follow.includes(c.id), run = runs[c.id], reg = c.registry ? companyById.get(c.registry) : undefined;
               return (
-                <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3.5 py-2.5 hover:bg-white/[0.02]">
+                <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3.5 py-2.5 hover:bg-text/[0.03]">
                   <button aria-pressed={on} aria-label={on ? `Unfollow ${c.name}` : `Follow ${c.name}`} onClick={() => toggle(c.id)} className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg border transition", on ? "border-warn/50 bg-warn/10 text-warn" : "border-line text-faint hover:text-text")}><Star size={14} fill={on ? "currentColor" : "none"} /></button>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-[13.5px]"><b className="font-medium">{c.name}</b>{c.board && <span className="inline-flex items-center gap-0.5 text-[11px] text-ai" title="Its openings are public: new ones arrive in Up next when you follow it"><Rss size={10} />live feed</span>}</div>

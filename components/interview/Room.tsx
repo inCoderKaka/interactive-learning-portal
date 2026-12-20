@@ -133,7 +133,7 @@ export function Room({ session, settings, onEnd }: { session: InterviewSession; 
           <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
             {turns.map((m) => (
               <motion.div key={m.seq} id={`turn-${m.seq}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={cn("max-w-[90%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed", m.me ? "ml-auto border border-accent/25 bg-accent/12" : "border border-line bg-panel2")}>
-                <div className="mb-0.5 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-wider text-faint">{m.me ? "You" : v.state.persona.name}{m.tag && <span className="text-warn">{m.tag}</span>}</div>
+                <div className="mb-0.5 flex items-center gap-2 text-[10.5px] font-semibold text-faint">{m.me ? "You" : v.state.persona.name}{m.tag && <span className="text-warn">{m.tag}</span>}</div>
                 {voice && !cfg.voice.captions && !m.me ? <span className="text-faint">(spoken)</span> : <Md>{m.text}</Md>}
               </motion.div>
             ))}

@@ -1,4 +1,7 @@
 "use client";
+import { problemById } from "@/content";
+import { AfterMock } from "@/components/interview/AfterMock";
+import { MockWays } from "@/components/interview/MockWays";
 import { useEffect, useRef, useState } from "react";
 import { CalendarClock, Cloud, Download, History, Repeat2, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -113,6 +116,7 @@ export default function Mock() {
     // course checkpoints link straight to one design question and remember where to return
     const qid = q.get("q"), d = qid ? interviewById.get(qid) : undefined;
     if (d) setInitial({ kind: kindOfDesign(d), level: "L5", selection: { mode: "exact", questionId: d.id } });
+    else if (qid && problemById.has(qid)) setInitial({ kind: "coding", ...(company ? { company } : {}), selection: { mode: "exact", questionId: qid } });
     setRet({ from: q.get("from") ?? undefined, ck: q.get("ck") ?? undefined, q: d?.id });
     setReady(true);
     return () => { void sessionRef.current?.stop("error"); void recorderRef.current?.stop(); };
@@ -452,7 +456,7 @@ export default function Mock() {
         <section className="card overflow-hidden"><ul className="divide-y divide-line/60">{loop.plan.rounds.map((r, i) => {
           const rec = loop.cards[loop.ids[i]];
           return (
-            <li key={i}><button disabled={!rec} className="flex w-full items-center gap-3 px-5 py-3 text-left text-[13.5px] hover:bg-white/[0.025] disabled:opacity-50" onClick={() => rec && void open(rec)}>
+            <li key={i}><button disabled={!rec} className="flex w-full items-center gap-3 px-5 py-3 text-left text-[13.5px] hover:bg-text/[0.035] disabled:opacity-50" onClick={() => rec && void open(rec)}>
               <span className="w-8 text-faint">{i + 1}</span><span className="min-w-0 flex-1">{r.title}{rec && <span className="text-mute"> · {rec.question.title} · {rec.persona.name}</span>}</span>
               <span className="text-[12.5px] text-mute">{rec ? (rec.scorecard ? DECISION_LABEL[rec.scorecard.decision] : "not scored") : "not taken"}</span>
             </button></li>
@@ -497,7 +501,7 @@ export default function Mock() {
           : <div className="card p-5 text-[13.5px] text-mute">{record.log.filter((x) => x.e.type === "turn.candidate").length < 2 ? "Too short to score: the interviewer needs at least two of your replies." : providerReady(settings, settings.provider) ? <>This round has no scorecard yet (scoring failed or no AI was connected). <Button size="sm" className="ml-1 align-middle" onClick={() => rescore(record)}>Score this round</Button></> : "No AI provider is connected, so there is no scorecard."} Rate yourself below, at least as strictly as an interviewer would.</div>)}
         {stage === "review" && interviewById.get(record.question.id) && (tagging ? <div className="card p-5 text-[14px] text-mute"><Spinner label="Working out which interview paths this round covered" /></div>
           : <PathsMap d={interviewById.get(record.question.id)!} progress={progress} attempted recent={new Set((record.extra?.paths as string[] | undefined) ?? [])} />)}
-        {stage === "review" && ret.from && <Link href={ret.from} className="inline-flex items-center gap-1.5 rounded-xl border border-line px-4 py-2 text-[13.5px] hover:border-accent/50"><ArrowLeft size={14} />Back to the course</Link>}
+        {stage === "review" && <AfterMock id={record.question.id} from={ret.from} />}
         {stage === "review" && record.log.length > 0 && <Replay record={record} media={media} onRedo={record.cfg.redo || rev || record.cfg.format === "peer" ? undefined : (seq) => redo(record, seq)} />}
         {stage === "review" && !scoring && !viewing && !rev && <RatingBar suggested={card ? (d >= 5 ? 3 : d >= 4 ? 2 : d >= 3 ? 1 : 0) : undefined} onRate={rate} />}
         {(viewing || rev) && <Button onClick={back}>Back to setup</Button>}
@@ -511,8 +515,7 @@ export default function Mock() {
   const lost = now ? missed(bookings, now).filter((b) => b.at > now - 7 * 86400000) : [];
   return (
     <div>
-      <PageHead eyebrow="Dress rehearsal" title="Mock interview" sub="A timed round, by voice or text, with an interviewer who underspecifies the question, follows your whiteboard and code, cuts in when something is off, and writes the feedback a hiring committee would read." right={<Pill color="var(--color-accent)">{done} of {mockSlots(settings.weeks).length} weekly mock rounds done</Pill>} />
-      <p className="-mt-3 mb-5 text-[13px] text-mute">Looking for the design questions that unlock as you finish course chapters? <Link href="/interviews" className="text-accent hover:underline">Open the course questions</Link>.</p>
+      <PageHead eyebrow="Dress rehearsal" title="Mock interview" sub="A timed round, by voice or text, with an interviewer who underspecifies the question, follows your whiteboard and code, cuts in when something is off, and writes the feedback a hiring committee would read." right={<><MockWays at="/mock" /><span className="glass num rounded-2xl px-3.5 py-2.5 text-[14px] text-mute">{done} of {mockSlots(settings.weeks).length} weekly rounds done</span></>} />
       {err && <p role="alert" className="mb-4 rounded-xl border border-bad/30 bg-bad/10 p-3 text-[13px] text-bad">{err} <button className="underline" onClick={() => setErr("")}>Dismiss</button></p>}
       {notice && <p className="mb-4 rounded-xl border border-warn/30 bg-warn/10 p-3 text-[13px] text-warn">{notice}</p>}
       {(soon.length > 0 || lost.length > 0) && (
@@ -535,7 +538,7 @@ export default function Mock() {
         <section className="card mt-6 overflow-hidden">
           <div className="flex items-center gap-2 border-b border-line px-5 py-3"><History size={15} className="text-mute" /><div className="eyebrow">Past rounds</div>{remote.length > 0 && <span className="text-[11.5px] text-faint">including {remote.length} from your other devices</span>}</div>
           <ul className="divide-y divide-line/60">{all.slice(0, 15).map((h) => (
-            <li key={h.id}><button disabled={busy} className="flex w-full items-center gap-3 px-5 py-3 text-left text-[13.5px] hover:bg-white/[0.025]" onClick={() => void open(h)}>
+            <li key={h.id}><button disabled={busy} className="flex w-full items-center gap-3 px-5 py-3 text-left text-[13.5px] hover:bg-text/[0.035]" onClick={() => void open(h)}>
               <span className="min-w-0 flex-1 truncate">{h.question.title}</span>
               {h.remote && <Cloud size={13} className="text-faint" aria-label="from the cloud" />}
               {h.cfg.redo && <Pill className="border-line text-faint">drill</Pill>}

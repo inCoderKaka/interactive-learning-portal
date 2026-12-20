@@ -101,7 +101,7 @@ function tick(s: RS) {
 }
 
 const POS = Array.from({ length: NN }, (_, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / NN; return [210 + 135 * Math.cos(a), 170 + 125 * Math.sin(a)]; });
-const TERM_COL = ["#4a5170", "#7aa7ff", "#ffb454", "#ff8fb3", "#b794f4", "#4fd1c5", "#c8f547", "#f6ad55"];
+const TERM_COL = ["var(--color-line2)", "var(--color-hld)", "var(--color-lld)", "var(--color-craft)", "var(--color-ai)", "var(--color-dsa)", "var(--color-lime)", "var(--color-lld)"];
 
 export function Raft() {
   const sim = useSim<RS>(() => {
@@ -142,23 +142,23 @@ export function Raft() {
           <span className="num text-[12px] text-faint">t = {(s.t / 1000).toFixed(2)} s</span>
         </div>
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_260px]">
-          <div className="rounded-xl border border-line bg-[#0c0e15]">
+          <div className="rounded-xl border border-line bg-code">
             <svg viewBox="0 0 420 345" className="w-full" role="img" aria-label="Raft cluster">
-              {s.split && <line x1={60} y1={250} x2={360} y2={70} stroke="#ff6b6b" strokeDasharray="6 6" strokeOpacity={0.6} />}
+              {s.split && <line x1={60} y1={250} x2={360} y2={70} stroke="var(--color-bad)" strokeDasharray="6 6" strokeOpacity={0.6} />}
               {s.msgs.map((m) => {
                 const [x1, y1] = POS[m.from], [x2, y2] = POS[m.to], f = Math.min(1, Math.max(0, (s.t - m.sent) / (m.at - m.sent)));
-                return <circle key={m.id} cx={x1 + (x2 - x1) * f} cy={y1 + (y2 - y1) * f} r={m.kind === "append" && m.entries?.length ? 5 : 3.5} fill={m.kind.startsWith("vote") ? "#ffb454" : m.kind === "append" ? "#7aa7ff" : "#5d637c"} />;
+                return <circle key={m.id} cx={x1 + (x2 - x1) * f} cy={y1 + (y2 - y1) * f} r={m.kind === "append" && m.entries?.length ? 5 : 3.5} fill={m.kind.startsWith("vote") ? "var(--color-lld)" : m.kind === "append" ? "var(--color-hld)" : "var(--color-faint)"} />;
               })}
               {s.nodes.map((n, i) => {
                 const [x, y] = POS[i];
                 const prog = n.alive && n.role !== "leader" ? Math.max(0, Math.min(1, 1 - (n.deadline - s.t) / 320)) : 0;
-                const col = !n.alive ? "#ff6b6b" : n.role === "leader" ? "#c8f547" : n.role === "candidate" ? "#ffb454" : "#7d849e";
+                const col = !n.alive ? "var(--color-bad)" : n.role === "leader" ? "var(--color-lime)" : n.role === "candidate" ? "var(--color-lld)" : "var(--color-faint)";
                 return (
                   <g key={i} onClick={() => toggle(i)} className="cursor-pointer">
                     <circle cx={x} cy={y} r={27} fill="#141724" stroke={col} strokeWidth={n.role === "leader" ? 3 : 2} strokeDasharray={n.alive ? undefined : "4 3"} />
-                    {prog > 0 && <circle cx={x} cy={y} r={31} fill="none" stroke="#ffb454" strokeOpacity={0.5} strokeWidth={2} strokeDasharray={`${prog * 195} 195`} transform={`rotate(-90 ${x} ${y})`} />}
+                    {prog > 0 && <circle cx={x} cy={y} r={31} fill="none" stroke="var(--color-lld)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray={`${prog * 195} 195`} transform={`rotate(-90 ${x} ${y})`} />}
                     <text x={x} y={y - 3} textAnchor="middle" className="text-[13px] font-bold" fill={col}>{NAMES[i]}</text>
-                    <text x={x} y={y + 11} textAnchor="middle" className="fill-[#9096ad] text-[9px]">{n.alive ? `${n.role === "leader" ? "leader" : n.role === "candidate" ? "candidate" : "follower"} · t${n.term}` : "crashed"}</text>
+                    <text x={x} y={y + 11} textAnchor="middle" className="fill-mute text-[9px]">{n.alive ? `${n.role === "leader" ? "leader" : n.role === "candidate" ? "candidate" : "follower"} · t${n.term}` : "crashed"}</text>
                     <g>{n.log.slice(-8).map((e, k) => { const idx = n.log.length - Math.min(8, n.log.length) + k + 1; return <rect key={k} x={x - 34 + k * 8.5} y={y + 33} width={7} height={9} rx={1.5} fill={idx <= n.commit ? TERM_COL[e.term % TERM_COL.length] : "transparent"} stroke={TERM_COL[e.term % TERM_COL.length]} />; })}</g>
                   </g>
                 );

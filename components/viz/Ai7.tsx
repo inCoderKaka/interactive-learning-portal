@@ -6,12 +6,12 @@ import { Pause, Play, RotateCcw, StepBack, StepForward } from "lucide-react";
 import { Button, cn } from "../ui";
 import { AI, Chips, Frame, Slider, Stat, fmtBig, gauss, pct, rand, softmax } from "./ai-kit";
 
-const LIME = "#c8f547";
-const MUTE = "#5d637c";
-const GRID = "#2a2f44";
-const RED = "#ff8fa3";
-const BLUE = "#7cc4ff";
-const AMBER = "#f5b547";
+const LIME = "var(--color-lime)";
+const MUTE = "var(--color-faint)";
+const GRID = "var(--color-line2)";
+const RED = "var(--color-craft)";
+const BLUE = "var(--color-hld)";
+const AMBER = "var(--color-warn)";
 
 function useTicker(on: boolean, ms: number, f: () => void) {
   const ref = useRef(f);
@@ -139,7 +139,7 @@ function Speculative() {
         <Slider label="Draft length γ" value={gamma} min={1} max={8} onChange={setGamma} />
         <Slider label="Draft cost vs target (per token)" value={c} min={0.01} max={0.3} step={0.01} onChange={setC} fmt={(v) => pct(v)} />
       </div>
-      <div className="mt-3 space-y-1.5">{rounds.map((row, i) => <div key={i} className="flex items-center gap-1.5"><span className="w-16 text-[11px] text-faint">round {i + 1}</span>{row.map((t, j) => <span key={j} className="rounded px-2 py-1 font-mono text-[11px]" style={{ background: t === "acc" ? "color-mix(in srgb, #c8f547 30%, transparent)" : t === "rej" ? "color-mix(in srgb, #ff8fa3 30%, transparent)" : "color-mix(in srgb, var(--color-ai) 35%, transparent)" }}>{t === "acc" ? "draft ✓" : t === "rej" ? "target ↺" : "bonus"}</span>)}<span className="ml-2 text-[11px] text-mute">{row.filter((t) => t !== "rej").length + (row.includes("rej") ? 1 : 0)} tokens this pass</span></div>)}</div>
+      <div className="mt-3 space-y-1.5">{rounds.map((row, i) => <div key={i} className="flex items-center gap-1.5"><span className="w-16 text-[11px] text-faint">round {i + 1}</span>{row.map((t, j) => <span key={j} className="rounded px-2 py-1 font-mono text-[11px]" style={{ background: t === "acc" ? "color-mix(in srgb, var(--color-lime) 30%, transparent)" : t === "rej" ? "color-mix(in srgb, var(--color-craft) 30%, transparent)" : "color-mix(in srgb, var(--color-ai) 35%, transparent)" }}>{t === "acc" ? "draft ✓" : t === "rej" ? "target ↺" : "bonus"}</span>)}<span className="ml-2 text-[11px] text-mute">{row.filter((t) => t !== "rej").length + (row.includes("rej") ? 1 : 0)} tokens this pass</span></div>)}</div>
       <div className="mt-3 flex flex-wrap items-end gap-2"><div className="grid flex-1 grid-cols-2 gap-2"><Stat k="Expected tokens per target pass" v={expected.toFixed(2)} tone={AI} sub="(1 − α^(γ+1)) / (1 − α)" /><Stat k="Approx. speed-up" v={`${speedup.toFixed(2)}×`} tone={speedup > 1 ? LIME : "var(--color-bad)"} sub="after draft cost" /></div><Button size="sm" onClick={() => setSeed((s) => s + 1)}><RotateCcw size={14} />Resample</Button></div>
     </Frame>
   );

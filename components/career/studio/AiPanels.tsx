@@ -94,7 +94,7 @@ export function TailorPanel({ docId }: { docId: string }) {
         </div>
         <span className="text-[12px] text-faint">{STRENGTHS.find((x) => x.id === level)!.hint}</span>
       </div>
-      <p className="text-[12px] text-faint">Truth guard: {GUARD[cfg.truthGuard]} (<a href="/settings#career" className="hover:underline">change</a>). Uses your AI key; one tailoring run usually costs a few cents with a strong model.</p>
+      <p className="text-[12px] text-faint">Truth guard: {GUARD[cfg.truthGuard]} (<a href="/career/settings#writing" className="hover:underline">change</a>). Uses your AI key; one tailoring run usually costs a few cents with a strong model.</p>
       <div><Button variant="primary" disabled={busy} onClick={run}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}{changes ? "Suggest again" : "Suggest changes"}</Button></div>
       {err && <p role="alert" className="text-[13px] text-bad">{err}</p>}
       {changes && !changes.length && <p className="text-sm text-mute">No changes suggested: the resume already fits well.</p>}
@@ -104,7 +104,7 @@ export function TailorPanel({ docId }: { docId: string }) {
             {changes.map((c) => (
               <li key={c.id} className={cn("rounded-xl border px-3 py-2.5", c.unproven.length ? "border-bad/40 bg-bad/5" : "border-line", !c.accept && "opacity-70")}>
                 <label className="flex cursor-pointer items-start gap-2.5">
-                  <input type="checkbox" className="mt-1 accent-[var(--color-accent)]" checked={c.accept} disabled={cfg.truthGuard === "strict" && c.unproven.length > 0}
+                  <input type="checkbox" className="mt-1 accent-accent" checked={c.accept} disabled={cfg.truthGuard === "strict" && c.unproven.length > 0}
                     onChange={(e) => setChanges(changes.map((x) => (x.id === c.id ? { ...x, accept: e.target.checked } : x)))} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[13px] font-medium">{describe(c)}</span>

@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowDownToLine, ArrowLeft, BarChart3, BookOpen, CalendarPlus, Check, Circle, CircleDot, Columns3, ExternalLink, GitBranch, LayoutTemplate, List, Loader2, Mic, Pencil, Plus, Search, Sparkles, Star, Trash2, Users, X } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, BarChart3, BookOpen, CalendarPlus, Check, Circle, CircleDot, Columns3, ExternalLink, GitBranch, LayoutTemplate, List, Loader2, Mic, Pencil, Plus, Route, Search, Sparkles, Star, Trash2, Users, X } from "lucide-react";
 import { useLinks } from "@/components/portfolio/List";
 import { asP, freezeVersion, isLive, portfoliosOf, pVersionsOf, shareUrl } from "@/lib/portfolio/store";
 import { portfolioText, type PortfolioContent } from "@/lib/portfolio/model";
@@ -41,6 +41,9 @@ import { StateControl, Timeline } from "./State";
 import { calendarFile, DueStrip, NextChip } from "./Steps";
 import { PaceLine } from "./Pace";
 import { Board } from "./Board";
+import { Moves } from "./Moves";
+import { useHead, useLandscape, useStage, type Flag } from "@/lib/landscape/store";
+import { CAREER, STAGE_AT } from "@/lib/landscape/career";
 import { Insights } from "./Insights";
 import { Rounds } from "./Debrief";
 import { openPeople, ReferralCard } from "./Referrals";
@@ -68,7 +71,7 @@ const TargetBadge = () => (
 
 type Filter = "all" | "todo" | "applied" | "targets" | "closed";
 const FILTERS: [Filter, string][] = [["all", "All"], ["todo", "Not applied yet"], ["applied", "Applied"], ["targets", "Target roles"], ["closed", "Closed"]];
-type View = "list" | "board" | "insights";
+type View = "moves" | "list" | "board" | "insights";
 const VIEW_KEY = "ascent:career:apply-view";
 
 function Jobs() {
@@ -79,9 +82,9 @@ function Jobs() {
   const router = useRouter();
   const params = useSearchParams();
   const [filter, setFilter] = useState<Filter>("all");
-  const [view, setViewState] = useState<View>("list");
+  const [view, setViewState] = useState<View>("moves");
   const [only, setOnly] = useState<{ ids: string[]; label: string } | null>(null);
-  useEffect(() => { const v = params.get("view") ?? localStorage.getItem(VIEW_KEY); if (v === "board" || v === "insights") setViewState(v); }, [params]);
+  useEffect(() => { const v = params.get("view") ?? localStorage.getItem(VIEW_KEY); if (v === "board" || v === "insights" || v === "list" || v === "moves") setViewState(v); }, [params]);
   const setView = (v: View) => { setViewState(v); setOnly(null); localStorage.setItem(VIEW_KEY, v); };
   const showIds = (ids: string[], label: string) => { setOnly({ ids, label }); setViewState("list"); setFilter("all"); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const today = todayISO();
@@ -91,13 +94,17 @@ function Jobs() {
   const match = (f: Filter, j: Job) => { const g = group(j); return f === "all" ? true : f === "todo" ? g === "saved" : f === "applied" ? g === "open" || g === "active" || g === "won" : f === "targets" ? target(j) : g === "closed"; };
   const shown = all.filter((j) => (only ? only.ids.includes(j.id) : match(filter, j)));
   const count = (f: Filter) => all.filter((j) => match(f, j)).length;
+  const passed = useLandscape((x) => x.reached?.jobs), far = passed ? CAREER.jobs.camps.filter((_, i) => passed[i]).at(-1)?.t ?? 0 : 0;
+  const camps = useMemo<Flag[]>(() => [...CAREER.jobs.lodges.map((l): Flag => ({ key: l.href, trail: "jobs", t: l.t, label: l.label, state: "todo", here: l.href === "/career/applications", href: l.href, pri: l.href === "/career/applications" ? 40 : 4 })),
+    ...campsOf(cfg.states).map(({ x, t }, i): Flag => { const n = all.filter((j) => currentState(j, cfg.states) === x.id).length; return { key: x.id, trail: "jobs", t, label: x.label, sub: n ? `${n} job${n === 1 ? "" : "s"}` : x.id === "offer" ? "The top" : t <= far ? undefined : "None yet", state: t <= far ? "done" : "todo", pri: 10 - i + (n ? 10 : 0) }; })], [cfg.states, all, far]);
+  useStage(camps, { kind: "face", trail: "jobs" });
   const add = () => openDrawer("Add a job", <AddJob onDone={(id) => router.push(`/career/applications?job=${id}`)} />, true);
   if (!ready) return <div className="grid h-40 place-items-center text-sm text-faint animate-pulse-soft">Loading…</div>;
 
   return (
     <div className="grid grid-cols-1 gap-4">
       {all.length > 0 && <PaceLine jobs={all} />}
-      {all.length > 0 && <DueStrip jobs={all} />}
+      {all.length > 0 && view !== "moves" && <DueStrip jobs={all} />}
       <AppliedInbox />
       <QuickAdd onManual={add} />
       {!all.length ? (
@@ -118,20 +125,20 @@ function Jobs() {
               </div>
             )}
             {view === "list" && !only && (
-              <div className="flex flex-wrap gap-1 rounded-lg border border-line p-1" role="tablist" aria-label="Show">
+              <div className="flex flex-wrap gap-1 rounded-xl border border-line bg-panel p-1" role="tablist" aria-label="Show">
                 {FILTERS.filter(([f]) => f === "all" || count(f) > 0).map(([f, label]) => (
                   <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)} className={cn("rounded-md px-2.5 py-1 text-[12.5px]", filter === f ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{label}<span className="num ml-1.5 text-faint">{count(f)}</span></button>
                 ))}
               </div>
             )}
-            <button onClick={openPeople} title="People who could refer you" className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-[12.5px] text-mute hover:text-text"><Users size={13} />People</button>
-            <div className="flex gap-1 rounded-lg border border-line p-1" role="tablist" aria-label="View">
-              {([["list", "List", List], ["board", "Board", Columns3], ["insights", "Insights", BarChart3]] as const).map(([v, label, Icon]) => (
+            <button onClick={openPeople} title="People who could refer you" className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-line bg-panel px-2.5 py-2 text-[12.5px] text-mute hover:text-text"><Users size={13} />People</button>
+            <div className="flex gap-1 rounded-xl border border-line bg-panel p-1" role="tablist" aria-label="View">
+              {([["moves", "Moves", Route], ["list", "List", List], ["board", "Board", Columns3], ["insights", "Insights", BarChart3]] as const).map(([v, label, Icon]) => (
                 <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={cn("inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12.5px]", view === v ? "bg-panel2 text-text" : "text-mute hover:text-text")}><Icon size={13} />{label}</button>
               ))}
             </div>
           </div>
-          {view === "insights" ? <Insights jobs={all} show={showIds} /> : view === "board" ? <Board jobs={all} /> : !shown.length ? <p className="text-sm text-mute">Nothing here.</p> : (
+          {view === "moves" ? <Moves jobs={all} /> : view === "insights" ? <Insights jobs={all} show={showIds} /> : view === "board" ? <Board jobs={all} /> : !shown.length ? <p className="text-sm text-mute">Nothing here.</p> : (
             <div className="overflow-x-auto rounded-xl border border-line">
               <table className="w-full min-w-[900px] text-[13px]">
                 <thead><tr className="border-b border-line bg-panel text-left text-[11.5px] text-mute">
@@ -153,7 +160,7 @@ function JobRow({ j, docs, target, closed }: { j: Job; docs: Record<string, Doc>
   const n = useMemo(() => jobKeywords(j, careerConfig().keywordMethod).length, [j]);
   const sent = j.docId ? docs[j.docId] : undefined;
   return (
-    <tr className={cn("border-b border-line/60 align-top last:border-0 hover:bg-white/[0.02]", closed && "opacity-60 hover:opacity-100")}>
+    <tr className={cn("border-b border-line/60 align-top last:border-0 hover:bg-text/[0.03]", closed && "opacity-60 hover:opacity-100")}>
       <td className="px-3 py-2">
         <Link href={`/career/applications?job=${j.id}`} className="font-medium hover:text-accent">{j.company || j.role || "Untitled job"}</Link>
         {target && <span className="ml-2 align-middle"><TargetBadge /></span>}
@@ -183,7 +190,7 @@ function InterviewDate({ j }: { j: Job }) {
   return (
     <input type="date" aria-label="Interview date" value={j.interviewAt ?? ""} title="Set when an interview is lined up: the job becomes a target role"
       onChange={(e) => { const at = e.target.value || undefined; saveJob({ ...j, interviewAt: at }); runRules(); }}
-      className="rounded-md border border-line bg-panel2 px-2 py-1 text-[12.5px] text-text [color-scheme:dark]" />
+      className="rounded-md border border-line bg-panel2 px-2 py-1 text-[12.5px] text-text" />
   );
 }
 
@@ -191,7 +198,7 @@ function OfferDeadline({ j }: { j: Job }) {
   return (
     <input type="date" aria-label="Offer deadline" value={j.offerDeadline ?? ""} title="When you must answer the offer: a decide step comes 2 days before"
       onChange={(e) => saveJob({ ...j, offerDeadline: e.target.value || undefined })}
-      className="rounded-md border border-line bg-panel2 px-2 py-1 text-[12.5px] text-text [color-scheme:dark]" />
+      className="rounded-md border border-line bg-panel2 px-2 py-1 text-[12.5px] text-text" />
   );
 }
 
@@ -240,6 +247,11 @@ function AddJob({ onDone }: { onDone: (id: string) => void }) {
 
 // ---------------------------------------------------------------- one job
 
+/** every state a job can be in, at its fixed point on the career trail; a state you added sits just above the one before it */
+function campsOf(states: ReturnType<typeof useCareerConfig>["states"]) {
+  return states.filter((x) => x.group !== "closed" && !x.archived && x.id !== "accepted").map((x, i, l) => { const near = l.slice(0, i).reverse().find((y) => y.id in STAGE_AT); return { x, t: STAGE_AT[x.id] ?? Math.min(0.97, (near ? STAGE_AT[near.id] : 0.35) + 0.06) }; });
+}
+
 function JobView({ id }: { id: string }) {
   const j = useApplications((s) => s.rows[id]);
   const ready = useApplications((s) => s.ready);
@@ -248,6 +260,11 @@ function JobView({ id }: { id: string }) {
   const settings = useStore((s) => s.settings);
   const facts = useFacts((s) => s.facts);
   const [showJd, setShowJd] = useState(false);
+  // the job's own place: the trail up to the stage it has reached
+  const at = j ? currentState(j, cfg.states) : "", camps = campsOf(cfg.states), here = camps.find((c) => c.x.id === (at === "accepted" ? "offer" : at)), state = cfg.states.find((x) => x.id === at)?.label ?? "";
+  useStage(camps.map(({ x, t }): Flag => ({ key: x.id, trail: "jobs", t, label: x === here?.x ? j?.company || j?.role || "This job" : x.label, sub: x === here?.x ? state : undefined, here: x === here?.x, state: here && t <= here.t ? "done" : "todo", pri: x === here?.x ? 9 : 4 })), here ? { kind: "trail", trail: "jobs", t: here.t, span: 0.2 } : { kind: "face", trail: "jobs" }, here ? here.t : null);
+  useHead(j && !j.deleted ? { title: j.company || j.role || "Untitled job", sub: [j.company ? j.role : "", here ? "" : state].filter(Boolean).join(", ") } : null);
+  useEffect(() => { window.scrollTo(0, 0); }, [id]);
   if (!ready) return <div className="grid h-40 place-items-center text-sm text-faint animate-pulse-soft">Loading…</div>;
   if (!j || j.deleted) return <div className="card max-w-xl px-6 py-7 text-sm text-mute">This job isn&apos;t here any more. <Link href="/career/applications" className="text-accent hover:underline">All jobs</Link></div>;
   const co = companyOf(j.company);
@@ -256,18 +273,16 @@ function JobView({ id }: { id: string }) {
   return (
     <div className="grid gap-5">
       <div className="grid gap-3">
-        <Link href="/career/applications" className="inline-flex w-fit items-center gap-1.5 text-[13px] text-mute hover:text-text"><ArrowLeft size={14} />All jobs</Link>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h2 className="display text-xl font-semibold">{j.company || j.role || "Untitled job"}</h2>
-          {j.company && j.role && <span className="text-[15px] text-mute">{j.role}</span>}
+          <Link href="/career/applications" className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-line bg-panel px-3 py-2 text-[13.5px] text-mute hover:text-text"><ArrowLeft size={14} />All jobs</Link>
           {isTargetRole(j, todayISO()) && <TargetBadge />}
           {j.link && <a href={j.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12.5px] text-faint hover:text-text"><ExternalLink size={12} />Posting</a>}
-          <div className="ml-auto flex gap-1.5">
+          <div className="ml-auto flex gap-1.5 rounded-xl border border-line bg-panel p-0.5">
             <Button size="sm" variant="ghost" onClick={edit}><Pencil size={13} />Edit</Button>
             <Button size="sm" variant="ghost" aria-label="Delete job" onClick={() => { if (confirm(`Delete the job “${jobTitle(j)}”?`)) { saveJob({ ...j, deleted: Date.now() }); router.replace("/career/applications"); } }}><Trash2 size={13} /></Button>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-3 text-[12.5px] text-mute">
+        <div className="card flex flex-wrap items-center gap-3 p-3 text-[13px] text-mute">
           <StateControl j={j} />
           <span className="flex items-center gap-1.5">Next <NextChip j={j} empty="Set a step" /></span>
           <label className="flex items-center gap-1.5">Interview <InterviewDate j={j} />{j.interviewAt && <button aria-label="Add the interview to your calendar" title="Add to calendar" onClick={() => calendarFile(j, "Interview", j.interviewAt!)} className="rounded p-1 text-faint hover:text-text"><CalendarPlus size={13} /></button>}</label>
@@ -384,7 +399,7 @@ function JobKeywordsSection({ j }: { j: Job }) {
             </thead>
             <tbody>
               {shown.map(({ k, ev, learn, cells }) => (
-                <tr key={k.term} className="border-b border-line/60 last:border-0 hover:bg-white/[0.02]">
+                <tr key={k.term} className="border-b border-line/60 last:border-0 hover:bg-text/[0.03]">
                   <td className="px-3 py-2">
                     <div className="font-medium">{k.term}</div>
                     <div className="text-[11px] text-faint">{k.source === "you" ? "added by you" : k.category === "other" ? "from the AI" : CATEGORY_LABEL[k.category]}{k.count > 1 ? ` · said ${k.count}×` : ""}</div>
@@ -492,7 +507,7 @@ function SendSection({ j }: { j: Job }) {
             {(kws.length ? ranked : resumes.map((d) => ({ id: d.id, title: resumeLabel(d, resumes), pct: 0, missing: [] as string[], covered: 0, total: 0 }))).map((r, i) => (
               <li key={r.id}>
                 <label className={cn("flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-[13px]", chosenId === r.id ? "border-accent/50 bg-accent/5" : "border-line")}>
-                  <input type="radio" name="resume" className="accent-[var(--color-accent)]" checked={chosenId === r.id} onChange={() => setPick(r.id)} />
+                  <input type="radio" name="resume" className="accent-accent" checked={chosenId === r.id} onChange={() => setPick(r.id)} />
                   <span className="min-w-0 flex-1">
                     {r.title}
                     {docs[r.id]?.upload && <span className="ml-1.5 text-[11px] text-faint">uploaded</span>}
@@ -553,7 +568,7 @@ function Details({ facts }: { facts: ReturnType<typeof useFacts.getState>["facts
       <div><h3 className="font-medium">Your details, ready to copy</h3><p className="text-[12.5px] text-mute">From My details. Missing ones are worth filling in there once.</p></div>
       <ul className="grid min-w-0 gap-1">
         {rows.map(([k, v]) => (
-          <li key={k + v} className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]">
+          <li key={k + v} className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-text/[0.03]">
             <span className="w-36 shrink-0 text-[12px] text-mute">{k}</span>
             <span title={v} className={cn("min-w-0 flex-1 truncate text-[13px]", !v && "text-faint")}>{v || "—"}</span>
             {v && <CopyButton text={copyText(k, v)} />}

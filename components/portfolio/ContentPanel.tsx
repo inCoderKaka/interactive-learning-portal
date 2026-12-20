@@ -111,7 +111,7 @@ export function ContentPanel({ c, set, onAddSource, onStats, onSummary }: { c: P
   const [kind, setKind] = useState<SectionKind>("custom");
   const skillGroups = c.sections.filter((s) => s.kind === "skills").flatMap((s) => (s.subsections.length ? s.subsections : [s]));
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4 [&_.grid>*]:min-w-0 [&_input]:w-full [&_input]:min-w-0">
       <p className="text-[11.5px] text-faint">Tip: click any text on the preview to edit it there; hover a row for its tools, or drag it.</p>
       {onAddSource && <button onClick={onAddSource} className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-[12.5px] text-mute hover:border-accent/50 hover:text-text"><Plus size={13} />Add from a document or text</button>}
       <section className="grid gap-2">

@@ -44,22 +44,22 @@ export function BigtableKeys() {
           <Chips label="Row key" value={k} options={KEYS} onChange={setK} />
           <SimControls sim={sim} stepLabel="+40 writes" stepN={10} />
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-[#0c0e15] p-2">
+        <div className="overflow-x-auto rounded-xl border border-line bg-code p-2">
           <svg viewBox={`0 0 ${W} 120`} style={{ width: "100%", minWidth: 500 }} role="img" aria-label="Sorted key space split into 8 tablets with new writes">
-            <text x={10} y={14} className="text-[9px]" fill="#5d637c">sorted row keys →</text>
+            <text x={10} y={14} className="text-[9px]" fill="var(--color-faint)">sorted row keys →</text>
             {Array.from({ length: SERVERS }, (_, i) => {
               const x = 10 + (i * (W - 20)) / SERVERS, w = (W - 20) / SERVERS - 3, share = s.load[i] / total;
               return (
                 <g key={i}>
-                  <rect x={x} y={22} width={w} height={40} rx={5} fill="#151826" stroke={share > 0.5 ? "#ff6b6b" : "#2f3550"} />
-                  <text x={x + w / 2} y={76} textAnchor="middle" className="text-[9px]" fill="#8a90a8">server {i + 1}</text>
-                  <rect x={x} y={84} width={w} height={8} rx={3} fill="#1d2132" />
-                  <motion.rect x={x} y={84} height={8} rx={3} fill={share > 0.5 ? "#ff6b6b" : "#c8f547"} animate={{ width: w * Math.min(1, share * (SERVERS / 2)) }} />
-                  <text x={x + w / 2} y={106} textAnchor="middle" className="num text-[9px]" fill="#e9ebf4">{Math.round(share * 100)}%</text>
+                  <rect x={x} y={22} width={w} height={40} rx={5} fill="var(--color-panel2)" stroke={share > 0.5 ? "var(--color-bad)" : "var(--color-line2)"} />
+                  <text x={x + w / 2} y={76} textAnchor="middle" className="text-[9px]" fill="var(--color-mute)">server {i + 1}</text>
+                  <rect x={x} y={84} width={w} height={8} rx={3} fill="var(--color-track)" />
+                  <motion.rect x={x} y={84} height={8} rx={3} fill={share > 0.5 ? "var(--color-bad)" : "var(--color-lime)"} animate={{ width: w * Math.min(1, share * (SERVERS / 2)) }} />
+                  <text x={x + w / 2} y={106} textAnchor="middle" className="num text-[9px]" fill="var(--color-text)">{Math.round(share * 100)}%</text>
                 </g>
               );
             })}
-            {s.dots.map((d) => <motion.circle key={d.id} cx={10 + d.p * (W - 20)} r={2.6} fill="#c8f547" initial={{ cy: 22, opacity: 1 }} animate={{ cy: 56, opacity: 0.35 }} transition={{ duration: 0.5 }} />)}
+            {s.dots.map((d) => <motion.circle key={d.id} cx={10 + d.p * (W - 20)} r={2.6} fill="var(--color-lime)" initial={{ cy: 22, opacity: 1 }} animate={{ cy: 56, opacity: 0.35 }} transition={{ duration: 0.5 }} />)}
           </svg>
         </div>
         <div className="grid gap-1.5 sm:grid-cols-3">
@@ -78,7 +78,7 @@ function Interval({ x, eps, y, at, o, label, color }: { x: (t: number) => number
   return (
     <g>
       <rect x={x(at + o - eps)} y={y - 5} width={Math.max(2, x(at + o + eps) - x(at + o - eps))} height={10} rx={3} fill={color} opacity={0.25} stroke={color} />
-      <line x1={x(at)} x2={x(at)} y1={y - 9} y2={y + 9} stroke="#e9ebf4" strokeWidth={1.2} />
+      <line x1={x(at)} x2={x(at)} y1={y - 9} y2={y + 9} stroke="var(--color-text)" strokeWidth={1.2} />
       <text x={x(at + o + eps) + 4} y={y + 3} className="text-[9px]" fill={color}>{label}</text>
     </g>
   );
@@ -110,21 +110,21 @@ export function TrueTime() {
           <Chips label="Clock errors" value={off} options={[["worst", "Iowa fast, Belgium slow"], ["zero", "Both exact"], ["best", "Iowa slow, Belgium fast"]]} onChange={setOff} />
           <Btn on={wait} onClick={() => setWait(!wait)}>Commit wait {wait ? "on" : "off"}</Btn>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-[#0c0e15] p-2">
+        <div className="overflow-x-auto rounded-xl border border-line bg-code p-2">
           <svg viewBox={`0 0 ${W} 150`} style={{ width: "100%", minWidth: 520 }} role="img" aria-label="TrueTime intervals and commit timestamps">
-            <line x1={30} x2={W - 20} y1={130} y2={130} stroke="#2f3550" />
-            <text x={W - 20} y={144} textAnchor="end" className="text-[9px]" fill="#5d637c">true time (ms) →</text>
-            {[Math.round(lo), Math.round((lo + hi) / 2), Math.round(hi) - 4].map((t) => <text key={t} x={x(t)} y={144} textAnchor="middle" className="num text-[9px]" fill="#5d637c">{t}</text>)}
-            <text x={4} y={34} className="text-[9px] font-semibold" fill="#7aa7ff">Iowa</text>
-            <Interval x={x} eps={eps} y={30} at={r.t0} o={r.offA} label="TT.now() at T1 commit" color="#7aa7ff" />
-            <line x1={x(r.s1)} x2={x(r.s1)} y1={18} y2={130} stroke="#7aa7ff" strokeDasharray="3 3" />
-            <text x={x(r.s1)} y={14} textAnchor="middle" className="text-[9.5px] font-semibold" fill="#7aa7ff">s1</text>
-            {wait && <g><rect x={x(r.t0)} y={50} width={Math.max(2, x(r.ack) - x(r.t0))} height={8} rx={3} fill="#ffc857" opacity={0.7} /><text x={x(r.t0)} y={70} className="text-[9px]" fill="#ffc857">commit wait ({2 * eps} ms)</text></g>}
-            <line x1={x(r.ack)} x2={x(r.ack)} y1={46} y2={84} stroke="#5be49b" /><text x={x(r.ack) + 3} y={82} className="text-[9px]" fill="#5be49b">ack to client</text>
-            <text x={4} y={108} className="text-[9px] font-semibold" fill="#ff8fb3">Belgium</text>
-            <Interval x={x} eps={eps} y={104} at={r.t2} o={r.offB} label="TT.now() at T2 start" color="#ff8fb3" />
-            <line x1={x(r.s2)} x2={x(r.s2)} y1={92} y2={130} stroke={r.ok ? "#ff8fb3" : "#ff6b6b"} strokeWidth={r.ok ? 1 : 2} strokeDasharray="3 3" />
-            <text x={x(r.s2)} y={126} textAnchor="middle" className="text-[9.5px] font-semibold" fill={r.ok ? "#ff8fb3" : "#ff6b6b"}>s2</text>
+            <line x1={30} x2={W - 20} y1={130} y2={130} stroke="var(--color-line2)" />
+            <text x={W - 20} y={144} textAnchor="end" className="text-[9px]" fill="var(--color-faint)">true time (ms) →</text>
+            {[Math.round(lo), Math.round((lo + hi) / 2), Math.round(hi) - 4].map((t) => <text key={t} x={x(t)} y={144} textAnchor="middle" className="num text-[9px]" fill="var(--color-faint)">{t}</text>)}
+            <text x={4} y={34} className="text-[9px] font-semibold" fill="var(--color-hld)">Iowa</text>
+            <Interval x={x} eps={eps} y={30} at={r.t0} o={r.offA} label="TT.now() at T1 commit" color="var(--color-hld)" />
+            <line x1={x(r.s1)} x2={x(r.s1)} y1={18} y2={130} stroke="var(--color-hld)" strokeDasharray="3 3" />
+            <text x={x(r.s1)} y={14} textAnchor="middle" className="text-[9.5px] font-semibold" fill="var(--color-hld)">s1</text>
+            {wait && <g><rect x={x(r.t0)} y={50} width={Math.max(2, x(r.ack) - x(r.t0))} height={8} rx={3} fill="var(--color-warn)" opacity={0.7} /><text x={x(r.t0)} y={70} className="text-[9px]" fill="var(--color-warn)">commit wait ({2 * eps} ms)</text></g>}
+            <line x1={x(r.ack)} x2={x(r.ack)} y1={46} y2={84} stroke="var(--color-ok)" /><text x={x(r.ack) + 3} y={82} className="text-[9px]" fill="var(--color-ok)">ack to client</text>
+            <text x={4} y={108} className="text-[9px] font-semibold" fill="var(--color-craft)">Belgium</text>
+            <Interval x={x} eps={eps} y={104} at={r.t2} o={r.offB} label="TT.now() at T2 start" color="var(--color-craft)" />
+            <line x1={x(r.s2)} x2={x(r.s2)} y1={92} y2={130} stroke={r.ok ? "var(--color-craft)" : "var(--color-bad)"} strokeWidth={r.ok ? 1 : 2} strokeDasharray="3 3" />
+            <text x={x(r.s2)} y={126} textAnchor="middle" className="text-[9.5px] font-semibold" fill={r.ok ? "var(--color-craft)" : "var(--color-bad)"}>s2</text>
           </svg>
         </div>
         <div className="grid grid-cols-3 gap-1.5">
@@ -198,28 +198,28 @@ export function BorgSched() {
           <Btn onClick={() => act((s) => { s.tasks.filter((t) => t.kind === "batch" && t.m === null).forEach((t) => { s.tasks = s.tasks.filter((x) => x !== t); place(s, mode, "batch"); }); })}>Retry pending batch</Btn>
           <Btn onClick={() => setSt(initB(mode))}>Reset</Btn>
         </div>
-        <div className="flex gap-2 overflow-x-auto rounded-xl border border-line bg-[#0c0e15] p-3">
+        <div className="flex gap-2 overflow-x-auto rounded-xl border border-line bg-code p-3">
           {Array.from({ length: MACHINES }, (_, m) => {
             const ts = st.tasks.filter((t) => t.m === m).sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "prod" ? -1 : 1));
             return (
               <div key={m} className="flex flex-col items-center gap-1">
-                <div className="relative flex flex-col-reverse rounded-md border border-line bg-[#151826]" style={{ width: 54, height: CAP * UNIT + 4, padding: 2 }}>
+                <div className="relative flex flex-col-reverse rounded-md border border-line bg-panel2" style={{ width: 54, height: CAP * UNIT + 4, padding: 2 }}>
                   {ts.map((t) => t.kind === "prod" ? (
-                    <motion.div layout key={t.id} className="relative mb-px rounded-sm border border-[#7aa7ff]/70" style={{ height: (mode === "shared" ? PROD_USE : PROD_REQ) * UNIT - 1 }}>
-                      <div className="absolute inset-x-0 bottom-0 rounded-sm bg-[#7aa7ff]/80" style={{ height: PROD_USE * UNIT - 1 }} />
+                    <motion.div layout key={t.id} className="relative mb-px rounded-sm border border-hld/70" style={{ height: (mode === "shared" ? PROD_USE : PROD_REQ) * UNIT - 1 }}>
+                      <div className="absolute inset-x-0 bottom-0 rounded-sm bg-hld/80" style={{ height: PROD_USE * UNIT - 1 }} />
                     </motion.div>
                   ) : (
-                    <motion.div layout key={t.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-px rounded-sm bg-[#c8f547]/75" style={{ height: BATCH * UNIT - 1 }} />
+                    <motion.div layout key={t.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-px rounded-sm bg-accent/75" style={{ height: BATCH * UNIT - 1 }} />
                   ))}
                 </div>
-                <span className={cn("text-[10px]", mode === "separate" ? (m < 3 ? "text-[#7aa7ff]" : "text-[#c8f547]") : "text-faint")}>{mode === "separate" ? (m < 3 ? "prod pool" : "batch pool") : `m${m + 1}`}</span>
+                <span className={cn("text-[10px]", mode === "separate" ? (m < 3 ? "text-hld" : "text-accent") : "text-faint")}>{mode === "separate" ? (m < 3 ? "prod pool" : "batch pool") : `m${m + 1}`}</span>
               </div>
             );
           })}
           <div className="ml-2 space-y-1.5 self-start text-[11.5px] text-mute">
-            <div className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm border border-[#7aa7ff]/70" />production reservation</div>
-            <div className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-[#7aa7ff]/80" />production actual use</div>
-            <div className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-[#c8f547]/75" />batch task</div>
+            <div className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm border border-hld/70" />production reservation</div>
+            <div className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-hld/80" />production actual use</div>
+            <div className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-accent/75" />batch task</div>
             {mode === "shared" && <div className="max-w-[160px] text-faint">In the shared cell, production&apos;s unused reservation is lent out, so only its real use is drawn.</div>}
           </div>
         </div>

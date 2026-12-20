@@ -7,8 +7,10 @@ import { useStore } from "@/lib/store";
 import { REVIEW_SESSION, useDue, useItems } from "@/lib/hooks";
 import { RATINGS, addDays, todayISO } from "@/lib/srs";
 import { aiReady, gradeRecall } from "@/lib/ai";
-import { problemById, areaOf, designById, topicById } from "@/content";
+import { TOPICS, problemById, areaOf, designById, topicById } from "@/content";
 import { FeedbackView, Spinner } from "@/components/Work";
+import { FlashDeck } from "@/components/Flashcards";
+import { useHidden } from "@/lib/focus";
 import { Button, Empty, Md, PageHead, Pill, cn } from "@/components/ui";
 import type { Feedback, Item, Rating } from "@/lib/types";
 
@@ -46,6 +48,12 @@ function useCard(item: Item | undefined) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item?.id, custom]);
+}
+
+/** every flashcard in the curriculum, to flip through outside the schedule */
+function AllCards({ items }: { items: Item[] }) {
+  const progress = useStore((s) => s.progress), hidden = useHidden(), topics = useMemo(() => TOPICS.filter((t) => !hidden.has(t.id) && t.cards?.length), [hidden]), started = useMemo(() => new Set(items.filter((i) => progress[i.id]).map((i) => i.topic)), [items, progress]);
+  return <section id="cards" className="card mt-6 scroll-mt-24 p-6"><h2 className="display text-[21px] font-semibold">All flashcards</h2><p className="mb-5 mt-1 text-[14.5px] text-mute">Flip through any of the {topics.reduce((n, t) => n + (t.cards?.length ?? 0), 0)} cards, outside the review schedule.</p><FlashDeck topics={topics} started={started} /></section>;
 }
 
 export default function Review() {
@@ -131,6 +139,7 @@ export default function Review() {
             <div className="mt-2 flex justify-between text-[11px] text-faint"><span>tomorrow</span><span>in 2 weeks</span></div>
           </section>
         </div>
+        <AllCards items={items} />
       </div>
     );
   }
@@ -150,7 +159,7 @@ export default function Review() {
     <div className="mx-auto max-w-3xl">
       <div className="mb-5 flex items-center gap-4">
         <button onClick={() => setQueue(null)} className="text-[13px] text-mute hover:text-text">End session</button>
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#1d2132]"><motion.div className="h-full rounded-full bg-accent" animate={{ width: `${(i / queue.length) * 100}%` }} /></div>
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-track"><motion.div className="h-full rounded-full bg-accent" animate={{ width: `${(i / queue.length) * 100}%` }} /></div>
         <span className="num text-[13px] text-mute">{i + 1} / {queue.length}</span>
       </div>
       <AnimatePresence mode="wait">
@@ -162,7 +171,7 @@ export default function Review() {
               {(progress[cur.id]?.lapses ?? 0) > 0 && <Pill color="var(--color-warn)">forgotten {progress[cur.id].lapses}×</Pill>}
             </div>
             {cur.kind !== "topic" && <h1 className="display text-2xl font-semibold">{cur.kind === "problem" ? cur.title : ""}</h1>}
-            <p className="mt-2 text-[16px] leading-relaxed text-[#d5d8e6]">{card.prompt}</p>
+            <p className="mt-2 text-[16px] leading-relaxed text-text">{card.prompt}</p>
             <p className="mt-4 text-[13px] font-medium text-accent">{card.ask}</p>
             <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} disabled={shown} placeholder="Typing it forces a real attempt (optional if you say it aloud)…" aria-label="Your recall"
               className="mt-3 w-full resize-y rounded-xl border border-line bg-bg p-3.5 text-[14px] leading-relaxed outline-none focus:border-accent/60 disabled:opacity-70" />
@@ -190,7 +199,7 @@ export default function Review() {
                   {RATINGS.map((r) => {
                     const sug = fb ? (fb.score >= 90 ? 3 : fb.score >= 70 ? 2 : fb.score >= 45 ? 1 : 0) === r.r : false;
                     return (
-                      <button key={r.r} onClick={() => rate(r.r)} className={cn("rounded-xl border p-3 text-left transition hover:-translate-y-0.5", sug ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-[#3a4160]")}>
+                      <button key={r.r} onClick={() => rate(r.r)} className={cn("rounded-xl border p-3 text-left transition hover:-translate-y-0.5", sug ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-line2")}>
                         <div className="flex items-center gap-1.5 text-sm font-semibold">{r.r >= 2 && <Check size={13} className="text-ok" />}{r.label}</div>
                         <div className="text-[11.5px] text-mute">{r.hint}</div>
                       </button>

@@ -93,7 +93,7 @@ export default function Arcade() {
       <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
       {/* daily round */}
       <section className="card relative overflow-clip p-6 sm:p-8">
-        <div className="pointer-events-none absolute inset-0 opacity-60" style={{ background: "radial-gradient(600px 240px at 90% 0%, rgb(200 245 71 / 0.12), transparent 70%), radial-gradient(500px 260px at 0% 100%, rgb(183 148 244 / 0.1), transparent 70%)" }} />
+        <div className="pointer-events-none absolute inset-0 opacity-60" style={{ background: "radial-gradient(600px 240px at 90% 0%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 70%), radial-gradient(500px 260px at 0% 100%, rgb(183 148 244 / 0.1), transparent 70%)" }} />
         <div className="relative flex flex-wrap items-center gap-6">
           <div className="min-w-0 flex-1">
             <div className="eyebrow flex items-center gap-1.5 text-accent"><CalendarCheck size={13} />Daily round · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</div>
@@ -201,7 +201,7 @@ export default function Arcade() {
             const all = topicsOf(a.id), shown = all.filter((t) => inScope(t.id, sc)), later = all.length - shown.length;
             return (
             <div key={a.id}>
-              <div className="mb-2 flex items-baseline gap-2"><span className="text-[12px] font-semibold uppercase tracking-widest" style={{ color: a.color }}>{a.name}</span>{later > 0 && <span className="text-[11.5px] text-faint">{shown.length ? `${later} more appear as you cover them` : `Cover a page in ${a.short} to unlock its ${all.length} topics`}</span>}</div>
+              <div className="mb-2 flex items-baseline gap-2"><span className="text-[12px] font-semibold " style={{ color: a.color }}>{a.name}</span>{later > 0 && <span className="text-[11.5px] text-faint">{shown.length ? `${later} more appear as you cover them` : `Cover a page in ${a.short} to unlock its ${all.length} topics`}</span>}</div>
               <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                 {shown.map((t) => {
                   const m = masteryOf(play, t.id, today);

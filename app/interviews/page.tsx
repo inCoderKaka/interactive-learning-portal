@@ -5,6 +5,7 @@ import { ArrowLeft, Check, CircleDashed, Lock, Mic, PencilLine } from "lucide-re
 import { useStore } from "@/lib/store";
 import { topicById } from "@/content";
 import { CHECKPOINTS, INTERVIEWS, INTERVIEW_AREAS, checkpointByPage, coverage, coursePos, isSolved, isUnlocked, missing, mockHref, questionsAt, unlockPage } from "@/lib/interviews";
+import { MockWays } from "@/components/interview/MockWays";
 import { PageHead, Pill, Tabs, btnClass } from "@/components/ui";
 import type { Area, Design } from "@/lib/types";
 
@@ -41,7 +42,7 @@ function QuestionCard({ d, from, ck }: { d: Design; from?: string; ck?: string }
 function Grid({ list, from, ck }: { list: Design[]; from?: string; ck?: string }) {
   return <ul className="grid gap-3 md:grid-cols-2">{list.map((d) => <QuestionCard key={d.id} d={d} from={from} ck={ck} />)}</ul>;
 }
-const H2 = ({ children }: { children: React.ReactNode }) => <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-widest text-faint">{children}</h2>;
+const H2 = ({ children }: { children: React.ReactNode }) => <h2 className="display mb-3 text-[20px] font-semibold">{children}</h2>;
 
 export default function Interviews() {
   const progress = useStore((s) => s.progress);
@@ -80,10 +81,10 @@ export default function Interviews() {
   return (
     <div className="space-y-6">
       {back && <Link href={back} className="inline-flex items-center gap-1.5 text-[13px] text-mute hover:text-text"><ArrowLeft size={14} />Back to the course</Link>}
-      <PageHead eyebrow="Interview practice" title={ck ? `Mock interview: ${chapterName}` : "Mock interviews"}
+      <PageHead eyebrow="Interview practice" title={ck ? `Mock interview: ${chapterName}` : "Questions from the course"}
         sub={ck ? "Pick any one of this chapter's questions and do a full mock interview with a whiteboard and an AI interviewer. One mock ticks this off your plan; the others stay here for extra practice."
           : "Full design questions from the course. Each one is ready once you've finished the pages it needs, but you can try any of them early."}
-        right={ck ? <Pill color={ckDone ? "var(--color-ok)" : "var(--color-accent)"}>{ckDone ? "Done" : "In your plan"}</Pill> : undefined} />
+        right={ck ? <Pill color={ckDone ? "var(--color-ok)" : "var(--color-accent)"}>{ckDone ? "Done" : "In your plan"}</Pill> : <MockWays at="/interviews" />} />
 
       {ck ? <p className="text-[12.5px] text-faint"><Link href={`/interviews?area=${area}`} className="text-accent hover:underline">See every {areaName} question</Link></p>
         : <Tabs tabs={INTERVIEW_AREAS.map((x) => ({ id: x.area, label: x.name }))} value={tab} onChange={pickTab} />}

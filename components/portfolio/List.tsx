@@ -55,13 +55,9 @@ export function PortfolioList() {
 
   return (
     <div className="grid gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="display text-lg font-semibold">Your portfolio</h2>
-          <p className="text-[13px] text-mute">A personal website built from your details. Save versions, make variants for different roles, and share a link.</p>
-        </div>
+      <div className="flex flex-wrap items-end gap-3">
         <div className="flex gap-2">
-          <Link href="/design/portfolio" className="inline-flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-[13px] text-mute hover:text-text">See the layouts</Link>
+          <Link href="/design/portfolio" className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-panel px-3 py-2 text-[13px] text-mute hover:text-text">See the layouts</Link>
           <Button variant="primary" onClick={build}><Plus size={15} />{list.length ? "New portfolio" : "Build from my details"}</Button>
         </div>
       </div>
@@ -98,7 +94,7 @@ export function PortfolioList() {
           );
         })}
       </div>
-      {!signedIn && list.length > 0 && <p className="text-[12.5px] text-faint">Sign in to share: links are stored in your account so others can open them.</p>}
+      {!signedIn && list.length > 0 && <p className="w-fit rounded-xl bg-panel px-3 py-2 text-[13px] text-mute">Sign in to share: links are stored in your account so others can open them.</p>}
     </div>
   );
 }

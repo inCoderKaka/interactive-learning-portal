@@ -48,7 +48,7 @@ export function QueueLog() {
           <div className="rounded-xl border border-line bg-bg p-3">
             <div className="mb-2 text-[13px] font-semibold">Event log (one partition)</div>
             <div className="flex min-h-8 flex-wrap gap-1">{log.map((m, i) => (
-              <span key={m} className={cn("relative rounded-md border px-1.5 py-0.5 font-mono text-[11px]", i < off.search || i < off.analytics ? "border-line text-mute" : "border-[#2f3550] text-faint")}>
+              <span key={m} className={cn("relative rounded-md border px-1.5 py-0.5 font-mono text-[11px]", i < off.search || i < off.analytics ? "border-line text-mute" : "border-line2 text-faint")}>
                 <span className="text-[9px] text-faint">{i}:</span>m{m}
               </span>))}{!log.length && <span className="text-[12px] text-faint">empty</span>}</div>
             <div className="mt-2 space-y-1 text-[12px]">
@@ -104,7 +104,7 @@ export function ConsumerGroups() {
             <div key={p} className="flex items-center gap-2">
               <span className="w-8 font-mono text-[11px] text-faint">P{p}</span>
               <span className="w-24 text-[11.5px]" style={{ color: NODE[s.owner[p]] }}>consumer {s.owner[p] + 1}{s.pausedUntil[p] > s.t ? " ⏸" : ""}</span>
-              <div className="h-3 flex-1 overflow-hidden rounded-full bg-[#161a27]"><motion.div className="h-full rounded-full" animate={{ width: `${Math.min(100, l / 3)}%` }} style={{ background: l > 150 ? "var(--color-bad)" : NODE[s.owner[p]] }} /></div>
+              <div className="h-3 flex-1 overflow-hidden rounded-full bg-panel2"><motion.div className="h-full rounded-full" animate={{ width: `${Math.min(100, l / 3)}%` }} style={{ background: l > 150 ? "var(--color-bad)" : NODE[s.owner[p]] }} /></div>
               <span className="num w-14 text-right text-[11px] text-mute">{Math.round(l)}</span>
             </div>
           ))}
@@ -204,16 +204,16 @@ export function Watermarks() {
           <svg viewBox={`0 0 ${W} 170`} style={{ width: "100%", minWidth: 520 }} role="img" aria-label="Event-time windows with arriving events and the watermark">
             {windows.map((wd) => (
               <g key={wd.w}>
-                <rect x={x(wd.w) + 2} y={18} width={x(1) - x(0) - 4} height={100} rx={8} fill={wd.fired ? "rgb(200 245 71 / .06)" : "#11131c"} stroke={wd.fired ? "#c8f547" : "#262b3d"} strokeOpacity={wd.fired ? 0.6 : 1} />
-                <text x={x(wd.w + 0.5)} y={14} textAnchor="middle" className="fill-[#5d637c] text-[9.5px]">{wd.w}:00–{wd.w + 1}:00</text>
-                {wd.evs.filter((ev) => ev.seen).map((ev, k) => <motion.circle key={k} initial={{ cy: 22, opacity: 0 }} animate={{ cy: 108 - k * 12, opacity: 1 }} cx={x(ev.e)} r={4.5} fill={ev.dropped ? "#ff6b6b" : ev.isLate ? "#ffb454" : "#7aa7ff"} />)}
-                <text x={x(wd.w + 0.5)} y={136} textAnchor="middle" className={cn("text-[11px] font-semibold", wd.fired ? "fill-[#c8f547]" : "fill-[#5d637c]")}>{wd.fired ? `${wd.count}${wd.corrections ? " (updated)" : ""}` : "open"}</text>
-                {wd.dropped > 0 && <text x={x(wd.w + 0.5)} y={150} textAnchor="middle" className="fill-[#ff6b6b] text-[9.5px]">{wd.dropped} dropped</text>}
+                <rect x={x(wd.w) + 2} y={18} width={x(1) - x(0) - 4} height={100} rx={8} fill={wd.fired ? "color-mix(in srgb, var(--color-lime) 6%, transparent)" : "#11131c"} stroke={wd.fired ? "var(--color-lime)" : "var(--color-line2)"} strokeOpacity={wd.fired ? 0.6 : 1} />
+                <text x={x(wd.w + 0.5)} y={14} textAnchor="middle" className="fill-faint text-[9.5px]">{wd.w}:00–{wd.w + 1}:00</text>
+                {wd.evs.filter((ev) => ev.seen).map((ev, k) => <motion.circle key={k} initial={{ cy: 22, opacity: 0 }} animate={{ cy: 108 - k * 12, opacity: 1 }} cx={x(ev.e)} r={4.5} fill={ev.dropped ? "var(--color-bad)" : ev.isLate ? "var(--color-lld)" : "var(--color-hld)"} />)}
+                <text x={x(wd.w + 0.5)} y={136} textAnchor="middle" className={cn("text-[11px] font-semibold", wd.fired ? "fill-accent" : "fill-faint")}>{wd.fired ? `${wd.count}${wd.corrections ? " (updated)" : ""}` : "open"}</text>
+                {wd.dropped > 0 && <text x={x(wd.w + 0.5)} y={150} textAnchor="middle" className="fill-bad text-[9.5px]">{wd.dropped} dropped</text>}
               </g>
             ))}
-            <line x1={x(Math.min(8, wm))} x2={x(Math.min(8, wm))} y1={18} y2={122} stroke="#c8f547" strokeWidth={2} />
-            <text x={x(Math.min(8, wm)) + 3} y={128} className="fill-[#c8f547] text-[9px]">watermark</text>
-            <line x1={x(Math.min(8, t))} x2={x(Math.min(8, t))} y1={18} y2={122} stroke="#9096ad" strokeDasharray="3 3" />
+            <line x1={x(Math.min(8, wm))} x2={x(Math.min(8, wm))} y1={18} y2={122} stroke="var(--color-lime)" strokeWidth={2} />
+            <text x={x(Math.min(8, wm)) + 3} y={128} className="fill-accent text-[9px]">watermark</text>
+            <line x1={x(Math.min(8, t))} x2={x(Math.min(8, t))} y1={18} y2={122} stroke="var(--color-mute)" strokeDasharray="3 3" />
           </svg>
         </div>
         <div className="flex flex-wrap gap-3 text-[11.5px] text-faint"><span><span className="text-hld">●</span> on time</span><span><span className="text-lld">●</span> late, within allowed lateness (corrects the result)</span><span><span className="text-bad">●</span> too late (dropped)</span><span>dashed line: processing time</span></div>

@@ -16,8 +16,8 @@ import { cn } from "@/components/ui";
 export function FeedbackButton() {
   return (
     <button onClick={() => openFeedback()} title="Report a problem or share an idea" aria-label="Send feedback"
-      className="flex h-9 items-center gap-1.5 rounded-xl border border-line bg-panel px-2.5 text-[13px] text-mute transition hover:border-[#3a4160] hover:text-text">
-      <MessageSquarePlus size={15} /><span className="hidden md:inline">Feedback</span>
+      className="icon-b">
+      <MessageSquarePlus size={17} />
     </button>
   );
 }
@@ -116,7 +116,7 @@ export function FeedbackSheet() {
                   <div className="text-[14px] font-semibold">Send feedback</div>
                   <div className="truncate text-[11.5px] text-faint">About {where}</div>
                 </div>
-                <button onClick={closeFeedback} aria-label="Close" className="grid h-7 w-7 place-items-center rounded-lg text-faint hover:bg-white/5 hover:text-text"><X size={15} /></button>
+                <button onClick={closeFeedback} aria-label="Close" className="grid h-7 w-7 place-items-center rounded-lg text-faint hover:bg-text/5 hover:text-text"><X size={15} /></button>
               </div>
 
               <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Type">
@@ -175,7 +175,7 @@ export function FeedbackSheet() {
                     </label>
                   )}
                   <label className="flex items-center gap-2 text-mute">
-                    <input type="checkbox" checked={contactOk} onChange={(e) => setContactOk(e.target.checked)} className="accent-[var(--color-accent)]" />
+                    <input type="checkbox" checked={contactOk} onChange={(e) => setContactOk(e.target.checked)} className="accent-accent" />
                     It&apos;s fine to contact me about this
                   </label>
                 </div>

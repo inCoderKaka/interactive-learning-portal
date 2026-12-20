@@ -88,7 +88,7 @@ export function Ribbon({ state, live = false }: { state: ImportState; live?: boo
   return (
     <div>
       <div className="flex items-baseline justify-between text-[11.5px]">
-        <span className="font-medium uppercase tracking-widest text-faint">Document coverage</span>
+        <span className="font-medium text-faint">Document coverage</span>
         <span className="num text-mute">{Math.round((acc / n) * 100)}% accounted for · {cells.length} blocks</span>
       </div>
       <div className="mt-2 flex h-7 w-full overflow-hidden rounded-lg border border-line bg-bg" onMouseLeave={() => setHover(null)}>
@@ -109,7 +109,7 @@ export function Ribbon({ state, live = false }: { state: ImportState; live?: boo
 
 function Toggle({ on, set, disabled, label, sub, cost }: { on: boolean; set: (b: boolean) => void; disabled?: string | false; label: string; sub?: string; cost?: string }) {
   return (
-    <label className={cn("flex cursor-pointer items-start gap-3 rounded-xl px-2.5 py-2 transition hover:bg-white/[0.03]", disabled && "cursor-not-allowed opacity-50")} title={disabled || undefined}>
+    <label className={cn("flex cursor-pointer items-start gap-3 rounded-xl px-2.5 py-2 transition hover:bg-text/[0.03]", disabled && "cursor-not-allowed opacity-50")} title={disabled || undefined}>
       <button type="button" role="switch" aria-checked={on} disabled={!!disabled} onClick={() => set(!on)} className={cn("relative mt-0.5 h-5 w-9 shrink-0 rounded-full border transition", on ? "border-accent bg-accent" : "border-line bg-panel2")}>
         <motion.span layout className={cn("absolute top-[2px] h-[14px] w-[14px] rounded-full", on ? "right-[2px] bg-ink" : "left-[2px] bg-mute")} />
       </button>
@@ -148,7 +148,7 @@ export function Options({ config, set, estimate, compact }: { config: ImportConf
       </div>
 
       <div>
-        <div className="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-widest text-faint">Steps</div>
+        <div className="mb-1 px-2.5 text-[11px] font-semibold text-faint">Steps</div>
         <Toggle on={config.steps.skip} set={(v) => st("skip", v)} label="Suggest what to skip" sub="Tables of contents, boilerplate, off-topic text. You confirm each one in the plan." />
         <Toggle on={config.steps.dedup} set={(v) => st("dedup", v)} label="Remove duplicates" sub="Within the document and against your earlier imports. Duplicates are set aside, not deleted." cost={cost("dedup")} />
         {config.steps.dedup && !compact && <div className="ml-11"><Toggle on={config.steps.aiDedup} set={(v) => st("aiDedup", v)} label="Let the model judge near-duplicates" /></div>}
@@ -159,7 +159,7 @@ export function Options({ config, set, estimate, compact }: { config: ImportConf
       </div>
 
       <div>
-        <div className="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-widest text-faint">Approvals and checkpoints</div>
+        <div className="mb-1 px-2.5 text-[11px] font-semibold text-faint">Approvals and checkpoints</div>
         <Toggle on={config.approvals.plan} set={(v) => ap("plan", v)} label="Approve the plan" sub="Mapping, skips and the cost estimate, before anything is written." />
         <Toggle on={config.checkpoints.firstBatch} set={(v) => cp("firstBatch", v)} label="Look at the first notes" sub="Pause after the first batch, before the rest are written." />
         {!compact && <>
@@ -185,8 +185,8 @@ function DevTune({ config, set }: { config: ImportConfig; set: (c: ImportConfig)
   const num = (v: string) => (v === "" ? undefined : Number(v));
   return (
     <div className="rounded-2xl border border-dashed border-ai/40 bg-ai/[0.04] p-3">
-      <div className="flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-widest text-ai"><Sparkles size={11} />Developer mode · per-step tuning</div>
-      <p className="mt-1 px-1 text-[11.5px] text-faint">Overrides apply to this import only. Defaults come from Settings → AI tasks. Pick sections to run in the plan.</p>
+      <div className="flex items-center gap-1.5 px-1 text-[11px] font-semibold text-ai"><Sparkles size={11} />Developer mode · per-step tuning</div>
+      <p className="mt-1 px-1 text-[11.5px] text-faint">Overrides apply to this import only. Defaults come from Learn settings → AI in Learn. Pick sections to run in the plan.</p>
       <div className="mt-2 space-y-1">
         {AI_STEPS.map((s) => {
           const t = config.dev.tune[s.id] ?? {};

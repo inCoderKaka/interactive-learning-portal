@@ -33,7 +33,7 @@ import { factEvidence } from "@/lib/career/keywords/evidence";
 import { DICT } from "@/lib/career/keywords/dict";
 import { mentions } from "@/lib/career/keywords/extract";
 
-const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, loading: () => <div className="h-[60vh] animate-pulse-soft rounded-xl bg-[#1a1b26]" /> });
+const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, loading: () => <div className="h-[60vh] animate-pulse-soft rounded-xl bg-code" /> });
 
 export function Studio() {
   const docsReady = useDocs((s) => s.ready);
@@ -91,7 +91,7 @@ function Start({ onCreated }: { onCreated: (id: string) => void }) {
         {active.length < 3 && <p className="mt-3 rounded-lg border border-warn/30 bg-warn/5 px-3 py-2 text-[13px] text-warn">My details is nearly empty. Import your resume or LinkedIn there first for a head start, or start blank and fill it in here.</p>}
         <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {TEMPLATES.map((t) => (
-            <button key={t.id} onClick={() => setTemplate(t.id)} className={cn("rounded-xl border px-3 py-2.5 text-left transition", template === t.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-[#3a4160]")}>
+            <button key={t.id} onClick={() => setTemplate(t.id)} className={cn("rounded-xl border px-3 py-2.5 text-left transition", template === t.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-line2")}>
               <span className="block text-sm font-medium">{t.name}</span><span className="text-[11.5px] text-mute">{t.hint}</span>
             </button>
           ))}
@@ -208,7 +208,7 @@ function Editor({ doc: initial, kw, job }: { doc: Doc; kw: string | null; job: s
               {errors.slice(0, 4).map((e, i) => <span key={i} className="font-mono text-[11.5px]">{e.range ? `${e.range}: ` : ""}{e.message}</span>)}
             </div>
           )}
-          <div className="max-h-[78vh] overflow-auto rounded-xl border border-line bg-[#2a2d3a] p-3">
+          <div className="max-h-[78vh] overflow-auto rounded-xl border border-line bg-panel2 p-3">
             {pdf ? <PdfPreview pdf={pdf} onPages={setPages} /> : <div className="grid aspect-[1/1.41] place-items-center text-sm text-faint"><Loader2 className="animate-spin" /></div>}
           </div>
         </div>
@@ -327,7 +327,7 @@ function UploadedEditor({ doc: initial, kw, job, onSelect }: { doc: Doc; kw: str
           <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap rounded-xl border border-line bg-panel px-4 py-3 font-sans text-[12.5px] leading-relaxed text-mute">{meta.text || "No text could be read from this file. If it's a scanned PDF, export it from your editor as a text PDF."}</pre>
         </div>
       ) : (
-        <div className="max-h-[78vh] max-w-3xl overflow-auto rounded-xl border border-line bg-[#2a2d3a] p-3">
+        <div className="max-h-[78vh] max-w-3xl overflow-auto rounded-xl border border-line bg-panel2 p-3">
           {pdf ? <PdfPreview pdf={pdf} /> : missing ? <p className="p-6 text-sm text-mute">This file isn&apos;t on this device, and it couldn&apos;t be fetched from your account. Sign in, or open it on the device you uploaded it from.</p> : <div className="grid aspect-[1/1.41] place-items-center text-sm text-faint"><Loader2 className="animate-spin" /></div>}
         </div>
       )}

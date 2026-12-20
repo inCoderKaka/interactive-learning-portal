@@ -38,8 +38,8 @@ export const btnClass = (variant: BtnVariant = "soft", size: "sm" | "md" = "md",
   "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition active:scale-[0.97] disabled:opacity-40 whitespace-nowrap",
   size === "sm" ? "h-8 px-3 text-[13px]" : "h-10 px-4 text-sm",
   variant === "primary" && "bg-accent text-ink hover:brightness-110 shadow-[0_0_24px_-6px_var(--color-accent)]",
-  variant === "soft" && "bg-panel2 border border-line hover:border-[#3a4160] text-text",
-  variant === "ghost" && "text-mute hover:text-text hover:bg-white/5",
+  variant === "soft" && "bg-panel2 border border-line hover:border-line2 text-text",
+  variant === "ghost" && "text-mute hover:text-text hover:bg-text/5",
   variant === "danger" && "bg-bad/10 text-bad border border-bad/30 hover:bg-bad/20",
   className,
 );
@@ -72,7 +72,7 @@ export function Ring({ value, size = 56, stroke = 5, color = "var(--color-accent
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#232738" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-track)" strokeWidth={stroke} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v)} style={{ transition: "stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)" }} />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-xs font-semibold num">{children}</div>
@@ -82,21 +82,19 @@ export function Ring({ value, size = 56, stroke = 5, color = "var(--color-accent
 
 export function Bar({ value, color = "var(--color-accent)", className }: { value: number; color?: string; className?: string }) {
   return (
-    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-[#1d2132]", className)}>
+    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-track", className)}>
       <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${Math.max(0, Math.min(1, value || 0)) * 100}%`, background: color }} />
     </div>
   );
 }
 
-export function PageHead({ eyebrow, title, sub, right }: { eyebrow?: string; title: ReactNode; sub?: ReactNode; right?: ReactNode }) {
+/** A page's opening: its title over the mountain, with room to see where you are. `tall` is the height of that opening. */
+export function PageHead({ title, sub, right, tall = 46, children }: { eyebrow?: string; title: ReactNode; sub?: ReactNode; right?: ReactNode; tall?: number; children?: ReactNode }) {
   return (
-    <header className="mb-7 flex flex-wrap items-end justify-between gap-4 animate-rise">
-      <div className="min-w-0">
-        {eyebrow && <div className="eyebrow mb-2">{eyebrow}</div>}
-        <h1 className="display text-3xl font-semibold sm:text-4xl">{title}</h1>
-        {sub && <p className="mt-2 max-w-2xl text-[15px] text-mute">{sub}</p>}
-      </div>
-      {right}
+    <header data-head className="pointer-events-none flex flex-col pb-8 pt-6 animate-rise [&_a]:pointer-events-auto [&_button]:pointer-events-auto" style={{ minHeight: `min(${tall}vh, ${tall * 10}px)` }}>
+      <div className="max-w-[640px]"><h1 data-sky className="sky inline-block text-[clamp(36px,5vw,68px)]">{title}</h1>{sub && <div data-sky className="sky-sub mt-4 max-w-[520px] text-[17px] leading-[26px]">{sub}</div>}</div>
+      {right && <div data-sky className="mt-5 flex max-w-max flex-wrap items-center gap-2 [&>*]:shadow-none">{right}</div>}
+      {children}
     </header>
   );
 }

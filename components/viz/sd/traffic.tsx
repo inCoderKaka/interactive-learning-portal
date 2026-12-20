@@ -15,7 +15,7 @@ const REQS: Req[] = [
   { key: "grpc", name: "gRPC: 600 calls on one connection", port: 443, http: { method: "POST", path: "/orders.v1.Orders/Get" }, grpc: true },
   { key: "pg", name: "PostgreSQL client", port: 5432, proto: "PostgreSQL wire protocol" },
 ];
-const POOLS = [["api", "API pool", "#7aa7ff"], ["static", "Static pool", "#4fd1c5"], ["canary", "Canary pool", "#ffb454"], ["db", "DB replicas", "#b794f4"]] as const;
+const POOLS = [["api", "API pool", "var(--color-hld)"], ["static", "Static pool", "var(--color-dsa)"], ["canary", "Canary pool", "var(--color-lld)"], ["db", "DB replicas", "var(--color-ai)"]] as const;
 
 function routeL7(r: Req): { pool: string | null; why: string; field?: "path" | "cookie" } {
   if (!r.http) return { pool: null, why: `Not HTTP (${r.proto}): an HTTP proxy cannot parse it. Use an L4 balancer (or a database-aware proxy).` };
@@ -33,7 +33,7 @@ export function L4L7() {
   const spread = r.grpc ? (mode === "l4" ? [600, 0, 0, 0] : [151, 148, 152, 149]) : null;
   const seen = (f: "ip" | "tcp" | "tls" | "http") => (mode === "l4" ? f === "ip" || f === "tcp" : true);
   const layer = (f: "ip" | "tcp" | "tls" | "http", label: string, body: React.ReactNode, tone: string) => (
-    <div className={cn("rounded-lg border px-3 py-2 transition", seen(f) ? "border-line bg-panel2" : "border-dashed border-[#2a2f44] bg-transparent opacity-60")}>
+    <div className={cn("rounded-lg border px-3 py-2 transition", seen(f) ? "border-line bg-panel2" : "border-dashed border-line2 bg-transparent opacity-60")}>
       <div className="flex items-center justify-between text-[10.5px] uppercase tracking-wider" style={{ color: tone }}><span>{label}</span><span className="normal-case tracking-normal text-faint">{seen(f) ? "visible to the balancer" : "hidden"}</span></div>
       <div className="mt-0.5 font-mono text-[12px]">{body}</div>
     </div>
@@ -51,18 +51,18 @@ export function L4L7() {
         <div className="grid gap-4 md:grid-cols-[1fr_1fr]">
           <div className="space-y-1.5">
             <div className="text-[12px] text-faint">The packet, outside in</div>
-            {layer("ip", "IP header", <>203.0.113.7 → 198.51.100.10</>, "#9096ad")}
-            {layer("tcp", "TCP header", <>port 51522 → {r.port}</>, "#9096ad")}
+            {layer("ip", "IP header", <>203.0.113.7 → 198.51.100.10</>, "var(--color-mute)")}
+            {layer("tcp", "TCP header", <>port 51522 → {r.port}</>, "var(--color-mute)")}
             {r.http ? (
-              <div className={cn("rounded-lg border p-2 transition", mode === "l7" ? "border-ok/40" : "border-dashed border-[#2a2f44]")}>
-                <div className="mb-1 flex items-center gap-1.5 text-[10.5px] uppercase tracking-wider" style={{ color: mode === "l7" ? "var(--color-ok)" : "#5d637c" }}>
+              <div className={cn("rounded-lg border p-2 transition", mode === "l7" ? "border-ok/40" : "border-dashed border-line2")}>
+                <div className="mb-1 flex items-center gap-1.5 text-[10.5px] uppercase tracking-wider" style={{ color: mode === "l7" ? "var(--color-ok)" : "var(--color-faint)" }}>
                   {mode === "l7" ? <Unlock size={11} /> : <Lock size={11} />}TLS {mode === "l7" ? "terminated here: decrypted" : "encrypted: unreadable"}
                 </div>
                 {mode === "l7" ? layer("http", "HTTP request", <>
                   <span className={cn(l7.field === "path" && "rounded bg-accent/20 px-1 text-accent")}>{r.http.method} {r.http.path}</span><br />Host: shop.example.com{r.http.cookie && <><br /><span className={cn(l7.field === "cookie" && "rounded bg-accent/20 px-1 text-accent")}>Cookie: {r.http.cookie}</span></>}
-                </>, "#4fd1c5") : <div className="select-none rounded-md bg-[#0c0e15] px-3 py-3 font-mono text-[11px] text-[#3a4160]">8f3a 91c2 e07b 44d1 a9ff 0c13 …</div>}
+                </>, "var(--color-dsa)") : <div className="select-none rounded-md bg-code px-3 py-3 font-mono text-[11px] text-line2">8f3a 91c2 e07b 44d1 a9ff 0c13 …</div>}
               </div>
-            ) : layer("http", "Payload", <>{r.proto}</>, "#b794f4")}
+            ) : layer("http", "Payload", <>{r.proto}</>, "var(--color-ai)")}
           </div>
           <div className="space-y-2">
             <div className="text-[12px] text-faint">{mode === "l7" ? "L7 routing rules: 1 /static/* → Static · 2 cookie beta=1 → Canary · 3 /api/* → API" : "L4: one pool of 4 backends, chosen by hash of addresses and ports"}</div>
@@ -140,20 +140,20 @@ export function HealthTimeline() {
         </div>
         <div className="overflow-x-auto rounded-xl border border-line bg-bg p-2">
           <svg viewBox={`0 0 ${W} 150`} style={{ width: "100%", minWidth: 480 }} role="img" aria-label="Health check probes and detection over 60 seconds">
-            {[0, 15, 30, 45, 60].map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={10} y2={128} stroke="#1c2030" /><text x={x(t)} y={142} textAnchor="middle" className="fill-[#5d637c] text-[9px]">{t} s</text></g>)}
+            {[0, 15, 30, 45, 60].map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={10} y2={128} stroke="var(--color-panel2)" /><text x={x(t)} y={142} textAnchor="middle" className="fill-faint text-[9px]">{t} s</text></g>)}
             {(["a", "b"] as const).map((sv, i) => {
               const y = 40 + i * 52;
               return (
                 <g key={sv}>
-                  <text x={6} y={y + 4} className="fill-[#e9ebf4] text-[11px] font-semibold">Server {sv.toUpperCase()}</text>
-                  <line x1={x(0)} x2={x(DUR)} y1={y} y2={y} stroke="#262b3d" strokeWidth={6} strokeLinecap="round" />
-                  {sv === "b" && <rect x={x(FAIL)} y={y - 3} width={x(DUR) - x(FAIL)} height={6} fill="#ff6b6b" fillOpacity={0.35} rx={3} />}
-                  {sv === "b" && <motion.rect y={y - 3} height={6} fill="#ff6b6b" rx={3} x={x(FAIL)} animate={{ width: Math.max(2, x(Math.min(sim.detect, DUR)) - x(FAIL)) }} />}
-                  {sv === "a" && gc && <rect x={x(PAUSE_AT)} y={y - 3} width={x(PAUSE_AT + PAUSE_LEN) - x(PAUSE_AT)} height={6} fill="#ffc857" rx={3} />}
-                  {sim.probes.filter((p) => p.server === sv).map((p) => <line key={p.t} x1={x(p.t)} x2={x(p.t)} y1={y - 12} y2={y + 12} stroke={p.ok ? "#5be49b" : "#ff6b6b"} strokeWidth={1.6} />)}
-                  {sv === "b" && sim.detect < DUR && <g><line x1={x(sim.detect)} x2={x(sim.detect)} y1={y - 20} y2={y + 20} stroke="#c8f547" strokeWidth={2} /><text x={x(sim.detect) + 4} y={y - 14} className="fill-[#c8f547] text-[10px]">removed</text></g>}
-                  {sv === "b" && <text x={x(FAIL)} y={y + 24} textAnchor="middle" className="fill-[#ff6b6b] text-[9.5px]">crash</text>}
-                  {sv === "a" && sim.falseRemoval && <g><line x1={x(sim.falseRemoval)} x2={x(sim.falseRemoval)} y1={y - 20} y2={y + 20} stroke="#ffc857" strokeWidth={2} /><text x={x(sim.falseRemoval) + 4} y={y - 14} className="fill-[#ffc857] text-[10px]">removed by mistake</text></g>}
+                  <text x={6} y={y + 4} className="fill-text text-[11px] font-semibold">Server {sv.toUpperCase()}</text>
+                  <line x1={x(0)} x2={x(DUR)} y1={y} y2={y} stroke="var(--color-line2)" strokeWidth={6} strokeLinecap="round" />
+                  {sv === "b" && <rect x={x(FAIL)} y={y - 3} width={x(DUR) - x(FAIL)} height={6} fill="var(--color-bad)" fillOpacity={0.35} rx={3} />}
+                  {sv === "b" && <motion.rect y={y - 3} height={6} fill="var(--color-bad)" rx={3} x={x(FAIL)} animate={{ width: Math.max(2, x(Math.min(sim.detect, DUR)) - x(FAIL)) }} />}
+                  {sv === "a" && gc && <rect x={x(PAUSE_AT)} y={y - 3} width={x(PAUSE_AT + PAUSE_LEN) - x(PAUSE_AT)} height={6} fill="var(--color-warn)" rx={3} />}
+                  {sim.probes.filter((p) => p.server === sv).map((p) => <line key={p.t} x1={x(p.t)} x2={x(p.t)} y1={y - 12} y2={y + 12} stroke={p.ok ? "var(--color-ok)" : "var(--color-bad)"} strokeWidth={1.6} />)}
+                  {sv === "b" && sim.detect < DUR && <g><line x1={x(sim.detect)} x2={x(sim.detect)} y1={y - 20} y2={y + 20} stroke="var(--color-lime)" strokeWidth={2} /><text x={x(sim.detect) + 4} y={y - 14} className="fill-accent text-[10px]">removed</text></g>}
+                  {sv === "b" && <text x={x(FAIL)} y={y + 24} textAnchor="middle" className="fill-bad text-[9.5px]">crash</text>}
+                  {sv === "a" && sim.falseRemoval && <g><line x1={x(sim.falseRemoval)} x2={x(sim.falseRemoval)} y1={y - 20} y2={y + 20} stroke="var(--color-warn)" strokeWidth={2} /><text x={x(sim.falseRemoval) + 4} y={y - 14} className="fill-warn text-[10px]">removed by mistake</text></g>}
                 </g>
               );
             })}

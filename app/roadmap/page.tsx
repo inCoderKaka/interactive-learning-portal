@@ -28,7 +28,7 @@ export default function Roadmap() {
 
   return (
     <div>
-      <PageHead eyebrow="Roadmap" title="Your trail to the summit" sub="Everything is scheduled backwards from your target date. Change the dials and the plan re-flows instantly; finished items never come back, unfinished ones roll forward." />
+      <PageHead tall={62} title={fits ? <>You reach<br />the summit</> : <>{Math.round(plan.coverage * 100)}% of the way<br />by {new Date(plan.endDate + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "long" })}</>} sub={fits ? "Everything you picked fits before your date. Anything unfinished rolls forward." : "That's how much of what's left fits at this pace. Add time or weeks below and watch it change."} />
 
       <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
         <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
@@ -85,7 +85,7 @@ export default function Roadmap() {
                   <span className={cn("display grid h-11 w-11 shrink-0 place-items-center rounded-xl text-lg font-semibold num", hasToday ? "bg-accent text-ink" : "bg-panel2 text-mute")}>{w}</span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">Week {w}</span>{hasToday && <Pill color="var(--color-accent)">this week</Pill>}{w === settings.weeks && <Pill color="var(--color-craft)"><Flag size={11} />final</Pill>}</div>
-                    <div className="mt-1.5 flex h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-[#1d2132]">{mix.map(({ a, m }) => <div key={a.id} style={{ width: `${(m / totalM) * 100}%`, background: a.color }} />)}</div>
+                    <div className="mt-1.5 flex h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-track">{mix.map(({ a, m }) => <div key={a.id} style={{ width: `${(m / totalM) * 100}%`, background: a.color }} />)}</div>
                   </div>
                   <span className="num text-[13px] text-mute">{its.length} items · {fmtMin(its.reduce((x, i) => x + i.est, 0))}{done ? ` · ${done} done` : ""}</span>
                   <ChevronDown size={18} className={cn("shrink-0 text-faint transition", isOpen && "rotate-180")} />
@@ -100,7 +100,7 @@ export default function Roadmap() {
                           {d.items.map((it) => {
                             const dn = progress[it.id]?.status === "done";
                             const ml = it.kind === "mock" && !dn ? mockLabels.get(it.id) : undefined;
-                            return <Link key={it.id} href={ml?.href ?? it.href} title={ml?.reason} className={cn("flex max-w-full items-center gap-1.5 rounded-lg border border-line bg-panel2 px-2.5 py-1 text-[12.5px] transition hover:border-[#3a4160]", dn && "opacity-55")}>
+                            return <Link key={it.id} href={ml?.href ?? it.href} title={ml?.reason} className={cn("flex max-w-full items-center gap-1.5 rounded-lg border border-line bg-panel2 px-2.5 py-1 text-[12.5px] transition hover:border-line2", dn && "opacity-55")}>
                               {dn ? <Check size={12} className="text-ok" /> : <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: areaOf(it.area).color }} />}<span className="truncate">{ml?.title ?? it.title}</span></Link>;
                           })}
                           {!d.rest && !d.items.length && <span className="text-[13px] text-faint">Buffer: reviews and catch-up</span>}

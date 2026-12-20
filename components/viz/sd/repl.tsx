@@ -53,7 +53,7 @@ export function PartitionSim() {
         {reps.filter((r) => r.side === side).map((r) => (
           <motion.div key={r.id} layout className="rounded-lg border border-line bg-panel2 px-2.5 py-1.5 font-mono text-[12px]">
             <div className="text-[10px] text-faint">{r.id}</div>
-            <motion.div key={r.v} initial={{ color: "#c8f547" }} animate={{ color: "#e9ebf4" }} transition={{ duration: 1.2 }}>{r.v}</motion.div>
+            <motion.div key={r.v} initial={{ color: "var(--color-lime)" }} animate={{ color: "var(--color-text)" }} transition={{ duration: 1.2 }}>{r.v}</motion.div>
           </motion.div>
         ))}
       </div>

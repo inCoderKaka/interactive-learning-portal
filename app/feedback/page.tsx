@@ -36,7 +36,7 @@ export default function FeedbackPage() {
   useEffect(() => { if (user) void load(); }, [user, load]);
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="max-w-4xl">
       <PageHead eyebrow="Help us improve" title="Feedback"
         sub="Bugs, content problems and ideas you've sent, and what happened to them. Ratings of AI answers live in the chat panel, not here."
         right={<Button variant="primary" onClick={() => openFeedback()}><MessageSquarePlus size={16} />New report</Button>} />
@@ -130,7 +130,7 @@ function Triage({ rows, reload }: { rows: FeedbackRow[]; reload: () => void }) {
           <button onClick={() => setSel(sel === r.id ? null : r.id)} className="flex w-full items-start gap-3 text-left">
             <ChevronRight size={15} className={cn("mt-1 shrink-0 text-faint transition", sel === r.id && "rotate-90")} />
             <div className="min-w-0 flex-1">
-              <div className="font-medium">{r.priority && <span className="mr-2 rounded bg-bad/15 px-1.5 text-[11px] font-semibold uppercase text-bad">{r.priority}</span>}{r.summary}</div>
+              <div className="font-medium">{r.priority && <span className="mr-2 rounded bg-bad/15 px-1.5 text-[11px] font-semibold text-bad">{r.priority}</span>}{r.summary}</div>
               <div className="mt-1 text-[12px] text-faint">
                 {kindLabel(r.kind)}{r.kind === "bug" && r.severity !== "normal" ? ` (${SEVERITIES.find((s) => s.id === r.severity)?.label})` : ""} · {r.component}{r.feature ? ` › ${r.feature}` : ""} · {r.reporter_name ?? r.reporter_email ?? "Signed out"} · {when(r.created_at)}
               </div>

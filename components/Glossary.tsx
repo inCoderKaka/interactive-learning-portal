@@ -43,14 +43,14 @@ export function Term({ k, children, area }: { k: string; children: ReactNode; ar
     <>
       <span ref={ref} tabIndex={0} role="button" aria-describedby={open ? `gl-${g.t}` : undefined}
         onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide} onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}
-        className="cursor-help underline decoration-[#5d637c] decoration-dotted decoration-1 underline-offset-[3px] transition hover:decoration-[var(--color-accent)] focus:outline-none focus-visible:decoration-[var(--color-accent)]">
+        className="cursor-help underline decoration-faint decoration-dotted decoration-1 underline-offset-[3px] transition hover:decoration-accent focus:outline-none focus-visible:decoration-accent">
         {children}
       </span>
       {open && pos && typeof document !== "undefined" && createPortal(
         <span id={`gl-${g.t}`} role="tooltip" onMouseEnter={show} onMouseLeave={hide}
           className="fixed z-[80] block w-[min(320px,calc(100vw-24px))] -translate-x-1/2 rounded-xl border border-line bg-[#121522]/95 px-3.5 py-2.5 text-left text-[13px] leading-relaxed text-[#d4d8e6] shadow-[0_12px_40px_-12px_rgb(0_0_0/.8)] backdrop-blur"
           style={{ left: pos.x, top: pos.below ? pos.y + 8 : undefined, bottom: pos.below ? undefined : window.innerHeight - pos.y + 8 }}>
-          <span className="mb-0.5 block text-[11px] font-semibold uppercase tracking-wider text-accent">{g.t}{g.full ? <span className="ml-1.5 normal-case tracking-normal text-faint">{g.full}</span> : null}</span>
+          <span className="mb-0.5 block text-[11px] font-semibold text-accent">{g.t}{g.full ? <span className="ml-1.5 normal-case tracking-normal text-faint">{g.full}</span> : null}</span>
           {g.d}
         </span>,
         document.body,

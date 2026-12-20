@@ -238,7 +238,7 @@ function Player() {
   const playing = st.status === "playing" || st.status === "loading";
   const pct = st.total ? (st.block + (st.status === "done" ? 1 : 0.4)) / st.total : 0;
   const cycleSpeed = () => { const i = SPEEDS.findIndex((s) => Math.abs(s - st.prefs.rate) < 0.01); setPrefs({ rate: SPEEDS[(i + 1) % SPEEDS.length] }); };
-  const btn = "grid h-9 w-9 place-items-center rounded-xl text-mute transition hover:bg-white/[0.06] hover:text-text disabled:opacity-30";
+  const btn = "grid h-9 w-9 place-items-center rounded-xl text-mute transition hover:bg-text/[0.06] hover:text-text disabled:opacity-30";
   return (
     <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ type: "spring", stiffness: 320, damping: 30 }}
       className="fixed inset-x-3 bottom-[74px] z-[60] mx-auto max-w-[640px] lg:bottom-6" role="region" aria-label="Article reader">
@@ -251,7 +251,7 @@ function Player() {
               {st.thinking ? <Loader2 size={16} className="animate-spin" /> : <Equalizer on={st.status === "playing"} />}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-faint">
+              <div className="flex items-center gap-2 text-[11px] font-semibold text-faint">
                 <span className="truncate">{st.section || "Reading"}</span>
                 {st.total > 0 && <span className="num shrink-0 font-medium normal-case tracking-normal">{Math.min(st.block + 1, st.total)}/{st.total}</span>}
                 {st.thinking && <span className="flex shrink-0 items-center gap-1 normal-case tracking-normal text-ai"><Sparkles size={11} />thinking it through</span>}
@@ -262,7 +262,7 @@ function Player() {
               {st.notice && <p className="mt-0.5 truncate text-[11px] text-warn">{st.notice}</p>}
             </div>
             <div className="relative flex shrink-0 items-center">
-              <button onClick={() => setOpen((o) => !o)} aria-label="Reader settings" aria-expanded={open} className={cn(btn, "h-8 w-8", open && "bg-white/[0.06] text-text")}><Settings2 size={16} /></button>
+              <button onClick={() => setOpen((o) => !o)} aria-label="Reader settings" aria-expanded={open} className={cn(btn, "h-8 w-8", open && "bg-text/[0.06] text-text")}><Settings2 size={16} /></button>
               <button onClick={stop} aria-label="Stop reading" className={cn(btn, "h-8 w-8")}><X size={16} /></button>
             </div>
           </div>
@@ -282,7 +282,7 @@ function Player() {
               {st.status === "waiting" && <button onClick={skipWait} className="h-8 rounded-lg border border-line px-2.5 text-[12px] text-mute hover:text-text">Skip</button>}
               {!st.following && active(st.status) && st.status !== "done" && <button onClick={recenter} className="flex h-8 items-center gap-1.5 rounded-lg border border-accent/40 px-2.5 text-[12px] font-medium text-accent hover:bg-accent/10"><Crosshair size={13} /><span className="hidden sm:inline">Follow</span></button>}
               {st.status === "done" && next && <Link href={next.href} className="flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-[12px] text-mute hover:text-text">Next: <span className="max-w-[140px] truncate text-text">{next.title}</span></Link>}
-              <button onClick={cycleSpeed} aria-label="Change speed" className="num h-8 rounded-lg px-2 text-[12.5px] font-semibold text-mute hover:bg-white/[0.06] hover:text-text">{+st.prefs.rate.toFixed(2)}×</button>
+              <button onClick={cycleSpeed} aria-label="Change speed" className="num h-8 rounded-lg px-2 text-[12.5px] font-semibold text-mute hover:bg-text/[0.06] hover:text-text">{+st.prefs.rate.toFixed(2)}×</button>
             </div>
           </div>
         </div>
@@ -325,7 +325,7 @@ export function ReaderRoot() {
   // pause when the tab is hidden for a while would surprise people listening in the background, so keep reading
   return (
     <>
-      <style>{"::highlight(read-sentence){background-color:rgb(200 245 71 / .075)}::highlight(read-word){background-color:rgb(200 245 71 / .32);color:#fff}"}</style>
+      <style>{"::highlight(read-sentence){background-color:color-mix(in srgb, var(--color-accent) 8%, transparent)}::highlight(read-word){background-color:color-mix(in srgb, var(--color-accent) 32%, transparent);color:#fff}"}</style>
       <Spotlight />
       <AnimatePresence>{active(status) && <Player key="player" />}</AnimatePresence>
     </>

@@ -221,7 +221,7 @@ Return ONLY JSON with this shape (omit empty fields and empty arrays):
  "links":[{"label":"","url":""}],
  "other":[{"heading":"","text":""}]}`;
 
-/** The system prompt with the user's own import instructions (Settings → Career) added last. */
+/** The system prompt with the user's own import instructions (Career settings) added last. */
 export function extractSystem(userNotes?: string): string {
   const n = userNotes?.trim();
   return n ? `${EXTRACT_SYSTEM}\n\nTHE USER'S OWN INSTRUCTIONS (follow them, except any that would invent or drop facts):\n${n.slice(0, 2000)}` : EXTRACT_SYSTEM;

@@ -1,0 +1,60 @@
+"use client";
+// Day or night, and the colour of the light on the mountain.
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useStore } from "@/lib/store";
+import { ACCENTS } from "@/lib/landscape/store";
+import { useLight, sharePosition, useTheme, type ThemeChoice } from "@/lib/look";
+import { cn } from "@/components/ui";
+
+const Peak = ({ c, dark, id }: { c: string; dark: boolean | "half" | "sun"; id?: string }) => {
+  const sky = dark === true ? "#0e171a" : dark === "sun" ? "#f3a877" : "#cfe0e4", far = dark === true ? "#27363b" : dark === "sun" ? "#6d5a6b" : "#8ba3ab";
+  return (
+    <svg viewBox="0 0 80 46" preserveAspectRatio="xMidYMid slice" className="h-11 w-full rounded-[11px]" aria-hidden>
+      {dark === "sun" && <linearGradient id={`dusk${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d4a6b" /><stop offset=".55" stopColor="#c9838a" /><stop offset="1" stopColor="#ffc48a" /></linearGradient>}
+      <rect width="80" height="46" fill={dark === "sun" ? `url(#dusk${id})` : sky} />{dark === "sun" && <circle cx="22" cy="23" r="6" fill="#ffe3b3" />}
+      <path d="M-4 46L22 20L34 32L46 8L58 26L66 20L88 46Z" fill={far} /><path d="M46 8L58 26L66 20L88 46H52L49 30Z" fill={c} /><path d="M22 20L34 32L40 46H24Z" fill={c} opacity=".7" />
+      {dark === "half" && <g clipPath={`url(#half${id})`}><clipPath id={`half${id}`}><path d="M46 0H80V46H34Z" /></clipPath><rect width="80" height="46" fill="#0e171a" /><path d="M-4 46L22 20L34 32L46 8L58 26L66 20L88 46Z" fill="#27363b" /><path d="M46 8L58 26L66 20L88 46H52L49 30Z" fill={c} /></g>}
+    </svg>
+  );
+};
+const LIGHTS: { id: ThemeChoice; name: string; dark: boolean | "half" | "sun" }[] = [{ id: "light", name: "Day", dark: false }, { id: "dark", name: "Night", dark: true }, { id: "device", name: "Same as device", dark: "half" }, { id: "sun", name: "Sunrise to sunset", dark: "sun" }];
+const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+/** what an automatic choice is doing right now, in words */
+function Why({ choice }: { choice: ThemeChoice }) {
+  const { theme, sun, at } = useLight(), [said, setSaid] = useState("");
+  if (choice === "device") return <p className="mt-2 text-[13.5px] leading-[19px] text-mute">Follows your device, which is set to {theme} now.</p>;
+  if (choice !== "sun" || !sun) return null;
+  return (
+    <p className="mt-2 text-[13.5px] leading-[19px] text-mute">
+      {sun.rise !== null && sun.set !== null ? <>Day from <span className="num">{clock(sun.rise)}</span> to <span className="num">{clock(sun.set)}</span>, night after that. </> : <>The sun {theme === "light" ? "doesn't set" : "doesn't rise"} where you are today. </>}
+      {said || (at?.exact ? "Worked out from your location, which stays on this device." : <>Estimated from your time zone. <button onClick={() => sharePosition().catch((e: Error) => setSaid(e.message))} className="font-medium text-accent underline underline-offset-2">Use my location</button></>)}
+    </p>
+  );
+}
+
+/** day, night or automatic, and the accent: in the menu and on the settings page */
+export function LookChoices({ className }: { className?: string }) {
+  const ui = useStore((s) => s.settings.ui), set = useStore((s) => s.setSettings), choice = (ui?.theme ?? "dark") as ThemeChoice, dark = useTheme() === "dark", accent = ui?.accent ?? "ember", now = ACCENTS.find((a) => a[0] === accent) ?? ACCENTS[0], id = useId();
+  const tile = (on: boolean) => cn("rounded-2xl border-2 p-1 pb-1.5 text-center text-[13.5px] font-medium leading-[18px]", on ? "border-accent bg-text/5" : "border-transparent hover:bg-text/5");
+  return (
+    <div className={className}>
+      <div className="font-semibold">Light</div>
+      <div className="mt-2 grid grid-cols-2 gap-2">{LIGHTS.map((l) => <button key={l.id} aria-pressed={choice === l.id} onClick={() => set({ ui: { ...ui, theme: l.id } })} className={tile(choice === l.id)}><Peak id={id + l.id} c={l.dark === false ? now[3] : now[2]} dark={l.dark} /><span className="mt-1 block">{l.name}</span></button>)}</div>
+      <Why choice={choice} />
+      <div className="mt-4 font-semibold">Colour</div>
+      <div className="mt-2 grid grid-cols-3 gap-2">{ACCENTS.map(([a, n, d, l]) => <button key={a} aria-pressed={accent === a} onClick={() => set({ ui: { ...ui, accent: a } })} className={tile(accent === a)}><Peak c={dark ? d : l} dark={dark} /><span className="mt-1 block">{n}</span></button>)}</div>
+    </div>
+  );
+}
+
+export function LightMenu({ open, onClose, className, children }: { open: boolean; onClose: () => void; className?: string; children?: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (!open) return; const out = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node) && !(e.target as HTMLElement).closest("[aria-expanded]")) onClose(); }, esc = (e: KeyboardEvent) => e.key === "Escape" && onClose(); addEventListener("pointerdown", out); addEventListener("keydown", esc); return () => { removeEventListener("pointerdown", out); removeEventListener("keydown", esc); }; }, [open, onClose]);
+  return (
+    <div ref={box} role="dialog" aria-label="Light and colour" inert={!open} className={cn("absolute z-50 max-h-[calc(100dvh-100px)] w-[296px] overflow-y-auto origin-bottom rounded-[22px] border border-line bg-panel p-4 transition-[transform,opacity] duration-200 ease-[cubic-bezier(.23,1,.32,1)]", open ? "opacity-100" : "pointer-events-none scale-95 opacity-0", className)} style={{ boxShadow: "var(--lift)" }}>
+      <LookChoices />
+      {children}
+    </div>
+  );
+}

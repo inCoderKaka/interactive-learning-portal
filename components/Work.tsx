@@ -13,7 +13,7 @@ import type { Feedback, Settings } from "@/lib/types";
 import { RATINGS } from "@/lib/srs";
 import { Bar, Button, cn } from "./ui";
 
-const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, loading: () => <div className="h-[320px] animate-pulse-soft rounded-xl bg-[#1a1b26]" /> });
+const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, loading: () => <div className="h-[320px] animate-pulse-soft rounded-xl bg-code" /> });
 
 export const LANGS: { id: Settings["lang"]; label: string }[] = [{ id: "cpp", label: "C++" }, { id: "java", label: "Java" }, { id: "python", label: "Python" }, { id: "javascript", label: "JavaScript" }];
 const EXT = { cpp, java, python, javascript };
@@ -37,8 +37,8 @@ function List({ title, items, icon: Icon, color }: { title: string; items: strin
   if (!items?.length) return null;
   return (
     <div>
-      <div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color }}><Icon size={13} />{title}</div>
-      <ul className="space-y-1.5 text-[13.5px] leading-relaxed text-[#d5d8e6]">{items.map((x, i) => <li key={i} className="flex gap-2"><span className="mt-2 h-1 w-1 shrink-0 rounded-full" style={{ background: color }} />{x}</li>)}</ul>
+      <div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold " style={{ color }}><Icon size={13} />{title}</div>
+      <ul className="space-y-1.5 text-[13.5px] leading-relaxed text-text">{items.map((x, i) => <li key={i} className="flex gap-2"><span className="mt-2 h-1 w-1 shrink-0 rounded-full" style={{ background: color }} />{x}</li>)}</ul>
     </div>
   );
 }
@@ -52,13 +52,13 @@ export function FeedbackView({ f, predicted }: { f: Feedback; predicted?: number
         <span className="grid h-11 w-11 place-items-center rounded-2xl" style={{ background: `color-mix(in srgb, ${v.color} 18%, transparent)`, color: v.color }}><v.icon size={20} /></span>
         <div className="min-w-0 flex-1">
           <div className="display text-lg font-semibold" style={{ color: v.color }}>{v.label}</div>
-          <p className="text-[13.5px] leading-relaxed text-[#d5d8e6]">{f.summary}</p>
+          <p className="text-[13.5px] leading-relaxed text-text">{f.summary}</p>
         </div>
         <div className="text-right"><div className="display num text-3xl font-semibold">{f.score}</div><div className="text-[11px] text-faint">AI score / 100</div></div>
       </div>
       <div className="space-y-5 p-5">
         {gap !== null && Math.abs(gap) >= 25 && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-hld/30 bg-hld/5 p-3 text-[13px] text-[#cfe0ff]">
+          <div className="flex items-start gap-2.5 rounded-xl border border-hld/30 bg-hld/5 p-3 text-[13px] text-text">
             <Gauge size={16} className="mt-0.5 shrink-0 text-hld" />
             <span><b>Calibration check.</b> You predicted {predicted}/5 confidence; the review landed at {f.score}/100. {gap > 0 ? "You were more confident than the result supports: this one comes back sooner for review." : "You underrated yourself here. Trust this pattern a little more."}</span>
           </div>
@@ -119,10 +119,10 @@ export function RatingBar({ onRate, done, suggested }: { onRate: (r: 0 | 1 | 2 |
       <p className="mt-1 text-[13px] text-mute">Be honest: this sets when the item returns for spaced review. A harsh rating costs nothing; a generous one costs you in the interview.</p>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {RATINGS.map((r) => (
-          <button key={r.r} onClick={() => onRate(r.r)} className={cn("rounded-xl border p-3 text-left transition hover:-translate-y-0.5", suggested === r.r ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-[#3a4160]")}>
+          <button key={r.r} onClick={() => onRate(r.r)} className={cn("rounded-xl border p-3 text-left transition hover:-translate-y-0.5", suggested === r.r ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-line2")}>
             <div className="text-sm font-semibold">{r.label}</div>
             <div className="text-[11.5px] text-mute">{r.hint}</div>
-            {suggested === r.r && <div className="mt-1 text-[10.5px] font-semibold uppercase tracking-wider text-accent">suggested by review</div>}
+            {suggested === r.r && <div className="mt-1 text-[10.5px] font-semibold text-accent">suggested by review</div>}
           </button>
         ))}
       </div>

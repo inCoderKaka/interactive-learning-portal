@@ -133,7 +133,7 @@ export async function mapWithAi(s: Settings, attempts: Attempt[], signal?: Abort
 Return ONLY JSON: {"labels":[{"n":0,"id":"off-by-one"},{"n":1,"id":null,"other":"wrong variable name"}]}`, [{ role: "user", content: user }], { signal });
     const body = raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1);
     let j: { labels?: { n: number; id: string | null; other?: string }[] } = {};
-    try { j = JSON.parse(body); } catch { throw new Error("The AI did not return JSON. Try again or pick another model for “Profile: name your mistakes” in Settings → Voice and AI quality."); }
+    try { j = JSON.parse(body); } catch { throw new Error("The AI did not return JSON. Try again or pick another model for “Profile: name your mistakes” in Learn settings → AI in Learn."); }
     for (const l of j.labels ?? []) {
       const x = chunk[l.n];
       if (!x) continue;

@@ -17,7 +17,7 @@ export function Frame({ title, q, about, children, foot }: { title: string; q?: 
       <div className="border-b border-line px-5 py-3.5">
         <div className="eyebrow">Play with it</div>
         <div className="display text-[17px] font-semibold">{title}</div>
-        {q && <p className="mt-1 text-[14px] font-medium text-[#dfe7c4]">{q}</p>}
+        {q && <p className="mt-1 text-[14px] font-medium text-text">{q}</p>}
         <p className="mt-1 text-[13px] text-mute">{about}</p>
       </div>
       <div className="p-4 sm:p-5">{children}</div>
@@ -118,7 +118,7 @@ export function Spark({ data, max, color = "var(--color-hld)", h = 40, label, li
   const pts = data.map((v, i) => `${(i / Math.max(1, data.length - 1)) * W},${h - (Math.min(v, top) / top) * (h - 2) - 1}`).join(" ");
   return (
     <svg viewBox={`0 0 ${W} ${h}`} className="block w-full" style={{ height: h }} role="img" aria-label={label ?? "trend"} preserveAspectRatio="none">
-      {line != null && <line x1={0} x2={W} y1={h - (Math.min(line, top) / top) * (h - 2) - 1} y2={h - (Math.min(line, top) / top) * (h - 2) - 1} stroke="#ffc857" strokeDasharray="3 3" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
+      {line != null && <line x1={0} x2={W} y1={h - (Math.min(line, top) / top) * (h - 2) - 1} y2={h - (Math.min(line, top) / top) * (h - 2) - 1} stroke="var(--color-warn)" strokeDasharray="3 3" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
       {data.length > 1 && <polyline points={pts} fill="none" stroke={color} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />}
     </svg>
   );
@@ -142,4 +142,4 @@ export function Predict({ q, options, answer, why }: { q: string; options: strin
   );
 }
 
-export const NODE = ["#4fd1c5", "#7aa7ff", "#ffb454", "#ff8fb3", "#c8f547", "#b794f4", "#f6ad55", "#63b3ed"];
+export const NODE = ["var(--color-dsa)", "var(--color-hld)", "var(--color-lld)", "var(--color-craft)", "var(--color-lime)", "var(--color-ai)", "var(--color-lld)", "#63b3ed"];

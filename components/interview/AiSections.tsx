@@ -1,13 +1,14 @@
 "use client";
-// Settings → AI, by part of the site: mock rounds, practice, lessons, notes import, career, portfolio and profile each
-// have their own preset, a plain description of every AI action in them, and the models the preset really uses with
+// Learn settings and Career settings → AI: each part of the site (mock rounds, practice, lessons, resumes, portfolio…)
+// has its own preset, a plain description of every AI action in them, and the models the preset really uses with
 // your provider. A part with no preset of its own follows the overall one.
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/components/ui";
 import type { Settings } from "@/lib/types";
-import { AI_SECTIONS, PRESETS, presetLabel, presetPreview, providerReady, tasksIn, type AiSection, type AiSettings, type PresetId } from "@/lib/interview/tasks";
+import type { Place } from "@/lib/sitemap";
+import { PRESETS, partsOf, presetLabel, presetPreview, providerReady, tasksIn, type AiSection, type AiSettings, type PresetId } from "@/lib/interview/tasks";
 
 const THINK = ["off", "low", "medium", "high"] as const;
 
@@ -23,7 +24,7 @@ function uses(settings: Settings, sec: AiSection, preset: PresetId): string {
 
 const SHORT: Record<PresetId, string> = { budget: "Cost-effective", recommended: "Recommended", max: "Best results", private: "Private" };
 
-export function SectionPresets({ settings, ai, save }: { settings: Settings; ai: AiSettings; save: (p: Partial<AiSettings>) => void }) {
+export function SectionPresets({ place, settings, ai, save }: { place: Place; settings: Settings; ai: AiSettings; save: (p: Partial<AiSettings>) => void }) {
   const [open, setOpen] = useState<string | null>(null);
   const local = providerReady(settings, "local");
   const set = (id: AiSection["id"], v: PresetId | "overall") => {
@@ -31,19 +32,18 @@ export function SectionPresets({ settings, ai, save }: { settings: Settings; ai:
     if (v === "overall") delete next[id]; else next[id] = v;
     save({ sections: next });
   };
-  const own = Object.keys(ai.sections).length;
+  const parts = partsOf(place), own = parts.filter((x) => ai.sections[x.id]).length, clear = () => { const next = { ...ai.sections }; for (const x of parts) delete next[x.id]; save({ sections: next }); };
 
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <div className="eyebrow">By part of the site</div>
-          <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-mute">Each part follows the overall preset unless you pick one for it. For example: keep the live interview cost-effective and give scorecards the best results.</p>
+                    <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-mute">{place === "learn" ? "Each part follows your overall preset unless you pick one for it. For example: keep the live interview cost-effective and give scorecards the best results." : "Each part follows your overall preset unless you pick one for it. For example: the best results for tailoring resumes, cost-effective for short messages."}</p>
         </div>
-        {own > 0 && <button onClick={() => save({ sections: {} })} className="text-[12px] text-mute hover:text-text">Set every part to Overall</button>}
+        {own > 0 && <button onClick={clear} className="text-[12px] text-mute hover:text-text">Set every part to Overall</button>}
       </div>
       <div className="overflow-hidden rounded-xl border border-line">
-        {AI_SECTIONS.map((sec) => {
+        {parts.map((sec) => {
           const mine = ai.sections[sec.id];
           const eff = mine ?? ai.preset;
           const tasks = tasksIn(sec.id);
@@ -66,7 +66,7 @@ export function SectionPresets({ settings, ai, save }: { settings: Settings; ai:
                     return (
                       <button key={o.id} role="radio" aria-checked={on} disabled={o.disabled} title={o.title} onClick={() => set(sec.id, o.id)}
                         className={cn("rounded-lg border px-2.5 py-1 text-[12px] transition disabled:cursor-not-allowed disabled:opacity-40",
-                          on ? "border-accent/60 bg-accent/10 text-text" : "border-line bg-panel text-mute hover:border-[#3a4160] hover:text-text")}>
+                          on ? "border-accent/60 bg-accent/10 text-text" : "border-line bg-panel text-mute hover:border-line2 hover:text-text")}>
                         {o.label}
                       </button>
                     );

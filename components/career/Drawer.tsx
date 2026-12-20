@@ -31,7 +31,7 @@ export function CareerDrawer() {
             className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-line bg-panel shadow-2xl ${open.wide ? "sm:w-[640px]" : "sm:w-[460px]"}`}>
             <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
               <h2 className="display text-lg font-semibold">{open.title}</h2>
-              <button onClick={closeDrawer} aria-label="Close" className="rounded-lg p-1.5 text-mute hover:bg-white/5 hover:text-text"><X size={18} /></button>
+              <button onClick={closeDrawer} aria-label="Close" className="rounded-lg p-1.5 text-mute hover:bg-text/5 hover:text-text"><X size={18} /></button>
             </header>
             <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{open.node}</div>
           </motion.aside>

@@ -25,7 +25,7 @@ function Choice<T extends string>({ value, options, onChange, label }: { value: 
     <div role="radiogroup" aria-label={label} className="grid gap-1.5 sm:grid-cols-3">
       {options.map(([v, l, hint]) => (
         <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}
-          className={cn("rounded-xl border px-3 py-2 text-left transition", value === v ? "border-accent/60 bg-accent/10" : "border-line hover:border-[#3a4160]")}>
+          className={cn("rounded-xl border px-3 py-2 text-left transition", value === v ? "border-accent/60 bg-accent/10" : "border-line hover:border-line2")}>
           <span className="block text-[13px] font-medium">{l}</span>{hint && <span className="text-[11.5px] text-mute">{hint}</span>}
         </button>
       ))}
@@ -127,7 +127,7 @@ export function AddResumePanel({ how: initialHow, from, role: initialRole, onCre
           <span className="text-[12.5px] text-mute">Design</span>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {TEMPLATES.map((t) => (
-              <button key={t.id} type="button" onClick={() => setTemplate(t.id)} className={cn("rounded-xl border px-3 py-2 text-left transition", template === t.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-[#3a4160]")}>
+              <button key={t.id} type="button" onClick={() => setTemplate(t.id)} className={cn("rounded-xl border px-3 py-2 text-left transition", template === t.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-line2")}>
                 <span className="block text-[13px] font-medium">{t.name}</span><span className="text-[11px] text-mute">{t.hint}</span>
               </button>
             ))}

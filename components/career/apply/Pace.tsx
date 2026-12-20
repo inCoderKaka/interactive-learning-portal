@@ -38,7 +38,7 @@ export function PaceLine({ jobs }: { jobs: Application[] }) {
           ) : <button onClick={() => setEditing(true)} title="Change your weekly target" className="num font-semibold underline decoration-dotted decoration-faint underline-offset-4 hover:decoration-text">{cfg.weeklyTarget}</button>}{" "}
           this week
         </span>
-        <div className="h-1.5 w-24 overflow-hidden rounded-full bg-white/[0.06]" aria-hidden><div className={cn("h-full rounded-full transition-all", pct >= 1 ? "bg-ok" : p.behindBy > 0 ? "bg-warn" : "bg-accent")} style={{ width: `${pct * 100}%` }} /></div>
+        <div className="h-1.5 w-24 overflow-hidden rounded-full bg-text/[0.06]" aria-hidden><div className={cn("h-full rounded-full transition-all", pct >= 1 ? "bg-ok" : p.behindBy > 0 ? "bg-warn" : "bg-accent")} style={{ width: `${pct * 100}%` }} /></div>
       </div>
       <span className="text-[12.5px] text-mute">
         {!p.target ? "No weekly target" : left === 0 ? "Target met" : `${left} to go, ${p.daysLeft === 0 ? "last day" : `${p.daysLeft} day${p.daysLeft === 1 ? "" : "s"} left`}`}

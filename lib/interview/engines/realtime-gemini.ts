@@ -28,7 +28,7 @@ async function pickModel(opts: StartOptions, wanted: string): Promise<string> {
 export const geminiLiveEngine: Engine = {
   id: "realtime",
   label: "Realtime voice (Gemini Live)",
-  unavailable: () => (getKeys().gemini ? null : "Needs a Gemini API key (Settings → AI reviewer)."),
+  unavailable: () => (getKeys().gemini ? null : "Needs a Gemini API key (Settings → AI)."),
   async start(opts: StartOptions, cb: EngineCallbacks) {
     const key = getKeys().gemini;
     const ai = getAi(opts.settings);

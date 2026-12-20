@@ -104,7 +104,7 @@ export function SelectionMenu() {
             ) : (
               <div className="flex items-center gap-0.5" role="toolbar" aria-label="Selected text">
                 {actions.map((a) => (
-                  <button key={a.id} onClick={() => a.run(p)} className={cn("flex h-8 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-[12.5px] font-medium text-mute transition hover:bg-white/[0.06] hover:text-text")}>{a.icon}{a.label}</button>
+                  <button key={a.id} onClick={() => a.run(p)} className={cn("flex h-8 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-[12.5px] font-medium text-mute transition hover:bg-text/[0.06] hover:text-text")}>{a.icon}{a.label}</button>
                 ))}
               </div>
             )}

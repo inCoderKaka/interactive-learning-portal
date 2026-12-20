@@ -28,7 +28,7 @@ const TOPIC_ORDER = new Map(TOPICS.map((t, i) => [t.id, i]));
 
 function Row({ active, onClick, label, count, color, depth = 0, icon: Icon }: { active: boolean; onClick: () => void; label: string; count: number; color?: string; depth?: number; icon?: typeof Pin }) {
   return (
-    <button onClick={onClick} className={cn("group flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition", active ? "bg-panel2 text-text" : "text-mute hover:bg-white/[0.03] hover:text-text")} style={{ paddingLeft: 10 + depth * 14 }}>
+    <button onClick={onClick} className={cn("group flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition", active ? "bg-panel2 text-text" : "text-mute hover:bg-text/[0.03] hover:text-text")} style={{ paddingLeft: 10 + depth * 14 }}>
       {Icon ? <Icon size={13} className="shrink-0" style={color ? { color } : undefined} /> : <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: color ?? "var(--color-faint)" }} />}
       <span className="min-w-0 flex-1 truncate">{label}</span>
       <span className="num text-[11px] text-faint">{count}</span>
@@ -128,7 +128,7 @@ function Library({ initialScope }: { initialScope: Scope }) {
           <div className="space-y-7">
             {groups.map(([k, ns]) => (
               <div key={k || "flat"}>
-                {k && <div className="mb-2.5 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-widest text-faint">{k === "general" ? "General / unclassified" : k === "elsewhere" ? "Elsewhere" : topicById.get(k)?.title}<span className="num font-normal">{ns.length}</span></div>}
+                {k && <div className="mb-2.5 flex items-center gap-2 text-[12px] font-semibold text-faint">{k === "general" ? "General / unclassified" : k === "elsewhere" ? "Elsewhere" : topicById.get(k)?.title}<span className="num font-normal">{ns.length}</span></div>}
                 <div className="columns-1 gap-3 xl:columns-2 [&>*]:mb-3 [&>*]:break-inside-avoid">{ns.map((n) => <NoteCard key={n.id} n={n} />)}</div>
               </div>
             ))}

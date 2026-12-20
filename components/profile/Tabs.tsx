@@ -1,5 +1,5 @@
 "use client";
-// Profile tabs (req6 plan §3.8): Overview, Career, Skills, Learning. Privacy lives in PrivacyTab.tsx.
+// Profile tabs (req6 plan §3.8): Overview, Career, Skills, Learning.
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, CircleDashed, Lock, X } from "lucide-react";
@@ -43,7 +43,7 @@ function Card({ title, sub, children, right }: { title: string; sub?: React.Reac
 }
 
 const Chip = ({ n }: { n: SkillNode }) => (
-  <Link href={n.href ?? "/learn"} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-[12.5px] hover:border-[#3a4160]" title={`${Math.round(n.est.estimate * 100)}% from ${n.est.n} answers`}>
+  <Link href={n.href ?? "/learn"} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-[12.5px] hover:border-line2" title={`${Math.round(n.est.estimate * 100)}% from ${n.est.n} answers`}>
     <span className="h-1.5 w-1.5 rounded-full" style={{ background: LABEL_COLOR[n.est.label] }} />{n.title}
   </Link>
 );
@@ -152,7 +152,7 @@ export function CareerTab() {
       <Card title="Goals and job preferences" sub={<>Target roles are jobs in Career → Applications with an interview lined up. Also your company focus, apply facts and your plan. <Lock size={11} className="inline" /> = private: never in AI prompts, the portfolio or anything shared.</>}>
         <dl className="grid gap-2.5 text-[13px] sm:grid-cols-2">
           <Pref k="Target roles" v={g.targets.join(", ")} href="/career/applications" />
-          <Pref k="Company focus" v={g.companies.length ? `${g.companies.length} compan${g.companies.length === 1 ? "y" : "ies"}` : "Every company"} href="/settings#companies" />
+          <Pref k="Company focus" v={g.companies.length ? `${g.companies.length} compan${g.companies.length === 1 ? "y" : "ies"}` : "Every company"} href="/learn/settings#companies" />
           <Pref k="Plan finishes" v={g.planEnd ? `${new Date(g.planEnd).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })} · ${g.hoursPerWeek} h a week` : ""} href="/roadmap" />
           <Pref k="Locations" v={[g.locations, g.relocate && `relocate: ${g.relocate}`].filter(Boolean).join(" · ")} href="/career" />
           <Pref k="Notice period" v={g.notice} href="/career" locked />
@@ -211,7 +211,7 @@ export function SkillsTab({ model }: { model: ProfileModel }) {
       {rows.length ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-[13px]">
-            <thead><tr className="text-left text-[11.5px] uppercase tracking-wider text-faint"><th className="py-2 pr-3 font-semibold">Skill</th><th className="px-2 font-semibold">Claimed</th><th className="px-2 font-semibold">Proven</th><th className="px-2 font-semibold">Practised</th><th className="px-2 font-semibold">Last used</th></tr></thead>
+            <thead><tr className="text-left text-[11.5px] text-faint"><th className="py-2 pr-3 font-semibold">Skill</th><th className="px-2 font-semibold">Claimed</th><th className="px-2 font-semibold">Proven</th><th className="px-2 font-semibold">Practised</th><th className="px-2 font-semibold">Last used</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.name} className="border-t border-line align-top">

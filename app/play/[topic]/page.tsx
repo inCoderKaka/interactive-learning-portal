@@ -57,7 +57,7 @@ export default function TopicHub() {
 
   if (!chapter) return <Empty title="No such topic">Pick one from the <Link href="/play" className="text-accent">arcade</Link>.</Empty>;
   const a = areaOf(chapter.area);
-  if (hidden.has(ch)) return <Empty title={chapter.title}>This chapter is outside your company focus. Change it in <Link href="/settings" className="text-accent">Settings</Link>.</Empty>;
+  if (hidden.has(ch)) return <Empty title={chapter.title}>This chapter is outside your company focus. Change it in <Link href="/learn/settings#companies" className="text-accent">Learn settings</Link>.</Empty>;
 
   const start = (g: Game) => { setGame(g); window.scrollTo({ top: 0, behavior: "smooth" }); };
   if (game) return <Stage key={game.title} {...game} color={a.color} onExit={() => setGame(null)} />;
@@ -163,7 +163,7 @@ export default function TopicHub() {
                   const s = play.seen[q.id], miss = !!play.miss[q.id], I = KIND_ICON[q.d.kind];
                   return (
                     <li key={q.id}>
-                      <button onClick={() => start({ title: t.title, entries: [q], mode: "topic", again: false })} className="flex w-full items-start gap-2.5 px-4 py-2 text-left text-[13px] hover:bg-white/[0.03]">
+                      <button onClick={() => start({ title: t.title, entries: [q], mode: "topic", again: false })} className="flex w-full items-start gap-2.5 px-4 py-2 text-left text-[13px] hover:bg-text/[0.03]">
                         <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", miss ? "bg-bad" : s ? "bg-ok" : "bg-[#2a2f42]")} />
                         <I size={13} className="mt-0.5 shrink-0 text-faint" />
                         <span className="min-w-0 flex-1 text-mute">{(promptOf(q.d) || ("s" in q.d ? q.d.s : "text" in q.d ? q.d.text : "")).slice(0, 180)}</span>

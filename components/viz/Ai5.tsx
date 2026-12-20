@@ -6,11 +6,11 @@ import { ChevronDown, ChevronUp, RotateCcw, Shuffle, StepBack, StepForward } fro
 import { Button, cn } from "../ui";
 import { AI, Chips, Frame, Slider, Stat, gauss, pct, rand } from "./ai-kit";
 
-const LIME = "#c8f547";
-const MUTE = "#5d637c";
-const GRID = "#2a2f44";
-const RED = "#ff8fa3";
-const BLUE = "#7cc4ff";
+const LIME = "var(--color-lime)";
+const MUTE = "var(--color-faint)";
+const GRID = "var(--color-line2)";
+const RED = "var(--color-craft)";
+const BLUE = "var(--color-hld)";
 const sig = (z: number) => 1 / (1 + Math.exp(-z));
 const logit = (p: number) => Math.log(p / (1 - p));
 
@@ -140,7 +140,7 @@ const ACTS: Record<string, { f: (x: number) => number; d: (x: number) => number;
   sigmoid: { f: sig, d: (x) => sig(x) * (1 - sig(x)), col: RED },
   tanh: { f: Math.tanh, d: (x) => 1 - Math.tanh(x) ** 2, col: BLUE },
   ReLU: { f: (x) => Math.max(0, x), d: (x) => (x > 0 ? 1 : 0), col: LIME },
-  "leaky ReLU": { f: (x) => (x > 0 ? x : 0.05 * x), d: (x) => (x > 0 ? 1 : 0.05), col: "#f5b547" },
+  "leaky ReLU": { f: (x) => (x > 0 ? x : 0.05 * x), d: (x) => (x > 0 ? 1 : 0.05), col: "var(--color-warn)" },
   GELU: { f: (x) => 0.5 * x * (1 + Math.tanh(0.7978845608 * (x + 0.044715 * x ** 3))), d: (x) => { const h = 1e-4; return (ACTS.GELU.f(x + h) - ACTS.GELU.f(x - h)) / (2 * h); }, col: AI },
   SiLU: { f: (x) => x * sig(x), d: (x) => sig(x) * (1 + x * (1 - sig(x))), col: "#e7a2ff" },
 };
@@ -223,7 +223,7 @@ function BackpropSteps() {
         {BE.map(([a, c]) => { const A = BN.find((n) => n.id === a)!, C = BN.find((n) => n.id === c)!; return <line key={a + c} x1={A.x + 22} y1={A.y} x2={C.x - 22} y2={C.y} stroke={GRID} strokeWidth={2} />; })}
         {BN.map((n) => (
           <g key={n.id}>
-            <rect x={n.x - 22} y={n.y - 16} width={44} height={32} rx={8} fill="#141826" stroke={shownGrad(n.id) ? RED : shownVal(n.id) ? AI : GRID} />
+            <rect x={n.x - 22} y={n.y - 16} width={44} height={32} rx={8} fill="var(--color-panel2)" stroke={shownGrad(n.id) ? RED : shownVal(n.id) ? AI : GRID} />
             <text x={n.x} y={n.y + 5} textAnchor="middle" className="fill-text font-mono text-[13px]">{n.label}</text>
             {shownVal(n.id) && <text x={n.x} y={n.y - 22} textAnchor="middle" className="font-mono text-[10.5px]" fill={AI}>{val[n.id].toFixed(3)}</text>}
             {shownGrad(n.id) && n.id !== "t" && <text x={n.x} y={n.y + 31} textAnchor="middle" className="font-mono text-[10.5px]" fill={RED}>∂ {grad[n.id].toFixed(3)}</text>}
@@ -514,7 +514,7 @@ function ReceptiveField() {
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-[270px_1fr]">
         <svg viewBox={`0 0 ${N * cell} ${N * cell}`} className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Receptive field on the input">
-          {Array.from({ length: N * N }, (_, i) => { const x = i % N, y = Math.floor(i / N), inside = Math.abs(x - c) <= half && Math.abs(y - c) <= half; return <rect key={i} x={x * cell + 0.4} y={y * cell + 0.4} width={cell - 0.8} height={cell - 0.8} fill={x === c && y === c ? LIME : inside ? AI : "#171b29"} opacity={inside ? 0.75 : 1} />; })}
+          {Array.from({ length: N * N }, (_, i) => { const x = i % N, y = Math.floor(i / N), inside = Math.abs(x - c) <= half && Math.abs(y - c) <= half; return <rect key={i} x={x * cell + 0.4} y={y * cell + 0.4} width={cell - 0.8} height={cell - 0.8} fill={x === c && y === c ? LIME : inside ? AI : "var(--color-panel2)"} opacity={inside ? 0.75 : 1} />; })}
         </svg>
         <div>
           <table className="w-full text-[12.5px]">

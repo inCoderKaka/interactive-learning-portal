@@ -130,7 +130,7 @@ export function Snowflake() {
   const t = ms - EPOCH;
   const id = (t << BigInt(22)) | (BigInt(machine) << BigInt(12)) | BigInt(seq);
   const bits = id.toString(2).padStart(64, "0");
-  const groups: [string, string, string][] = [[bits.slice(0, 1), "sign", "#5d637c"], [bits.slice(1, 42), "41-bit timestamp (ms since 2010-11-04)", "#7aa7ff"], [bits.slice(42, 52), "10-bit machine", "#ffb454"], [bits.slice(52), "12-bit sequence", "#4fd1c5"]];
+  const groups: [string, string, string][] = [[bits.slice(0, 1), "sign", "var(--color-faint)"], [bits.slice(1, 42), "41-bit timestamp (ms since 2010-11-04)", "var(--color-hld)"], [bits.slice(42, 52), "10-bit machine", "var(--color-lld)"], [bits.slice(52), "12-bit sequence", "var(--color-dsa)"]];
   return (
     <Frame title="Building a Snowflake ID" q="How can 1,024 machines each make millions of unique IDs per second without talking to each other?"
       about="A 64-bit ID is a timestamp, the generating machine's number, and a counter within the millisecond. Change the inputs and watch the bits."

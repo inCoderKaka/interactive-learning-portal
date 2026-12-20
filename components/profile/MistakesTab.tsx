@@ -90,7 +90,7 @@ export function MistakesTab({ mistakes }: { mistakes: MistakeRow[] }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-xl">
             <h2 className="display text-[17px] font-semibold">Your mistakes</h2>
-            <p className="mt-0.5 text-[12.5px] text-mute">Collected from quick-play answers, AI feedback on your code and designs, mock interviews, and what you tell us. A mistake is common when it shows up {ruleSentence(cfg.mistakeRule)} (<Link href="/profile?tab=privacy#mistake-rule" className="text-accent hover:underline">change the rule</Link>).</p>
+            <p className="mt-0.5 text-[12.5px] text-mute">Collected from quick-play answers, AI feedback on your code and designs, mock interviews, and what you tell us. A mistake is common when it shows up {ruleSentence(cfg.mistakeRule)} (<Link href="/learn/settings#mistakes" className="text-accent hover:underline">change the rule</Link>).</p>
           </div>
           {unmapped.length > 0 && aiReady(settings) && <Button size="sm" disabled={busy} onClick={runAi}>{busy ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}Name my mistakes with AI ({unmapped.length})</Button>}
         </div>

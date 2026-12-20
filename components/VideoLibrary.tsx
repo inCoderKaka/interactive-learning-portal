@@ -50,7 +50,7 @@ export function VideoLibrary({ pages, problems, color }: { pages: string[]; prob
 
   return (
     <section className="card overflow-hidden" data-read-block data-read-text={`There is a video library here with ${lib.total} videos from ${lib.count.size} channels.`}>
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-4 p-5 text-left transition hover:bg-white/[0.02]">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-4 p-5 text-left transition hover:bg-text/[0.03]">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line" style={{ color }}><Clapperboard size={19} /></span>
         <span className="min-w-0 flex-1">
           <span className="eyebrow block">Video library</span>
@@ -96,7 +96,7 @@ export function VideoLibrary({ pages, problems, color }: { pages: string[]; prob
 
               {concept.length > 0 && (
                 <div>
-                  <div className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-faint">Concepts and walkthroughs</div>
+                  <div className="mb-2 text-[11px] font-semibold text-faint">Concepts and walkthroughs</div>
                   <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                     {concept.slice(0, shown).map((v) => <Thumb key={v[0]} v={v} ch={ch} active={playing?.[0] === v[0]} onPlay={play} />)}
                   </div>
@@ -106,12 +106,12 @@ export function VideoLibrary({ pages, problems, color }: { pages: string[]; prob
 
               {groups.length > 0 && (
                 <div>
-                  <div className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-faint">Question walkthroughs, by problem</div>
+                  <div className="mb-2 text-[11px] font-semibold text-faint">Question walkthroughs, by problem</div>
                   <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
                     {groups.slice(0, Math.max(shown, 12)).map(({ p, vids }) => (
                       <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3.5 py-2.5">
                         <Link href={`/problem/${p.id}`} className="min-w-0 flex-1 truncate text-[13.5px] font-medium hover:text-accent">
-                          <span className="num mr-1.5 text-faint">{p.lc}.</span>{p.title}{p.extra && <span className="ml-1.5 text-[10.5px] uppercase tracking-wider text-faint">extra</span>}
+                          <span className="num mr-1.5 text-faint">{p.lc}.</span>{p.title}{p.extra && <span className="ml-1.5 text-[10.5px] text-faint">extra</span>}
                         </Link>
                         <span className="text-[11px]" style={{ color: DIFF[p.diff].color }}>{DIFF[p.diff].label}</span>
                         <span className="flex flex-wrap gap-1">
@@ -138,11 +138,11 @@ export function VideoLibrary({ pages, problems, color }: { pages: string[]; prob
 
 function Thumb({ v, ch, active, onPlay }: { v: Vid; ch: Chan[]; active: boolean; onPlay: (v: Vid) => void }) {
   return (
-    <div className={cn("group relative overflow-hidden rounded-xl border transition", active ? "border-accent/70" : "border-line hover:border-[#3a4160]")}>
+    <div className={cn("group relative overflow-hidden rounded-xl border transition", active ? "border-accent/70" : "border-line hover:border-line2")}>
       <button onClick={() => onPlay(v)} aria-label={`Play: ${v[1]}`} className="block w-full text-left">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg`} alt="" loading="lazy" className="aspect-video w-full object-cover opacity-80 transition duration-300 group-hover:scale-[1.03] group-hover:opacity-100" />
-        <span className="absolute inset-0 bg-gradient-to-t from-[#07080d] via-[#07080d]/40 to-transparent" />
+        <span className="absolute inset-0 bg-gradient-to-t from-code via-code/40 to-transparent" />
         {v[3] && <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 text-[9.5px] text-mute">opens on YouTube</span>}
         <span className="absolute left-1/2 top-[38%] grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent/90 text-ink opacity-0 transition group-hover:opacity-100"><Play size={15} className="translate-x-px" fill="currentColor" /></span>
         <span className="absolute inset-x-0 bottom-0 p-2.5">
@@ -167,7 +167,7 @@ export function ProblemVideos({ lc }: { lc: number }) {
   const ch = data.channels;
   return (
     <div className="space-y-2">
-      <div className="text-[11px] font-semibold uppercase tracking-widest text-faint">Walkthroughs · {all.length} channel{all.length > 1 ? "s" : ""}</div>
+      <div className="text-[11px] font-semibold text-faint">Walkthroughs · {all.length} channel{all.length > 1 ? "s" : ""}</div>
       {vids.length > 0 && <VideoEmbed key={vids[cur][0]} r={ref(vids[cur], ch)} autoplay={picked} compact />}
       {linkOnly.map((v) => <a key={v[0]} href={`https://www.youtube.com/watch?v=${v[0]}`} target="_blank" rel="noopener noreferrer" className="block text-[12.5px] text-mute underline hover:text-text">{ch[v[2]][0]}: {v[1]} (opens on YouTube; embedding disabled)</a>)}
       {vids.length > 1 && (

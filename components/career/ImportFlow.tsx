@@ -96,7 +96,7 @@ export function ImportFlow({ initial }: { initial?: ImportSource }) {
       {(source === "resume" || source === "linkedin-pdf" || source === "paste" || source === "portfolio") && (
         <p className={cn("rounded-lg border px-3 py-2 text-[12.5px]", aiReady(settings) ? "border-line text-mute" : "border-warn/30 bg-warn/5 text-warn")}>
           {aiReady(settings) ? "Your AI key sorts the text into sections (it is sent to your AI provider only)." : "No AI key: simple heading rules will do a rough split. Add a key in Settings → AI for a cleaner read."}
-          {aiReady(settings) && cfg.importNotes.trim() && <> Your own import instructions from Settings → Career are added.</>}
+          {aiReady(settings) && cfg.importNotes.trim() && <> Your own import instructions from Career settings are added.</>}
         </p>
       )}
       {isFile && (
@@ -199,7 +199,7 @@ function Row({ i, upd }: { i: PlanItem; upd: (id: string, f: (i: PlanItem) => Pl
   return (
     <div className={cn("rounded-xl border px-3 py-2.5 transition", i.accept ? "border-line bg-panel2" : "border-line/60 opacity-60")}>
       <label className="flex cursor-pointer items-start gap-3">
-        <input type="checkbox" className="mt-1 accent-[var(--color-accent)]" checked={i.accept} onChange={(e) => upd(i.id, (x) => ({ ...x, accept: e.target.checked }))} />
+        <input type="checkbox" className="mt-1 accent-accent" checked={i.accept} onChange={(e) => upd(i.id, (x) => ({ ...x, accept: e.target.checked }))} />
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
             <span className="text-sm [overflow-wrap:anywhere]">{titleOf(section, i.merged) || "(untitled)"}</span>
@@ -216,10 +216,10 @@ function Row({ i, upd }: { i: PlanItem; upd: (id: string, f: (i: PlanItem) => Pl
           </button>
           {open && lines.map((g) => (
             <div key={g.field} className="mt-1.5 grid gap-1">
-              <div className="text-[11.5px] uppercase tracking-wide text-faint">{fieldLabel(section, g.field)}</div>
+              <div className="text-[11.5px] text-faint">{fieldLabel(section, g.field)}</div>
               {g.items.map((l, k) => (
                 <label key={k} className="flex cursor-pointer items-start gap-2 text-[12.5px]">
-                  <input type="checkbox" className="mt-0.5 accent-[var(--color-accent)]" checked={l.accept} onChange={(e) => upd(i.id, (x) => toggleLine(x, g.field, k, e.target.checked))} />
+                  <input type="checkbox" className="mt-0.5 accent-accent" checked={l.accept} onChange={(e) => upd(i.id, (x) => toggleLine(x, g.field, k, e.target.checked))} />
                   <span className="min-w-0">
                     <span className={cn("[overflow-wrap:anywhere]", l.accept ? "text-text" : "text-mute")}>{l.text}</span>
                     {l.replaces && <span className="block text-faint">Replaces the shorter line: {l.replaces}</span>}

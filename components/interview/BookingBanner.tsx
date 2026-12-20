@@ -27,7 +27,7 @@ export function BookingBanner() {
   if (!soon || !next || path?.startsWith("/mock")) return null;
   const mins = Math.max(0, Math.round((next.at - now) / 60000));
   return (
-    <div className="border-b border-hld/30 bg-hld/10 px-4 py-2 text-[13px] text-[#cfe0ff] sm:px-8">
+    <div className="booking border-b border-hld/30 bg-hld/10 px-4 py-2 text-[13px] text-text sm:px-8">
       <CalendarClock size={14} className="mr-1.5 inline" />{next.title} {mins ? `starts in ${mins} minute${mins > 1 ? "s" : ""}` : "is starting now"}. <Link href={`/mock?booking=${next.id}`} className="ml-2 font-semibold underline underline-offset-2">Go to the lobby</Link>
     </div>
   );

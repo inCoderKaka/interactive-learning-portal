@@ -64,7 +64,7 @@ export function Rounds({ j }: { j: Application }) {
             <li key={r.id} className="grid gap-1 rounded-lg border border-line px-3 py-2">
               <div className="flex flex-wrap items-center gap-2 text-[13px]">
                 <b className="font-medium">{ROUND_LABEL[r.kind]}</b><span className="text-[12px] text-faint">{r.at}</span>
-                <span className={cn("rounded-full px-2 py-px text-[11px]", r.outcome === "passed" ? "bg-ok/10 text-ok" : r.outcome === "rejected" ? "bg-bad/10 text-bad" : "bg-white/5 text-mute")}>{r.outcome === "pending" ? "Waiting" : r.outcome === "passed" ? "Passed" : "Didn't pass"}</span>
+                <span className={cn("rounded-full px-2 py-px text-[11px]", r.outcome === "passed" ? "bg-ok/10 text-ok" : r.outcome === "rejected" ? "bg-bad/10 text-bad" : "bg-text/5 text-mute")}>{r.outcome === "pending" ? "Waiting" : r.outcome === "passed" ? "Passed" : "Didn't pass"}</span>
                 {r.selfRating && <span className="text-[12px] text-mute">went {RATING[r.selfRating].toLowerCase()}</span>}
                 <span className="ml-auto flex gap-0.5">
                   <Link href={practiceHref(j, r)} title="Practise this again in a mock" className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] text-mute hover:text-text"><Mic size={12} />Practise again</Link>
@@ -125,7 +125,7 @@ function DebriefForm({ id, round }: { id: string; round?: Round }) {
         <label className="grid gap-1 text-[12.5px] text-mute">Round
           <select className={inputClass} value={kind} onChange={(e) => setKind(e.target.value as RoundKind)}>{(Object.keys(ROUND_LABEL) as RoundKind[]).map((k) => <option key={k} value={k}>{ROUND_LABEL[k]}</option>)}</select>
         </label>
-        <label className="grid gap-1 text-[12.5px] text-mute">Date<input type="date" className={cn(inputClass, "[color-scheme:dark]")} value={at} onChange={(e) => setAt(e.target.value)} /></label>
+        <label className="grid gap-1 text-[12.5px] text-mute">Date<input type="date" className={cn(inputClass, "")} value={at} onChange={(e) => setAt(e.target.value)} /></label>
       </div>
       <label className="grid gap-1 text-[12.5px] text-mute">What they asked (one per line)
         <textarea rows={4} className={inputClass} placeholder={"Design an LRU cache\nTell me about a time you disagreed with your manager"} value={qs} onChange={(e) => setQs(e.target.value)} />

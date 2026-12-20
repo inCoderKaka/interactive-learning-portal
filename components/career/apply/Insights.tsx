@@ -141,7 +141,7 @@ function Funnel({ jobs, ctx, range, show }: { jobs: Application[]; ctx: Ctx; ran
         {f.map((s) => (
           <li key={s.id} className="grid grid-cols-[96px_minmax(0,1fr)_88px] items-center gap-2 text-[12.5px]">
             <span className="truncate" style={{ color: s.color }}>{s.label}</span>
-            <div className="h-3 overflow-hidden rounded bg-white/[0.04]"><div className="h-full rounded" style={{ width: `${(s.n / top) * 100}%`, background: s.color, opacity: 0.75 }} /></div>
+            <div className="h-3 overflow-hidden rounded bg-text/[0.04]"><div className="h-full rounded" style={{ width: `${(s.n / top) * 100}%`, background: s.color, opacity: 0.75 }} /></div>
             <span className="text-right"><Num ids={s.ids} label={`Reached ${s.label}`} show={show}>{s.n}</Num>{s.prevN !== null && <span className="ml-1 text-[11px] text-faint">({s.prevN})</span>}{s.next !== null && <span className="ml-1.5 text-[11px] text-mute">→ {Math.round(s.next * 100)}%</span>}</span>
           </li>
         ))}
@@ -162,7 +162,7 @@ function Works({ jobs, ctx, range, show, docTitle }: { jobs: Application[]; ctx:
           {rows.slice(0, 8).map((g) => (
             <li key={g.label} className="grid grid-cols-[minmax(0,1fr)_96px_92px] items-center gap-2 text-[12.5px]">
               <span className="truncate" title={g.label}>{g.label}</span>
-              <div className="h-2.5 overflow-hidden rounded bg-white/[0.04]">{g.rate !== null && <div className="h-full rounded bg-ok/70" style={{ width: `${g.rate * 100}%` }} />}</div>
+              <div className="h-2.5 overflow-hidden rounded bg-text/[0.04]">{g.rate !== null && <div className="h-full rounded bg-ok/70" style={{ width: `${g.rate * 100}%` }} />}</div>
               <span className="text-right">{g.rate !== null ? <><b>{pct(g.rate)}</b> <Num ids={g.yesIds} label={`${g.label}: responses`} show={show} className="text-[11px] text-mute">{g.yes}</Num><span className="text-[11px] text-faint">/<Num ids={g.ids} label={g.label} show={show}>{g.n}</Num></span></> : <NotEnough n={g.n} />}</span>
             </li>
           ))}
