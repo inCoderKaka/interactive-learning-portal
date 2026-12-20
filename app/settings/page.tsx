@@ -117,7 +117,7 @@ export default function SettingsPage() {
       <Section id="look" title="Look" sub="Day, night or automatic, and the colour of the light. The same choices are in the menu.">
         <LookChoices className="max-w-md" />
         <div className="mt-5 grid gap-2">
-          <Tick title="Keep the menu open" on={ui?.pane !== "auto"} onChange={(v) => setSettings({ ui: { ...ui, pane: v ? "open" : "auto" } })}>Off, it tucks away to dots at the left edge until you come near. The pin at the top of the menu does the same.</Tick>
+          <Tick title="Keep the menu open" on={ui?.pane !== "auto"} onChange={(v) => setSettings({ ui: { ...ui, pane: v ? "open" : "auto" } })}>Off, only its icons stay. Point at them for their names, or left of them for the whole menu. The pin at the top of the menu does the same.</Tick>
           <Tick title="Reduce motion" on={visuals.motion === "reduced"} onChange={(v) => setSettings({ visuals: { ...visuals, motion: v ? "reduced" : "auto" } })}>Transitions jump instead of animating. Off follows your device setting.</Tick>
         </div>
       </Section>
