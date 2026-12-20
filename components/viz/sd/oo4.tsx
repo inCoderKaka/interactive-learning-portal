@@ -48,7 +48,7 @@ function schedule(tasks: Seg[][], cores: number, threads: number) {
   const total = Math.max(...rows.map((r) => { let k = r.length; while (k > 0 && r[k - 1] === "done") k--; return k; }));
   return { rows: rows.map((r) => r.slice(0, total)), total };
 }
-const CELL_COLOR: Record<Cell, string> = { run: "#5be49b", io: "#7aa7ff", ready: "#ff6b6b55", done: "transparent", blocked: "#7aa7ff" };
+const CELL_COLOR: Record<Cell, string> = { run: "var(--color-ok)", io: "var(--color-hld)", ready: "#ff6b6b55", done: "transparent", blocked: "var(--color-hld)" };
 
 export function CoresLab() {
   const [work, setWork] = useState<"cpu" | "io">("io");
@@ -76,7 +76,7 @@ export function CoresLab() {
         <div className="flex items-center gap-2"><span className="w-14 shrink-0" /><div className="font-mono text-[10.5px] text-faint">time →</div></div>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <Stat k="Finish time" v={`${total} units`} tone={total < serial ? "#5be49b" : undefined} />
+        <Stat k="Finish time" v={`${total} units`} tone={total < serial ? "var(--color-ok)" : undefined} />
         <Stat k="All work one after another" v={`${serial} units`} />
         <Stat k="Speed-up" v={`${(serial / total).toFixed(1)}×`} />
       </div>
@@ -166,7 +166,7 @@ export function Interleave() {
           </div>
         ))}
         <div className="space-y-2">
-          <Stat k={prog === "count" ? "Shared count" : "Seat owner"} v={prog === "count" ? count : owner ?? "free"} tone={bad ? "#ff8f8f" : done ? "#5be49b" : undefined} sub={prog === "count" ? "expected 2 after both" : `booked by: ${booked.join(", ") || "nobody yet"}`} />
+          <Stat k={prog === "count" ? "Shared count" : "Seat owner"} v={prog === "count" ? count : owner ?? "free"} tone={bad ? "var(--color-bad)" : done ? "var(--color-ok)" : undefined} sub={prog === "count" ? "expected 2 after both" : `booked by: ${booked.join(", ") || "nobody yet"}`} />
           {locked && <Stat k="Lock held by" v={holder === null ? "nobody" : `T${holder + 1}`} />}
           <div className={cn("rounded-xl border p-2 text-[12.5px]", bad ? "border-bad/40 text-bad" : done ? "border-ok/40 text-ok" : "border-line text-faint")}>
             {bad ? (prog === "count" ? "Lost update: two increments, count = " + count : "Double booking: both threads saw the seat free") : done ? "Correct result" : "Keep stepping…"}
@@ -213,7 +213,7 @@ export function LockLab() {
     }
   }, [mode, reads], 1);
   const s = sim.s;
-  const C: Record<string, string> = { r: "#5be49b", w: "#ffb454", x: "#ff6b6b", ".": "#2a2f3d" };
+  const C: Record<string, string> = { r: "var(--color-ok)", w: "var(--color-lld)", x: "var(--color-bad)", ".": "#2a2f3d" };
   return (
     <Frame title="Same workload, three kinds of lock" q="Eight threads read and write a shared map. How much time do they spend waiting under each locking scheme?"
       about="Green = holding the lock to read, orange = holding to write, red = waiting. A mutex lets one thread in; a read-write lock lets readers share; striping gives each group of keys its own lock."
@@ -338,9 +338,9 @@ export function CasLab() {
       </div>
       <div className="mt-2"><SimControls sim={sim} /></div>
       <div className="mt-3 grid gap-2 sm:grid-cols-4">
-        <Stat k="Value" v={total} sub={`target ${n * K}`} tone={done ? "#5be49b" : undefined} />
+        <Stat k="Value" v={total} sub={`target ${n * K}`} tone={done ? "var(--color-ok)" : undefined} />
         <Stat k="Successful updates" v={s.ths.reduce((a, t) => a + t.made, 0)} />
-        <Stat k="Failed CAS (retries)" v={adder ? 0 : fails} tone={fails ? "#ffb454" : undefined} />
+        <Stat k="Failed CAS (retries)" v={adder ? 0 : fails} tone={fails ? "var(--color-lld)" : undefined} />
         <Stat k="Wasted attempts" v={adder || !s.casOps ? "0%" : `${Math.round((fails / s.casOps) * 100)}%`} />
       </div>
       <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
@@ -406,10 +406,10 @@ export function BufferLab() {
         </svg>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
-        <Stat k="In queue" v={s.q.length} tone={unbounded && s.q.length > 40 ? "#ff8f8f" : undefined} />
+        <Stat k="In queue" v={s.q.length} tone={unbounded && s.q.length > 40 ? "var(--color-bad)" : undefined} />
         <Stat k="Produced" v={s.prod} />
         <Stat k="Consumed" v={s.cons} />
-        <Stat k={policy === "put" ? "Producer waits" : "Dropped"} v={policy === "put" ? s.pBlocked : s.dropped} tone={(policy === "put" ? s.pBlocked : s.dropped) ? "#ffb454" : undefined} />
+        <Stat k={policy === "put" ? "Producer waits" : "Dropped"} v={policy === "put" ? s.pBlocked : s.dropped} tone={(policy === "put" ? s.pBlocked : s.dropped) ? "var(--color-lld)" : undefined} />
         <Stat k="Consumer idle" v={s.cBlocked} />
       </div>
     </Frame>
@@ -476,9 +476,9 @@ export function PoolLab() {
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat k="Completed" v={s.done} />
-        <Stat k="Queued now" v={s.queue.length} tone={queueCap === "inf" && s.queue.length > 20 ? "#ff8f8f" : undefined} />
-        <Stat k="Rejected" v={s.rejected} tone={s.rejected ? "#ff8f8f" : undefined} />
-        <Stat k="Run by caller" v={s.callerRuns} tone={s.callerRuns ? "#ffb454" : undefined} />
+        <Stat k="Queued now" v={s.queue.length} tone={queueCap === "inf" && s.queue.length > 20 ? "var(--color-bad)" : undefined} />
+        <Stat k="Rejected" v={s.rejected} tone={s.rejected ? "var(--color-bad)" : undefined} />
+        <Stat k="Run by caller" v={s.callerRuns} tone={s.callerRuns ? "var(--color-lld)" : undefined} />
       </div>
     </Frame>
   );
@@ -519,14 +519,14 @@ export function TimingWheel() {
             const here = s.timers.filter((t) => t.slot === i);
             return (
               <g key={i}>
-                <circle cx={x} cy={y} r={17} fill={i === s.cur ? "rgba(200,245,71,.18)" : "#161a24"} stroke={i === s.cur ? "#c8f547" : "#3a4153"} strokeWidth={i === s.cur ? 2 : 1} />
-                <text x={x} y={y - 3} textAnchor="middle" fontSize="9" fill="#9aa3b8">{i}</text>
-                <text x={x} y={y + 8} textAnchor="middle" fontSize="9.5" fontWeight={700} fill={here.length ? "#ffb454" : "#3a4153"}>{here.length ? `${here.length}⏱` : "·"}</text>
+                <circle cx={x} cy={y} r={17} fill={i === s.cur ? "color-mix(in srgb, var(--color-lime) 18%, transparent)" : "var(--color-panel2)"} stroke={i === s.cur ? "var(--color-lime)" : "var(--color-line2)"} strokeWidth={i === s.cur ? 2 : 1} />
+                <text x={x} y={y - 3} textAnchor="middle" fontSize="9" fill="var(--color-mute)">{i}</text>
+                <text x={x} y={y + 8} textAnchor="middle" fontSize="9.5" fontWeight={700} fill={here.length ? "var(--color-lld)" : "var(--color-line2)"}>{here.length ? `${here.length}⏱` : "·"}</text>
               </g>
             );
           })}
-          <line x1={C} y1={C} x2={C + Math.cos((s.cur / SLOTS) * Math.PI * 2 - Math.PI / 2) * (R - 22)} y2={C + Math.sin((s.cur / SLOTS) * Math.PI * 2 - Math.PI / 2) * (R - 22)} stroke="#c8f547" strokeWidth={2} />
-          <text x={C} y={C + 4} textAnchor="middle" fontSize="11" fill="#e6ebf5">tick {s.tick}</text>
+          <line x1={C} y1={C} x2={C + Math.cos((s.cur / SLOTS) * Math.PI * 2 - Math.PI / 2) * (R - 22)} y2={C + Math.sin((s.cur / SLOTS) * Math.PI * 2 - Math.PI / 2) * (R - 22)} stroke="var(--color-lime)" strokeWidth={2} />
+          <text x={C} y={C + 4} textAnchor="middle" fontSize="11" fill="var(--color-text)">tick {s.tick}</text>
         </svg>
         <div className="space-y-2">
           <div className="rounded-xl border border-line bg-bg p-2.5">

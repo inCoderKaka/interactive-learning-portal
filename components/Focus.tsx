@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Coffee, Pause, Play, RotateCcw, Timer, Wind, X } from "lucide-react";
+import { Coffee, Minus, Pause, Play, Plus, RotateCcw, Timer, Wind, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { Button, cn, fmtClock } from "./ui";
 
@@ -49,7 +49,7 @@ function chime() {
 /** Compact timer control for the top bar. */
 export function FocusChip() {
   const f = useFocus();
-  const { focusMin, breakMin } = useStore((s) => s.settings);
+  const { focusMin, breakMin } = useStore((s) => s.settings), setSettings = useStore((s) => s.setSettings);
   const [, tick] = useState(0);
   const [open, setOpen] = useState(false);
 
@@ -73,20 +73,20 @@ export function FocusChip() {
   return (
     <div className="relative">
       <button onClick={() => setOpen((o) => !o)} aria-label="Focus timer"
-        className={cn("flex h-9 items-center gap-2 rounded-xl border px-3 text-[13px] font-medium transition",
-          active ? (f.mode === "focus" ? "border-accent/40 bg-accent/10 text-accent" : "border-hld/40 bg-hld/10 text-hld") : "border-line bg-panel text-mute hover:text-text")}>
+        className={cn("flex h-[38px] items-center gap-2 rounded-xl border px-3 text-[14.5px] font-medium transition",
+          active ? (f.mode === "focus" ? "border-accent/40 bg-accent/10 text-accent" : "border-hld/40 bg-hld/10 text-hld") : "border-transparent hover:bg-text/8")}>
         {f.mode === "break" ? <Coffee size={15} /> : <Timer size={15} />}
         <span className="num">{active ? fmtClock(left) : "Focus"}</span>
       </button>
       <AnimatePresence>
         {open && (
           <motion.div initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.97 }}
-            className="card absolute right-0 top-11 z-50 w-72 p-4 shadow-2xl">
+            className="absolute right-0 top-12 z-50 w-[310px] rounded-[22px] border border-line bg-panel p-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <div className="eyebrow">{active ? (f.mode === "focus" ? "Deep work" : "Break") : "Focus timer"}</div>
               <button onClick={() => setOpen(false)} aria-label="Close" className="text-faint hover:text-text"><X size={15} /></button>
             </div>
-            <div className="display num my-3 text-center text-5xl font-semibold">{fmtClock(active ? left : focusMin * 60)}</div>
+            {active ? <div className="display num my-3 text-center text-5xl font-semibold">{fmtClock(left)}</div> : <div className="my-2">{([["Focus for", "focusMin", focusMin, 5, 5, 120], ["Then a break of", "breakMin", breakMin, 1, 1, 60]] as const).map(([l, k, v, by, lo, hi]) => <div key={k} className="flex min-h-12 items-center justify-between text-[15px]"><span>{l}</span><span className="flex items-center gap-1.5"><button aria-label={`${l}: less`} onClick={() => setSettings({ [k]: Math.max(lo, v - by) })} className="icon-b border border-line"><Minus size={15} /></button><span className="num w-16 text-center font-semibold">{v} min</span><button aria-label={`${l}: more`} onClick={() => setSettings({ [k]: Math.min(hi, v + by) })} className="icon-b border border-line"><Plus size={15} /></button></span></div>)}</div>}
             {active ? (
               <div className="flex gap-2">
                 <Button className="flex-1" onClick={f.toggle}>{f.paused ? <Play size={15} /> : <Pause size={15} />}{f.paused ? "Resume" : "Pause"}</Button>
@@ -94,14 +94,14 @@ export function FocusChip() {
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
-                <Button variant="primary" onClick={() => f.start("focus", focusMin)}><Play size={15} />{focusMin} min focus</Button>
-                <Button onClick={() => f.start("break", breakMin)}><Coffee size={15} />{breakMin} min break</Button>
+                <Button variant="primary" onClick={() => f.start("focus", focusMin)}><Play size={15} />Start focus</Button>
+                <Button onClick={() => f.start("break", breakMin)}><Coffee size={15} />Take a break</Button>
               </div>
             )}
-            <button onClick={() => { f.setBreather(true); setOpen(false); }} className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg py-2 text-[13px] text-mute hover:bg-white/5 hover:text-text">
+            <button onClick={() => { f.setBreather(true); setOpen(false); }} className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg py-2 text-[13px] text-mute hover:bg-text/5 hover:text-text">
               <Wind size={14} /> Take a one-minute breather
             </button>
-            <div className="mt-2 text-center text-[11.5px] text-faint">{f.sessions} focus session{f.sessions === 1 ? "" : "s"} this visit · lengths in Settings</div>
+            <div className="mt-2 text-center text-[11.5px] text-faint">{f.sessions} focus session{f.sessions === 1 ? "" : "s"} this visit</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -159,7 +159,7 @@ export function Breather() {
             <div className="eyebrow mb-10">Breather · {cycles} cycle{cycles === 1 ? "" : "s"}</div>
             <div className="relative grid h-72 w-72 place-items-center">
               <motion.div animate={{ scale }} transition={{ duration: moving ? dur : 0.3, ease: "easeInOut" }}
-                className="absolute h-64 w-64 rounded-full" style={{ background: "radial-gradient(circle at 35% 30%, rgb(200 245 71 / .55), rgb(79 209 197 / .25) 55%, transparent 72%)", filter: "blur(2px)" }} />
+                className="absolute h-64 w-64 rounded-full" style={{ background: "radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--color-accent) 55%, transparent), rgb(79 209 197 / .25) 55%, transparent 72%)", filter: "blur(2px)" }} />
               <motion.div animate={{ scale: scale * 0.82 }} transition={{ duration: moving ? dur : 0.3, ease: "easeInOut" }}
                 className="absolute h-64 w-64 rounded-full border border-accent/40" />
               <div className="relative">

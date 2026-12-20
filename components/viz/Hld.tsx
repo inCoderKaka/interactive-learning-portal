@@ -31,7 +31,7 @@ const Slider = ({ label, value, min, max, step = 1, onChange, fmt }: { label: st
 
 // ---------- consistent hashing ----------
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 3600) / 10; };
-const NODE_COLORS = ["#4fd1c5", "#7aa7ff", "#ffb454", "#ff8fb3", "#c8f547", "#b794f4", "#f6ad55"];
+const NODE_COLORS = ["var(--color-dsa)", "var(--color-hld)", "var(--color-lld)", "var(--color-craft)", "var(--color-lime)", "var(--color-ai)", "var(--color-lld)"];
 function ConsistentHash() {
   const [nodes, setNodes] = useState(["A", "B", "C"]);
   const [vn, setVn] = useState(1);
@@ -54,10 +54,10 @@ function ConsistentHash() {
     <Frame title="Consistent hashing ring" about="Keys walk clockwise to the next node. Add or remove a node and watch how few keys move; raise virtual nodes to even out the load.">
       <div className="grid gap-6 md:grid-cols-[300px_1fr]">
         <svg viewBox="0 0 300 300" className="mx-auto w-full max-w-[300px]" role="img" aria-label="Hash ring">
-          <circle cx={150} cy={150} r={112} fill="none" stroke="#2a2f44" strokeWidth={1.5} />
+          <circle cx={150} cy={150} r={112} fill="none" stroke="var(--color-line2)" strokeWidth={1.5} />
           {keys.map((k) => { const [x, y] = pt(hash(k), 112); return <motion.circle key={k} cx={x} cy={y} r={3.2} animate={{ fill: colorOf(assign[k] || "A") }} transition={{ duration: 0.5 }} />; })}
           {ring.map((r, i) => { const [x, y] = pt(r.a, 112); const [lx, ly] = pt(r.a, 134); return (
-            <g key={r.n + i}><motion.circle initial={{ r: 0 }} animate={{ r: vn > 1 ? 6 : 9 }} cx={x} cy={y} fill="#10121a" stroke={colorOf(r.n)} strokeWidth={2.5} />
+            <g key={r.n + i}><motion.circle initial={{ r: 0 }} animate={{ r: vn > 1 ? 6 : 9 }} cx={x} cy={y} fill="var(--color-panel)" stroke={colorOf(r.n)} strokeWidth={2.5} />
               {vn <= 3 && <text x={lx} y={ly + 4} textAnchor="middle" className="font-mono text-[11px] font-bold" fill={colorOf(r.n)}>{r.n}</text>}</g>); })}
           <text x={150} y={146} textAnchor="middle" className="fill-mute text-[11px]">{keys.length} keys</text>
           <text x={150} y={162} textAnchor="middle" className="fill-faint text-[10px]">{nodes.length} nodes × {vn} vnode{vn > 1 ? "s" : ""}</text>
@@ -71,12 +71,12 @@ function ConsistentHash() {
           <div className="space-y-1.5">
             {nodes.map((n, i) => (
               <div key={n} className="flex items-center gap-2 text-[12.5px]"><span className="w-4 font-mono font-bold" style={{ color: colorOf(n) }}>{n}</span>
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#1d2132]"><motion.div className="h-full rounded-full" animate={{ width: `${(counts[i] / keys.length) * 100}%` }} style={{ background: colorOf(n) }} /></div>
+                <div className="h-2 flex-1 overflow-hidden rounded-full bg-track"><motion.div className="h-full rounded-full" animate={{ width: `${(counts[i] / keys.length) * 100}%` }} style={{ background: colorOf(n) }} /></div>
                 <span className="num w-6 text-right text-mute">{counts[i]}</span></div>
             ))}
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <Stat k="Keys moved by last change" v={moved ?? "–"} tone="var(--color-accent)" />
+            <Stat k="Keys moved by last change" v={moved ?? "–"} tone="var(--color-lime)" />
             <Stat k="hash % N would move ≈" v={naive} tone="var(--color-bad)" />
           </div>
         </div>
@@ -104,7 +104,7 @@ function TokenBucket() {
       <div className="grid gap-6 md:grid-cols-[180px_1fr]">
         <div className="mx-auto flex flex-col items-center">
           <div className="relative h-44 w-28 overflow-hidden rounded-b-3xl rounded-t-md border-2 border-line bg-bg">
-            <motion.div className="absolute inset-x-0 bottom-0" animate={{ height: `${(tokens / cap) * 100}%` }} transition={{ duration: 0.15 }} style={{ background: "linear-gradient(180deg, rgb(200 245 71 / .85), rgb(79 209 197 / .5))" }} />
+            <motion.div className="absolute inset-x-0 bottom-0" animate={{ height: `${(tokens / cap) * 100}%` }} transition={{ duration: 0.15 }} style={{ background: "linear-gradient(180deg, color-mix(in srgb, var(--color-lime) 85%, transparent), rgb(79 209 197 / .5))" }} />
             <div className="absolute inset-0 grid place-items-center"><span className="num display text-2xl font-semibold mix-blend-difference">{Math.floor(tokens)}</span></div>
           </div>
           <div className="mt-2 text-[11px] text-faint">+{rate} tokens/s</div>
@@ -180,14 +180,14 @@ function Bloom() {
   const [word, setWord] = useState("google.com");
   const [probe, setProbe] = useState<{ idx: number[]; verdict: string; tone: string } | null>(null);
   const idx = (s: string) => Array.from({ length: K }, (_, k) => Math.floor((hash(s + "|" + k * 31) / 360) * M) % M);
-  const add = () => { if (!word.trim()) return; const ix = idx(word); setBits((b) => b.map((v, i) => (ix.includes(i) ? 1 : v))); setAdded((a) => (a.includes(word) ? a : [...a, word])); setProbe({ idx: ix, verdict: `Added "${word}": set bits ${ix.join(", ")}`, tone: "var(--color-accent)" }); };
+  const add = () => { if (!word.trim()) return; const ix = idx(word); setBits((b) => b.map((v, i) => (ix.includes(i) ? 1 : v))); setAdded((a) => (a.includes(word) ? a : [...a, word])); setProbe({ idx: ix, verdict: `Added "${word}": set bits ${ix.join(", ")}`, tone: "var(--color-lime)" }); };
   const check = () => { const ix = idx(word), all = ix.every((i) => bits[i]); const really = added.includes(word);
     setProbe({ idx: ix, verdict: !all ? `"${word}" is definitely NOT in the set (a 0 bit proves it)` : really ? `"${word}" is probably in the set (and it is)` : `False positive: every bit is 1, but "${word}" was never added`, tone: !all ? "var(--color-ok)" : really ? "var(--color-hld)" : "var(--color-bad)" }); };
   const fill = bits.filter(Boolean).length / M;
   return (
     <Frame title="Bloom filter" about={`${M} bits, ${K} hash functions. Membership answers are "definitely not" or "probably yes". Add a few items, then test ones you never added.`}>
       <div className="flex flex-wrap gap-1.5">
-        {bits.map((b, i) => <motion.div key={i} animate={{ backgroundColor: b ? "rgb(200 245 71 / .85)" : "#161926", scale: probe?.idx.includes(i) ? 1.18 : 1 }} className={cn("grid h-8 w-8 place-items-center rounded-md border font-mono text-[11px] font-bold", probe?.idx.includes(i) ? "border-white" : "border-line", b ? "text-ink" : "text-faint")}>{b}</motion.div>)}
+        {bits.map((b, i) => <motion.div key={i} animate={{ backgroundColor: b ? "color-mix(in srgb, var(--color-lime) 85%, transparent)" : "var(--color-panel2)", scale: probe?.idx.includes(i) ? 1.18 : 1 }} className={cn("grid h-8 w-8 place-items-center rounded-md border font-mono text-[11px] font-bold", probe?.idx.includes(i) ? "border-white" : "border-line", b ? "text-ink" : "text-faint")}>{b}</motion.div>)}
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <input value={word} onChange={(e) => setWord(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} aria-label="Item" className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 font-mono text-sm outline-none focus:border-accent/60" />
@@ -226,7 +226,7 @@ function Estimator() {
           <Stat k="Write QPS (avg)" v={si(wqps)} tone="var(--color-lld)" /><Stat k="Write QPS (peak)" v={si(wqps * peak)} tone="var(--color-lld)" />
           <Stat k="New data per day" v={bytes(perDay)} /><Stat k={`${years} yr, 3× replicated`} v={bytes(total)} />
           <Stat k="Read bandwidth" v={`${bytes(rqps * objBytes)}/s`} /><Stat k="App servers at peak (10k QPS each)" v={servers} />
-          <div className="col-span-2 rounded-xl border border-accent/30 bg-accent/5 p-3 text-[13px] leading-relaxed text-[#dfe7c4]">
+          <div className="col-span-2 rounded-xl border border-accent/30 bg-accent/5 p-3 text-[13px] leading-relaxed text-text">
             {total > 5e13 ? "Storage exceeds a single node by far: you must partition the data. " : "Storage fits on one replicated node: partitioning is optional for now. "}
             {rqps * peak > 50000 ? "Read load demands caching and replicas. " : "Read load is modest: a cache is a latency choice, not a necessity. "}
             {wqps * peak > 5000 ? "Write rate is beyond a single primary: shard writes or use an LSM/wide-column store." : "A single primary database can absorb these writes."}

@@ -58,12 +58,12 @@ export function ChatPanel() {
           <motion.aside key="chat" data-chat-panel data-select-skip initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 40, opacity: 0 }} transition={{ duration: 0.18 }}
             className="fixed inset-x-0 bottom-0 z-[75] flex h-[72vh] flex-col rounded-t-2xl border border-line bg-panel shadow-2xl lg:inset-x-auto lg:bottom-3 lg:right-3 lg:top-[68px] lg:h-auto lg:w-[430px] lg:rounded-2xl">
             <header className="flex items-center gap-2 border-b border-line px-4 py-3">
-              {shared || community ? <><Users size={15} className="text-hld" /><span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">Community{shared ? (shared.mode === "explain" ? " · Explain" : " · Doubt") : ""}</span><span className="block truncate text-[11.5px] text-faint">{shared ? shared.data.title : passage ? "Chats about this passage" : "Shared chats on this page"}</span></span>{shared && <button onClick={() => useCrowd.setState({ viewing: null, panel: true })} className="h-8 rounded-lg px-2 text-[12px] text-mute hover:bg-white/5 hover:text-text">All</button>}</>
+              {shared || community ? <><Users size={15} className="text-hld" /><span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">Community{shared ? (shared.mode === "explain" ? " · Explain" : " · Doubt") : ""}</span><span className="block truncate text-[11.5px] text-faint">{shared ? shared.data.title : passage ? "Chats about this passage" : "Shared chats on this page"}</span></span>{shared && <button onClick={() => useCrowd.setState({ viewing: null, panel: true })} className="h-8 rounded-lg px-2 text-[12px] text-mute hover:bg-text/5 hover:text-text">All</button>}</>
                 : list || !chat ? <><History size={15} className="text-accent" /><span className="flex-1 text-[14px] font-semibold">My chats</span></>
                 : <>{chat.mode === "explain" ? <Sparkles size={15} className="text-accent" /> : <CircleHelp size={15} className="text-accent" />}
                   <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{chat.mode === "explain" ? "Explain" : "Doubt about this"}</span><span className="block truncate text-[11.5px] text-faint">{chat.title}</span></span></>}
-              <button onClick={() => setList((l) => !l)} aria-pressed={list} title="My chats" className={cn("grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-white/5 hover:text-text", list && "bg-white/5 text-text")}><History size={15} /></button>
-              <button onClick={close} aria-label="Close chat" className="grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-white/5 hover:text-text"><X size={16} /></button>
+              <button onClick={() => setList((l) => !l)} aria-pressed={list} title="My chats" className={cn("grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-text/5 hover:text-text", list && "bg-text/5 text-text")}><History size={15} /></button>
+              <button onClick={close} aria-label="Close chat" className="grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-text/5 hover:text-text"><X size={16} /></button>
             </header>
             {shared ? <SharedView key={shared.id} s={shared} /> : community ? <CommunityList passage={passage} /> : list || !chat ? <ChatList path={path} chats={chats} onPick={() => setList(false)} /> : <ChatView key={chat.id} chat={chat} draft={!open} />}
           </motion.aside>
@@ -78,7 +78,7 @@ function ChatList({ path, chats, onPick }: { path: string; chats: Record<string,
   const all = liveChats(chats).sort((a, b) => b.updated - a.updated);
   const here = all.filter((c) => c.page === path), rest = all.filter((c) => c.page !== path);
   const row = (c: AiChat) => (
-    <li key={c.id} className="group flex items-start gap-2 rounded-xl px-3 py-2 hover:bg-white/[0.03]">
+    <li key={c.id} className="group flex items-start gap-2 rounded-xl px-3 py-2 hover:bg-text/[0.03]">
       <button onClick={() => { useChats.getState().setOpen(c.id); onPick(); if (c.page !== path) router.push(c.page); }} className="min-w-0 flex-1 text-left">
         <span className="block truncate text-[13px] text-text">“{c.sel.text.replace(/\s+/g, " ").trim().slice(0, 70)}”</span>
         <span className="block truncate text-[11.5px] text-faint">{c.mode === "explain" ? "Explain" : "Doubt"} · {c.title} · {c.turns.filter((t) => t.role === "user").length} question{c.turns.filter((t) => t.role === "user").length === 1 ? "" : "s"}</span>
@@ -116,7 +116,7 @@ function ChatView({ chat, draft }: { chat: AiChat; draft: boolean }) {
   return (
     <>
       <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
-        <blockquote className="rounded-xl border-l-2 border-accent/60 bg-white/[0.02] px-3 py-2 text-[13px] leading-relaxed text-mute">
+        <blockquote className="rounded-xl border-l-2 border-accent/60 bg-text/[0.03] px-3 py-2 text-[13px] leading-relaxed text-mute">
           {long && !full ? chat.sel.text.slice(0, 280).trim() + "…" : chat.sel.text.trim()}
           {long && <button onClick={() => setFull((f) => !f)} className="ml-1 text-[12px] text-faint hover:text-text">{full ? "less" : "more"}</button>}
         </blockquote>
@@ -157,9 +157,9 @@ function Turn({ chat, t, first }: { chat: AiChat; t: ChatTurn; first: boolean })
       {t.error && <p className="flex items-center gap-2 text-[12.5px] text-bad">{t.error}<button onClick={() => { useChats.getState().upsert({ ...chat, turns: chat.turns.filter((x) => x.id !== t.id) }); void ask(chat.id); }} className="inline-flex items-center gap-1 text-mute hover:text-text"><RotateCcw size={11} />Retry</button></p>}
       {done && !t.error && mine && (
         <div className="flex flex-wrap items-center gap-1 text-[11.5px] text-faint">
-          <button onClick={() => set({ vote: t.vote === 1 ? undefined : 1 })} aria-pressed={t.vote === 1} aria-label="Helpful" className={cn("grid h-6 w-6 place-items-center rounded-md hover:bg-white/5", t.vote === 1 && "text-ok")}><ThumbsUp size={12} /></button>
-          <button onClick={() => set({ vote: t.vote === -1 ? undefined : -1 })} aria-pressed={t.vote === -1} aria-label="Not helpful" className={cn("grid h-6 w-6 place-items-center rounded-md hover:bg-white/5", t.vote === -1 && "text-bad")}><ThumbsDown size={12} /></button>
-          <button onClick={() => setCommenting((c) => !c)} className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 hover:bg-white/5 hover:text-text"><MessageSquare size={11} />{t.comment ? "Edit comment" : "Comment"}</button>
+          <button onClick={() => set({ vote: t.vote === 1 ? undefined : 1 })} aria-pressed={t.vote === 1} aria-label="Helpful" className={cn("grid h-6 w-6 place-items-center rounded-md hover:bg-text/5", t.vote === 1 && "text-ok")}><ThumbsUp size={12} /></button>
+          <button onClick={() => set({ vote: t.vote === -1 ? undefined : -1 })} aria-pressed={t.vote === -1} aria-label="Not helpful" className={cn("grid h-6 w-6 place-items-center rounded-md hover:bg-text/5", t.vote === -1 && "text-bad")}><ThumbsDown size={12} /></button>
+          <button onClick={() => setCommenting((c) => !c)} className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 hover:bg-text/5 hover:text-text"><MessageSquare size={11} />{t.comment ? "Edit comment" : "Comment"}</button>
           <span className="ml-auto" title={`${t.provider} · ${t.model}${t.inTok ? ` · ~${t.inTok} in / ${t.outTok} out tokens` : ""}${t.usd ? ` · ~$${t.usd.toFixed(4)}` : ""}`}>{t.model}{t.ms ? ` · ${(t.ms / 1000).toFixed(1)}s` : ""}</span>
         </div>
       )}
@@ -209,5 +209,5 @@ function ChatMarks({ path, current }: { path: string; current: AiChat | null }) 
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
   }, []);
-  return <style>{"@media (min-width:1280px){body[data-chat-open] main{padding-right:450px}}::highlight(chat-sel){background-color:rgb(200 245 71 / .22)}::highlight(my-chat){text-decoration:underline dotted rgb(200 245 71 / .55);text-underline-offset:3px}"}</style>;
+  return <style>{"@media (min-width:1280px){body[data-chat-open] main{padding-right:450px}}::highlight(chat-sel){background-color:color-mix(in srgb, var(--color-accent) 22%, transparent)}::highlight(my-chat){text-decoration:underline dotted color-mix(in srgb, var(--color-accent) 55%, transparent);text-underline-offset:3px}"}</style>;
 }

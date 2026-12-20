@@ -42,7 +42,7 @@ function Drop({ onDoc }: { onDoc: (d: ParsedDoc, warning?: string) => void }) {
         onDrop={(e) => { e.preventDefault(); e.stopPropagation(); setOver(false); const f = e.dataTransfer.files[0]; if (f) void take(f); }}
         onClick={() => input.current?.click()} animate={{ scale: over ? 1.01 : 1 }}
         className={cn("relative grid cursor-pointer place-items-center overflow-hidden rounded-3xl border-2 border-dashed px-6 py-14 text-center transition", over ? "border-accent bg-accent/[0.06]" : "border-line bg-panel/40 hover:border-accent/40")}>
-        <div className="pointer-events-none absolute inset-0 opacity-70" style={{ background: "radial-gradient(420px 200px at 50% 0%, rgb(200 245 71 / 0.09), transparent 70%), radial-gradient(380px 220px at 50% 110%, rgb(183 148 244 / 0.08), transparent 70%)" }} />
+        <div className="pointer-events-none absolute inset-0 opacity-70" style={{ background: "radial-gradient(420px 200px at 50% 0%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 70%), radial-gradient(380px 220px at 50% 110%, rgb(183 148 244 / 0.08), transparent 70%)" }} />
         <div className="relative">
           <div className="mx-auto mb-4 flex w-max items-end gap-1.5">
             {[0.55, 0.85, 1, 0.7, 0.45].map((h, i) => <motion.span key={i} className="w-2 rounded-full" style={{ height: 40 * h, background: ["var(--color-dsa)", "var(--color-hld)", "var(--color-accent)", "var(--color-lld)", "var(--color-ai)"][i] }} animate={{ scaleY: busy ? [1, 0.4, 1] : over ? [1, 1.25, 1] : 1 }} transition={{ duration: 0.9, repeat: busy || over ? Infinity : 0, delay: i * 0.08 }} />)}
@@ -107,7 +107,7 @@ function Prepare({ doc, warning, onBack, onStart }: { doc: ParsedDoc; warning?: 
       </div>
       <aside className="space-y-4">
         <div className="rounded-2xl border border-accent/30 bg-panel/80 p-4">
-          <div className="flex items-baseline justify-between"><span className="text-[12px] uppercase tracking-widest text-faint">First estimate</span><span className="num text-[15px] font-semibold">{usd(est.usd[0])}–{usd(est.usd[1])}</span></div>
+          <div className="flex items-baseline justify-between"><span className="text-[12px] text-faint">First estimate</span><span className="num text-[15px] font-semibold">{usd(est.usd[0])}–{usd(est.usd[1])}</span></div>
           <div className="mt-0.5 text-right text-[11.5px] text-faint">about {dur(est.sec[1])} · refined after mapping</div>
           {!ready && <p className="mt-3 text-[12.5px] text-warn">Add an AI key in <Link href="/settings" className="underline">Settings</Link> first. Imports run in your browser with your own key.</p>}
           <Button variant="primary" disabled={!ready} className="mt-3 w-full" onClick={() => onStart(config)}>{isBackground(config) ? <><Zap size={15} />Import in the background</> : <>Start: read and map<ArrowRight size={15} /></>}</Button>
@@ -126,7 +126,7 @@ function Live({ run }: { run: RunRecord }) {
     <div className="space-y-5">
       <div className="rounded-2xl border border-line bg-panel/50 p-4"><Ribbon state={s} live /></div>
       <div>
-        <div className="mb-2 text-[11.5px] font-semibold uppercase tracking-widest text-faint">Latest notes</div>
+        <div className="mb-2 text-[11.5px] font-semibold text-faint">Latest notes</div>
         <div className="space-y-2">
           <AnimatePresence initial={false}>
             {recent.map((d) => { const tp = d.topic ? topicById.get(d.topic) : undefined; const c = tp ? areaOf(tp.area).color : "var(--color-mute)"; return (
@@ -141,7 +141,7 @@ function Live({ run }: { run: RunRecord }) {
       </div>
       {!!calls.length && (
         <div>
-          <div className="mb-2 text-[11.5px] font-semibold uppercase tracking-widest text-faint">Activity</div>
+          <div className="mb-2 text-[11.5px] font-semibold text-faint">Activity</div>
           <ul className="space-y-1 text-[12px]">{calls.map((c) => <li key={c.id} className="flex items-center gap-2 text-mute"><span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", c.error ? "bg-bad" : "bg-ok")} /><span className="truncate">{c.label}</span><span className="num ml-auto shrink-0 text-faint">{(c.ms / 1000).toFixed(1)}s · {usd(c.usd)}</span></li>)}</ul>
         </div>
       )}
@@ -227,7 +227,7 @@ function History({ runs, open }: { runs: RunRecord[]; open: (id: string) => void
   if (!runs.length) return null;
   return (
     <div>
-      <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-widest text-faint">Your imports</h3>
+      <h3 className="mb-2 text-[12px] font-semibold text-faint">Your imports</h3>
       <ul className="divide-y divide-line/60 rounded-2xl border border-line bg-panel/40">
         {runs.map((r) => {
           const s = r.cp.state;

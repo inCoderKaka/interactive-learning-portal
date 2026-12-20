@@ -44,13 +44,13 @@ export function ShareBar({ chat }: { chat: AiChat }) {
           <span className="text-mute">Shared{chat.share!.anonymous ? " anonymously" : ""}{stale ? ": new answers aren't in the shared copy" : ""}</span>
           <span className="ml-auto flex gap-1">
             {stale && <button disabled={busy} onClick={() => run(() => shareChat(chat, chat.share!.anonymous))} className="h-7 rounded-lg bg-accent px-2.5 font-semibold text-ink">Update shared copy</button>}
-            <button disabled={busy} onClick={() => run(() => unshareChat(chat))} className="h-7 rounded-lg px-2.5 text-mute hover:bg-white/5 hover:text-text">Stop sharing</button>
+            <button disabled={busy} onClick={() => run(() => unshareChat(chat))} className="h-7 rounded-lg px-2.5 text-mute hover:bg-text/5 hover:text-text">Stop sharing</button>
           </span>
         </>
       ) : (
         <>
           <span className="text-mute">Share this chat as it is now?</span>
-          <label className="inline-flex items-center gap-1 text-faint"><input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} className="accent-[var(--color-accent)]" />anonymous</label>
+          <label className="inline-flex items-center gap-1 text-faint"><input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} className="accent-accent" />anonymous</label>
           <button disabled={busy} onClick={() => run(() => shareChat(chat, anon))} className="ml-auto h-7 rounded-lg border border-line px-2.5 text-text hover:border-accent/50">{busy ? <Loader2 size={12} className="animate-spin" /> : "Share"}</button>
         </>
       )}
@@ -83,7 +83,7 @@ export function SharedView({ s }: { s: SharedChat }) {
           <Users size={12} />{s.anonymous ? "Anonymous" : s.display_name ?? "A learner"}{mine && " (you)"} · shared {ago(+new Date(s.shared_at))}{s.updated_at !== s.shared_at && ` · updated ${ago(+new Date(s.updated_at))}`}
           <span className="ml-auto num">▲{s.ups} ▼{s.downs}</span>
         </div>
-        <blockquote className="rounded-xl border-l-2 border-hld/60 bg-white/[0.02] px-3 py-2 text-[13px] leading-relaxed text-mute">{s.selected_text.trim().slice(0, 600)}</blockquote>
+        <blockquote className="rounded-xl border-l-2 border-hld/60 bg-text/[0.03] px-3 py-2 text-[13px] leading-relaxed text-mute">{s.selected_text.trim().slice(0, 600)}</blockquote>
         {s.data.turns.map((t, i) => t.role === "user" ? (
           i === 0 && s.mode === "explain" && t.content === "Explain this." ? null : <div key={t.id} className="ml-8 rounded-2xl rounded-br-md bg-panel2 px-3.5 py-2 text-[13.5px] leading-relaxed">{t.content.replace(/^My doubt: /, "")}</div>
         ) : (
@@ -92,7 +92,7 @@ export function SharedView({ s }: { s: SharedChat }) {
             <div className="flex items-center gap-1 text-[11.5px] text-faint">
               {!mine && (["up", "down"] as const).map((d) => {
                 const v = d === "up" ? 1 : -1, on = myVotes[`${s.id}:${t.id}`] === v;
-                return <button key={d} onClick={() => void vote(s.id, t.id, on ? 0 : v)} aria-pressed={on} aria-label={d === "up" ? "Helpful" : "Not helpful"} className={cn("grid h-6 w-6 place-items-center rounded-md hover:bg-white/5", on && (v === 1 ? "text-ok" : "text-bad"))}>{d === "up" ? <ThumbsUp size={12} /> : <ThumbsDown size={12} />}</button>;
+                return <button key={d} onClick={() => void vote(s.id, t.id, on ? 0 : v)} aria-pressed={on} aria-label={d === "up" ? "Helpful" : "Not helpful"} className={cn("grid h-6 w-6 place-items-center rounded-md hover:bg-text/5", on && (v === 1 ? "text-ok" : "text-bad"))}>{d === "up" ? <ThumbsUp size={12} /> : <ThumbsDown size={12} />}</button>;
               })}
               {t.vote && <span>{t.vote === 1 ? "The asker found this helpful" : "The asker found this unhelpful"}{t.comment ? `: “${t.comment}”` : ""}</span>}
               <span className="ml-auto">{t.model}</span>
@@ -110,7 +110,7 @@ export function SharedView({ s }: { s: SharedChat }) {
           ))}
           <div className="flex gap-2">
             <input value={c} onChange={(e) => setC(e.target.value)} onKeyDown={async (e) => { if (e.key === "Enter" && c.trim()) { const err = await addComment(s.id, c.trim(), anon); if (!err) { setC(""); void reloadComments(); } else setMsg(err); } }} placeholder="Add a public comment…" className="h-8 flex-1 rounded-lg border border-line bg-bg px-2.5 text-[12.5px] outline-none focus:border-accent/60" />
-            <label className="inline-flex items-center gap-1 text-[11.5px] text-faint"><input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} className="accent-[var(--color-accent)]" />anon</label>
+            <label className="inline-flex items-center gap-1 text-[11.5px] text-faint"><input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} className="accent-accent" />anon</label>
           </div>
         </section>
         <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
@@ -151,7 +151,7 @@ export function CommunityList({ passage }: { passage: string | null }) {
       <ul>
         {shown.map((s) => (
           <li key={s.id}>
-            <button onClick={() => open(s)} className="w-full rounded-xl px-3 py-2 text-left hover:bg-white/[0.03]">
+            <button onClick={() => open(s)} className="w-full rounded-xl px-3 py-2 text-left hover:bg-text/[0.03]">
               <span className="block truncate text-[13px] text-text">“{s.selected_text.replace(/\s+/g, " ").trim().slice(0, 80)}”</span>
               <span className="block truncate text-[11.5px] text-faint">{s.mode === "explain" ? "Explain" : "Doubt"} · {s.anonymous ? "Anonymous" : s.display_name}{s.owner === meId ? " (you)" : ""} · ▲{s.ups} ▼{s.downs}{s.comments ? ` · ${s.comments} comment${s.comments === 1 ? "" : "s"}` : ""}</span>
             </button>

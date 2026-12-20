@@ -150,7 +150,7 @@ export function WellbeingCard() {
   return (
     <section className="card p-5 md:col-span-2">
       <h2 className="display text-[17px] font-semibold">Wellbeing</h2>
-      <p className="mt-0.5 text-[12.5px] text-mute">Only you see this. It is never shared and never sent to AI. Turn it off in Privacy.</p>
+      <p className="mt-0.5 text-[12.5px] text-mute">Only you see this. It is never shared and never sent to AI. Turn it off in Settings, under Privacy.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         <div><div className="num display text-xl">{Math.round(w.lateShare * 100)}%</div><div className="text-[12px] text-mute">of your time after 11 pm</div></div>
         <div><div className="num display text-xl">{w.heavyDays}</div><div className="text-[12px] text-mute">days well above your plan</div></div>
@@ -159,7 +159,7 @@ export function WellbeingCard() {
       {(w.lateShare > 0.3 || w.heavyDays > 3) && <p className="mt-3 text-[12.5px] text-warn">{w.lateShare > 0.3 ? "A lot of late nights lately: sleep helps memory more than one more hour. " : ""}{w.heavyDays > 3 ? "Several very long days: consider taking tomorrow lighter." : ""}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
         <span className="text-mute">How are you feeling about prep today?</span>
-        {[1, 2, 3, 4, 5].map((n) => <button key={n} aria-pressed={today === n} onClick={() => noteMood(n)} className={cn("h-8 w-8 rounded-full border text-[13px]", today === n ? "border-accent bg-accent/15" : "border-line hover:border-[#3a4160]")}>{n}</button>)}
+        {[1, 2, 3, 4, 5].map((n) => <button key={n} aria-pressed={today === n} onClick={() => noteMood(n)} className={cn("h-8 w-8 rounded-full border text-[13px]", today === n ? "border-accent bg-accent/15" : "border-line hover:border-line2")}>{n}</button>)}
         <span className="text-[11.5px] text-faint">1 = rough, 5 = great</span>
       </div>
       {w.moods.length > 1 && <div className="mt-3"><Line values={w.moods.map((m) => m.mood)} max={5} /></div>}

@@ -79,8 +79,8 @@ export function ComboExplosion() {
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat k="Add-ons" v={n} />
-        <Stat k="Inheritance classes" v={2 ** n} tone="#ff8f8f" sub="2ⁿ" />
-        <Stat k="Composition classes" v={n + 1} tone="#5be49b" sub="n + 1" />
+        <Stat k="Inheritance classes" v={2 ** n} tone="var(--color-bad)" sub="2ⁿ" />
+        <Stat k="Composition classes" v={n + 1} tone="var(--color-ok)" sub="n + 1" />
         <Stat k="Adding one more" v={`+${2 ** n} vs +1`} />
       </div>
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
@@ -169,12 +169,12 @@ export function OcpLab() {
         <div className="rounded-xl border border-line bg-bg p-3">
           <div className="text-[12.5px] font-semibold text-bad">switch inside Checkout</div>
           <pre className="code mt-1 text-[11px] leading-relaxed">{`Money total(Cart c) {\n  Money t = c.subtotal();\n  for (Promo p : c.promos()) switch (p.type()) {\n${added.map((a, i) => `${i === n - 1 && n > 2 ? "+" : " "}   case "${a}" -> t = …;`).join("\n")}\n  }\n  return t;\n}`}</pre>
-          <div className="mt-2 grid grid-cols-2 gap-2"><Stat k="Existing file edited" v={n > 2 ? "Checkout.java" : "–"} tone="#ff8f8f" /><Stat k="Promotions to retest" v={n > 2 ? n : 0} tone="#ff8f8f" /></div>
+          <div className="mt-2 grid grid-cols-2 gap-2"><Stat k="Existing file edited" v={n > 2 ? "Checkout.java" : "–"} tone="var(--color-bad)" /><Stat k="Promotions to retest" v={n > 2 ? n : 0} tone="var(--color-bad)" /></div>
         </div>
         <div className="rounded-xl border border-line bg-bg p-3">
           <div className="text-[12.5px] font-semibold text-ok">interface Promotion (open/closed)</div>
           <pre className="code mt-1 text-[11px] leading-relaxed">{`Money total(Cart c) {            // never changes\n  Money t = c.subtotal();\n  for (Promotion p : promos) t = p.apply(c, t);\n  return t;\n}\n\n${added.map((a, i) => `${i === n - 1 && n > 2 ? "+ " : "  "}class ${a.replace(/[^A-Za-z0-9]/g, "")} implements Promotion`).join("\n")}`}</pre>
-          <div className="mt-2 grid grid-cols-2 gap-2"><Stat k="Existing file edited" v="none" tone="#5be49b" /><Stat k="Promotions to retest" v={n > 2 ? 1 : 0} tone="#5be49b" sub="only the new one" /></div>
+          <div className="mt-2 grid grid-cols-2 gap-2"><Stat k="Existing file edited" v="none" tone="var(--color-ok)" /><Stat k="Promotions to retest" v={n > 2 ? 1 : 0} tone="var(--color-ok)" sub="only the new one" /></div>
         </div>
       </div>
     </Frame>
@@ -213,8 +213,8 @@ export function LspLab() {
         </div>
         <div className="grid place-items-center rounded-xl border border-line bg-bg p-3">
           <svg viewBox="0 0 220 150" className="w-full max-w-[260px]">
-            <rect x={110 - dims.w * 10} y={75 - dims.h * 10} width={dims.w * 20} height={dims.h * 20} fill={done ? (pass ? "rgba(91,228,155,.15)" : "rgba(255,107,107,.15)") : "rgba(122,167,255,.15)"} stroke={done ? (pass ? "#5be49b" : "#ff6b6b") : "#7aa7ff"} strokeWidth={2} style={{ transition: "all .4s" }} />
-            <text x={110} y={145} textAnchor="middle" fontSize="12" fill="#9aa3b8">{dims.w} × {dims.h} = {area}{dims.note ? ` (${dims.note})` : ""}</text>
+            <rect x={110 - dims.w * 10} y={75 - dims.h * 10} width={dims.w * 20} height={dims.h * 20} fill={done ? (pass ? "rgba(91,228,155,.15)" : "rgba(255,107,107,.15)") : "rgba(122,167,255,.15)"} stroke={done ? (pass ? "var(--color-ok)" : "var(--color-bad)") : "var(--color-hld)"} strokeWidth={2} style={{ transition: "all .4s" }} />
+            <text x={110} y={145} textAnchor="middle" fontSize="12" fill="var(--color-mute)">{dims.w} × {dims.h} = {area}{dims.note ? ` (${dims.note})` : ""}</text>
           </svg>
         </div>
       </div>

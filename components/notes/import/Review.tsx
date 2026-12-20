@@ -40,7 +40,7 @@ function DraftCard({ s, d, set, dev, picked, pick }: { s: ImportState; d: Draft;
       <span className="absolute inset-y-0 left-0 w-[3px]" style={{ background: color }} />
       <div className="py-3 pl-5 pr-3">
         <div className="flex items-start gap-2">
-          {dev && <input type="checkbox" checked={picked} onChange={pick} aria-label="Select for re-run" className="mt-1.5 accent-[var(--color-ai)]" />}
+          {dev && <input type="checkbox" checked={picked} onChange={pick} aria-label="Select for re-run" className="mt-1.5 accent-ai" />}
           <div className="min-w-0 flex-1">
             <div className="truncate text-[11px] text-faint">{sec?.path.join(" › ")}</div>
             {edit ? <input value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Title" className="mt-1 h-8 w-full rounded-lg border border-line bg-bg px-2 text-[14px] font-semibold outline-none" />
@@ -61,13 +61,13 @@ function DraftCard({ s, d, set, dev, picked, pick }: { s: ImportState; d: Draft;
             : <DraftView s={s} d={d} />}
           {d.verify?.state === "flagged" && !!d.verify.issues.length && <p className="mt-1.5 text-[12px] text-warn/90">{d.verify.issues.join(" · ")}</p>}
           {d.web && !edit && <div className="mt-2"><WebAdditions web={{ ...d.web }} /></div>}
-          <AnimatePresence>{src && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden"><div className="mt-2 max-h-56 overflow-y-auto whitespace-pre-wrap rounded-xl border border-line bg-bg p-2.5 font-mono text-[11px] leading-relaxed text-faint"><div className="mb-1 font-sans text-[10.5px] uppercase tracking-widest">Source</div>{d.covers.map((b) => s.doc.blocks[b]?.kind === "image" ? "[image]" : s.doc.blocks[b]?.md).join("\n\n") || "No source blocks listed"}{d.verify?.original && <><div className="mb-1 mt-3 font-sans text-[10.5px] uppercase tracking-widest">Before the fix</div>{d.verify.original}</>}</div></motion.div>}</AnimatePresence>
+          <AnimatePresence>{src && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden"><div className="mt-2 max-h-56 overflow-y-auto whitespace-pre-wrap rounded-xl border border-line bg-bg p-2.5 font-mono text-[11px] leading-relaxed text-faint"><div className="mb-1 font-sans text-[10.5px] ">Source</div>{d.covers.map((b) => s.doc.blocks[b]?.kind === "image" ? "[image]" : s.doc.blocks[b]?.md).join("\n\n") || "No source blocks listed"}{d.verify?.original && <><div className="mb-1 mt-3 font-sans text-[10.5px] ">Before the fix</div>{d.verify.original}</>}</div></motion.div>}</AnimatePresence>
         </div>
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
           <TopicSelect value={d.topic} onChange={(v) => set({ topic: v })} className="w-[200px]" />
-          <button onClick={() => setSrc((x) => !x)} className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-[12px] text-mute hover:bg-white/5 hover:text-text"><Eye size={12} />Source</button>
+          <button onClick={() => setSrc((x) => !x)} className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-[12px] text-mute hover:bg-text/5 hover:text-text"><Eye size={12} />Source</button>
           {edit ? <button onClick={() => { set({ md, title: title.trim() || d.title, edited: true }); setEdit(false); }} className="inline-flex h-8 items-center gap-1 rounded-lg bg-accent px-2.5 text-[12px] font-semibold text-ink"><Check size={12} />Done</button>
-            : <button onClick={() => setEdit(true)} className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-[12px] text-mute hover:bg-white/5 hover:text-text"><Pencil size={12} />Edit</button>}
+            : <button onClick={() => setEdit(true)} className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-[12px] text-mute hover:bg-text/5 hover:text-text"><Pencil size={12} />Edit</button>}
           {d.verify?.state === "fixed" && d.verify.original && <button onClick={() => set({ md: d.verify!.original!, verify: { ...d.verify!, state: "flagged", issues: ["Kept your original wording"], original: undefined } })} className="inline-flex h-8 items-center rounded-lg px-2 text-[12px] text-mute hover:text-text">Use original</button>}
           <button onClick={() => set({ accepted: !d.accepted, ...(d.dupOf && !d.accepted ? { dupOf: null } : {}) })} className={cn("ml-auto inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-[12px]", d.accepted ? "border-line text-mute hover:border-bad/40 hover:text-bad" : "border-accent/40 text-accent")}>{d.accepted ? <><X size={12} />Leave out</> : <><Check size={12} />{d.dupOf ? "Keep anyway" : "Include"}</>}</button>
         </div>
@@ -146,7 +146,7 @@ export function DraftsReview({ run, phase }: { run: RunRecord; phase: "first" | 
             const tp = topicById.get(t);
             return (
               <div key={t}>
-                <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-widest" style={{ color: tp ? areaOf(tp.area).color : "var(--color-mute)" }}>{tp?.title ?? "General / unclassified"}<span className="num font-normal text-faint">{ds.length}</span></div>
+                <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold " style={{ color: tp ? areaOf(tp.area).color : "var(--color-mute)" }}>{tp?.title ?? "General / unclassified"}<span className="num font-normal text-faint">{ds.length}</span></div>
                 <div className="space-y-2.5">{ds.map((d) => <DraftCard key={d.id} s={st} d={d} dev={dev} picked={picked.has(d.section)} pick={() => setPicked((p) => { const n = new Set(p); if (n.has(d.section)) n.delete(d.section); else n.add(d.section); return n; })} set={(p) => set(d.id, p)} />)}</div>
               </div>
             );

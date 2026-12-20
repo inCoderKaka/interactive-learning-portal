@@ -58,7 +58,7 @@ export function PromptOverrides({ ai, save }: { ai: AiSettings; save: (p: Partia
       {msg && <p className="border-b border-line px-4 py-2 text-[12px] text-mute">{msg}</p>}
       {groups.map((g) => (
         <div key={g}>
-          <div className="border-b border-line px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-faint">{g}</div>
+          <div className="border-b border-line px-4 py-1.5 text-[11px] font-semibold text-faint">{g}</div>
           {TEMPLATES.filter((t) => t.group === g).map((t) => {
             const o = ai.prompts[t.id];
             const isOpen = open === t.id;
@@ -68,7 +68,7 @@ export function PromptOverrides({ ai, save }: { ai: AiSettings; save: (p: Partia
             const hist = ai.promptHistory[t.id] ?? [];
             return (
               <div key={t.id} className="border-b border-line last:border-0">
-                <button onClick={() => setOpen(isOpen ? null : t.id)} aria-expanded={isOpen} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-white/[0.02]">
+                <button onClick={() => setOpen(isOpen ? null : t.id)} aria-expanded={isOpen} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-text/[0.03]">
                   <span className="min-w-0 flex-1 text-[13px]">{t.label} <span className="ml-1 font-mono text-[11px] text-faint">{t.id}</span></span>
                   <span className="font-mono text-[11px] text-faint">default v{t.version}</span>
                   {o && <span className="rounded-full border border-warn/40 px-2 text-[10.5px] text-warn">override v{o.version}</span>}

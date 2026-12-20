@@ -179,7 +179,7 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
         <Group label="Format">
           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{FORMATS.map((f) => (
             <button key={f.id} onClick={() => { setLoopDay(f.id === "loop"); set({ format: f.id === "loop" ? "standard" : f.id, ...(f.id === "reverse" || f.id === "peer" ? { layout: "desk" as const } : {}) }); }} aria-pressed={fmt === f.id}
-              className={cn("rounded-xl border px-3 py-2.5 text-left transition", fmt === f.id ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-[#3a4160]")}>
+              className={cn("rounded-xl border px-3 py-2.5 text-left transition", fmt === f.id ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-line2")}>
               <div className="text-[13px] font-semibold">{f.label}</div><div className="text-[11.5px] leading-snug text-mute">{f.desc}</div>
             </button>
           ))}</div>
@@ -217,7 +217,7 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
             {cfg.kind !== "behavioral" && <Chip on={fresh} onClick={() => { setFresh(true); set({ selection: { mode: "random-all", preferUnseen: true } }); }} title="An AI-written question that is not in Ascent's curriculum"><Sparkles size={12} className="mr-1 inline" />New question (not in Ascent)</Chip>}
           </div>
           {cfg.selection.mode === "random-all" && !fresh && (
-            <label className="mt-3 flex cursor-pointer items-center gap-2 text-[13px] text-mute"><input type="checkbox" checked={cfg.selection.preferUnseen} onChange={(e) => set({ selection: { mode: "random-all", preferUnseen: e.target.checked } })} className="accent-[var(--color-accent)]" />Prefer questions I have not completed</label>
+            <label className="mt-3 flex cursor-pointer items-center gap-2 text-[13px] text-mute"><input type="checkbox" checked={cfg.selection.preferUnseen} onChange={(e) => set({ selection: { mode: "random-all", preferUnseen: e.target.checked } })} className="accent-accent" />Prefer questions I have not completed</label>
           )}
           {cfg.selection.mode === "random-pool" && (
             <div className="mt-3 space-y-3 rounded-xl border border-line bg-panel2 p-3.5">
@@ -247,7 +247,7 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
         {(<div className="grid gap-6 lg:grid-cols-2">
           {!isRev && <Group label="Interviewer tone">
             <div className="grid gap-1.5 sm:grid-cols-2">{TONES.map((t) => (
-              <button key={t.id} onClick={() => set({ tone: t.id })} aria-pressed={cfg.tone === t.id} className={cn("rounded-xl border px-3 py-2 text-left transition", cfg.tone === t.id ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-[#3a4160]")}>
+              <button key={t.id} onClick={() => set({ tone: t.id })} aria-pressed={cfg.tone === t.id} className={cn("rounded-xl border px-3 py-2 text-left transition", cfg.tone === t.id ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-line2")}>
                 <div className="text-[13px] font-semibold">{t.label}</div><div className="text-[11.5px] text-mute">{t.desc}</div>
               </button>
             ))}</div>
@@ -259,7 +259,7 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
             </Group>}
             {!isRev && <Group label="Pressure">
               <div className="grid gap-1.5 sm:grid-cols-3">{PRESSURES.map((p) => (
-                <button key={p.id} onClick={() => set({ pressure: p.id })} aria-pressed={cfg.pressure === p.id} className={cn("rounded-xl border px-3 py-2 text-left transition", cfg.pressure === p.id ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-[#3a4160]")}>
+                <button key={p.id} onClick={() => set({ pressure: p.id })} aria-pressed={cfg.pressure === p.id} className={cn("rounded-xl border px-3 py-2 text-left transition", cfg.pressure === p.id ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-line2")}>
                   <div className="text-[13px] font-semibold">{p.label}</div><div className="text-[11px] leading-snug text-mute">{p.desc}</div>
                 </button>
               ))}</div>
@@ -275,7 +275,7 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
               {cfg.kind !== "behavioral" && <Chip on={cfg.arc.curveball} onClick={() => set({ arc: { ...cfg.arc, curveball: !cfg.arc.curveball } })}>Curveballs</Chip>}
               <Chip on={cfg.arc.questionsForMe} onClick={() => set({ arc: { ...cfg.arc, questionsForMe: !cfg.arc.questionsForMe } })}>&ldquo;Any questions for me?&rdquo;</Chip>
             </div>
-            {cfg.kind === "coding" && <label className="mt-3 flex cursor-pointer items-center gap-2 text-[13px] text-mute"><input type="checkbox" checked={cfg.plainDoc} onChange={(e) => set({ plainDoc: e.target.checked })} className="accent-[var(--color-accent)]" />Plain doc: no syntax highlighting or line numbers, like a Google Doc</label>}
+            {cfg.kind === "coding" && <label className="mt-3 flex cursor-pointer items-center gap-2 text-[13px] text-mute"><input type="checkbox" checked={cfg.plainDoc} onChange={(e) => set({ plainDoc: e.target.checked })} className="accent-accent" />Plain doc: no syntax highlighting or line numbers, like a Google Doc</label>}
           </Group>
           {cfg.kind !== "behavioral" && cfg.arc.curveball && (
             <Group label="Curveballs">
@@ -295,7 +295,7 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
             const why = unavailable(e), info = ENGINE_INFO[e];
             return (
               <button key={e} disabled={!!why} onClick={() => set({ engine: e })} aria-pressed={cfg.engine === e}
-                className={cn("rounded-xl border p-3.5 text-left transition disabled:cursor-not-allowed disabled:opacity-50", cfg.engine === e ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-[#3a4160]")}>
+                className={cn("rounded-xl border p-3.5 text-left transition disabled:cursor-not-allowed disabled:opacity-50", cfg.engine === e ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-line2")}>
                 <div className="flex items-center justify-between text-sm font-semibold">{info.label}{e === recommendedEngine(settings) && <Pill color="var(--color-accent)">recommended</Pill>}</div>
                 <div className="mt-1 text-[12px] leading-snug text-mute">{info.quality}</div>
                 <div className="mt-1.5 text-[11.5px] leading-snug text-faint">{why ?? `Needs: ${info.needs}. ${info.cost}`}</div>
@@ -303,17 +303,17 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
             );
           })}</div>
           <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-mute">
-            {canRecord && <label className="flex cursor-pointer items-center gap-2" title="Your microphone (and the interviewer's voice where the engine allows it) is recorded in this browser for the replay. Nothing is uploaded unless you also back it up."><input type="checkbox" checked={!!cfg.record?.audio} onChange={(e) => set({ record: { audio: e.target.checked, cloud: e.target.checked && !!cfg.record?.cloud } })} className="accent-[var(--color-accent)]" />Record audio for replay</label>}
-            {canRecord && cfg.record?.audio && cloudEnabled && user && <label className="flex cursor-pointer items-center gap-2" title="Uploads the recording to your private storage in Ascent so other devices can replay it"><input type="checkbox" checked={!!cfg.record?.cloud} onChange={(e) => set({ record: { audio: true, cloud: e.target.checked } })} className="accent-[var(--color-accent)]" />Back it up to my account</label>}
+            {canRecord && <label className="flex cursor-pointer items-center gap-2" title="Your microphone (and the interviewer's voice where the engine allows it) is recorded in this browser for the replay. Nothing is uploaded unless you also back it up."><input type="checkbox" checked={!!cfg.record?.audio} onChange={(e) => set({ record: { audio: e.target.checked, cloud: e.target.checked && !!cfg.record?.cloud } })} className="accent-accent" />Record audio for replay</label>}
+            {canRecord && cfg.record?.audio && cloudEnabled && user && <label className="flex cursor-pointer items-center gap-2" title="Uploads the recording to your private storage in Ascent so other devices can replay it"><input type="checkbox" checked={!!cfg.record?.cloud} onChange={(e) => set({ record: { audio: true, cloud: e.target.checked } })} className="accent-accent" />Back it up to my account</label>}
             {cfg.engine !== "text" && <label className="flex items-center gap-2">Speaking rate<input type="range" min={0.8} max={1.3} step={0.05} value={cfg.voice.rate} onChange={(e) => set({ voice: { ...cfg.voice, rate: +e.target.value } })} /><span className="num w-10 text-text">{cfg.voice.rate.toFixed(2)}×</span></label>}
-            {cfg.engine !== "text" && <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={cfg.voice.captions} onChange={(e) => set({ voice: { ...cfg.voice, captions: e.target.checked } })} className="accent-[var(--color-accent)]" />Live captions</label>}
+            {cfg.engine !== "text" && <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={cfg.voice.captions} onChange={(e) => set({ voice: { ...cfg.voice, captions: e.target.checked } })} className="accent-accent" />Live captions</label>}
             {!isRev && !isLoop && <span className="flex items-center gap-2">Mode
               <Chip on={cfg.mode === "real"} onClick={() => set({ mode: "real" })} title="The interviewer knows nothing about you">Real</Chip>
               <Chip on={cfg.mode === "coach"} onClick={() => set({ mode: "coach" })} title="The interviewer targets your recurring gaps">Coach</Chip>
             </span>}
-            {cfg.kind === "behavioral" && !isRev && !isLoop && cfg.engine !== "text" && <label className="flex cursor-pointer items-center gap-2" title="Voice only, laid out for a phone: practise on a walk or a commute"><input type="checkbox" checked={cfg.layout === "commute"} onChange={(e) => set({ layout: e.target.checked ? "commute" : "desk" })} className="accent-[var(--color-accent)]" />Commute mode</label>}
+            {cfg.kind === "behavioral" && !isRev && !isLoop && cfg.engine !== "text" && <label className="flex cursor-pointer items-center gap-2" title="Voice only, laid out for a phone: practise on a walk or a commute"><input type="checkbox" checked={cfg.layout === "commute"} onChange={(e) => set({ layout: e.target.checked ? "commute" : "desk" })} className="accent-accent" />Commute mode</label>}
             <label className={cn("flex items-center gap-2", privacyWhy ? "cursor-not-allowed opacity-60" : "cursor-pointer")} title={privacyWhy ?? "On-device speech recognition and voices, and only your local model: nothing about the round leaves this machine."}>
-              <input type="checkbox" disabled={!!privacyWhy} checked={!!cfg.privacy} onChange={(e) => set({ privacy: e.target.checked, ...(e.target.checked ? { engine: unavailable("ascent-voice") ? "text" as const : "ascent-voice" as const, record: { audio: !!cfg.record?.audio, cloud: false } } : {}) })} className="accent-[var(--color-accent)]" />
+              <input type="checkbox" disabled={!!privacyWhy} checked={!!cfg.privacy} onChange={(e) => set({ privacy: e.target.checked, ...(e.target.checked ? { engine: unavailable("ascent-voice") ? "text" as const : "ascent-voice" as const, record: { audio: !!cfg.record?.audio, cloud: false } } : {}) })} className="accent-accent" />
               <ShieldCheck size={14} />Privacy mode
             </label>
           </div>

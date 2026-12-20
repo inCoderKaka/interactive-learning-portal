@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, Check, ExternalLink, Eye, EyeOff, HelpCircle, Lightbulb, MessageSquareText, NotebookPen, Shuffle, Sparkles, TimerReset } from "lucide-react";
+import { BookOpen, Check, ExternalLink, Eye, EyeOff, HelpCircle, Lightbulb, MessageSquareText, Mic, NotebookPen, Shuffle, Sparkles, TimerReset } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { VideoEmbed } from "@/components/References";
 import { AskedAt } from "@/components/companies/CompanyBank";
@@ -15,7 +15,8 @@ import { useItems, useProblem, useStopwatch, useTrackTime } from "@/lib/hooks";
 import { aiReady, generateTwists, hint as aiHint, reviewCode } from "@/lib/ai";
 import { areaOf, lcLink, problemItem, topicById } from "@/content";
 import { CodeEditor, ConfidencePick, FeedbackView, LANGS, NeedAI, RatingBar, Spinner } from "@/components/Work";
-import { Button, DIFF, Empty, Pill, Tabs, cn, fmtClock } from "@/components/ui";
+import { Button, DIFF, Empty, Pill, Tabs, cn, fmtClock, btnClass } from "@/components/ui";
+import { Opening } from "@/components/landscape/Opening";
 import type { Feedback, Settings } from "@/lib/types";
 
 const STARTER: Record<Settings["lang"], string> = {
@@ -122,12 +123,14 @@ export default function ProblemPage() {
   const sub = p.sub ? topicById.get(p.sub) : undefined;
   const hasVideos = !!p.lc || !!p.video;
   return (
-    <TreeLayout current={pageOfProblem(p.id) ?? p.topic} wide>
+    <TreeLayout current={pageOfProblem(p.id) ?? p.topic} wide opening={
+      <Opening tall={56} title={p.title} trail={settings.blind ? [{ href: "/practice", label: "Practice" }, { href: "/practice/questions", label: "Questions" }] : [{ href: "/learn", label: "Journey" }, { href: `/learn/${p.topic}`, label: topic?.title ?? "Chapter" }, ...(sub ? [{ href: `/learn/${sub.id}`, label: sub.title }] : [])]}
+        meta={<><Pill color={DIFF[p.diff].color}>{DIFF[p.diff].label}</Pill>{p.tier === 1 && <Pill className="border-line text-mute">Core</Pill>}{prog?.status === "done" && <Pill color="var(--color-ok)"><Check size={13} />Done</Pill>}</>}
+        actions={<>{!p.custom && <Link href={`/mock?kind=coding&q=${p.id}&from=/problem/${p.id}`} className={btnClass("primary")}><Mic size={16} />Mock interview on this</Link>}{!settings.blind && <Link href={`/learn/${sub?.id ?? p.topic}`} className={btnClass()}><BookOpen size={16} />Read the lesson</Link>}<Link href="/practice/questions" className={btnClass()}>All questions</Link></>} />}>
     <div className="space-y-5">
       <TrailBar current={item.id} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href={settings.blind ? "/learn" : `/learn/${p.topic}`} className="inline-flex items-center gap-1.5 text-[13px] text-mute hover:text-text"><ArrowLeft size={14} />{settings.blind ? "Curriculum" : sub ? `${topic?.title} / ${sub.title}` : topic?.title}</Link>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <div data-sky className="flex items-center gap-2">
           <button onClick={() => setSettings({ blind: !settings.blind })} aria-pressed={settings.blind} title="Blind mode hides the topic so you must recognise the pattern yourself" className={cn("flex h-9 items-center gap-1.5 rounded-xl border px-3 text-[13px] font-medium", settings.blind ? "border-craft/50 bg-craft/10 text-craft" : "border-line text-mute hover:text-text")}>{settings.blind ? <EyeOff size={14} /> : <Eye size={14} />}Blind mode</button>
           <div className={cn("num flex h-9 items-center gap-2 rounded-xl border px-3 font-mono text-[13px]", over ? "border-bad/50 bg-bad/10 text-bad" : sec > LIMIT * 0.75 ? "border-warn/50 text-warn" : "border-line text-mute")} title="A real round is 45 minutes">
             <TimerReset size={14} />{fmtClock(sec)}<span className="text-faint">/ 45:00</span>
@@ -150,7 +153,6 @@ export default function ProblemPage() {
               {prog?.status === "done" && <Pill color="var(--color-ok)"><Check size={12} />Done</Pill>}
               {p.lc && <LcLink lc={p.lc} href={p.extra || p.company ? p.url : undefined} prem={p.extra || p.company ? p.premium : undefined} />}
             </div>
-            <h1 className="display text-2xl font-semibold sm:text-3xl">{p.title}</h1>
             {!settings.blind && <AskedAt refId={p.company && !p.lc ? p.id : p.lc ? `lc${p.lc}` : p.id} lc={p.lc} className="mt-2" />}
             {p.extra ? (
               <>
@@ -160,7 +162,7 @@ export default function ProblemPage() {
               </>
             ) : (
               <>
-                <p className="mt-3 text-[15.5px] leading-relaxed text-[#d5d8e6]">{p.statement}</p>
+                <p className="mt-3 text-[15.5px] leading-relaxed text-text">{p.statement}</p>
                 <p className="mt-4 rounded-xl border border-line bg-bg/60 p-3 text-[12.5px] leading-relaxed text-mute">This statement is underspecified on purpose, as it would be in the room. Start by asking the clarifying questions <i>you</i> think matter, then compare with the list below.</p>
               </>
             )}
@@ -192,20 +194,20 @@ export default function ProblemPage() {
                     {p.approaches.map((a, i) => (
                       <motion.div key={a.name} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="rounded-xl border border-line bg-panel2 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{a.name}</span><span className="flex gap-1.5 font-mono text-[11.5px]"><span className="rounded-md border border-line px-1.5 py-0.5 text-dsa">{a.time}</span><span className="rounded-md border border-line px-1.5 py-0.5 text-mute">{a.space} space</span></span></div>
-                        <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#cfd3e3]">{a.idea}</p>
+                        <p className="mt-1.5 text-[13.5px] leading-relaxed text-text">{a.idea}</p>
                       </motion.div>
                     ))}
                     {settings.blind ? (hasVideos && <p className="rounded-xl border border-line bg-bg/60 p-3 text-[12.5px] text-mute">Walkthrough videos are hidden in blind mode: their titles name the pattern. Turn blind mode off to watch them.</p>)
                       : p.lc ? <div className="pt-1"><ProblemVideos lc={p.lc} /></div>
-                      : p.video && <div className="pt-1"><div className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-faint">Walkthrough</div><VideoEmbed r={p.video} compact /></div>}
+                      : p.video && <div className="pt-1"><div className="mb-2 text-[11px] font-semibold text-faint">Walkthrough</div><VideoEmbed r={p.video} compact /></div>}
                     {p.approaches.length > 1 && <p className="text-[12.5px] text-mute">Bias check: can you say when each alternative is the <i>better</i> choice? Interviewers ask “why not the other one?”</p>}
                   </div>
                 )
               )}
               {tab === "twists" && (
                 <div className="space-y-5">
-                  <div><div className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-craft"><Shuffle size={13} />How the interviewer departs from LeetCode</div><Reveal items={[...p.twists, ...(gen?.twists ?? [])]} label="twist" icon={Shuffle} color="var(--color-craft)" oneByOne /></div>
-                  <div><div className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-accent"><MessageSquareText size={13} />Follow-up questions</div><Reveal items={[...p.followUps, ...(gen?.followUps ?? [])]} label="follow-up" icon={MessageSquareText} color="var(--color-accent)" oneByOne /></div>
+                  <div><div className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-craft"><Shuffle size={13} />How the interviewer departs from LeetCode</div><Reveal items={[...p.twists, ...(gen?.twists ?? [])]} label="twist" icon={Shuffle} color="var(--color-craft)" oneByOne /></div>
+                  <div><div className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-accent"><MessageSquareText size={13} />Follow-up questions</div><Reveal items={[...p.followUps, ...(gen?.followUps ?? [])]} label="follow-up" icon={MessageSquareText} color="var(--color-accent)" oneByOne /></div>
                   {ready ? <Button size="sm" disabled={!!busy} onClick={() => run("gen")}>{busy === "gen" ? <Spinner label="Generating" /> : <><Sparkles size={14} />Generate more with AI</>}</Button> : <NeedAI />}
                 </div>
               )}

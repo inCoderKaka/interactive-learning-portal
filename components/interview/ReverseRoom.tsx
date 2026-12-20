@@ -134,7 +134,7 @@ export function ReverseRoom({ session, settings, onDone }: { session: ReverseSes
 function Bubble({ me, name, text }: { me: boolean; name: string; text: string }) {
   return (
     <div className={cn("max-w-[90%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed", me ? "ml-auto border border-accent/25 bg-accent/12" : "border border-line bg-panel2")}>
-      <div className="mb-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-faint">{me ? "You (interviewer)" : `${name} (candidate)`}</div>{text}
+      <div className="mb-0.5 text-[10.5px] font-semibold text-faint">{me ? "You (interviewer)" : `${name} (candidate)`}</div>{text}
     </div>
   );
 }

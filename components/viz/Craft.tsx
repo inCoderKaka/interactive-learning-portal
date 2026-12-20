@@ -6,8 +6,8 @@ import { cn } from "../ui";
 import { Chips, Frame, Slider, Stat, gauss, pct, rand } from "./ai-kit";
 
 const T = "var(--color-craft)";
-const MID = "#7cc4ff";
-const SEN = "#c8f547";
+const MID = "var(--color-hld)";
+const SEN = "var(--color-lime)";
 const BAD = "var(--color-bad)";
 
 // ---------- level map ----------
@@ -175,14 +175,14 @@ function PrepPlanner() {
             <span className="text-faint">wk {p.w}</span>
             <div>
               <div className="flex h-3.5 overflow-hidden rounded-full bg-line/40">
-                {([["coding", MID], ["design", T], ["beh", SEN], ["ml", "#f0a6ff"]] as const).map(([key, c]) => <div key={key} title={`${key}: ${p[key].toFixed(1)} h`} style={{ width: `${(p[key] / max) * 100}%`, background: c }} />)}
+                {([["coding", MID], ["design", T], ["beh", SEN], ["ml", "var(--color-ai)"]] as const).map(([key, c]) => <div key={key} title={`${key}: ${p[key].toFixed(1)} h`} style={{ width: `${(p[key] / max) * 100}%`, background: c }} />)}
               </div>
               <div className="mt-0.5 flex justify-between text-[11px] text-faint"><span>{p.note}</span><span>{p.mocks ? `${p.mocks} mock${p.mocks > 1 ? "s" : ""}` : ""}</span></div>
             </div>
           </div>
         ))}
       </div>
-      <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-faint"><span style={{ color: MID }}>■ coding</span><span style={{ color: T }}>■ design</span><span style={{ color: SEN }}>■ behavioural</span>{lvl === "ml" && <span style={{ color: "#f0a6ff" }}>■ ML breadth and ML coding</span>}</div>
+      <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-faint"><span style={{ color: MID }}>■ coding</span><span style={{ color: T }}>■ design</span><span style={{ color: SEN }}>■ behavioural</span>{lvl === "ml" && <span style={{ color: "var(--color-ai)" }}>■ ML breadth and ML coding</span>}</div>
     </Frame>
   );
 }
@@ -347,7 +347,7 @@ function RoundClock() {
       drive={() => [{ say: "In a 45-minute coding round, coding usually starts only after about thirteen minutes of clarifying and agreeing an approach.", act: () => { setR("Coding (45 min)"); setM(14); } }, { say: "In system design, deep dives take the biggest block.", act: () => { setR("System design (45 min)"); setM(30); } }]}>
       <Chips tone={T} value={r} onChange={(v) => setR(v)} options={(Object.keys(ROUNDS) as (keyof typeof ROUNDS)[]).map((id) => ({ id, label: id }))} />
       <div className="relative mt-4 flex h-6 overflow-hidden rounded-full">
-        {cfg.segs.map(([a, b, what], i) => <div key={what + a} title={`${what}: ${a}–${b} min`} className="h-6 border-r border-bg text-center text-[10px] leading-6 text-bg" style={{ width: `${((b - a) / cfg.min) * 100}%`, background: cur[0] === a ? T : [MID, SEN, "#f0a6ff", "#ffd479"][i % 4], opacity: cur[0] === a ? 1 : 0.55 }}>{b - a >= 5 ? what : ""}</div>)}
+        {cfg.segs.map(([a, b, what], i) => <div key={what + a} title={`${what}: ${a}–${b} min`} className="h-6 border-r border-bg text-center text-[10px] leading-6 text-bg" style={{ width: `${((b - a) / cfg.min) * 100}%`, background: cur[0] === a ? T : [MID, SEN, "var(--color-ai)", "#ffd479"][i % 4], opacity: cur[0] === a ? 1 : 0.55 }}>{b - a >= 5 ? what : ""}</div>)}
         <div className="absolute top-0 h-6 w-0.5 bg-text" style={{ left: `${(m / cfg.min) * 100}%` }} />
       </div>
       <div className="mt-3"><Slider label="Minute" value={m} min={0} max={cfg.min - 1} onChange={setM} fmt={(v) => `${v} of ${cfg.min}`} /></div>

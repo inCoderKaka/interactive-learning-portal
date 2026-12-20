@@ -1,5 +1,5 @@
 "use client";
-// Profile → Privacy (req6 plan §3.4.3, §3.10; U8, U15, U27): the settings, what is stored, who can see each part,
+// Settings → Privacy (req6 plan §3.4.3, §3.10; U8, U15, U27): the settings, what is stored, who can see each part,
 // hidden items, export, and delete everything.
 import { useState } from "react";
 import { Download, Eye, Trash2 } from "lucide-react";
@@ -19,7 +19,7 @@ const FAMILIES: [string, string, string][] = [
   ["Wellbeing", "Only if you turn on Sensitive insights", "Only you, never sent to AI"],
 ];
 
-export function PrivacyTab({ model }: { model: ProfileModel }) {
+export function PrivacyPanel({ model }: { model: ProfileModel }) {
   const events = useEvents((s) => s.rows);
   const marks = useMarks((s) => s.rows);
   const facts = useFacts((s) => s.facts);
@@ -45,14 +45,14 @@ export function PrivacyTab({ model }: { model: ProfileModel }) {
   const wipe = async () => { setBusy(true); try { await wipeProfile(); } finally { setBusy(false); setConfirm(false); } };
 
   return (
-    <div className="grid gap-5">
-      <section className="card p-6"><PrivacySettings /></section>
+    <div className="grid gap-7">
+      <PrivacySettings />
 
-      <section className="card p-6">
-        <h2 className="display text-[17px] font-semibold">What is stored, and who sees it</h2>
+      <section className="border-t border-line pt-6">
+        <h3 className="text-[16px] font-semibold">What is stored, and who sees it</h3>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[520px] text-[13px]">
-            <thead><tr className="text-left text-[11.5px] uppercase tracking-wider text-faint"><th className="py-2 pr-3 font-semibold">Part</th><th className="px-2 font-semibold">What</th><th className="px-2 font-semibold">Who can see it</th></tr></thead>
+            <thead><tr className="text-left text-[11.5px] text-faint"><th className="py-2 pr-3 font-semibold">Part</th><th className="px-2 font-semibold">What</th><th className="px-2 font-semibold">Who can see it</th></tr></thead>
             <tbody>{FAMILIES.map(([a, b, c]) => <tr key={a} className="border-t border-line align-top"><td className="py-2 pr-3 font-medium">{a}</td><td className="px-2 py-2 text-mute">{b}</td><td className="px-2 py-2 text-mute">{c}</td></tr>)}</tbody>
           </table>
         </div>
@@ -61,15 +61,15 @@ export function PrivacyTab({ model }: { model: ProfileModel }) {
       </section>
 
       {hidden.length > 0 && (
-        <section className="card p-6">
-          <h2 className="display text-[17px] font-semibold">Hidden</h2>
+        <section className="border-t border-line pt-6">
+          <h3 className="text-[16px] font-semibold">Hidden</h3>
           <p className="mt-0.5 text-[12.5px] text-mute">Hidden items are left out of every view. Their evidence is kept.</p>
           <ul className="mt-3 flex flex-wrap gap-1.5">{hidden.map((m) => <li key={m.id}><button onClick={() => hideFacet(m.id, false)} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-[12.5px] text-mute hover:text-text"><Eye size={12} />{facetTitle(m.id)} · show</button></li>)}</ul>
         </section>
       )}
 
-      <section className="card p-6">
-        <h2 className="display text-[17px] font-semibold">Your data</h2>
+      <section className="border-t border-line pt-6">
+        <h3 className="text-[16px] font-semibold">Your data</h3>
         <p className="mt-0.5 text-[12.5px] text-mute">Download everything the profile holds as one JSON file, or delete the profile&apos;s own records.</p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Button onClick={exportAll}><Download size={15} />Download my profile</Button>

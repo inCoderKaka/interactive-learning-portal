@@ -71,7 +71,7 @@ export function Leaderboard() {
         <ol className="mt-3 space-y-1">
           {rows.slice(0, 10).map((r, i) => (
             <li key={r.user_id} className={cn("flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px]", r.user_id === user.id && "bg-accent/10")}>
-              <span className="num w-5 text-center text-[12px] text-faint">{i < 3 ? <Medal size={14} style={{ color: ["#f5c84b", "#c3cbd9", "#d08b5b"][i] }} /> : i + 1}</span>
+              <span className="num w-5 text-center text-[12px] text-faint">{i < 3 ? <Medal size={14} style={{ color: ["var(--color-warn)", "var(--color-text)", "#d08b5b"][i] }} /> : i + 1}</span>
               <span className="min-w-0 flex-1 truncate">{r.display_name ?? ANON}{r.user_id === user.id && <span className="text-faint"> (you)</span>}</span>
               <span className="num font-semibold">{r.score}/{r.total}</span><span className="num w-12 text-right text-[11.5px] text-faint">{fmtMs(r.ms)}</span>
             </li>
@@ -125,9 +125,9 @@ export function MyChallenges() {
   if (!user || !list?.length) return null;
   return (
     <div className="mt-3 space-y-1">
-      <div className="text-[11.5px] font-semibold uppercase tracking-widest text-faint">Challenges you sent</div>
+      <div className="text-[11.5px] font-semibold text-faint">Challenges you sent</div>
       {list.slice(0, 5).map((c) => (
-        <Link key={c.id} href={`/play/c/${c.id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[12.5px] hover:bg-white/[0.04]">
+        <Link key={c.id} href={`/play/c/${c.id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[12.5px] hover:bg-text/[0.04]">
           <Crown size={13} className="text-faint" /><span className="min-w-0 flex-1 truncate">{c.title}</span><span className="num text-faint">{Math.max(0, c.plays - 1)} {c.plays - 1 === 1 ? "friend" : "friends"} played</span>
         </Link>
       ))}

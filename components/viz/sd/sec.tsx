@@ -60,7 +60,7 @@ export function JwtLab() {
     else if (!expOk) verdict = { ok: false, why: "401: the token is genuine but expired. This is why access tokens live minutes: there's no way to cancel one early without a lookup." };
     else verdict = { ok: true, why: algNone ? "200, and it's a disaster: a sloppy verifier trusted the token's own claim that it needs no signature. Anyone can now be admin. Pin the algorithm." : edited ? "200" : `200: accepted as ${sub} (${role}), with no database lookup.` };
   }
-  const colors = ["#ff8fb3", "#b794f4", "#4fd1c5"];
+  const colors = ["var(--color-craft)", "var(--color-ai)", "var(--color-dsa)"];
   return (
     <Frame title="Tamper with a JWT" q="You hold a token that says role = viewer. Can you change it to admin?"
       about="This is a real token, signed with HMAC-SHA-256 by a server whose secret you don't have (big systems use a private/public key pair instead; the idea is the same). Edit the claims, choose how to sign, and watch the server's checks."
@@ -168,15 +168,15 @@ export function Zanzibar() {
           <Chips label="Who" value={user} options={[["user:alice", "Alice"], ["user:bob", "Bob"], ["user:carol", "Carol"], ["user:dan", "Dan"], ["user:eve", "Eve"]]} onChange={setUser} />
           <Chips label="Wants to" value={rel} options={[["viewer", "view"], ["editor", "edit"]]} onChange={setRel} />
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-[#0c0e15] p-2">
+        <div className="overflow-x-auto rounded-xl border border-line bg-code p-2">
           <svg viewBox="0 0 600 330" style={{ width: "100%", minWidth: 520 }} role="img" aria-label="Relation tuples drawn as a graph">
             {TUPLES.map((t) => {
               const a = NODES[t.user.split("#")[0]], b = NODES[t.obj];
               const isOff = off.has(t.id), hot = onPath.has(t.id);
               return (
                 <g key={t.id}>
-                  <motion.line x1={a[0] === b[0] ? a[0] : a[0] + 44} y1={a[0] === b[0] ? a[1] - 13 : a[1]} x2={a[0] === b[0] ? b[0] : b[0] - 50} y2={a[0] === b[0] ? b[1] + 13 : b[1]} animate={{ stroke: isOff ? "#262b3d" : hot ? "#c8f547" : "#3a4160", strokeWidth: hot ? 2.4 : 1.2 }} strokeDasharray={isOff ? "4 4" : undefined} />
-                  <text x={(a[0] + b[0]) / 2 + (a[0] === b[0] ? 6 : 0)} y={(a[1] + b[1]) / 2 - 4} textAnchor={a[0] === b[0] ? "start" : "middle"} className="text-[9.5px]" fill={isOff ? "#3a4160" : hot ? "#c8f547" : "#8a90a8"}>{t.rel}</text>
+                  <motion.line x1={a[0] === b[0] ? a[0] : a[0] + 44} y1={a[0] === b[0] ? a[1] - 13 : a[1]} x2={a[0] === b[0] ? b[0] : b[0] - 50} y2={a[0] === b[0] ? b[1] + 13 : b[1]} animate={{ stroke: isOff ? "var(--color-line2)" : hot ? "var(--color-lime)" : "var(--color-line2)", strokeWidth: hot ? 2.4 : 1.2 }} strokeDasharray={isOff ? "4 4" : undefined} />
+                  <text x={(a[0] + b[0]) / 2 + (a[0] === b[0] ? 6 : 0)} y={(a[1] + b[1]) / 2 - 4} textAnchor={a[0] === b[0] ? "start" : "middle"} className="text-[9.5px]" fill={isOff ? "var(--color-line2)" : hot ? "var(--color-lime)" : "var(--color-mute)"}>{t.rel}</text>
                 </g>
               );
             })}
@@ -184,8 +184,8 @@ export function Zanzibar() {
               const me = id === user, target = id === "doc:plan";
               return (
                 <g key={id}>
-                  <rect x={x - 48} y={y - 13} width={96} height={26} rx={7} fill={me ? "rgb(122 167 255 / .18)" : target ? (path ? "rgb(91 228 155 / .16)" : "rgb(255 107 107 / .12)") : "#151826"} stroke={me ? "#7aa7ff" : target ? (path ? "#5be49b" : "#ff6b6b") : "#2f3550"} />
-                  <text x={x} y={y + 4} textAnchor="middle" className="text-[10.5px] font-semibold" fill="#e9ebf4">{id}</text>
+                  <rect x={x - 48} y={y - 13} width={96} height={26} rx={7} fill={me ? "rgb(122 167 255 / .18)" : target ? (path ? "rgb(91 228 155 / .16)" : "rgb(255 107 107 / .12)") : "var(--color-panel2)"} stroke={me ? "var(--color-hld)" : target ? (path ? "var(--color-ok)" : "var(--color-bad)") : "var(--color-line2)"} />
+                  <text x={x} y={y + 4} textAnchor="middle" className="text-[10.5px] font-semibold" fill="var(--color-text)">{id}</text>
                 </g>
               );
             })}
@@ -216,7 +216,7 @@ export function Zanzibar() {
 type QMode = "fifo" | "fair" | "cap";
 type Job = { tenant: number; at: number };
 type QS = { t: number; queue: Job[]; workers: (Job & { done: number } | null)[]; waits: number[][]; aDone: number | null; aLeft: number; next: number };
-const WORKERS = 4, JOB = 5, IMPORT = 240, TCOL = ["#ff8fb3", "#4fd1c5", "#7aa7ff"], TNAME = ["Tenant A (bulk import)", "Tenant B", "Tenant C"];
+const WORKERS = 4, JOB = 5, IMPORT = 240, TCOL = ["var(--color-craft)", "var(--color-dsa)", "var(--color-hld)"], TNAME = ["Tenant A (bulk import)", "Tenant B", "Tenant C"];
 export function TenantQueue() {
   const [mode, setMode] = useState<QMode>("fifo");
   const sim = useSim<QS>(() => ({ t: 0, queue: Array.from({ length: IMPORT }, () => ({ tenant: 0, at: 0 })), workers: Array(WORKERS).fill(null), waits: [[], [], []], aDone: null, aLeft: IMPORT, next: 0 }), (s) => {
@@ -255,7 +255,7 @@ export function TenantQueue() {
         </div>
         <div className="rounded-xl border border-line bg-bg p-3">
           <div className="mb-1.5 text-[10.5px] uppercase tracking-wider text-faint">Workers</div>
-          <div className="flex gap-1.5">{s.workers.map((w, i) => <motion.div key={i} className="flex h-9 flex-1 items-center justify-center rounded-lg text-[11px] font-semibold" animate={{ backgroundColor: w ? TCOL[w.tenant] : "#1d2132", color: w ? "#0b0d14" : "#5d637c" }}>{w ? ["A", "B", "C"][w.tenant] : "idle"}</motion.div>)}</div>
+          <div className="flex gap-1.5">{s.workers.map((w, i) => <motion.div key={i} className="flex h-9 flex-1 items-center justify-center rounded-lg text-[11px] font-semibold" animate={{ backgroundColor: w ? TCOL[w.tenant] : "var(--color-track)", color: w ? "var(--color-code)" : "var(--color-faint)" }}>{w ? ["A", "B", "C"][w.tenant] : "idle"}</motion.div>)}</div>
           <div className="mb-1 mt-3 text-[10.5px] uppercase tracking-wider text-faint">Waiting jobs, in queue order (first 80)</div>
           <div className="flex flex-wrap gap-[3px]">{s.queue.slice(0, 80).map((q, i) => <span key={i} className="h-3 w-3 rounded-[3px]" style={{ background: TCOL[q.tenant], outline: q.tenant ? "1.5px solid #fff" : undefined }} />)}{s.queue.length > 80 && <span className="text-[11px] text-faint">+{s.queue.length - 80}</span>}</div>
           <div className="mt-2 flex flex-wrap gap-3 text-[11.5px] text-mute">{TNAME.map((n, i) => <span key={n} className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: TCOL[i] }} />{n}</span>)}</div>
@@ -346,8 +346,8 @@ export function DefenceLayers() {
             <div key={i}>
               <div className="flex justify-between gap-2 text-[12px]"><span className="font-semibold">{s.layer}</span><span className="num text-faint">attack {fmt(s.attack)} · real {fmt(s.legit)} {r.unit}</span></div>
               <div className="mt-1 space-y-0.5">
-                <div className="h-1.5 overflow-hidden rounded-full bg-[#1d2132]"><motion.div className="h-full rounded-full bg-bad/80" animate={{ width: w(s.attack) }} /></div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-[#1d2132]"><motion.div className="h-full rounded-full bg-ok/80" animate={{ width: w(s.legit) }} /></div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-track"><motion.div className="h-full rounded-full bg-bad/80" animate={{ width: w(s.attack) }} /></div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-track"><motion.div className="h-full rounded-full bg-ok/80" animate={{ width: w(s.legit) }} /></div>
               </div>
               <div className="mt-0.5 text-[11.5px] text-mute">{s.note}</div>
             </div>

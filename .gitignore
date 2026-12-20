@@ -46,3 +46,8 @@ next-env.d.ts
 .DS_Store
 supabase/.temp
 /inputs/portfolio.md
+# personal resumes, in any format (the repo is public)
+/inputs/*.pdf
+/inputs/*.docx
+/inputs/*.doc
+/inputs/*[Rr]esume*

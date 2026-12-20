@@ -28,7 +28,7 @@ function useKeys(on: boolean, f: (e: KeyboardEvent) => void) {
 const KEY = ["1", "2", "3", "4", "5", "6"];
 const optCls = (st: "idle" | "right" | "wrong" | "off") => cn(
   "group relative flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-[14px] leading-snug transition duration-200",
-  st === "idle" && "border-line bg-panel2 hover:-translate-y-0.5 hover:border-[#3a4160] hover:bg-[#1b1f2e] active:scale-[0.98]",
+  st === "idle" && "border-line bg-panel2 hover:-translate-y-0.5 hover:border-line2 hover:bg-[#1b1f2e] active:scale-[0.98]",
   st === "right" && "border-ok/60 bg-ok/10 text-ok shadow-[0_0_30px_-10px_var(--color-ok)]",
   st === "wrong" && "animate-shake border-bad/60 bg-bad/10 text-bad",
   st === "off" && "border-line opacity-40",
@@ -134,7 +134,7 @@ function Order({ d, done, seed, onAnswer }: DrillProps<Of<"order">>) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <div>
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-faint">Tap in order</div>
+        <div className="mb-2 text-[11px] font-semibold text-faint">Tap in order</div>
         <div className="space-y-2">
           {deck.filter((i) => !seq.includes(i)).map((i, k) => (
             <motion.button layout key={i} onClick={() => tap(i)} className={optCls("idle")}><Kbd k={KEY[k]} /><span className="flex-1">{d.steps[i]}</span></motion.button>
@@ -144,7 +144,7 @@ function Order({ d, done, seed, onAnswer }: DrillProps<Of<"order">>) {
         </div>
       </div>
       <div>
-        <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-widest text-faint">
+        <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-faint">
           <span>Your sequence</span>
           {!showFix && seq.length > 0 && <button onClick={() => setSeq((s) => s.slice(0, -1))} className="flex items-center gap-1 normal-case tracking-normal text-mute hover:text-text"><RotateCcw size={12} />Undo</button>}
         </div>
@@ -154,7 +154,7 @@ function Order({ d, done, seed, onAnswer }: DrillProps<Of<"order">>) {
             return (
               <motion.li layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} key={`${s}-${showFix}`}
                 className={cn("flex items-start gap-3 rounded-xl border px-3.5 py-2.5 text-[14px]", right === null ? "border-accent/40 bg-accent/5" : right ? "border-ok/50 bg-ok/10" : "border-warn/50 bg-warn/10")}>
-                <span className="num mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/10 text-[11px] font-bold">{i + 1}</span>
+                <span className="num mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-text/10 text-[11px] font-bold">{i + 1}</span>
                 <span className="flex-1">{d.steps[s]}</span>
               </motion.li>
             );
@@ -166,7 +166,7 @@ function Order({ d, done, seed, onAnswer }: DrillProps<Of<"order">>) {
 }
 
 /* ---------- match: tap one item on each side ---------- */
-const PAIR = ["#4fd1c5", "#7aa7ff", "#ffb454", "#ff8fb3", "#b794f4"];
+const PAIR = ["var(--color-dsa)", "var(--color-hld)", "var(--color-lld)", "var(--color-craft)", "var(--color-ai)"];
 function Match({ d, done, seed, onAnswer }: DrillProps<Of<"match">>) {
   const r = useMemo(() => rng(seed), [seed]);
   const left = useMemo(() => shuffle(d.pairs.map((_, i) => i), r), [d, r]);
@@ -195,7 +195,7 @@ function Match({ d, done, seed, onAnswer }: DrillProps<Of<"match">>) {
     const bad = flash && (side === "l" ? flash.l === i : flash.r === i);
     return (
       <motion.button layout key={side + i} onClick={() => tap(side, i)} disabled={matched}
-        className={cn("w-full rounded-xl border px-3 py-2.5 text-left text-[13.5px] leading-snug transition", !matched && !isSel && "border-line bg-panel2 hover:border-[#3a4160]", isSel && "border-accent bg-accent/10 shadow-[0_0_24px_-10px_var(--color-accent)]", bad && "animate-shake border-bad bg-bad/10")}
+        className={cn("w-full rounded-xl border px-3 py-2.5 text-left text-[13.5px] leading-snug transition", !matched && !isSel && "border-line bg-panel2 hover:border-line2", isSel && "border-accent bg-accent/10 shadow-[0_0_24px_-10px_var(--color-accent)]", bad && "animate-shake border-bad bg-bad/10")}
         style={matched ? { borderColor: `color-mix(in srgb, ${c} 55%, transparent)`, background: `color-mix(in srgb, ${c} 12%, transparent)`, color: c } : undefined}>
         {text}
       </motion.button>
@@ -218,7 +218,7 @@ function Bug({ d, done, onAnswer }: DrillProps<Of<"bug">>) {
   const choose = (i: number) => { if (done || pick !== null) return; setPick(i); onAnswer(i === d.line); };
   const show = done || pick !== null;
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-[#0c0e15] font-mono text-[12.5px] leading-[1.7] sm:text-[13px]">
+    <div className="overflow-hidden rounded-xl border border-line bg-code font-mono text-[12.5px] leading-[1.7] sm:text-[13px]">
       {d.code.map((ln, i) => {
         const st = !show ? "idle" : i === d.line ? "right" : i === pick ? "wrong" : "off";
         return (

@@ -6,11 +6,11 @@ import { Pause, Play, RotateCcw, StepForward } from "lucide-react";
 import { Button } from "../ui";
 import { AI, Chips, Frame, Slider, Stat, gauss, pct, rand } from "./ai-kit";
 
-const LIME = "#c8f547";
-const MUTE = "#5d637c";
-const RED = "#ff8fa3";
-const BLUE = "#7cc4ff";
-const CLS = [AI, LIME, BLUE, "#f5b547", RED];
+const LIME = "var(--color-lime)";
+const MUTE = "var(--color-faint)";
+const RED = "var(--color-craft)";
+const BLUE = "var(--color-hld)";
+const CLS = [AI, LIME, BLUE, "var(--color-warn)", RED];
 
 type Pt = { x: number; y: number; c: number };
 const sig = (z: number) => 1 / (1 + Math.exp(-z));
@@ -49,7 +49,7 @@ function FeatureHashing() {
       <svg viewBox={`0 0 560 ${Math.max(40, rows * Math.min(cell, 34) + 4)}`} className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Hash buckets">
         {Array.from({ length: b }, (_, k) => {
           const cnt = buckets.get(k)?.length ?? 0, x = (k % cols) * cell, y = Math.floor(k / cols) * Math.min(cell, 34);
-          return <rect key={k} x={x + 1} y={y + 2} width={cell - 2} height={Math.min(cell, 34) - 2} rx={3} fill={cnt === 0 ? "#171b29" : cnt === 1 ? AI : "var(--color-bad)"} opacity={cnt === 0 ? 1 : cnt === 1 ? 0.55 : 0.85} onMouseEnter={() => setHover(k)} onMouseLeave={() => setHover(null)} />;
+          return <rect key={k} x={x + 1} y={y + 2} width={cell - 2} height={Math.min(cell, 34) - 2} rx={3} fill={cnt === 0 ? "var(--color-panel2)" : cnt === 1 ? AI : "var(--color-bad)"} opacity={cnt === 0 ? 1 : cnt === 1 ? 0.55 : 0.85} onMouseEnter={() => setHover(k)} onMouseLeave={() => setHover(null)} />;
         })}
       </svg>
       <p className="mt-1 min-h-[1.4em] text-[12.5px] text-mute">{hover !== null ? `Bucket ${hover}: ${(buckets.get(hover) ?? ["empty"]).join(", ")}` : "Hover a bucket to see which values landed in it. Red buckets hold more than one value."}</p>
@@ -165,7 +165,7 @@ function LogisticBoundary() {
       <div className="mt-3 grid gap-3 md:grid-cols-[260px_1fr]">
         <svg viewBox="0 0 260 260" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Decision boundary">
           {grid.map((g, i) => { const [x, y] = P(g.x, g.y); return <rect key={i} x={x - 4.6} y={y - 4.6} width={9.2} height={9.2} fill={g.p > 0.5 ? LIME : AI} opacity={Math.abs(g.p - 0.5) * 0.5} />; })}
-          {data.map((p, i) => { const [x, y] = P(p.x, p.y); return <circle key={i} cx={x} cy={y} r={3.6} fill={p.c ? LIME : AI} stroke="#0b0d14" strokeWidth={0.8} />; })}
+          {data.map((p, i) => { const [x, y] = P(p.x, p.y); return <circle key={i} cx={x} cy={y} r={3.6} fill={p.c ? LIME : AI} stroke="var(--color-code)" strokeWidth={0.8} />; })}
         </svg>
         <div className="space-y-3">
           <Slider label="Learning rate" value={lr} min={0.05} max={3} step={0.05} onChange={setLr} fmt={(v) => v.toFixed(2)} />
@@ -376,7 +376,7 @@ function KnnBoundary() {
       <svg ref={svg} viewBox="0 0 420 260" onClick={click} className="mt-2 w-full cursor-crosshair rounded-xl border border-line bg-bg" role="img" aria-label="kNN decision regions">
         {cells.map((c, i) => { const [x, y] = P(c.x, c.y); return <rect key={i} x={x - 3.7} y={y - 3.7} width={7.4} height={7.4} fill={c.v > 0.5 ? LIME : AI} opacity={0.12 + Math.abs(c.v - 0.5) * 0.25} />; })}
         {nn.map((n) => { const [x1, y1] = P(q.x, q.y), [x2, y2] = P(data[n.i].x, data[n.i].y); return <line key={n.i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#fff" opacity={0.35} />; })}
-        {data.map((p, i) => { const [x, y] = P(p.x, p.y); return <circle key={i} cx={x} cy={y} r={3.4} fill={p.c ? LIME : AI} stroke="#0b0d14" strokeWidth={0.8} />; })}
+        {data.map((p, i) => { const [x, y] = P(p.x, p.y); return <circle key={i} cx={x} cy={y} r={3.4} fill={p.c ? LIME : AI} stroke="var(--color-code)" strokeWidth={0.8} />; })}
         <circle cx={P(q.x, q.y)[0]} cy={P(q.x, q.y)[1]} r={6} fill="none" stroke="#fff" strokeWidth={2} />
       </svg>
       <div className="mt-3 grid grid-cols-3 gap-2">
@@ -451,7 +451,7 @@ function KMeans() {
       </div>
       <svg viewBox="0 0 360 260" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="k-means clustering">
         {data.map((p, i) => { const [x, y] = P(p.x, p.y), l = st.labels[i]; return <motion.circle key={i} cx={x} cy={y} r={3.4} animate={{ fill: l < 0 ? MUTE : CLS[l % CLS.length] }} />; })}
-        {st.C.map((c, j) => { const [x, y] = P(c.x, c.y); return <motion.g key={j} animate={{ x, y }} transition={{ duration: 0.35 }}><path d="M-7,-7L7,7M-7,7L7,-7" stroke={CLS[j % CLS.length]} strokeWidth={4} /><path d="M-7,-7L7,7M-7,7L7,-7" stroke="#0b0d14" strokeWidth={1.2} /></motion.g>; })}
+        {st.C.map((c, j) => { const [x, y] = P(c.x, c.y); return <motion.g key={j} animate={{ x, y }} transition={{ duration: 0.35 }}><path d="M-7,-7L7,7M-7,7L7,-7" stroke={CLS[j % CLS.length]} strokeWidth={4} /><path d="M-7,-7L7,7M-7,7L7,-7" stroke="var(--color-code)" strokeWidth={1.2} /></motion.g>; })}
       </svg>
       <div className="mt-3 grid grid-cols-3 gap-2">
         <Stat k="Iteration" v={st.it} />

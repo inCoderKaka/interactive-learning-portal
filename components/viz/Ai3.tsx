@@ -6,9 +6,9 @@ import { Play, RotateCcw } from "lucide-react";
 import { Button, cn } from "../ui";
 import { AI, Chips, Frame, Slider, Stat, gauss, pct, rand } from "./ai-kit";
 
-const LIME = "#c8f547";
-const MUTE = "#5d637c";
-const GRID = "#2a2f44";
+const LIME = "var(--color-lime)";
+const MUTE = "var(--color-faint)";
+const GRID = "var(--color-line2)";
 
 // ---------- matrix as a transformation ----------
 
@@ -67,10 +67,10 @@ function MatrixTransform() {
           <defs><clipPath id="mt-clip"><rect width={300} height={300} /></clipPath></defs>
           <g clipPath="url(#mt-clip)">
             <path d={lines.join("")} stroke={GRID} strokeWidth={1} fill="none" />
-            <line x1={0} x2={300} y1={O} y2={O} stroke="#3a4060" /><line y1={0} y2={300} x1={O} x2={O} stroke="#3a4060" />
+            <line x1={0} x2={300} y1={O} y2={O} stroke="var(--color-line2)" /><line y1={0} y2={300} x1={O} x2={O} stroke="var(--color-line2)" />
             <motion.polygon animate={{ points: sq }} fill={AI} opacity={0.18} stroke={AI} />
             {es.map((e, i) => <line key={i} x1={O - e.v[0] * 200} y1={O + e.v[1] * 200} x2={O + e.v[0] * 200} y2={O - e.v[1] * 200} stroke={LIME} strokeDasharray="5 5" opacity={0.7} />)}
-            {[[1, 0, "#ff8fa3"], [0, 1, "#7cc4ff"]].map(([x, y, col]) => { const [px, py] = P(x as number, y as number); return <motion.line key={String(col)} animate={{ x2: px, y2: py }} x1={O} y1={O} stroke={col as string} strokeWidth={3} />; })}
+            {[[1, 0, "var(--color-craft)"], [0, 1, "var(--color-hld)"]].map(([x, y, col]) => { const [px, py] = P(x as number, y as number); return <motion.line key={String(col)} animate={{ x2: px, y2: py }} x1={O} y1={O} stroke={col as string} strokeWidth={3} />; })}
           </g>
         </svg>
         <div className="space-y-3">
@@ -345,15 +345,15 @@ function LossShapes() {
     { k: "0–1 (accuracy)", col: MUTE, f: (m) => (m < 0 ? 1 : 0) },
     { k: "log-loss", col: AI, f: (m) => Math.log(1 + Math.exp(-m)) },
     { k: "hinge", col: LIME, f: (m) => Math.max(0, 1 - m) },
-    { k: "squared", col: "#ff8fa3", f: (m) => (1 - m) ** 2 / 4 },
-    { k: `focal γ=${gamma}`, col: "#7cc4ff", f: (m) => -((1 - sig(m)) ** gamma) * Math.log(sig(m)) },
+    { k: "squared", col: "var(--color-craft)", f: (m) => (1 - m) ** 2 / 4 },
+    { k: `focal γ=${gamma}`, col: "var(--color-hld)", f: (m) => -((1 - sig(m)) ** gamma) * Math.log(sig(m)) },
   ];
   const huber = (e: number) => (Math.abs(e) <= delta ? 0.5 * e * e : delta * (Math.abs(e) - 0.5 * delta));
   const reg: { k: string; col: string; f: (e: number) => number }[] = [
-    { k: "squared (MSE)", col: "#ff8fa3", f: (e) => e * e },
+    { k: "squared (MSE)", col: "var(--color-craft)", f: (e) => e * e },
     { k: "absolute (MAE)", col: LIME, f: (e) => Math.abs(e) },
     { k: `Huber δ=${delta}`, col: AI, f: huber },
-    { k: `quantile τ=${tau}`, col: "#7cc4ff", f: (e) => Math.max(tau * e, (tau - 1) * e) },
+    { k: `quantile τ=${tau}`, col: "var(--color-hld)", f: (e) => Math.max(tau * e, (tau - 1) * e) },
   ];
   const curves = mode === "cls" ? cls : reg;
   const X = (v: number) => 20 + ((v + 3) / 6) * (W - 40), Y = (l: number) => H - 24 - Math.min(l, 4) * ((H - 40) / 4);
@@ -426,7 +426,7 @@ function lasso(X: number[][], y: number[], lam: number) {
   return w;
 }
 const FEAT = ["x₁ (strong)", "x₂ (strong, −)", "x₃", "x₄ (weak)", "x₅ (copy of x₁)", "x₆ (noise)"];
-const FCOL = [AI, "#ff8fa3", LIME, "#7cc4ff", "#f5b547", MUTE];
+const FCOL = [AI, "var(--color-craft)", LIME, "var(--color-hld)", "var(--color-warn)", MUTE];
 
 function RegularisationPaths() {
   const [s, setS] = useState(0.35);

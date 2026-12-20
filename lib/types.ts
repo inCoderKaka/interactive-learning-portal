@@ -233,6 +233,9 @@ export interface UiPrefs {
   treeRail?: boolean; // contents rail beside lessons (default shown)
   notesHidden?: boolean; // sticky notes hidden on pages
   noteColor?: NoteColor; // colour of the next new sticky note
+  theme?: "dark" | "light" | "device" | "sun"; // night, day, what the device is set to, or day from sunrise to sunset (default night)
+  accent?: "ember" | "dusk" | "glacier" | "moss" | "rose" | "gold"; // the colour of the light
+  pane?: "open" | "auto"; // the menu: pinned open, or tucked away until you reach for it
 }
 export interface MockPreset { name: string; cfg: SessionConfig }
 

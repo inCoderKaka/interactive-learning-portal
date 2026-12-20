@@ -53,8 +53,8 @@ export function SideBySide({ original, content }: { original: Uint8Array | null;
       </div>
       {err && <p role="alert" className="rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-[12.5px] text-bad">{err}</p>}
       <div className="grid grid-cols-2 gap-3">
-        <figure className="grid gap-1"><figcaption className="text-[11.5px] text-faint">Your PDF</figcaption><div ref={left} className="min-h-40 rounded-lg bg-[#2a2d3a] p-2" /></figure>
-        <figure className="grid gap-1"><figcaption className="text-[11.5px] text-faint">In Ascent</figcaption><div ref={right} className="min-h-40 rounded-lg bg-[#2a2d3a] p-2" /></figure>
+        <figure className="grid gap-1"><figcaption className="text-[11.5px] text-faint">Your PDF</figcaption><div ref={left} className="min-h-40 rounded-lg bg-panel2 p-2" /></figure>
+        <figure className="grid gap-1"><figcaption className="text-[11.5px] text-faint">In Ascent</figcaption><div ref={right} className="min-h-40 rounded-lg bg-panel2 p-2" /></figure>
       </div>
     </div>
   );
@@ -104,8 +104,8 @@ function Nudges({ c, set }: { c: ResumeContent; set: (c: ResumeContent) => void 
   const upd = (p: Partial<typeof n>) => set({ ...c, design: { ...c.design!, nudge: { ...n, ...p } } });
   return (
     <div className="grid gap-2 sm:grid-cols-2">
-      <label className="grid gap-1 text-[12px] text-mute">Text size · {Math.round(n.scale * 100)}%<input type="range" min={0.85} max={1.15} step={0.01} value={n.scale} onChange={(e) => upd({ scale: +e.target.value })} className="accent-[var(--color-accent)]" /></label>
-      <label className="grid gap-1 text-[12px] text-mute">Spacing · {Math.round(n.spacing * 100)}%<input type="range" min={0.8} max={1.25} step={0.01} value={n.spacing} onChange={(e) => upd({ spacing: +e.target.value })} className="accent-[var(--color-accent)]" /></label>
+      <label className="grid gap-1 text-[12px] text-mute">Text size · {Math.round(n.scale * 100)}%<input type="range" min={0.85} max={1.15} step={0.01} value={n.scale} onChange={(e) => upd({ scale: +e.target.value })} className="accent-accent" /></label>
+      <label className="grid gap-1 text-[12px] text-mute">Spacing · {Math.round(n.spacing * 100)}%<input type="range" min={0.8} max={1.25} step={0.01} value={n.spacing} onChange={(e) => upd({ spacing: +e.target.value })} className="accent-accent" /></label>
     </div>
   );
 }
@@ -167,7 +167,7 @@ export function ImportDesign({ doc, onDone, onCancel }: { doc: Doc; onDone: (id:
             const ok = m.id === "pinned" ? !!pinned : m.id === "flow" ? !!flow : true;
             return (
               <button key={m.id} role="radio" aria-checked={mode === m.id} disabled={!ok} onClick={() => setMode(m.id)}
-                className={cn("rounded-xl border px-3 py-2.5 text-left transition disabled:opacity-40", mode === m.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-[#3a4160]")}>
+                className={cn("rounded-xl border px-3 py-2.5 text-left transition disabled:opacity-40", mode === m.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-line2")}>
                 <span className="block text-[13.5px] font-medium">{m.name}</span><span className="text-[11.5px] text-mute">{ok ? m.hint : "Not available for this file."}</span>
               </button>
             );
@@ -194,7 +194,7 @@ export function ImportDesign({ doc, onDone, onCancel }: { doc: Doc; onDone: (id:
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
           <Button variant="primary" disabled={busy || !current} onClick={accept}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}Use this</Button>
           <Button variant="ghost" onClick={onCancel}>Cancel</Button>
-          <label className="ml-auto flex items-center gap-2 text-[12.5px] text-mute"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="accent-[var(--color-accent)]" />Keep the uploaded file as its own resume too</label>
+          <label className="ml-auto flex items-center gap-2 text-[12.5px] text-mute"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="accent-accent" />Keep the uploaded file as its own resume too</label>
         </div>
       </div>
       {current && <SideBySide original={opt.original} content={current} />}
@@ -217,7 +217,7 @@ export function OwnDesignPanel({ doc, content, set }: { doc: Doc; content: Resum
           {MODES.filter((m) => m.id !== "template").map((m) => {
             const ok = m.id === "pinned" ? !!content.pinned : !!content.design;
             return (
-              <button key={m.id} disabled={!ok} onClick={() => pick(m.id)} className={cn("rounded-xl border px-3 py-2 text-left transition disabled:opacity-40", mode === m.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-[#3a4160]")}>
+              <button key={m.id} disabled={!ok} onClick={() => pick(m.id)} className={cn("rounded-xl border px-3 py-2 text-left transition disabled:opacity-40", mode === m.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-line2")}>
                 <span className="block text-[13px] font-medium">{m.name}</span><span className="text-[11.5px] text-mute">{m.hint}</span>
               </button>
             );

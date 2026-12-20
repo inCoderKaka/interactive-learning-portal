@@ -35,9 +35,9 @@ function LayoutCards({ c, value, onPick, big }: { c: PortfolioContent; value: La
     <div className={cn("grid gap-3", big ? "sm:grid-cols-2" : "grid-cols-2")}>
       {LAYOUTS.map((l) => (
         <button key={l.id} onClick={() => onPick(l.id)} aria-pressed={value === l.id} className={cn("group overflow-hidden rounded-xl border text-left transition", value === l.id ? "border-accent ring-1 ring-accent" : "border-line hover:border-[#3a4160]")}>
-          {/* zoom also shrinks the box itself, so the inner box is sized at height ÷ zoom */}
+          {/* zoom scales lengths in px but not percentages, so the height is divided by the zoom and the width is not */}
           <div className={cn("pointer-events-none overflow-hidden", big ? "h-56" : "h-28")} aria-hidden>
-            <div style={{ zoom: big ? 0.34 : 0.15, height: `${(big ? 224 : 112) / (big ? 0.34 : 0.15)}px`, width: `${100 / (big ? 0.34 : 0.15)}%` }}>
+            <div style={{ zoom: big ? 0.34 : 0.15, height: `${(big ? 224 : 112) / (big ? 0.34 : 0.15)}px`, width: "100%" }}>
               <PortfolioView content={c} layout={l.id} embedded motion={false} thumb />
             </div>
           </div>
@@ -180,9 +180,9 @@ export function PortfolioEditor({ id }: { id: string }) {
   const nUpdates = profile.updates.length + profile.added.length;
 
   return (
-    <div className="-mx-4 -mt-8 sm:-mx-8">
+    <div className="-mx-4 -mt-8 sm:-mx-6">
       {/* top bar */}
-      <div className="sticky top-14 z-30 flex flex-wrap items-center gap-2 border-b border-line bg-bg/90 px-4 py-2 backdrop-blur sm:px-6">
+      <div className="glass sticky top-[68px] z-30 mx-3 mt-4 flex flex-wrap items-center gap-2 rounded-2xl px-3 py-2">
         <button onClick={leave} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] text-mute hover:text-text"><ArrowLeft size={15} />Portfolios</button>
         <input aria-label="Portfolio name" value={title ?? doc.title} onChange={(e) => setTitle(e.target.value)} onBlur={() => { if (title !== null) { renamePortfolio(doc, title); setTitle(null); } }} className="min-w-0 max-w-56 rounded-md bg-transparent px-1.5 py-1 text-[14px] font-semibold outline-none focus:bg-panel2" />
         <span className="text-[12px] text-faint">{doc.role === "variant" ? <span className="inline-flex items-center gap-1"><GitBranch size={11} />variant</span> : "base"} · {dirty ? <span className="text-warn">unsaved changes</span> : `saved as v${published?.n ?? 0}`}</span>
@@ -207,8 +207,8 @@ export function PortfolioEditor({ id }: { id: string }) {
 
       <div className="flex flex-col lg:flex-row">
         {/* preview */}
-        <div className="min-w-0 flex-1 border-line p-3 lg:border-r">
-          <div className="mb-2 flex items-center gap-1.5 text-[12px] text-mute">
+        <div className="min-w-0 flex-1 p-3">
+          <div className="mb-2 flex w-fit items-center gap-1.5 rounded-xl bg-panel px-1.5 py-1 text-[12.5px] text-mute">
             <div className="inline-flex rounded-lg border border-line p-0.5">
               {([["desktop", Laptop], ["phone", Smartphone]] as const).map(([d, I]) => <button key={d} onClick={() => setDevice(d)} aria-pressed={device === d} className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5 capitalize", device === d ? "bg-panel2 text-text" : "hover:text-text")}><I size={13} />{d}</button>)}
             </div>
@@ -232,8 +232,8 @@ export function PortfolioEditor({ id }: { id: string }) {
           </div>
         </div>
         {/* side panel */}
-        <aside className="w-full shrink-0 lg:w-[400px]">
-          <div className="sticky top-[6.6rem] flex max-h-[calc(100dvh-7rem)] flex-col">
+        <aside className="w-full shrink-0 p-3 lg:w-[412px] lg:pl-0">
+          <div className="sticky top-[9rem] flex max-h-[calc(100dvh-10rem)] flex-col overflow-hidden rounded-2xl border border-line bg-panel">
             <div className="flex gap-1 border-b border-line px-3 pt-2">{([["content", "Content"], ["design", "Design"], ["ai", "Ask AI"]] as const).map(([t, l]) => <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={cn("rounded-t-lg px-3 py-1.5 text-[13px]", tab === t ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{l}</button>)}</div>
             <div className="min-h-0 flex-1 overflow-y-auto p-3">
               {tab === "content" && <ContentPanel c={effective ?? draft} set={set}
@@ -249,7 +249,7 @@ export function PortfolioEditor({ id }: { id: string }) {
 
       {/* save bar */}
       {dirty && (
-        <div className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit items-center gap-3 rounded-full border border-line bg-panel px-4 py-2 text-[13px] shadow-2xl">
+        <div className="fixed bottom-4 left-[var(--pl)] right-0 z-40 mx-auto flex w-fit items-center gap-3 rounded-full border border-line bg-panel px-4 py-2 text-[13px] shadow-2xl">
           <span className="text-mute">Unsaved changes. Links still show v{published?.n ?? 0}.</span>
           {published && <button onClick={() => set(structuredClone(published.content))} className="text-faint hover:text-text">Discard</button>}
           <Button size="sm" variant="primary" onClick={save}>Save <kbd className="text-[10px] opacity-70">⌘S</kbd></Button>
@@ -258,7 +258,7 @@ export function PortfolioEditor({ id }: { id: string }) {
 
       {/* first open: pick a layout */}
       {!draft.theme.layout && doc.role !== "variant" && !versions.some((v) => v.content.theme.layout) && (
-        <div className="fixed inset-0 z-[60] overflow-y-auto bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-label="Pick a layout">
+        <div className="fixed inset-0 z-[60] overflow-y-auto bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Pick a layout">
           <div className="card mx-auto mt-[6vh] max-w-4xl p-6">
             <h2 className="display text-xl font-semibold">Pick a layout</h2>
             <p className="mt-1 text-[13.5px] text-mute">Your content, four ways. You can switch any time in Design.</p>

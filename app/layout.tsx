@@ -1,22 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Mona_Sans } from "next/font/google";
 import Shell from "@/components/Shell";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"] });
-const body = Geist({ variable: "--font-body", subsets: ["latin"] });
+const body = Mona_Sans({ variable: "--font-body", subsets: ["latin"], axes: ["wdth"] });
 const code = JetBrains_Mono({ variable: "--font-code", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Ascent",
   description: "An interactive, timeline-driven trail through DSA, system design and object-oriented design for Google SWE interviews.",
 };
-export const viewport: Viewport = { themeColor: "#090a0f", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#12191b", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${code.variable} antialiased`}>
+    <html lang="en" data-theme="dark" data-accent="ember" data-pane="open" suppressHydrationWarning className={`${body.variable} ${code.variable} antialiased`}>
       <body className="min-h-dvh">
+        {/* the saved look, before the first paint (lib/look works it out again once the app is running) */}
+        <script dangerouslySetInnerHTML={{ __html: `try{const l=JSON.parse(localStorage.getItem("ascent:look")||"{}"),d=document.documentElement.dataset;let t=l.theme;if(t==="device")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";if(t==="sun"){const n=new Date(),m=n.getHours()*60+n.getMinutes();t=l.sun?(m>=l.sun[0]&&m<l.sun[1]?"light":"dark"):l.now}if(t)d.theme=t;if(l.accent)d.accent=l.accent;if(l.pane)d.pane=l.pane}catch{}` }} />
         <Shell>{children}</Shell>
       </body>
     </html>

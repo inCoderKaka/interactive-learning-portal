@@ -77,23 +77,23 @@ export function RegionFailover() {
           <Btn on={fail === null} onClick={() => setFail(null)}>No failure</Btn>
           {(["us", "eu", "as"] as R[]).map((r) => <Btn key={r} tone="bad" on={fail === r} onClick={() => setFail(r)}>{RN[r]}</Btn>)}
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-[#0c0e15] p-2">
+        <div className="overflow-x-auto rounded-xl border border-line bg-code p-2">
           <svg viewBox="0 0 600 170" style={{ width: "100%", minWidth: 480 }} role="img" aria-label="Regions and replication links">
             {o.links.map(([a, b, k], i) => (
-              <motion.line key={`${a}${b}${i}`} x1={POS[a][0]} y1={POS[a][1]} x2={POS[b][0]} y2={POS[b][1]} stroke={k === "sync" ? "#c8f547" : "#7aa7ff"} strokeWidth={1.6}
+              <motion.line key={`${a}${b}${i}`} x1={POS[a][0]} y1={POS[a][1]} x2={POS[b][0]} y2={POS[b][1]} stroke={k === "sync" ? "var(--color-lime)" : "var(--color-hld)"} strokeWidth={1.6}
                 strokeDasharray="6 5" initial={{ strokeDashoffset: 0 }} animate={{ strokeDashoffset: -22 }} transition={{ repeat: Infinity, duration: k === "sync" ? 0.7 : 1.6, ease: "linear" }} />
             ))}
             {(Object.keys(POS) as R[]).map((r) => {
               const [x, y] = POS[r], dead = r === fail, has = o.data.includes(r);
               return (
                 <g key={r}>
-                  <circle cx={x} cy={y} r={30} fill={dead ? "#2a1418" : has ? "rgb(200 245 71 / .12)" : "#151826"} stroke={dead ? "#ff6b6b" : has ? "#c8f547" : "#2f3550"} strokeWidth={1.5} />
-                  <text x={x} y={y - 2} textAnchor="middle" className="text-[10px] font-semibold" fill={dead ? "#ff6b6b" : "#e9ebf4"}>{dead ? "✕ down" : RN[r].split(" ")[0]}</text>
-                  <text x={x} y={y + 11} textAnchor="middle" className="text-[8.5px]" fill="#8a90a8">{dead ? "" : has ? (t === "consensus" && r === (fail === "us" ? "eu" : "us") ? "leader + data" : "data") : "not used"}</text>
+                  <circle cx={x} cy={y} r={30} fill={dead ? "#2a1418" : has ? "color-mix(in srgb, var(--color-lime) 12%, transparent)" : "var(--color-panel2)"} stroke={dead ? "var(--color-bad)" : has ? "var(--color-lime)" : "var(--color-line2)"} strokeWidth={1.5} />
+                  <text x={x} y={y - 2} textAnchor="middle" className="text-[10px] font-semibold" fill={dead ? "var(--color-bad)" : "var(--color-text)"}>{dead ? "✕ down" : RN[r].split(" ")[0]}</text>
+                  <text x={x} y={y + 11} textAnchor="middle" className="text-[8.5px]" fill="var(--color-mute)">{dead ? "" : has ? (t === "consensus" && r === (fail === "us" ? "eu" : "us") ? "leader + data" : "data") : "not used"}</text>
                 </g>
               );
             })}
-            <text x={300} y={160} textAnchor="middle" className="text-[9px]" fill="#5d637c">dashed lines: replication (green = waits for it, blue = in the background)</text>
+            <text x={300} y={160} textAnchor="middle" className="text-[9px]" fill="var(--color-faint)">dashed lines: replication (green = waits for it, blue = in the background)</text>
           </svg>
         </div>
         <div className="overflow-x-auto">
@@ -246,16 +246,16 @@ export function RpoRto() {
         </label>
         <div className="overflow-x-auto rounded-xl border border-line bg-bg p-2">
           <svg viewBox={`0 0 ${W} 90`} style={{ width: "100%", minWidth: 500 }} role="img" aria-label="Timeline of data lost and downtime">
-            <line x1={x(0)} x2={x(24)} y1={45} y2={45} stroke="#2f3550" strokeWidth={6} strokeLinecap="round" />
-            {[0, 6, 12, 18, 24].map((h) => <text key={h} x={x(h)} y={84} textAnchor="middle" className="text-[9px]" fill="#5d637c">{hh(h)}</text>)}
-            {(s === "nightly" || s.includes("pitr")) && <g><circle cx={x(2)} cy={45} r={5} fill="#7aa7ff" /><text x={x(2)} y={30} textAnchor="middle" className="text-[9px]" fill="#7aa7ff">backup</text></g>}
-            {s.includes("pitr") ? <line x1={x(2)} x2={x(at)} y1={55} y2={55} stroke="#7aa7ff" strokeDasharray="2 3" /> : null}
-            {(s.startsWith("replica") || s.startsWith("consensus")) && <line x1={x(0)} x2={x(at)} y1={37} y2={37} stroke="#4fd1c5" strokeWidth={1.2} />}
-            <motion.rect y={40} height={10} fill="#ff6b6b" animate={{ x: x(lostStart), width: Math.max(2, x(at) - x(lostStart)) }} />
-            <motion.rect y={40} height={10} fill="#ffc857" opacity={0.8} animate={{ x: x(at), width: Math.max(2, x(downEnd) - x(at)) }} />
-            <line x1={x(at)} x2={x(at)} y1={18} y2={66} stroke="#ff6b6b" strokeWidth={1.5} />
-            <text x={x(at)} y={14} textAnchor="middle" className="text-[9.5px] font-semibold" fill="#ff6b6b">{d === "region" ? "region lost" : "bad migration"}</text>
-            <text x={20} y={70} className="text-[8.5px]" fill="#5d637c">{s.startsWith("replica") || s.startsWith("consensus") ? "teal: live replica" : ""}{s.includes("pitr") ? "   blue dots: logs shipped every 5 min" : ""}</text>
+            <line x1={x(0)} x2={x(24)} y1={45} y2={45} stroke="var(--color-line2)" strokeWidth={6} strokeLinecap="round" />
+            {[0, 6, 12, 18, 24].map((h) => <text key={h} x={x(h)} y={84} textAnchor="middle" className="text-[9px]" fill="var(--color-faint)">{hh(h)}</text>)}
+            {(s === "nightly" || s.includes("pitr")) && <g><circle cx={x(2)} cy={45} r={5} fill="var(--color-hld)" /><text x={x(2)} y={30} textAnchor="middle" className="text-[9px]" fill="var(--color-hld)">backup</text></g>}
+            {s.includes("pitr") ? <line x1={x(2)} x2={x(at)} y1={55} y2={55} stroke="var(--color-hld)" strokeDasharray="2 3" /> : null}
+            {(s.startsWith("replica") || s.startsWith("consensus")) && <line x1={x(0)} x2={x(at)} y1={37} y2={37} stroke="var(--color-dsa)" strokeWidth={1.2} />}
+            <motion.rect y={40} height={10} fill="var(--color-bad)" animate={{ x: x(lostStart), width: Math.max(2, x(at) - x(lostStart)) }} />
+            <motion.rect y={40} height={10} fill="var(--color-warn)" opacity={0.8} animate={{ x: x(at), width: Math.max(2, x(downEnd) - x(at)) }} />
+            <line x1={x(at)} x2={x(at)} y1={18} y2={66} stroke="var(--color-bad)" strokeWidth={1.5} />
+            <text x={x(at)} y={14} textAnchor="middle" className="text-[9.5px] font-semibold" fill="var(--color-bad)">{d === "region" ? "region lost" : "bad migration"}</text>
+            <text x={20} y={70} className="text-[8.5px]" fill="var(--color-faint)">{s.startsWith("replica") || s.startsWith("consensus") ? "teal: live replica" : ""}{s.includes("pitr") ? "   blue dots: logs shipped every 5 min" : ""}</text>
           </svg>
         </div>
         <div className="grid grid-cols-3 gap-1.5">

@@ -7,11 +7,11 @@ import { Button, cn } from "../ui";
 import { AI, Chips, Frame, Slider, Stat, gauss, pct, rand, softmax } from "./ai-kit";
 import { Stepper } from "./Ai7";
 
-const LIME = "#c8f547";
-const MUTE = "#5d637c";
-const RED = "#ff8fa3";
+const LIME = "var(--color-lime)";
+const MUTE = "var(--color-faint)";
+const RED = "var(--color-craft)";
 const sig = (z: number) => 1 / (1 + Math.exp(-z));
-const heat = (v: number) => `color-mix(in srgb, var(--color-ai) ${Math.round(Math.max(0, Math.min(1, v)) * 100)}%, #141826)`;
+const heat = (v: number) => `color-mix(in srgb, var(--color-ai) ${Math.round(Math.max(0, Math.min(1, v)) * 100)}%, var(--color-panel2))`;
 
 // ---------- serving modes ----------
 
@@ -224,7 +224,7 @@ function VlmTokens() {
         <Chips label="Tiling" value={tiling ? 1 : 0} onChange={(v) => setTiling(!!v)} options={[{ id: 0, label: "off (resize)" }, { id: 1, label: "on (+overview)" }]} />
       </div>
       <svg viewBox="0 0 260 260" className="mt-3 w-56 rounded-xl border border-line bg-bg" role="img" aria-label="Tiles">
-        <rect x={10} y={10} width={w * S} height={h * S} fill="#171b29" stroke={MUTE} />
+        <rect x={10} y={10} width={w * S} height={h * S} fill="var(--color-panel2)" stroke={MUTE} />
         {tiling && Array.from({ length: tx * ty }, (_, i) => <rect key={i} x={10 + (i % tx) * tile * S} y={10 + Math.floor(i / tx) * tile * S} width={Math.min(tile, w - (i % tx) * tile) * S} height={Math.min(tile, h - Math.floor(i / tx) * tile) * S} fill="none" stroke={AI} />)}
       </svg>
       <div className="mt-3 grid grid-cols-3 gap-2"><Stat k="Tokens per tile" v={per.toFixed(0)} /><Stat k="Tiles" v={tiling ? `${tx}×${ty} + 1` : "1"} /><Stat k="Image tokens" v={Math.round(tokens).toLocaleString()} tone={AI} sub={`≈ USD ${((tokens / 1e6) * 1).toFixed(4)} at USD 1/M`} /></div>
@@ -347,7 +347,7 @@ function FlowExplainer({ title, about, flow }: { title: string; about: string; f
   const drive = () => [{ say: "The round is split into timed stages so you never run out of time before serving and monitoring.", act: () => setStep(0) }, { say: "Each stage has specific things interviewers listen for. Click through them.", act: () => setStep(3) }];
   return (
     <Frame title={title} about={about} drive={drive}>
-      <div className="mb-3 flex h-6 w-full overflow-hidden rounded-lg border border-line">{flow.map((f, i) => <button key={f.k} onClick={() => setStep(i)} className="h-full border-r border-bg text-[10px]" style={{ width: `${(mins[i] / total) * 100}%`, background: i === step ? "var(--color-ai)" : i < step ? "color-mix(in srgb, var(--color-ai) 35%, transparent)" : "#171b29" }}>{i + 1}</button>)}</div>
+      <div className="mb-3 flex h-6 w-full overflow-hidden rounded-lg border border-line">{flow.map((f, i) => <button key={f.k} onClick={() => setStep(i)} className="h-full border-r border-bg text-[10px]" style={{ width: `${(mins[i] / total) * 100}%`, background: i === step ? "var(--color-ai)" : i < step ? "color-mix(in srgb, var(--color-ai) 35%, transparent)" : "var(--color-panel2)" }}>{i + 1}</button>)}</div>
       <Stepper steps={flow.map((f) => ({ k: f.k, d: f.d }))} step={step} setStep={setStep} />
     </Frame>
   );

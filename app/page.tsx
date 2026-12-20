@@ -1,4 +1,6 @@
 "use client";
+import { useStage, type Flag } from "@/lib/landscape/store";
+import { spotOf, spotOfDesign, spotOfProblem } from "@/lib/landscape/places";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
@@ -11,7 +13,7 @@ import { AREAS, TOPICS, areaOf, counts } from "@/content";
 import { useHidden } from "@/lib/focus";
 import { aiReady } from "@/lib/ai";
 import { XP } from "@/lib/gamify";
-import { AreaPill, Bar, Button, Pill, Ring, cn, fmtMin } from "@/components/ui";
+import { AreaPill, Bar, Button, Pill, cn, fmtMin, PageHead, btnClass } from "@/components/ui";
 import type { Quiz } from "@/lib/types";
 import { Warmup } from "@/components/play/Warmup";
 import { kindLabel } from "@/components/TodayTrail";
@@ -39,7 +41,7 @@ function WarmUp() {
           const state = pick === null ? "idle" : i === q.quiz.answer ? "right" : i === pick ? "wrong" : "off";
           return (
             <button key={i} disabled={pick !== null} onClick={() => { setPick(i); if (i === q.quiz.answer) addXp(XP.quiz, "Warm-up"); }}
-              className={cn("rounded-xl border px-3.5 py-2.5 text-left text-[13.5px] transition", state === "idle" && "border-line bg-panel2 hover:border-[#3a4160]", state === "right" && "border-ok/60 bg-ok/10 text-ok", state === "wrong" && "border-bad/60 bg-bad/10 text-bad", state === "off" && "border-line opacity-50")}>{o}</button>
+              className={cn("rounded-xl border px-3.5 py-2.5 text-left text-[13.5px] transition", state === "idle" && "border-line bg-panel2 hover:border-line2", state === "right" && "border-ok/60 bg-ok/10 text-ok", state === "wrong" && "border-bad/60 bg-bad/10 text-bad", state === "off" && "border-line opacity-50")}>{o}</button>
           );
         })}
       </div>
@@ -81,7 +83,6 @@ export default function Today() {
   const target = Math.round(s.settings.hoursPerDay * 60);
   const total = items.filter((i) => s.settings.areas[i.area] && counts(i));
   const doneCount = total.filter((i) => s.progress[i.id]?.status === "done").length;
-  const dayNo = Math.max(1, daysBetween(s.settings.startDate, today) + 1);
   const left = Math.max(0, daysBetween(today, plan.endDate));
   const fresh = doneCount === 0 && !Object.keys(s.activity).length;
   const hour = new Date().getHours();
@@ -101,24 +102,21 @@ export default function Today() {
     return weak ? { ...weak, why: `Your average score here (quizzes and AI reviews) is ${Math.round(weak.avg!)}.` } : stale ? { ...stale, why: `Untouched for ${Math.round((Date.now() - stale.last) / 86400000)} days and only ${Math.round(stale.ratio * 100)}% done.` } : null;
   }, [items, s.progress, s.settings.areas, hidden]);
 
-  const queue = day?.items ?? [];
+  const queue = useMemo(() => day?.items ?? [], [day]);
   const next = queue.find((i) => s.progress[i.id]?.status !== "done");
 
+  const flags = useMemo<Flag[]>(() => queue.flatMap((it, i): Flag[] => { const sp = it.kind === "topic" ? spotOf(it.id.slice(2)) : it.kind === "problem" ? spotOfProblem(it.id) : it.kind === "design" ? spotOfDesign(it.id) : null; return sp ? [{ key: it.id, trail: sp.trail, t: sp.t, label: it.title.length > 32 ? it.title.slice(0, 30).trimEnd() + "…" : it.title, sub: `${areaOf(it.area).short}, ${fmtMin(it.est)}`, state: s.progress[it.id]?.status === "done" ? "done" : it === next ? "next" : "todo", here: it === next, href: it.href, pri: it === next ? 20 : 10 - i }] : []; }), [queue, next, s.progress]);
+  const lead = flags.find((f) => f.here);
+  useStage(flags, lead ? { kind: "trail", trail: lead.trail, t: lead.t, span: 0.12 } : { kind: "whole" });
+  const words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Many"];
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
+      <PageHead tall={66} title={queue.length ? <>{words[Math.min(queue.length, 9)]} stop{queue.length === 1 ? "" : "s"}<br />{hour < 12 ? "this morning" : hour < 18 ? "today" : "tonight"}</> : <>{hello}{s.settings.name ? `, ${s.settings.name}` : ""}</>}
+        sub={<>{queue.length ? `${queue.filter((i) => s.progress[i.id]?.status === "done").length} done, about ${fmtMin(day!.minutes)} in all. ` : ""}{left} days to your target date. {plan.coverage >= 0.995 ? "You're on pace to cover everything." : `At this pace you'll cover ${Math.round(plan.coverage * 100)}% of what's left.`}</>}
+        right={<>{next && <Link href={mockLabels.get(next.id)?.href ?? next.href} className={btnClass("primary")}>Continue<ArrowRight size={16} /></Link>}<Link href="/roadmap" className={btnClass()}>See the plan</Link><span className="num px-2 text-[14.5px] text-mute">{log.min} of {target} min today</span></>} />
       <CareerTodayLine />
       <ProfileTodayLine />
-      <header className="flex flex-wrap items-end justify-between gap-4 animate-rise">
-        <div>
-          <div className="eyebrow mb-2">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })} · Day {dayNo} of {s.settings.weeks * 7}</div>
-          <h1 className="display text-3xl font-semibold sm:text-[2.6rem] sm:leading-[1.1]">{hello}{s.settings.name ? `, ${s.settings.name}` : ""}.</h1>
-          <p className="mt-2 text-[15px] text-mute">{left} days to your target date. {plan.coverage >= 0.995 ? "You are on pace to cover everything." : `At this pace you will cover ${Math.round(plan.coverage * 100)}% of what is left.`}</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="text-right"><div className="num display text-2xl font-semibold">{log.min}<span className="text-base text-mute"> / {target} min</span></div><div className="text-[12px] text-faint">studied today · +{log.xp} XP</div></div>
-          <Ring value={log.min / target} size={64} stroke={6}>{Math.min(100, Math.round((log.min / target) * 100))}%</Ring>
-        </div>
-      </header>
 
       {fresh && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card relative overflow-hidden p-6">
@@ -156,7 +154,7 @@ export default function Today() {
               const ml = it.kind === "mock" && !done ? mockLabels.get(it.id) : undefined;
               return (
                 <motion.li key={it.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}>
-                  <Link href={ml?.href ?? it.href} title={ml?.reason} className="group flex items-center gap-4 px-5 py-3.5 transition hover:bg-white/[0.025]">
+                  <Link href={ml?.href ?? it.href} title={ml?.reason} className="group flex items-center gap-4 px-5 py-3.5 transition hover:bg-text/[0.035]">
                     <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[12px] font-semibold num", done ? "border-ok bg-ok text-ink" : it === next ? "border-accent text-accent" : "border-line text-faint")}>{done ? <Check size={15} /> : i + 1}</span>
                     <div className="min-w-0 flex-1">
                       <div className={cn("truncate text-[15px] font-medium", done && "text-mute line-through decoration-faint")}>{ml?.title ?? it.title}</div>
@@ -193,7 +191,7 @@ export default function Today() {
               const its = total.filter((i) => i.area === a.id), d = its.filter((i) => s.progress[i.id]?.status === "done").length;
               const core = its.filter((i) => i.tier === 1), cd = core.filter((i) => s.progress[i.id]?.status === "done").length;
               return (
-                <Link key={a.id} href={`/learn#${a.id}`} className="rounded-xl border border-line bg-panel2 p-4 transition hover:border-[#3a4160]">
+                <Link key={a.id} href={`/learn#${a.id}`} className="rounded-xl border border-line bg-panel2 p-4 transition hover:border-line2">
                   <div className="flex items-center justify-between"><span className="font-semibold" style={{ color: a.color }}>{a.short}</span><span className="num text-[12px] text-mute">{d}/{its.length}</span></div>
                   <div className="mt-1 text-[12px] text-faint">{a.tag}</div>
                   <Bar className="mt-3" value={d / Math.max(1, its.length)} color={a.color} />
@@ -209,7 +207,7 @@ export default function Today() {
             <div className="mt-3 flex items-end gap-1.5">
               {Array.from({ length: 14 }, (_, i) => addDays(today, i - 13)).map((d) => {
                 const m = s.activity[d]?.min ?? 0, h = Math.min(1, m / target);
-                return <div key={d} title={`${d}: ${m} min`} className="flex h-16 flex-1 items-end rounded-md bg-[#151826]"><div className="w-full rounded-md" style={{ height: `${Math.max(m ? 12 : 0, h * 100)}%`, background: d === today ? "var(--color-accent)" : "var(--color-dsa)", opacity: 0.35 + h * 0.65 }} /></div>;
+                return <div key={d} title={`${d}: ${m} min`} className="flex h-16 flex-1 items-end rounded-md bg-panel2"><div className="w-full rounded-md" style={{ height: `${Math.max(m ? 12 : 0, h * 100)}%`, background: d === today ? "var(--color-accent)" : "var(--color-dsa)", opacity: 0.35 + h * 0.65 }} /></div>;
               })}
             </div>
           </div>

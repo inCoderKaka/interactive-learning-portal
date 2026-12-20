@@ -37,7 +37,6 @@ export interface CareerConfig {
   // 12.1 whole area
   region: Region;
   visibleTabs: CareerTab[];
-  checklist: boolean;
   storage: "synced" | "device";
   // 12.2 my details and import
   importSources: ImportSource[];
@@ -83,7 +82,7 @@ export interface CareerConfig {
   profilePronoun: "they" | "she" | "he";
   bestVariant: "keywords" | "last-for-company" | "ask";
   copyFormat: "value" | "label-value";
-  /** req8: the states a job moves through, and the time rules that move it or add steps (Settings → Career). */
+  /** req8: the states a job moves through, and the time rules that move it or add steps (Career settings). */
   states: StateDef[];
   rules: RuleDef[];
   weeklyTarget: number;       // applications a week (the user confirmed 10 on 2026-12-13)
@@ -152,7 +151,6 @@ export function defaultsFor(region: Region = "india"): CareerConfig {
   return {
     region,
     visibleTabs: ["details", "resumes", "profiles", "find", "apply", "portfolio"],
-    checklist: true,
     storage: "synced",
     importSources: ["resume", "linkedin-zip", "linkedin-pdf", "portfolio", "github", "paste"],
     importReview: "every",

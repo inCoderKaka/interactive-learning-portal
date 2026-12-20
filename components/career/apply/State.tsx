@@ -51,7 +51,7 @@ export function StateControl({ j, compact = false }: { j: Application; compact?:
       <Menu label={`State: ${def?.label ?? cur}. Change it`} button={(open) => <span className="inline-flex items-center gap-0.5"><StatePill s={def} /><ChevronDown size={12} className={cn("text-faint transition", open && "rotate-180")} /></span>}>
         {(close) => cfg.states.filter((s) => !s.archived).map((s) => (
           <button key={s.id} role="menuitem" onClick={() => { close(); if (s.id !== cur) moveJob(j, s.id); }}
-            className={cn("flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] hover:bg-white/5", s.id === cur && "text-text")}>
+            className={cn("flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] hover:bg-text/5", s.id === cur && "text-text")}>
             <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: s.color }} />
             <span className="flex-1">{s.group === "saved" ? "Not applied yet" : s.label}</span>
             {s.id === cur && <Check size={13} className="text-accent" />}
@@ -86,13 +86,13 @@ export function Timeline({ j }: { j: Application }) {
         const s = stateDef(e.to, cfg.states), who = BY[e.by], Icon = who.icon;
         const rule = e.ruleId ? cfg.rules.find((r) => r.id === e.ruleId)?.label : undefined;
         return (
-          <li key={e.id} className="group grid grid-cols-[12px_minmax(0,1fr)] gap-2.5 rounded-lg px-1.5 py-1.5 hover:bg-white/[0.03]">
+          <li key={e.id} className="group grid grid-cols-[12px_minmax(0,1fr)] gap-2.5 rounded-lg px-1.5 py-1.5 hover:bg-text/[0.03]">
             <span className="mt-1.5 h-2.5 w-2.5 rounded-full border-2" style={{ borderColor: s?.color ?? "var(--color-faint)" }} />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 text-[13px]">
                 <span className="font-medium" style={{ color: s?.color }}>{s ? (s.group === "saved" ? "Not applied yet" : s.label) : e.to}</span>
                 {edit === e.id ? (
-                  <input type="date" autoFocus defaultValue={dayOf(e.at)} aria-label="Date of this move" className="rounded-md border border-line bg-panel2 px-1.5 py-0.5 text-[12px] [color-scheme:dark]"
+                  <input type="date" autoFocus defaultValue={dayOf(e.at)} aria-label="Date of this move" className="rounded-md border border-line bg-panel2 px-1.5 py-0.5 text-[12px]"
                     onBlur={() => setEdit(null)} onChange={(x) => { const v = x.target.value; if (v) { saveWithUndo(j, editEvent(j, e.id, { at: Date.parse(`${v}T06:30:00Z`) }, cfg.states), "Date changed"); setEdit(null); } }} />
                 ) : <span className="text-[12px] text-faint">{dayOf(e.at)}</span>}
                 <span className="ml-auto flex gap-0.5 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">

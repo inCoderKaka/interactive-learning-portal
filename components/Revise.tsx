@@ -47,7 +47,7 @@ function Recall({ items, math }: { items: [string, string][]; math?: boolean }) 
                   <AnimatePresence initial={false}>
                     {open ? (
                       <motion.div key="a" initial={{ opacity: 0, y: -3 }} animate={{ opacity: 1, y: 0 }} className="mt-1.5">
-                        <Md math={math} className="text-[14px] text-[#cfd3e3] [&_p]:my-0">{a}</Md>
+                        <Md math={math} className="text-[14px] text-text [&_p]:my-0">{a}</Md>
                         <div className="mt-2 flex gap-1.5 text-[11.5px]">
                           <button onClick={() => setMark((m) => ({ ...m, [i]: true }))} aria-pressed={mark[i] === true} className={cn("flex items-center gap-1 rounded-md border px-2 py-0.5", mark[i] === true ? "border-ok/60 bg-ok/10 text-ok" : "border-line text-mute hover:text-text")}><Check size={11} />Knew it</button>
                           <button onClick={() => setMark((m) => ({ ...m, [i]: false }))} aria-pressed={mark[i] === false} className={cn("flex items-center gap-1 rounded-md border px-2 py-0.5", mark[i] === false ? "border-bad/60 bg-bad/10 text-bad" : "border-line text-mute hover:text-text")}><X size={11} />Shaky</button>
@@ -78,7 +78,7 @@ function CheatSheet({ notes, math }: { notes: string; math?: boolean }) {
   const lines = useMemo(() => notes.split("\n").filter((l) => l.trim() && !/^#{2,4}\s/.test(l.trim())).length, [notes]);
   return (
     <section className="card overflow-hidden">
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-2.5 px-5 py-3.5 text-left hover:bg-white/[0.02]">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-2.5 px-5 py-3.5 text-left hover:bg-text/[0.03]">
         <ScrollText size={15} className="text-accent" />
         <span className="font-semibold">Cheat sheet</span>
         <span className="num text-[12px] text-faint">{lines} lines</span>

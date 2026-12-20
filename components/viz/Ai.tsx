@@ -39,8 +39,8 @@ const EVENTS: Ev[] = [
   { y: 2025, t: "Agents and gold medals", tag: "google", d: "“Vibe coding” enters the dictionary. OpenAI, Google and Microsoft adopt MCP. Gemini Deep Think scores gold at the International Mathematical Olympiad, and AlphaEvolve finds a faster 4×4 matrix multiplication." },
 ];
 const TAG: Record<Ev["tag"], { label: string; color: string }> = {
-  idea: { label: "Idea", color: "#9096ad" }, winter: { label: "AI winter", color: "#7aa7ff" }, breakthrough: { label: "Breakthrough", color: "#c8f547" },
-  product: { label: "Product", color: "#4fd1c5" }, drama: { label: "Drama", color: "#ff8fb3" }, google: { label: "Google", color: "#b794f4" },
+  idea: { label: "Idea", color: "var(--color-mute)" }, winter: { label: "AI winter", color: "var(--color-hld)" }, breakthrough: { label: "Breakthrough", color: "var(--color-lime)" },
+  product: { label: "Product", color: "var(--color-dsa)" }, drama: { label: "Drama", color: "var(--color-craft)" }, google: { label: "Google", color: "var(--color-ai)" },
 };
 const ERAS = [
   { id: "all", label: "Everything", from: 0, to: 9999 }, { id: "early", label: "Foundations", from: 1940, to: 2005 },
@@ -63,16 +63,16 @@ function Timeline() {
       <Chips value={era} onChange={(v) => { setEra(v); const f = EVENTS.findIndex((ev) => ev.y >= ERAS.find((z) => z.id === v)!.from); setSel(f < 0 ? 0 : f); }} options={ERAS.map((z) => ({ id: z.id, label: z.label }))} />
       <svg viewBox="0 0 700 150" className="mt-3 w-full" role="img" aria-label="Hype over time with AI events">
         <defs><linearGradient id="hype" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={AI} stopOpacity="0.35" /><stop offset="1" stopColor={AI} stopOpacity="0" /></linearGradient></defs>
-        {[[1972, 1980], [1988, 1996]].map(([a, b]) => <g key={a}><rect x={x(a)} y={14} width={x(b) - x(a)} height={110} fill="#7aa7ff" opacity={0.07} rx={6} /><text x={(x(a) + x(b)) / 2} y={28} textAnchor="middle" className="fill-hld text-[9px] font-semibold uppercase tracking-wider" opacity={0.8}>winter</text></g>)}
+        {[[1972, 1980], [1988, 1996]].map(([a, b]) => <g key={a}><rect x={x(a)} y={14} width={x(b) - x(a)} height={110} fill="var(--color-hld)" opacity={0.07} rx={6} /><text x={(x(a) + x(b)) / 2} y={28} textAnchor="middle" className="fill-hld text-[9px] font-semibold uppercase tracking-wider" opacity={0.8}>winter</text></g>)}
         <path d={`${path} L${x(2025)},124 L${x(1950)},124 Z`} fill="url(#hype)" />
         <path d={path} fill="none" stroke={AI} strokeWidth={1.6} opacity={0.8} />
-        <line x1={14} x2={690} y1={124} y2={124} stroke="#2a2f44" />
+        <line x1={14} x2={690} y1={124} y2={124} stroke="var(--color-line2)" />
         {[1950, 1970, 1990, 2010, 2025].map((y) => <text key={y} x={x(y)} y={142} textAnchor="middle" className="fill-faint font-mono text-[10px]">{y}</text>)}
         {list.map((ev) => {
           const same = EVENTS.filter((z, k) => z.y === ev.y && k < ev.i).length;
           return (
             <g key={ev.i} onClick={() => setSel(ev.i)} className="cursor-pointer">
-              <motion.circle cx={x(ev.y)} cy={124 - same * 11} r={sel === ev.i ? 6.5 : 4.2} fill={sel === ev.i ? TAG[ev.tag].color : "#10121a"} stroke={TAG[ev.tag].color} strokeWidth={1.8} animate={{ r: sel === ev.i ? 6.5 : 4.2 }} />
+              <motion.circle cx={x(ev.y)} cy={124 - same * 11} r={sel === ev.i ? 6.5 : 4.2} fill={sel === ev.i ? TAG[ev.tag].color : "var(--color-panel)"} stroke={TAG[ev.tag].color} strokeWidth={1.8} animate={{ r: sel === ev.i ? 6.5 : 4.2 }} />
             </g>
           );
         })}
@@ -84,7 +84,7 @@ function Timeline() {
             <span className="display text-[16px] font-semibold">{cur.t}</span>
             <span className="rounded-full border px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider" style={{ color: TAG[cur.tag].color, borderColor: `color-mix(in srgb, ${TAG[cur.tag].color} 35%, transparent)` }}>{TAG[cur.tag].label}</span>
           </div>
-          <p className="mt-2 text-[14px] leading-relaxed text-[#d5d8e6]">{cur.d}</p>
+          <p className="mt-2 text-[14px] leading-relaxed text-text">{cur.d}</p>
           <div className="mt-3 flex gap-2">
             <Button size="sm" variant="ghost" disabled={sel === 0} onClick={() => setSel((s) => Math.max(0, s - 1))}>← Earlier</Button>
             <Button size="sm" variant="ghost" disabled={sel === EVENTS.length - 1} onClick={() => setSel((s) => Math.min(EVENTS.length - 1, s + 1))}>Later →</Button>
@@ -135,13 +135,13 @@ function Threshold() {
     <Frame title="Precision, recall and the threshold" about="Each dot is an example scored by a classifier; the colour is its true class. Slide the threshold and watch every metric move." drive={drive}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Chips value={imb ? 1 : 0} onChange={(v) => setImb(!!v)} options={[{ id: 0, label: "Balanced (30 / 30)" }, { id: 1, label: "Fraud-like (5 / 95)" }]} />
-        <span className="flex items-center gap-3 text-[11.5px] text-mute"><span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-ai" />positive</span><span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#5d637c]" />negative</span></span>
+        <span className="flex items-center gap-3 text-[11.5px] text-mute"><span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-ai" />positive</span><span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-faint" />negative</span></span>
       </div>
       <svg viewBox="0 0 640 96" className="mt-3 w-full" role="img" aria-label="Scores and threshold">
-        <line x1={20} x2={620} y1={70} y2={70} stroke="#2a2f44" />
+        <line x1={20} x2={620} y1={70} y2={70} stroke="var(--color-line2)" />
         <rect x={20 + tau * 600} y={8} width={600 - tau * 600} height={74} fill={AI} opacity={0.06} />
-        {data.map((d, i) => { const jitter = ((i * 37) % 9) * 5; return <circle key={i} cx={20 + d.s * 600} cy={d.y ? 22 + jitter : 40 + jitter} r={3.6} fill={d.y ? AI : "#5d637c"} opacity={0.9} />; })}
-        <motion.line animate={{ x1: 20 + tau * 600, x2: 20 + tau * 600 }} y1={4} y2={84} stroke="#c8f547" strokeWidth={2} />
+        {data.map((d, i) => { const jitter = ((i * 37) % 9) * 5; return <circle key={i} cx={20 + d.s * 600} cy={d.y ? 22 + jitter : 40 + jitter} r={3.6} fill={d.y ? AI : "var(--color-faint)"} opacity={0.9} />; })}
+        <motion.line animate={{ x1: 20 + tau * 600, x2: 20 + tau * 600 }} y1={4} y2={84} stroke="var(--color-lime)" strokeWidth={2} />
         <text x={24 + tau * 600} y={94} className="fill-accent font-mono text-[10px]">τ = {tau.toFixed(2)} · predict positive →</text>
       </svg>
       <Slider label="Threshold τ" value={tau} min={0.01} max={0.99} step={0.01} onChange={setTau} fmt={(v) => v.toFixed(2)} />
@@ -149,14 +149,14 @@ function Threshold() {
         <div>
           <div className="grid grid-cols-2 gap-2">{cell("True positive", m.tp, true)}{cell("False negative", m.fn, false)}{cell("False positive", m.fp, false)}{cell("True negative", m.tn, true)}</div>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Stat k="Precision" v={pct(m.prec)} tone={AI} /><Stat k="Recall" v={pct(m.rec)} tone="#c8f547" /><Stat k="F1" v={m.f1.toFixed(2)} /><Stat k="Accuracy" v={pct(m.acc)} tone={imb && m.rec < 0.5 ? "var(--color-bad)" : undefined} />
+            <Stat k="Precision" v={pct(m.prec)} tone={AI} /><Stat k="Recall" v={pct(m.rec)} tone="var(--color-lime)" /><Stat k="F1" v={m.f1.toFixed(2)} /><Stat k="Accuracy" v={pct(m.acc)} tone={imb && m.rec < 0.5 ? "var(--color-bad)" : undefined} />
           </div>
         </div>
         <div>
           <svg viewBox="0 0 200 200" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="ROC curve">
-            <line x1={20} y1={180} x2={180} y2={20} stroke="#2a2f44" strokeDasharray="4 4" />
+            <line x1={20} y1={180} x2={180} y2={20} stroke="var(--color-line2)" strokeDasharray="4 4" />
             <path d={roc.pts.map(([fx, ty], i) => `${i ? "L" : "M"}${20 + fx * 160},${180 - ty * 160}`).join(" ")} fill="none" stroke={AI} strokeWidth={2} />
-            <circle cx={20 + m.fpr * 160} cy={180 - m.rec * 160} r={5} fill="#c8f547" />
+            <circle cx={20 + m.fpr * 160} cy={180 - m.rec * 160} r={5} fill="var(--color-lime)" />
             <text x={100} y={196} textAnchor="middle" className="fill-faint text-[9px]">false-positive rate</text>
             <text x={30} y={34} className="fill-mute font-mono text-[10px]">AUC {roc.auc.toFixed(2)}</text>
           </svg>
@@ -206,10 +206,10 @@ function GradientDescent() {
       <Chips value={opt} onChange={setOpt} options={[{ id: "sgd", label: "SGD" }, { id: "momentum", label: "Momentum" }, { id: "adam", label: "Adam" }]} />
       <svg viewBox="0 0 600 220" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Optimization path on a loss surface">
         {[0.3, 1, 2.2, 4, 6.5, 9.5].map((c) => <ellipse key={c} cx={300} cy={110} rx={Math.sqrt(2 * c) * 60} ry={Math.sqrt((2 * c) / 12) * 60} fill="none" stroke={AI} opacity={0.18 + 0.08 * (6 - c / 2)} />)}
-        <circle cx={300} cy={110} r={4} fill="#c8f547" />
-        <polyline points={pts.slice(0, shown + 1).map((p) => `${sx(p[0])},${sy(p[1])}`).join(" ")} fill="none" stroke="#ffb454" strokeWidth={1.8} />
-        {pts.slice(0, shown + 1).map((p, i) => <circle key={i} cx={sx(p[0])} cy={sy(p[1])} r={2.2} fill="#ffb454" />)}
-        <circle cx={sx(last[0])} cy={sy(last[1])} r={5} fill="#ffb454" stroke="#10121a" strokeWidth={2} />
+        <circle cx={300} cy={110} r={4} fill="var(--color-lime)" />
+        <polyline points={pts.slice(0, shown + 1).map((p) => `${sx(p[0])},${sy(p[1])}`).join(" ")} fill="none" stroke="var(--color-lld)" strokeWidth={1.8} />
+        {pts.slice(0, shown + 1).map((p, i) => <circle key={i} cx={sx(p[0])} cy={sy(p[1])} r={2.2} fill="var(--color-lld)" />)}
+        <circle cx={sx(last[0])} cy={sy(last[1])} r={5} fill="var(--color-lld)" stroke="var(--color-panel)" strokeWidth={2} />
       </svg>
       <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]">
         <Slider label="Learning rate η" value={lr} min={0.005} max={0.2} step={0.005} onChange={setLr} fmt={(v) => v.toFixed(3)} hint={opt === "sgd" ? "Plain SGD diverges once η > 2 / 12 ≈ 0.17 on the steep axis." : undefined} />
@@ -272,7 +272,7 @@ function Convolution() {
         <div>
           <div className="mb-1 text-center text-[11px] uppercase tracking-wider text-faint">Input {pad ? "(padded)" : ""}</div>
           <svg width={P * C} height={P * C} role="img" aria-label="Input image">
-            {src.map((row, r) => row.map((v, c) => <rect key={`${r}-${c}`} x={c * C} y={r * C} width={C - 2} height={C - 2} rx={4} fill={v ? "#e9ebf4" : "#1d2132"} opacity={r < pad || c < pad || r >= P - pad || c >= P - pad ? 0.35 : 1} />))}
+            {src.map((row, r) => row.map((v, c) => <rect key={`${r}-${c}`} x={c * C} y={r * C} width={C - 2} height={C - 2} rx={4} fill={v ? "var(--color-text)" : "var(--color-track)"} opacity={r < pad || c < pad || r >= P - pad || c >= P - pad ? 0.35 : 1} />))}
             <motion.rect animate={{ x: pc * stride * C - 2, y: pr * stride * C - 2 }} width={3 * C + 2} height={3 * C + 2} rx={6} fill={AI} fillOpacity={0.14} stroke={AI} strokeWidth={2} transition={{ type: "spring", stiffness: 260, damping: 26 }} />
           </svg>
         </div>
@@ -285,7 +285,7 @@ function Convolution() {
           <svg width={O * C} height={O * C} role="img" aria-label="Feature map">
             {out.map((row, r) => row.map((v, c) => {
               const on = r === pr && c === pc;
-              return <g key={`${r}-${c}`}><rect x={c * C} y={r * C} width={C - 2} height={C - 2} rx={4} fill={v >= 0 ? "#c8f547" : "#ff6b6b"} fillOpacity={0.08 + (Math.abs(v) / max) * 0.8} stroke={on ? "#fff" : "none"} strokeWidth={1.5} /><text x={c * C + C / 2 - 1} y={r * C + C / 2 + 3} textAnchor="middle" className="fill-text font-mono text-[9.5px]">{v}</text></g>;
+              return <g key={`${r}-${c}`}><rect x={c * C} y={r * C} width={C - 2} height={C - 2} rx={4} fill={v >= 0 ? "var(--color-lime)" : "var(--color-bad)"} fillOpacity={0.08 + (Math.abs(v) / max) * 0.8} stroke={on ? "#fff" : "none"} strokeWidth={1.5} /><text x={c * C + C / 2 - 1} y={r * C + C / 2 + 3} textAnchor="middle" className="fill-text font-mono text-[9.5px]">{v}</text></g>;
             }))}
           </svg>
         </div>
@@ -324,21 +324,21 @@ function EmbeddingSpace() {
       <Chips value={an} onChange={setAn} options={ANALOGIES.map(([x, y, z], i) => ({ id: i, label: `${x} − ${y} + ${z}` }))} />
       <div className="mt-3 grid gap-4 md:grid-cols-[1fr_210px]">
         <svg viewBox="0 0 520 300" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Word vectors">
-          <defs><marker id="emb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8f547" /></marker></defs>
-          <line x1={X(-6)} x2={X(6)} y1={Y(0)} y2={Y(0)} stroke="#1f2333" /><line x1={X(0)} x2={X(0)} y1={Y(4.2)} y2={Y(-4)} stroke="#1f2333" />
-          <motion.line animate={{ x1: X(WORDS[a][0]), y1: Y(WORDS[a][1]), x2: X(WORDS[a][0] - WORDS[b][0]), y2: Y(WORDS[a][1] - WORDS[b][1]) }} stroke="#ffb454" strokeWidth={1.5} strokeDasharray="4 4" />
-          <motion.line animate={{ x1: X(WORDS[a][0] - WORDS[b][0]), y1: Y(WORDS[a][1] - WORDS[b][1]), x2: X(target[0]), y2: Y(target[1]) }} stroke="#c8f547" strokeWidth={2} markerEnd="url(#emb-arrow)" />
+          <defs><marker id="emb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--color-lime)" /></marker></defs>
+          <line x1={X(-6)} x2={X(6)} y1={Y(0)} y2={Y(0)} stroke="var(--color-track)" /><line x1={X(0)} x2={X(0)} y1={Y(4.2)} y2={Y(-4)} stroke="var(--color-track)" />
+          <motion.line animate={{ x1: X(WORDS[a][0]), y1: Y(WORDS[a][1]), x2: X(WORDS[a][0] - WORDS[b][0]), y2: Y(WORDS[a][1] - WORDS[b][1]) }} stroke="var(--color-lld)" strokeWidth={1.5} strokeDasharray="4 4" />
+          <motion.line animate={{ x1: X(WORDS[a][0] - WORDS[b][0]), y1: Y(WORDS[a][1] - WORDS[b][1]), x2: X(target[0]), y2: Y(target[1]) }} stroke="var(--color-lime)" strokeWidth={2} markerEnd="url(#emb-arrow)" />
           {Object.entries(WORDS).map(([w, v]) => {
-            const role = w === a ? "#ffb454" : w === b || w === c ? AI : w === ranked[0].w ? "#c8f547" : w === focus ? "#7aa7ff" : "#5d637c";
-            return <g key={w} onClick={() => setFocus(w)} className="cursor-pointer"><circle cx={X(v[0])} cy={Y(v[1])} r={w === ranked[0].w ? 6 : 4.5} fill={role} /><text x={X(v[0]) + 7} y={Y(v[1]) + 4} className="text-[11px]" fill={role === "#5d637c" ? "#9096ad" : role}>{w}</text></g>;
+            const role = w === a ? "var(--color-lld)" : w === b || w === c ? AI : w === ranked[0].w ? "var(--color-lime)" : w === focus ? "var(--color-hld)" : "var(--color-faint)";
+            return <g key={w} onClick={() => setFocus(w)} className="cursor-pointer"><circle cx={X(v[0])} cy={Y(v[1])} r={w === ranked[0].w ? 6 : 4.5} fill={role} /><text x={X(v[0]) + 7} y={Y(v[1]) + 4} className="text-[11px]" fill={role === "var(--color-faint)" ? "var(--color-mute)" : role}>{w}</text></g>;
           })}
-          <motion.circle animate={{ cx: X(target[0]), cy: Y(target[1]) }} r={11} fill="none" stroke="#c8f547" strokeDasharray="3 3" />
+          <motion.circle animate={{ cx: X(target[0]), cy: Y(target[1]) }} r={11} fill="none" stroke="var(--color-lime)" strokeDasharray="3 3" />
         </svg>
         <div className="space-y-3">
           <div className="rounded-xl border border-line bg-bg p-3"><div className="text-[11px] uppercase tracking-wider text-faint">Nearest to the result</div><div className="display mt-1 text-xl font-semibold text-accent">{ranked[0].w}</div><div className="text-[12px] text-mute">{a} − {b} + {c} ≈ {ranked[0].w}</div></div>
           <div className="rounded-xl border border-line bg-bg p-3">
             <div className="text-[11px] uppercase tracking-wider text-faint">Cosine similarity to <span className="text-hld">{focus}</span></div>
-            <div className="mt-2 space-y-1.5">{sims.map((x) => <div key={x.w} className="flex items-center gap-2 text-[12px]"><span className="w-14 truncate">{x.w}</span><div className="h-1.5 flex-1 rounded-full bg-[#1d2132]"><motion.div className="h-full rounded-full bg-hld" animate={{ width: `${Math.max(0, x.s) * 100}%` }} /></div><span className="num w-9 text-right text-mute">{x.s.toFixed(2)}</span></div>)}</div>
+            <div className="mt-2 space-y-1.5">{sims.map((x) => <div key={x.w} className="flex items-center gap-2 text-[12px]"><span className="w-14 truncate">{x.w}</span><div className="h-1.5 flex-1 rounded-full bg-track"><motion.div className="h-full rounded-full bg-hld" animate={{ width: `${Math.max(0, x.s) * 100}%` }} /></div><span className="num w-9 text-right text-mute">{x.s.toFixed(2)}</span></div>)}</div>
             <div className="mt-2 text-[11px] text-faint">Click any word to compare.</div>
           </div>
         </div>
@@ -395,7 +395,7 @@ function Bpe() {
           <div className="text-[11px] uppercase tracking-wider text-faint">Merge rules learned</div>
           <div className="mt-1.5 flex flex-wrap gap-1.5">{st.merges.length ? st.merges.map((m, i) => <span key={i} className="rounded-md bg-panel2 px-2 py-0.5 font-mono text-[11.5px] text-mute"><span className="text-faint">{i + 1}.</span> {m.pair} <span className="text-faint">({m.count})</span></span>) : <span className="text-[12px] text-faint">None yet: every character is its own token.</span>}</div>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:w-[220px]"><Stat k="Corpus tokens" v={st.tokens} tone={AI} sub={`from ${base}`} /><Stat k="Saved" v={pct(1 - st.tokens / base)} tone="#c8f547" /></div>
+        <div className="grid grid-cols-2 gap-2 sm:w-[220px]"><Stat k="Corpus tokens" v={st.tokens} tone={AI} sub={`from ${base}`} /><Stat k="Saved" v={pct(1 - st.tokens / base)} tone="var(--color-lime)" /></div>
       </div>
     </Frame>
   );
@@ -443,15 +443,15 @@ function Attention() {
           })}
           {words.map((t, i) => (
             <g key={i} onClick={() => setQ(i)} className="cursor-pointer">
-              <rect x={i * 70 + 4} y={116} width={62} height={28} rx={8} fill={i === q ? "#c8f547" : `color-mix(in srgb, #b794f4 ${Math.round(w[i] * 100)}%, #171a26)`} stroke={i === q ? "#c8f547" : "#2a2f44"} />
-              <text x={i * 70 + 35} y={134} textAnchor="middle" className="text-[12px] font-medium" fill={i === q ? "#0b1000" : "#e9ebf4"}>{t}</text>
+              <rect x={i * 70 + 4} y={116} width={62} height={28} rx={8} fill={i === q ? "var(--color-lime)" : `color-mix(in srgb, var(--color-ai) ${Math.round(w[i] * 100)}%, var(--color-panel2))`} stroke={i === q ? "var(--color-lime)" : "var(--color-line2)"} />
+              <text x={i * 70 + 35} y={134} textAnchor="middle" className="text-[12px] font-medium" fill={i === q ? "var(--color-ink)" : "var(--color-text)"}>{t}</text>
             </g>
           ))}
         </svg>
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]">
         <Slider label="Softmax temperature (how sharp attention is)" value={temp} min={0.3} max={4} step={0.1} onChange={setTemp} fmt={(v) => v.toFixed(1)} />
-        <div className="grid grid-cols-2 gap-2"><Stat k="Query" v={words[q]} tone="#c8f547" /><Stat k="Strongest key" v={words[top.i]} tone={AI} sub={pct(top.p)} /></div>
+        <div className="grid grid-cols-2 gap-2"><Stat k="Query" v={words[q]} tone="var(--color-lime)" /><Stat k="Strongest key" v={words[top.i]} tone={AI} sub={pct(top.p)} /></div>
       </div>
     </Frame>
   );
@@ -495,8 +495,8 @@ function Sampling() {
         {probs.map((x) => (
           <div key={x.w} className={cn("flex items-center gap-2 text-[12.5px]", !x.kept && "opacity-35")}>
             <span className="w-20 truncate text-right font-mono">{x.w}</span>
-            <div className="relative h-3.5 flex-1 overflow-hidden rounded-full bg-[#1d2132]">
-              <motion.div className="absolute inset-y-0 left-0 rounded-full bg-[#2f3550]" animate={{ width: pct(x.raw) }} />
+            <div className="relative h-3.5 flex-1 overflow-hidden rounded-full bg-track">
+              <motion.div className="absolute inset-y-0 left-0 rounded-full bg-line2" animate={{ width: pct(x.raw) }} />
               <motion.div className="absolute inset-y-0 left-0 rounded-full" style={{ background: AI }} animate={{ width: pct(x.v) }} />
             </div>
             <span className="num w-12 text-right text-mute">{pct(x.v, 1)}</span>
@@ -531,11 +531,11 @@ function Lora() {
     <Frame title="How small is a LoRA?" about="LoRA learns a low-rank update ΔW = B·A beside a frozen weight matrix. Change the model width and the rank." drive={drive}>
       <div className="grid gap-5 md:grid-cols-[260px_1fr]">
         <svg viewBox="0 0 260 260" className="w-full" role="img" aria-label="Weight matrix and low-rank factors">
-          <rect x={10} y={10} width={220} height={220} rx={8} fill="#1d2132" stroke="#2a2f44" />
+          <rect x={10} y={10} width={220} height={220} rx={8} fill="var(--color-track)" stroke="var(--color-line2)" />
           <text x={120} y={124} textAnchor="middle" className="fill-mute text-[12px]">W₀ (frozen)</text>
           <text x={120} y={140} textAnchor="middle" className="fill-faint font-mono text-[10px]">{d} × {d}</text>
           <motion.rect x={236} y={10} height={220} rx={3} fill={AI} animate={{ width: Math.max(2, r * s * 4) }} />
-          <motion.rect x={10} y={236} width={220} rx={3} fill="#c8f547" animate={{ height: Math.max(2, r * s * 4) }} />
+          <motion.rect x={10} y={236} width={220} rx={3} fill="var(--color-lime)" animate={{ height: Math.max(2, r * s * 4) }} />
           <text x={248} y={8} className="fill-ai text-[10px]">B</text><text x={0} y={252} className="fill-accent text-[10px]">A</text>
         </svg>
         <div className="space-y-3">
@@ -545,7 +545,7 @@ function Lora() {
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <Stat k="One matrix" v={`${(full / 1e6).toFixed(1)}M`} sub="full fine-tune" />
             <Stat k="Its LoRA" v={lora >= 1e6 ? `${(lora / 1e6).toFixed(2)}M` : `${(lora / 1e3).toFixed(0)}K`} tone={AI} sub={pct(lora / full, 2)} />
-            <Stat k="Adapter file" v={`${(gb(perModelLora, 2) * 1000).toFixed(0)} MB`} tone="#c8f547" sub="LoRA on q, v · fp16" />
+            <Stat k="Adapter file" v={`${(gb(perModelLora, 2) * 1000).toFixed(0)} MB`} tone="var(--color-lime)" sub="LoRA on q, v · fp16" />
           </div>
           <p className="text-[12px] text-faint">Training all attention weights of this stack in full would need optimizer state for {(perModelFull / 1e9).toFixed(1)}B parameters (≈{gb(perModelFull, 16).toFixed(0)} GB with Adam in mixed precision); the LoRA needs {(perModelLora / 1e6).toFixed(1)}M.</p>
         </div>
@@ -565,12 +565,12 @@ function ContextBudget() {
   const [chunk, setChunk] = useState(800);
   const [compact, setCompact] = useState(false);
   const parts = [
-    { k: "System prompt", v: 1200, c: "#7aa7ff" },
-    { k: "Tool definitions", v: tools * 350, c: "#ffb454" },
-    { k: "Conversation history", v: Math.round(turns * 450 * (compact ? 0.15 : 1)), c: "#ff8fb3" },
+    { k: "System prompt", v: 1200, c: "var(--color-hld)" },
+    { k: "Tool definitions", v: tools * 350, c: "var(--color-lld)" },
+    { k: "Conversation history", v: Math.round(turns * 450 * (compact ? 0.15 : 1)), c: "var(--color-craft)" },
     { k: "Retrieved documents", v: docs * chunk, c: AI },
-    { k: "User message", v: 300, c: "#4fd1c5" },
-    { k: "Reserved for the answer", v: 4000, c: "#c8f547" },
+    { k: "User message", v: 300, c: "var(--color-dsa)" },
+    { k: "Reserved for the answer", v: 4000, c: "var(--color-lime)" },
   ];
   const total = parts.reduce((a, b) => a + b.v, 0), cap = win * 1000;
   const over = total > cap;

@@ -34,7 +34,7 @@ export function CompanyPractice({ page, problems }: { page: string; problems: Pr
   const n = designs.length + coded.length;
   return (
     <section data-read-skip className="card overflow-hidden">
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition hover:bg-white/[0.025]">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition hover:bg-text/[0.035]">
         <Building2 size={16} className="text-accent" />
         <span className="flex-1"><span className="block text-[14.5px] font-semibold">Company questions</span><span className="block text-[12.5px] text-mute">{d ? `${n} question${n === 1 ? "" : "s"} from this page that companies ask, with where and how recently` : "Loading company tags…"}</span></span>
         <ChevronDown size={16} className={cn("text-faint transition", open && "rotate-180")} />

@@ -7,15 +7,15 @@ import type { ArchNode, ClassBox, ClassRel, Design } from "@/lib/types";
 import { Button, cn } from "./ui";
 
 const KIND = {
-  client: { icon: MonitorSmartphone, color: "#e9ebf4", name: "Client" },
-  edge: { icon: Globe, color: "#7aa7ff", name: "Edge" },
-  service: { icon: Server, color: "#c8f547", name: "Service" },
-  db: { icon: Database, color: "#4fd1c5", name: "Database" },
-  cache: { icon: Zap, color: "#ffb454", name: "Cache" },
-  queue: { icon: ListOrdered, color: "#ff8fb3", name: "Queue / stream" },
-  store: { icon: HardDrive, color: "#b794f4", name: "Storage" },
-  worker: { icon: Cog, color: "#f6ad55", name: "Worker" },
-  ext: { icon: Cloud, color: "#9096ad", name: "External" },
+  client: { icon: MonitorSmartphone, color: "var(--color-text)", name: "Client" },
+  edge: { icon: Globe, color: "var(--color-hld)", name: "Edge" },
+  service: { icon: Server, color: "var(--color-accent)", name: "Service" },
+  db: { icon: Database, color: "var(--color-dsa)", name: "Database" },
+  cache: { icon: Zap, color: "var(--color-lld)", name: "Cache" },
+  queue: { icon: ListOrdered, color: "var(--color-craft)", name: "Queue / stream" },
+  store: { icon: HardDrive, color: "var(--color-ai)", name: "Storage" },
+  worker: { icon: Cog, color: "var(--color-lld)", name: "Worker" },
+  ext: { icon: Cloud, color: "var(--color-mute)", name: "External" },
 } as const;
 
 const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left];
@@ -37,9 +37,9 @@ function ArchNodeView({ data }: NodeProps<Node<ArchData>>) {
   const k = KIND[data.n.kind];
   const Icon = data.failed ? Skull : k.icon;
   return (
-    <div className={cn("flex w-[176px] items-center gap-2.5 rounded-2xl border bg-panel px-3 py-2.5 shadow-lg transition", data.failed ? "border-bad bg-bad/10" : data.selected ? "border-accent" : data.impacted ? "border-warn/60" : "border-line hover:border-[#3a4160]")}
-      style={{ boxShadow: data.selected ? "0 0 0 4px rgb(200 245 71 / .12)" : undefined }}>
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl" style={{ background: `color-mix(in srgb, ${data.failed ? "#ff6b6b" : k.color} 14%, transparent)`, color: data.failed ? "#ff6b6b" : k.color }}><Icon size={17} /></span>
+    <div className={cn("flex w-[176px] items-center gap-2.5 rounded-2xl border bg-panel px-3 py-2.5 shadow-lg transition", data.failed ? "border-bad bg-bad/10" : data.selected ? "border-accent" : data.impacted ? "border-warn/60" : "border-line hover:border-line2")}
+      style={{ boxShadow: data.selected ? "0 0 0 4px color-mix(in srgb, var(--color-accent) 12%, transparent)" : undefined }}>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl" style={{ background: `color-mix(in srgb, ${data.failed ? "var(--color-bad)" : k.color} 14%, transparent)`, color: data.failed ? "var(--color-bad)" : k.color }}><Icon size={17} /></span>
       <div className="min-w-0">
         <div className={cn("text-[12.5px] font-semibold leading-tight", data.failed && "line-through opacity-70")}>{data.n.label}</div>
         <div className="text-[10.5px] text-faint">{data.failed ? "failed" : data.impacted ? "degraded" : k.name}</div>
@@ -53,12 +53,12 @@ type FlowData = { label?: string; async?: boolean; dead?: boolean; i: number };
 function FlowEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, markerEnd }: EdgeProps<Edge<FlowData>>) {
   const [path, lx, ly] = getBezierPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition });
   const dead = data?.dead;
-  const color = dead ? "#ff6b6b" : data?.async ? "#ff8fb3" : "#5b6385";
+  const color = dead ? "var(--color-bad)" : data?.async ? "var(--color-craft)" : "var(--color-faint)";
   return (
     <>
       <BaseEdge id={id} path={path} markerEnd={markerEnd} style={{ stroke: color, strokeWidth: 1.6, strokeDasharray: data?.async || dead ? "6 5" : undefined, opacity: dead ? 0.5 : 1 }} />
       {!dead && (
-        <circle r={3.5} fill={data?.async ? "#ff8fb3" : "#c8f547"}>
+        <circle r={3.5} fill={data?.async ? "var(--color-craft)" : "var(--color-accent)"}>
           <animateMotion dur={`${data?.async ? 3.2 : 2.2}s`} repeatCount="indefinite" path={path} begin={`${((data?.i ?? 0) % 5) * 0.35}s`} />
         </circle>
       )}
@@ -95,22 +95,22 @@ export function ArchCanvas({ arch }: { arch: NonNullable<Design["arch"]> }) {
     <div className="card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3">
         <div><div className="eyebrow">Reference architecture</div><div className="text-[13px] text-mute">Drag components, click one to inspect it, then break it to see the blast radius.</div></div>
-        <div className="flex items-center gap-3 text-[11px] text-mute"><span className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-[#5b6385]" />sync call</span><span className="flex items-center gap-1.5"><span className="h-0.5 w-5 border-t-2 border-dashed border-craft" />async</span></div>
+        <div className="flex items-center gap-3 text-[11px] text-mute"><span className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-faint" />sync call</span><span className="flex items-center gap-1.5"><span className="h-0.5 w-5 border-t-2 border-dashed border-craft" />async</span></div>
       </div>
       <div className="grid lg:grid-cols-[1fr_300px]">
         <div className="h-[460px] border-line lg:border-r">
           <ReactFlow nodes={viewNodes} edges={edges} onNodesChange={onNodesChange} nodeTypes={archNodeTypes} edgeTypes={archEdgeTypes} onNodeClick={(_, n) => setSel(n.id)} onPaneClick={() => setSel(null)}
             fitView fitViewOptions={{ padding: 0.15 }} minZoom={0.3} maxZoom={1.6} proOptions={{ hideAttribution: true }} colorMode="dark" nodesConnectable={false} style={{ background: "transparent" }}>
-            <Background color="#262b3d" gap={22} size={1.2} />
+            <Background color="var(--color-line2)" gap={22} size={1.2} />
             <Controls showInteractive={false} position="bottom-left" />
           </ReactFlow>
         </div>
         <div className="p-5">
           {cur ? (
             <div className="animate-rise">
-              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest" style={{ color: KIND[cur.kind].color }}><Boxes size={13} />{KIND[cur.kind].name}</div>
+              <div className="flex items-center gap-2 text-[11px] font-semibold " style={{ color: KIND[cur.kind].color }}><Boxes size={13} />{KIND[cur.kind].name}</div>
               <div className="display mt-1 text-lg font-semibold">{cur.label}</div>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-[#cfd3e3]">{cur.note || "A standard component of this design."}</p>
+              <p className="mt-2 text-[13.5px] leading-relaxed text-text">{cur.note || "A standard component of this design."}</p>
               <div className="mt-3 space-y-1 text-[12.5px] text-mute">
                 {arch.edges.filter((e) => e.a === cur.id).map((e, i) => <div key={"o" + i}>→ {arch.nodes.find((n) => n.id === e.b)?.label}{e.label ? `: ${e.label}` : ""}{e.async ? " (async)" : ""}</div>)}
                 {arch.edges.filter((e) => e.b === cur.id).map((e, i) => <div key={"i" + i}>← {arch.nodes.find((n) => n.id === e.a)?.label}{e.label ? `: ${e.label}` : ""}</div>)}
@@ -144,16 +144,16 @@ function ClassNodeView({ data }: NodeProps<Node<ClassData>>) {
         <div className={cn("font-mono text-[13px] font-bold", b.kind === "abstract" && "italic")}>{b.name}</div>
       </div>
       {!!b.fields?.length && <div className="border-t border-line px-3 py-1.5 font-mono text-[10.5px] leading-[1.55] text-[#b9c0d8]">{b.fields.map((f) => <div key={f} className="truncate">{en ? "" : "− "}{f}</div>)}</div>}
-      {!!b.methods?.length && <div className="border-t border-line px-3 py-1.5 font-mono text-[10.5px] leading-[1.55] text-[#dfe7c4]">{b.methods.map((m) => <div key={m} className="truncate">+ {m}</div>)}</div>}
+      {!!b.methods?.length && <div className="border-t border-line px-3 py-1.5 font-mono text-[10.5px] leading-[1.55] text-text">{b.methods.map((m) => <div key={m} className="truncate">+ {m}</div>)}</div>}
       <Handles />
     </div>
   );
 }
 const classNodeTypes = { cls: ClassNodeView };
 const REL = {
-  extends: { color: "#ffb454", dash: undefined, text: "extends" },
-  implements: { color: "#7aa7ff", dash: "6 4", text: "implements" },
-  has: { color: "#c8f547", dash: undefined, text: "has" },
+  extends: { color: "var(--color-lld)", dash: undefined, text: "extends" },
+  implements: { color: "var(--color-hld)", dash: "6 4", text: "implements" },
+  has: { color: "var(--color-accent)", dash: undefined, text: "has" },
   uses: { color: "#6b7394", dash: "3 4", text: "uses" },
 };
 
@@ -190,7 +190,7 @@ export function ClassDiagram({ boxes, rels }: { boxes: ClassBox[]; rels: ClassRe
       const [sp, tp] = sides(pos.get(r.a)!, pos.get(r.b)!, 1.2);
       const k = REL[r.type];
       return { id: `${r.a}-${r.b}-${i}`, source: r.a, target: r.b, sourceHandle: "s-" + sp, targetHandle: "t-" + tp, type: "smoothstep", label: r.label && r.label !== "undefined" ? r.label : undefined,
-        labelStyle: { fill: "#9096ad", fontSize: 10, fontFamily: "var(--font-mono)" }, labelBgStyle: { fill: "#090a0f" }, labelBgPadding: [4, 2] as [number, number],
+        labelStyle: { fill: "var(--color-mute)", fontSize: 10, fontFamily: "var(--font-mono)" }, labelBgStyle: { fill: "#090a0f" }, labelBgPadding: [4, 2] as [number, number],
         style: { stroke: k.color, strokeWidth: 1.5, strokeDasharray: k.dash }, markerEnd: { type: r.type === "extends" || r.type === "implements" ? ("arrowclosed" as const) : ("arrow" as const), color: k.color, width: 18, height: 18 } };
     });
   }, [rels, nodes]);
@@ -202,7 +202,7 @@ export function ClassDiagram({ boxes, rels }: { boxes: ClassBox[]; rels: ClassRe
       </div>
       <div className="h-[520px]">
         <ReactFlow nodes={nodes} edges={edges} onNodesChange={onNodesChange} nodeTypes={classNodeTypes} fitView fitViewOptions={{ padding: 0.12 }} minZoom={0.25} maxZoom={1.5} proOptions={{ hideAttribution: true }} colorMode="dark" nodesConnectable={false} style={{ background: "transparent" }}>
-          <Background color="#262b3d" gap={22} size={1.2} />
+          <Background color="var(--color-line2)" gap={22} size={1.2} />
           <Controls showInteractive={false} position="bottom-left" />
         </ReactFlow>
       </div>

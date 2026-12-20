@@ -54,9 +54,9 @@ export const FEATURES = [
 ];
 
 const ROUTES: [RegExp, (typeof COMPONENTS)[number]][] = [
-  [/^\/$/, "Today"], [/^\/roadmap/, "Roadmap"], [/^\/learn/, "Learn"], [/^\/problem/, "Problems"], [/^\/design/, "Designs"],
+  [/^\/((learn|career)\/)?settings/, "Settings"], [/^\/$/, "Today"], [/^\/roadmap/, "Roadmap"], [/^\/learn/, "Learn"], [/^\/problem/, "Problems"], [/^\/design/, "Designs"],
   [/^\/review/, "Review"], [/^\/play/, "Play"], [/^\/(mock|interviews)/, "Mock interviews"], [/^\/notes/, "Notes"],
-  [/^\/progress/, "Progress"], [/^\/settings/, "Settings"], [/^\/login/, "Sign-in & sync"],
+  [/^\/progress/, "Progress"], [/^\/login/, "Sign-in & sync"],
 ];
 export function componentFor(path: string): string {
   return ROUTES.find(([re]) => re.test(path))?.[1] ?? "Everything / not sure";

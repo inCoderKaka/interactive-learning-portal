@@ -44,11 +44,11 @@ export function ErrorBudget() {
         </div>
         <div className="overflow-x-auto rounded-xl border border-line bg-bg p-2">
           <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", minWidth: 520 }} role="img" aria-label="Error budget remaining over 30 days">
-            {[1, 0.5, 0].map((v) => <g key={v}><line x1={34} x2={W - 10} y1={y(v)} y2={y(v)} stroke="#1f2333" /><text x={30} y={y(v) + 3} textAnchor="end" className="fill-[#5d637c] text-[9px]">{v * 100}%</text></g>)}
-            {[0, 7, 14, 21, 28].map((d) => <text key={d} x={x(d * 24)} y={H - 2} textAnchor="middle" className="fill-[#5d637c] text-[9px]">day {d + 1}</text>)}
-            <polyline points={data.map((d) => `${x(d.h)},${y(d.left)}`).join(" ")} fill="none" stroke={end < 0 ? "#ff6b6b" : "#5be49b"} strokeWidth={1.8} />
-            {data.filter((d, i) => d.ticket && !data[i - 1]?.ticket).map((d) => <rect key={"t" + d.h} x={x(d.h) - 2} y={8} width={4} height={8} fill="#ffc857" />)}
-            {data.filter((d, i) => d.page && !data[i - 1]?.page).map((d) => <rect key={"p" + d.h} x={x(d.h) - 2} y={18} width={4} height={8} fill="#ff6b6b" />)}
+            {[1, 0.5, 0].map((v) => <g key={v}><line x1={34} x2={W - 10} y1={y(v)} y2={y(v)} stroke="var(--color-track)" /><text x={30} y={y(v) + 3} textAnchor="end" className="fill-faint text-[9px]">{v * 100}%</text></g>)}
+            {[0, 7, 14, 21, 28].map((d) => <text key={d} x={x(d * 24)} y={H - 2} textAnchor="middle" className="fill-faint text-[9px]">day {d + 1}</text>)}
+            <polyline points={data.map((d) => `${x(d.h)},${y(d.left)}`).join(" ")} fill="none" stroke={end < 0 ? "var(--color-bad)" : "var(--color-ok)"} strokeWidth={1.8} />
+            {data.filter((d, i) => d.ticket && !data[i - 1]?.ticket).map((d) => <rect key={"t" + d.h} x={x(d.h) - 2} y={8} width={4} height={8} fill="var(--color-warn)" />)}
+            {data.filter((d, i) => d.page && !data[i - 1]?.page).map((d) => <rect key={"p" + d.h} x={x(d.h) - 2} y={18} width={4} height={8} fill="var(--color-bad)" />)}
           </svg>
         </div>
         <div className="grid grid-cols-3 gap-1.5">
@@ -108,7 +108,7 @@ export function Breaker() {
         {on && <div className="flex flex-wrap gap-1.5">{STATES.map(([k, label]) => <span key={k} className={cn("rounded-lg border px-2.5 py-1 text-[12px]", s.state === k ? (k === "closed" ? "border-ok/60 text-ok" : k === "open" ? "border-bad/60 text-bad" : "border-warn/60 text-warn") : "border-line text-faint")}>{label}</span>)}</div>}
         <div className="rounded-xl border border-line bg-bg p-3">
           <div className="mb-1.5 text-[10.5px] uppercase tracking-wider text-faint">Caller threads busy on this dependency ({s.inflight.length} / {POOL})</div>
-          <div className="flex flex-wrap gap-1">{Array.from({ length: POOL }, (_, i) => <motion.span key={i} className="h-4 w-4 rounded-sm" animate={{ backgroundColor: i < s.inflight.length ? (s.inflight.length >= POOL ? "#ff6b6b" : "#ffb454") : "#1d2132" }} />)}</div>
+          <div className="flex flex-wrap gap-1">{Array.from({ length: POOL }, (_, i) => <motion.span key={i} className="h-4 w-4 rounded-sm" animate={{ backgroundColor: i < s.inflight.length ? (s.inflight.length >= POOL ? "var(--color-bad)" : "var(--color-lld)") : "var(--color-track)" }} />)}</div>
         </div>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
           <Stat k="Served normally" v={s.served} tone="var(--color-ok)" />
@@ -146,11 +146,11 @@ export function Gossip() {
           <Btn onClick={() => sim.reset()}>Reset</Btn>
           <Chips label="Peers per round" value={String(fan)} options={[["1", "1"], ["2", "2"], ["3", "3"]]} onChange={(v) => setFan(Number(v))} />
         </div>
-        <svg viewBox="0 0 320 300" className="mx-auto w-full max-w-[420px] rounded-xl border border-line bg-[#0c0e15]" role="img" aria-label="Gossip spread across a cluster">
-          {s.last.map(([a, b], i) => { const [x1, y1] = pos(a), [x2, y2] = pos(b); return <motion.line key={s.round + "-" + i} initial={{ opacity: 0.9 }} animate={{ opacity: 0.25 }} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#c8f547" strokeWidth={1} />; })}
+        <svg viewBox="0 0 320 300" className="mx-auto w-full max-w-[420px] rounded-xl border border-line bg-code" role="img" aria-label="Gossip spread across a cluster">
+          {s.last.map(([a, b], i) => { const [x1, y1] = pos(a), [x2, y2] = pos(b); return <motion.line key={s.round + "-" + i} initial={{ opacity: 0.9 }} animate={{ opacity: 0.25 }} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--color-lime)" strokeWidth={1} />; })}
           {Array.from({ length: GN }, (_, i) => { const [x, y] = pos(i); const dead = i === s.dead, k = s.known.has(i); return (
-            <g key={i}><circle cx={x} cy={y} r={9} fill={dead ? "#2a1418" : k ? "rgb(200 245 71 / .85)" : "#161a27"} stroke={dead ? "#ff6b6b" : k ? "#c8f547" : "#2f3550"} />
-              <text x={x} y={y + 3} textAnchor="middle" className="text-[8px] font-bold" fill={dead ? "#ff6b6b" : k ? "#0b1000" : "#5d637c"}>{dead ? "✕" : i + 1}</text></g>
+            <g key={i}><circle cx={x} cy={y} r={9} fill={dead ? "#2a1418" : k ? "color-mix(in srgb, var(--color-lime) 85%, transparent)" : "var(--color-panel2)"} stroke={dead ? "var(--color-bad)" : k ? "var(--color-lime)" : "var(--color-line2)"} />
+              <text x={x} y={y + 3} textAnchor="middle" className="text-[8px] font-bold" fill={dead ? "var(--color-bad)" : k ? "var(--color-ink)" : "var(--color-faint)"}>{dead ? "✕" : i + 1}</text></g>
           ); })}
         </svg>
       </div>

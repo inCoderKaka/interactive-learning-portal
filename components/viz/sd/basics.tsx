@@ -23,7 +23,7 @@ const RUNGS: [label: string, ns: number, where: string][] = [
   ["Round trip to the other side of the world", 180_000_000, "net"],
   ["TCP retransmission timeout", 1_000_000_000, "net"],
 ];
-const TONE: Record<string, string> = { cpu: "#4fd1c5", mem: "#7aa7ff", disk: "#ffb454", net: "#ff8fb3" };
+const TONE: Record<string, string> = { cpu: "var(--color-dsa)", mem: "var(--color-hld)", disk: "var(--color-lld)", net: "var(--color-craft)" };
 const fmtReal = (ns: number) => ns < 1000 ? `${ns} ns` : ns < 1e6 ? `${+(ns / 1000).toPrecision(3)} µs` : ns < 1e9 ? `${+(ns / 1e6).toPrecision(3)} ms` : `${+(ns / 1e9).toPrecision(3)} s`;
 function fmtHuman(ns: number) {
   const s = ns / 0.3; // one cycle → one second
@@ -56,9 +56,9 @@ export function LatencyLadder() {
             const sel = i === a || i === b;
             return (
               <motion.button key={label} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} onClick={() => { if (i === a) return; setB(a); setA(i); }}
-                className={cn("grid w-full grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)_auto] items-center gap-2 rounded-lg px-2 py-1 text-left transition", sel ? "bg-white/[0.04]" : "hover:bg-white/[0.02]")}>
+                className={cn("grid w-full grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)_auto] items-center gap-2 rounded-lg px-2 py-1 text-left transition", sel ? "bg-text/[0.04]" : "hover:bg-text/[0.03]")}>
                 <span className={cn("truncate text-[12.5px]", sel ? "text-text" : "text-mute")}>{label}</span>
-                <span className="relative h-3 overflow-hidden rounded-full bg-[#161a27]">
+                <span className="relative h-3 overflow-hidden rounded-full bg-panel2">
                   <motion.span className="absolute inset-y-0 left-0 rounded-full" initial={{ width: 0 }} animate={{ width: `${w}%` }} transition={{ duration: 0.5 }} style={{ background: TONE[where] }} />
                 </span>
                 <span className="num w-[120px] text-right font-mono text-[12px]" style={{ color: TONE[where] }}>{human ? fmtHuman(ns) : fmtReal(ns)}</span>
@@ -134,7 +134,7 @@ export function Queueing() {
                 {s.q.slice(0, 80).map((at, i) => <span key={at + "-" + i} className="h-2.5 w-2.5 rounded-full bg-hld" />)}
                 {s.q.length > 80 && <span className="font-mono text-[11px] text-bad">+{s.q.length - 80}</span>}
               </div>
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border-2" style={{ borderColor: s.busy > 0 ? "var(--color-accent)" : "#2f3550" }}>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border-2" style={{ borderColor: s.busy > 0 ? "var(--color-lime)" : "var(--color-line2)" }}>
                 <span className={cn("h-3 w-3 rounded-full", s.busy > 0 ? "bg-accent" : "bg-transparent")} />
               </span>
             </div>
@@ -146,14 +146,14 @@ export function Queueing() {
             </div>
           </div>
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Response time grows as utilisation approaches 100%">
-            {[0.25, 0.5, 0.75, 1].map((u) => <g key={u}><line x1={X(u)} x2={X(u)} y1={8} y2={H - 18} stroke="#1f2333" /><text x={X(u)} y={H - 5} textAnchor="middle" className="fill-[#5d637c] text-[9px]">{u * 100}%</text></g>)}
-            {[1, 5, 10, 20].map((r) => <g key={r}><line x1={28} x2={W - 12} y1={Y(r)} y2={Y(r)} stroke="#1f2333" /><text x={24} y={Y(r) + 3} textAnchor="end" className="fill-[#5d637c] text-[9px]">{r}×</text></g>)}
-            <polyline points={curve} fill="none" stroke="#7aa7ff" strokeWidth={1.6} />
-            <line x1={X(0)} x2={X(0.99)} y1={Y(1)} y2={Y(1)} stroke="#4fd1c5" strokeDasharray="3 3" />
-            <line x1={X(rho)} x2={X(rho)} y1={8} y2={H - 18} stroke="#c8f547" strokeOpacity={0.4} />
-            {warm && <circle cx={X(rho)} cy={Y(mean / S)} r={4.5} fill="#c8f547" />}
-            <text x={X(0.03)} y={Y(1) - 4} className="fill-[#4fd1c5] text-[9px]">steady traffic: no waiting</text>
-            <text x={X(0.55)} y={Y(9)} className="fill-[#7aa7ff] text-[9px]">random: service ÷ (1 − ρ)</text>
+            {[0.25, 0.5, 0.75, 1].map((u) => <g key={u}><line x1={X(u)} x2={X(u)} y1={8} y2={H - 18} stroke="var(--color-track)" /><text x={X(u)} y={H - 5} textAnchor="middle" className="fill-faint text-[9px]">{u * 100}%</text></g>)}
+            {[1, 5, 10, 20].map((r) => <g key={r}><line x1={28} x2={W - 12} y1={Y(r)} y2={Y(r)} stroke="var(--color-track)" /><text x={24} y={Y(r) + 3} textAnchor="end" className="fill-faint text-[9px]">{r}×</text></g>)}
+            <polyline points={curve} fill="none" stroke="var(--color-hld)" strokeWidth={1.6} />
+            <line x1={X(0)} x2={X(0.99)} y1={Y(1)} y2={Y(1)} stroke="var(--color-dsa)" strokeDasharray="3 3" />
+            <line x1={X(rho)} x2={X(rho)} y1={8} y2={H - 18} stroke="var(--color-lime)" strokeOpacity={0.4} />
+            {warm && <circle cx={X(rho)} cy={Y(mean / S)} r={4.5} fill="var(--color-lime)" />}
+            <text x={X(0.03)} y={Y(1) - 4} className="fill-dsa text-[9px]">steady traffic: no waiting</text>
+            <text x={X(0.55)} y={Y(9)} className="fill-hld text-[9px]">random: service ÷ (1 − ρ)</text>
           </svg>
         </div>
       </div>

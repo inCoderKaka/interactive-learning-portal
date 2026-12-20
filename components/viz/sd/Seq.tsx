@@ -32,7 +32,7 @@ export type Scenario = {
 };
 
 const TONE: Record<NonNullable<Step["kind"]>, string> = {
-  req: "#7aa7ff", res: "#4fd1c5", async: "#b794f4", drop: "#ff6b6b", bad: "#ff6b6b", ok: "#5be49b",
+  req: "var(--color-hld)", res: "var(--color-dsa)", async: "var(--color-ai)", drop: "var(--color-bad)", bad: "var(--color-bad)", ok: "var(--color-ok)",
 };
 
 export function Seq({ sc }: { sc: Scenario }) {
@@ -78,31 +78,31 @@ export function Seq({ sc }: { sc: Scenario }) {
           {now ? now.say : <span className="text-faint">Press Play, or Next to go one message at a time.</span>}
           {done && v.end && <div className="mt-1.5 border-t border-line pt-1.5 text-[13px] font-medium text-accent">{v.end}</div>}
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-[#0c0e15]">
+        <div className="overflow-x-auto rounded-xl border border-line bg-code">
           <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", minWidth: Math.min(W, 520) }} role="img" aria-label={`Message sequence: ${sc.title}`}>
             <defs>
               {Object.entries(TONE).map(([k, c]) => <marker key={k} id={`sq-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill={c} /></marker>)}
-              <marker id="sq-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5170" /></marker>
+              <marker id="sq-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--color-line2)" /></marker>
             </defs>
             {sc.actors.map((a) => (
               <g key={a.id}>
-                <line x1={x(a.id)} x2={x(a.id)} y1={TOP - 10} y2={H - 6} stroke="#262b3d" strokeDasharray="3 4" />
-                <rect x={x(a.id) - 62} y={6} width={124} height={state[a.id] ? 44 : 30} rx={9} fill="#141724" stroke="#2f3550" />
-                <text x={x(a.id)} y={25} textAnchor="middle" className="fill-[#e9ebf4] text-[12px] font-semibold">{a.label}</text>
-                {state[a.id] && <motion.text key={state[a.id]} initial={{ opacity: 0 }} animate={{ opacity: 1 }} x={x(a.id)} y={42} textAnchor="middle" className="fill-[#c8f547] font-mono text-[10px]">{state[a.id].slice(0, 22)}</motion.text>}
+                <line x1={x(a.id)} x2={x(a.id)} y1={TOP - 10} y2={H - 6} stroke="var(--color-line2)" strokeDasharray="3 4" />
+                <rect x={x(a.id) - 62} y={6} width={124} height={state[a.id] ? 44 : 30} rx={9} fill="#141724" stroke="var(--color-line2)" />
+                <text x={x(a.id)} y={25} textAnchor="middle" className="fill-text text-[12px] font-semibold">{a.label}</text>
+                {state[a.id] && <motion.text key={state[a.id]} initial={{ opacity: 0 }} animate={{ opacity: 1 }} x={x(a.id)} y={42} textAnchor="middle" className="fill-accent font-mono text-[10px]">{state[a.id].slice(0, 22)}</motion.text>}
               </g>
             ))}
             {v.steps.map((s, k) => {
               if (k > cur) return null;
               const y = TOP + k * ROW + 18, x1 = x(s.from), x2 = x(s.to), live = k === cur;
               const kind = s.kind ?? (x2 >= x1 ? "req" : "res");
-              const c = live ? TONE[kind] : "#4a5170";
+              const c = live ? TONE[kind] : "var(--color-line2)";
               if (s.from === s.to) {
                 const w = Math.min(190, 14 + s.label.length * 6.2);
                 return (
                   <motion.g key={k} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                     <rect x={x1 - w / 2} y={y - 12} width={w} height={22} rx={6} fill={live ? "#1d2338" : "#131624"} stroke={c} />
-                    <text x={x1} y={y + 3} textAnchor="middle" className={cn("font-mono text-[10.5px]", live ? "fill-[#e9ebf4]" : "fill-[#7d849e]")}>{s.label}</text>
+                    <text x={x1} y={y + 3} textAnchor="middle" className={cn("font-mono text-[10.5px]", live ? "fill-text" : "fill-faint")}>{s.label}</text>
                   </motion.g>
                 );
               }
@@ -111,8 +111,8 @@ export function Seq({ sc }: { sc: Scenario }) {
                 <g key={k}>
                   <motion.line initial={{ x2: x1 }} animate={{ x2: end }} transition={{ duration: live ? 0.55 : 0 }} x1={x1 + dir * 3} y1={y} y2={y} stroke={c} strokeWidth={live ? 2.2 : 1.4}
                     strokeDasharray={kind === "async" ? "5 4" : undefined} markerEnd={kind === "drop" ? undefined : `url(#${live ? "sq-" + kind : "sq-dim"})`} />
-                  {kind === "drop" && <text x={end + dir * 8} y={y + 4} textAnchor="middle" className="fill-[#ff6b6b] text-[13px] font-bold">✕</text>}
-                  <text x={(x1 + x2) / 2} y={y - 6} textAnchor="middle" className={cn("font-mono text-[10.5px]", live ? "fill-[#e9ebf4]" : "fill-[#7d849e]")}>{s.label}</text>
+                  {kind === "drop" && <text x={end + dir * 8} y={y + 4} textAnchor="middle" className="fill-bad text-[13px] font-bold">✕</text>}
+                  <text x={(x1 + x2) / 2} y={y - 6} textAnchor="middle" className={cn("font-mono text-[10.5px]", live ? "fill-text" : "fill-faint")}>{s.label}</text>
                 </g>
               );
             })}

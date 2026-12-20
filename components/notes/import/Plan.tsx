@@ -71,9 +71,9 @@ export function PlanReview({ run }: { run: RunRecord }) {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-line bg-panel/70 p-4"><div className="flex items-center gap-1.5 text-[11.5px] uppercase tracking-widest text-faint"><Coins size={12} />Estimated cost</div><div className="num mt-1 text-xl font-semibold">{usd(est.usd[0])}–{usd(est.usd[1])}</div><div className="text-[11.5px] text-faint">{Math.round(est.tokens / 1000).toLocaleString()}k tokens</div></div>
-        <div className="rounded-2xl border border-line bg-panel/70 p-4"><div className="flex items-center gap-1.5 text-[11.5px] uppercase tracking-widest text-faint"><Clock size={12} />Estimated time</div><div className="num mt-1 text-xl font-semibold">{dur(est.sec[0])}–{dur(est.sec[1])}</div><div className="text-[11.5px] text-faint">Runs in the background; keep studying</div></div>
-        <div className="rounded-2xl border border-line bg-panel/70 p-4"><div className="text-[11.5px] uppercase tracking-widest text-faint">Pages</div>
+        <div className="rounded-2xl border border-line bg-panel/70 p-4"><div className="flex items-center gap-1.5 text-[11.5px] text-faint"><Coins size={12} />Estimated cost</div><div className="num mt-1 text-xl font-semibold">{usd(est.usd[0])}–{usd(est.usd[1])}</div><div className="text-[11.5px] text-faint">{Math.round(est.tokens / 1000).toLocaleString()}k tokens</div></div>
+        <div className="rounded-2xl border border-line bg-panel/70 p-4"><div className="flex items-center gap-1.5 text-[11.5px] text-faint"><Clock size={12} />Estimated time</div><div className="num mt-1 text-xl font-semibold">{dur(est.sec[0])}–{dur(est.sec[1])}</div><div className="text-[11.5px] text-faint">Runs in the background; keep studying</div></div>
+        <div className="rounded-2xl border border-line bg-panel/70 p-4"><div className="text-[11.5px] text-faint">Pages</div>
           <div className="mt-1.5 flex flex-wrap gap-1">{byTopic.slice(0, 8).map(([t, n]) => { const tp = topicById.get(t); return <span key={t} className="rounded-full px-2 py-0.5 text-[11px]" style={{ color: tp ? areaOf(tp.area).color : "var(--color-mute)", background: `color-mix(in srgb, ${tp ? areaOf(tp.area).color : "var(--color-mute)"} 12%, transparent)` }}>{tp?.title ?? "General"} · {n}</span>; })}{byTopic.length > 8 && <span className="text-[11px] text-faint">+{byTopic.length - 8}</span>}</div>
         </div>
       </div>
@@ -81,7 +81,7 @@ export function PlanReview({ run }: { run: RunRecord }) {
       <details className="group rounded-2xl border border-line bg-panel/50">
         <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-[13px] text-mute"><ChevronDown size={14} className="transition group-open:rotate-180" />Cost by step</summary>
         <div className="overflow-x-auto px-4 pb-3">
-          <table className="w-full min-w-[520px] text-[12.5px]"><thead><tr className="text-left text-[11px] uppercase tracking-widest text-faint"><th className="py-1.5 font-medium">Step</th><th className="font-medium">Model</th><th className="text-right font-medium">Calls</th><th className="text-right font-medium">Tokens in → out</th><th className="text-right font-medium">Cost</th><th className="text-right font-medium">Time</th></tr></thead>
+          <table className="w-full min-w-[520px] text-[12.5px]"><thead><tr className="text-left text-[11px] text-faint"><th className="py-1.5 font-medium">Step</th><th className="font-medium">Model</th><th className="text-right font-medium">Calls</th><th className="text-right font-medium">Tokens in → out</th><th className="text-right font-medium">Cost</th><th className="text-right font-medium">Time</th></tr></thead>
             <tbody>{est.steps.map((r) => <tr key={r.step} className="border-t border-line/60"><td className="py-1.5">{STEP_NAME[r.step]}</td><td className="num text-faint">{r.provider} · {r.model}</td><td className="num text-right">{r.calls}</td><td className="num text-right text-mute">{(r.inTok / 1000).toFixed(1)}k → {(r.outTok / 1000).toFixed(1)}k{r.searches ? ` · ${r.searches} searches` : ""}</td><td className="num text-right">{usd(r.usd)}</td><td className="num text-right text-mute">{dur(r.sec)}</td></tr>)}</tbody>
           </table>
           <p className="mt-2 text-[11.5px] text-faint">Approximate list prices; your provider bills you directly. Local hosts cost nothing here.</p>
@@ -102,7 +102,7 @@ export function PlanReview({ run }: { run: RunRecord }) {
             return (
               <li key={x.id} className={cn("px-4 py-2.5 transition", p.skip && "opacity-55")}>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  {dev && <input type="checkbox" checked={!sel || sel.includes(x.id)} onChange={() => toggleSel(x.id)} aria-label={`Run ${x.title}`} className="accent-[var(--color-ai)]" />}
+                  {dev && <input type="checkbox" checked={!sel || sel.includes(x.id)} onChange={() => toggleSel(x.id)} aria-label={`Run ${x.title}`} className="accent-ai" />}
                   <button onClick={() => setPeek(peek === x.id ? null : x.id)} className="min-w-0 flex-1 text-left">
                     <div className="truncate text-[11px] text-faint">{x.path.slice(0, -1).join(" › ") || " "}</div>
                     <div className="flex items-center gap-2 text-[13.5px] font-medium"><span className="truncate">{x.title}</span><span className="num shrink-0 text-[11px] font-normal text-faint">{x.blocks.length} blocks</span>{peek === x.id ? <EyeOff size={12} className="shrink-0 text-faint" /> : <Eye size={12} className="shrink-0 text-faint" />}</div>

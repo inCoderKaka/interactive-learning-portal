@@ -7,14 +7,14 @@ import { cn } from "../ui";
 import { sleep, useReadable } from "@/lib/reader/registry";
 
 const COLOR: Record<S, { bg: string; bd: string; fg: string }> = {
-  cur: { bg: "rgb(200 245 71 / .18)", bd: "#c8f547", fg: "#eaffb0" },
-  hit: { bg: "rgb(200 245 71 / .9)", bd: "#c8f547", fg: "#0b1000" },
-  done: { bg: "rgb(79 209 197 / .16)", bd: "#4fd1c5", fg: "#b9f3ec" },
-  front: { bg: "rgb(255 180 84 / .16)", bd: "#ffb454", fg: "#ffe0b3" },
-  bad: { bg: "rgb(255 107 107 / .16)", bd: "#ff6b6b", fg: "#ffc9c9" },
-  dim: { bg: "rgb(16 18 26 / 0)", bd: "#1f2333", fg: "#4b5169" },
+  cur: { bg: "color-mix(in srgb, var(--color-lime) 18%, transparent)", bd: "var(--color-lime)", fg: "#eaffb0" },
+  hit: { bg: "color-mix(in srgb, var(--color-lime) 90%, transparent)", bd: "var(--color-lime)", fg: "var(--color-ink)" },
+  done: { bg: "rgb(79 209 197 / .16)", bd: "var(--color-dsa)", fg: "#b9f3ec" },
+  front: { bg: "rgb(255 180 84 / .16)", bd: "var(--color-lld)", fg: "#ffe0b3" },
+  bad: { bg: "rgb(255 107 107 / .16)", bd: "var(--color-bad)", fg: "#ffc9c9" },
+  dim: { bg: "rgb(16 18 26 / 0)", bd: "var(--color-track)", fg: "#4b5169" },
 };
-const BASE = { bg: "#161926", bd: "#2a2f44", fg: "#e9ebf4" };
+const BASE = { bg: "var(--color-panel2)", bd: "var(--color-line2)", fg: "var(--color-text)" };
 const col = (s?: S) => (s ? COLOR[s] : BASE);
 
 function Rows({ rows }: { rows: Row[] }) {
@@ -59,7 +59,7 @@ function Graph({ nodes, edges }: { nodes: GNode[]; edges: GEdge[] }) {
         <defs>
           {(["base", "cur", "done", "dim"] as const).map((k) => (
             <marker key={k} id={`arr-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0 0L10 5L0 10z" fill={k === "base" ? "#4a5170" : k === "dim" ? "#232738" : COLOR[k].bd} />
+              <path d="M0 0L10 5L0 10z" fill={k === "base" ? "var(--color-line2)" : k === "dim" ? "var(--color-track)" : COLOR[k].bd} />
             </marker>
           ))}
         </defs>
@@ -69,7 +69,7 @@ function Graph({ nodes, edges }: { nodes: GNode[]; edges: GEdge[] }) {
           const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, r = 23;
           const x1 = a.x + (dx / len) * r, y1 = a.y + (dy / len) * r, x2 = b.x - (dx / len) * r, y2 = b.y - (dy / len) * r;
           const key = e.s === "cur" ? "cur" : e.s === "done" ? "done" : e.s === "dim" ? "dim" : "base";
-          const stroke = key === "base" ? "#4a5170" : key === "dim" ? "#232738" : COLOR[key].bd;
+          const stroke = key === "base" ? "var(--color-line2)" : key === "dim" ? "var(--color-track)" : COLOR[key].bd;
           return (
             <g key={e.a + ">" + e.b}>
               <motion.line animate={{ x1, y1, x2, y2, stroke }} strokeWidth={key === "cur" || key === "done" ? 2.4 : 1.6} markerEnd={e.dir ? `url(#arr-${key})` : undefined} strokeDasharray={key === "dim" ? "4 4" : undefined} transition={{ duration: 0.35 }} />
@@ -83,7 +83,7 @@ function Graph({ nodes, edges }: { nodes: GNode[]; edges: GEdge[] }) {
             const wide = (n.label?.length ?? 0) > 3;
             return (
               <motion.g key={n.id} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1, x: n.x, y: n.y }} exit={{ opacity: 0 }} transition={{ type: "spring", stiffness: 240, damping: 24 }}>
-                {wide ? <rect x={-30} y={-17} width={60} height={34} rx={10} fill="#10121a" /> : <circle r={21} fill="#10121a" />}
+                {wide ? <rect x={-30} y={-17} width={60} height={34} rx={10} fill="var(--color-panel)" /> : <circle r={21} fill="var(--color-panel)" />}
                 {wide ? <motion.rect x={-30} y={-17} width={60} height={34} rx={10} animate={{ fill: k.bg, stroke: k.bd }} strokeWidth={1.6} />
                   : <motion.circle r={21} animate={{ fill: k.bg, stroke: k.bd }} strokeWidth={1.6} />}
                 <motion.text textAnchor="middle" dy={4.5} animate={{ fill: k.fg }} className="font-mono text-[12.5px] font-semibold">{n.label}</motion.text>
@@ -164,11 +164,11 @@ export default function Player({ id }: { id: string }) {
           <div className="display text-[17px] font-semibold">{algo.title}</div>
         </div>
         <div className="flex items-center gap-1.5">
-          <button aria-label="Restart" onClick={() => { setI(0); setPlaying(false); }} className="grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-white/5 hover:text-text"><RotateCcw size={15} /></button>
-          <button aria-label="Previous step" onClick={() => setI((x) => Math.max(0, x - 1))} className="grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-white/5 hover:text-text"><ChevronLeft size={17} /></button>
+          <button aria-label="Restart" onClick={() => { setI(0); setPlaying(false); }} className="grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-text/5 hover:text-text"><RotateCcw size={15} /></button>
+          <button aria-label="Previous step" onClick={() => setI((x) => Math.max(0, x - 1))} className="grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-text/5 hover:text-text"><ChevronLeft size={17} /></button>
           <button aria-label={playing ? "Pause" : "Play"} onClick={() => { if (i >= steps.length - 1) setI(0); setPlaying((p) => !p); }} className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-ink">{playing ? <Pause size={16} /> : <Play size={16} />}</button>
-          <button aria-label="Next step" onClick={next} className="grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-white/5 hover:text-text"><ChevronRight size={17} /></button>
-          <button aria-label="Playback speed" onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 0.5 : 1))} className="num h-8 rounded-lg px-2 text-[12px] font-semibold text-mute hover:bg-white/5 hover:text-text">{speed}×</button>
+          <button aria-label="Next step" onClick={next} className="grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-text/5 hover:text-text"><ChevronRight size={17} /></button>
+          <button aria-label="Playback speed" onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 0.5 : 1))} className="num h-8 rounded-lg px-2 text-[12px] font-semibold text-mute hover:bg-text/5 hover:text-text">{speed}×</button>
           {hasAsk && <button aria-pressed={predict} onClick={() => setPredict((p) => !p)} title="Predict mode: guess what happens next before the animation shows it" className={cn("h-8 rounded-lg border px-2 text-[11.5px] font-semibold", predict ? "border-accent/50 text-accent" : "border-line text-faint hover:text-mute")}>Predict</button>}
         </div>
       </div>

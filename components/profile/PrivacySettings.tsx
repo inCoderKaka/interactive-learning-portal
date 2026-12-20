@@ -1,6 +1,6 @@
 "use client";
-// Profile → Privacy settings (settings review §A rows 8–12): the common-mistake rule, the AI summary, usage insights,
-// sensitive insights, and how long raw evidence is kept. Stored as the `profile` pref (lib/profile/config.ts).
+// Settings → Privacy (settings review §A rows 8–12): the AI summary, usage insights, sensitive insights and how long raw
+// evidence is kept; and the common-mistake rule, which shows in Learn settings. Stored as the `profile` pref (lib/profile/config.ts).
 
 import { RotateCcw } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -25,7 +25,8 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
   return <Seg label={label} value={on ? "on" : "off"} onChange={(v) => onChange(v === "on")} options={[{ id: "on", label: "On" }, { id: "off", label: "Off" }]} />;
 }
 
-export function PrivacySettings() {
+/** Learn settings → Common mistakes */
+export function MistakeRuleSettings() {
   const prefs = useStore((s) => s.settings.profile) ?? {};
   const setSettings = useStore((s) => s.setSettings);
   const cfg = useProfileConfig();
@@ -53,7 +54,17 @@ export function PrivacySettings() {
           </div>
         )}
       </Row>
+    </div>
+  );
+}
 
+export function PrivacySettings() {
+  const prefs = useStore((s) => s.settings.profile) ?? {};
+  const setSettings = useStore((s) => s.setSettings);
+  const cfg = useProfileConfig();
+  const set = (p: Partial<ProfilePrefs>) => setSettings({ profile: { ...prefs, ...p } });
+  return (
+    <div>
       <Row title="AI summary of you in prompts" sub="Adds a short summary (your level, weak topics and common mistakes, never salary or personal details) to AI explanations and the mock interviewer, so answers fit you. It goes to the AI provider you picked.">
         <Switch label="AI summary" on={cfg.aiSummary} onChange={(aiSummary) => set({ aiSummary })} />
       </Row>

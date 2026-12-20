@@ -28,7 +28,7 @@ function json<T>(text: string): T {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
   const body = fenced ? fenced[1] : text;
   const a = body.indexOf("{"), b = body.lastIndexOf("}");
-  if (a < 0 || b < 0) throw new Error("The AI did not return JSON. Try again, or pick a stronger model for the portfolio tasks in Settings → Voice and AI quality.");
+  if (a < 0 || b < 0) throw new Error("The AI did not return JSON. Try again, or pick a stronger model for the portfolio tasks in Career settings → AI in Career.");
   return JSON.parse(body.slice(a, b + 1)) as T;
 }
 

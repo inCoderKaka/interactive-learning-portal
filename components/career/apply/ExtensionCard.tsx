@@ -73,7 +73,7 @@ export function ExtensionCard() {
         </div>
       ) : (
         <div className="grid gap-2">
-          <p className="text-[12.5px] text-mute">{ext.syncedAt ? `Last sent ${new Date(ext.syncedAt).toLocaleString()}.` : "Nothing sent yet."} Your details stay on this device inside the extension.{careerConfig().extRemember === "never" && " Answers you type into forms are not remembered (Settings → Career)."}</p>
+          <p className="text-[12.5px] text-mute">{ext.syncedAt ? `Last sent ${new Date(ext.syncedAt).toLocaleString()}.` : "Nothing sent yet."} Your details stay on this device inside the extension.{careerConfig().extRemember === "never" && " Answers you type into forms are not remembered (Career settings)."}</p>
           <div><Button size="sm" variant="primary" disabled={busy} onClick={send}>{busy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}Send my details and resumes</Button></div>
           {ext.clips.length > 0 && (
             <div className="grid gap-1.5 rounded-lg border border-hld/30 bg-hld/5 p-3 text-[13px]">

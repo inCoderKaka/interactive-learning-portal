@@ -26,7 +26,7 @@ function stream(work: Work): number[] {
 }
 type Pol = "fifo" | "lru" | "lfu" | "tiny";
 const PNAME: Record<Pol, string> = { fifo: "FIFO", lru: "LRU", lfu: "LFU", tiny: "LRU + TinyLFU admission" };
-const PCOL: Record<Pol, string> = { fifo: "#9096ad", lru: "#7aa7ff", lfu: "#ffb454", tiny: "#4fd1c5" };
+const PCOL: Record<Pol, string> = { fifo: "var(--color-mute)", lru: "var(--color-hld)", lfu: "var(--color-lld)", tiny: "var(--color-dsa)" };
 type Cache = { pol: Pol; map: Map<number, number>; hits: number; seen: number; window: boolean[]; series: number[] };
 
 function access(c: Cache, k: number, cap: number, freq: Map<number, number>) {
@@ -82,7 +82,7 @@ export function EvictionRace() {
             <div key={c.pol} className="rounded-xl border border-line bg-bg p-3">
               <div className="flex items-baseline justify-between"><span className="text-[13px] font-semibold" style={{ color: PCOL[c.pol] }}>{PNAME[c.pol]}</span><span className="num text-[13px]">{c.seen ? `${Math.round((c.hits / c.seen) * 100)}% hits` : "–"}</span></div>
               <div className="mt-1"><Spark data={c.series} max={1} color={PCOL[c.pol]} label={`Hit rate over time, ${PNAME[c.pol]}`} /></div>
-              {work === "scan" && <div className="relative mt-0.5 h-1.5 rounded bg-[#161a27]"><div className="absolute inset-y-0 rounded bg-warn/50" style={{ left: `${(SCAN_AT / N) * 100}%`, width: `${((SCAN_LEN * 2) / N) * 100}%` }} /></div>}
+              {work === "scan" && <div className="relative mt-0.5 h-1.5 rounded bg-panel2"><div className="absolute inset-y-0 rounded bg-warn/50" style={{ left: `${(SCAN_AT / N) * 100}%`, width: `${((SCAN_LEN * 2) / N) * 100}%` }} /></div>}
               <div className="mt-1 flex h-3 items-center gap-[2px] overflow-hidden">{c.window.slice(-60).map((h, i) => <span key={i} className={cn("h-2 w-1 shrink-0 rounded-sm", h ? "bg-ok" : "bg-bad/70")} />)}</div>
             </div>
           ))}

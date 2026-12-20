@@ -162,7 +162,7 @@ function MyStep({ j }: { j: Application }) {
       <div className="grid gap-2 sm:grid-cols-[150px_minmax(0,1fr)_140px]">
         <select aria-label="Kind of step" value={kind} onChange={(e) => setKind(e.target.value as StepKind)} className={inputClass}>{KINDS.map((k) => <option key={k} value={k}>{k === "custom" ? "Other" : STEP_LABEL[k]}</option>)}</select>
         <input aria-label="What to do" className={inputClass} placeholder={kind === "custom" ? "Call the recruiter" : STEP_LABEL[kind]} value={label} onChange={(e) => setLabel(e.target.value)} />
-        <input aria-label="By when" type="date" className={cn(inputClass, "[color-scheme:dark]")} value={due} onChange={(e) => setDue(e.target.value)} />
+        <input aria-label="By when" type="date" className={cn(inputClass, "")} value={due} onChange={(e) => setDue(e.target.value)} />
       </div>
       <div className="flex gap-2">
         <Button size="sm" disabled={!due} onClick={() => { saveJob(setMyStep(j, kind, due, label)); toast("Next step set"); }}>Set step</Button>
@@ -185,7 +185,7 @@ export function DueStrip({ jobs }: { jobs: Application[] }) {
       <div className="flex items-center gap-2 px-3.5 pt-2.5 text-[12.5px] font-medium text-warn"><Clock size={13} />Due now <span className="num text-faint">{due.length}</span></div>
       <ul className="grid px-1.5 pb-1.5">
         {shown.map(({ job, step }) => (
-          <li key={job.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]">
+          <li key={job.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-2 py-1.5 hover:bg-text/[0.03]">
             <button onClick={() => openStep(job)} className="min-w-0 flex-1 text-left text-[13px]">
               <span className="font-medium">{step.label}</span><span className="text-mute"> · {title(job)}{job.company && job.role ? `, ${job.role}` : ""}</span>
               <span className={cn("ml-2 text-[12px]", step.due < today ? "text-bad" : "text-warn")}>{dueLabel(step.due, today)}</span>

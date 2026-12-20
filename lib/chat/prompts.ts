@@ -1,4 +1,4 @@
-// Default system prompts for Explain and Doubt chats (req4). Editable in Settings, one per mode, with "Reset to
+// Default system prompts for Explain and Doubt chats (req4). Editable in Learn settings, one per mode, with "Reset to
 // default". The version id is stored with every chat so a shared chat says which prompt produced it.
 import { readBrief } from "../profile/brief";
 import { hash } from "@/lib/drills";

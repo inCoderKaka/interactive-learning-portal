@@ -1,5 +1,5 @@
 "use client";
-// Settings → Career → Applications (req8 feature 0 and 1): the weekly target, the states a job moves through (add,
+// Career settings → Applications (req8 feature 0 and 1): the weekly target, the states a job moves through (add,
 // rename, recolour, reorder, archive; likely moves and optional steps per state) and the time rules (on or off, do it
 // or suggest it, after how many days). Stored in the `career` pref.
 
@@ -131,7 +131,7 @@ function Rules({ rules, states, save, reset }: { rules: RuleDef[]; states: State
         {rules.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-line bg-panel2 px-3 py-2">
             <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5">
-              <input type="checkbox" checked={r.enabled} onChange={(e) => patch(r.id, { enabled: e.target.checked })} className="mt-1 accent-[var(--color-accent)]" />
+              <input type="checkbox" checked={r.enabled} onChange={(e) => patch(r.id, { enabled: e.target.checked })} className="mt-1 accent-accent" />
               <span className="min-w-0 text-[13px]">{r.label}{"idleDays" in r.when && <span className="block text-[11.5px] text-faint">In: {r.when.in.map(name).join(", ")}</span>}</span>
             </label>
             {"idleDays" in r.when && <label className="flex items-center gap-1 text-[12.5px] text-mute">after<input type="number" min={1} max={120} aria-label="Quiet days" className={num} value={r.when.idleDays} onChange={(e) => patch(r.id, { when: { ...(r.when as { idleDays: number; in: string[] }), idleDays: Number(e.target.value) || 1 } })} />quiet days</label>}

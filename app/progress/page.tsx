@@ -16,7 +16,7 @@ import { Bar, PageHead, Pill, Ring, cn, fmtMin } from "@/components/ui";
 function Stat({ icon: Icon, label, value, sub, color }: { icon: typeof Award; label: string; value: React.ReactNode; sub?: string; color: string }) {
   return (
     <div className="card p-5">
-      <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-mute"><Icon size={14} style={{ color }} />{label}</div>
+      <div className="flex items-center gap-2 text-[12px] font-semibold text-mute"><Icon size={14} style={{ color }} />{label}</div>
       <div className="display num mt-2 text-3xl font-semibold">{value}</div>
       {sub && <div className="mt-0.5 text-[12.5px] text-faint">{sub}</div>}
     </div>
@@ -85,12 +85,12 @@ export default function ProgressPage() {
 
   return (
     <div className="space-y-6">
-      <PageHead eyebrow="Evidence, not feelings" title="Progress" sub="Everything here is measured from what you actually did: time on task, review outcomes, and AI scores against your own predictions." right={<Link href="/profile" className="rounded-lg border border-line px-3 py-1.5 text-[13px] text-mute hover:border-accent/50 hover:text-text">Your profile: strengths, gaps, career →</Link>} />
+      <PageHead tall={44} eyebrow="Evidence, not feelings" title="Progress" sub="Everything here is measured from what you actually did: time on task, review outcomes, and AI scores against your own predictions." right={<Link href="/profile" className="rounded-lg border border-line px-3 py-1.5 text-[13px] text-mute hover:border-accent/50 hover:text-text">Your profile: strengths, gaps, career →</Link>} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="card flex items-center gap-4 p-5">
           <Ring value={lvl.pct} size={72} stroke={6}><span className="text-lg">{lvl.level}</span></Ring>
-          <div><div className="text-[12px] font-semibold uppercase tracking-wider text-mute">Level</div><div className="display text-xl font-semibold">{lvl.rank}</div><div className="num text-[12.5px] text-faint">{xp} XP · {lvl.next - xp} to next</div></div>
+          <div><div className="text-[12px] font-semibold text-mute">Level</div><div className="display text-xl font-semibold">{lvl.rank}</div><div className="num text-[12.5px] text-faint">{xp} XP · {lvl.next - xp} to next</div></div>
         </div>
         <Stat icon={Flame} label="Streak" value={<>{streak.cur}<span className="text-base text-mute"> days</span></>} sub={`Best ${streak.best} · ${streak.doneToday ? "today counted" : "nothing logged today yet"}`} color="var(--color-lld)" />
         <Stat icon={Clock} label="Time on task" value={fmtMin(totalMin)} sub="Only counted while the tab is visible" color="var(--color-hld)" />
@@ -104,7 +104,7 @@ export default function ProgressPage() {
             <div key={wi} className="grid gap-[3px] sm:gap-[5px]">
               {w.map((d) => {
                 const m = activity[d]?.min ?? 0, future = d > today;
-                return <div key={d} title={future ? d : `${d}: ${m} min, ${activity[d]?.done ?? 0} completed`} className={cn("aspect-square w-full rounded-[2px] sm:rounded-[4px]", future ? "bg-transparent" : m ? "bg-accent" : "bg-[#171a26]", d === today && "ring-1 ring-text/60")} style={m && !future ? { opacity: 0.2 + Math.min(1, m / target) * 0.8 } : undefined} />;
+                return <div key={d} title={future ? d : `${d}: ${m} min, ${activity[d]?.done ?? 0} completed`} className={cn("aspect-square w-full rounded-[2px] sm:rounded-[4px]", future ? "bg-transparent" : m ? "bg-accent" : "bg-panel2", d === today && "ring-1 ring-text/60")} style={m && !future ? { opacity: 0.2 + Math.min(1, m / target) * 0.8 } : undefined} />;
               })}
             </div>
           ))}
@@ -120,7 +120,7 @@ export default function ProgressPage() {
                 {calib.buckets.map((b) => (
                   <div key={b.c} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
                     <span className="num text-[11px] text-mute">{b.avg ?? ""}</span>
-                    <div className="relative w-full flex-1 rounded-lg bg-[#151826]">
+                    <div className="relative w-full flex-1 rounded-lg bg-panel2">
                       <div className="absolute inset-x-0 border-t border-dashed border-faint" style={{ bottom: `${b.c * 20}%` }} title="A perfectly calibrated score" />
                       {b.avg !== null && <motion.div initial={{ height: 0 }} animate={{ height: `${b.avg}%` }} className="absolute inset-x-0 bottom-0 rounded-lg" style={{ background: Math.abs(b.avg - b.c * 20) <= 20 ? "var(--color-ok)" : b.avg < b.c * 20 ? "var(--color-bad)" : "var(--color-hld)", opacity: 0.8 }} />}
                     </div>
@@ -164,7 +164,7 @@ export default function ProgressPage() {
                   <div className="grid gap-x-6 gap-y-3 border-t border-line px-4 py-3 sm:grid-cols-2">
                     {rows.map(({ t, total, done: dn, avg }) => (
                       <Link key={t.id} href={`/learn/${t.id}`} className="group block">
-                        <div className="mb-1 flex items-center justify-between gap-2 text-[12.5px]"><span className="truncate text-[#d5d8e6] group-hover:text-accent">{t.title}</span><span className="num shrink-0 text-faint">{avg !== null && <span className={cn("mr-2", avg >= 70 ? "text-ok" : avg >= 45 ? "text-warn" : "text-bad")}>avg {avg}</span>}{dn}/{total}</span></div>
+                        <div className="mb-1 flex items-center justify-between gap-2 text-[12.5px]"><span className="truncate text-text group-hover:text-accent">{t.title}</span><span className="num shrink-0 text-faint">{avg !== null && <span className={cn("mr-2", avg >= 70 ? "text-ok" : avg >= 45 ? "text-warn" : "text-bad")}>avg {avg}</span>}{dn}/{total}</span></div>
                         <Bar value={dn / total} color={a.color} />
                       </Link>
                     ))}
@@ -216,7 +216,7 @@ export default function ProgressPage() {
             {recent.map((a) => {
               const it = items.find((i) => i.id === a.item);
               return (
-                <li key={a.id}><Link href={it?.href ?? "/mock"} className="flex items-center gap-3 px-5 py-3 text-[13.5px] hover:bg-white/[0.025]">
+                <li key={a.id}><Link href={it?.href ?? "/mock"} className="flex items-center gap-3 px-5 py-3 text-[13.5px] hover:bg-text/[0.035]">
                   <span className={cn("num w-9 font-semibold", a.score! >= 70 ? "text-ok" : a.score! >= 45 ? "text-warn" : "text-bad")}>{a.score}</span>
                   <span className="min-w-0 flex-1 truncate">{it?.title ?? a.item}</span>
                   <Pill className="border-line text-mute">{a.kind.replace(/^stage:/, "stage · ").replace(/^mock:/, "mock · ")}</Pill>

@@ -19,7 +19,7 @@ function Branch({ n, depth, covered, recent, open, toggle }: { n: PathNode; dept
         {n.children?.length ? <button onClick={() => toggle(n.id)} aria-label={isOpen ? "Collapse" : "Expand"} aria-expanded={isOpen} className="mt-0.5 text-faint hover:text-text"><ChevronRight size={14} className={cn("transition", isOpen && "rotate-90")} /></button> : <span className="w-3.5 shrink-0" />}
         {c ? <Check size={14} className="mt-0.5 shrink-0 text-ok" /> : <CircleDashed size={14} className="mt-0.5 shrink-0 text-faint" />}
         <span className="min-w-0">
-          {depth === 0 && <span className="mr-1.5 text-[10.5px] font-semibold uppercase tracking-wider" style={{ color: KIND[n.kind].color }}>{KIND[n.kind].label}</span>}
+          {depth === 0 && <span className="mr-1.5 text-[10.5px] font-semibold " style={{ color: KIND[n.kind].color }}>{KIND[n.kind].label}</span>}
           <span className={cn("text-[13.5px]", c ? "text-text" : "text-mute")}>{n.label}</span>
           {fresh && <span className="ml-1.5 text-[10.5px] font-semibold text-accent">this round</span>}
           {c && <span className="mt-0.5 block text-[12px] text-faint">A strong answer covers: {n.expect}</span>}
@@ -48,7 +48,7 @@ export function PathsMap({ d, progress, attempted, recent }: { d: Design; progre
       ) : (
         <>
           <p className="mt-1.5 text-[13px] text-mute">{cov.complete} of {cov.chains} paths explored end to end; {cov.done} of {cov.nodes} questions covered. {cov.complete < cov.chains ? "Your next mock on this question will steer into an unexplored one." : "Every path explored."} Open a branch to see its follow-ups; ticked ones show what a strong answer covers.</p>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#1d2132]"><div className="h-full rounded-full bg-ok/80" style={{ width: `${(cov.complete / Math.max(1, cov.chains)) * 100}%` }} /></div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-track"><div className="h-full rounded-full bg-ok/80" style={{ width: `${(cov.complete / Math.max(1, cov.chains)) * 100}%` }} /></div>
           <ul className="mt-3 space-y-0.5">{d.paths.map((n) => <Branch key={n.id} n={n} depth={0} covered={cov.covered} recent={recent} open={open} toggle={toggle} />)}</ul>
         </>
       )}

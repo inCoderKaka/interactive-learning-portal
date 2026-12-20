@@ -48,7 +48,7 @@ function TextBlock({ block, editing, setEditing, onChange, color }: { block: Ext
   const commit = (x: string) => { clearTimeout(timer.current); if (x !== block.md) onChange(x); };
   if (!editing) {
     return (
-      <div onClick={() => setEditing(true)} className="min-h-[44px] cursor-text rounded-lg px-1 py-0.5 transition hover:bg-white/[0.03]">
+      <div onClick={() => setEditing(true)} className="min-h-[44px] cursor-text rounded-lg px-1 py-0.5 transition hover:bg-text/[0.03]">
         {v.trim() ? <Md className="note-md text-[13.5px] leading-relaxed">{v}</Md> : <p className="text-[13.5px] text-faint">Write something…</p>}
       </div>
     );
@@ -170,9 +170,9 @@ export function StickyNote({ note, x, y, hostW, open, pulse, onToggle, onChange,
             <div className="h-[3px]" style={{ background: `linear-gradient(90deg, ${color}, color-mix(in srgb, ${color} 20%, transparent))` }} />
             <div onPointerDown={(e) => startDrag(e, false)} className="flex cursor-grab touch-none items-center gap-2 px-3 pb-1 pt-2 active:cursor-grabbing">
               <GripHorizontal size={14} className="text-faint" />
-              <span className="text-[11px] font-medium uppercase tracking-widest text-faint">Note</span>
+              <span className="text-[11px] font-medium text-faint">Note</span>
               <span className="ml-auto text-[10.5px] text-faint">{new Date(note.updated).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>
-              <button onPointerDown={(e) => e.stopPropagation()} onClick={() => onToggle(false)} aria-label="Collapse note" className="grid h-6 w-6 place-items-center rounded-md text-mute hover:bg-white/5 hover:text-text"><Minus size={14} /></button>
+              <button onPointerDown={(e) => e.stopPropagation()} onClick={() => onToggle(false)} aria-label="Collapse note" className="grid h-6 w-6 place-items-center rounded-md text-mute hover:bg-text/5 hover:text-text"><Minus size={14} /></button>
             </div>
 
             <div className="max-h-[52vh] space-y-2 overflow-y-auto px-3 pb-2">
@@ -191,8 +191,8 @@ export function StickyNote({ note, x, y, hostW, open, pulse, onToggle, onChange,
                   className={cn("h-4 w-4 rounded-full transition hover:scale-110", note.color === c.id && "ring-2 ring-offset-2 ring-offset-panel")} style={{ background: c.hex, ["--tw-ring-color" as string]: c.hex }} />
               ))}
               <span className="mx-1 h-4 w-px bg-line" />
-              <button onClick={() => file.current?.click()} aria-label="Add image" title="Add image (or paste / drop)" className="grid h-7 w-7 place-items-center rounded-lg text-mute hover:bg-white/5 hover:text-text"><ImagePlus size={15} /></button>
-              <button onClick={() => setRecording(true)} disabled={recording} aria-label="Record voice note" title="Record a voice note" className="grid h-7 w-7 place-items-center rounded-lg text-mute hover:bg-white/5 hover:text-text disabled:opacity-40"><Mic size={15} /></button>
+              <button onClick={() => file.current?.click()} aria-label="Add image" title="Add image (or paste / drop)" className="grid h-7 w-7 place-items-center rounded-lg text-mute hover:bg-text/5 hover:text-text"><ImagePlus size={15} /></button>
+              <button onClick={() => setRecording(true)} disabled={recording} aria-label="Record voice note" title="Record a voice note" className="grid h-7 w-7 place-items-center rounded-lg text-mute hover:bg-text/5 hover:text-text disabled:opacity-40"><Mic size={15} /></button>
               {!note.blocks.some((b) => b.t === "text") && <button onClick={() => { const b: NoteBlock = { id: uid(), t: "text", md: "" }; update((bs) => [b, ...bs]); setEditing(b.id); }} className="rounded-lg px-1.5 text-[11.5px] text-mute hover:text-text">+ text</button>}
               <button onClick={onDelete} aria-label="Delete note" title="Delete note" className="ml-auto grid h-7 w-7 place-items-center rounded-lg text-faint hover:bg-bad/10 hover:text-bad"><Trash2 size={14} /></button>
               <input ref={file} type="file" accept="image/*,audio/*" multiple hidden onChange={(e) => { if (e.target.files) void addBlocks(e.target.files); e.target.value = ""; }} />

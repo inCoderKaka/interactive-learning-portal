@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Eye, EyeOff, Pin, Plus } from "lucide-react";
+import { Eye, EyeOff, Plus, StickyNote as NoteIcon } from "lucide-react";
 import { useNotes } from "@/lib/notes/store";
 import { anchorAt, anchorList, notesRoot, resolveAnchor } from "@/lib/notes/anchor";
 import { pageInfo } from "@/lib/notes/hierarchy";
@@ -180,7 +180,7 @@ export function StickyLayer() {
         <motion.button whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }} onClick={() => setPlacing((p) => !p)} aria-pressed={placing}
           title="Pin a note anywhere on this page (N). Drop or paste an image to pin it."
           className={cn("group relative grid h-12 w-12 place-items-center rounded-2xl border shadow-[0_12px_30px_-10px_rgba(0,0,0,0.9)] backdrop-blur transition-colors", placing ? "border-accent bg-accent text-ink" : "border-line bg-panel/90 text-text hover:border-accent/50")}>
-          <motion.span animate={{ rotate: placing ? 45 : 0 }} className="grid place-items-center">{placing ? <Plus size={20} /> : <Pin size={19} />}</motion.span>
+          <motion.span animate={{ rotate: placing ? 45 : 0 }} className="grid place-items-center">{placing ? <Plus size={20} /> : <NoteIcon size={19} />}</motion.span>
           <span className="pointer-events-none absolute right-[56px] whitespace-nowrap rounded-lg border border-line bg-panel px-2.5 py-1 text-[12px] text-mute opacity-0 shadow-lg transition group-hover:opacity-100">Pin a note <kbd className="ml-1 rounded border border-line px-1 text-[10.5px]">N</kbd></span>
         </motion.button>
       </div>
@@ -193,7 +193,7 @@ export function StickyLayer() {
             onMouseMove={(e) => setGhost({ x: e.clientX, y: e.clientY })} onMouseLeave={() => setGhost(null)}
             onClick={(e) => { const a = anchorAt(e.clientX, e.clientY); setPlacing(false); setGhost(null); if (a) create(a); }}>
             <div className="pointer-events-none absolute left-1/2 top-[72px] -translate-x-1/2 rounded-full border border-accent/40 bg-panel/95 px-4 py-2 text-[13px] text-text shadow-2xl">
-              <Pin size={13} className="mr-1.5 inline text-accent" />Click anywhere to pin a note <span className="ml-2 text-faint">Esc to cancel</span>
+              <NoteIcon size={13} className="mr-1.5 inline text-accent" />Click anywhere to pin a note <span className="ml-2 text-faint">Esc to cancel</span>
             </div>
             {ghost && <span className="pointer-events-none absolute h-[26px] w-[26px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-80" style={{ left: ghost.x, top: ghost.y, background: colorHex(lastColor()), boxShadow: `0 0 0 6px color-mix(in srgb, ${colorHex(lastColor())} 25%, transparent)` }} />}
           </motion.div>
@@ -204,7 +204,7 @@ export function StickyLayer() {
       <AnimatePresence>
         {fileDrag && (
           <motion.div data-notes-layer initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pointer-events-none fixed inset-3 z-[54] grid place-items-center rounded-3xl border-2 border-dashed border-accent/50 bg-accent/[0.04]">
-            <div className="rounded-2xl border border-line bg-panel/95 px-5 py-3 text-[14px] shadow-2xl"><Pin size={14} className="mr-2 inline text-accent" />Drop to pin it as a note right here</div>
+            <div className="rounded-2xl border border-line bg-panel/95 px-5 py-3 text-[14px] shadow-2xl"><NoteIcon size={14} className="mr-2 inline text-accent" />Drop to pin it as a note right here</div>
           </motion.div>
         )}
       </AnimatePresence>

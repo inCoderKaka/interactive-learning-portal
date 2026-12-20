@@ -12,10 +12,10 @@ import { cn } from "../../ui";
 
 type LayerK = "metrics" | "cache" | "retry" | "logging";
 const LAYER: Record<LayerK, { name: string; color: string }> = {
-  metrics: { name: "MetricsDecorator", color: "#b794f4" },
-  cache: { name: "CachingDecorator", color: "#4fd1c5" },
-  retry: { name: "RetryingDecorator (3 tries)", color: "#ffb454" },
-  logging: { name: "LoggingDecorator", color: "#7aa7ff" },
+  metrics: { name: "MetricsDecorator", color: "var(--color-ai)" },
+  cache: { name: "CachingDecorator", color: "var(--color-dsa)" },
+  retry: { name: "RetryingDecorator (3 tries)", color: "var(--color-lld)" },
+  logging: { name: "LoggingDecorator", color: "var(--color-hld)" },
 };
 type Ev = { layer: number; text: string; tone?: "bad" | "ok" };
 
@@ -80,9 +80,9 @@ export function DecoratorOnion() {
           {[...order, "core" as const].map((k, j) => {
             const isCore = k === "core";
             const active = cur?.layer === j;
-            const c = isCore ? "#c8f547" : LAYER[k as LayerK].color;
+            const c = isCore ? "var(--color-lime)" : LAYER[k as LayerK].color;
             return (
-              <div key={k} className={cn("rounded-xl border p-2 transition-all", active && "shadow-[0_0_0_2px_rgba(200,245,71,.35)]")} style={{ marginLeft: j * 14, marginTop: j ? 6 : 0, borderColor: active ? c : "var(--color-line)", background: active ? `${c}18` : undefined }}>
+              <div key={k} className={cn("rounded-xl border p-2 transition-all", active && "shadow-[0_0_0_2px_color-mix(in srgb, var(--color-lime) 35%, transparent)]")} style={{ marginLeft: j * 14, marginTop: j ? 6 : 0, borderColor: active ? c : "var(--color-line)", background: active ? `${c}18` : undefined }}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[12px] font-semibold" style={{ color: c }}>{isCore ? "RemotePriceClient (the real thing)" : LAYER[k as LayerK].name}</span>
                   {!isCore && <span className="flex gap-1"><button aria-label="Move outward" onClick={() => move(j, -1)} className="text-faint hover:text-text"><ArrowUp size={13} /></button><button aria-label="Move inward" onClick={() => move(j, 1)} className="text-faint hover:text-text"><ArrowDown size={13} /></button></span>}
@@ -94,7 +94,7 @@ export function DecoratorOnion() {
         </div>
         <div>
           <div className="grid grid-cols-2 gap-2">
-            <Stat k="Result" v={i >= run.evs.length - 1 ? (run.ok ? "₹499" : "error") : "…"} tone={i >= run.evs.length - 1 ? (run.ok ? "#5be49b" : "#ff8f8f") : undefined} />
+            <Stat k="Result" v={i >= run.evs.length - 1 ? (run.ok ? "₹499" : "error") : "…"} tone={i >= run.evs.length - 1 ? (run.ok ? "var(--color-ok)" : "var(--color-bad)") : undefined} />
             <Stat k="Remote calls" v={run.remoteCalls} />
             <Stat k="Log lines" v={run.logLines} />
             <Stat k="Latency" v={`${run.ms} ms`} />
@@ -228,7 +228,7 @@ export function UndoRedo() {
       <div className="flex flex-wrap gap-1.5"><Btn onClick={type}>Type a word</Btn><Btn onClick={del}>Delete 3 chars</Btn><Btn onClick={doUndo} disabled={!undo.length}>Undo</Btn><Btn onClick={doRedo} disabled={!redo.length}>Redo</Btn><Btn onClick={() => { setText(""); setUndo([]); setRedo([]); setNote("Reset."); }}>Reset</Btn></div>
       <div className="mt-3 rounded-xl border border-line bg-[#f7f7f5] px-3 py-2.5 font-mono text-[15px] text-[#1f1f1f]">{text || <span className="text-[#999]">(empty document)</span>}<span className="animate-pulse">|</span></div>
       <div className="mt-2 text-[12.5px] text-mute">{note}</div>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2"><Stack title="Undo stack" xs={undo} tone="#7aa7ff" /><Stack title="Redo stack" xs={redo} tone="#ffb454" /></div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2"><Stack title="Undo stack" xs={undo} tone="var(--color-hld)" /><Stack title="Redo stack" xs={redo} tone="var(--color-lld)" /></div>
     </Frame>
   );
 }

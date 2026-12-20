@@ -22,7 +22,7 @@ export function Erasure() {
           {Array.from({ length: DISKS }, (_, d) => {
             const dead = down.includes(d);
             return (
-              <button key={d} onClick={() => setDown((x) => (dead ? x.filter((y) => y !== d) : [...x, d]))} className={cn("rounded-xl border p-2 text-left transition", dead ? "border-bad/50 bg-bad/10" : "border-line bg-bg hover:border-[#3a4160]")}>
+              <button key={d} onClick={() => setDown((x) => (dead ? x.filter((y) => y !== d) : [...x, d]))} className={cn("rounded-xl border p-2 text-left transition", dead ? "border-bad/50 bg-bad/10" : "border-line bg-bg hover:border-line2")}>
                 <div className={cn("text-[11px] font-semibold", dead ? "text-bad line-through" : "text-mute")}>disk {d + 1} · rack {d + 1}</div>
                 <div className="mt-1.5 flex flex-wrap gap-1">
                   <span className={cn("rounded px-1.5 font-mono text-[11px]", dead ? "text-bad/60" : EC[d].startsWith("P") ? "bg-lld/20 text-lld" : "bg-hld/20 text-hld")}>{EC[d]}</span>
@@ -75,7 +75,7 @@ export function Abr() {
         <SimControls sim={sim} stepLabel="+5 s" stepN={20} extra={<span className="num text-[12px] text-faint">t = {s.t.toFixed(0)} s · network {bwAt(s.t)} Mbit/s</span>} />
         <div className="grid gap-3 md:grid-cols-2">
           <div className="rounded-xl border border-line bg-bg p-3"><div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Network (grey) vs chosen bitrate (blue), Mbit/s</div>
-            <div className="relative"><Spark data={s.hist.bw} max={9} color="#4a5170" h={70} label="Network bandwidth" /><div className="absolute inset-0"><Spark data={s.hist.br} max={9} color="var(--color-hld)" h={70} label="Chosen bitrate" /></div></div></div>
+            <div className="relative"><Spark data={s.hist.bw} max={9} color="var(--color-line2)" h={70} label="Network bandwidth" /><div className="absolute inset-0"><Spark data={s.hist.br} max={9} color="var(--color-hld)" h={70} label="Chosen bitrate" /></div></div></div>
           <div className="rounded-xl border border-line bg-bg p-3"><div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Buffer (seconds of video ready)</div><Spark data={s.hist.buf} max={30} color="var(--color-ok)" h={70} label="Buffer level" /></div>
         </div>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
@@ -122,7 +122,7 @@ export function InvertedIndex() {
             </div>
           </div>
         </div>
-        <Stat k="Result" v={result.length ? `docs ${result.join(", ")}` : "no documents"} tone="var(--color-accent)" />
+        <Stat k="Result" v={result.length ? `docs ${result.join(", ")}` : "no documents"} tone="var(--color-lime)" />
       </div>
     </Frame>
   );
@@ -170,18 +170,18 @@ export function Geohash() {
           <div className="flex items-center gap-1"><Btn onClick={() => nudge(0, -1)}>←</Btn><Btn onClick={() => nudge(1, 0)}>↑</Btn><Btn onClick={() => nudge(-1, 0)}>↓</Btn><Btn onClick={() => nudge(0, 1)}>→</Btn></div>
         </div>
         <div className="grid gap-3 md:grid-cols-[320px_1fr]">
-          <svg viewBox={`0 0 ${S} ${S}`} className="w-full rounded-xl border border-line bg-[#0c0e15]" role="img" aria-label="Geohash grid">
+          <svg viewBox={`0 0 ${S} ${S}`} className="w-full rounded-xl border border-line bg-code" role="img" aria-label="Geohash grid">
             {cells.map((c) => (
               <g key={c.dx + "," + c.dy}>
-                <rect x={(c.dx + 1) * (S / 3)} y={(1 - c.dy) * (S / 3)} width={S / 3} height={S / 3} fill={c.dx === 0 && c.dy === 0 ? "rgb(200 245 71 / .07)" : "transparent"} stroke="#2f3550" />
+                <rect x={(c.dx + 1) * (S / 3)} y={(1 - c.dy) * (S / 3)} width={S / 3} height={S / 3} fill={c.dx === 0 && c.dy === 0 ? "color-mix(in srgb, var(--color-lime) 7%, transparent)" : "transparent"} stroke="var(--color-line2)" />
                 <text x={(c.dx + 1) * (S / 3) + 6} y={(1 - c.dy) * (S / 3) + 14} className="font-mono text-[10px]">
-                  <tspan fill="#c8f547">{c.gh.slice(0, common(c.gh, here))}</tspan><tspan fill="#9096ad">{c.gh.slice(common(c.gh, here))}</tspan>
+                  <tspan fill="var(--color-lime)">{c.gh.slice(0, common(c.gh, here))}</tspan><tspan fill="var(--color-mute)">{c.gh.slice(common(c.gh, here))}</tspan>
                 </text>
               </g>
             ))}
-            <circle cx={X(pos.lng)} cy={Y(pos.lat)} r={(R / (3 * Math.min(w, h))) * S} fill="none" stroke="#c8f547" strokeOpacity={0.4} strokeDasharray="4 4" />
-            {places.map((pl, i) => <circle key={i} cx={X(pl.lng)} cy={Y(pl.lat)} r={3.5} fill={inR(pl) ? "#5be49b" : "#4a5170"} />)}
-            <motion.circle animate={{ cx: X(pos.lng), cy: Y(pos.lat) }} r={6} fill="#c8f547" stroke="#0b1000" strokeWidth={2} />
+            <circle cx={X(pos.lng)} cy={Y(pos.lat)} r={(R / (3 * Math.min(w, h))) * S} fill="none" stroke="var(--color-lime)" strokeOpacity={0.4} strokeDasharray="4 4" />
+            {places.map((pl, i) => <circle key={i} cx={X(pl.lng)} cy={Y(pl.lat)} r={3.5} fill={inR(pl) ? "var(--color-ok)" : "var(--color-line2)"} />)}
+            <motion.circle animate={{ cx: X(pos.lng), cy: Y(pos.lat) }} r={6} fill="var(--color-lime)" stroke="var(--color-ink)" strokeWidth={2} />
           </svg>
           <div className="space-y-2 text-[12.5px]">
             <Stat k="Your geohash" v={<span className="font-mono">{here}</span>} />
@@ -225,11 +225,11 @@ export function Hll() {
           <Slider label="Registers (m)" value={b} min={4} max={10} onChange={setB} fmt={(v) => `${2 ** v}`} />
         </div>
         <div className="flex flex-wrap gap-[3px] rounded-xl border border-line bg-bg p-2">
-          {Array.from(reg).map((v, i) => <span key={i} title={`register ${i}: ${v}`} className="grid h-5 w-5 place-items-center rounded-sm font-mono text-[9px]" style={{ background: `rgb(122 167 255 / ${Math.min(0.9, v / 22)})`, color: v > 10 ? "#0b1000" : "#9096ad" }}>{v}</span>)}
+          {Array.from(reg).map((v, i) => <span key={i} title={`register ${i}: ${v}`} className="grid h-5 w-5 place-items-center rounded-sm font-mono text-[9px]" style={{ background: `rgb(122 167 255 / ${Math.min(0.9, v / 22)})`, color: v > 10 ? "var(--color-ink)" : "var(--color-mute)" }}>{v}</span>)}
         </div>
         <div className="grid grid-cols-3 gap-1.5">
           <Stat k="True distinct" v={n.toLocaleString()} />
-          <Stat k="HLL estimate" v={Math.round(est).toLocaleString()} tone="var(--color-accent)" />
+          <Stat k="HLL estimate" v={Math.round(est).toLocaleString()} tone="var(--color-lime)" />
           <Stat k="Error" v={`${(err * 100).toFixed(1)}%`} tone={Math.abs(err) > 0.15 ? "var(--color-warn)" : "var(--color-ok)"} />
         </div>
       </div>

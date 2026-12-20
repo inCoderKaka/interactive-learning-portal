@@ -10,7 +10,7 @@ import type { Engine, EngineCallbacks, StartOptions } from "./types";
 export const openAiRealtimeEngine: Engine = {
   id: "realtime",
   label: "Realtime voice (OpenAI)",
-  unavailable: () => (getKeys().openai ? null : "Needs an OpenAI API key (Settings → AI reviewer)."),
+  unavailable: () => (getKeys().openai ? null : "Needs an OpenAI API key (Settings → AI)."),
   async start(opts: StartOptions, cb: EngineCallbacks) {
     const key = getKeys().openai;
     const rt = getAi(opts.settings).realtime;

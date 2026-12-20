@@ -1,94 +1,57 @@
 "use client";
-import dynamic from "next/dynamic";
-import Link from "next/link";
-import { useMemo, useState } from "react";
-import { Check, Layers, List, ListTree, Orbit } from "lucide-react";
+// Your journey through Learn: the whole mountain as a map to explore, with the contents beside it. The two are one thing:
+// open a side or a chapter in either and the other follows, and pointing at a row lights its flag. Each area has its own side,
+// its trail is as long as its syllabus, and every page sits at a fixed point on it.
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Beside, JourneyTop, MountainMap, useSight } from "@/components/landscape/MountainMap";
 import { TopicTree } from "@/components/tree/TopicTree";
 import { useStore } from "@/lib/store";
-import { useItems } from "@/lib/hooks";
+import { AREAS, topicById } from "@/content";
 import { useHidden } from "@/lib/focus";
-import { AREAS, SUBTOPICS, TOPICS, chapterMinutes, counts, subsOf } from "@/content";
-import { PageHead, Pill, Ring, Tabs, cn, fmtMin } from "@/components/ui";
-import { FlashDeck } from "@/components/Flashcards";
-import type { StarInfo } from "@/components/Galaxy";
+import { PAGE_COUNT, SIDE_NAME, STEPS, spotOf, type Step } from "@/lib/landscape/places";
+import { lastHere } from "@/lib/landscape/here";
+import { useLandscape, useStage, type Flag, type Scene } from "@/lib/landscape/store";
+import type { Area } from "@/lib/types";
 
-const Galaxy = dynamic(() => import("@/components/Galaxy"), { ssr: false, loading: () => <div className="grid h-full place-items-center text-sm text-faint animate-pulse-soft">Charting the map…</div> });
-const TIER = { 1: "Must know", 2: "Expected", 3: "Stretch" } as const;
+const isArea = (id: string): id is Area => id in SIDE_NAME;
+const short = (t: string, n = 34) => (t.length > n ? t.slice(0, n - 2).trimEnd() + "…" : t);
 
-export default function Learn() {
-  const progress = useStore((s) => s.progress);
-  const items = useItems();
-  const hidden = useHidden();
-  const chapters = useMemo(() => TOPICS.filter((t) => !hidden.has(t.id)), [hidden]);
-  const pageCount = useMemo(() => SUBTOPICS.filter((s) => !hidden.has(s.id) && !hidden.has(s.chapter!)).length, [hidden]);
-  const [view, setView] = useState<"map" | "list" | "tree" | "cards">("map");
-  const stars = useMemo<StarInfo[]>(() => chapters.map((topic) => {
-    const its = items.filter((i) => i.topic === topic.id && counts(i));
-    const done = its.filter((i) => progress[i.id]?.status === "done").length;
-    return { topic, total: its.length, done, mastery: done / Math.max(1, its.length) };
-  }), [chapters, items, progress]);
-  // a topic is "started" once its lesson or any of its exercises has been opened; used to offer a "started only" deck
-  const started = useMemo(() => new Set(items.filter((i) => progress[i.id]).map((i) => i.topic)), [items, progress]);
-  const cardTopics = useMemo(() => chapters.filter((t) => t.cards?.length), [chapters]);
-  const cardCount = cardTopics.reduce((n, t) => n + (t.cards?.length ?? 0), 0);
-  const startedCards = cardTopics.filter((t) => started.has(t.id)).reduce((n, t) => n + (t.cards?.length ?? 0), 0);
+export default function JourneyPage() {
+  const progress = useStore((s) => s.progress), hidden = useHidden(), hot = useLandscape((s) => s.hot), sight = useSight("learn");
+  // picked: the side or chapter the map is showing, kept in the address so it can be linked to and returned to
+  const [picked, setPicked] = useState<string | null>(null), [n, setN] = useState(0), [was, setWas] = useState<Area | null>(null);
+  useEffect(() => { const read = () => { const h = decodeURIComponent(location.hash.slice(1)); setPicked(isArea(h) || (topicById.get(h) && !topicById.get(h)!.chapter) ? h : null); }; read(); const l = lastHere("learn")?.trail; setWas(l && isArea(l) ? l : "dsa"); addEventListener("hashchange", read); return () => removeEventListener("hashchange", read); }, []);
+  const pick = useCallback((id: string | null) => { history.replaceState(null, "", id ? "#" + id : location.pathname); setPicked(id); setN((x) => x + 1); }, []);
+  const done = useCallback((id: string) => progress[`t-${id}`]?.status === "done", [progress]);
 
+  const spot = picked && !isArea(picked) ? spotOf(picked) : null, area = picked ? (isArea(picked) ? picked : spot!.area) : null;
+  const scene = useMemo<Scene>(() => (spot ? { kind: "trail", trail: spot.trail, t: (spot.from + spot.to) / 2, span: Math.max(0.03, (spot.to - spot.from) / 2), free: true, n } : area ? { kind: "face", trail: area, free: true, n } : { kind: "whole", free: true, n }), [picked, n]); // eslint-disable-line react-hooks/exhaustive-deps
+  // what is in front of you: what you picked, or wherever you have moved to since
+  const look = useMemo(() => { if (!sight) return { level: !picked ? 0 : spot ? 2 : 1, area, t: spot ? (spot.from + spot.to) / 2 : 0, chapter: spot ? picked : null }; if (!sight.level) return { level: 0, area: null, t: 0, chapter: null }; const a = sight.trail as Area, l = STEPS[a]; return { level: sight.level, area: a, t: sight.t, chapter: sight.level === 2 ? l[Math.min(l.length - 1, Math.floor(sight.t * l.length))].chapter : null }; }, [sight, picked]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const flags = useMemo<Flag[]>(() => {
+    const steps = (id: string) => { const s = spotOf(id)!; return STEPS[s.area].slice(s.step - 1, s.step - 1 + Math.round((s.to - s.from) * s.of)); };
+    const side = (a: Area, o: Partial<Flag> = {}): Flag => { const l = STEPS[a], d = l.filter((s) => done(s.id)).length; return { key: a, trail: a, t: 0.42, label: SIDE_NAME[a], sub: `${d} of ${l.length} pages`, state: d === l.length ? "done" : d ? "now" : "todo", pri: l.length, onClick: () => pick(a), ...o }; };
+    const chapter = (id: string, o: Partial<Flag> = {}): Flag => { const s = spotOf(id)!, l = steps(id), d = l.filter((x) => done(x.id)).length, next = l.some((x) => x.id === STEPS[s.area].find((y) => !done(y.id))?.id); return { key: id, trail: s.trail, t: (s.from + s.to) / 2, label: topicById.get(id)!.title.split(/[:(]/)[0].trim(), sub: d === l.length ? undefined : d ? `${d} of ${l.length} read` : next ? "Next" : undefined, state: d === l.length ? "done" : next ? "now" : "todo", pri: next ? 50 : d && d < l.length ? 30 : 10, onClick: () => pick(id), ...o }; };
+    const page = (s: Step, o: Partial<Flag> = {}): Flag => { const p = spotOf(s.id)!, next = STEPS[p.area].find((y) => !done(y.id))?.id === s.id; return { key: s.id, trail: p.trail, t: p.t, label: short(s.title), sub: next ? "Next" : undefined, state: done(s.id) ? "done" : next ? "next" : "todo", href: `/learn/${s.id}`, pri: next ? 50 : 10, ...o }; };
+    let out: Flag[];
+    if (!look.level || !look.area) out = AREAS.map((a) => side(a.id));
+    else if (look.level === 1) out = [...new Set(STEPS[look.area].map((s) => s.chapter))].filter((c) => !hidden.has(c)).map((c, i) => { const f = chapter(c); return { ...f, pri: f.pri! - (i % 4) - i * 0.01 }; });
+    else { const l = STEPS[look.area], mid = look.t * l.length; out = l.map((s, i) => ({ s, i })).filter(({ s, i }) => (s.chapter === look.chapter || (sight && Math.abs(i + 0.5 - mid) < 8)) && !hidden.has(s.id)).map(({ s, i }) => page(s, { pri: (s.chapter === look.chapter ? 30 : 10) - Math.abs(i + 0.5 - mid) * 0.5 })); }
+    // the row being pointed at in the contents shows up on the mountain, whatever else is labelled
+    const h = hot?.replace(/^[ok]:/, ""); if (h && h === hot && !out.some((f) => f.key === h)) { if (isArea(h)) out.push(side(h)); else { const s = spotOf(h); if (s) out.push(topicById.get(h)?.chapter || !s ? page({ id: h, title: topicById.get(h)!.title, chapter: "" }) : chapter(h)); } }
+    return out;
+  }, [look, hidden, done, pick, hot, sight]);
+  useStage(flags, scene);
+
+  const read = AREAS.reduce((k, a) => k + STEPS[a.id].filter((s) => done(s.id)).length, 0), at = look.area ?? was ?? "dsa", next = STEPS[at].find((s) => !done(s.id)) ?? AREAS.flatMap((a) => STEPS[a.id]).find((s) => !done(s.id));
+  const crumbs = [{ label: "Journey", go: () => pick(null) }, ...(look.area ? [{ label: SIDE_NAME[look.area], go: () => pick(look.area) }] : []), ...(look.chapter ? [{ label: short(topicById.get(look.chapter)!.title.split(/[:(]/)[0].trim()), go: () => pick(look.chapter) }] : [])];
   return (
-    <div>
-      <PageHead eyebrow="Curriculum" title="The whole mountain" sub={`${chapters.length} chapters, ${pageCount} in-depth pages and ${items.filter((i) => counts(i) && (i.kind === "problem" || i.kind === "design")).length} exercises covering what a Google L4/L5 loop expects. Each star is a chapter: it brightens as you master it.`}
-        right={<Tabs value={view} onChange={setView} tabs={[{ id: "map", label: <span className="flex items-center gap-1.5"><Orbit size={14} />Map</span> }, { id: "list", label: <span className="flex items-center gap-1.5"><List size={14} />List only</span> }, { id: "tree", label: <span className="flex items-center gap-1.5"><ListTree size={14} />Tree</span> }, { id: "cards", label: <span className="flex items-center gap-1.5"><Layers size={14} />Flashcards{cardCount > 0 && <span className="num text-faint">{cardCount}</span>}</span> }]} />} />
-
-      {view === "map" && (
-        <div className="card relative mb-8 h-[460px] overflow-hidden bg-[#07080d]">
-          <Galaxy stars={stars} />
-          <div className="pointer-events-none absolute bottom-3 left-4 text-[11.5px] text-faint">Drag to rotate · scroll to zoom · hover a star to see what it builds on and unlocks · click to open</div>
-          <div className="pointer-events-none absolute right-4 top-3 flex gap-3 text-[11.5px]">{AREAS.map((a) => <span key={a.id} className="flex items-center gap-1.5" style={{ color: a.color }}><span className="h-2 w-2 rounded-full" style={{ background: a.color }} />{a.short}</span>)}</div>
-        </div>
-      )}
-
-      {view === "tree" && (
-        <div className="card mb-10 flex h-[min(78vh,880px)] flex-col p-5">
-          <p className="mb-3 text-[13px] text-mute">Every area, chapter and page as folders. A name opens the lesson. Hover a name and press Revise to open its revision sheet; on a folder, Revise runs through every sheet inside in order. Arrow keys move and open folders, Shift+Enter revises, and typing jumps to a name.</p>
-          <TopicTree heading="Topic tree" />
-        </div>
-      )}
-
-      {view === "cards" && (
-        <div className="mb-10">
-          <p className="mb-3 text-[13px] text-mute">{`${cardCount} cards across ${cardTopics.length} topics. Pick DSA, HLD, LLD, Craft or AI, then narrow to a topic.${startedCards ? ` ${startedCards} come from topics you have started.` : ""}`}</p>
-          <FlashDeck topics={cardTopics} started={started} />
-        </div>
-      )}
-
-      <div className="space-y-10">
-        {AREAS.map((a) => {
-          const list = stars.filter((s) => s.topic.area === a.id);
-          const done = list.reduce((x, s) => x + s.done, 0), total = list.reduce((x, s) => x + s.total, 0);
-          return (
-            <section key={a.id} id={a.id} className="scroll-mt-20">
-              <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-                <div><h2 className="display text-2xl font-semibold" style={{ color: a.color }}>{a.name}</h2><p className="text-[13px] text-mute">{a.tag}</p></div>
-                <span className="num text-[13px] text-mute">{done} / {total} complete</span>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {list.map(({ topic: t, done: d, total: n, mastery }) => (
-                  <Link key={t.id} href={`/learn/${t.id}`} className="card card-hover group flex gap-4 p-4">
-                    <Ring value={mastery} size={48} stroke={4} color={a.color}>{mastery >= 1 ? <Check size={16} style={{ color: a.color }} /> : <span className="text-[11px] text-mute">{d}/{n}</span>}</Ring>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2"><span className="font-semibold leading-snug">{t.title}</span></div>
-                      <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-mute">{t.blurb}</p>
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-faint">
-                        <Pill className={cn("border-line", t.tier === 1 ? "text-text" : "text-mute")}>{TIER[t.tier]}</Pill>
-                        {(() => { const np = subsOf(t.id).length, nx = items.filter((i) => i.topic === t.id && counts(i) && (i.kind === "problem" || i.kind === "design")).length; return <>{np > 0 && <><span>{np} pages</span><span>·</span></>}{nx > 0 && <><span>{nx} exercise{nx === 1 ? "" : "s"}</span><span>·</span></>}<span>{fmtMin(chapterMinutes(t.id))} reading</span></>; })()}{t.viz && <><span>·</span><span style={{ color: a.color }}>interactive</span></>}
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          );
-        })}
-      </div>
-    </div>
+    <>
+      <MountainMap label="The Learn mountain" crumbs={crumbs} onHome={() => pick(null)} away={!!picked || !!sight} />
+      <Beside>
+        <TopicTree picked={picked ?? undefined} lit={look.chapter ?? look.area ?? undefined} start={was ?? undefined} onPick={pick} heading={<JourneyTop done={read} of={PAGE_COUNT} what="pages" next={next && { href: `/learn/${next.id}`, label: next.title, sub: `Next in ${SIDE_NAME[spotOf(next.id)!.area].replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}` }} />} />
+      </Beside>
+    </>
   );
 }

@@ -35,7 +35,7 @@ export function ImportedNotes({ topicId, color }: { topicId: string; color: stri
           <div className="mt-0.5 truncate text-[12.5px] text-faint">{docs.map((d) => `“${d}”`).join(", ")}</div>
         </div>
         <div className="flex items-center gap-1.5 text-[12.5px]">
-          <button onClick={() => setExpandAll((e) => !(e ?? notes.length <= 3))} className="h-8 rounded-lg px-2.5 text-mute hover:bg-white/5 hover:text-text">{(expandAll ?? notes.length <= 3) ? "Collapse all" : "Expand all"}</button>
+          <button onClick={() => setExpandAll((e) => !(e ?? notes.length <= 3))} className="h-8 rounded-lg px-2.5 text-mute hover:bg-text/5 hover:text-text">{(expandAll ?? notes.length <= 3) ? "Collapse all" : "Expand all"}</button>
           <Link href={`/notes?topic=${topicId}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-mute hover:text-text"><Library size={13} />All notes</Link>
         </div>
       </div>

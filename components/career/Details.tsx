@@ -196,7 +196,7 @@ function ListBlock({ section, sub, hideEmpty }: { section: ListSection; sub?: st
             <div className="min-w-0 flex-1"><Summary section={section} d={f.data as SectionData[ListSection]} /></div>
             <Tag f={f} />
             <div className="flex shrink-0 gap-0.5 opacity-60 transition group-hover:opacity-100 group-focus-within:opacity-100">
-              <button aria-label="Edit" className="rounded-md p-1.5 text-mute hover:bg-white/5 hover:text-text" onClick={() => setEditing(f.id)}><Pencil size={14} /></button>
+              <button aria-label="Edit" className="rounded-md p-1.5 text-mute hover:bg-text/5 hover:text-text" onClick={() => setEditing(f.id)}><Pencil size={14} /></button>
               <button aria-label="Remove" className="rounded-md p-1.5 text-mute hover:bg-bad/10 hover:text-bad" onClick={() => write([removeFact(f)])}><Trash2 size={14} /></button>
             </div>
           </div>

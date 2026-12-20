@@ -108,7 +108,7 @@ export class PeerSession {
     pc.ontrack = (e) => { this.remoteStream = e.streams[0]; this.remoteAudio.srcObject = e.streams[0]; this.watchLevels(); };
     pc.onicecandidate = (e) => { if (e.candidate && this.other) this.signal({ type: "ice", from: this.me, to: this.other, candidate: e.candidate.toJSON() }); };
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === "failed") this.emit({ error: "The direct connection failed. If one of you is on a strict network, add a TURN relay in Settings → Voice and AI quality." });
+      if (pc.connectionState === "failed") this.emit({ error: "The direct connection failed. If one of you is on a strict network, add a TURN relay in Learn settings → Mock interview voice." });
       if (pc.connectionState === "disconnected" && this.view.stage === "live") this.emit({ status: "Your partner's connection dropped. Waiting…" });
       if (pc.connectionState === "connected") this.emit({ status: "" });
     };

@@ -9,7 +9,7 @@ import { cn } from "../../ui";
 // Three responses (A, B, C) of four packets each. One packet is sent per time unit; each takes 5 units to arrive.
 // A lost packet is noticed and resent, arriving one round trip (10 units) after it should have.
 const STREAMS = ["A", "B", "C"] as const;
-const SC: Record<string, string> = { A: "#7aa7ff", B: "#ffb454", C: "#ff8fb3" };
+const SC: Record<string, string> = { A: "var(--color-hld)", B: "var(--color-lld)", C: "var(--color-craft)" };
 const PER = 4, ONE_WAY = 5, RTT = 10;
 type Pkt = { s: string; n: number };
 type Row = { label: string; sub: string; order: Pkt[]; perStream: boolean };
@@ -61,20 +61,20 @@ export function HolBlocking() {
           <div className="flex flex-wrap gap-1.5">
             {interleaved.map((p) => { const id = p.s + p.n, off = lost === id; return (
               <button key={id} onClick={() => setLost(off ? null : id)} aria-pressed={off}
-                className={cn("grid h-8 w-9 place-items-center rounded-md border font-mono text-[11.5px] font-semibold transition", off ? "border-bad bg-bad/15 text-bad line-through" : "border-line hover:border-[#3a4160]")}
+                className={cn("grid h-8 w-9 place-items-center rounded-md border font-mono text-[11.5px] font-semibold transition", off ? "border-bad bg-bad/15 text-bad line-through" : "border-line hover:border-line2")}
                 style={off ? undefined : { color: SC[p.s] }}>{id}</button>
             ); })}
           </div>
         </div>
         <div className="overflow-x-auto rounded-xl border border-line bg-bg p-3">
           <svg viewBox={`0 0 ${W} ${rows.length * 92 + 20}`} style={{ width: "100%", minWidth: 480 }} role="img" aria-label="When each response completes under each HTTP version">
-            {Array.from({ length: T / 10 + 1 }, (_, k) => k * 10).map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={6} y2={rows.length * 92 + 6} stroke="#1c2030" /><text x={x(t)} y={rows.length * 92 + 18} textAnchor="middle" className="fill-[#5d637c] text-[9px]">t={t}</text></g>)}
+            {Array.from({ length: T / 10 + 1 }, (_, k) => k * 10).map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={6} y2={rows.length * 92 + 6} stroke="var(--color-panel2)" /><text x={x(t)} y={rows.length * 92 + 18} textAnchor="middle" className="fill-faint text-[9px]">t={t}</text></g>)}
             {rows.map(({ r, d }, ri) => {
               const y0 = ri * 92 + 8;
               return (
                 <g key={r.label}>
-                  <text x={4} y={y0 + 12} className="fill-[#e9ebf4] text-[11px] font-semibold">{r.label}</text>
-                  <text x={x(0)} y={y0 + 12} className="fill-[#5d637c] text-[9.5px]">{r.sub}</text>
+                  <text x={4} y={y0 + 12} className="fill-text text-[11px] font-semibold">{r.label}</text>
+                  <text x={x(0)} y={y0 + 12} className="fill-faint text-[9.5px]">{r.sub}</text>
                   {STREAMS.map((s, si) => {
                     const ids = Array.from({ length: PER }, (_, n) => s + (n + 1));
                     const done = Math.max(...ids.map((id) => d[id].at)), y = y0 + 34 + si * 18;
@@ -84,11 +84,11 @@ export function HolBlocking() {
                         <motion.rect x={x(0)} y={y - 4} height={8} rx={4} fill={SC[s]} fillOpacity={0.18} animate={{ width: x(done) - x(0) }} transition={{ duration: 0.4 }} />
                         {ids.map((id) => { const p = d[id]; return (
                           <g key={id}>
-                            {p.at > p.arrive && <motion.line x1={x(p.arrive)} y1={y} y2={y} stroke="#ff6b6b" strokeWidth={3} animate={{ x2: x(p.at) }} transition={{ duration: 0.4 }} />}
-                            <motion.circle r={3.5} cy={y} fill={id === lost ? "#ff6b6b" : SC[s]} animate={{ cx: x(p.at) }} transition={{ duration: 0.4 }} />
+                            {p.at > p.arrive && <motion.line x1={x(p.arrive)} y1={y} y2={y} stroke="var(--color-bad)" strokeWidth={3} animate={{ x2: x(p.at) }} transition={{ duration: 0.4 }} />}
+                            <motion.circle r={3.5} cy={y} fill={id === lost ? "var(--color-bad)" : SC[s]} animate={{ cx: x(p.at) }} transition={{ duration: 0.4 }} />
                           </g>
                         ); })}
-                        <motion.text y={y + 4} className="fill-[#9096ad] font-mono text-[9.5px]" animate={{ x: x(done) + 7 }} transition={{ duration: 0.4 }}>done {done}</motion.text>
+                        <motion.text y={y + 4} className="fill-mute font-mono text-[9.5px]" animate={{ x: x(done) + 7 }} transition={{ duration: 0.4 }}>done {done}</motion.text>
                       </g>
                     );
                   })}
@@ -156,29 +156,29 @@ export function PushCompare() {
         </div>
         <div className="overflow-x-auto rounded-xl border border-line bg-bg p-2">
           <svg viewBox={`0 0 ${W} ${ms.length * 42 + 52}`} style={{ width: "100%", minWidth: 520 }} role="img" aria-label="Event delivery timeline per push technique">
-            {[0, 15, 30, 45, 60].map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={10} y2={ms.length * 42 + 36} stroke="#1c2030" /><text x={x(t)} y={ms.length * 42 + 48} textAnchor="middle" className="fill-[#5d637c] text-[9px]">{t} s</text></g>)}
-            <text x={6} y={26} className="fill-[#c8f547] text-[10.5px] font-semibold">Server events</text>
-            {EVENTS.map((e) => e <= now && <motion.path key={e} initial={{ scale: 0 }} animate={{ scale: 1 }} d={`M${x(e)} 16 l5 9 h-10z`} fill="#c8f547" />)}
+            {[0, 15, 30, 45, 60].map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={10} y2={ms.length * 42 + 36} stroke="var(--color-panel2)" /><text x={x(t)} y={ms.length * 42 + 48} textAnchor="middle" className="fill-faint text-[9px]">{t} s</text></g>)}
+            <text x={6} y={26} className="fill-accent text-[10.5px] font-semibold">Server events</text>
+            {EVENTS.map((e) => e <= now && <motion.path key={e} initial={{ scale: 0 }} animate={{ scale: 1 }} d={`M${x(e)} 16 l5 9 h-10z`} fill="var(--color-lime)" />)}
             {ms.map((m, i) => {
               const y = 58 + i * 42;
               const done = m.deliveries.filter((d) => d.at <= now), reqs = m.requests.filter((r) => r <= now);
               const avg = m.deliveries.reduce((a, d) => a + (d.at - d.ev), 0) / m.deliveries.length;
               return (
                 <g key={m.key}>
-                  <text x={6} y={y + 3} className="fill-[#e9ebf4] text-[10.5px] font-semibold">{m.name}</text>
-                  <text x={6} y={y + 15} className="fill-[#5d637c] text-[8.5px]">avg {avg < 1 ? `${Math.round(avg * 1000)} ms` : `${avg.toFixed(1)} s`} · {m.requests.length} req{m.key === "sse" || m.key === "ws" ? " (1 connection)" : ""}</text>
-                  <line x1={x(0)} x2={x(DUR)} y1={y} y2={y} stroke="#262b3d" />
-                  {reqs.map((r, k) => <line key={k} x1={x(r)} x2={x(r)} y1={y - 7} y2={y + 7} stroke="#4a5170" strokeWidth={1.2} />)}
+                  <text x={6} y={y + 3} className="fill-text text-[10.5px] font-semibold">{m.name}</text>
+                  <text x={6} y={y + 15} className="fill-faint text-[8.5px]">avg {avg < 1 ? `${Math.round(avg * 1000)} ms` : `${avg.toFixed(1)} s`} · {m.requests.length} req{m.key === "sse" || m.key === "ws" ? " (1 connection)" : ""}</text>
+                  <line x1={x(0)} x2={x(DUR)} y1={y} y2={y} stroke="var(--color-line2)" />
+                  {reqs.map((r, k) => <line key={k} x1={x(r)} x2={x(r)} y1={y - 7} y2={y + 7} stroke="var(--color-line2)" strokeWidth={1.2} />)}
                   {done.map((d) => (
                     <g key={d.ev}>
-                      <line x1={x(d.ev)} x2={x(d.at)} y1={y} y2={y} stroke={d.at - d.ev > 1 ? "#ff6b6b" : "#4fd1c5"} strokeWidth={2} />
-                      <circle cx={x(d.at)} cy={y} r={3.5} fill={d.at - d.ev > 1 ? "#ff6b6b" : "#4fd1c5"} />
+                      <line x1={x(d.ev)} x2={x(d.at)} y1={y} y2={y} stroke={d.at - d.ev > 1 ? "var(--color-bad)" : "var(--color-dsa)"} strokeWidth={2} />
+                      <circle cx={x(d.at)} cy={y} r={3.5} fill={d.at - d.ev > 1 ? "var(--color-bad)" : "var(--color-dsa)"} />
                     </g>
                   ))}
                 </g>
               );
             })}
-            <line x1={x(now)} x2={x(now)} y1={8} y2={ms.length * 42 + 36} stroke="#c8f547" strokeOpacity={0.5} />
+            <line x1={x(now)} x2={x(now)} y1={8} y2={ms.length * 42 + 36} stroke="var(--color-lime)" strokeOpacity={0.5} />
           </svg>
         </div>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">

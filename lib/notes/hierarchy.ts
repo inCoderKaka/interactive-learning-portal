@@ -9,13 +9,14 @@ const ORDER = new Map(TOPICS.map((t, i) => [t.id, i]));
 export interface PageInfo { topic: string | null; label: string; kind: "article" | "problem" | "design" | "page" }
 
 const PAGES: Record<string, string> = {
-  "/": "Today", "/roadmap": "Roadmap", "/learn": "Learn map", "/review": "Review", "/play": "Play",
-  "/mock": "Mock interviews", "/progress": "Progress", "/settings": "Settings", "/notes": "Notes", "/feedback": "Feedback",
+  "/": "Today", "/roadmap": "Roadmap", "/learn": "Learn journey", "/review": "Review", "/play": "Play",
+  "/mock": "Mock interviews", "/progress": "Progress", "/settings": "Settings", "/learn/settings": "Learn settings", "/career/settings": "Career settings", "/career/journey": "Career journey", "/notes": "Notes", "/feedback": "Feedback",
 };
 
 /** Resolve a route to its topic and a human label. */
 export function pageInfo(path: string): PageInfo {
-  const [, seg, id] = path.split("?")[0].split("/");
+  const [, seg, id] = path.split("?")[0].split("/"), own = PAGES[path.split("?")[0]];
+  if (own) return { topic: null, label: own, kind: "page" };
   if (seg === "learn" && id) { const t = topicById.get(id); return { topic: t?.id ?? null, label: t?.title ?? id, kind: "article" }; }
   if (seg === "problem" && id) { const p = problemById.get(id); return { topic: p?.topic ?? null, label: p?.title ?? id, kind: "problem" }; }
   if (seg === "design" && id) { const d = designById.get(id); return { topic: d?.topic ?? null, label: d?.title ?? id, kind: "design" }; }

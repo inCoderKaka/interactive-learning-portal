@@ -36,7 +36,7 @@ function chunkText(text: string, size: number, overlap: number, strat: Strat): [
   if (strat === "recursive") return out.flatMap(([s, e]) => (e - s > size ? chunkText(text.slice(s, e), size, 0, "sentence").map(([a, b]) => [a + s, b + s] as [number, number]) : [[s, e] as [number, number]]));
   return out;
 }
-const CH_COLORS = ["#b794f4", "#4fd1c5", "#ffb454", "#7aa7ff", "#ff8fb3", "#c8f547"];
+const CH_COLORS = ["var(--color-ai)", "var(--color-dsa)", "var(--color-lld)", "var(--color-hld)", "var(--color-craft)", "var(--color-lime)"];
 function Chunking() {
   const [size, setSize] = useState(220);
   const [overlap, setOverlap] = useState(0);
@@ -153,9 +153,9 @@ function Retrieval() {
       <Chips value={qi} onChange={setQi} options={QUERIES.map((x, k) => ({ id: k, label: `“${x.q}”` }))} />
       <p className="mt-3 text-[13px] text-mute">{Q.note}</p>
       <div className="mt-3 grid gap-3 md:grid-cols-3">
-        {col("BM25 · keywords", b, (v) => v.toFixed(2), "#ffb454")}
+        {col("BM25 · keywords", b, (v) => v.toFixed(2), "var(--color-lld)")}
         {col("Embeddings · meaning", s, (v) => v.toFixed(2), AI)}
-        {col("Hybrid · RRF", h, (v) => (v * 1000).toFixed(1), "#c8f547")}
+        {col("Hybrid · RRF", h, (v) => (v * 1000).toFixed(1), "var(--color-lime)")}
       </div>
       <p className="mt-3 text-[11.5px] text-faint">RRF score = Σ 1 / (60 + rank) across the two lists. The embedding search here is a toy that maps words to concepts; real ones learn this from data.</p>
     </Frame>
@@ -209,9 +209,9 @@ function Hnsw() {
     <div key={L} className={cn("rounded-xl border bg-bg p-2 transition", st.L === L ? "border-ai/60" : "border-line opacity-70")}>
       <div className="mb-1 flex justify-between px-1 text-[10.5px] uppercase tracking-wider"><span style={{ color: st.L === L ? AI : undefined }} className="text-faint">Layer {L}</span><span className="text-faint">{g.members(L).length} nodes</span></div>
       <svg viewBox="0 0 100 100" className="w-full cursor-crosshair" onClick={(e) => { const r = (e.target as SVGElement).closest("svg")!.getBoundingClientRect(); setQ({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }); }} role="img" aria-label={`HNSW layer ${L}`}>
-        {g.edges[L].map(([a, b]) => <line key={`${a}-${b}`} x1={g.pts[a].x} y1={g.pts[a].y} x2={g.pts[b].x} y2={g.pts[b].y} stroke="#2a2f44" strokeWidth={0.6} />)}
-        {g.members(L).map((p) => <circle key={p.i} cx={p.x} cy={p.y} r={p.i === st.at && st.L === L ? 3.4 : 2.2} fill={p.i === st.at && st.L === L ? "#c8f547" : done && p.i === truth && L === 0 ? "#5be49b" : st.visited.includes(p.i) ? AI : "#5d637c"} />)}
-        <path d={`M${q.x - 3},${q.y} L${q.x + 3},${q.y} M${q.x},${q.y - 3} L${q.x},${q.y + 3}`} stroke="#ff8fb3" strokeWidth={1.2} />
+        {g.edges[L].map(([a, b]) => <line key={`${a}-${b}`} x1={g.pts[a].x} y1={g.pts[a].y} x2={g.pts[b].x} y2={g.pts[b].y} stroke="var(--color-line2)" strokeWidth={0.6} />)}
+        {g.members(L).map((p) => <circle key={p.i} cx={p.x} cy={p.y} r={p.i === st.at && st.L === L ? 3.4 : 2.2} fill={p.i === st.at && st.L === L ? "var(--color-lime)" : done && p.i === truth && L === 0 ? "var(--color-ok)" : st.visited.includes(p.i) ? AI : "var(--color-faint)"} />)}
+        <path d={`M${q.x - 3},${q.y} L${q.x + 3},${q.y} M${q.x},${q.y - 3} L${q.x},${q.y + 3}`} stroke="var(--color-craft)" strokeWidth={1.2} />
       </svg>
     </div>
   );
@@ -273,7 +273,7 @@ function ReactAgent() {
   const steps = trace.slice(0, n).filter((l) => l.k === "action").length;
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" }); }, [n]);
-  const BADGE: Record<Line["k"], { label: string; c: string }> = { thought: { label: "Thought", c: AI }, action: { label: "Action", c: "#ffb454" }, obs: { label: "Observation", c: "#4fd1c5" }, answer: { label: "Answer", c: "#c8f547" }, error: { label: "Error", c: "#ff6b6b" } };
+  const BADGE: Record<Line["k"], { label: string; c: string }> = { thought: { label: "Thought", c: AI }, action: { label: "Action", c: "var(--color-lld)" }, obs: { label: "Observation", c: "var(--color-dsa)" }, answer: { label: "Answer", c: "var(--color-lime)" }, error: { label: "Error", c: "var(--color-bad)" } };
   const drive = () => [
     { say: "The user asks: what's the weather, in Fahrenheit, in the city that hosted the 2024 Olympics? No single tool answers that. The agent loops: think, act, observe.", act: () => { setFail(false); setN(1); } },
     { say: "It searches for the host city and observes: Paris.", act: () => setN(3), settle: 300 },
@@ -292,12 +292,12 @@ function ReactAgent() {
       </div>
       <div className="mt-4 grid gap-4 md:grid-cols-[220px_1fr]">
         <svg viewBox="0 0 220 220" className="mx-auto w-full max-w-[240px]" role="img" aria-label="Agent loop">
-          <motion.circle cx={110} cy={60} r={36} fill="#10121a" stroke={AI} animate={{ strokeWidth: cur.k === "thought" || cur.k === "answer" ? 3 : 1.4 }} />
+          <motion.circle cx={110} cy={60} r={36} fill="var(--color-panel)" stroke={AI} animate={{ strokeWidth: cur.k === "thought" || cur.k === "answer" ? 3 : 1.4 }} />
           <text x={110} y={58} textAnchor="middle" className="fill-text text-[12px] font-semibold">LLM</text>
           <text x={110} y={73} textAnchor="middle" className="fill-faint text-[9px]">reason · decide</text>
           {TOOLS.map((t, i) => { const x = 40 + i * 70, on = cur.k !== "thought" && cur.k !== "answer" && trace.slice(0, n).filter((l) => l.tool).at(-1)?.tool === t; return (
-            <g key={t}><motion.line x1={110} y1={96} x2={x} y2={160} stroke={on ? "#ffb454" : "#2a2f44"} strokeWidth={on ? 2 : 1} strokeDasharray={on ? undefined : "3 3"} />
-              <motion.rect x={x - 30} y={160} width={60} height={30} rx={8} fill="#10121a" animate={{ stroke: on ? (cur.k === "error" ? "#ff6b6b" : "#ffb454") : "#2a2f44" }} strokeWidth={1.6} />
+            <g key={t}><motion.line x1={110} y1={96} x2={x} y2={160} stroke={on ? "var(--color-lld)" : "var(--color-line2)"} strokeWidth={on ? 2 : 1} strokeDasharray={on ? undefined : "3 3"} />
+              <motion.rect x={x - 30} y={160} width={60} height={30} rx={8} fill="var(--color-panel)" animate={{ stroke: on ? (cur.k === "error" ? "var(--color-bad)" : "var(--color-lld)") : "var(--color-line2)" }} strokeWidth={1.6} />
               <text x={x} y={179} textAnchor="middle" className="fill-mute font-mono text-[10px]">{t}</text></g>); })}
           <text x={110} y={212} textAnchor="middle" className="fill-faint text-[9px]">observations flow back into context</text>
         </svg>
@@ -342,7 +342,7 @@ function McpHandshake() {
             {MCP.map((x, i) => (
               <button key={i} onClick={() => setK(i)} className={cn("relative block w-full py-1 text-left", i > k && "opacity-30")}>
                 <div className={cn("mx-[25%] flex items-center", x.from === "server" && "flex-row-reverse")}>
-                  <motion.div className="h-[2px] flex-1 rounded" animate={{ background: i === k ? "#c8f547" : x.from === "client" ? "#7aa7ff" : "#b794f4" }} />
+                  <motion.div className="h-[2px] flex-1 rounded" animate={{ background: i === k ? "var(--color-lime)" : x.from === "client" ? "var(--color-hld)" : "var(--color-ai)" }} />
                   <span className={cn("text-[9px]", i === k ? "text-accent" : "text-faint")}>{x.from === "client" ? "▶" : "◀"}</span>
                 </div>
                 <div className={cn("mt-0.5 text-center font-mono text-[10.5px]", i === k ? "text-accent" : "text-mute")}>{x.label}</div>
@@ -392,13 +392,13 @@ function Clip() {
             <thead><tr><th />{CAPS.map((c) => <th key={c} className="w-20 pb-1 align-bottom text-[10.5px] font-medium leading-tight text-faint">{c.replace("a photo of ", "")}</th>)}</tr></thead>
             <tbody>{IMGS.map((im, i) => (
               <tr key={im.n}><th className="pr-1"><button onClick={() => setPickI(i)} className={cn("grid h-11 w-11 place-items-center rounded-xl border text-2xl", pickI === i ? "border-accent bg-accent/10" : "border-line bg-bg")} aria-label={im.n}>{im.e}</button></th>
-                {sim[i].map((v, j) => <td key={j}><motion.div animate={{ backgroundColor: `color-mix(in srgb, #b794f4 ${Math.round(Math.max(0, Math.min(1, v)) * 100)}%, #10121a)` }} className={cn("num grid h-11 w-20 place-items-center rounded-lg border font-mono text-[12px]", i === j ? "border-ai/50" : "border-line")}>{v.toFixed(2)}</motion.div></td>)}</tr>
+                {sim[i].map((v, j) => <td key={j}><motion.div animate={{ backgroundColor: `color-mix(in srgb, var(--color-ai) ${Math.round(Math.max(0, Math.min(1, v)) * 100)}%, var(--color-panel))` }} className={cn("num grid h-11 w-20 place-items-center rounded-lg border font-mono text-[12px]", i === j ? "border-ai/50" : "border-line")}>{v.toFixed(2)}</motion.div></td>)}</tr>
             ))}</tbody>
           </table>
         </div>
         <div className="rounded-xl border border-line bg-bg p-3">
           <div className="text-[11px] uppercase tracking-wider text-faint">Zero-shot: what is {IMGS[pickI].e}?</div>
-          <div className="mt-2 space-y-1.5">{CAPS.map((c, j) => <div key={c} className="flex items-center gap-2 text-[12px]"><span className="w-12 truncate">{c.split(" ").at(-1)}</span><div className="h-1.5 flex-1 rounded-full bg-[#1d2132]"><motion.div className="h-full rounded-full" style={{ background: j === best ? "#c8f547" : AI }} animate={{ width: pct(probs[j]) }} /></div><span className="num w-10 text-right text-mute">{pct(probs[j])}</span></div>)}</div>
+          <div className="mt-2 space-y-1.5">{CAPS.map((c, j) => <div key={c} className="flex items-center gap-2 text-[12px]"><span className="w-12 truncate">{c.split(" ").at(-1)}</span><div className="h-1.5 flex-1 rounded-full bg-track"><motion.div className="h-full rounded-full" style={{ background: j === best ? "var(--color-lime)" : AI }} animate={{ width: pct(probs[j]) }} /></div><span className="num w-10 text-right text-mute">{pct(probs[j])}</span></div>)}</div>
           <div className="mt-2 text-[12px]">Prediction: <span className={cn("font-semibold", IMGS[pickI].n === CAPS[best].split(" ").at(-1) ? "text-ok" : "text-bad")}>{CAPS[best].split(" ").at(-1)}</span></div>
         </div>
       </div>
@@ -498,7 +498,7 @@ function Vram() {
   const kv = K * ctxK * users;
   const total = (M + kv + act) * 1.1;
   const gpus = Math.ceil(total / 80);
-  const parts = [{ k: "Weights", v: M, c: AI }, { k: "KV cache", v: kv, c: "#ffb454" }, { k: "Activations", v: act, c: "#4fd1c5" }, { k: "10% reserve", v: total - (M + kv + act), c: "#5d637c" }];
+  const parts = [{ k: "Weights", v: M, c: AI }, { k: "KV cache", v: kv, c: "var(--color-lld)" }, { k: "Activations", v: act, c: "var(--color-dsa)" }, { k: "10% reserve", v: total - (M + kv + act), c: "var(--color-faint)" }];
   const drive = () => [
     { say: "The worked example: a 13 billion parameter model in FP16 needs 26 gigabytes just for weights. Twenty concurrent users with 52 thousand token contexts each.", act: () => { setMid("13"); setBytes(2); setCtxK(52); setUsers(20); setAct(4); } },
     { say: "The KV cache costs about 0.8 gigabytes per thousand tokens per user, so it comes to about 850 gigabytes, over thirty times the weights. With the 10 percent reserve that's close to a terabyte: thirteen 80-gigabyte GPUs.", settle: 200 },
@@ -518,7 +518,7 @@ function Vram() {
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat k="Weights" v={`${M.toFixed(1)} GB`} tone={AI} sub={`${m.p}B × ${bytes} bytes`} />
         <Stat k="KV / 1K tokens" v={`${K.toFixed(2)} GB`} sub={`2 × ${m.layers} layers × ${m.hidden}${m.gqa > 1 ? ` ÷ ${m.gqa}` : ""} × 2 B`} />
-        <Stat k="Total VRAM" v={`${total.toFixed(0)} GB`} tone="#c8f547" />
+        <Stat k="Total VRAM" v={`${total.toFixed(0)} GB`} tone="var(--color-lime)" />
         <Stat k="80 GB GPUs" v={gpus} tone={gpus > 8 ? "var(--color-warn)" : undefined} sub={gpus > 8 ? "more than one 8-GPU node" : "fits one node"} />
       </div>
     </Frame>
@@ -554,12 +554,12 @@ function Rlhf() {
       <div className="mt-3 grid gap-3 sm:grid-cols-2"><Slider label="Reward r(A)" value={ra} min={-3} max={3} step={0.1} onChange={setRa} fmt={(v) => v.toFixed(1)} /><Slider label="Reward r(B)" value={rb} min={-3} max={3} step={0.1} onChange={setRb} fmt={(v) => v.toFixed(1)} /></div>
       <div className="mt-3 grid gap-3 md:grid-cols-[1fr_220px]">
         <svg viewBox="0 0 320 140" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Sigmoid of reward difference">
-          <line x1={20} x2={300} y1={Y(0.5)} y2={Y(0.5)} stroke="#1f2333" /><line x1={X(0)} x2={X(0)} y1={15} y2={125} stroke="#1f2333" />
+          <line x1={20} x2={300} y1={Y(0.5)} y2={Y(0.5)} stroke="var(--color-track)" /><line x1={X(0)} x2={X(0)} y1={15} y2={125} stroke="var(--color-track)" />
           <path d={curve} fill="none" stroke={AI} strokeWidth={2} />
-          <motion.circle animate={{ cx: X(Math.max(-6, Math.min(6, ra - rb))), cy: Y(p) }} r={5} fill="#c8f547" />
+          <motion.circle animate={{ cx: X(Math.max(-6, Math.min(6, ra - rb))), cy: Y(p) }} r={5} fill="var(--color-lime)" />
           <text x={300} y={136} textAnchor="end" className="fill-faint text-[9px]">r(A) − r(B)</text><text x={24} y={22} className="fill-faint text-[9px]">P(A ≻ B)</text>
         </svg>
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-1"><Stat k="P(A ≻ B)" v={pct(p)} tone={AI} /><Stat k="Loss −log σ(r_w − r_l)" v={loss.toFixed(2)} tone={loss > 1 ? "var(--color-bad)" : "#c8f547"} /></div>
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-1"><Stat k="P(A ≻ B)" v={pct(p)} tone={AI} /><Stat k="Loss −log σ(r_w − r_l)" v={loss.toFixed(2)} tone={loss > 1 ? "var(--color-bad)" : "var(--color-lime)"} /></div>
       </div>
     </Frame>
   );
@@ -619,7 +619,7 @@ function PromptSurgery() {
           const on = !!picked[t];
           return (
             <button key={t} onClick={() => !shown && setPicked((p) => ({ ...p, [t]: !p[t] }))} className={cn("flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-[12.5px] transition",
-              !shown && (on ? "border-ai/60 bg-ai/10" : "border-line hover:border-[#3a4160]"), shown && ok && "border-ok/50 bg-ok/10", shown && !ok && on && "border-bad/50 bg-bad/10", shown && !ok && !on && "border-line opacity-50")}>
+              !shown && (on ? "border-ai/60 bg-ai/10" : "border-line hover:border-line2"), shown && ok && "border-ok/50 bg-ok/10", shown && !ok && on && "border-bad/50 bg-bad/10", shown && !ok && !on && "border-line opacity-50")}>
               <span className={cn("grid h-4 w-4 shrink-0 place-items-center rounded border", on ? "border-ai bg-ai text-ink" : "border-line")}>{on && <Check size={11} />}</span>{t}
               {shown && (ok ? <Check size={13} className="ml-auto text-ok" /> : <X size={13} className="ml-auto text-faint" />)}
             </button>
@@ -638,8 +638,8 @@ function PromptSurgery() {
 // ---------- Chinchilla scaling ----------
 
 const RUNS = [
-  { n: "GPT-3", p: 175e9, d: 300e9, c: "#ff8fb3" }, { n: "Gopher", p: 280e9, d: 300e9, c: "#ffb454" }, { n: "Chinchilla", p: 70e9, d: 1.4e12, c: "#c8f547" },
-  { n: "Llama 3 8B", p: 8e9, d: 15e12, c: "#4fd1c5" },
+  { n: "GPT-3", p: 175e9, d: 300e9, c: "var(--color-craft)" }, { n: "Gopher", p: 280e9, d: 300e9, c: "var(--color-lld)" }, { n: "Chinchilla", p: 70e9, d: 1.4e12, c: "var(--color-lime)" },
+  { n: "Llama 3 8B", p: 8e9, d: 15e12, c: "var(--color-dsa)" },
 ];
 function Scaling() {
   const [logC, setLogC] = useState(23.5);
@@ -657,7 +657,7 @@ function Scaling() {
       <Slider label="Training compute C (FLOPs)" value={logC} min={20} max={26} step={0.05} onChange={setLogC} fmt={(v) => `10^${v.toFixed(1)}`} />
       <div className="mt-4 grid gap-4 md:grid-cols-[1fr_220px]">
         <svg viewBox="0 0 330 200" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Parameters versus tokens">
-          <line x1={lx(1e8)} y1={ly(1e9 * 20)} x2={lx(1e13)} y2={ly(1e13 * 20)} stroke="#c8f547" strokeDasharray="5 4" opacity={0.7} />
+          <line x1={lx(1e8)} y1={ly(1e9 * 20)} x2={lx(1e13)} y2={ly(1e13 * 20)} stroke="var(--color-lime)" strokeDasharray="5 4" opacity={0.7} />
           {[1e8, 1e9, 1e10, 1e11, 1e12].map((v) => <text key={v} x={lx(v)} y={192} textAnchor="middle" className="fill-faint font-mono text-[9px]">{fmtBig(v)}</text>)}
           {[1e10, 1e11, 1e12, 1e13].map((v) => <text key={v} x={6} y={ly(v) + 3} className="fill-faint font-mono text-[9px]">{fmtBig(v)}</text>)}
           {RUNS.map((r) => <g key={r.n}><circle cx={lx(r.p)} cy={ly(r.d)} r={4.5} fill={r.c} /><text x={lx(r.p) + 7} y={ly(r.d) + 3} className="text-[10px]" fill={r.c}>{r.n}</text></g>)}
@@ -666,7 +666,7 @@ function Scaling() {
         </svg>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
           <Stat k="Optimal parameters" v={fmtBig(N)} tone={AI} />
-          <Stat k="Optimal tokens" v={fmtBig(D)} tone="#c8f547" />
+          <Stat k="Optimal tokens" v={fmtBig(D)} tone="var(--color-lime)" />
           <Stat k="Tokens per parameter" v="≈ 20" sub="Chinchilla rule of thumb" />
         </div>
       </div>

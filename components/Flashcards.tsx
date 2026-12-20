@@ -27,7 +27,7 @@ function FlipCard({ card, flip, onFlip }: { card: Card; flip: boolean; onFlip: (
       <motion.div animate={{ rotateX: flip ? 180 : 0 }} transition={{ type: "spring", stiffness: 180, damping: 20 }} className="grid min-h-[170px] rounded-2xl border border-line bg-panel2" style={{ transformStyle: "preserve-3d" }}>
         <div className={face} style={{ backfaceVisibility: "hidden" }}>
           <div className="text-center text-[15px] font-medium leading-snug">
-            {kind && <span className="mb-2 block text-[10.5px] font-semibold uppercase tracking-wider" style={{ color: KIND[kind].color }}>{KIND[kind].label}</span>}
+            {kind && <span className="mb-2 block text-[10.5px] font-semibold " style={{ color: KIND[kind].color }}>{KIND[kind].label}</span>}
             {front}
             <div className="mt-3 text-[11.5px] font-normal text-faint">say the answer out loud, then tap</div>
           </div>
@@ -140,7 +140,7 @@ export function FlashDeck({ topics, started }: { topics: Topic[]; started?: Read
         </select>
         {started && (
           <label className="ml-auto flex cursor-pointer select-none items-center gap-2 text-[12.5px] text-mute">
-            <input type="checkbox" checked={mine} onChange={(e) => { setMine(e.target.checked); setTopic("all"); reset(); }} className="accent-[var(--color-accent)]" />
+            <input type="checkbox" checked={mine} onChange={(e) => { setMine(e.target.checked); setTopic("all"); reset(); }} className="accent-accent" />
             Started topics only
           </label>
         )}
