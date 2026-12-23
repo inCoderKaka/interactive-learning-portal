@@ -31,6 +31,7 @@ export const CATALOGUE: Record<Kind, Choice[]> = {
     { id: "typewriter", name: "Typewriter", hint: "Your page comes out of a typewriter as visitors scroll, and at the end they can type you a letter." },
     { id: "planets", name: "Planets", hint: "Your projects as planets around a star. Visitors fly to one to read about it. By day the sky is an engraved star atlas." },
     { id: "journey", name: "Journey", hint: "Your career as one walk up a mountain, from your first job in the valley to the summit. The drawn you does the walking." },
+    { id: "room", name: "The room", hint: "A 3D room: projects on a board, jobs as badges, and a working old computer on the desk. The lamp and the radio work, too." },
   ],
   "portfolio-palette": [
     { id: "cobalt", name: "Cobalt", swatch: ["#3d63dd"] }, { id: "pine", name: "Pine", swatch: ["#2f7d6d"] }, { id: "clay", name: "Clay", swatch: ["#b4532a"] },

@@ -17,6 +17,7 @@
   {"kind":"portfolio-design","id":"typewriter","enabled":false,"is_default":false,"plan":null},
   {"kind":"portfolio-design","id":"planets","enabled":false,"is_default":false,"plan":null},
   {"kind":"portfolio-design","id":"journey","enabled":false,"is_default":false,"plan":null},
+  {"kind":"portfolio-design","id":"room","enabled":false,"is_default":false,"plan":null},
   {"kind":"portfolio-palette","id":"cobalt","enabled":true,"is_default":true,"plan":null},
   {"kind":"portfolio-palette","id":"pine","enabled":true,"is_default":false,"plan":null},
   {"kind":"portfolio-palette","id":"clay","enabled":true,"is_default":false,"plan":null},

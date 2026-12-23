@@ -30,7 +30,7 @@ export interface PItem {
 export type SectionKind = "about" | "highlights" | "experience" | "projects" | "skills" | "education" | "certifications" | "links" | "custom";
 export interface PSection { id: string; kind: SectionKind; title: string; items: PItem[]; subsections: PSection[]; hidden?: boolean }
 
-export type Layout = "split" | "column" | "editorial" | "gallery" | "doors" | "folders" | "computer" | "meet" | "typewriter" | "planets" | "journey";
+export type Layout = "split" | "column" | "editorial" | "gallery" | "doors" | "folders" | "computer" | "meet" | "typewriter" | "planets" | "journey" | "room";
 export type Typography = "default" | "editorial" | "terminal" | "poster" | "airy";
 export type Ambience = "none" | "mesh" | "code-rain" | "snow" | "starfield" | "solar";
 export const CAT_BEHAVIOURS = ["walk", "sit", "loaf", "look", "groom", "sniff", "swish", "pounce", "scratch", "knead", "yawn", "sleep"] as const;
