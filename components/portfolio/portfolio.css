@@ -82,7 +82,7 @@ a:hover > .pf-arrow, .pf-row:hover .pf-arrow { transform: translate(2px, -2px); 
 .pf-dots i.on { background: var(--accent); }
 .pf-check { color: var(--accent); font-size: 12px; flex-shrink: 0; }
 
-.pf-about p + p { margin-top: 14px; }
+.pf-about > * + * { margin-top: 14px; }
 .pf-about { color: var(--muted); max-width: 62ch; font-size: 1.03em; }
 .pf-about strong, .pf-about b { color: var(--fg); font-weight: 560; }
 
@@ -195,8 +195,10 @@ a:hover > .pf-arrow, .pf-row:hover .pf-arrow { transform: translate(2px, -2px); 
 @media (prefers-reduced-motion: reduce) { .pf *, .pf *::before { transition: none !important; animation: none !important; } }
 .pf[data-motion="off"] *, .pf[data-motion="off"] *::before { transition: none !important; animation: none !important; }
 
+.pf-onpaper { display: none; } /* a link can't be clicked on paper, so the address is written out there */
 /* print: a clean one-pager from "Save as PDF" */
 @media print {
+  .pf-onpaper { display: inline; }
   .pf { --bg: #fff; --fg: #111; --muted: #444; --faint: #777; --line: #ddd; --card: #fff; --soft: #fff; font-size: 11.5pt; }
   .pf-toggle, .pf-nav, .pf-footer, .pf-more summary { display: none !important; }
   .pf-more ul { display: grid !important; }

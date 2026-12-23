@@ -8,7 +8,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, GitBranch, History, Laptop, Link2, Redo2, RefreshCw, Smartphone, Target, Undo2 } from "lucide-react";
 import { KeywordGuide } from "@/components/career/KeywordGuide";
 import { initDocs, useDocs, useVersions } from "@/lib/career/docs";
-import { normalize, type Layout, type PortfolioContent, type Typography } from "@/lib/portfolio/model";
+import { countItems, normalize, type Layout, type PortfolioContent, type Typography } from "@/lib/portfolio/model";
+import { hello } from "@/lib/portfolio/hello";
+import { SAMPLE } from "@/lib/portfolio/sample";
 import { setTheme } from "@/lib/portfolio/edit";
 import { applyVerified } from "@/lib/portfolio/verify";
 import { useProfile } from "@/lib/profile/useProfile";
@@ -20,6 +22,7 @@ import { CATALOGUE } from "@/lib/looks/catalogue";
 import { PortfolioView } from "./View";
 import { ContentPanel } from "./ContentPanel";
 import { CatOptions } from "./CatOptions";
+import { PersonOptions, WITH_PERSON } from "./PersonOptions";
 import { AMBIENCES } from "./Ambience";
 import { AddSourcePanel, ChatPanel, StatsPanel, SummaryPanel } from "./AiPanels";
 import { BaseUpdatesPanel, openPanel, ProfileUpdatesPanel, SharePanel, useBaseChanges, useProfileUpdates, VariantsPanel, VersionsPanel } from "./Panels";
@@ -32,7 +35,11 @@ const TYPES: { id: Typography; name: string; hint: string }[] = [
   { id: "airy", name: "Airy", hint: "Light and spacious" },
 ];
 
-function LayoutCards({ c, value, onPick, big }: { c: PortfolioContent; value: Layout | null; onPick: (l: Layout) => void; big?: boolean }) {
+/** designs that hide sections until a visitor opens them: the editor shows all of them at once */
+const LAID_OPEN = new Set<Layout>(["doors", "folders", "computer", "meet", "planets", "journey", "room"]);
+
+function LayoutCards({ c: own, value, onPick, big }: { c: PortfolioContent; value: Layout | null; onPick: (l: Layout) => void; big?: boolean }) {
+  const c = countItems(own) ? own : { ...SAMPLE, theme: { ...own.theme, person: own.theme.person ?? SAMPLE.theme.person } }; // nothing written yet: show the sample person instead of the same empty page in every card
   const offered = useChoices("portfolio-design", value) as { id: Layout; name: string; hint?: string; on: boolean }[];
   return (
     <div className={cn("grid gap-3", big ? "sm:grid-cols-2" : "grid-cols-2")}>
@@ -58,6 +65,7 @@ function DesignPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioConten
   return (
     <div className="grid gap-4">
       <div className={row}><div className="eyebrow">Layout</div><LayoutCards c={c} value={t.layout} onPick={(layout) => th({ layout })} /><Link href="/design/portfolio" target="_blank" className="text-[12px] text-faint hover:text-mute">Compare all layouts side by side ↗</Link></div>
+      {t.layout && WITH_PERSON.has(t.layout) && <div className={row}><div className="eyebrow">You, drawn</div><PersonOptions value={t.person} accent={t.accent} set={(person) => th({ person })} hello={t.layout === "meet" ? { value: t.hello ?? "", auto: hello({ ...c, theme: { ...t, hello: undefined } }), set: (x) => th({ hello: x || undefined }) } : undefined} /></div>}
       <div className={row}>
         <div className="eyebrow">Light or dark</div>
         <div className="flex gap-1.5">{(["system", "light", "dark"] as const).map((m) => <button key={m} onClick={() => th({ mode: m })} aria-pressed={t.mode === m} className={cn("rounded-lg border px-3 py-1.5 text-[13px] capitalize", t.mode === m ? "border-accent/60 bg-accent/10" : "border-line text-mute hover:text-text")}>{m === "system" ? "Visitor's device" : m}</button>)}</div>
@@ -215,7 +223,7 @@ export function PortfolioEditor({ id }: { id: string }) {
             <div className="inline-flex rounded-lg border border-line p-0.5">
               {([["desktop", Laptop], ["phone", Smartphone]] as const).map(([d, I]) => <button key={d} onClick={() => setDevice(d)} aria-pressed={device === d} className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5 capitalize", device === d ? "bg-panel2 text-text" : "hover:text-text")}><I size={13} />{d}</button>)}
             </div>
-            <span className="text-faint">This is exactly what visitors see{device === "desktop" && zoom < 1 ? ` (shown at ${Math.round(zoom * 100)}%)` : ""}.</span>
+            <span className="text-faint">{draft.theme.layout && LAID_OPEN.has(draft.theme.layout) ? "Every section lies open here so that you can edit it" : "This is exactly what visitors see"}{device === "desktop" && zoom < 1 ? ` (shown at ${Math.round(zoom * 100)}%)` : ""}.</span>
           </div>
           <div ref={box} className="h-[calc(100dvh-11rem)] overflow-hidden rounded-xl border border-line bg-black/20">
             {device === "phone" ? (
@@ -264,7 +272,7 @@ export function PortfolioEditor({ id }: { id: string }) {
         <div className="fixed inset-0 z-[60] overflow-y-auto bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Pick a layout">
           <div className="card mx-auto mt-[6vh] max-w-4xl p-6">
             <h2 className="display text-xl font-semibold">Pick a layout</h2>
-            <p className="mt-1 text-[13.5px] text-mute">Your content, four ways. You can switch any time in Design.</p>
+            <p className="mt-1 text-[13.5px] text-mute">Your content in each layout. You can switch any time in Design.</p>
             <div className="mt-5"><LayoutCards c={draft} value={null} onPick={(layout) => set(setTheme(draft, { layout }))} big /></div>
           </div>
         </div>

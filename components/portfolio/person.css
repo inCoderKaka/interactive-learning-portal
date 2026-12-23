@@ -1,0 +1,5 @@
+/* the drawn person moves a little: a wave, a blink, and a mouth that opens while speaking */
+.ps-wave { transform-box: view-box; transform-origin: 148px 176px; animation: ps-wave 2.8s ease-in-out infinite; } @keyframes ps-wave { 0%, 46%, 100% { transform: rotate(0); } 8%, 24%, 38% { transform: rotate(9deg); } 16%, 31% { transform: rotate(-7deg); } }
+.ps-eyes { transform-box: view-box; transform-origin: 100px 87px; animation: ps-blink 5.2s infinite; } @keyframes ps-blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.08); } }
+.ps-talk { transform-box: view-box; transform-origin: 100px 112px; animation: ps-talk .26s ease-in-out infinite alternate; } @keyframes ps-talk { from { transform: scaleY(.35); } to { transform: scaleY(1.25); } }
+.pf[data-motion="off"] :is(.ps-wave, .ps-eyes, .ps-talk) { animation: none; } @media (prefers-reduced-motion: reduce) { .ps-wave, .ps-eyes, .ps-talk { animation: none; } }

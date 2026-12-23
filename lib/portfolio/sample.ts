@@ -9,7 +9,7 @@ export const SAMPLE: PortfolioContent = {
   email: "asha@example.com",
   socials: [{ label: "GitHub", url: "https://github.com/example" }, { label: "LinkedIn", url: "https://linkedin.com/in/example" }, { label: "Writing", url: "https://example.com/blog" }],
   stats: [{ value: "7+", label: "years building software" }, { value: "12M", label: "payments a day at peak" }, { value: "3", label: "open-source libraries" }, { value: "1.2k", label: "GitHub stars" }],
-  theme: { ...defaultTheme(), layout: "split" },
+  theme: { ...defaultTheme(), layout: "split", person: { hair: "long", hairColour: "#1f1a18", skin: "#a86d43", glasses: true, beard: false, top: "jacket" } },
   sections: [
     { id: "about", kind: "about", title: "About", subsections: [], items: [
       { id: "a1", kind: "text", title: "", tags: [], bullets: [], description: "I'm a backend engineer at Razorpay, where I lead the team behind UPI payment routing. Before that I built checkout at Flipkart, through four Big Billion Days." },

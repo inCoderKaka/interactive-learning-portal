@@ -30,13 +30,14 @@ export interface PItem {
 export type SectionKind = "about" | "highlights" | "experience" | "projects" | "skills" | "education" | "certifications" | "links" | "custom";
 export interface PSection { id: string; kind: SectionKind; title: string; items: PItem[]; subsections: PSection[]; hidden?: boolean }
 
-export type Layout = "split" | "column" | "editorial" | "gallery";
+export type Layout = "split" | "column" | "editorial" | "gallery" | "doors" | "folders" | "computer" | "meet" | "typewriter" | "planets" | "journey" | "room";
 export type Typography = "default" | "editorial" | "terminal" | "poster" | "airy";
 export type Ambience = "none" | "mesh" | "code-rain" | "snow" | "starfield" | "solar";
 export const CAT_BEHAVIOURS = ["walk", "sit", "loaf", "look", "groom", "sniff", "swish", "pounce", "scratch", "knead", "yawn", "sleep"] as const;
 export type CatBehaviour = (typeof CAT_BEHAVIOURS)[number];
 export { CAT_COATS, type CatCoat } from "../cat/coat.ts";
 import type { CatCoat } from "../cat/coat.ts";
+import type { PersonLook } from "./person.ts";
 
 export interface PTheme {
   layout: Layout | null;   // null = not picked yet: the editor opens on the layout picker
@@ -46,6 +47,8 @@ export interface PTheme {
   ambience: Ambience;      // off ("none") by default
   parallax?: boolean;      // the ambience drifts with scroll
   verified: boolean;       // practice-verified marks on skills (on by default)
+  person?: PersonLook;     // the drawn owner, in the designs that have one
+  hello?: string;          // Meet me: what they say first (written from the portfolio when empty)
   cat: { on: boolean; behaviours: CatBehaviour[]; color: string | null; size: "s" | "m" | "l"; sound: boolean; coat?: CatCoat }; // coat: "none" (line only) unless picked; `color` is used only for the line-only cat (a coat sets its own outline and fur colours)
 }
 
