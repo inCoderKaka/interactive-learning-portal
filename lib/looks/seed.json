@@ -15,5 +15,20 @@
   {"kind":"portfolio-palette","id":"clay","enabled":true,"is_default":false,"plan":null},
   {"kind":"portfolio-palette","id":"violet","enabled":true,"is_default":false,"plan":null},
   {"kind":"portfolio-palette","id":"berry","enabled":true,"is_default":false,"plan":null},
-  {"kind":"portfolio-palette","id":"graphite","enabled":true,"is_default":false,"plan":null}
+  {"kind":"portfolio-palette","id":"graphite","enabled":true,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"obsidian","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"voltage","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"steel","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"powder","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"lagoon","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"taxi","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"burgundy","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"neon","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"sage","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"oat","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"lantern","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"blush","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"ink","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"fuchsia","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"sand","enabled":false,"is_default":false,"plan":null}
 ]

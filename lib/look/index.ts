@@ -5,7 +5,7 @@ import { create } from "zustand";
 import { useEffect, useRef } from "react";
 import { useStore } from "@/lib/store";
 import { useDefault } from "@/lib/looks";
-import type { Accent } from "@/lib/landscape/store";
+import type { Accent } from "@/lib/looks/palettes";
 import { sunNow, type SunNow } from "./sun";
 
 export type Theme = "dark" | "light";

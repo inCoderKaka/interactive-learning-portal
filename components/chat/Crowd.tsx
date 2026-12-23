@@ -43,7 +43,7 @@ export function ShareBar({ chat }: { chat: AiChat }) {
         <>
           <span className="text-mute">Shared{chat.share!.anonymous ? " anonymously" : ""}{stale ? ": new answers aren't in the shared copy" : ""}</span>
           <span className="ml-auto flex gap-1">
-            {stale && <button disabled={busy} onClick={() => run(() => shareChat(chat, chat.share!.anonymous))} className="h-7 rounded-lg bg-accent px-2.5 font-semibold text-ink">Update shared copy</button>}
+            {stale && <button disabled={busy} onClick={() => run(() => shareChat(chat, chat.share!.anonymous))} className="h-7 rounded-lg bg-fill px-2.5 font-semibold text-onfill">Update shared copy</button>}
             <button disabled={busy} onClick={() => run(() => unshareChat(chat))} className="h-7 rounded-lg px-2.5 text-mute hover:bg-text/5 hover:text-text">Stop sharing</button>
           </span>
         </>
@@ -124,7 +124,7 @@ export function SharedView({ s }: { s: SharedChat }) {
         <div className="flex items-end gap-2 rounded-xl border border-line bg-bg px-3 py-2 focus-within:border-accent/60">
           <textarea value={q} onChange={(e) => setQ(e.target.value)} rows={1} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && q.trim()) { e.preventDefault(); forkAndAsk(s, q.trim()); } }} placeholder="Ask a follow-up…" aria-label="Follow-up question"
             className="max-h-32 flex-1 resize-none bg-transparent text-[13.5px] outline-none placeholder:text-faint" />
-          <button onClick={() => q.trim() && forkAndAsk(s, q.trim())} disabled={!q.trim()} aria-label="Send" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent text-ink disabled:opacity-40"><ArrowUp size={15} /></button>
+          <button onClick={() => q.trim() && forkAndAsk(s, q.trim())} disabled={!q.trim()} aria-label="Send" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-fill text-onfill disabled:opacity-40"><ArrowUp size={15} /></button>
         </div>
         <p className="mt-1.5 text-[11px] text-faint">Your follow-up uses your AI key and goes into your own chats with this one as its start. It isn&apos;t shared.</p>
       </div>

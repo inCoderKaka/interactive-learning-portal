@@ -42,6 +42,8 @@ const norm = (a: V3) => { const l = Math.hypot(...a) || 1; return a.map((x) => x
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a: number[], b: number[]) => a.reduce((s, x, i) => s + x * b[i], 0);
 
+/** the colours of the flat map, when a palette brings its own (lib/looks/palettes.ts) */
+export interface Paper { gnd: string; low: string; high: string; line: string }
 /** ac is the accent. It only tints the light: moonlight is dim and nearly colourless, daylight shows the ground as it is */
 const LIGHT: Record<"dark" | "light", (ac: number[]) => Light> = {
   dark: (ac) => ({ sunC: mix([0.58, 0.74, 1], ac, 0.04).map((x) => x * 0.62), amb: [0.030, 0.052, 0.098], top: [0.0035, 0.0085, 0.0215], hor: mix([0.022, 0.050, 0.088], ac, 0.01), glow: mix([0.060, 0.125, 0.205], ac, 0.03), mist: [0.017, 0.036, 0.064], rock: [0.082, 0.084, 0.092], snow: [0.80, 0.87, 0.97], wood: [0.020, 0.028, 0.026], line: [0.46, 0.54, 0.62], gnd: hex("#12191b"), low: hex("#151f21"), high: hex("#25322f").map((x, i) => mixN(x, ac[i] * 0.12, 0.12)), mline: hex("#3a4c4d"), day: 0 }),
@@ -360,10 +362,10 @@ export class Landscape {
   centre(x: number, y: number, ms = 350) { const a = this.view, off = x * 2 - 1; this.run("centre", ms, (t) => { const k = ease(t); this.view = { ...this.view, off: mixN(a.off, off, k), offN: mixN(a.offN ?? 0, off, k), rise: mixN(a.rise, y, k) }; }); }
   /** the time of day and the colour of the light. phase: the real one, or null for a fixed day or night. A change of theme runs the sky forward
    *  through sunset or sunrise to get there */
-  setLight(theme: "dark" | "light", phase: number | null, accent: string, beam: string, still = false) {
-    const p1 = phase ?? REST[theme], g1 = theme === "light" ? 1 : 0, b1 = hex(beam), c1 = hex(accent), first = !this.light, p0 = first ? p1 : this.phase, g0 = this.page, b0 = this.beam, c0 = this.acc;
+  setLight(theme: "dark" | "light", phase: number | null, accent: string, beam: string, still = false, paper?: Paper) {
+    const p1 = phase ?? REST[theme], g1 = theme === "light" ? 1 : 0, b1 = hex(beam), c1 = hex(accent), first = !this.light, p0 = first ? p1 : this.phase, g0 = this.page, b0 = this.beam, c0 = this.acc, s0 = this.light, s1 = paper && { gnd: hex(paper.gnd), low: hex(paper.low), high: hex(paper.high), mline: hex(paper.line) }, own = lightAt(p1, b1, g1), old = first ? own : { gnd: s0!.gnd, low: s0!.low, high: s0!.high, mline: s0!.mline }, flat = s1 ?? own;
     const ahead = (((p1 - p0) % 1) + 1) % 1, way = ahead > 0.75 ? ahead - 1 : ahead; // undone half way: back the way it came
-    const to = (k: number, q: number, page: number) => { this.phase = (((p0 + way * k) % 1) + 1) % 1; this.page = page; this.beam = mix(b0, b1, q); this.acc = mix(c0, c1, q); this.light = lightAt(this.phase, this.beam, page); };
+    const to = (k: number, q: number, page: number) => { this.phase = (((p0 + way * k) % 1) + 1) % 1; this.page = page; this.beam = mix(b0, b1, q); this.acc = mix(c0, c1, q); const turned = g0 === g1 ? q : clamp((page - g0) / (g1 - g0)); this.light = { ...lightAt(this.phase, this.beam, page), gnd: mix(old.gnd, flat.gnd, turned), low: mix(old.low, flat.low, turned), high: mix(old.high, flat.high, turned), mline: mix(old.mline, flat.mline, turned) }; };
     const turn = (on: boolean) => { const was = this.soft; this.turning = on ? performance.now() : 0; this.soft = on ? 1.35 : 9; if (this.soft !== was) this.size(); };
     if (first || still) { delete this.anims.light; turn(false); to(1, 1, g1); this.dirty = true; return this.kick(); }
     const big = Math.abs(way) > 0.1; turn(big);

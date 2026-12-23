@@ -270,9 +270,9 @@ function Player() {
             <button onClick={() => jumpBlock(-1)} aria-label="Previous section" title="Previous section (Alt+←)" className={btn}><SkipBack size={16} /></button>
             <button onClick={prevStep} aria-label="Previous sentence" title="Previous sentence" className={btn}><Undo2 size={16} /></button>
             {st.status === "done" ? (
-              <button onClick={() => start()} aria-label="Read again" className="mx-1 grid h-11 w-11 place-items-center rounded-2xl bg-accent text-ink shadow-[0_0_28px_-6px_var(--color-accent)] transition active:scale-95"><Play size={18} fill="currentColor" className="translate-x-px" /></button>
+              <button onClick={() => start()} aria-label="Read again" className="mx-1 grid h-11 w-11 place-items-center rounded-2xl bg-fill text-onfill shadow-[0_0_28px_-6px_var(--color-fill)] transition active:scale-95"><Play size={18} fill="currentColor" className="translate-x-px" /></button>
             ) : (
-              <button onClick={toggle} aria-label={playing || st.status === "waiting" ? "Pause" : "Play"} title="Play or pause (Alt+P)" className="mx-1 grid h-11 w-11 place-items-center rounded-2xl bg-accent text-ink shadow-[0_0_28px_-6px_var(--color-accent)] transition active:scale-95">
+              <button onClick={toggle} aria-label={playing || st.status === "waiting" ? "Pause" : "Play"} title="Play or pause (Alt+P)" className="mx-1 grid h-11 w-11 place-items-center rounded-2xl bg-fill text-onfill shadow-[0_0_28px_-6px_var(--color-fill)] transition active:scale-95">
                 {playing || st.status === "waiting" ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" className="translate-x-px" />}
               </button>
             )}

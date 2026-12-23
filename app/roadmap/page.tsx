@@ -82,7 +82,7 @@ export default function Roadmap() {
             return (
               <section key={w} className={cn("card overflow-hidden", hasToday && "border-accent/40")}>
                 <button onClick={() => setOpen(isOpen ? -1 : w)} aria-expanded={isOpen} className="flex w-full items-center gap-4 px-5 py-4 text-left">
-                  <span className={cn("display grid h-11 w-11 shrink-0 place-items-center rounded-xl text-lg font-semibold num", hasToday ? "bg-accent text-ink" : "bg-panel2 text-mute")}>{w}</span>
+                  <span className={cn("display grid h-11 w-11 shrink-0 place-items-center rounded-xl text-lg font-semibold num", hasToday ? "bg-fill text-onfill" : "bg-panel2 text-mute")}>{w}</span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">Week {w}</span>{hasToday && <Pill color="var(--color-accent)">this week</Pill>}{w === settings.weeks && <Pill color="var(--color-craft)"><Flag size={11} />final</Pill>}</div>
                     <div className="mt-1.5 flex h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-track">{mix.map(({ a, m }) => <div key={a.id} style={{ width: `${(m / totalM) * 100}%`, background: a.color }} />)}</div>

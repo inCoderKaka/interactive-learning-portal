@@ -201,7 +201,7 @@ export default function ProgressPage() {
           {bs.map((b, i) => (
             <motion.div key={b.id} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.03 }} title={b.desc}
               className={cn("rounded-2xl border p-3 text-center", b.got ? "border-accent/40 bg-accent/5" : "border-line opacity-55")}>
-              <div className={cn("mx-auto grid h-10 w-10 place-items-center rounded-full", b.got ? "bg-accent text-ink" : "bg-panel2 text-faint")}>{b.got ? <Sparkles size={17} /> : <Lock size={15} />}</div>
+              <div className={cn("mx-auto grid h-10 w-10 place-items-center rounded-full", b.got ? "bg-fill text-onfill" : "bg-panel2 text-faint")}>{b.got ? <Sparkles size={17} /> : <Lock size={15} />}</div>
               <div className="mt-2 text-[12.5px] font-semibold leading-tight">{b.name}</div>
               <div className="mt-0.5 text-[10.5px] leading-snug text-faint">{b.desc}</div>
             </motion.div>

@@ -49,7 +49,7 @@ export default function Login() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="relative hidden p-12 lg:flex lg:flex-col lg:justify-between">
-        <div className="relative flex items-center gap-2.5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-ink"><Mountain size={21} strokeWidth={2.4} /></span><span className="display text-2xl font-semibold">Ascent</span></div>
+        <div className="relative flex items-center gap-2.5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-fill text-onfill"><Mountain size={21} strokeWidth={2.4} /></span><span className="display text-2xl font-semibold">Ascent</span></div>
         <div className="relative">
           <h1 className="display text-5xl font-semibold leading-[1.05]">The whole loop,<br />one trail.</h1>
           <p className="mt-4 max-w-md text-[16px] leading-relaxed text-mute">Data structures, system design and object-oriented design for Google SWE interviews, practised the way the interview actually runs.</p>
@@ -62,7 +62,7 @@ export default function Login() {
 
       <div className="grid place-items-center p-6">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="glass w-full max-w-md rounded-[28px] p-7 sm:p-9">
-          <div className="mb-8 flex items-center gap-2.5 lg:hidden"><span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-ink"><Mountain size={19} strokeWidth={2.4} /></span><span className="display text-xl font-semibold">Ascent</span></div>
+          <div className="mb-8 flex items-center gap-2.5 lg:hidden"><span className="grid h-9 w-9 place-items-center rounded-xl bg-fill text-onfill"><Mountain size={19} strokeWidth={2.4} /></span><span className="display text-xl font-semibold">Ascent</span></div>
           <h2 className="display text-3xl font-semibold">{mode === "in" ? "Welcome back" : "Create your account"}</h2>
           <p className="mt-2 text-[14px] text-mute">{mode === "in" ? "Sign in to pick up where you left off, on any device." : "Anything you did as a guest on this device comes with you."}</p>
 

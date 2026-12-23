@@ -89,7 +89,7 @@ export function TailorPanel({ docId }: { docId: string }) {
         <div role="radiogroup" aria-label="Tailoring strength" className="inline-flex w-fit rounded-lg border border-line bg-panel2 p-0.5">
           {STRENGTHS.map((x) => (
             <button key={x.id} role="radio" aria-checked={level === x.id} onClick={() => setStrength(x.id)} title={x.hint}
-              className={cn("rounded-md px-3 py-1 text-[13px] transition", level === x.id ? "bg-accent text-ink" : "text-mute hover:text-text")}>{x.label}</button>
+              className={cn("rounded-md px-3 py-1 text-[13px] transition", level === x.id ? "bg-fill text-onfill" : "text-mute hover:text-text")}>{x.label}</button>
           ))}
         </div>
         <span className="text-[12px] text-faint">{STRENGTHS.find((x) => x.id === level)!.hint}</span>

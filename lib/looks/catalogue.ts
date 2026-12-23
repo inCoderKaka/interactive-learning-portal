@@ -3,6 +3,8 @@
 //
 // Adding one: an entry here, and a migration that inserts its row in `look_options` (switched off, so admins can try it
 // first). lib/looks/catalogue.test.ts fails until both are there.
+import { ACCENTS, PALETTES } from "./palettes.ts";
+
 export const KINDS = ["site-look", "site-palette", "portfolio-design", "portfolio-palette"] as const;
 export type Kind = (typeof KINDS)[number];
 /** swatch: [on dark, on light] for the site, [the colour] for portfolios */
@@ -10,10 +12,7 @@ export interface Choice { id: string; name: string; hint?: string; swatch?: stri
 
 export const CATALOGUE: Record<Kind, Choice[]> = {
   "site-look": [{ id: "mountain", name: "Mountain", hint: "Learn and Career as two mountains, under a sky with a sun and a moon." }],
-  "site-palette": [
-    { id: "ember", name: "Ember", swatch: ["#ff8a4c", "#c8480f"] }, { id: "dusk", name: "Dusk", swatch: ["#b49bff", "#6a4bcb"] }, { id: "glacier", name: "Glacier", swatch: ["#5fd4e6", "#0a7486"] },
-    { id: "moss", name: "Moss", swatch: ["#a5dc72", "#3d7420"] }, { id: "rose", name: "Rose", swatch: ["#ff8fae", "#bd2d5b"] }, { id: "gold", name: "Gold", swatch: ["#f2c14e", "#8a6100"] },
-  ],
+  "site-palette": [...ACCENTS.map(([id, name, dark, light]) => ({ id, name, swatch: [dark, light] })), ...PALETTES.map((p) => ({ id: p.id, name: p.name, hint: p.hint, swatch: [p.dark.fill, p.light.fill] }))],
   "portfolio-design": [
     { id: "split", name: "Split", hint: "A fixed column with your name and sections; content scrolls beside it. Calm even with a lot to show." },
     { id: "column", name: "Column", hint: "One narrow column, text first, one line per entry. Minimal." },

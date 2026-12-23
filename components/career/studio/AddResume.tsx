@@ -40,7 +40,7 @@ function RoleFields({ role, setRole: set, parent, setParent, bases }: { role: Ro
       <span className="text-[12.5px] text-mute">Mark it as</span>
       <div role="radiogroup" aria-label="Base or variant" className="inline-flex w-fit rounded-lg border border-line bg-panel2 p-0.5">
         {(["base", "variant"] as const).map((r) => (
-          <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => set(r)} className={cn("rounded-md px-3 py-1 text-[13px]", role === r ? "bg-accent text-ink" : "text-mute hover:text-text")}>{r === "base" ? "Base" : "Variant"}</button>
+          <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => set(r)} className={cn("rounded-md px-3 py-1 text-[13px]", role === r ? "bg-fill text-onfill" : "text-mute hover:text-text")}>{r === "base" ? "Base" : "Variant"}</button>
         ))}
       </div>
       <span className="text-[12px] text-faint">{role === "base" ? "A base is a main resume holding everything for one kind of role. You can have more than one (say, Backend and ML)." : "A variant is shaped for one job or team."}</span>

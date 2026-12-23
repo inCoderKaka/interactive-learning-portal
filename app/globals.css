@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./palettes.css";
 
 @theme {
   --color-bg: #12191b;
@@ -13,6 +14,8 @@
   --color-faint: #8b9c99;
   --color-accent: #ff8a4c;
   --color-ink: #2a1004;
+  --color-fill: #ff8a4c;
+  --color-onfill: #2a1004;
   --color-dsa: #62cfc6;
   --color-hld: #86b1ff;
   --color-lld: #ffbe6b;
@@ -64,14 +67,14 @@ html { color-scheme: dark; --pl: 284px; --glass: rgb(20 29 32 / .72); --hi: rgb(
 html[data-pane="auto"] { --pl: 96px; }
 html[data-theme="light"] { color-scheme: light;
   --glass: rgb(255 255 255 / .82); --hi: rgb(255 255 255 / .95); --haze: rgb(244 248 247); --map: #dfeae4; --lift: 0 24px 54px -20px rgb(30 60 60 / .3);
-  --color-bg: #f3f6f2; --color-panel: #ffffff; --color-panel2: #eef3ef; --color-code: #f1f5f1; --color-track: #dbe5df; --color-line: #d3ddd7; --color-line2: #a3b5ac; --color-text: #12201d; --color-mute: #465b55; --color-faint: #5f736d; --color-accent: #c8480f; --color-ink: #ffffff;
+  --color-bg: #f3f6f2; --color-panel: #ffffff; --color-panel2: #eef3ef; --color-code: #f1f5f1; --color-track: #dbe5df; --color-line: #d3ddd7; --color-line2: #a3b5ac; --color-text: #12201d; --color-mute: #465b55; --color-faint: #5f736d; --color-accent: #c8480f; --color-ink: #ffffff; --color-fill: #c8480f; --color-onfill: #ffffff;
   --color-dsa: #0f7570; --color-hld: #2c5fc7; --color-lld: #935c00; --color-craft: #b43460; --color-ai: #6a49bd; --color-ok: #1c7548; --color-bad: #bf2c2c; --color-warn: #8a6100; --color-lime: #5b7a00; }
-/* accents: the colour of the light. ink is the text that sits on it */
-html[data-accent="dusk"] { --color-accent: #b49bff; --color-ink: #1a1038; } html[data-theme="light"][data-accent="dusk"] { --color-accent: #6a4bcb; --color-ink: #fff; }
-html[data-accent="glacier"] { --color-accent: #5fd4e6; --color-ink: #04232a; } html[data-theme="light"][data-accent="glacier"] { --color-accent: #0a7486; --color-ink: #fff; }
-html[data-accent="moss"] { --color-accent: #a5dc72; --color-ink: #13240a; } html[data-theme="light"][data-accent="moss"] { --color-accent: #3d7420; --color-ink: #fff; }
-html[data-accent="rose"] { --color-accent: #ff8fae; --color-ink: #360a18; } html[data-theme="light"][data-accent="rose"] { --color-accent: #bd2d5b; --color-ink: #fff; }
-html[data-accent="gold"] { --color-accent: #f2c14e; --color-ink: #291b02; } html[data-theme="light"][data-accent="gold"] { --color-accent: #8a6100; --color-ink: #fff; }
+/* accents: the colour of the light. ink is the text that sits on it. fill is the colour of main buttons and onfill their text: the same here, louder in the palettes (palettes.css) */
+html[data-accent="dusk"] { --color-accent: #b49bff; --color-ink: #1a1038; --color-fill: #b49bff; --color-onfill: #1a1038; } html[data-theme="light"][data-accent="dusk"] { --color-accent: #6a4bcb; --color-ink: #fff; --color-fill: #6a4bcb; --color-onfill: #fff; }
+html[data-accent="glacier"] { --color-accent: #5fd4e6; --color-ink: #04232a; --color-fill: #5fd4e6; --color-onfill: #04232a; } html[data-theme="light"][data-accent="glacier"] { --color-accent: #0a7486; --color-ink: #fff; --color-fill: #0a7486; --color-onfill: #fff; }
+html[data-accent="moss"] { --color-accent: #a5dc72; --color-ink: #13240a; --color-fill: #a5dc72; --color-onfill: #13240a; } html[data-theme="light"][data-accent="moss"] { --color-accent: #3d7420; --color-ink: #fff; --color-fill: #3d7420; --color-onfill: #fff; }
+html[data-accent="rose"] { --color-accent: #ff8fae; --color-ink: #360a18; --color-fill: #ff8fae; --color-onfill: #360a18; } html[data-theme="light"][data-accent="rose"] { --color-accent: #bd2d5b; --color-ink: #fff; --color-fill: #bd2d5b; --color-onfill: #fff; }
+html[data-accent="gold"] { --color-accent: #f2c14e; --color-ink: #291b02; --color-fill: #f2c14e; --color-onfill: #291b02; } html[data-theme="light"][data-accent="gold"] { --color-accent: #8a6100; --color-ink: #fff; --color-fill: #8a6100; --color-onfill: #fff; }
 body {
   background: var(--color-bg);
   color: var(--color-text);
@@ -116,7 +119,7 @@ html[data-theme="light"] .card { box-shadow: inset 0 1px 0 var(--hi), 0 18px 40p
 .flag .lb { position: absolute; left: -18px; bottom: 44px; white-space: nowrap; border-radius: 13px; padding: 7px 12px; font-size: 14.5px; line-height: 19px; font-weight: 600; color: var(--color-text); background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid color-mix(in srgb, var(--color-text) 13%, transparent); box-shadow: inset 0 1px 0 var(--hi); transition: opacity .18s ease, border-color .15s ease; }
 .flag .lb small { display: block; font-size: 13px; line-height: 17px; font-weight: 450; color: var(--color-mute); }
 .flag.is-now .lb { border-color: color-mix(in srgb, var(--color-accent) 70%, transparent); }
-.flag[aria-pressed="true"] .lb { background: var(--color-accent); color: var(--color-ink); } .flag[aria-pressed="true"] .lb small { color: inherit; }
+.flag[aria-pressed="true"] .lb { background: var(--color-fill); color: var(--color-onfill); } .flag[aria-pressed="true"] .lb small { color: inherit; }
 .flag[data-lb="upr"] .lb, .flag[data-lb="tallr"] .lb { left: auto; right: -18px; } .flag[data-lb="tall"] .lb, .flag[data-lb="tallr"] .lb { bottom: 92px; } .flag[data-lb="tall"] u, .flag[data-lb="tallr"] u { height: 86px; }
 .flag[data-lb="right"] .lb { left: 16px; bottom: auto; top: 0; transform: translateY(-50%); } .flag[data-lb="left"] .lb { left: auto; right: 16px; bottom: auto; top: 0; transform: translateY(-50%); }
 .flag[data-lb="right"] u, .flag[data-lb="left"] u, .flag[data-lb="dot"] u { display: none; } .flag[data-lb="dot"] .lb { opacity: 0; pointer-events: none; }
@@ -135,8 +138,8 @@ html[data-theme="light"] .card { box-shadow: inset 0 1px 0 var(--hi), 0 18px 40p
 .pane-part { transition: opacity .2s ease, transform .26s cubic-bezier(.23,1,.32,1), visibility 0s; }
 .pane-sw { position: relative; display: flex; height: 42px; border-radius: 14px; background: color-mix(in srgb, var(--color-text) 6%, transparent); padding: 4px; } .pane-sw a { position: relative; flex: 1; display: grid; place-items: center; font-weight: 600; color: var(--color-mute); border-radius: 10px; transition: color .2s ease; } .pane-sw a[aria-current] { color: var(--color-text); }
 .pane-sw > span { position: absolute; left: 4px; top: 4px; bottom: 4px; width: calc(50% - 4px); border-radius: 10px; background: var(--color-panel); box-shadow: 0 2px 8px rgb(0 0 0 / .2), inset 0 1px 0 var(--hi); transition: transform .42s cubic-bezier(.77,0,.175,1); } .pane-sw[data-at="career"] > span { transform: translateX(100%); }
-.pane { --row: clamp(42px, 6vh, 54px); } .pane-nav { position: relative; animation: pane-in .28s ease both; } @keyframes pane-in { from { opacity: 0; } } .pane-nav svg.tr { position: absolute; left: 0; top: 0; } .pane-disc { position: absolute; left: 4px; top: calc(var(--row) / 2 - 20px); width: 40px; height: 40px; border-radius: 20px; background: var(--color-accent); box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--color-accent) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / .35); transition: transform .46s cubic-bezier(.77,0,.175,1), opacity .2s ease; }
-.pane-nav a { position: relative; display: flex; align-items: center; height: var(--row); gap: 15px; padding-left: 4px; font-size: 16.5px; font-weight: 520; color: var(--color-mute); border-radius: 22px; transition: color .2s ease; } .pane-nav a > i { flex: none; width: 40px; height: 40px; display: grid; place-items: center; transition: color .25s ease; } .pane-nav a[aria-current] { color: var(--color-text); font-weight: 620; } .pane-nav a[aria-current] > i { color: var(--color-ink); }
+.pane { --row: clamp(42px, 6vh, 54px); } .pane-nav { position: relative; animation: pane-in .28s ease both; } @keyframes pane-in { from { opacity: 0; } } .pane-nav svg.tr { position: absolute; left: 0; top: 0; } .pane-disc { position: absolute; left: 4px; top: calc(var(--row) / 2 - 20px); width: 40px; height: 40px; border-radius: 20px; background: var(--color-fill); box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--color-fill) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / .35); transition: transform .46s cubic-bezier(.77,0,.175,1), opacity .2s ease; }
+.pane-nav a { position: relative; display: flex; align-items: center; height: var(--row); gap: 15px; padding-left: 4px; font-size: 16.5px; font-weight: 520; color: var(--color-mute); border-radius: 22px; transition: color .2s ease; } .pane-nav a > i { flex: none; width: 40px; height: 40px; display: grid; place-items: center; transition: color .25s ease; } .pane-nav a[aria-current] { color: var(--color-text); font-weight: 620; } .pane-nav a[aria-current] > i { color: var(--color-onfill); }
 @media (hover: hover) { .pane-nav a:hover { color: var(--color-text); } }
 .pane .icon-b { width: 34px; height: 34px; }
 .pane-set { display: flex; align-items: center; height: 40px; gap: 15px; margin-top: 6px; padding-left: 15px; font-size: 15px; font-weight: 520; color: var(--color-mute); border-radius: 12px; transition: color .2s ease; } .pane-set[aria-current] { color: var(--color-text); background: color-mix(in srgb, var(--color-text) 7%, transparent); } @media (hover: hover) { .pane-set:hover { color: var(--color-text); } }
@@ -242,6 +245,8 @@ input[type="range"] { accent-color: var(--color-accent); }
 @property --color-craft { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --color-dsa { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --color-faint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-fill { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-onfill { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --color-hld { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --color-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --color-lime { syntax: "<color>"; inherits: true; initial-value: transparent; }
@@ -261,4 +266,4 @@ input[type="range"] { accent-color: var(--color-accent); }
 @property --map { syntax: "<color>"; inherits: true; initial-value: transparent; }
 html.relight *, html.relight *::before, html.relight *::after { transition: none !important; }
 /* text turns quickly, just as the panel behind it passes the middle: at the same pace both would be the same grey for a moment, and the words gone */
-html.relight { transition: --color-accent .65s ease .3s, --color-ai .65s ease .3s, --color-bad .65s ease .3s, --color-bg .65s ease .3s, --color-code .65s ease .3s, --color-craft .65s ease .3s, --color-dsa .65s ease .3s, --color-faint .14s linear .43s, --color-hld .65s ease .3s, --color-ink .65s ease .3s, --color-lime .65s ease .3s, --color-line .65s ease .3s, --color-line2 .65s ease .3s, --color-lld .65s ease .3s, --color-mute .14s linear .43s, --color-ok .65s ease .3s, --color-panel .65s ease .3s, --color-panel2 .65s ease .3s, --color-text .14s linear .43s, --color-track .65s ease .3s, --color-warn .65s ease .3s, --glass .65s ease .3s, --hi .65s ease .3s, --haze .65s ease .3s, --map .65s ease .3s; }
+html.relight { transition: --color-accent .65s ease .3s, --color-fill .65s ease .3s, --color-onfill .65s ease .3s, --color-ai .65s ease .3s, --color-bad .65s ease .3s, --color-bg .65s ease .3s, --color-code .65s ease .3s, --color-craft .65s ease .3s, --color-dsa .65s ease .3s, --color-faint .14s linear .43s, --color-hld .65s ease .3s, --color-ink .65s ease .3s, --color-lime .65s ease .3s, --color-line .65s ease .3s, --color-line2 .65s ease .3s, --color-lld .65s ease .3s, --color-mute .14s linear .43s, --color-ok .65s ease .3s, --color-panel .65s ease .3s, --color-panel2 .65s ease .3s, --color-text .14s linear .43s, --color-track .65s ease .3s, --color-warn .65s ease .3s, --glass .65s ease .3s, --hi .65s ease .3s, --haze .65s ease .3s, --map .65s ease .3s; }

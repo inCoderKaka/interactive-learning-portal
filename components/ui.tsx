@@ -37,7 +37,7 @@ type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant
 export const btnClass = (variant: BtnVariant = "soft", size: "sm" | "md" = "md", className?: string) => cn(
   "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition active:scale-[0.97] disabled:opacity-40 whitespace-nowrap",
   size === "sm" ? "h-8 px-3 text-[13px]" : "h-10 px-4 text-sm",
-  variant === "primary" && "bg-accent text-ink hover:brightness-110 shadow-[0_0_24px_-6px_var(--color-accent)]",
+  variant === "primary" && "bg-fill text-onfill hover:brightness-110 shadow-[0_0_24px_-6px_var(--color-fill)]",
   variant === "soft" && "bg-panel2 border border-line hover:border-line2 text-text",
   variant === "ghost" && "text-mute hover:text-text hover:bg-text/5",
   variant === "danger" && "bg-bad/10 text-bad border border-bad/30 hover:bg-bad/20",

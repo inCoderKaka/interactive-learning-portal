@@ -64,7 +64,7 @@ export function MountainMap({ label, crumbs, onHome, away }: { label: string; /*
         <B on={() => zoom(1.6)} label="Closer"><Plus size={19} /></B><B on={() => zoom(1 / 1.6)} label="Further"><Minus size={19} /></B>
         <B on={() => { used(); L?.setFlat(!flat); setFlat(!flat); }} label={flat ? "Show the mountain" : "Show the flat map"}>{flat ? <Mountain size={18} /> : <MapIcon size={18} />}</B><B on={onHome} off={!away} label="Show the whole mountain"><Scan size={18} /></B>
       </div>
-      <p className={`pointer-events-none absolute inset-x-4 bottom-6 text-center text-[14.5px] text-mute transition-opacity duration-500 max-lg:hidden ${hint && crumbs.length < 2 ? "" : "opacity-0"}`}><span className="sky-sub">{flat ? "Drag to move, scroll to zoom." : "Drag to turn, scroll to zoom. Hold Shift and drag to move."}</span></p>
+      <p className={`pointer-events-none absolute inset-x-4 bottom-6 text-center text-[14.5px] text-text transition-opacity duration-500 max-lg:hidden ${hint && crumbs.length < 2 ? "" : "opacity-0"}`}><span className="glass inline-block rounded-full px-4 py-1.5">{flat ? "Drag to move, scroll to zoom." : "Drag to turn, scroll to zoom. Hold Shift and drag to move."}</span></p>
     </div>
   );
 }
@@ -82,7 +82,7 @@ export function JourneyTop({ done, of, what, next }: { done: number; of: number;
       {next && (
         <Link href={next.href} className="group mt-4 flex items-center gap-3 rounded-2xl bg-text/6 py-2.5 pl-4 pr-2.5 transition-colors hover:bg-text/10">
           <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] leading-[18px] text-mute">{next.sub}</span><span className="block truncate text-[15.5px] font-semibold leading-[21px]">{next.label}</span></span>
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-ink"><ArrowRight size={17} className="transition-transform duration-200 group-hover:translate-x-0.5" /></span>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fill text-onfill"><ArrowRight size={17} className="transition-transform duration-200 group-hover:translate-x-0.5" /></span>
         </Link>
       )}
     </header>
