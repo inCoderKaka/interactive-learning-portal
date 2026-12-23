@@ -1,0 +1,41 @@
+/* The shape and the type of each site look. Colours are in palettes.css (written from lib/looks/palettes.ts), the scene in
+   lib/landscape. Mountain is what globals.css already says. Rules here sit outside any layer, so they also win over utility classes. */
+
+/* ---- Blueprint: drawn, not lit. Square corners, hairlines, and small labels in the lettering of a drawing ---- */
+html[data-look="blueprint"] {
+  --font-display: var(--font-draft), var(--font-body), ui-sans-serif, sans-serif; --lift: 0 0 0 1px var(--color-line2);
+  --radius-sm: 1px; --radius-md: 2px; --radius-lg: 2px; --radius-xl: 3px; --radius-2xl: 3px; --radius-3xl: 4px;
+}
+html[data-look="blueprint"][data-look] { --haze: var(--color-bg); --hi: transparent; }
+html[data-look="blueprint"] :is([class*="rounded-["], .pane, .pane-bg, .pane-sw, .pane-sw > span, .pane-sw a, .pane-set, .pane-cap, .pane-more, .pane-nav a, .pane-swap, .icon-b, .mini, .beside, .flag .lb, .md pre, .md code, pre.code, .cm-editor, .reader-spotlight, .pane-disc):not(.rounded-full) { border-radius: 3px; }
+/* a sheet: a hairline, with its corners marked a little stronger */
+html[data-look="blueprint"] .card { --m: var(--color-line2); border-radius: 2px; border-color: var(--color-line); box-shadow: none; background-color: color-mix(in srgb, var(--color-panel) 96%, transparent);
+  background-image: linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m));
+  background-origin: border-box; background-repeat: no-repeat; background-size: 13px 1px, 1px 13px, 13px 1px, 1px 13px, 13px 1px, 1px 13px, 13px 1px, 1px 13px; background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%; }
+html[data-look="blueprint"] .card .card { border-radius: 2px; background-image: none; background-color: var(--color-panel2); }
+@media (hover: hover) { html[data-look="blueprint"] .card-hover:hover { --m: var(--color-accent); transform: none; } }
+html[data-look="blueprint"] .glass { background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--color-line2); box-shadow: none; }
+html[data-look="blueprint"] .beside { background: var(--color-panel); border-color: var(--color-line2); box-shadow: none; }
+html[data-look="blueprint"] :is(.bg-fill, .pane-disc, .pane-sw > span) { box-shadow: none; }
+html[data-look="blueprint"] .pane-sw > span { box-shadow: inset 0 0 0 1px var(--color-line2); }
+html[data-look="blueprint"] :is(.pane-cap, .pane-more) { background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--color-line2); }
+/* headings in the lettering that engineering drawings are labelled with */
+html[data-look="blueprint"] :is(h1.sky, .display) { font-weight: 500; letter-spacing: -.012em; font-stretch: 100%; }
+html[data-look="blueprint"] h1.sky { line-height: 1.04; }
+html[data-look="blueprint"] .md :is(h1, h2, h3) { font-weight: 600; letter-spacing: -.004em; }
+html[data-look="blueprint"] .eyebrow { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; letter-spacing: -.01em; }
+html[data-look="blueprint"] .sky-sub { text-shadow: 0 0 10px var(--haze), 0 0 3px var(--haze); }
+html[data-look="blueprint"] .stage-veil { background: linear-gradient(to top, rgb(from var(--haze) r g b / .5) 0%, rgb(from var(--haze) r g b / .30) 30%, transparent 56%), linear-gradient(100deg, rgb(from var(--haze) r g b / .90) 0%, rgb(from var(--haze) r g b / .74) 24%, transparent 52%); }
+/* a flag is a note on the drawing: a small open square on the spot, a straight leader, and its label */
+html[data-look="blueprint"] .flag i { border-radius: 0; left: -5px; top: -5px; width: 10px; height: 10px; border-width: 1.5px; border-color: var(--color-text); }
+html[data-look="blueprint"] .flag.is-done i { left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 0; border-color: var(--color-accent); } html[data-look="blueprint"] .flag.is-done i::after { left: 4px; top: .5px; }
+html[data-look="blueprint"] .flag.is-next i { border-color: var(--color-accent); } html[data-look="blueprint"] .flag.is-now i { left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 0; border-color: var(--color-accent); box-shadow: 0 0 0 4px var(--color-bg), 0 0 0 5px var(--color-accent); }
+html[data-look="blueprint"] .flag u { bottom: 5px; height: 39px; background: var(--color-text); } html[data-look="blueprint"] .flag:is([data-lb="tall"], [data-lb="tallr"]) u { height: 87px; }
+html[data-look="blueprint"] .flag .lb { left: 0; padding: 5px 9px; font-family: var(--font-mono); font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: -.02em; background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--color-text); box-shadow: none; }
+html[data-look="blueprint"] .flag .lb small { font-size: 12.5px; letter-spacing: -.02em; } html[data-look="blueprint"] .flag.is-now .lb { border-color: var(--color-accent); }
+html[data-look="blueprint"] .flag:is([data-lb="upr"], [data-lb="tallr"]) .lb { left: auto; right: -1px; } html[data-look="blueprint"] .flag[data-lb="right"] .lb { left: 14px; } html[data-look="blueprint"] .flag[data-lb="left"] .lb { left: auto; right: 14px; }
+html[data-look="blueprint"] .flag[aria-pressed="true"] .lb { background: var(--color-fill); color: var(--color-onfill); border-color: var(--color-fill); }
+@media (hover: hover) { html[data-look="blueprint"] .flag:is(a, button):hover .lb { border-color: var(--color-accent); } } html[data-look="blueprint"] .flag.is-hot .lb { border-color: var(--color-accent); }
+html[data-look="blueprint"] .switch, html[data-look="blueprint"] .switch i { border-radius: 2px; }
+/* a drawing has no glow */
+html[data-look="blueprint"] [class*="blur-3xl"] { display: none; }

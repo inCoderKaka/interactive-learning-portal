@@ -30,5 +30,6 @@
   {"kind":"site-palette","id":"blush","enabled":false,"is_default":false,"plan":null},
   {"kind":"site-palette","id":"ink","enabled":false,"is_default":false,"plan":null},
   {"kind":"site-palette","id":"fuchsia","enabled":false,"is_default":false,"plan":null},
-  {"kind":"site-palette","id":"sand","enabled":false,"is_default":false,"plan":null}
+  {"kind":"site-palette","id":"sand","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-look","id":"blueprint","enabled":false,"is_default":false,"plan":null}
 ]

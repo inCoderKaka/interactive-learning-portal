@@ -13,7 +13,7 @@ import { lookOf } from "@/lib/looks/palettes";
 import type { Layout } from "@/lib/portfolio/model";
 import { SAMPLE } from "@/lib/portfolio/sample";
 import { Section } from "@/components/settings/Frame";
-import { Peak } from "@/components/shell/Light";
+import { LookPicture, Peak } from "@/components/shell/Light";
 import { Empty, PageHead } from "@/components/ui";
 
 const PortfolioView = dynamic(() => import("@/components/portfolio/View").then((m) => m.PortfolioView), { ssr: false });
@@ -30,7 +30,7 @@ function Preview({ kind, c, dark }: { kind: Kind; c: Choice; dark: boolean }) {
   if (kind === "portfolio-design") return <div inert className="h-24 w-36 overflow-hidden rounded-xl border border-line"><div style={{ zoom: 0.16, height: 96 / 0.16, width: "100%" }}><PortfolioView content={SAMPLE} layout={c.id as Layout} mode={dark ? "dark" : "light"} embedded motion={false} thumb /></div></div>;
   if (kind === "portfolio-palette") return <span className="block h-9 w-9 rounded-full" style={{ background: c.swatch![0] }} />;
   if (kind === "site-palette") return <span className="flex gap-1.5">{(["light", "dark"] as const).map((t) => { const l = lookOf(c.id, t); return <span key={t} className="block w-[68px]"><Peak c={l.accent} dark={t === "dark"} own={l.paper && l} /></span>; })}</span>;
-  return <span className="block w-36"><Peak c={lookOf("ember", dark ? "dark" : "light").accent} dark={dark} /></span>;
+  return <span className="block w-36"><LookPicture look={c.id} accent="ember" theme={dark ? "dark" : "light"} /></span>;
 }
 
 function Row({ kind, c }: { kind: Kind; c: Choice }) {

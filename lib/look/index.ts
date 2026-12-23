@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { useEffect, useRef } from "react";
 import { useStore } from "@/lib/store";
 import { useDefault } from "@/lib/looks";
+import { CATALOGUE } from "@/lib/looks/catalogue";
 import type { Accent } from "@/lib/looks/palettes";
 import { sunNow, type SunNow } from "./sun";
 
@@ -19,6 +20,8 @@ export const useLight = create<S>(() => ({ theme: "dark", sun: null, at: null })
 export const useTheme = () => useLight((s) => s.theme);
 /** the colour of the light: yours, or the default for people who never chose */
 export function useAccent(): Accent { const own = useStore((s) => s.settings.ui?.accent), first = useDefault("site-palette") as Accent; return own ?? first; }
+/** the site look: yours, or the default. One that this version doesn't know looks like the default */
+export function useSiteLook(): string { const own = useStore((s) => s.settings.ui?.look), first = useDefault("site-look"); return CATALOGUE["site-look"].some((c) => c.id === own) ? own! : first; }
 
 async function position(): Promise<SunAt> {
   try { const x = JSON.parse(localStorage.getItem(AT) ?? "null") as SunAt | null; if (x) return x; } catch { /* unreadable: guess again */ }
@@ -47,16 +50,16 @@ function useResolve() {
 }
 
 const mins = (ms: number | null) => { if (ms === null) return null; const d = new Date(ms); return d.getHours() * 60 + d.getMinutes(); };
-/** keeps the page in step with the saved look, and fades between looks */
-export function useLook() {
-  const { choice, ready } = useResolve(), ui = useStore((s) => s.settings.ui), theme = useTheme(), sun = useLight((s) => s.sun), first = useRef(true), accent = useAccent(), pane = ui?.pane ?? "open", rise = mins(sun?.rise ?? null), set = mins(sun?.set ?? null);
+/** keeps the page in step with the saved look, and fades between looks. plain: a public portfolio, which has a design of its own */
+export function useLook(plain = false) {
+  const { choice, ready } = useResolve(), ui = useStore((s) => s.settings.ui), theme = useTheme(), sun = useLight((s) => s.sun), first = useRef(true), accent = useAccent(), own = useSiteLook(), look = plain ? "mountain" : own, pane = ui?.pane ?? "open", rise = mins(sun?.rise ?? null), set = mins(sun?.set ?? null);
   const settled = ready && (choice === "sun" ? !!sun : choice === "device" || choice === theme);
   useEffect(() => {
-    if (!settled) return; const e = document.documentElement, same = e.dataset.theme === theme && e.dataset.accent === accent; let t: ReturnType<typeof setTimeout> | undefined;
+    if (!settled) return; const e = document.documentElement, same = e.dataset.theme === theme && e.dataset.accent === accent && e.dataset.look === look; let t: ReturnType<typeof setTimeout> | undefined;
     if (!first.current && !same && !matchMedia("(prefers-reduced-motion: reduce)").matches) { e.classList.add("relight"); t = setTimeout(() => e.classList.remove("relight"), 1050); }
-    first.current = false; e.dataset.theme = theme; e.dataset.accent = accent; e.dataset.pane = pane;
+    first.current = false; e.dataset.theme = theme; e.dataset.accent = accent; e.dataset.look = look; e.dataset.pane = pane;
     return () => clearTimeout(t);
-  }, [settled, theme, accent, pane]);
+  }, [settled, theme, accent, look, pane]);
   // read by the script in app/layout.tsx before the first paint of the next visit
-  useEffect(() => { if (settled) try { localStorage.setItem(LOOK, JSON.stringify({ theme: choice, accent, pane, sun: rise !== null && set !== null ? [rise, set] : undefined, now: theme })); } catch { /* private mode */ } }, [settled, choice, accent, pane, rise, set, theme]);
+  useEffect(() => { if (settled) try { localStorage.setItem(LOOK, JSON.stringify({ theme: choice, accent, look: own, pane, sun: rise !== null && set !== null ? [rise, set] : undefined, now: theme })); } catch { /* private mode */ } }, [settled, choice, accent, own, pane, rise, set, theme]);
 }

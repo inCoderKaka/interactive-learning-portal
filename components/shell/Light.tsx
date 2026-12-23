@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
 import { lookOf } from "@/lib/looks/palettes";
-import { useAccent, useLight, sharePosition, useTheme, type ThemeChoice } from "@/lib/look";
+import { useAccent, useLight, useSiteLook, sharePosition, useTheme, type ThemeChoice } from "@/lib/look";
 import { useChoices } from "@/lib/looks";
 import { cn } from "@/components/ui";
 
@@ -20,6 +20,17 @@ export const Peak = ({ c, dark, id, own }: { c: string; dark: boolean | "half" |
     </svg>
   );
 };
+/** a small picture of a site look, in the colours it would have now */
+export function LookPicture({ look, accent, theme }: { look: string; accent: string; theme: "dark" | "light" }) {
+  const l = lookOf(accent, theme, look), p = l.paper;
+  if (look === "blueprint" && p) return (
+    <svg viewBox="0 0 80 46" preserveAspectRatio="xMidYMid slice" className="h-11 w-full rounded-[11px]" aria-hidden>
+      <rect width="80" height="46" fill={p.gnd} /><path d="M-6 34L34 57M-6 22L54 57M-6 10L74 57M-6 -2L86 52M10 -4L86 40M30 -4L86 28M50 -4L86 17M86 34L46 57M86 22L26 57M86 10L6 57M86 -2L-6 52M70 -4L-6 40M50 -4L-6 28M30 -4L-6 17" stroke={p.line} strokeWidth=".4" opacity=".55" fill="none" />
+      <path d="M9 35C17 34 20 25 27 22C32 19 34 8 41 7C48 7 49 17 55 21C61 25 63 33 72 35C62 43 20 43 9 35Z" fill={p.high} stroke={p.ink} strokeWidth=".9" /><path d="M16 33C28 39 54 39 66 32M22 28C32 34 51 34 60 27M27 23C35 28 48 28 55 22M31 18C37 22 46 22 51 17M34 13C38 16 44 16 48 12.5" stroke={p.ink} strokeWidth=".6" opacity=".7" fill="none" /><path d="M20 38C30 33 42 35 45 28S37 22 41 7" stroke={l.accent} strokeWidth="1.6" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+  return <Peak c={l.accent} dark={theme === "dark"} own={p && l} />;
+}
 const LIGHTS: { id: ThemeChoice; name: string; dark: boolean | "half" | "sun" }[] = [{ id: "light", name: "Day", dark: false }, { id: "dark", name: "Night", dark: true }, { id: "device", name: "Same as device", dark: "half" }, { id: "sun", name: "Sunrise to sunset", dark: "sun" }];
 const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
@@ -38,17 +49,23 @@ function Why({ choice }: { choice: ThemeChoice }) {
 
 /** day, night or automatic, and the accent: in the menu and on the settings page */
 export function LookChoices({ className }: { className?: string }) {
-  const ui = useStore((s) => s.settings.ui), set = useStore((s) => s.setSettings), choice = (ui?.theme ?? "dark") as ThemeChoice, dark = useTheme() === "dark", accent = useAccent(), offered = useChoices("site-palette", accent), id = useId(), theme = dark ? "dark" : "light", whole = offered.filter((o) => lookOf(o.id, theme).paper), hidden = offered.some((o) => !o.on);
+  const ui = useStore((s) => s.settings.ui), set = useStore((s) => s.setSettings), choice = (ui?.theme ?? "dark") as ThemeChoice, dark = useTheme() === "dark", accent = useAccent(), look = useSiteLook(), looks = useChoices("site-look", look), offered = useChoices("site-palette", accent), id = useId(), theme = dark ? "dark" : "light", whole = offered.filter((o) => lookOf(o.id, theme).paper), hidden = [...offered, ...looks].some((o) => !o.on), star = (on: boolean) => !on && <span className="text-mute" title="Not offered to others"> *</span>;
   const tile = (on: boolean) => cn("rounded-2xl border-2 p-1 pb-1.5 text-center text-[13.5px] font-medium leading-[18px]", on ? "border-accent bg-text/5" : "border-transparent hover:bg-text/5");
   return (
     <div className={className}>
+      {looks.length > 1 && (
+        <div role="group" aria-label="Site look" className="mb-4">
+          <div className="font-semibold">Look</div>
+          <div className="mt-2 grid grid-cols-2 gap-2">{looks.map((o) => <button key={o.id} aria-pressed={look === o.id} title={o.hint} onClick={() => set({ ui: { ...ui, look: o.id } })} className={tile(look === o.id)}><LookPicture look={o.id} accent={accent} theme={theme} /><span className="mt-1 block">{o.name}{star(o.on)}</span></button>)}</div>
+        </div>
+      )}
       <div className="font-semibold">Light</div>
       <div className="mt-2 grid grid-cols-2 gap-2">{LIGHTS.map((l) => <button key={l.id} aria-pressed={choice === l.id} onClick={() => set({ ui: { ...ui, theme: l.id } })} className={tile(choice === l.id)}><Peak id={id + l.id} c={lookOf(accent, l.dark === false ? "light" : "dark").accent} dark={l.dark} /><span className="mt-1 block">{l.name}</span></button>)}</div>
       <Why choice={choice} />
       {[{ name: "Colour", list: offered.filter((o) => !whole.includes(o)) }, { name: "Palette", list: whole }].filter((g) => g.list.length).map((g) => (
         <div key={g.name} role="group" aria-label={g.name}>
           <div className="mt-4 font-semibold">{g.name}</div>
-          <div className="mt-2 grid grid-cols-3 gap-2">{g.list.map((o) => { const l = lookOf(o.id, theme); return <button key={o.id} aria-pressed={accent === l.id} title={o.hint} onClick={() => set({ ui: { ...ui, accent: l.id } })} className={tile(accent === l.id)}><Peak c={l.accent} dark={dark} own={l.paper && l} /><span className="mt-1 block">{o.name}{!o.on && <span className="text-mute" title="Not offered to others"> *</span>}</span></button>; })}</div>
+          <div className="mt-2 grid grid-cols-3 gap-2">{g.list.map((o) => { const l = lookOf(o.id, theme, look); return <button key={o.id} aria-pressed={accent === l.id} title={o.hint} onClick={() => set({ ui: { ...ui, accent: l.id } })} className={tile(accent === l.id)}><Peak c={l.accent} dark={dark} own={l.paper && l} /><span className="mt-1 block">{o.name}{star(o.on)}</span></button>; })}</div>
         </div>
       ))}
       {hidden && <p className="mt-2 text-[13.5px] leading-[19px] text-mute">* Only admins see these. Offer them to everyone on the <Link href="/admin" className="font-medium text-accent underline underline-offset-2">admin page</Link>.</p>}
