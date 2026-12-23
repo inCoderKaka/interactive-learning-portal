@@ -4,6 +4,8 @@
 import { create } from "zustand";
 import { useEffect, useRef } from "react";
 import { useStore } from "@/lib/store";
+import { useDefault } from "@/lib/looks";
+import type { Accent } from "@/lib/landscape/store";
 import { sunNow, type SunNow } from "./sun";
 
 export type Theme = "dark" | "light";
@@ -15,6 +17,8 @@ const AT = "ascent:sun-at", LOOK = "ascent:look";
 interface S { theme: Theme; sun: SunNow | null; at: SunAt | null }
 export const useLight = create<S>(() => ({ theme: "dark", sun: null, at: null }));
 export const useTheme = () => useLight((s) => s.theme);
+/** the colour of the light: yours, or the default for people who never chose */
+export function useAccent(): Accent { const own = useStore((s) => s.settings.ui?.accent), first = useDefault("site-palette") as Accent; return own ?? first; }
 
 async function position(): Promise<SunAt> {
   try { const x = JSON.parse(localStorage.getItem(AT) ?? "null") as SunAt | null; if (x) return x; } catch { /* unreadable: guess again */ }
@@ -45,11 +49,11 @@ function useResolve() {
 const mins = (ms: number | null) => { if (ms === null) return null; const d = new Date(ms); return d.getHours() * 60 + d.getMinutes(); };
 /** keeps the page in step with the saved look, and fades between looks */
 export function useLook() {
-  const { choice, ready } = useResolve(), ui = useStore((s) => s.settings.ui), theme = useTheme(), sun = useLight((s) => s.sun), first = useRef(true), accent = ui?.accent ?? "ember", pane = ui?.pane ?? "open", rise = mins(sun?.rise ?? null), set = mins(sun?.set ?? null);
+  const { choice, ready } = useResolve(), ui = useStore((s) => s.settings.ui), theme = useTheme(), sun = useLight((s) => s.sun), first = useRef(true), accent = useAccent(), pane = ui?.pane ?? "open", rise = mins(sun?.rise ?? null), set = mins(sun?.set ?? null);
   const settled = ready && (choice === "sun" ? !!sun : choice === "device" || choice === theme);
   useEffect(() => {
     if (!settled) return; const e = document.documentElement, same = e.dataset.theme === theme && e.dataset.accent === accent; let t: ReturnType<typeof setTimeout> | undefined;
-    if (!first.current && !same && !matchMedia("(prefers-reduced-motion: reduce)").matches) { e.classList.add("relight"); t = setTimeout(() => e.classList.remove("relight"), 900); }
+    if (!first.current && !same && !matchMedia("(prefers-reduced-motion: reduce)").matches) { e.classList.add("relight"); t = setTimeout(() => e.classList.remove("relight"), 1050); }
     first.current = false; e.dataset.theme = theme; e.dataset.accent = accent; e.dataset.pane = pane;
     return () => clearTimeout(t);
   }, [settled, theme, accent, pane]);

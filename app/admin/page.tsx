@@ -1,0 +1,72 @@
+"use client";
+// Admins only: which looks, designs and colours everyone else is offered, and which one they start with. The database holds
+// the same rule (look_options), so this page is a view of it, not the lock.
+import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import { Check, Loader2 } from "lucide-react";
+import { useStore } from "@/lib/store";
+import { setDefaultOption, setOption, useOptions } from "@/lib/looks";
+import { CATALOGUE, KINDS, defaultOf, isOn, type Choice, type Kind } from "@/lib/looks/catalogue";
+import { useTheme } from "@/lib/look";
+import type { Layout } from "@/lib/portfolio/model";
+import { SAMPLE } from "@/lib/portfolio/sample";
+import { Section } from "@/components/settings/Frame";
+import { Peak } from "@/components/shell/Light";
+import { Empty, PageHead, cn } from "@/components/ui";
+
+const PortfolioView = dynamic(() => import("@/components/portfolio/View").then((m) => m.PortfolioView), { ssr: false });
+
+const ABOUT: Record<Kind, { title: string; sub: string; start: (name: string) => string }> = {
+  "site-look": { title: "Site looks", sub: "The scene, the cards and the type on every page of Ascent.", start: (n) => `Everyone starts with ${n}.` },
+  "site-palette": { title: "Site colours", sub: "The accent on buttons, links and finished trails.", start: (n) => `Everyone starts with ${n}.` },
+  "portfolio-design": { title: "Portfolio designs", sub: "What a visitor to someone's portfolio sees.", start: (n) => `The editor shows ${n} first.` },
+  "portfolio-palette": { title: "Portfolio colours", sub: "The ready-made colours in the portfolio editor. Anyone can still mix their own.", start: (n) => `New portfolios start with ${n}.` },
+};
+
+/** the thing itself, small */
+function Preview({ kind, c, dark }: { kind: Kind; c: Choice; dark: boolean }) {
+  if (kind === "portfolio-design") return <div inert className="h-24 w-36 overflow-hidden rounded-xl border border-line"><div style={{ zoom: 0.16, height: 96 / 0.16, width: "100%" }}><PortfolioView content={SAMPLE} layout={c.id as Layout} mode={dark ? "dark" : "light"} embedded motion={false} thumb /></div></div>;
+  if (kind === "portfolio-palette") return <span className="block h-9 w-9 rounded-full" style={{ background: c.swatch![0] }} />;
+  const s = c.swatch ?? CATALOGUE["site-palette"][0].swatch!; return <span className={cn("block", kind === "site-look" ? "w-36" : "w-20")}><Peak c={s[dark ? 0 : 1]} dark={dark} /></span>;
+}
+
+function Row({ kind, c }: { kind: Kind; c: Choice }) {
+  const rows = useOptions((s) => s.rows), dark = useTheme() === "dark", on = isOn(rows, kind, c.id), first = defaultOf(rows, kind) === c.id, [busy, setBusy] = useState(false), [wrong, setWrong] = useState("");
+  const go = (f: () => Promise<string | null>) => async () => { setBusy(true); setWrong(""); const e = await f(); setBusy(false); if (e) setWrong(e); };
+  return (
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-line py-4 first:border-t-0 first:pt-0 last:pb-0">
+      <Preview kind={kind} c={c} dark={dark} />
+      <div className="min-w-[160px] flex-1">
+        <div className="text-[16px] font-semibold">{c.name}</div>
+        {c.hint && <p className="mt-0.5 max-w-md text-[14px] leading-[20px] text-mute">{c.hint}</p>}
+        {wrong && <p role="alert" className="mt-1 text-[14px] text-bad">Not saved: {wrong}</p>}
+      </div>
+      <div className="flex w-full items-center justify-end gap-3 sm:w-auto">
+        {busy && <Loader2 size={16} className="animate-spin text-mute" aria-label="Saving" />}
+        {first ? <span className="inline-flex h-9 items-center gap-1.5 px-3 text-[14px] font-semibold text-accent"><Check size={16} />Default</span>
+          : <button onClick={go(() => setDefaultOption(kind, c.id))} disabled={busy} className="h-9 rounded-xl px-3 text-[14px] font-medium text-mute transition-colors hover:bg-text/8 hover:text-text disabled:opacity-50">Make default</button>}
+        <button role="switch" aria-checked={on} aria-label={`Offer ${c.name} to everyone`} disabled={busy || first} title={first ? "The default is always offered. Make another one the default first." : undefined} onClick={go(() => setOption(kind, c.id, !on))} className="switch"><i /></button>
+      </div>
+    </li>
+  );
+}
+
+export default function AdminPage() {
+  const user = useStore((s) => s.user), { admin, failed, rows } = useOptions();
+  if (!user || admin === false) return <><PageHead tall={42} title="Admin" /><Empty title="This page is for admins">{user ? "Your account isn't one. Your own look is in Settings." : "Sign in with an admin account to open it."}<div className="mt-4"><Link href={user ? "/settings#look" : "/login"} className="font-medium text-accent underline underline-offset-2">{user ? "Go to Settings" : "Sign in"}</Link></div></Empty></>;
+  if (admin === null) return <><PageHead tall={42} title="Admin" /><div className="card grid h-40 place-items-center text-mute"><Loader2 className="animate-spin" size={20} aria-label="Checking your account" /></div></>;
+  return (
+    <div>
+      <PageHead tall={42} title="What others can choose" sub="You always see everything yourself. Switching something off only stops new picks: whoever already uses it keeps it." />
+      <div className="grid max-w-[860px] gap-4">
+        {failed && <div role="alert" className="card border-bad/40 px-5 py-3 text-[14.5px] text-bad">The list couldn&apos;t be fetched, so this may be out of date. Reload to try again.</div>}
+        {KINDS.map((k) => { const n = CATALOGUE[k].filter((c) => isOn(rows, k, c.id)).length, all = CATALOGUE[k].length; return (
+          <Section key={k} id={k} title={ABOUT[k].title} sub={<>{ABOUT[k].sub} {ABOUT[k].start(CATALOGUE[k].find((c) => c.id === defaultOf(rows, k))!.name)} {all > 1 && <span className="num">{n === all ? `All ${all} are offered.` : `${n} of ${all} are offered.`}</span>}</>}>
+            <ul>{CATALOGUE[k].map((c) => <Row key={c.id} kind={k} c={c} />)}</ul>
+          </Section>
+        ); })}
+      </div>
+    </div>
+  );
+}

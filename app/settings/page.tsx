@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { Check, Download, LogOut, PlugZap, RefreshCw, Trash2 } from "lucide-react";
 import { DEFAULT_VISUALS } from "@/components/viz/Frame";
 import { useStore } from "@/lib/store";
+import { useOptions } from "@/lib/looks";
 import { chat, getKeys, listModels, setKeys, type Keys, type Provider } from "@/lib/ai";
 import { cloudEnabled } from "@/lib/supabase";
 import { MOVED } from "@/lib/sitemap";
@@ -97,7 +98,7 @@ function AiKey() {
 }
 
 export default function SettingsPage() {
-  const s = useStore(), { settings, setSettings } = s, [confirmReset, setConfirmReset] = useState(false), router = useRouter(), ui = settings.ui, visuals = settings.visuals ?? DEFAULT_VISUALS;
+  const s = useStore(), { settings, setSettings } = s, [confirmReset, setConfirmReset] = useState(false), router = useRouter(), admin = useOptions((x) => x.admin), ui = settings.ui, visuals = settings.visuals ?? DEFAULT_VISUALS;
   // links from before the settings were split still arrive in the right place
   useEffect(() => { const go = () => { const to = MOVED[location.hash.slice(1)]; if (to?.startsWith("/settings")) location.hash = to.split("#")[1]; else if (to) router.replace(to); }; go(); addEventListener("hashchange", go); return () => removeEventListener("hashchange", go); }, [router]);
   const exportData = () => {
@@ -114,8 +115,9 @@ export default function SettingsPage() {
         </label>
       </Section>
 
-      <Section id="look" title="Look" sub="Day, night or automatic, and the colour of the light. The same choices are in the menu.">
+      <Section id="look" title="Look" sub="Day, night or automatic, and the accent colour. The same choices are in the menu.">
         <LookChoices className="max-w-md" />
+        {admin && <p className="mt-4 text-[14px] text-mute">You see everything, because you are an admin. <Link href="/admin" className="font-medium text-accent underline underline-offset-2">Choose what others can pick</Link></p>}
         <div className="mt-5 grid gap-2">
           <Tick title="Keep the menu open" on={ui?.pane !== "auto"} onChange={(v) => setSettings({ ui: { ...ui, pane: v ? "open" : "auto" } })}>Off, only its icons stay. Point at them for their names, or left of them for the whole menu. The pin at the top of the menu does the same.</Tick>
           <Tick title="Reduce motion" on={visuals.motion === "reduced"} onChange={(v) => setSettings({ visuals: { ...visuals, motion: v ? "reduced" : "auto" } })}>Transitions jump instead of animating. Off follows your device setting.</Tick>

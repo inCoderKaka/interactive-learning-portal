@@ -51,3 +51,6 @@ supabase/.temp
 /inputs/*.docx
 /inputs/*.doc
 /inputs/*[Rr]esume*
+# saved reels used as design references (other people's work; the repo is public)
+/inputs/sdui/
+/inputs/sdui-manifest.json

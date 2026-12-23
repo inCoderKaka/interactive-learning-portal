@@ -1,0 +1,19 @@
+[
+  {"kind":"site-look","id":"mountain","enabled":true,"is_default":true,"plan":null},
+  {"kind":"site-palette","id":"ember","enabled":true,"is_default":true,"plan":null},
+  {"kind":"site-palette","id":"dusk","enabled":true,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"glacier","enabled":true,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"moss","enabled":true,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"rose","enabled":true,"is_default":false,"plan":null},
+  {"kind":"site-palette","id":"gold","enabled":true,"is_default":false,"plan":null},
+  {"kind":"portfolio-design","id":"split","enabled":true,"is_default":true,"plan":null},
+  {"kind":"portfolio-design","id":"column","enabled":true,"is_default":false,"plan":null},
+  {"kind":"portfolio-design","id":"editorial","enabled":true,"is_default":false,"plan":null},
+  {"kind":"portfolio-design","id":"gallery","enabled":true,"is_default":false,"plan":null},
+  {"kind":"portfolio-palette","id":"cobalt","enabled":true,"is_default":true,"plan":null},
+  {"kind":"portfolio-palette","id":"pine","enabled":true,"is_default":false,"plan":null},
+  {"kind":"portfolio-palette","id":"clay","enabled":true,"is_default":false,"plan":null},
+  {"kind":"portfolio-palette","id":"violet","enabled":true,"is_default":false,"plan":null},
+  {"kind":"portfolio-palette","id":"berry","enabled":true,"is_default":false,"plan":null},
+  {"kind":"portfolio-palette","id":"graphite","enabled":true,"is_default":false,"plan":null}
+]

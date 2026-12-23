@@ -15,7 +15,7 @@ import { CAREER, SIDES, walkedOf, type Reached } from "@/lib/landscape/career";
 import { BASECAMP, LAKESIDE, LOOKOUTS, STEPS, sideOf, spotOfPath, walkedSteps, whereIs, type Hut, type Spot } from "@/lib/landscape/places";
 import { ACCENTS, useLandscape, type Flag, type Scene } from "@/lib/landscape/store";
 import { usePlace } from "@/lib/landscape/here";
-import { useLight, useTheme } from "@/lib/look";
+import { useAccent, useLight, useTheme } from "@/lib/look";
 import type { Place } from "@/lib/sitemap";
 import { cn } from "@/components/ui";
 
@@ -57,12 +57,12 @@ export function sideFlags(side: (typeof SIDES)[number], reached: Reached | null,
 
 export function Stage() {
   const path = usePathname(), place = usePlace(path), cv = useRef<HTMLCanvasElement>(null), [L, setL] = useState<Landscape | null>(null), [lit, setLit] = useState(false);
-  const ui = useStore((s) => s.settings.ui), progress = useStore((s) => s.progress), ready = useStore((s) => s.ready), theme = useTheme(), low = useLight((s) => Math.round((s.sun?.low ?? 0) * 20) / 20), accent = ui?.accent ?? "ember";
+  const progress = useStore((s) => s.progress), ready = useStore((s) => s.ready), theme = useTheme(), phase = useLight((s) => (s.sun ? Math.round(s.sun.phase * 1440) / 1440 : null)), accent = useAccent();
   const { flags: own, scene, upTo, reached, set } = useLandscape();
   useEffect(() => { const l = new Landscape(cv.current!); if (l.ok) { setL(l); set({ L: l }); } return () => { set({ L: null, grounds: {} }); l.destroy(); }; }, [set]);
 
   const first = useRef(true), planted = useRef<Flag[]>([]);
-  useEffect(() => { if (!L) return; const a = ACCENTS.find((x) => x[0] === accent) ?? ACCENTS[0]; L.setLight(theme, a[theme === "dark" ? 2 : 3], a[4], first.current ? 0 : 1300, low); }, [L, theme, accent, low]);
+  useEffect(() => { if (!L) return; const a = ACCENTS.find((x) => x[0] === accent) ?? ACCENTS[0]; L.setLight(theme, phase, a[theme === "dark" ? 2 : 3], a[4], first.current); }, [L, theme, accent, phase]);
   // what you've walked: pages finished or started in Learn, camps reached in Career
   useEffect(() => { if (L) for (const a of AREAS) L.setWalked(a.id, walkedSteps(a.id, progress), STEPS[a.id].length); }, [L, progress]);
   useEffect(() => { if (L) for (const s of SIDES) L.setWalked(s, s === "jobs" && upTo !== null ? [[0, upTo, 1]] : walkedOf(s, reached?.[s])); }, [L, reached, upTo]);
@@ -78,7 +78,7 @@ export function Stage() {
     }).catch(() => {}); }, first.current ? 0 : 40); return () => { on = false; clearTimeout(id); };
   }, [L, ready, want]); // eslint-disable-line react-hooks/exhaustive-deps
   // fetch the other mountain while nothing else is happening, so crossing over doesn't have to wait for it
-  useEffect(() => { if (!L || !lit || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return; const id = setTimeout(() => void L.load(place === "learn" ? "career" : "learn").catch(() => {}), 5000); return () => clearTimeout(id); }, [L, lit, place]);
+  useEffect(() => { if (!L || !lit || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return; const id = setTimeout(() => void L.load(place === "learn" ? "career" : "learn", true).catch(() => {}), 5000); return () => clearTimeout(id); }, [L, lit, place]);
   useEffect(() => { const f = () => L?.scroll(scrollY / (innerHeight * 0.62)); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, [L, path]);
 
   const flags = useMemo<Flag[]>(() => { const done = (id: string) => progress[`t-${id}`]?.status === "done"; return own ?? (spot ? contentFlags(path, spot, done, progress[decodeURIComponent(path.split("/")[2])]?.status === "done") : placeFlags(path, place, done, reached)); }, [own, path, place, progress, reached]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -121,9 +121,11 @@ function Flags({ L, flags, path }: { L: Landscape; flags: Flag[]; path: string }
       const now = performance.now(), used: number[][] = [], dots: [number, number, number][] = [], left = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pl")) || 0, calm = (cam.k > 0.55 && !L.flat) || cam.cloud > 0.3, hot = useLandscape.getState().hot;
       const at = new Map<number, [number, number]>();
       for (const i of order) { const f = flags[i], e = els[i], tr = G.trails[f.trail]; if (!e) continue; if (!tr) { e.style.opacity = "0"; e.style.pointerEvents = "none"; e.tabIndex = -1; continue; } const p = f.at ? G.at(f.at[0], f.at[1]) : tr.point(f.t), [x, y, q] = L.project([p[0], p[1] + 0.03, p[2]]), vis = !calm && q > 0 && now > born.current.get(f.key)! && x > left && x < L.w - 10 && y > 74 && y < Math.min(L.h - 8, floor - scrollY) && !keep.some((u) => x > u[0] - 6 && x < u[2] + 6 && y > u[1] - scrollY - 6 && y < u[3] - scrollY + 6) && (f.key === hot || G.sees(cam.eye, [p[0], p[1] + 0.07, p[2]]));
-        e.style.opacity = vis ? "1" : "0"; e.style.pointerEvents = vis ? "auto" : "none"; e.tabIndex = vis ? 0 : -1; if (!vis) continue; e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; dots.push([x, y, i]); at.set(i, [x, y]); }
-      for (const i of seq) { const f = flags[i], e = els[i], p = at.get(i); if (!p) continue; const [x, y] = p; if (f.dotOnly && f.key !== hot) { e.dataset.lb = "dot"; continue; }
+        e.style.opacity = vis ? "1" : "0"; e.style.pointerEvents = vis ? "auto" : "none"; e.tabIndex = vis ? 0 : -1; if (!vis) { delete e.dataset.lb; continue; } e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; dots.push([x, y, i]); at.set(i, [x, y]); }
+      for (const i of seq) { const f = flags[i], e = els[i], p = at.get(i); if (!p) continue; const [x, y] = p; if (f.dotOnly && f.key !== hot) { if (e.dataset.lb !== "dot") e.dataset.lb = "dot"; continue; }
         const { w, h } = size[i] ?? { w: 120, h: 40 }, spots: [string, number, number][] = [["up", x - 18, y - 44 - h], ["upr", x + 18 - w, y - 44 - h], ["right", x + 16, y - h / 2], ["left", x - 16 - w, y - h / 2], ["tall", x - 18, y - 92 - h], ["tallr", x + 18 - w, y - 92 - h]]; let put = "dot";
+        // a label stays where it is for as long as it fits. Otherwise pointing at one would move it out from under the pointer, and back again
+        const had = L.flying ? -1 : spots.findIndex((s) => s[0] === e.dataset.lb); if (had > 0) spots.unshift(...spots.splice(had, 1));
         for (const [n, lx, ly] of spots) { const r = [lx, ly, lx + w, ly + h]; if (lx < left + 6 || r[2] > L.w - 8 || ly < 70 || r[3] > Math.min(L.h - 4, floor - scrollY)) continue; if (dots.some(([dx, dy, k]) => k !== i && dx > r[0] - 7 && dx < r[2] + 7 && dy > r[1] - 7 && dy < r[3] + 7) || used.some((u) => r[0] < u[2] + 6 && r[2] > u[0] - 6 && r[1] < u[3] + 5 && r[3] > u[1] - 5) || (n !== "right" && n !== "left" && used.some((u) => x > u[0] - 3 && x < u[2] + 3 && y - 8 > u[1] && r[3] < u[3])) || keep.some((u) => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] - scrollY && r[3] > u[1] - scrollY)) continue; put = n; used.push(r); break; }
         if (put !== "dot" && put !== "right" && put !== "left") used.push([x - 1, y - (put.startsWith("tall") ? 92 : 44), x + 1, y - 8]); if (e.dataset.lb !== put) e.dataset.lb = put; }
     });

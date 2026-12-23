@@ -17,10 +17,16 @@ const VW = 208, VH = 198;
 const JOURNEY: Record<Place, string> = { learn: "/learn", career: "/career/journey" };
 
 export function MiniMap({ place }: { place: Place }) {
-  const G = useLandscape((s) => s.grounds[place]), reached = useLandscape((s) => s.reached), upTo = useLandscape((s) => s.upTo), progress = useStore((s) => s.progress), theme = useTheme(), cv = useRef<HTMLCanvasElement>(null), here = useHere(place);
+  const G = useLandscape((s) => s.grounds[place]), reached = useLandscape((s) => s.reached), upTo = useLandscape((s) => s.upTo), progress = useStore((s) => s.progress), theme = useTheme(), cv = useRef<HTMLCanvasElement>(null), here = useHere(place), drawn = useRef<{ c: HTMLCanvasElement; theme: string } | null>(null), old = useRef<HTMLCanvasElement | null>(null);
   const [X0, Y0, X1, Y1] = MAPS[place].crop, px = ([u, v]: [number, number]) => [((u - X0) / (X1 - X0)) * VW, ((v - Y0) / (Y1 - Y0)) * VH] as const;
   useEffect(() => { // contour lines from the real heights
-    const c = cv.current; if (!c || !G) return; const S = 2, w = (c.width = VW * S), h = (c.height = VH * S), x = c.getContext("2d")!, im = x.createImageData(w, h), dark = theme === "dark", lo = dark ? [21, 31, 34] : [222, 234, 227], hi = dark ? [44, 60, 62] : [251, 247, 236], ln = dark ? [78, 100, 101] : [160, 184, 173], A = new Float32Array(w * h);
+    const c = cv.current; if (!c || !G) return;
+    // a change of light: the old drawing stays on top and fades with the rest of the page (html.relight in globals.css)
+    if (drawn.current?.c === c && drawn.current.theme !== theme && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const o = c.cloneNode() as HTMLCanvasElement, y = o.getContext("2d")!, was = old.current; y.drawImage(c, 0, 0); if (was?.isConnected) { y.globalAlpha = +getComputedStyle(was).opacity; y.drawImage(was, 0, 0); was.remove(); }
+      o.style.position = "absolute"; o.style.inset = "0"; c.after(o); old.current = o; o.animate({ opacity: [1, 0] }, { duration: 650, delay: 300, easing: "ease", fill: "both" }).onfinish = () => o.remove();
+    }
+    drawn.current = { c, theme }; const S = 2, w = (c.width = VW * S), h = (c.height = VH * S), x = c.getContext("2d")!, im = x.createImageData(w, h), dark = theme === "dark", lo = dark ? [21, 31, 34] : [222, 234, 227], hi = dark ? [44, 60, 62] : [251, 247, 236], ln = dark ? [78, 100, 101] : [160, 184, 173], A = new Float32Array(w * h);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) A[j * w + i] = G.alt(X0 + ((X1 - X0) * i) / w, Y0 + ((Y1 - Y0) * j) / h);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * w + i, a = A[k], b = Math.floor(a * 14), edge = b !== Math.floor(A[Math.min(w * h - 1, k + 1)] * 14) || b !== Math.floor(A[Math.min(w * h - 1, k + w)] * 14), lake = a < 0.026, t = Math.min(1, a * 1.25); for (let q = 0; q < 3; q++) im.data[k * 4 + q] = lake ? (dark ? [33, 58, 70][q] : [176, 208, 214][q]) : edge ? ln[q] : lo[q] + (hi[q] - lo[q]) * t; im.data[k * 4 + 3] = 255; }
     x.putImageData(im, 0, 0);

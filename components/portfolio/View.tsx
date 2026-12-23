@@ -7,6 +7,7 @@ import { Newsreader } from "next/font/google";
 import { createContext, useContext, useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useDroppable } from "@dnd-kit/core";
+import { CATALOGUE } from "@/lib/looks/catalogue";
 import { dateRange, DEFAULT_ACCENT, type Layout, type PItem, type PortfolioContent, type PSection } from "@/lib/portfolio/model";
 import { Ambience } from "./Ambience";
 import { AddHere, EditCtx, EditDnd, EdItem, SectionTools, SortList, SortSections, T, updateItem, updateSection, useEdit, type EditApi } from "./Editable";
@@ -374,9 +375,5 @@ export function PortfolioView({ content: c, layout, mode, embedded, showToggle, 
   );
 }
 
-export const LAYOUTS: { id: Layout; name: string; hint: string }[] = [
-  { id: "split", name: "Split", hint: "A fixed column with your name and sections; content scrolls beside it. Calm even with a lot to show." },
-  { id: "column", name: "Column", hint: "One narrow column, text first, one line per entry. Minimal." },
-  { id: "editorial", name: "Editorial", hint: "A large serif name, numbered sections, wide margins. A magazine feel." },
-  { id: "gallery", name: "Gallery", hint: "Projects first, as a grid of cards. For project-heavy and design-minded work." },
-];
+/** every design, whether or not it is offered to everyone (lib/looks decides that) */
+export const LAYOUTS = CATALOGUE["portfolio-design"] as { id: Layout; name: string; hint: string }[];

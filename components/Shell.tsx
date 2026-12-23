@@ -27,6 +27,7 @@ import { Pane, PlaceSwitch } from "./shell/Pane";
 import { usePlace } from "@/lib/landscape/here";
 import { LightMenu } from "./shell/Light";
 import { useLook } from "@/lib/look";
+import { useLoadOptions, useOptions } from "@/lib/looks";
 import { cn } from "./ui";
 
 /** every page you can jump to from search: the menu, its tabs, and the pages that live outside it */
@@ -35,7 +36,7 @@ const PAGES = [...(["learn", "career"] as const).flatMap((pl) => SITE[pl].flatMa
 function Palette({ open, setOpen }: { open: boolean; setOpen: (b: boolean) => void }) {
   const items = useItems();
   const router = useRouter();
-  const blind = useStore((s) => s.settings.blind);
+  const blind = useStore((s) => s.settings.blind), admin = useOptions((s) => s.admin);
   const go = (href: string) => { setOpen(false); router.push(href); };
   return (
     <AnimatePresence>
@@ -62,6 +63,9 @@ function Palette({ open, setOpen }: { open: boolean; setOpen: (b: boolean) => vo
                   <Command.Item value="page my feedback reports" onSelect={() => go("/feedback")} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm normal-case tracking-normal text-text data-[selected=true]:bg-panel2">
                     <MessageSquarePlus size={15} className="text-mute" />Feedback reports
                   </Command.Item>
+                  {admin && <Command.Item value="page admin what others can choose looks designs palettes" onSelect={() => go("/admin")} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm normal-case tracking-normal text-text data-[selected=true]:bg-panel2">
+                    <Paint size={15} className="text-mute" />What others can choose<span className="ml-auto text-[13px] text-faint">Admin</span>
+                  </Command.Item>}
                 </Command.Group>
                 <Command.Group heading="Curriculum" className="text-[13px] text-faint [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2">
                   {items.map((it) => (
@@ -114,6 +118,7 @@ function PageTabs({ path }: { path: string }) {
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname(), init = useStore((s) => s.init), ready = useStore((s) => s.ready), syncError = useStore((s) => s.syncError), activity = useStore((s) => s.activity);
   const [palette, setPalette] = useState(false), [light, setLight] = useState(false), streak = useMemo(() => streakOf(activity), [activity]), place = usePlace(path);
+  useLoadOptions();
   useLook();
   useEffect(() => init(), [init]);
   useEffect(() => {
