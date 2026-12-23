@@ -149,6 +149,7 @@ export function Socials({ c }: { c: PortfolioContent }) {
   return (
     <div className="pf-socials">
       {all.map((s) => <a key={s.url} href={s.url} target={s.url.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer" className="pf-link">{s.label}<span className="pf-arrow" aria-hidden>↗</span></a>)}
+      {c.email && <span className="pf-onpaper">{c.email}</span>}
       {c.location && <span className="pf-faint">{c.location}</span>}
     </div>
   );

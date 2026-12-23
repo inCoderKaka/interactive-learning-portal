@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { applyBaseChanges, baseChanges, countItems, dateRange, diffContent, normalize, profileUpdates, applyProfileUpdates, seedFromFacts } from "./model.ts";
 import { around, dig, flag, H, MINES, newField, W } from "./mines.ts";
 import { hello, lineFor } from "./hello.ts";
+import { stopsOf } from "./climb.ts";
 import { passer, personOf, readParts, DEFAULT_PERSON, HAIR } from "./person.ts";
 import { addItem, addSection, deleteItem, dropItem, dropSection, moveItem, moveItemTo, moveSection, updateItem } from "./edit.ts";
 import type { Fact } from "../career/types.ts";
@@ -158,4 +159,11 @@ test("the drawn owner only says what the portfolio says", () => {
   assert.equal(hello(c), "Hello! I’m Asha. I build things. Scroll down and I’ll show you around.");
   assert.equal(hello({ ...c, pitch: "", headline: "Engineering manager" }), "Hello! I’m Asha. I’m an engineering manager. Scroll down and I’ll show you around.");
   assert.equal(hello({ ...c, theme: { ...c.theme, hello: " Hi there. " } }), "Hi there.");
+});
+
+test("journey: jobs are climbed from the first one to today, and every other section is one stop", () => {
+  const job = (id: string, start?: string) => ({ id, kind: "experience" as const, title: id, start, tags: [], bullets: [] }), sec = (id: string, kind: "about" | "experience", items: ReturnType<typeof job>[]) => ({ id, kind, title: id, items, subsections: [] });
+  const stops = stopsOf([sec("about", "about", []), sec("work", "experience", [job("now", "2021-06"), job("mid", "2018"), job("undated"), job("old", "2017-05")])]);
+  assert.deepEqual(stops.map((s) => s.id), ["about", "old", "mid", "now", "undated"]); assert.deepEqual(stops.map((s) => s.sign), ["about", "2017", "2018", "2021", "undated"]); assert.equal(stops.filter((s) => s.first).length, 1);
+  assert.equal(stopsOf([sec("work", "experience", [job("only", "2020")])])[0].job, undefined);
 });

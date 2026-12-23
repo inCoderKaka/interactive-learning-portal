@@ -14,7 +14,7 @@ import { AddHere, EditCtx, EditDnd, EdItem, SortList, SortSections, T, useEdit, 
 import { Body, Cover, Headline, Name, Pitch, SecTitle, sectionsOf, shown, Socials, Stats, Uid, useAnchor, useUp, Verified } from "./Pieces";
 
 // the bigger designs come with their own code, fetched only by the portfolios that use them
-const Doors = dynamic(() => import("./designs/Doors")), Folders = dynamic(() => import("./designs/Folders")), Computer = dynamic(() => import("./designs/Computer")), Meet = dynamic(() => import("./designs/Meet"));
+const Doors = dynamic(() => import("./designs/Doors")), Folders = dynamic(() => import("./designs/Folders")), Computer = dynamic(() => import("./designs/Computer")), Meet = dynamic(() => import("./designs/Meet")), Typewriter = dynamic(() => import("./designs/Typewriter")), Planets = dynamic(() => import("./designs/Planets")), Journey = dynamic(() => import("./designs/Journey"));
 
 const serif = Newsreader({ subsets: ["latin"], variable: "--pf-serif", style: ["normal", "italic"], weight: ["300", "400", "500"] });
 
@@ -200,7 +200,7 @@ export function PortfolioView({ content: c, layout, mode, embedded, showToggle, 
       <div className="pf-c">
       {empty ? (
         <div className="pf-empty"><div><h1 style={{ fontSize: 28 }}>{c.name}</h1><p className="pf-muted" style={{ marginTop: 10 }}>This portfolio is still being written. Check back soon.</p></div></div>
-      ) : lay === "doors" ? <Doors c={c} footer={footer} embedded={embedded} still={!motion} dark={m === "dark"} onMode={showToggle ? () => setPick(m === "dark" ? "light" : "dark") : undefined} /> : lay === "computer" ? <Computer c={c} footer={footer} embedded={embedded} still={!motion} dark={m === "dark"} onMode={showToggle ? () => setPick(m === "dark" ? "light" : "dark") : undefined} /> : lay === "meet" ? <Meet c={c} footer={footer} still={!motion} /> : lay === "folders" ? <Folders c={c} footer={footer} still={!motion} /> : lay === "column" ? <Column c={c} footer={footer} /> : lay === "editorial" ? <Editorial c={c} footer={footer} /> : lay === "gallery" ? <Gallery c={c} footer={footer} /> : (
+      ) : lay === "doors" ? <Doors c={c} footer={footer} embedded={embedded} still={!motion} dark={m === "dark"} onMode={showToggle ? () => setPick(m === "dark" ? "light" : "dark") : undefined} /> : lay === "computer" ? <Computer c={c} footer={footer} embedded={embedded} still={!motion} dark={m === "dark"} onMode={showToggle ? () => setPick(m === "dark" ? "light" : "dark") : undefined} /> : lay === "meet" ? <Meet c={c} footer={footer} still={!motion} /> : lay === "typewriter" ? <Typewriter c={c} footer={footer} still={!motion} /> : lay === "planets" ? <Planets c={c} footer={footer} still={!motion} dark={m === "dark"} thumb={thumb} /> : lay === "journey" ? <Journey c={c} footer={footer} still={!motion} dark={m === "dark"} thumb={thumb} /> : lay === "folders" ? <Folders c={c} footer={footer} still={!motion} /> : lay === "column" ? <Column c={c} footer={footer} /> : lay === "editorial" ? <Editorial c={c} footer={footer} /> : lay === "gallery" ? <Gallery c={c} footer={footer} /> : (
         <><Split c={c} embedded={embedded} />{footer && <div style={{ maxWidth: 1180, margin: "0 auto", padding: "0 clamp(20px, 5vw, 64px) 48px" }}>{footer}</div>}</>
       )}
       </div>

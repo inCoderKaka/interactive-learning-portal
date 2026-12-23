@@ -28,6 +28,9 @@ export const CATALOGUE: Record<Kind, Choice[]> = {
     { id: "folders", name: "Folders and crowd", hint: "Your role in giant letters, projects as folders, experience along a winding line, and a drawn crowd walking past you at the end." },
     { id: "computer", name: "Old computer", hint: "A desktop from around 2001: your sections are windows to open and drag, with a start menu, a small game, and everything on one page for people in a hurry." },
     { id: "meet", name: "Meet me", hint: "A drawn version of you waves, says hello and introduces each section. They only speak out loud when clicked." },
+    { id: "typewriter", name: "Typewriter", hint: "Your page comes out of a typewriter as visitors scroll, and at the end they can type you a letter." },
+    { id: "planets", name: "Planets", hint: "Your projects as planets around a star. Visitors fly to one to read about it. By day the sky is an engraved star atlas." },
+    { id: "journey", name: "Journey", hint: "Your career as one walk up a mountain, from your first job in the valley to the summit. The drawn you does the walking." },
   ],
   "portfolio-palette": [
     { id: "cobalt", name: "Cobalt", swatch: ["#3d63dd"] }, { id: "pine", name: "Pine", swatch: ["#2f7d6d"] }, { id: "clay", name: "Clay", swatch: ["#b4532a"] },

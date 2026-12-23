@@ -11,7 +11,7 @@ import { cn } from "@/components/ui";
 import { Person } from "./Person";
 
 /** designs with the owner in them */
-export const WITH_PERSON = new Set<Layout>(["doors", "folders", "computer", "meet"]);
+export const WITH_PERSON = new Set<Layout>(["doors", "folders", "computer", "meet", "journey"]);
 const NAMES: Record<string, string> = { tee: "T-shirt", scarf: "Headscarf", bald: "None" }, name = (x: string) => NAMES[x] ?? x[0].toUpperCase() + x.slice(1);
 const chip = (on: boolean) => cn("rounded-md border px-2 py-0.5 text-[12px]", on ? "border-accent/60 bg-accent/10 text-text" : "border-line text-mute hover:text-text");
 

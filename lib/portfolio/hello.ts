@@ -8,7 +8,7 @@ export const firstName = (c: PortfolioContent) => c.name.trim().split(/\s+/)[0] 
 /** "Senior engineer" → "I’m a senior engineer."; words in capitals (SRE, iOS) stay as they are */
 const job = (h: string) => { if (!h) return ""; const t = /^[A-Z][a-z]/.test(h) ? h[0].toLowerCase() + h.slice(1) : h; return `I’m ${/^[aeiou]/i.test(t) ? "an" : "a"} ${t}.`; };
 
-export function hello(c: PortfolioContent): string { return c.theme.hello?.trim() || [`Hello! I’m ${firstName(c)}.`, c.pitch.trim() || job(c.headline.trim()), "Scroll down and I’ll show you around."].filter(Boolean).join(" "); }
+export function hello(c: PortfolioContent): string { return c.theme.hello?.trim() || [/^(your name)?$/i.test(c.name.trim()) ? "Hello!" : `Hello! I’m ${firstName(c)}.`, c.pitch.trim() || job(c.headline.trim()), "Scroll down and I’ll show you around."].filter(Boolean).join(" "); }
 
 export function lineFor(s: PSection): string {
   const items = all(s), names = items.map((x) => x.title.trim()).filter(Boolean);

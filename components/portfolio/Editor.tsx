@@ -36,7 +36,7 @@ const TYPES: { id: Typography; name: string; hint: string }[] = [
 ];
 
 /** designs that hide sections until a visitor opens them: the editor shows all of them at once */
-const LAID_OPEN = new Set<Layout>(["doors", "folders", "computer", "meet"]);
+const LAID_OPEN = new Set<Layout>(["doors", "folders", "computer", "meet", "planets", "journey"]);
 
 function LayoutCards({ c: own, value, onPick, big }: { c: PortfolioContent; value: Layout | null; onPick: (l: Layout) => void; big?: boolean }) {
   const c = countItems(own) ? own : { ...SAMPLE, theme: { ...own.theme, person: own.theme.person ?? SAMPLE.theme.person } }; // nothing written yet: show the sample person instead of the same empty page in every card
