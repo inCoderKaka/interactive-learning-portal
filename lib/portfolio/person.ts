@@ -18,3 +18,5 @@ export function passer(seed: number): PersonLook {
   let s = (seed * 7919 + 13) % 2147483647; const r = (n: number) => { s = (s * 16807) % 2147483647; return s % n; }; const hair = HAIR[r(HAIR.length)];
   return { hair, top: TOPS[r(TOPS.length)], hairColour: HAIR_COLOURS[r(HAIR_COLOURS.length)], skin: SKIN[r(SKIN.length)], glasses: r(4) === 0, beard: ["short", "parted", "bald", "cap", "turban"].includes(hair) && r(3) === 0 };
 }
+/** the parts an AI model picked from a photo (fromPhoto.ts) */
+export function readParts(text: string): PersonLook { const a = text.indexOf("{"), b = text.lastIndexOf("}"); let x: unknown; try { x = JSON.parse(text.slice(a, b + 1)); } catch { /* not JSON */ } if (!x || typeof x !== "object" || (x as { person?: unknown }).person === false) throw new Error("No clear face was found. Try a photo from the front, or choose the parts yourself."); return personOf(x as Partial<PersonLook>); }

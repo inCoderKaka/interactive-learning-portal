@@ -26,6 +26,8 @@ export const CATALOGUE: Record<Kind, Choice[]> = {
     { id: "gallery", name: "Gallery", hint: "Projects first, as a grid of cards. For project-heavy and design-minded work." },
     { id: "doors", name: "Doors", hint: "Your roles on a flip calendar, a coloured door for each section, and the years counting back beside your experience." },
     { id: "folders", name: "Folders and crowd", hint: "Your role in giant letters, projects as folders, experience along a winding line, and a drawn crowd walking past you at the end." },
+    { id: "computer", name: "Old computer", hint: "A desktop from around 2001: your sections are windows to open and drag, with a start menu, a small game, and everything on one page for people in a hurry." },
+    { id: "meet", name: "Meet me", hint: "A drawn version of you waves, says hello and introduces each section. They only speak out loud when clicked." },
   ],
   "portfolio-palette": [
     { id: "cobalt", name: "Cobalt", swatch: ["#3d63dd"] }, { id: "pine", name: "Pine", swatch: ["#2f7d6d"] }, { id: "clay", name: "Clay", swatch: ["#b4532a"] },

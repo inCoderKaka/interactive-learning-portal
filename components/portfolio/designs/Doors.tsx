@@ -1,7 +1,7 @@
 "use client";
 // The Doors design: a corridor with a coloured door for every section. A door swings open, you step into its room, and the
 // way back leads to the corridor. Experience and education aren't behind a door: there the years count back as you scroll.
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { PortfolioContent, PSection } from "@/lib/portfolio/model";
 import { personOf } from "@/lib/portfolio/person";
 import { SortSections, useEdit } from "../Editable";
@@ -75,12 +75,14 @@ export default function Doors({ c, footer, embedded, still, dark, onMode }: { c:
     if (still || !el || matchMedia("(prefers-reduced-motion: reduce)").matches) return go(); // the corridor grows from the middle of this door, so that you walk through it
     const hall = root.current!.querySelector<HTMLElement>(".dr-home")!, h = hall.getBoundingClientRect(), d = el.querySelector(".dr-frame")!.getBoundingClientRect(); hall.style.transformOrigin = `${d.left + d.width / 2 - h.left}px ${d.top + d.height * 0.6 - h.top}px`; setOpening(id); timer.current = setTimeout(go, 820);
   };
-  useEffect(() => { if (embedded) return; const pop = () => { const id = (history.state as { room?: string } | null)?.room; if (id && secs.some((s) => s.id === id)) { setOpen(id); requestAnimationFrame(() => { scroller().scrollTop = 0; }); } else leave(); }; addEventListener("popstate", pop); return () => removeEventListener("popstate", pop); }, [embedded, leave, scroller, secs]);
+  // the router redraws the page while Back is being handled, so this listener has to stay the same one throughout
+  const moved = useEffectEvent(() => { const id = (history.state as { room?: string } | null)?.room; if (id && secs.some((s) => s.id === id)) { setOpen(id); requestAnimationFrame(() => { scroller().scrollTop = 0; }); } else if (open || opening) leave(); });
+  useEffect(() => { if (embedded) return; const pop = () => moved(); addEventListener("popstate", pop); return () => removeEventListener("popstate", pop); }, [embedded]);
   useEffect(() => () => clearTimeout(timer.current), []);
   // a link straight to a room
   useEffect(() => { if (embedded || !location.hash) return; const want = decodeURIComponent(location.hash.slice(1)), s = rooms.find((r) => r.title.toLowerCase().replace(/\s+/g, "-") === want); if (s) { const id = requestAnimationFrame(() => setOpen(s.id)); return () => cancelAnimationFrame(id); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const back = () => { if (!embedded && (history.state as { room?: string } | null)?.room) history.back(); else leave(); }, k = rooms.findIndex((s) => s.id === open), next = k >= 0 && rooms.length > 1 ? rooms[(k + 1) % rooms.length] : null, tint = (i: number) => ({ "--k": i }) as CSSProperties;
-  useEffect(() => { if (!open) return; const esc = (x: KeyboardEvent) => { if (x.key === "Escape") back(); }; addEventListener("keydown", esc); return () => removeEventListener("keydown", esc); }); // the way back is the newest one every time
+  const esc = useEffectEvent((x: KeyboardEvent) => { if (x.key === "Escape" && open) back(); }); useEffect(() => { const key = (x: KeyboardEvent) => esc(x); addEventListener("keydown", key); return () => removeEventListener("keydown", key); }, []);
   return (
     <div className="dr" ref={root} data-open={open ? "" : undefined} data-going={opening ? "" : undefined} data-editing={e ? "" : undefined}>
       <div className="dr-home">

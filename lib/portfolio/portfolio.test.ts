@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { applyBaseChanges, baseChanges, countItems, dateRange, diffContent, normalize, profileUpdates, applyProfileUpdates, seedFromFacts } from "./model.ts";
-import { passer, personOf, DEFAULT_PERSON, HAIR } from "./person.ts";
+import { around, dig, flag, H, MINES, newField, W } from "./mines.ts";
+import { hello, lineFor } from "./hello.ts";
+import { passer, personOf, readParts, DEFAULT_PERSON, HAIR } from "./person.ts";
 import { addItem, addSection, deleteItem, dropItem, dropSection, moveItem, moveItemTo, moveSection, updateItem } from "./edit.ts";
 import type { Fact } from "../career/types.ts";
 
@@ -123,4 +125,37 @@ test("the drawn person: unknown parts fall back, and the crowd is always the sam
   assert.deepEqual(crowd, Array.from({ length: 34 }, (_, i) => passer(i + 1)));
   assert.deepEqual(crowd.map(personOf), crowd);
   assert.ok(new Set(crowd.map((p) => p.hair)).size > HAIR.length / 2);
+});
+
+test("a photo gives parts of the drawing, or a clear message", () => {
+  assert.equal(readParts('Here: {"hair":"bob","glasses":true,"top":"suit"}').hair, "bob");
+  assert.equal(readParts('{"hair":"bob","top":"suit"}').top, DEFAULT_PERSON.top);
+  assert.throws(() => readParts('{"person": false}'), /No clear face/);
+  assert.throws(() => readParts("Sorry, I can't."), /No clear face/);
+});
+
+test("mines: the first click is always free, flags hold, and the game ends", () => {
+  let n = 7; const random = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  for (let first = 0; first < W * H; first++) {
+    const f = dig(newField(), first, random);
+    assert.equal(f.cells.filter((c) => c.mine).length, MINES);
+    assert.ok([first, ...around(first)].every((i) => !f.cells[i].mine) && f.over !== "lost");
+    const mine = f.cells.findIndex((c) => c.mine), marked = flag(f, mine);
+    assert.equal(dig(marked, mine), marked);
+    assert.equal(dig(f, mine).over, "lost");
+    let g = f; f.cells.forEach((c, i) => { if (!c.mine) g = dig(g, i); }); assert.equal(g.over, "won");
+  }
+});
+
+test("the drawn owner only says what the portfolio says", () => {
+  const item = (o: object) => ({ id: "i", kind: "experience", title: "", tags: [], bullets: [], ...o }) as never, sec = (kind: string, items: never[], title = "T") => ({ id: "s", kind, title, items, subsections: [] }) as never;
+  assert.equal(lineFor(sec("experience", [item({ subtitle: "Acme", end: "present" }), item({ subtitle: "Beta" })])), "Right now I’m at Acme. Before that: Beta.");
+  assert.equal(lineFor(sec("experience", [item({ subtitle: "Acme" })])), "I’ve worked at Acme.");
+  assert.equal(lineFor(sec("experience", [])), "This is the work I’ve done.");
+  assert.equal(lineFor(sec("skills", [item({ title: "Go", level: "expert" }), item({ title: "SQL", level: "beginner" })])), "I’m strongest in Go.");
+  assert.equal(lineFor(sec("projects", [item({ title: "Seen" }), item({ title: "Secret", hidden: true })])), "This is something I made: Seen.");
+  const c = { ...seedFromFacts([], { name: "Asha Rao" }), pitch: "I build things." };
+  assert.equal(hello(c), "Hello! I’m Asha. I build things. Scroll down and I’ll show you around.");
+  assert.equal(hello({ ...c, pitch: "", headline: "Engineering manager" }), "Hello! I’m Asha. I’m an engineering manager. Scroll down and I’ll show you around.");
+  assert.equal(hello({ ...c, theme: { ...c.theme, hello: " Hi there. " } }), "Hi there.");
 });
