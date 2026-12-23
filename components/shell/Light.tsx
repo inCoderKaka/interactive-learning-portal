@@ -35,6 +35,12 @@ export function LookPicture({ look, accent, theme }: { look: string; accent: str
       <g transform="rotate(-3 40 24)"><rect x="17.5" y="6.5" width="47" height="37" fill="#000" opacity=".28" /><rect x="16" y="5" width="47" height="37" fill={p.high} /><path d="M27.75 5V42M39.5 5V42M51.25 5V42M16 23.5H63" stroke={p.ink} strokeWidth=".35" opacity=".28" /><path d="M24 30C22 20 32 11 42 13C54 14 58 23 54 31C48 39 28 39 24 30ZM29 28C28 21 34 16 42 17C50 18 52 24 49 29C44 34 32 34 29 28ZM34 26C34 22 38 20 42 21C46 22 46 25 44 27C41 29 35 29 34 26Z" fill="none" stroke={p.line} strokeWidth=".8" /><path d="M22 39C28 34 27 30 33 30S36 25 40 24" stroke={l.accent} strokeWidth="1.7" fill="none" strokeLinecap="round" /><circle cx="39.5" cy="7.5" r="2.5" fill={l.fill} /><circle cx="38.7" cy="6.7" r=".7" fill="#fff" opacity=".8" /></g>
     </svg>
   );
+  if (look === "train" && p) { const k = theme === "dark" ? "#050609" : "#17181c"; return (
+    <svg viewBox="0 0 80 46" preserveAspectRatio="xMidYMid slice" className="h-11 w-full rounded-[11px]" aria-hidden>
+      <rect width="80" height="46" fill={p.gnd} />{[34, 25, 17].map((r, i) => <circle key={r} cx="55" cy="16" r={r} fill={l.fill} opacity={0.16 + i * 0.1} />)}<circle cx="55" cy="16" r="8.5" fill={theme === "dark" ? "#f5f2ea" : l.fill} />
+      <path d="M0 36L12 27L21 32L36 14L44 24L52 19L66 33L80 27V46H0Z" fill={k} /><path d="M36 14L44 24L40.5 25L38 21.500L35 27L33 21L29 23Z" fill="#f5f2ea" /><path d="M6 41H72" stroke={l.fill} strokeWidth="1.1" />{[22, 31, 40, 49].map((x) => <g key={x}><rect x={x} y="36.6" width="8" height="3.9" rx=".6" fill="#000" /><path d={`M${x + 1.2} 38.300H${x + 6.8}`} stroke="#ffd58a" strokeWidth="1.3" strokeDasharray="1.1 .7" /></g>)}
+    </svg>
+  ); }
   return <Peak c={l.accent} dark={theme === "dark"} own={p && l} />;
 }
 const LIGHTS: { id: ThemeChoice; name: string; dark: boolean | "half" | "sun" }[] = [{ id: "light", name: "Day", dark: false }, { id: "dark", name: "Night", dark: true }, { id: "device", name: "Same as device", dark: "half" }, { id: "sun", name: "Sunrise to sunset", dark: "sun" }];

@@ -31,6 +31,7 @@ type Ground = Record<"dark" | "light", { bg: string; panel: string; text: string
 export const GROUNDS: Record<string, Ground> = {
   blueprint: { dark: { bg: "#0b2145", panel: "#102b56", text: "#e4edfb" }, light: { bg: "#f3ecdc", panel: "#fcf8ee", text: "#17284d" } },
   desk: { dark: { bg: "#1c1510", panel: "#2a2018", text: "#f3e8d6" }, light: { bg: "#eee2cc", panel: "#fffaf0", text: "#2a2017" } },
+  train: { dark: { bg: "#0b0c10", panel: "#14161b", text: "#f5f2ea" }, light: { bg: "#efece4", panel: "#ffffff", text: "#0d0e12" } },
 };
 
 export type Accent = (typeof ACCENTS)[number][0] | (typeof PALETTES)[number]["id"];

@@ -75,3 +75,26 @@ html[data-look="desk"] .flag .lb small { font-weight: 400; font-size: 14px; lett
 .tearoff { display: none; } html[data-look="desk"] .tearoff { position: absolute; right: 26px; top: 24px; width: 82px; display: grid; justify-items: center; padding: 19px 0 9px; background-color: var(--color-bg); box-shadow: 0 1px 2px rgb(40 20 5 / .3), 2px 3px 0 -1px var(--color-panel), 2px 3px 2px -1px rgb(40 20 5 / .4), 0 12px 18px -10px rgb(40 20 5 / .5); font-family: var(--font-typed), monospace; line-height: 1; }
 .tearoff b { font-size: 42px; font-weight: 700; letter-spacing: -.06em; } .tearoff small { font-size: 14px; } .tearoff small:first-child { color: var(--color-accent); font-weight: 700; margin-bottom: 5px; } .tearoff small:last-child { margin-top: 3px; color: var(--color-mute); }
 html[data-look="desk"] .head-sheet:has(.tearoff) { position: relative; padding-right: 132px; } @media (max-width: 640px) { html[data-look="desk"] .tearoff { display: none; } html[data-look="desk"] .head-sheet:has(.tearoff) { padding-right: 24px; } html[data-look="desk"] .head-sheet { padding: 26px 22px 20px; } }
+
+/* ---- Night train: a travel poster. Heavy narrow lettering, square plates with one strong edge ---- */
+html[data-look="train"] { --lift: 0 18px 40px -18px rgb(0 0 0 / .6); --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px; --radius-2xl: 0px; --radius-3xl: 0px; }
+html[data-look="train"][data-look] { --haze: var(--color-bg); --hi: transparent; }
+html[data-look="train"] .stage-canvas { background: var(--color-bg); }
+html[data-look="train"] :is([class*="rounded-["], .pane, .pane-bg, .pane-sw, .pane-sw > span, .pane-sw a, .pane-set, .pane-cap, .pane-more, .pane-nav a, .pane-swap, .icon-b, .mini, .beside, .md pre, .md code, pre.code, .cm-editor, .reader-spotlight):not(.rounded-full) { border-radius: 0; }
+html[data-look="train"] .card { border-radius: 0; border-color: transparent; border-top: 3px solid var(--color-text); background-color: var(--color-panel); box-shadow: none; }
+html[data-look="train"] .card .card { background-color: var(--color-panel2); border-top-width: 1px; border-top-color: var(--color-line2); }
+@media (hover: hover) { html[data-look="train"] .card-hover:hover { border-color: transparent; border-top-color: var(--color-accent); transform: none; background-color: var(--color-panel2); } }
+html[data-look="train"] :is(.glass, .beside) { background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; box-shadow: none; }
+html[data-look="train"] :is(.pane-cap, .pane-more) { background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--color-line); box-shadow: var(--lift); } html[data-look="train"] .bg-fill { box-shadow: none; }
+html[data-look="train"] [class*="blur-3xl"] { display: none; }
+/* the title is the sign at the platform */
+html[data-look="train"] .head-sheet { display: block; align-self: flex-start; width: fit-content; max-width: min(100%, 680px); padding: 22px 28px 24px; background: var(--color-panel); border-top: 8px solid var(--color-fill); } html[data-look="train"] .head-sheet > * + * { margin-top: 14px; }
+html[data-look="train"] h1.sky { font-weight: 850; font-stretch: 75%; letter-spacing: -.022em; line-height: .92; font-size: clamp(42px, 5.9vw, 84px); }
+html[data-look="train"] .display { font-weight: 800; font-stretch: 78%; letter-spacing: -.008em; } html[data-look="train"] .md :is(h1, h2, h3) { font-weight: 800; font-stretch: 80%; letter-spacing: -.005em; }
+html[data-look="train"] .eyebrow { font-weight: 700; font-stretch: 80%; letter-spacing: .005em; } html[data-look="train"] .sky-sub { text-shadow: none; } html[data-look="train"] [data-head] [data-sky] > span.text-mute::before { display: none; }
+html[data-look="train"] .stage-veil { background: linear-gradient(to top, rgb(from var(--haze) r g b / .5) 0%, transparent 30%); }
+/* flags are station signs */
+html[data-look="train"] .flag i { border: 2.5px solid var(--color-text); background: var(--color-bg); } html[data-look="train"] .flag:is(.is-next, .is-now) i { background: var(--color-fill); } html[data-look="train"] .flag.is-done i { background: var(--color-text); }
+html[data-look="train"] .flag u { width: 2px; background: var(--color-text); }
+html[data-look="train"] .flag .lb { border: 0; border-bottom: 3px solid var(--color-text); border-radius: 0; padding: 6px 11px 5px; background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; font-weight: 800; font-stretch: 78%; font-size: 15.5px; line-height: 18px; letter-spacing: 0; } html[data-look="train"] .flag .lb small { font-weight: 500; font-stretch: 85%; font-size: 14px; }
+html[data-look="train"] .flag:is(.is-next, .is-now, :hover, .is-hot) .lb { border-bottom-color: var(--color-fill); } html[data-look="train"] .flag[aria-pressed="true"] .lb { background: var(--color-fill); color: var(--color-onfill); border-bottom-color: var(--color-text); }
