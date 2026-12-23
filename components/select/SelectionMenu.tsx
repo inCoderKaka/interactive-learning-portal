@@ -98,7 +98,7 @@ export function SelectionMenu() {
                   className="block w-full resize-none rounded-lg border border-line bg-bg px-2.5 py-1.5 text-[13px] outline-none focus:border-accent/60" />
                 <div className="flex items-center justify-between text-[12px]">
                   <button onClick={() => { close(); router.push("/notes"); }} className="text-faint hover:text-text">Open Notes</button>
-                  <button onClick={keepNote} className="h-7 rounded-lg bg-accent px-3 font-semibold text-ink">{note.trim() ? "Save note" : "Done"}</button>
+                  <button onClick={keepNote} className="h-7 rounded-lg bg-fill px-3 font-semibold text-onfill">{note.trim() ? "Save note" : "Done"}</button>
                 </div>
               </div>
             ) : (

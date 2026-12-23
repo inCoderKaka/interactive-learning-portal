@@ -1,18 +1,20 @@
 "use client";
 // Day or night, and the colour of the light on the mountain.
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
-import { ACCENTS } from "@/lib/landscape/store";
+import { lookOf } from "@/lib/looks/palettes";
 import { useAccent, useLight, sharePosition, useTheme, type ThemeChoice } from "@/lib/look";
 import { useChoices } from "@/lib/looks";
 import { cn } from "@/components/ui";
 
-export const Peak = ({ c, dark, id }: { c: string; dark: boolean | "half" | "sun"; id?: string }) => {
-  const sky = dark === true ? "#0e171a" : dark === "sun" ? "#f3a877" : "#cfe0e4", far = dark === true ? "#27363b" : dark === "sun" ? "#6d5a6b" : "#8ba3ab";
+/** a small picture of the mountain. own: a palette's page colour, its far land and its one loud colour, shown as the sun */
+export const Peak = ({ c, dark, id, own }: { c: string; dark: boolean | "half" | "sun"; id?: string; own?: { sky?: string; far?: string; fill: string } }) => {
+  const sky = own?.sky ? own.sky : dark === true ? "#0e171a" : dark === "sun" ? "#f3a877" : "#cfe0e4", far = own?.far ? own.far : dark === true ? "#27363b" : dark === "sun" ? "#6d5a6b" : "#8ba3ab";
   return (
     <svg viewBox="0 0 80 46" preserveAspectRatio="xMidYMid slice" className="h-11 w-full rounded-[11px]" aria-hidden>
       {dark === "sun" && <linearGradient id={`dusk${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3d4a6b" /><stop offset=".55" stopColor="#c9838a" /><stop offset="1" stopColor="#ffc48a" /></linearGradient>}
-      <rect width="80" height="46" fill={dark === "sun" ? `url(#dusk${id})` : sky} />{dark === "sun" && <circle cx="22" cy="23" r="6" fill="#ffe3b3" />}
+      <rect width="80" height="46" fill={dark === "sun" ? `url(#dusk${id})` : sky} />{dark === "sun" && <circle cx="22" cy="23" r="6" fill="#ffe3b3" />}{own?.sky && <circle cx="13" cy="19" r="5.5" fill={own.fill} />}
       <path d="M-4 46L22 20L34 32L46 8L58 26L66 20L88 46Z" fill={far} /><path d="M46 8L58 26L66 20L88 46H52L49 30Z" fill={c} /><path d="M22 20L34 32L40 46H24Z" fill={c} opacity=".7" />
       {dark === "half" && <g clipPath={`url(#half${id})`}><clipPath id={`half${id}`}><path d="M46 0H80V46H34Z" /></clipPath><rect width="80" height="46" fill="#0e171a" /><path d="M-4 46L22 20L34 32L46 8L58 26L66 20L88 46Z" fill="#27363b" /><path d="M46 8L58 26L66 20L88 46H52L49 30Z" fill={c} /></g>}
     </svg>
@@ -36,15 +38,20 @@ function Why({ choice }: { choice: ThemeChoice }) {
 
 /** day, night or automatic, and the accent: in the menu and on the settings page */
 export function LookChoices({ className }: { className?: string }) {
-  const ui = useStore((s) => s.settings.ui), set = useStore((s) => s.setSettings), choice = (ui?.theme ?? "dark") as ThemeChoice, dark = useTheme() === "dark", accent = useAccent(), offered = useChoices("site-palette", accent), now = ACCENTS.find((a) => a[0] === accent) ?? ACCENTS[0], id = useId();
+  const ui = useStore((s) => s.settings.ui), set = useStore((s) => s.setSettings), choice = (ui?.theme ?? "dark") as ThemeChoice, dark = useTheme() === "dark", accent = useAccent(), offered = useChoices("site-palette", accent), id = useId(), theme = dark ? "dark" : "light", whole = offered.filter((o) => lookOf(o.id, theme).paper), hidden = offered.some((o) => !o.on);
   const tile = (on: boolean) => cn("rounded-2xl border-2 p-1 pb-1.5 text-center text-[13.5px] font-medium leading-[18px]", on ? "border-accent bg-text/5" : "border-transparent hover:bg-text/5");
   return (
     <div className={className}>
       <div className="font-semibold">Light</div>
-      <div className="mt-2 grid grid-cols-2 gap-2">{LIGHTS.map((l) => <button key={l.id} aria-pressed={choice === l.id} onClick={() => set({ ui: { ...ui, theme: l.id } })} className={tile(choice === l.id)}><Peak id={id + l.id} c={l.dark === false ? now[3] : now[2]} dark={l.dark} /><span className="mt-1 block">{l.name}</span></button>)}</div>
+      <div className="mt-2 grid grid-cols-2 gap-2">{LIGHTS.map((l) => <button key={l.id} aria-pressed={choice === l.id} onClick={() => set({ ui: { ...ui, theme: l.id } })} className={tile(choice === l.id)}><Peak id={id + l.id} c={lookOf(accent, l.dark === false ? "light" : "dark").accent} dark={l.dark} /><span className="mt-1 block">{l.name}</span></button>)}</div>
       <Why choice={choice} />
-      <div className="mt-4 font-semibold">Colour</div>
-      <div className="mt-2 grid grid-cols-3 gap-2">{offered.flatMap((o) => ACCENTS.filter((a) => a[0] === o.id)).map(([a, n, d, l]) => <button key={a} aria-pressed={accent === a} onClick={() => set({ ui: { ...ui, accent: a } })} className={tile(accent === a)}><Peak c={dark ? d : l} dark={dark} /><span className="mt-1 block">{n}</span></button>)}</div>
+      {[{ name: "Colour", list: offered.filter((o) => !whole.includes(o)) }, { name: "Palette", list: whole }].filter((g) => g.list.length).map((g) => (
+        <div key={g.name} role="group" aria-label={g.name}>
+          <div className="mt-4 font-semibold">{g.name}</div>
+          <div className="mt-2 grid grid-cols-3 gap-2">{g.list.map((o) => { const l = lookOf(o.id, theme); return <button key={o.id} aria-pressed={accent === l.id} title={o.hint} onClick={() => set({ ui: { ...ui, accent: l.id } })} className={tile(accent === l.id)}><Peak c={l.accent} dark={dark} own={l.paper && l} /><span className="mt-1 block">{o.name}{!o.on && <span className="text-mute" title="Not offered to others"> *</span>}</span></button>; })}</div>
+        </div>
+      ))}
+      {hidden && <p className="mt-2 text-[13.5px] leading-[19px] text-mute">* Only admins see these. Offer them to everyone on the <Link href="/admin" className="font-medium text-accent underline underline-offset-2">admin page</Link>.</p>}
     </div>
   );
 }

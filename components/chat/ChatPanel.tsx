@@ -133,7 +133,7 @@ function ChatView({ chat, draft }: { chat: AiChat; draft: boolean }) {
             placeholder={chat.turns.length ? "Ask a follow-up…" : "What's your doubt about this passage?"} aria-label="Your question"
             className="max-h-32 flex-1 resize-none bg-transparent text-[13.5px] leading-relaxed outline-none placeholder:text-faint" />
           {streaming ? <button onClick={stopAnswer} aria-label="Stop" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-panel2 text-text"><Square size={12} fill="currentColor" /></button>
-            : <button onClick={send} disabled={!q.trim() || waiting} aria-label="Send" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent text-ink disabled:opacity-40"><ArrowUp size={15} /></button>}
+            : <button onClick={send} disabled={!q.trim() || waiting} aria-label="Send" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-fill text-onfill disabled:opacity-40"><ArrowUp size={15} /></button>}
         </div>
       </div>
     </>
@@ -167,7 +167,7 @@ function Turn({ chat, t, first }: { chat: AiChat; t: ChatTurn; first: boolean })
       {commenting && (
         <div className="flex gap-2">
           <input autoFocus value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { set({ comment: note.trim() || undefined }); setCommenting(false); } }} placeholder="What was good or wrong about this answer?" className="h-8 flex-1 rounded-lg border border-line bg-bg px-2.5 text-[12.5px] outline-none focus:border-accent/60" />
-          <button onClick={() => { set({ comment: note.trim() || undefined }); setCommenting(false); }} className="h-8 rounded-lg bg-accent px-3 text-[12px] font-semibold text-ink">Save</button>
+          <button onClick={() => { set({ comment: note.trim() || undefined }); setCommenting(false); }} className="h-8 rounded-lg bg-fill px-3 text-[12px] font-semibold text-onfill">Save</button>
         </div>
       )}
     </div>

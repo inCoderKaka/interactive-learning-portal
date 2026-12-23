@@ -184,7 +184,7 @@ export function FeedbackSheet() {
               <div className="flex items-center gap-3">
                 <span className="flex-1 text-[11px] leading-snug text-faint">Sends this page{quote ? ", the passage" : ""}, your browser and the app version{user ? " with your account" : ""}.</span>
                 <button onClick={send} disabled={!text.trim() || state === "sending"}
-                  className="flex h-8 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-[13px] font-semibold text-ink transition disabled:opacity-40">
+                  className="flex h-8 items-center gap-1.5 rounded-lg bg-fill px-3.5 text-[13px] font-semibold text-onfill transition disabled:opacity-40">
                   {state === "sending" && <Loader2 size={13} className="animate-spin" />}Send
                 </button>
               </div>

@@ -50,7 +50,7 @@ function Drop({ onDoc }: { onDoc: (d: ParsedDoc, warning?: string) => void }) {
           <div className="display text-xl font-semibold">{busy ? "Reading your document…" : "Drop a document with your notes"}</div>
           <p className="mx-auto mt-1.5 max-w-md text-[13.5px] text-mute">Markdown, text, Word (.docx), PDF or HTML. Every section is filed under the right topic page; nothing is left out.</p>
           <div className="mt-4 flex flex-wrap justify-center gap-1.5">{[".md", ".docx", ".pdf", ".txt", ".html", "Google Docs paste"].map((x) => <span key={x} className="rounded-full border border-line px-2.5 py-0.5 text-[11.5px] text-faint">{x}</span>)}</div>
-          <div className="mt-5 inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-[13.5px] font-semibold text-ink"><FileUp size={15} />Choose a file</div>
+          <div className="mt-5 inline-flex items-center gap-2 rounded-xl bg-fill px-4 py-2 text-[13.5px] font-semibold text-onfill"><FileUp size={15} />Choose a file</div>
         </div>
         <input ref={input} type="file" accept={ACCEPT} hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void take(f); e.target.value = ""; }} />
       </motion.div>

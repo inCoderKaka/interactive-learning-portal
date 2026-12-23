@@ -92,7 +92,7 @@ function Editor({ n, onDone }: { n: PortalNote; onDone: () => void }) {
           {AREAS.map((a) => <optgroup key={a.id} label={a.name}>{TOPICS.filter((t) => t.area === a.id).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}</optgroup>)}
         </select>
       )}
-      <div className="flex justify-end gap-2"><button onClick={onDone} className="h-8 rounded-lg px-3 text-[12.5px] text-mute hover:text-text">Cancel</button><button onClick={save} className="h-8 rounded-lg bg-accent px-3 text-[12.5px] font-semibold text-ink">Save</button></div>
+      <div className="flex justify-end gap-2"><button onClick={onDone} className="h-8 rounded-lg px-3 text-[12.5px] text-mute hover:text-text">Cancel</button><button onClick={save} className="h-8 rounded-lg bg-fill px-3 text-[12.5px] font-semibold text-onfill">Save</button></div>
     </div>
   );
 }

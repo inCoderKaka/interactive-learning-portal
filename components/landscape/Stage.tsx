@@ -13,7 +13,8 @@ import { Landscape, W, mountainOf, type Ground, type TrailId, type View } from "
 import { campView, faceView, keepInSight, stepBack, trailView, wholeView } from "@/lib/landscape/views";
 import { CAREER, SIDES, walkedOf, type Reached } from "@/lib/landscape/career";
 import { BASECAMP, LAKESIDE, LOOKOUTS, STEPS, sideOf, spotOfPath, walkedSteps, whereIs, type Hut, type Spot } from "@/lib/landscape/places";
-import { ACCENTS, useLandscape, type Flag, type Scene } from "@/lib/landscape/store";
+import { lookOf } from "@/lib/looks/palettes";
+import { useLandscape, type Flag, type Scene } from "@/lib/landscape/store";
 import { usePlace } from "@/lib/landscape/here";
 import { useAccent, useLight, useTheme } from "@/lib/look";
 import type { Place } from "@/lib/sitemap";
@@ -62,7 +63,7 @@ export function Stage() {
   useEffect(() => { const l = new Landscape(cv.current!); if (l.ok) { setL(l); set({ L: l }); } return () => { set({ L: null, grounds: {} }); l.destroy(); }; }, [set]);
 
   const first = useRef(true), planted = useRef<Flag[]>([]);
-  useEffect(() => { if (!L) return; const a = ACCENTS.find((x) => x[0] === accent) ?? ACCENTS[0]; L.setLight(theme, phase, a[theme === "dark" ? 2 : 3], a[4], first.current); }, [L, theme, accent, phase]);
+  useEffect(() => { if (!L) return; const a = lookOf(accent, theme); L.setLight(theme, phase, a.accent, a.beam, first.current, a.paper); }, [L, theme, accent, phase]);
   // what you've walked: pages finished or started in Learn, camps reached in Career
   useEffect(() => { if (L) for (const a of AREAS) L.setWalked(a.id, walkedSteps(a.id, progress), STEPS[a.id].length); }, [L, progress]);
   useEffect(() => { if (L) for (const s of SIDES) L.setWalked(s, s === "jobs" && upTo !== null ? [[0, upTo, 1]] : walkedOf(s, reached?.[s])); }, [L, reached, upTo]);

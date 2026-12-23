@@ -33,5 +33,3 @@ export function useHead(head: Head | null) {
   useEffect(() => () => set({ head: null }), [set]);
 }
 
-export const ACCENTS = [["ember", "Ember", "#ff8a4c", "#c8480f", "#ff8258"], ["dusk", "Dusk", "#b49bff", "#6a4bcb", "#a98dff"], ["glacier", "Glacier", "#5fd4e6", "#0a7486", "#6fdcec"], ["moss", "Moss", "#a5dc72", "#3d7420", "#c4e58a"], ["rose", "Rose", "#ff8fae", "#bd2d5b", "#ff83a6"], ["gold", "Gold", "#f2c14e", "#8a6100", "#ffc65e"]] as const;
-export type Accent = (typeof ACCENTS)[number][0];

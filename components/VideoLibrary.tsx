@@ -144,7 +144,7 @@ function Thumb({ v, ch, active, onPlay }: { v: Vid; ch: Chan[]; active: boolean;
         <img src={`https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg`} alt="" loading="lazy" className="aspect-video w-full object-cover opacity-80 transition duration-300 group-hover:scale-[1.03] group-hover:opacity-100" />
         <span className="absolute inset-0 bg-gradient-to-t from-code via-code/40 to-transparent" />
         {v[3] && <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 text-[9.5px] text-mute">opens on YouTube</span>}
-        <span className="absolute left-1/2 top-[38%] grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent/90 text-ink opacity-0 transition group-hover:opacity-100"><Play size={15} className="translate-x-px" fill="currentColor" /></span>
+        <span className="absolute left-1/2 top-[38%] grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-fill/90 text-onfill opacity-0 transition group-hover:opacity-100"><Play size={15} className="translate-x-px" fill="currentColor" /></span>
         <span className="absolute inset-x-0 bottom-0 p-2.5">
           <span className="line-clamp-2 text-[12px] font-medium leading-snug text-text">{v[1]}</span>
           <span className="mt-0.5 block truncate text-[10.5px] text-mute">{ch[v[2]][0]}{ch[v[2]][2] ? " · Hindi" : ""}</span>

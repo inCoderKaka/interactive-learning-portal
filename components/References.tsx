@@ -26,7 +26,7 @@ export function VideoEmbed({ r, autoplay = false, compact = false }: { r: Ref; a
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`https://i.ytimg.com/vi/${r.yt}/hqdefault.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-90" />
           <span className="absolute inset-0 bg-gradient-to-t from-code via-code/30 to-transparent" />
-          <span className={cn("absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-ink shadow-[0_0_40px_-6px_var(--color-accent)] transition group-hover:scale-110", compact ? "h-11 w-11" : "h-14 w-14")}><Play size={compact ? 18 : 22} className="translate-x-0.5" fill="currentColor" /></span>
+          <span className={cn("absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-fill text-onfill shadow-[0_0_40px_-6px_var(--color-fill)] transition group-hover:scale-110", compact ? "h-11 w-11" : "h-14 w-14")}><Play size={compact ? 18 : 22} className="translate-x-0.5" fill="currentColor" /></span>
           <span className="absolute inset-x-0 bottom-0 p-4">
             <span className={cn("block font-semibold leading-snug text-text", compact ? "text-[13.5px]" : "text-[15px]")}>{r.title}</span>
             <span className="mt-0.5 block text-[12px] text-mute">{r.by} · plays here</span>
@@ -52,7 +52,7 @@ function VideoGallery({ videos }: { videos: Ref[] }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`https://i.ytimg.com/vi/${v.yt}/mqdefault.jpg`} alt="" loading="lazy" className="aspect-video w-full object-cover transition duration-300 group-hover:scale-105" />
               <span className="absolute inset-0 bg-gradient-to-t from-code via-code/40 to-transparent" />
-              {i === cur && <span className="absolute left-2 top-2 rounded-md bg-accent px-1.5 py-0.5 text-[9.5px] font-bold text-ink">Now</span>}
+              {i === cur && <span className="absolute left-2 top-2 rounded-md bg-fill px-1.5 py-0.5 text-[9.5px] font-bold text-onfill">Now</span>}
               <span className="absolute inset-x-0 bottom-0 p-2"><span className="line-clamp-2 text-[11.5px] font-medium leading-tight text-text">{v.title}</span><span className="block truncate text-[10px] text-mute">{v.by}</span></span>
             </button>
           ))}

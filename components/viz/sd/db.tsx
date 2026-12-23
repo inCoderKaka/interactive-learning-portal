@@ -165,7 +165,7 @@ export function BtreeLsm() {
             <div className="mb-1 flex justify-center"><span className="rounded-md border border-line px-2 py-1 font-mono text-[11px] text-mute">root: {bt.leaves.slice(1).map((l) => l[0]).join(" | ") || "—"}</span></div>
             <div className="flex flex-wrap justify-center gap-1.5">
               {bt.leaves.map((l, i) => <motion.div layout key={i} className="flex min-w-[70px] gap-1 rounded-md border border-line2 bg-panel2 px-1.5 py-1 font-mono text-[11px]">
-                {l.map((k) => <span key={k} className={cn("rounded px-1", probe === k ? "bg-accent text-ink" : op && op.k === k && !op.del ? "bg-hld/30" : "")}>{k}</span>)}
+                {l.map((k) => <span key={k} className={cn("rounded px-1", probe === k ? "bg-fill text-onfill" : op && op.k === k && !op.del ? "bg-hld/30" : "")}>{k}</span>)}
                 {Array.from({ length: LEAF - l.length }).map((_, j) => <span key={"e" + j} className="px-1 text-line2">·</span>)}
               </motion.div>)}
             </div>
@@ -182,7 +182,7 @@ export function BtreeLsm() {
                 <div className="flex min-h-7 flex-1 gap-1 rounded-md border border-dashed border-hld/50 px-1.5 py-1 font-mono text-[11px]">{[...lsm.mem].sort((a, b) => a[0] - b[0]).map(([k, v]) => <span key={k} className={cn("rounded px-1", v === "✝" ? "text-bad" : "")}>{k}{v === "v2" ? "′" : ""}{v === "✝" ? "✝" : ""}</span>)}</div></div>
               {lsm.ssts.map((f) => (
                 <motion.div layout key={f.id} className="flex items-center gap-2"><span className="w-20 text-[11px] text-faint">SST {f.id} · L{f.level}</span>
-                  <div className={cn("flex flex-1 flex-wrap gap-1 rounded-md border px-1.5 py-1 font-mono text-[11px]", f.level ? "border-ok/40" : "border-line2")}>{[...f.keys].map(([k, v]) => <span key={k} className={cn("rounded px-1", probe === k ? "bg-accent text-ink" : v === "✝" ? "text-bad" : "")}>{k}{v === "v2" ? "′" : ""}{v === "✝" ? "✝" : ""}</span>)}</div></motion.div>
+                  <div className={cn("flex flex-1 flex-wrap gap-1 rounded-md border px-1.5 py-1 font-mono text-[11px]", f.level ? "border-ok/40" : "border-line2")}>{[...f.keys].map(([k, v]) => <span key={k} className={cn("rounded px-1", probe === k ? "bg-fill text-onfill" : v === "✝" ? "text-bad" : "")}>{k}{v === "v2" ? "′" : ""}{v === "✝" ? "✝" : ""}</span>)}</div></motion.div>
               ))}
               {!lsm.ssts.length && <div className="text-[11.5px] text-faint">No files on disk yet.</div>}
             </div>

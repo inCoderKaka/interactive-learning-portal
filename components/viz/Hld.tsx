@@ -149,7 +149,7 @@ function Quorum() {
                   R{i + 1}
                   {inW && <span className="absolute -top-2 left-1 rounded bg-lld px-1 text-[9px] font-bold text-ink">W</span>}
                   {inR && <span className="absolute -top-2 right-1 rounded bg-hld px-1 text-[9px] font-bold text-ink">R</span>}
-                  {inW && inR && <span className="absolute -bottom-2 rounded bg-accent px-1 text-[9px] font-bold text-ink">overlap</span>}
+                  {inW && inR && <span className="absolute -bottom-2 rounded bg-fill px-1 text-[9px] font-bold text-onfill">overlap</span>}
                 </button>
               );
             })}

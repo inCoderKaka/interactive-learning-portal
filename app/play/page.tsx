@@ -139,7 +139,7 @@ export default function Arcade() {
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <h2 className="display text-xl font-semibold">Arcade modes</h2>
           <div className="flex flex-wrap items-center gap-1.5">
-            <button aria-pressed={allOn} onClick={() => setPlay({ areas: AREAS.map((a) => a.id) })} className={cn("rounded-full border px-3 py-1 text-[12.5px] font-medium transition", allOn ? "border-accent bg-accent text-ink" : "border-line text-mute hover:text-text")}>Everything</button>
+            <button aria-pressed={allOn} onClick={() => setPlay({ areas: AREAS.map((a) => a.id) })} className={cn("rounded-full border px-3 py-1 text-[12.5px] font-medium transition", allOn ? "border-accent bg-fill text-onfill" : "border-line text-mute hover:text-text")}>Everything</button>
             {AREAS.map((a) => {
               const on = sel.has(a.id);
               return <button key={a.id} aria-pressed={on} onClick={() => toggleArea(a.id)} title={on && sel.size === 1 ? "At least one area stays selected" : undefined} className={cn("rounded-full border px-3 py-1 text-[12.5px] font-medium transition", on ? "text-ink" : "border-line text-mute hover:text-text")} style={on ? { background: a.color, borderColor: a.color } : undefined}>{a.short}</button>;
