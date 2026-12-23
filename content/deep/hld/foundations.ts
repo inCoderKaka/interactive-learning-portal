@@ -877,6 +877,10 @@ Every component is limited by one resource before the others. Identify it, becau
 | Blob storage | Disk capacity, then disk throughput | Total bytes × overhead ÷ capacity per disk |
 | Load balancers / proxies | Network bandwidth, connections per second | Peak bandwidth ÷ bandwidth per box |
 
+Try it on a whole system. Break one part at a time and see which resource gives way first; it is often not the part you broke.
+
+[[widget:whole-system]]
+
 ## Step 2: decide the safe utilisation
 
 You never plan to run machines at 100%. Latency rises sharply as utilisation approaches 100% (the queueing page shows why), and you need room for spikes. Common planning targets:

@@ -11,9 +11,9 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Pause, Play, RotateCcw, SkipForward } from "lucide-react";
 import { cn } from "../../ui";
 
-export function Frame({ title, q, about, children, foot }: { title: string; q?: string; about: string; children: ReactNode; foot?: ReactNode }) {
+export function Frame({ title, q, about, children, foot, readRef }: { title: string; q?: string; about: string; children: ReactNode; foot?: ReactNode; /** lets the read-aloud narrator work the demo (useReadable) */ readRef?: (el: HTMLElement | null) => void }) {
   return (
-    <section className="card overflow-hidden" data-read-block data-read-intro="An interactive demo." data-read-text={`${title}. ${q ? q + " " : ""}${about} Try it yourself when I'm done.`}>
+    <section ref={readRef} className="card overflow-hidden" data-read-block data-read-intro="An interactive demo." data-read-text={`${title}. ${q ? q + " " : ""}${about} Try it yourself when I'm done.`}>
       <div className="border-b border-line px-5 py-3.5">
         <div className="eyebrow">Play with it</div>
         <div className="display text-[17px] font-semibold">{title}</div>

@@ -3,3 +3,29 @@ we need to do an overhaul of the whole website's UI and also the portfolio UI. Y
 The website should be seamless, elegant, professional, user-friendly and built exactly for our use case. I know these are vague adjectives and nothing concrete is provided for you to work with. But to get to that point, create the designs in figma and keep asking me for UI suggestions such that I can steer you to a good product.
 
 Even things like focus settings should be directly controlled at the button where we start and end the focus instead of a separate setting. 
+
+[2026-12-23 19:55]
+My instagram is open and logged in on the chrome browser. your task is to go to my profile, go to the saved collection called 'sdui' or better yet directly go to this website: "https://www.instagram.com/_kaka_arun_/saved/sdui/1479785474112300/", look at all the saved reels. Those reels contain all different types of UI design we can use for our project and portfolio. We can use different UIs as options for both portfolio and the whole site. take snippets at 30 fps. save them as images if you have to. record and trascribe (and translate to english). click and see and save descriptions for references etc. first task would be to get all the info from instagram to input documents then list all distinct (including but not limited to) tools, skills, plugins, github repos, websites etc. alongwith additional info like if we have to log in, make accounts, if its free, any other dependencies etc. and build the full context. The image inputs stay as they are. if you have any questions ask me.
+
+--- Prompts and Q&A, 2026-12-23 (my words are exact; Claude's questions are shortened) ---
+
+[2026-12-23 20:05]
+Q (Claude): Can I install a transcription tool, whisper-cpp and its speech model (about 1.6 GB)? It runs only on this Mac.
+Q (Claude): Can I save the reels as video files, and export only the useful stills?
+(Claude had also asked me to connect the Chrome extension.)
+A (me): done and answer to the qs: yes
+
+[2026-12-23 20:17]
+also, add color pallets to this list: list all distinct (including but not limited to) tools, skills, plugins, github repos, websites etc
+
+[2026-12-23 21:06]
+Q (Claude): Which portfolio style should I build first? Suggested: the coloured doors (reels 19 and 23), then a scroll story on the mountain (reels 18 and 32).
+Q (Claude): Where should I start on the main site? Suggested: the Learn articles, with the trail moving as you read.
+Q (Claude): Can I install Unslop, Hallmark and Hairline for this project only?
+A (me): If some of the reels dont have any sites mentioned or for the case of reel 7, take inspiration of the best things from those websites. (for eg, using a animated version of me to first describe self, or using the windows xp screens)... and actually alongwith using the skills, also use the stills to get the best features/take aways or unique things for examples and inspirations. Also, seggregate well what we can use for our project's use case and what we can use for the portfolio's use case and what's articles' use case. Keep some admin setting (for me: <my email hidden>) to select the ones that show up for all other users. for portfolios, maybe in future we can keep based on user plan or something. but for now, users will be able to select website UI/portfios UI/color pallets for each. For the admin UI settings, we will have to build all anyways, so yes, you can start with the easy ones. This setting wont have the UI for articles etc. just use best judgement and use the best suited for the use case. In one of the reels I also saw dark theme for night and bright theme for day in which sun and moon come in and fade out like real life. before starting building anything, first tell me if all sources are in. yes to all installs (keep them user scoped not project scoped). start with the main website UI then portfolio UI then learn articles UI.
+
+[2026-12-23 21:15]
+Q1 (Claude): Are you happy with this split and order (inputs/sdui/use-cases.md)? If so, I'll begin with the admin page and the moving sky.
+Q2 (Claude): If you switch a design off, should portfolios already using it keep it? I've assumed yes, so nobody's public page changes suddenly.
+Q3 (Claude): For the animated you, should I draw a character from choices like hair and glasses, or work from a photo you send? Suggested: choices.
+A (me): 1,2: yes and 3:both. compact chat to begin the whole work. save all my direct prompts and QnAa to inputs/req9.txt. Keep the context that needs to be remembered for the next chat.

@@ -21,6 +21,7 @@ import { Mic } from "lucide-react";
 import { TrailBar, TrailNext } from "@/components/TodayTrail";
 import { ConfidencePick, FeedbackView, NeedAI, RatingBar, Spinner } from "@/components/Work";
 import { Button, Empty, Md, Pill, btnClass, cn, fmtClock, fmtMin } from "@/components/ui";
+import { Levels } from "@/components/learn/Levels";
 import { Opening } from "@/components/landscape/Opening";
 import type { Feedback } from "@/lib/types";
 
@@ -203,6 +204,8 @@ export default function DesignPage() {
               {showDiagram && <div className="border-t border-line">{d.arch ? <ArchCanvas arch={d.arch} /> : <ClassDiagram boxes={d.classes!.boxes} rels={d.classes!.rels} />}</div>}
             </section>
           )}
+
+          <Levels key={"lv" + id} id={id} />
 
           <DesignVideos key={"dv" + id} id={id} color={a.color} />
         </div>
