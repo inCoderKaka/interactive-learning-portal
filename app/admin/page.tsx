@@ -19,7 +19,7 @@ const PortfolioView = dynamic(() => import("@/components/portfolio/View").then((
 
 const ABOUT: Record<Kind, { title: string; sub: string; start: (name: string) => string }> = {
   "site-look": { title: "Site looks", sub: "The scene, the cards and the type on every page of Ascent.", start: (n) => `Everyone starts with ${n}.` },
-  "site-palette": { title: "Site colours", sub: "The colour of the light, in the menu and in Settings.", start: (n) => `Everyone starts with ${n}.` },
+  "site-palette": { title: "Site colours", sub: "The accent on buttons, links and finished trails.", start: (n) => `Everyone starts with ${n}.` },
   "portfolio-design": { title: "Portfolio designs", sub: "What a visitor to someone's portfolio sees.", start: (n) => `The editor shows ${n} first.` },
   "portfolio-palette": { title: "Portfolio colours", sub: "The ready-made colours in the portfolio editor. Anyone can still mix their own.", start: (n) => `New portfolios start with ${n}.` },
 };

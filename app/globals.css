@@ -60,10 +60,10 @@
   }
 }
 
-html { color-scheme: dark; --pl: 284px; --glass: rgb(20 29 32 / .72); --hi: rgb(255 255 255 / .14); --veil: 9 15 20; --lift: 0 24px 60px -18px rgb(0 0 0 / .6); }
+html { color-scheme: dark; --pl: 284px; --glass: rgb(20 29 32 / .72); --hi: rgb(255 255 255 / .14); --haze: rgb(9 15 20); --map: #15201f; --lift: 0 24px 60px -18px rgb(0 0 0 / .6); }
 html[data-pane="auto"] { --pl: 96px; }
 html[data-theme="light"] { color-scheme: light;
-  --glass: rgb(255 255 255 / .82); --hi: rgb(255 255 255 / .95); --veil: 244 248 247; --lift: 0 24px 54px -20px rgb(30 60 60 / .3);
+  --glass: rgb(255 255 255 / .82); --hi: rgb(255 255 255 / .95); --haze: rgb(244 248 247); --map: #dfeae4; --lift: 0 24px 54px -20px rgb(30 60 60 / .3);
   --color-bg: #f3f6f2; --color-panel: #ffffff; --color-panel2: #eef3ef; --color-code: #f1f5f1; --color-track: #dbe5df; --color-line: #d3ddd7; --color-line2: #a3b5ac; --color-text: #12201d; --color-mute: #465b55; --color-faint: #5f736d; --color-accent: #c8480f; --color-ink: #ffffff;
   --color-dsa: #0f7570; --color-hld: #2c5fc7; --color-lld: #935c00; --color-craft: #b43460; --color-ai: #6a49bd; --color-ok: #1c7548; --color-bad: #bf2c2c; --color-warn: #8a6100; --color-lime: #5b7a00; }
 /* accents: the colour of the light. ink is the text that sits on it */
@@ -103,8 +103,7 @@ html[data-theme="light"] .card { box-shadow: inset 0 1px 0 var(--hi), 0 18px 40p
 /* the mountain behind every page (components/landscape) */
 .stage-canvas { position: fixed; inset: 0; z-index: -2; width: 100vw; height: 100dvh; display: block; opacity: 0; transition: opacity .9s ease; background: var(--color-bg); }
 .stage-canvas.is-lit { opacity: 1; }
-@property --haze { syntax: "<color>"; inherits: false; initial-value: #090f14; } /* registered, so the gradient can fade from night to day */
-.stage-veil { --haze: rgb(var(--veil)); position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgb(from var(--haze) r g b / .78) 0%, rgb(from var(--haze) r g b / .58) 26%, transparent 52%), radial-gradient(96% 100% at 6% 20%, rgb(from var(--haze) r g b / .86) 0%, rgb(from var(--haze) r g b / .60) 40%, transparent 78%); transition: opacity .3s ease; }
+.stage-veil { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgb(from var(--haze) r g b / .78) 0%, rgb(from var(--haze) r g b / .58) 26%, transparent 52%), radial-gradient(96% 100% at 6% 20%, rgb(from var(--haze) r g b / .86) 0%, rgb(from var(--haze) r g b / .60) 40%, transparent 78%); transition: opacity .3s ease; }
 /* above the page so they can be clicked; they never go below the page's opening (Stage.tsx) */
 .stage-flags { position: fixed; inset: 0; z-index: 3; pointer-events: none; } body:has([aria-modal="true"]) .stage-flags { visibility: hidden; }
 .flag { position: absolute; left: 0; top: 0; will-change: transform; transition: opacity .3s ease; text-align: left; }
@@ -143,7 +142,7 @@ html[data-theme="light"] .card { box-shadow: inset 0 1px 0 var(--hi), 0 18px 40p
 .pane-set { display: flex; align-items: center; height: 40px; gap: 15px; margin-top: 6px; padding-left: 15px; font-size: 15px; font-weight: 520; color: var(--color-mute); border-radius: 12px; transition: color .2s ease; } .pane-set[aria-current] { color: var(--color-text); background: color-mix(in srgb, var(--color-text) 7%, transparent); } @media (hover: hover) { .pane-set:hover { color: var(--color-text); } }
 /* the red dot: where you are. Red whatever the accent, and only on this map */
 html { --here: #f4352c; } html[data-theme="light"] { --here: #dc1f1a; } .here-ping { fill: var(--here); transform-origin: 0 0; animation: here-ping 2.6s cubic-bezier(.23,1,.32,1) infinite; } @keyframes here-ping { from { transform: scale(1); opacity: .55; } 70%, to { transform: scale(2.9); opacity: 0; } } @media (prefers-reduced-motion: reduce) { .here-ping { animation: none; opacity: .3; transform: scale(1.7); } }
-.mini { position: relative; display: block; overflow: hidden; border-radius: 16px; border: 1px solid var(--color-line); } .mini { background: #15201f; } html[data-theme="light"] .mini { background: #dfeae4; } /* on a short window the map shrinks before the menu does */ .mini > span:first-child { margin: 0 auto; width: min(100%, max(96px, (100dvh - 330px - 5 * var(--row)) * 1.05)); } .mini canvas { display: block; } .mini svg { position: absolute; inset: 0; width: 100%; height: 100%; } @media (hover: hover) { .mini:hover { border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-line)); } }
+.mini { position: relative; display: block; overflow: hidden; border-radius: 16px; border: 1px solid var(--color-line); } .mini { background: var(--map); } /* on a short window the map shrinks before the menu does */ .mini > span:first-child { margin: 0 auto; width: min(100%, max(96px, (100dvh - 330px - 5 * var(--row)) * 1.05)); } .mini canvas { display: block; } .mini svg { position: absolute; inset: 0; width: 100%; height: 100%; } @media (hover: hover) { .mini:hover { border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-line)); } }
 /* unpinned: the same menu with everything but its icons faded out, so no icon ever moves. Point at them and the names appear beside them */
 .lbl { transition: opacity .16s ease, transform .22s cubic-bezier(.23,1,.32,1); white-space: nowrap; }
 .pane-cap, .pane-swap, .pane-more, .pane-zone { display: none; }
@@ -166,7 +165,7 @@ html { --here: #f4352c; } html[data-theme="light"] { --here: #dc1f1a; } .here-pi
 .icon-b { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--color-mute); transition: background-color .15s ease, color .15s ease, transform .14s cubic-bezier(.23,1,.32,1); } .icon-b:active { transform: scale(.96); } @media (hover: hover) { .icon-b:hover { background: color-mix(in srgb, var(--color-text) 8%, transparent); color: var(--color-text); } }
 .frame { padding-left: var(--pl); overflow-x: clip; } @media (max-width: 1023px) { html, html[data-pane="auto"] { --pl: 0px; } .pane { display: none !important; } .flag .lb { font-size: 13.5px; padding: 6px 10px; } .flag .lb small { display: none; } }
 h1.sky { font-family: var(--font-display); font-weight: 520; font-stretch: 112%; letter-spacing: -.036em; line-height: 1.02; text-wrap: balance; }
-.sky-sub { text-shadow: 0 0 22px rgb(var(--veil)), 0 0 8px rgb(var(--veil)); text-wrap: pretty; }
+.sky-sub { text-shadow: 0 0 22px var(--haze), 0 0 8px var(--haze); text-wrap: pretty; }
 
 /* markdown */
 .md { line-height: 1.7; color: color-mix(in srgb, var(--color-text) 92%, transparent); overflow-wrap: anywhere; }
@@ -230,6 +229,33 @@ input[type="range"] { accent-color: var(--color-accent); }
 .switch i { position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 9px; background: var(--color-text); transition: transform .18s cubic-bezier(.23,1,.32,1), background-color .18s ease; }
 .switch[aria-checked="true"] { background: var(--color-accent); border-color: var(--color-accent); } .switch[aria-checked="true"] i { transform: translateX(18px); background: var(--color-ink); } .switch:disabled { opacity: .55; }
 @media (prefers-reduced-motion: reduce) { .switch i { transition: none; } }
-/* changing the light: everything follows the sun */
-html.relight, html.relight *, html.relight *::before, html.relight *::after { transition: background-color .7s ease, color .5s ease, border-color .7s ease, fill .6s ease, stroke .6s ease !important; }
-html.relight .stage-veil { transition: --haze .7s ease, opacity .3s ease !important; }
+/* changing the light. The colours themselves fade, once, at the top of the page; fading every element on its own cost over 10 ms a frame and made the
+   sun and the moon stutter on their way down. Starts a little after the sky does (setLight in lib/landscape/scene.ts) */
+@property --color-accent { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-ai { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-bad { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-code { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-craft { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-dsa { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-faint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-hld { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-lime { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-line { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-line2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-lld { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-mute { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-ok { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-panel { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-panel2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-text { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-track { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --color-warn { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --glass { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --hi { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --haze { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --map { syntax: "<color>"; inherits: true; initial-value: transparent; }
+html.relight *, html.relight *::before, html.relight *::after { transition: none !important; }
+/* text turns quickly, just as the panel behind it passes the middle: at the same pace both would be the same grey for a moment, and the words gone */
+html.relight { transition: --color-accent .65s ease .3s, --color-ai .65s ease .3s, --color-bad .65s ease .3s, --color-bg .65s ease .3s, --color-code .65s ease .3s, --color-craft .65s ease .3s, --color-dsa .65s ease .3s, --color-faint .14s linear .43s, --color-hld .65s ease .3s, --color-ink .65s ease .3s, --color-lime .65s ease .3s, --color-line .65s ease .3s, --color-line2 .65s ease .3s, --color-lld .65s ease .3s, --color-mute .14s linear .43s, --color-ok .65s ease .3s, --color-panel .65s ease .3s, --color-panel2 .65s ease .3s, --color-text .14s linear .43s, --color-track .65s ease .3s, --color-warn .65s ease .3s, --glass .65s ease .3s, --hi .65s ease .3s, --haze .65s ease .3s, --map .65s ease .3s; }

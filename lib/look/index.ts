@@ -53,7 +53,7 @@ export function useLook() {
   const settled = ready && (choice === "sun" ? !!sun : choice === "device" || choice === theme);
   useEffect(() => {
     if (!settled) return; const e = document.documentElement, same = e.dataset.theme === theme && e.dataset.accent === accent; let t: ReturnType<typeof setTimeout> | undefined;
-    if (!first.current && !same && !matchMedia("(prefers-reduced-motion: reduce)").matches) { e.classList.add("relight"); t = setTimeout(() => e.classList.remove("relight"), 900); }
+    if (!first.current && !same && !matchMedia("(prefers-reduced-motion: reduce)").matches) { e.classList.add("relight"); t = setTimeout(() => e.classList.remove("relight"), 1050); }
     first.current = false; e.dataset.theme = theme; e.dataset.accent = accent; e.dataset.pane = pane;
     return () => clearTimeout(t);
   }, [settled, theme, accent, pane]);

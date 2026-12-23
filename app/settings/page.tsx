@@ -115,7 +115,7 @@ export default function SettingsPage() {
         </label>
       </Section>
 
-      <Section id="look" title="Look" sub="Day, night or automatic, and the colour of the light. The same choices are in the menu.">
+      <Section id="look" title="Look" sub="Day, night or automatic, and the accent colour. The same choices are in the menu.">
         <LookChoices className="max-w-md" />
         {admin && <p className="mt-4 text-[14px] text-mute">You see everything, because you are an admin. <Link href="/admin" className="font-medium text-accent underline underline-offset-2">Choose what others can pick</Link></p>}
         <div className="mt-5 grid gap-2">
