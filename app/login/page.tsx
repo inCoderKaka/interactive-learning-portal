@@ -57,7 +57,7 @@ export default function Login() {
             {POINTS.map((p, i) => <motion.li key={p} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.08 }} className="flex items-center gap-3 text-[14.5px] text-text"><span className="h-1.5 w-1.5 rounded-full bg-accent" />{p}</motion.li>)}
           </ul>
         </div>
-        <div className="relative text-[12px] text-faint">Your AI keys never leave your browser.</div>
+        <div className="login-note relative text-[12px] text-faint">Your AI keys never leave your browser.</div>
       </div>
 
       <div className="grid place-items-center p-6">

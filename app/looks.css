@@ -93,8 +93,12 @@ html[data-look="train"] h1.sky { font-weight: 850; font-stretch: 75%; letter-spa
 html[data-look="train"] .display { font-weight: 800; font-stretch: 78%; letter-spacing: -.008em; } html[data-look="train"] .md :is(h1, h2, h3) { font-weight: 800; font-stretch: 80%; letter-spacing: -.005em; }
 html[data-look="train"] .eyebrow { font-weight: 700; font-stretch: 80%; letter-spacing: .005em; } html[data-look="train"] .sky-sub { text-shadow: none; } html[data-look="train"] [data-head] [data-sky] > span.text-mute::before { display: none; }
 html[data-look="train"] .stage-veil { background: linear-gradient(to top, rgb(from var(--haze) r g b / .5) 0%, transparent 30%); }
+/* by day the ridges are black and the lettering is too, so the poster ends where the page's own words begin */
+@property --floor { syntax: "<length>"; inherits: true; initial-value: 4000px; } html { transition: --floor .5s cubic-bezier(.2,.7,.2,1); }
+html[data-look="train"][data-theme="light"] .stage-veil { background: linear-gradient(to bottom, transparent calc(var(--floor) - 64px), rgb(from var(--haze) r g b / .93) calc(var(--floor) + 6px)); }
+html:is([data-look="train"], [data-look="desk"]) .login-note { width: fit-content; padding: 5px 10px; background: var(--color-panel); color: var(--color-mute); }
 /* flags are station signs */
 html[data-look="train"] .flag i { border: 2.5px solid var(--color-text); background: var(--color-bg); } html[data-look="train"] .flag:is(.is-next, .is-now) i { background: var(--color-fill); } html[data-look="train"] .flag.is-done i { background: var(--color-text); }
-html[data-look="train"] .flag u { width: 2px; background: var(--color-text); }
+html[data-look="train"] .flag u { width: 2px; background: var(--color-text); } html[data-look="train"][data-theme="light"] .flag :is(u, i) { box-shadow: 0 0 0 1.5px var(--color-panel); }
 html[data-look="train"] .flag .lb { border: 0; border-bottom: 3px solid var(--color-text); border-radius: 0; padding: 6px 11px 5px; background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; font-weight: 800; font-stretch: 78%; font-size: 15.5px; line-height: 18px; letter-spacing: 0; } html[data-look="train"] .flag .lb small { font-weight: 500; font-stretch: 85%; font-size: 14px; }
 html[data-look="train"] .flag:is(.is-next, .is-now, :hover, .is-hot) .lb { border-bottom-color: var(--color-fill); } html[data-look="train"] .flag[aria-pressed="true"] .lb { background: var(--color-fill); color: var(--color-onfill); border-bottom-color: var(--color-text); }
