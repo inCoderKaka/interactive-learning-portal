@@ -36,7 +36,7 @@ export function QuickAdd({ onManual, placeholder = "Paste a job link to log it (
           <input aria-label="Paste a job link" className={cn(inputClass, "h-9 py-1 pl-8")} placeholder={placeholder} value={link} onChange={(e) => { setLink(e.target.value); setGot(null); }} />
         </div>
         <Button type="submit" size="sm" variant="primary" disabled={!link.trim() || busy}>{busy ? <Loader2 size={14} className="animate-spin" /> : "Read it"}</Button>
-        {onManual && <Button type="button" size="sm" variant="ghost" onClick={onManual} title="Add a job by typing its details"><Plus size={14} />By hand</Button>}
+        {onManual && <Button type="button" size="sm" variant="ghost" className="text-text!" onClick={onManual} title="Add a job by typing its details"><Plus size={14} />By hand</Button>}
       </form>
       {got && <Confirm got={got} onDone={(id, open) => { setGot(null); setLink(""); if (open) router.push(`/career/applications?job=${id}`); }} onCancel={() => setGot(null)} />}
     </div>

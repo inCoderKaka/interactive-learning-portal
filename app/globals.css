@@ -166,6 +166,9 @@ html { --here: #f4352c; } html[data-theme="light"] { --here: #dc1f1a; } .here-pi
 .frame { padding-left: var(--pl); overflow-x: clip; } @media (max-width: 1023px) { html, html[data-pane="auto"] { --pl: 0px; } .pane { display: none !important; } .flag .lb { font-size: 13.5px; padding: 6px 10px; } .flag .lb small { display: none; } }
 h1.sky { font-family: var(--font-display); font-weight: 520; font-stretch: 112%; letter-spacing: -.036em; line-height: 1.02; text-wrap: balance; }
 .sky-sub { text-shadow: 0 0 22px var(--haze), 0 0 8px var(--haze); text-wrap: pretty; }
+/* small text straight on the landscape: a little mist behind it and full-strength colour, so it reads over trees and rock as well as over snow */
+[data-head] .sky-sub, [data-head] [data-sky] > span.text-mute { color: var(--color-text); } [data-head] [data-sky] > span.text-mute { position: relative; isolation: isolate; }
+[data-head] [data-sky] > span.text-mute::before { content: ""; position: absolute; inset: 0 2px; z-index: -1; border-radius: 14px; background: rgb(from var(--haze) r g b / .6); filter: blur(7px); pointer-events: none; }
 
 /* markdown */
 .md { line-height: 1.7; color: color-mix(in srgb, var(--color-text) 92%, transparent); overflow-wrap: anywhere; }

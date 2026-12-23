@@ -78,7 +78,7 @@ export function Stage() {
     }).catch(() => {}); }, first.current ? 0 : 40); return () => { on = false; clearTimeout(id); };
   }, [L, ready, want]); // eslint-disable-line react-hooks/exhaustive-deps
   // fetch the other mountain while nothing else is happening, so crossing over doesn't have to wait for it
-  useEffect(() => { if (!L || !lit || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return; const id = setTimeout(() => void L.load(place === "learn" ? "career" : "learn").catch(() => {}), 5000); return () => clearTimeout(id); }, [L, lit, place]);
+  useEffect(() => { if (!L || !lit || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return; const id = setTimeout(() => void L.load(place === "learn" ? "career" : "learn", true).catch(() => {}), 5000); return () => clearTimeout(id); }, [L, lit, place]);
   useEffect(() => { const f = () => L?.scroll(scrollY / (innerHeight * 0.62)); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, [L, path]);
 
   const flags = useMemo<Flag[]>(() => { const done = (id: string) => progress[`t-${id}`]?.status === "done"; return own ?? (spot ? contentFlags(path, spot, done, progress[decodeURIComponent(path.split("/")[2])]?.status === "done") : placeFlags(path, place, done, reached)); }, [own, path, place, progress, reached]); // eslint-disable-line react-hooks/exhaustive-deps
