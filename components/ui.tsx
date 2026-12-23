@@ -92,9 +92,9 @@ export function Bar({ value, color = "var(--color-accent)", className }: { value
 export function PageHead({ title, sub, right, tall = 46, children }: { eyebrow?: string; title: ReactNode; sub?: ReactNode; right?: ReactNode; tall?: number; children?: ReactNode }) {
   return (
     <header data-head className="pointer-events-none flex flex-col pb-8 pt-6 animate-rise [&_a]:pointer-events-auto [&_button]:pointer-events-auto" style={{ minHeight: `min(${tall}vh, ${tall * 10}px)` }}>
-      <div className="max-w-[640px]"><h1 data-sky className="sky inline-block text-[clamp(36px,5vw,68px)]">{title}</h1>{sub && <div data-sky className="sky-sub mt-4 max-w-[520px] text-[17px] leading-[26px]">{sub}</div>}</div>
+      <div className="head-sheet contents"><div className="max-w-[640px]"><h1 data-sky className="sky inline-block text-[clamp(36px,5vw,68px)]">{title}</h1>{sub && <div data-sky className="sky-sub mt-4 max-w-[520px] text-[17px] leading-[26px]">{sub}</div>}</div>
       {right && <div data-sky className="mt-5 flex max-w-max flex-wrap items-center gap-2 [&>*]:shadow-none">{right}</div>}
-      {children}
+      {children}</div>
     </header>
   );
 }

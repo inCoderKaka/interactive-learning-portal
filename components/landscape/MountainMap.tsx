@@ -9,6 +9,7 @@ import { useLandscape } from "@/lib/landscape/store";
 import { trailsOf, type TrailId } from "@/lib/landscape/scene";
 import type { Place } from "@/lib/sitemap";
 import { mapCentre } from "./Stage";
+import { useSiteLook } from "@/lib/look";
 
 /** what is in front of you after moving by hand: how close (0 = the whole mountain, 1 = a side, 2 = a stretch of it), and where */
 export interface Sight { level: 0 | 1 | 2; trail: TrailId; t: number }
@@ -28,7 +29,7 @@ export function useSight(place: Place): Sight | null {
 const HINT = "ascent:map-hint";
 const B = ({ on, label, off, children }: { on: () => void; label: string; off?: boolean; children: ReactNode }) => <button onClick={on} aria-label={label} title={label} disabled={off} className="icon-b disabled:opacity-35">{children}</button>;
 export function MountainMap({ label, crumbs, onHome, away }: { label: string; /** what you're looking at, from the whole mountain down */ crumbs: { label: string; go: () => void }[]; onHome: () => void; /** not at the starting view */ away: boolean }) {
-  const L = useLandscape((s) => s.L), box = useRef<HTMLDivElement>(null), fingers = useRef(new Map<number, [number, number]>()), [hint, setHint] = useState(false), [flat, setFlat] = useState(false), [held, setHeld] = useState(false);
+  const L = useLandscape((s) => s.L), box = useRef<HTMLDivElement>(null), fingers = useRef(new Map<number, [number, number]>()), [hint, setHint] = useState(false), [turned, setFlat] = useState(false), paper = useSiteLook() === "desk", /* a sheet of paper is always flat */ flat = turned || paper, [held, setHeld] = useState(false);
   const used = () => { if (!hint) return; setHint(false); localStorage.setItem(HINT, "seen"); };
   useEffect(() => { setHint(!localStorage.getItem(HINT)); return () => useLandscape.setState({ hot: null }); }, []);
   // the wheel zooms, unless the page itself has to scroll (a small window): then only a pinch does
@@ -62,7 +63,7 @@ export function MountainMap({ label, crumbs, onHome, away }: { label: string; /*
       )}
       <div data-sky className="glass absolute bottom-4 right-3 z-[4] grid gap-0.5 rounded-[18px] p-1 lg:bottom-[84px] lg:right-5">
         <B on={() => zoom(1.6)} label="Closer"><Plus size={19} /></B><B on={() => zoom(1 / 1.6)} label="Further"><Minus size={19} /></B>
-        <B on={() => { used(); L?.setFlat(!flat); setFlat(!flat); }} label={flat ? "Show the mountain" : "Show the flat map"}>{flat ? <Mountain size={18} /> : <MapIcon size={18} />}</B><B on={onHome} off={!away} label="Show the whole mountain"><Scan size={18} /></B>
+        {!paper && <B on={() => { used(); L?.setFlat(!flat); setFlat(!flat); }} label={flat ? "Show the mountain" : "Show the flat map"}>{flat ? <Mountain size={18} /> : <MapIcon size={18} />}</B>}<B on={onHome} off={!away} label="Show the whole mountain"><Scan size={18} /></B>
       </div>
       <p className={`pointer-events-none absolute inset-x-4 bottom-6 text-center text-[14.5px] text-text transition-opacity duration-500 max-lg:hidden ${hint && crumbs.length < 2 ? "" : "opacity-0"}`}><span className="glass inline-block rounded-full px-4 py-1.5">{flat ? "Drag to move, scroll to zoom." : "Drag to turn, scroll to zoom. Hold Shift and drag to move."}</span></p>
     </div>

@@ -119,7 +119,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname(), init = useStore((s) => s.init), ready = useStore((s) => s.ready), syncError = useStore((s) => s.syncError), activity = useStore((s) => s.activity);
   const [palette, setPalette] = useState(false), [light, setLight] = useState(false), streak = useMemo(() => streakOf(activity), [activity]), place = usePlace(path);
   useLoadOptions();
-  useLook();
+  useLook(/^\/[pu]\//.test(path));
   useEffect(() => init(), [init]);
   useEffect(() => {
     const h = (e: KeyboardEvent) => {

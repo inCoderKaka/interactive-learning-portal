@@ -50,14 +50,14 @@ export default function Login() {
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="relative hidden p-12 lg:flex lg:flex-col lg:justify-between">
         <div className="relative flex items-center gap-2.5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-fill text-onfill"><Mountain size={21} strokeWidth={2.4} /></span><span className="display text-2xl font-semibold">Ascent</span></div>
-        <div className="relative">
+        <div className="head-sheet relative">
           <h1 className="display text-5xl font-semibold leading-[1.05]">The whole loop,<br />one trail.</h1>
           <p className="mt-4 max-w-md text-[16px] leading-relaxed text-mute">Data structures, system design and object-oriented design for Google SWE interviews, practised the way the interview actually runs.</p>
           <ul className="mt-8 space-y-3">
             {POINTS.map((p, i) => <motion.li key={p} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.08 }} className="flex items-center gap-3 text-[14.5px] text-text"><span className="h-1.5 w-1.5 rounded-full bg-accent" />{p}</motion.li>)}
           </ul>
         </div>
-        <div className="relative text-[12px] text-faint">Your AI keys never leave your browser.</div>
+        <div className="login-note relative text-[12px] text-faint">Your AI keys never leave your browser.</div>
       </div>
 
       <div className="grid place-items-center p-6">

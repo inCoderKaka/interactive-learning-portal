@@ -1,0 +1,123 @@
+/* The shape and the type of each site look. Colours are in palettes.css (written from lib/looks/palettes.ts), the scene in
+   lib/landscape. Mountain is what globals.css already says. Rules here sit outside any layer, so they also win over utility classes. */
+
+/* ---- Blueprint: drawn, not lit. Square corners, hairlines, and small labels in the lettering of a drawing ---- */
+html[data-look="blueprint"] {
+  --font-display: var(--font-draft), var(--font-body), ui-sans-serif, sans-serif; --lift: 0 0 0 1px var(--color-line2);
+  --radius-sm: 1px; --radius-md: 2px; --radius-lg: 2px; --radius-xl: 3px; --radius-2xl: 3px; --radius-3xl: 4px;
+}
+html[data-look="blueprint"][data-look] { --haze: var(--color-bg); --hi: transparent; }
+html[data-look="blueprint"] :is([class*="rounded-["], .pane, .pane-bg, .pane-sw, .pane-sw > span, .pane-sw a, .pane-set, .pane-cap, .pane-more, .pane-nav a, .pane-swap, .icon-b, .mini, .beside, .flag .lb, .md pre, .md code, pre.code, .cm-editor, .reader-spotlight, .pane-disc):not(.rounded-full) { border-radius: 3px; }
+/* a sheet: a hairline, with its corners marked a little stronger */
+html[data-look="blueprint"] .card { --m: var(--color-line2); border-radius: 2px; border-color: var(--color-line); box-shadow: none; background-color: color-mix(in srgb, var(--color-panel) 96%, transparent);
+  background-image: linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m));
+  background-origin: border-box; background-repeat: no-repeat; background-size: 13px 1px, 1px 13px, 13px 1px, 1px 13px, 13px 1px, 1px 13px, 13px 1px, 1px 13px; background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%; }
+html[data-look="blueprint"] .card .card { border-radius: 2px; background-image: none; background-color: var(--color-panel2); }
+@media (hover: hover) { html[data-look="blueprint"] .card-hover:hover { --m: var(--color-accent); transform: none; } }
+html[data-look="blueprint"] .glass { background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--color-line2); box-shadow: none; }
+html[data-look="blueprint"] .beside { background: var(--color-panel); border-color: var(--color-line2); box-shadow: none; }
+html[data-look="blueprint"] :is(.bg-fill, .pane-disc, .pane-sw > span) { box-shadow: none; }
+html[data-look="blueprint"] .pane-sw > span { box-shadow: inset 0 0 0 1px var(--color-line2); }
+html[data-look="blueprint"] :is(.pane-cap, .pane-more) { background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--color-line2); }
+/* headings in the lettering that engineering drawings are labelled with */
+html[data-look="blueprint"] :is(h1.sky, .display) { font-weight: 500; letter-spacing: -.012em; font-stretch: 100%; }
+html[data-look="blueprint"] h1.sky { line-height: 1.04; }
+html[data-look="blueprint"] .md :is(h1, h2, h3) { font-weight: 600; letter-spacing: -.004em; }
+html[data-look="blueprint"] .eyebrow { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; letter-spacing: -.01em; }
+html[data-look="blueprint"] .sky-sub { text-shadow: 0 0 10px var(--haze), 0 0 3px var(--haze); }
+html[data-look="blueprint"] .stage-veil { background: linear-gradient(to top, rgb(from var(--haze) r g b / .5) 0%, rgb(from var(--haze) r g b / .30) 30%, transparent 56%), linear-gradient(100deg, rgb(from var(--haze) r g b / .90) 0%, rgb(from var(--haze) r g b / .74) 24%, transparent 52%); }
+/* a flag is a note on the drawing: a small open square on the spot, a straight leader, and its label */
+html[data-look="blueprint"] .flag i { border-radius: 0; left: -5px; top: -5px; width: 10px; height: 10px; border-width: 1.5px; border-color: var(--color-text); }
+html[data-look="blueprint"] .flag.is-done i { left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 0; border-color: var(--color-accent); } html[data-look="blueprint"] .flag.is-done i::after { left: 4px; top: .5px; }
+html[data-look="blueprint"] .flag.is-next i { border-color: var(--color-accent); } html[data-look="blueprint"] .flag.is-now i { left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 0; border-color: var(--color-accent); box-shadow: 0 0 0 4px var(--color-bg), 0 0 0 5px var(--color-accent); }
+html[data-look="blueprint"] .flag u { bottom: 5px; height: 39px; background: var(--color-text); } html[data-look="blueprint"] .flag:is([data-lb="tall"], [data-lb="tallr"]) u { height: 87px; }
+html[data-look="blueprint"] .flag .lb { left: 0; padding: 5px 9px; font-family: var(--font-mono); font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: -.02em; background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--color-text); box-shadow: none; }
+html[data-look="blueprint"] .flag .lb small { font-size: 12.5px; letter-spacing: -.02em; } html[data-look="blueprint"] .flag.is-now .lb { border-color: var(--color-accent); }
+html[data-look="blueprint"] .flag:is([data-lb="upr"], [data-lb="tallr"]) .lb { left: auto; right: -1px; } html[data-look="blueprint"] .flag[data-lb="right"] .lb { left: 14px; } html[data-look="blueprint"] .flag[data-lb="left"] .lb { left: auto; right: 14px; }
+html[data-look="blueprint"] .flag[aria-pressed="true"] .lb { background: var(--color-fill); color: var(--color-onfill); border-color: var(--color-fill); }
+@media (hover: hover) { html[data-look="blueprint"] .flag:is(a, button):hover .lb { border-color: var(--color-accent); } } html[data-look="blueprint"] .flag.is-hot .lb { border-color: var(--color-accent); }
+html[data-look="blueprint"] .switch, html[data-look="blueprint"] .switch i { border-radius: 2px; }
+/* a drawing has no glow */
+html[data-look="blueprint"] [class*="blur-3xl"] { display: none; }
+
+/* ---- Paper desk: typed pages on a cork board. Sheets have weight and a shadow, never a border ---- */
+html[data-look="desk"] {
+  --font-display: var(--font-typed), "Courier New", ui-monospace, monospace; --lift: 0 2px 3px rgb(40 20 5 / .22), 0 22px 40px -16px rgb(40 20 5 / .5);
+  --radius-sm: 1px; --radius-md: 2px; --radius-lg: 2px; --radius-xl: 2px; --radius-2xl: 3px; --radius-3xl: 3px;
+}
+html[data-look="desk"][data-look] { --haze: var(--color-bg); --hi: transparent; }
+html[data-look="desk"] .stage-canvas { background: #a87746; } html[data-look="desk"][data-theme="dark"] .stage-canvas { background: #2a1b0f; }
+html[data-look="desk"] :is([class*="rounded-["], .pane, .pane-bg, .pane-sw, .pane-sw > span, .pane-sw a, .pane-set, .pane-cap, .pane-more, .pane-nav a, .pane-swap, .icon-b, .mini, .beside, .md pre, .md code, pre.code, .cm-editor, .reader-spotlight):not(.rounded-full) { border-radius: 2px; }
+html[data-look="desk"] .card { border-radius: 2px; border-color: color-mix(in srgb, var(--color-line) 55%, transparent); background-color: var(--color-panel); box-shadow: 0 1px 2px rgb(40 20 5 / .20), 0 14px 26px -14px rgb(40 20 5 / .45); }
+html[data-look="desk"] .card .card { background-color: var(--color-panel2); box-shadow: none; }
+/* the bigger sheets are held by a pin. It is painted on the sheet, in the empty strip above its text */
+html[data-look="desk"] :is(.card:is(.p-5, .p-6, .p-7, .p-8), .head-sheet, .tearoff):not(.card .card) { background-image: radial-gradient(circle at calc(50% - 1.5px) 7px, rgb(255 255 255 / .85) 0 1px, transparent 1.8px), radial-gradient(circle at 50% 8.5px, var(--color-fill) 0 4.6px, color-mix(in srgb, var(--color-fill) 62%, #000) 5.2px, transparent 5.8px), radial-gradient(ellipse 7px 5px at calc(50% + 3px) 13px, rgb(40 20 5 / .38), transparent); }
+@media (hover: hover) { html[data-look="desk"] .card-hover:hover { border-color: transparent; transform: translateY(-3px) rotate(-.35deg); box-shadow: 0 2px 3px rgb(40 20 5 / .18), 0 24px 34px -16px rgb(40 20 5 / .5); } }
+html[data-look="desk"] :is(.glass, .beside) { background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: color-mix(in srgb, var(--color-line) 60%, transparent); box-shadow: var(--lift); }
+html[data-look="desk"] :is(.pane-cap, .pane-more) { background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; box-shadow: var(--lift); } html[data-look="desk"] .bg-fill { box-shadow: 0 1px 2px rgb(40 20 5 / .3); }
+html[data-look="desk"] [class*="blur-3xl"] { display: none; }
+/* the page's title is typed on a sheet of its own */
+html[data-look="desk"] .head-sheet { display: block; align-self: flex-start; width: fit-content; max-width: min(100%, 640px); padding: 30px 30px 26px; background-color: var(--color-panel); box-shadow: 0 1px 2px rgb(40 20 5 / .22), 0 22px 36px -18px rgb(40 20 5 / .55); }
+html[data-look="desk"] .head-sheet > * + * { margin-top: 14px; }
+html[data-look="desk"] h1.sky { font-weight: 700; font-stretch: 100%; letter-spacing: -.045em; line-height: 1.06; font-size: clamp(28px, 3.5vw, 47px); }
+html[data-look="desk"] .display { font-weight: 700; font-stretch: 100%; letter-spacing: -.04em; } html[data-look="desk"] .md :is(h1, h2, h3) { font-weight: 700; letter-spacing: -.035em; }
+html[data-look="desk"] .eyebrow { font-family: var(--font-typed), monospace; font-size: 15px; font-weight: 400; letter-spacing: -.02em; }
+html[data-look="desk"] .sky-sub { text-shadow: none; } html[data-look="desk"] [data-head] [data-sky] > span.text-mute::before { display: none; }
+html[data-look="desk"] .stage-veil { background: linear-gradient(to top, rgb(from var(--haze) r g b / .34) 0%, transparent 34%); }
+/* flags are pins, each with a slip of paper */
+html[data-look="desk"] .flag i { left: -8px; top: -8px; width: 16px; height: 16px; border: 0; border-radius: 8px; background: radial-gradient(circle at 34% 30%, #fff 0 1.4px, transparent 2.6px), radial-gradient(circle at 40% 36%, color-mix(in srgb, var(--pin) 78%, #fff), var(--pin) 52%, color-mix(in srgb, var(--pin) 58%, #000)); box-shadow: 3px 5px 5px -1px rgb(40 20 5 / .55); --pin: var(--color-mute); }
+html[data-look="desk"] .flag:is(.is-done, .is-next, .is-now) i { left: -8px; top: -8px; width: 16px; height: 16px; border: 0; border-radius: 8px; box-shadow: 3px 5px 5px -1px rgb(40 20 5 / .55); --pin: var(--color-fill); } html[data-look="desk"] .flag.is-done i { --pin: var(--color-ok); } html[data-look="desk"] .flag.is-done i::after { display: none; }
+html[data-look="desk"] .flag[data-lb="dot"]:not(.is-now, .is-hot) i { left: -5px; top: -5px; width: 10px; height: 10px; box-shadow: 2px 3px 3px -1px rgb(40 20 5 / .5); }
+html[data-look="desk"] .flag u { height: 34px; bottom: 9px; width: 1.5px; background: color-mix(in srgb, var(--color-text) 62%, transparent); } html[data-look="desk"] .flag:is([data-lb="tall"], [data-lb="tallr"]) u { height: 82px; }
+html[data-look="desk"] .flag .lb { border-radius: 1px; border: 0; padding: 7px 11px 6px; font-family: var(--font-typed), monospace; font-size: 15px; line-height: 18px; font-weight: 700; letter-spacing: -.035em; background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 2px rgb(40 20 5 / .3), 0 8px 14px -7px rgb(40 20 5 / .55); }
+html[data-look="desk"] .flag .lb small { font-weight: 400; font-size: 14px; letter-spacing: -.03em; } html[data-look="desk"] .flag:is(:hover, .is-hot, .is-now) .lb { outline: 1.5px solid var(--color-accent); outline-offset: -1px; } html[data-look="desk"] .flag[aria-pressed="true"] .lb { background: var(--color-fill); color: var(--color-onfill); }
+/* today, on a tear-off calendar. Only this look shows it */
+.tearoff { display: none; } html[data-look="desk"] .tearoff { position: absolute; right: 26px; top: 24px; width: 82px; display: grid; justify-items: center; padding: 19px 0 9px; background-color: var(--color-bg); box-shadow: 0 1px 2px rgb(40 20 5 / .3), 2px 3px 0 -1px var(--color-panel), 2px 3px 2px -1px rgb(40 20 5 / .4), 0 12px 18px -10px rgb(40 20 5 / .5); font-family: var(--font-typed), monospace; line-height: 1; }
+.tearoff b { font-size: 42px; font-weight: 700; letter-spacing: -.06em; } .tearoff small { font-size: 14px; } .tearoff small:first-child { color: var(--color-accent); font-weight: 700; margin-bottom: 5px; } .tearoff small:last-child { margin-top: 3px; color: var(--color-mute); }
+html[data-look="desk"] .head-sheet:has(.tearoff) { position: relative; padding-right: 132px; } @media (max-width: 640px) { html[data-look="desk"] .tearoff { display: none; } html[data-look="desk"] .head-sheet:has(.tearoff) { padding-right: 24px; } html[data-look="desk"] .head-sheet { padding: 26px 22px 20px; } }
+
+/* ---- Night train: a travel poster. Heavy narrow lettering, square plates with one strong edge ---- */
+html[data-look="train"] { --lift: 0 18px 40px -18px rgb(0 0 0 / .6); --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px; --radius-2xl: 0px; --radius-3xl: 0px; }
+html[data-look="train"][data-look] { --haze: var(--color-bg); --hi: transparent; }
+html[data-look="train"] .stage-canvas { background: var(--color-bg); }
+html[data-look="train"] :is([class*="rounded-["], .pane, .pane-bg, .pane-sw, .pane-sw > span, .pane-sw a, .pane-set, .pane-cap, .pane-more, .pane-nav a, .pane-swap, .icon-b, .mini, .beside, .md pre, .md code, pre.code, .cm-editor, .reader-spotlight):not(.rounded-full) { border-radius: 0; }
+html[data-look="train"] .card { border-radius: 0; border-color: transparent; border-top: 3px solid var(--color-text); background-color: var(--color-panel); box-shadow: none; }
+html[data-look="train"] .card .card { background-color: var(--color-panel2); border-top-width: 1px; border-top-color: var(--color-line2); }
+@media (hover: hover) { html[data-look="train"] .card-hover:hover { border-color: transparent; border-top-color: var(--color-accent); transform: none; background-color: var(--color-panel2); } }
+html[data-look="train"] :is(.glass, .beside) { background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; box-shadow: none; }
+html[data-look="train"] :is(.pane-cap, .pane-more) { background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--color-line); box-shadow: var(--lift); } html[data-look="train"] .bg-fill { box-shadow: none; }
+html[data-look="train"] [class*="blur-3xl"] { display: none; }
+/* the title is the sign at the platform */
+html[data-look="train"] .head-sheet { display: block; align-self: flex-start; width: fit-content; max-width: min(100%, 680px); padding: 22px 28px 24px; background: var(--color-panel); border-top: 8px solid var(--color-fill); } html[data-look="train"] .head-sheet > * + * { margin-top: 14px; }
+html[data-look="train"] h1.sky { font-weight: 850; font-stretch: 75%; letter-spacing: -.022em; line-height: .92; font-size: clamp(42px, 5.9vw, 84px); }
+html[data-look="train"] .display { font-weight: 800; font-stretch: 78%; letter-spacing: -.008em; } html[data-look="train"] .md :is(h1, h2, h3) { font-weight: 800; font-stretch: 80%; letter-spacing: -.005em; }
+html[data-look="train"] .eyebrow { font-weight: 700; font-stretch: 80%; letter-spacing: .005em; } html[data-look="train"] .sky-sub { text-shadow: none; } html[data-look="train"] [data-head] [data-sky] > span.text-mute::before { display: none; }
+html[data-look="train"] .stage-veil { background: linear-gradient(to top, rgb(from var(--haze) r g b / .5) 0%, transparent 30%); }
+/* by day the ridges are black and the lettering is too, so the poster ends where the page's own words begin */
+@property --floor { syntax: "<length>"; inherits: true; initial-value: 4000px; } html { transition: --floor .5s cubic-bezier(.2,.7,.2,1); }
+html[data-look="train"][data-theme="light"] .stage-veil { background: linear-gradient(to bottom, transparent calc(var(--floor) - 64px), rgb(from var(--haze) r g b / .93) calc(var(--floor) + 6px)); }
+html:is([data-look="train"], [data-look="desk"]) .login-note { width: fit-content; padding: 5px 10px; background: var(--color-panel); color: var(--color-mute); }
+/* flags are station signs */
+html[data-look="train"] .flag i { border: 2.5px solid var(--color-text); background: var(--color-bg); } html[data-look="train"] .flag:is(.is-next, .is-now) i { background: var(--color-fill); } html[data-look="train"] .flag.is-done i { background: var(--color-text); }
+html[data-look="train"] .flag u { width: 2px; background: var(--color-text); } html[data-look="train"][data-theme="light"] .flag :is(u, i) { box-shadow: 0 0 0 1.5px var(--color-panel); }
+html[data-look="train"] .flag .lb { border: 0; border-bottom: 3px solid var(--color-text); border-radius: 0; padding: 6px 11px 5px; background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; font-weight: 800; font-stretch: 78%; font-size: 15.5px; line-height: 18px; letter-spacing: 0; } html[data-look="train"] .flag .lb small { font-weight: 500; font-stretch: 85%; font-size: 14px; }
+html[data-look="train"] .flag:is(.is-next, .is-now, :hover, .is-hot) .lb { border-bottom-color: var(--color-fill); } html[data-look="train"] .flag[aria-pressed="true"] .lb { background: var(--color-fill); color: var(--color-onfill); border-bottom-color: var(--color-text); }
+
+/* ---- Village: a picture book. Round corners, soft paper, a warm old-style letter ---- */
+html[data-look="village"] { --font-display: var(--font-story), Georgia, serif; --lift: 0 2px 0 rgb(from var(--color-text) r g b / .05), 0 18px 34px -20px rgb(20 40 40 / .55); --radius-lg: 13px; --radius-xl: 16px; --radius-2xl: 22px; --radius-3xl: 28px; }
+html[data-look="village"][data-look] { --haze: var(--color-bg); --hi: transparent; }
+html[data-look="village"] .stage-canvas { background: var(--color-bg); }
+html[data-look="village"] .card { border-radius: 24px; border-color: transparent; background-color: var(--color-panel); box-shadow: 0 16px 30px -24px rgb(20 40 40 / .6); } html[data-look="village"] .card .card { border-radius: 16px; background-color: var(--color-panel2); box-shadow: none; }
+@media (hover: hover) { html[data-look="village"] .card-hover:hover { border-color: transparent; transform: translateY(-3px); box-shadow: 0 22px 34px -22px rgb(20 40 40 / .65); } }
+html[data-look="village"] :is(.glass, .beside, .pane-cap, .pane-more) { background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; box-shadow: var(--lift); }
+html[data-look="village"] [class*="blur-3xl"] { display: none; }
+html[data-look="village"] .head-sheet { display: block; align-self: flex-start; width: fit-content; max-width: min(100%, 640px); padding: 26px 30px 26px; border-radius: 30px; background: var(--color-panel); box-shadow: var(--lift); } html[data-look="village"] .head-sheet > * + * { margin-top: 14px; }
+html[data-look="village"] h1.sky { font-weight: 400; font-stretch: 100%; letter-spacing: -.018em; line-height: 1.04; font-size: clamp(32px, 4.1vw, 57px); }
+html[data-look="village"] .display { font-weight: 400; font-stretch: 100%; letter-spacing: -.008em; } html[data-look="village"] .md :is(h1, h2, h3) { font-weight: 400; letter-spacing: -.005em; }
+html[data-look="village"] .sky-sub { text-shadow: none; } html[data-look="village"] [data-head] [data-sky] > span.text-mute::before { display: none; }
+html[data-look="village"] .stage-veil { background: linear-gradient(to bottom, transparent calc(var(--floor) - 64px), rgb(from var(--haze) r g b / .9) calc(var(--floor) + 6px)); } html[data-look="village"] .login-note { width: fit-content; padding: 5px 12px; border-radius: 99px; background: var(--color-panel); color: var(--color-mute); }
+/* flags are lanterns, each with a name board */
+html[data-look="village"] .flag i { border-width: 2.5px; border-color: var(--color-panel); background: var(--color-mute); } html[data-look="village"] .flag:is(.is-next, .is-now) i { background: var(--color-fill); } html[data-look="village"] .flag.is-done i { background: #ffc766; color: #3a2a10; box-shadow: 0 0 0 5px rgb(255 199 102 / .28); }
+html[data-look="village"] .flag u { width: 2.5px; border-radius: 2px; background: var(--color-panel); }
+html[data-look="village"] .flag .lb { border: 0; border-radius: 13px; padding: 6px 13px 7px; background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 8px 16px -10px rgb(20 40 40 / .7); font-family: var(--font-display); font-weight: 400; font-size: 15px; line-height: 19px; letter-spacing: 0; } html[data-look="village"] .flag .lb small { font-family: var(--font-body), sans-serif; font-size: 13.5px; }
+html[data-look="village"] .flag:is(:hover, .is-hot) .lb { outline: 2px solid var(--color-accent); } html[data-look="village"] .flag[aria-pressed="true"] .lb { background: var(--color-fill); color: var(--color-onfill); }

@@ -26,6 +26,15 @@ export const PALETTES = [
   { id: "sand", name: "Sand", hint: "Charcoal and sand with electric blue.", dark: { bg: "#1e1e1c", panel: "#292926", text: "#ebe2d1", accent: "#8fb0ff", fill: "#2563f5", on: "#ffffff" }, light: { bg: "#e6dccb", panel: "#fbf7ef", text: "#1e1e1c", accent: "#1a49c4", fill: "#2563f5", on: "#ffffff" } },
 ] as const satisfies readonly Palette[];
 
+/** What a look is made of when one of the six accents is chosen; a whole palette brings its own. Mountain has none: its colours are in app/globals.css */
+type Ground = Record<"dark" | "light", { bg: string; panel: string; text: string }>;
+export const GROUNDS: Record<string, Ground> = {
+  blueprint: { dark: { bg: "#0b2145", panel: "#102b56", text: "#e4edfb" }, light: { bg: "#f3ecdc", panel: "#fcf8ee", text: "#17284d" } },
+  desk: { dark: { bg: "#1c1510", panel: "#2a2018", text: "#f3e8d6" }, light: { bg: "#eee2cc", panel: "#fffaf0", text: "#2a2017" } },
+  train: { dark: { bg: "#0b0c10", panel: "#14161b", text: "#f5f2ea" }, light: { bg: "#efece4", panel: "#ffffff", text: "#0d0e12" } },
+  village: { dark: { bg: "#10212c", panel: "#193039", text: "#f6efdf" }, light: { bg: "#eef4e6", panel: "#fffdf5", text: "#22322d" } },
+};
+
 export type Accent = (typeof ACCENTS)[number][0] | (typeof PALETTES)[number]["id"];
 type Theme = "dark" | "light";
 type C = [number, number, number];
@@ -63,16 +72,28 @@ export function tokens(p: Palette, theme: Theme): Record<string, string> {
     glass: alpha(panel, d ? 0.76 : 0.84), haze: d ? blend(bg, "#000000", 0.3) : blend(bg, "#ffffff", 0.35), map: paper.low,
   };
 }
-/** the flat map: its ground, the low and the high land, and the lines */
-export function paperOf(p: Palette, theme: Theme) { const { bg, text } = p[theme]; return theme === "dark" ? { gnd: bg, low: blend(bg, text, 0.035), high: blend(bg, text, 0.14), line: blend(bg, text, 0.3) } : { gnd: bg, low: blend(bg, text, 0.05), high: blend(bg, "#ffffff", 0.6), line: blend(bg, text, 0.27) }; }
+/** the colours of a look with one of the six accents: the look's own ground, and the accent moved until it reads on it */
+export function skin(look: string, accent: string, theme: Theme): Palette | null {
+  const g = GROUNDS[look], a = ACCENTS.find((x) => x[0] === accent); if (!g || !a) return null; const c = a[theme === "dark" ? 2 : 3];
+  return { id: a[0], name: a[1], hint: "", dark: { ...g.dark, accent: c, fill: c, on: g.dark.bg }, light: { ...g.light, accent: c, fill: c, on: "#ffffff" } };
+}
+/** the flat map: its ground, the low and the high land, the lines, and the ink of a drawing */
+export function paperOf(p: Pick<Palette, "dark" | "light">, theme: Theme) { const { bg, text } = p[theme]; return { ...land(bg, text, theme), ink: blend(bg, text, theme === "dark" ? 0.8 : 0.86) }; }
+function land(bg: string, text: string, theme: Theme) { return theme === "dark" ? { gnd: bg, low: blend(bg, text, 0.035), high: blend(bg, text, 0.14), line: blend(bg, text, 0.3) } : { gnd: bg, low: blend(bg, text, 0.05), high: blend(bg, "#ffffff", 0.6), line: blend(bg, text, 0.27) }; }
 
 export interface Look { id: Accent; name: string; hint?: string; /** the accent, the light it throws on the mountain, and what a small picture of it shows */ accent: string; beam: string; fill: string; sky?: string; far?: string; paper?: ReturnType<typeof paperOf> }
 const made = new Map<string, Look>();
 /** what the scene, the small map and the pickers need to know about a choice. Unknown ones (from a newer version) look like the first */
-export function lookOf(id: string, theme: Theme): Look {
-  const key = id + theme, old = made.get(key); if (old) return old; let l: Look; const p = PALETTES.find((x) => x.id === id) as Palette | undefined;
+export function lookOf(id: string, theme: Theme, look = "mountain"): Look {
+  const key = [id, theme, look].join(), old = made.get(key); if (old) return old; let l: Look; const p = PALETTES.find((x) => x.id === id) as Palette | undefined;
   if (p) { const t = tokens(p, theme); l = { id: p.id as Accent, name: p.name, hint: p.hint, accent: t["color-accent"], beam: p.dark.accent, fill: p[theme].fill, sky: p[theme].bg, far: blend(p[theme].bg, p[theme].text, theme === "dark" ? 0.24 : 0.34), paper: paperOf(p, theme) }; }
-  else { const a = ACCENTS.find((x) => x[0] === id) ?? ACCENTS[0], c = a[theme === "dark" ? 2 : 3]; l = { id: a[0], name: a[1], accent: c, beam: a[4], fill: c }; }
+  else { const a = ACCENTS.find((x) => x[0] === id) ?? ACCENTS[0], k = skin(look, a[0], theme), c = k ? tokens(k, theme)["color-accent"] : a[theme === "dark" ? 2 : 3]; l = { id: a[0], name: a[1], accent: c, beam: a[4], fill: c, paper: k ? paperOf(k, theme) : undefined }; }
   made.set(key, l); return l;
 }
-export const css = () => `/* Written by scripts/palettes.ts from lib/looks/palettes.ts. Change it there. */\n${PALETTES.flatMap((p) => (["dark", "light"] as const).map((t) => `html${t === "light" ? '[data-theme="light"]' : ""}[data-accent="${p.id}"] { ${Object.entries(tokens(p, t)).map(([k, v]) => `--${k}: ${v};`).join(" ")} }`)).join("\n")}\n`;
+const rule = (sel: string, t: Record<string, string>) => `${sel} { ${Object.entries(t).map(([k, v]) => `--${k}: ${v};`).join(" ")} }`;
+const LIT = ["color-accent", "color-ink", "color-fill", "color-onfill"], only = (t: Record<string, string>, lit: boolean) => Object.fromEntries(Object.entries(t).filter(([k]) => LIT.includes(k) === lit));
+/** the ground of each look, the six accents on it, then the palettes, which come last because they win */
+export const css = () => `/* Written by scripts/palettes.ts from lib/looks/palettes.ts. Change it there. */\n${[
+  ...Object.keys(GROUNDS).flatMap((l) => (["dark", "light"] as const).flatMap((t) => { const on = `html${t === "light" ? '[data-theme="light"]' : ""}[data-look="${l}"]`; return [rule(on, only(tokens(skin(l, "ember", t)!, t), false)), ...ACCENTS.map((a) => rule(`${on}[data-accent="${a[0]}"]`, only(tokens(skin(l, a[0], t)!, t), true)))]; })),
+  ...PALETTES.flatMap((p) => (["dark", "light"] as const).map((t) => rule(`html${t === "light" ? '[data-theme="light"]' : ""}[data-accent="${p.id}"]`, tokens(p, t)))),
+].join("\n")}\n`;

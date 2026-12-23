@@ -26,7 +26,7 @@
   --color-warn: #f4c760;
   --color-lime: #c8ec62; /* demo data: fixed, because the demos name their colours in words */
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif; /* the site looks change this and the --radius sizes (looks.css) */
   --font-mono: var(--font-code), ui-monospace, monospace;
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
