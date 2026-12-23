@@ -267,3 +267,27 @@ input[type="range"] { accent-color: var(--color-accent); }
 html.relight *, html.relight *::before, html.relight *::after { transition: none !important; }
 /* text turns quickly, just as the panel behind it passes the middle: at the same pace both would be the same grey for a moment, and the words gone */
 html.relight { transition: --color-accent .65s ease .3s, --color-fill .65s ease .3s, --color-onfill .65s ease .3s, --color-ai .65s ease .3s, --color-bad .65s ease .3s, --color-bg .65s ease .3s, --color-code .65s ease .3s, --color-craft .65s ease .3s, --color-dsa .65s ease .3s, --color-faint .14s linear .43s, --color-hld .65s ease .3s, --color-ink .65s ease .3s, --color-lime .65s ease .3s, --color-line .65s ease .3s, --color-line2 .65s ease .3s, --color-lld .65s ease .3s, --color-mute .14s linear .43s, --color-ok .65s ease .3s, --color-panel .65s ease .3s, --color-panel2 .65s ease .3s, --color-text .14s linear .43s, --color-track .65s ease .3s, --color-warn .65s ease .3s, --glass .65s ease .3s, --hi .65s ease .3s, --haze .65s ease .3s, --map .65s ease .3s; }
+
+/* the summit card at the end of a lesson (components/learn/Summit.tsx): the way up is drawn, then the flag goes up */
+.summit-way { stroke-dasharray: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .summit-way { animation: summit-way 1.1s cubic-bezier(.65, 0, .35, 1) .25s backwards; }
+  .summit-flag { animation: summit-flag .45s cubic-bezier(.2, 1.3, .4, 1) 1.2s backwards; }
+}
+@keyframes summit-way { from { stroke-dashoffset: 1; } }
+@keyframes summit-flag { from { transform: scaleY(0); } }
+
+/* the system you can break (components/viz/sd/whole.tsx) */
+@media (prefers-reduced-motion: no-preference) { .whole-flow { animation: whole-flow 1s linear infinite; } }
+@keyframes whole-flow { to { stroke-dashoffset: -24; } }
+.whole-part:hover .whole-hit { fill: color-mix(in srgb, var(--color-text) 6%, transparent); }
+.whole-part:focus-visible .whole-hit { stroke: var(--color-accent); stroke-width: 2; }
+
+/* line drawings at chapter openings (components/learn/ChapterFigure.tsx): one stroke, one bright part */
+.figure path, .figure circle { transition: stroke .2s, fill .2s; }
+.fig-solid { fill: var(--color-panel); stroke: var(--color-mute); stroke-width: 1.4; stroke-linejoin: round; }
+.fig-crease { fill: none; stroke: var(--color-line2); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.fig-line { fill: none; stroke: var(--color-line2); stroke-width: 1.4; stroke-linecap: round; }
+.fig-dot { fill: var(--color-line2); }
+.figure [data-hi] > .fig-solid, .fig-line[data-hi] { stroke: var(--color-accent); stroke-width: 1.8; }
+.fig-dot[data-hi] { fill: var(--color-accent); }

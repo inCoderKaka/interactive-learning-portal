@@ -1,6 +1,7 @@
 "use client";
 import type { ComponentType } from "react";
 import { LbRace } from "./lb";
+import { WholeSystem } from "./whole";
 import { LatencyLadder, Queueing } from "./basics";
 import { HolBlocking, PushCompare } from "./net";
 import { HealthTimeline, L4L7 } from "./traffic";
@@ -21,6 +22,7 @@ import { Seq } from "./Seq";
 import { SCENARIOS } from "./scenarios";
 
 const SIMS: Record<string, ComponentType> = {
+  "whole-system": WholeSystem,
   "load-balancer": LbRace,
   "latency-ladder": LatencyLadder,
   queueing: Queueing,

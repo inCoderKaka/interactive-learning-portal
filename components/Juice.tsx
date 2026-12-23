@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import confetti from "canvas-confetti";
 import { Mountain } from "lucide-react";
 import { useStore, selectXp } from "@/lib/store";
@@ -13,13 +13,6 @@ export function popFrom(el: Element | null, n = 26) {
   if (!el || calm()) return;
   const r = el.getBoundingClientRect();
   confetti({ particleCount: n, spread: 55, startVelocity: 24, gravity: 1.1, ticks: 120, scalar: 0.75, origin: { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight }, colors: ["#c8f547", "#5be49b", "#4fd1c5", "#7aa7ff"], disableForReducedMotion: true });
-}
-
-/** Thin bar along the top edge that fills as you read down the page. */
-export function ReadingProgress({ color = "var(--color-accent)" }: { color?: string }) {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 160, damping: 30, mass: 0.3 });
-  return <motion.div aria-hidden className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left" style={{ scaleX, background: `linear-gradient(90deg, color-mix(in srgb, ${color} 55%, transparent), ${color})`, boxShadow: `0 0 12px ${color}` }} />;
 }
 
 /** Celebrates crossing into a new level, once per level, with a burst and a banner. */

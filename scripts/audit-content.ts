@@ -21,6 +21,9 @@ import { DRILLS } from "@/content/drills";
 import { checkDrill } from "@/lib/drills";
 import { AI_DEEP_WIDGET_IDS, AI_WIDGET_IDS, CRAFT_WIDGET_IDS } from "@/components/viz/ai-ids";
 import { HLD_WIDGET_IDS } from "@/components/viz/sd/ids";
+import { LEVELS } from "@/content/levels";
+import { SEE_IT } from "@/content/see-it";
+import { PLACED } from "@/lib/learn/figures";
 import { ALGOS } from "@/components/viz/algos";
 
 const errors: string[] = [];
@@ -213,6 +216,12 @@ for (const [ch, homes] of Object.entries(REF_HOMES)) {
     if (!topicById.has(to)) err(`ref-homes: ${ch} → unknown page ${to}`);
   }
 }
+
+// what lessons and exercises link to by id: outside demos, three-level answers and chapter drawings
+for (const [id, links] of Object.entries(SEE_IT)) { if (!topicById.has(id)) err(`see-it: unknown page ${id}`); for (const [url] of links) if (!url.startsWith("https://")) err(`see-it: ${id} has a bad address ${url}`); }
+for (const id of Object.keys(LEVELS)) if (!designById.has(id)) err(`levels: unknown exercise ${id}`);
+for (const d of DESIGNS) if (d.area === "hld" && !d.extra && !LEVELS[d.id]) err(`${d.id}: no answer at three levels (content/levels.ts)`);
+for (const id of PLACED) if (topicById.get(id)?.chapter !== undefined || !topicById.has(id)) err(`figures: ${id} is not a chapter`);
 
 (async () => {
   // interview checkpoints (req3): every HLD and LLD design is placed by prerequisites and has an interview-path tree

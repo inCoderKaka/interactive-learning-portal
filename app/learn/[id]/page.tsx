@@ -31,7 +31,12 @@ import { CompanyPractice } from "@/components/companies/CompanyPractice";
 import { QUESTION_PAGES } from "@/content/companies/registry";
 import { companiesOfRef, companyDesignsOn, refOfProblem } from "@/lib/companies";
 import { ImportedNotes } from "@/components/notes/ImportedNotes";
-import { ReadingProgress, popFrom } from "@/components/Juice";
+import { popFrom } from "@/components/Juice";
+import { PageWalk } from "@/components/learn/PageTrail";
+import { SeeIt } from "@/components/learn/SeeIt";
+import { Summit } from "@/components/learn/Summit";
+import { ChapterFigure } from "@/components/learn/ChapterFigure";
+import { figureOf } from "@/lib/learn/figures";
 import { ListenButton, ReadScope } from "@/components/reader/Reader";
 import { sleep, until, useReadable, type ReadStep } from "@/lib/reader/registry";
 import type { Item, Problem, Quiz, Topic } from "@/lib/types";
@@ -71,7 +76,7 @@ function QuizBlock({ quiz, onDone }: { quiz: Quiz[]; onDone: (score: number) => 
     return steps.filter((x) => x.say || x.waitFor || x.pause);
   });
   return (
-    <section ref={readRef} data-read-block data-quiz className="card p-5">
+    <section ref={readRef} data-read-block data-quiz data-camp="Check yourself" className="card p-5">
       <div className="flex items-center justify-between"><div><div className="eyebrow">Check yourself</div><div className="display text-[17px] font-semibold">Objective questions</div></div><span className="num text-[13px] text-mute">{correct}/{quiz.length} correct</span></div>
       <div className="mt-4 space-y-6">
         {quiz.map((q, qi) => (
@@ -111,7 +116,7 @@ function useMode(): ["learn" | "revise", (m: "learn" | "revise") => void] {
 function Doubts({ doubts, math, color }: { doubts: [string, string][]; math?: boolean; color: string }) {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section className="card p-5">
+    <section data-camp="Common doubts" className="card p-5">
       <div className="eyebrow flex items-center gap-1.5" style={{ color }}><HelpCircle size={13} />Common doubts</div>
       <p className="mt-1 text-[13px] text-mute">The questions learners actually get stuck on. Try answering each before you open it.</p>
       <div className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line">
@@ -135,7 +140,7 @@ function Practice({ list, progress, title = "Practise it", extra = [] }: { list:
   if (!list.length && !extra.length) return null;
   const listed = list.slice(0, 3).map((c) => c.title);
   return (
-    <section data-read-block data-read-text={`To practise, there ${list.length === 1 ? "is one exercise" : `are ${list.length} exercises`}: ${listed.join(", ")}${list.length > 3 ? ", and more" : ""}.`}>
+    <section data-camp={title} data-read-block data-read-text={`To practise, there ${list.length === 1 ? "is one exercise" : `are ${list.length} exercises`}: ${listed.join(", ")}${list.length > 3 ? ", and more" : ""}.`}>
       <h2 className="display mb-3 text-xl font-semibold">{title}</h2>
       <div className="card divide-y divide-line overflow-hidden">
         {list.map((c) => {
@@ -191,6 +196,7 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
   const patch = useStore((s) => s.patch);
   const [showCode, setShowCode] = useState(false);
   const [quizScore, setQuizScore] = useState<number | null>(null);
+  const [summit, setSummit] = useState(false);
   const [mode, setMode] = useMode();
   const preRef = useRef<HTMLPreElement>(null);
   useTrackTime();
@@ -245,13 +251,16 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
         meta={<><Pill className="border-line text-mute">{t.tier === 1 ? "Must know" : t.tier === 2 ? "Expected" : "Stretch"}</Pill>{isFolder ? <Pill className="border-line text-mute">{subs.length} pages, {fmtMin(chapterMinutes(t.id))}</Pill> : <Pill className="border-line text-mute">{fmtMin(t.est)}</Pill>}{done && <Pill color="var(--color-ok)"><Check size={13} />Completed</Pill>}</>}
         actions={<>{canRevise && <div className="inline-flex rounded-xl border border-line bg-panel/80 p-1" role="tablist" aria-label="Learn or revise">{(["learn", "revise"] as const).map((m) => (
           <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={cn("flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[14.5px] font-medium transition", mode === m ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{m === "learn" ? <BookOpen size={15} /> : <NotebookPen size={15} />}{m === "learn" ? "Learn" : "Revise"}</button>))}</div>}<ListenButton /></>} />}>
-    <article className="space-y-6">
-     <ReadingProgress color={a.color} />
+    <article data-walk className="space-y-6">
+     <PageWalk page={id} color={a.color} />
       <TrailBar current={item.id} />
       {mode === "revise" && canRevise ? <ReviseView t={t} item={item} /> : <>
-      <section data-read-block className="card p-5">
+      <section data-read-block data-camp="When to reach for it" className={cn("card p-5", !isSub && "items-center gap-6 sm:grid sm:grid-cols-[minmax(0,1fr)_280px]")}>
+        <div>
         <div className="eyebrow flex items-center gap-1.5" style={{ color: a.color }}><Radar size={13} />Reach for this when</div>
         <ul className="mt-3 space-y-2">{t.signals.map((s) => <li key={s} className="flex gap-2.5 text-[14.5px] leading-relaxed"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: a.color }} />{s}</li>)}</ul>
+        </div>
+        {!isSub && <ChapterFigure name={figureOf(id)} className="mx-auto mt-4 w-full max-w-[300px] sm:-my-1 sm:mt-0" />}
       </section>
 
       {subs.length > 0 && (
@@ -278,6 +287,8 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
         {isFolder && <div data-read-skip className="eyebrow mb-3">Chapter overview · the pages above go deeper</div>}
         <Lesson text={t.lesson} math={math} className="text-[15.5px]" />
       </section>
+
+      <SeeIt id={t.id} />
 
       {QUESTION_PAGES.has(t.id) && <CompanyBank page={t.id} />}
 
@@ -334,7 +345,8 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
         );
       })()}
 
-      {!isFolder && <div data-read-skip><RatingBar done={done} suggested={quizScore === null ? undefined : quizScore >= 100 ? 2 : quizScore >= 50 ? 1 : 0} onRate={(r) => complete(item, r, quizScore === null ? {} : { score: quizScore })} /></div>}
+      {!isFolder && <div data-read-skip><RatingBar done={done} suggested={quizScore === null ? undefined : quizScore >= 100 ? 2 : quizScore >= 50 ? 1 : 0} onRate={(r) => { complete(item, r, quizScore === null ? {} : { score: quizScore }); setSummit(true); }} /></div>}
+      {summit && done && <Summit page={id} title={t.title} right={quizScore === null ? undefined : Math.round((quizScore / 100) * t.quiz.length)} of={t.quiz.length} chapter={chapter?.title} done={chapter ? subsOf(chapter.id).filter((s) => progress[`t-${s.id}`]?.status === "done").length : 1} total={chapter ? subsOf(chapter.id).length : 1} next={next && { href: `/learn/${next.id}`, title: next.title }} />}
       </>}
 
       <KeepPractising page={t.id} />
