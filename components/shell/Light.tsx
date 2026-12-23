@@ -38,7 +38,13 @@ export function LookPicture({ look, accent, theme }: { look: string; accent: str
   if (look === "train" && p) { const k = theme === "dark" ? "#050609" : "#17181c"; return (
     <svg viewBox="0 0 80 46" preserveAspectRatio="xMidYMid slice" className="h-11 w-full rounded-[11px]" aria-hidden>
       <rect width="80" height="46" fill={p.gnd} />{[34, 25, 17].map((r, i) => <circle key={r} cx="55" cy="16" r={r} fill={l.fill} opacity={0.16 + i * 0.1} />)}<circle cx="55" cy="16" r="8.5" fill={theme === "dark" ? "#f5f2ea" : l.fill} />
-      <path d="M0 36L12 27L21 32L36 14L44 24L52 19L66 33L80 27V46H0Z" fill={k} /><path d="M36 14L44 24L40.5 25L38 21.500L35 27L33 21L29 23Z" fill="#f5f2ea" /><path d="M6 41H72" stroke={l.fill} strokeWidth="1.1" />{[22, 31, 40, 49].map((x) => <g key={x}><rect x={x} y="36.6" width="8" height="3.9" rx=".6" fill="#000" /><path d={`M${x + 1.2} 38.300H${x + 6.8}`} stroke="#ffd58a" strokeWidth="1.3" strokeDasharray="1.1 .7" /></g>)}
+      <path d="M0 36L12 27L21 32L36 14L44 24L52 19L66 33L80 27V46H0Z" fill={k} /><path d="M36 14L44 24L40.5 25L38 21.5L35 27L33 21L29 23Z" fill="#f5f2ea" /><path d="M6 41H72" stroke={l.fill} strokeWidth="1.1" />{[22, 31, 40, 49].map((x) => <g key={x}><rect x={x} y="36.6" width="8" height="3.9" rx=".6" fill="#000" /><path d={`M${x + 1.2} 38.3H${x + 6.8}`} stroke="#ffd58a" strokeWidth="1.3" strokeDasharray="1.1 .7" /></g>)}
+    </svg>
+  ); }
+  if (look === "village" && p) { const d = theme === "dark", home = (x: number, y: number, s: number, on: boolean) => <g key={x} transform={`translate(${x} ${y}) scale(${s})`}><rect x="-5" y="-6" width="10" height="9" fill={d ? "#5d7680" : "#fbf1dc"} /><path d="M-6.5-5.5L0-12L6.5-5.5Z" fill={d ? "#6b4a44" : l.fill} /><rect x="-3.5" y="-4" width="2.5" height="3" fill={on ? "#ffd07a" : d ? "#1a3040" : "#7d9aa3"} /><rect x="1" y="-4" width="2.5" height="3" fill={on ? "#ffd07a" : d ? "#1a3040" : "#7d9aa3"} /></g>; return (
+    <svg viewBox="0 0 80 46" preserveAspectRatio="xMidYMid slice" className="h-11 w-full rounded-[11px]" aria-hidden>
+      <rect width="80" height="46" fill={d ? "#1a3b50" : "#c3e2ea"} /><circle cx="63" cy="11" r="5" fill={d ? "#fff6df" : "#fff7dc"} /><path d="M0 30Q18 12 36 24T80 20V46H0Z" fill={d ? "#1f474f" : "#86b585"} /><path d="M0 38Q24 26 46 34T80 31V46H0Z" fill={d ? "#2c5b5b" : "#b5d48f"} />
+      <path d="M8 45Q26 41 34 37T62 28" stroke={l.fill} strokeWidth="1.6" fill="none" strokeLinecap="round" />{home(19, 35, 0.95, true)}{home(37, 31, 0.8, true)}{home(56, 26, 0.65, false)}
     </svg>
   ); }
   return <Peak c={l.accent} dark={theme === "dark"} own={p && l} />;

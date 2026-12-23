@@ -33,5 +33,6 @@
   {"kind":"site-palette","id":"sand","enabled":false,"is_default":false,"plan":null},
   {"kind":"site-look","id":"blueprint","enabled":false,"is_default":false,"plan":null},
   {"kind":"site-look","id":"desk","enabled":false,"is_default":false,"plan":null},
-  {"kind":"site-look","id":"train","enabled":false,"is_default":false,"plan":null}
+  {"kind":"site-look","id":"train","enabled":false,"is_default":false,"plan":null},
+  {"kind":"site-look","id":"village","enabled":false,"is_default":false,"plan":null}
 ]

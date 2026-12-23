@@ -6,6 +6,7 @@ import { EDGE, FULL_V, SIZES, SPAN, SHADE_F, SHADE_V, SUNLIT_F, SURFACE_F, TREE_
 import { DRAFT_F, DRAFT_ROAD_F, DRAFT_V } from "./blueprint";
 import { DESK_F, DESK_V } from "./desk";
 import { TRAIN_LAND_F, TRAIN_ROAD_F, TRAIN_SKY_F } from "./train";
+import { AIR_F, AIR_V, BUSH_F, BUSH_V, HOUSE_F, HOUSE_V, LANE_F, PATCH_F, PATCH_V, VILLAGE_LAND_F, VILLAGE_SKY_F, houseMesh, settle } from "./village";
 import type { Place } from "@/lib/sitemap";
 
 export type TrailId = keyof typeof LEARN_TRAILS | keyof typeof CAREER_TRAILS;
@@ -18,7 +19,7 @@ export const trailsOf = (p: Place) => Object.keys(MAPS[p].trails) as TrailId[];
 export const TRAIL_IDS: TrailId[] = [...trailsOf("learn"), ...trailsOf("career")];
 export const mountainOf = (id: TrailId): Place => (id in CAREER_TRAILS ? "career" : "learn");
 /** how the mountain is drawn: one way for each site look (lib/looks/catalogue.ts) */
-export type Style = "mountain" | "blueprint" | "desk" | "train";
+export type Style = "mountain" | "blueprint" | "desk" | "train" | "village";
 /** the ones that stand still: nothing in them moves by itself, so nothing is drawn while you read */
 const STILL = new Set<Style | null>(["blueprint", "desk"]);
 export type V3 = [number, number, number];
@@ -181,9 +182,12 @@ export class Ground {
 }
 /** what only the winter mountain needs: snow and rock, the forest and its trees */
 interface Winter { surface: WebGLTexture; woods: WebGLTexture; trees: Trees; treeBuf: WebGLBuffer; treeV: WebGLVertexArrayObject }
-interface Loaded { ground: Ground; im: HTMLImageElement; H: Float32Array; heights: WebGLTexture; shade: WebGLTexture; winter?: Winter; roads: Partial<Record<TrailId, WebGLVertexArrayObject>> }
+/** the houses and trees of the Village look, and how many steps each trail had when they were placed */
+interface Village { key: string; n: number; trees: number; house: WebGLVertexArrayObject; tree: WebGLVertexArrayObject; roof: WebGLVertexArrayObject; air: WebGLVertexArrayObject; bufs: WebGLBuffer[] }
+interface Loaded { ground: Ground; im: HTMLImageElement; H: Float32Array; heights: WebGLTexture; shade: WebGLTexture; winter?: Winter; village?: Village; roads: Partial<Record<TrailId, WebGLVertexArrayObject>> }
 interface Cam { eye: V3; F: V3; R: V3; U: V3; tx: number; ty: number; off: number; ry: number; M: Float32Array; k: number; /** 0–1, how deep in cloud */ cloud: number }
 
+const HOUSE_N = houseMesh().length / 9;
 export class Landscape {
   ok = false;
   /** the mountain on screen now */
@@ -195,7 +199,7 @@ export class Landscape {
   private light: Light | null = null; private phase: number = REST.dark; private page = 0; /** when a change of theme began, or 0. The whole sky moves then, so the picture is drawn a little softer (soft: the most pixels per point) and sharpens again once it rests */ private turning = 0; private soft = 9; private beam = [1, 0.25, 0.07]; private sky: Sky = { az: 0, from: 0.2, to: 0.5, top: 0.3, base: 0 }; private acc = [1, 0.25, 0.07]; private focus: TrailId | "all" | null = "all"; private dims: Record<string, number> = {}; private steps: Partial<Record<TrailId, number>> = {}; private show = 1;
   private dpr = 1; private maxDpr = 1.75; private slow = 0; private prev = 0; private on = false; private dirty = true; private last = 0; private seen = 0; private idle = true; private still: MediaQueryList; private dead = false;
   private anims: Record<string, { at: number; ms: number; f: (t: number) => void }> = {}; private subs = new Set<(c: Cam) => void>();
-  private progs = {} as Record<"land" | "deep" | "sky" | "road" | "sunlit" | "surface" | "woods" | "tree" | "shade" | "draft" | "draftDeep" | "draftRoad" | "desk" | "deskRoad" | "trainLand" | "trainSky" | "trainRoad", { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }>; style: Style | null = null; /** how much of a drawing is drawn, 0–1 */ private plot = 1; private pointed = false; private landV!: WebGLVertexArrayObject; private skyV!: WebGLVertexArrayObject; private nIdx = 0; private wideV!: WebGLVertexArrayObject; private nWide = 0; private litData = new Uint8Array(LIT_W * TRAIL_IDS.length); private litTex!: WebGLTexture; private fbo!: WebGLFramebuffer; private suns!: { tex: WebGLTexture; n: number }[]; private sunKey = ""; private sunAt = 0; private quad!: WebGLBuffer; private ro?: ResizeObserver;
+  private progs = {} as Record<"land" | "deep" | "sky" | "road" | "sunlit" | "surface" | "woods" | "tree" | "shade" | "draft" | "draftDeep" | "draftRoad" | "desk" | "deskRoad" | "trainLand" | "trainSky" | "trainRoad" | "villageLand" | "villageSky" | "lane" | "house" | "bush" | "patch" | "air", { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }>; style: Style | null = null; /** how much of a drawing is drawn, 0–1 */ private plot = 1; private pointed = false; private landV!: WebGLVertexArrayObject; private skyV!: WebGLVertexArrayObject; private nIdx = 0; private wideV!: WebGLVertexArrayObject; private nWide = 0; private litData = new Uint8Array(LIT_W * TRAIL_IDS.length); private litTex!: WebGLTexture; private fbo!: WebGLFramebuffer; private suns!: { tex: WebGLTexture; n: number }[]; private sunKey = ""; private sunAt = 0; private quad!: WebGLBuffer; private ro?: ResizeObserver;
 
   constructor(private cv: HTMLCanvasElement) {
     this.still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -233,6 +237,7 @@ export class Landscape {
     if (st === "desk") { if (!P.desk) Object.assign(P, { desk: this.prog(DESK_V(HEAD), DESK_F(HEAD)), deskRoad: this.prog(ROAD_V, DRAFT_ROAD_F(HEAD, "mix(Low,High,.72)")) }); return; }
     P.deep ??= this.prog(LAND_V, DEEP_F);
     if (st === "train") { if (!P.trainLand) Object.assign(P, { trainLand: this.prog(LAND_V, TRAIN_LAND_F(HEAD)), trainSky: this.prog(SKY_V, TRAIN_SKY_F(HEAD)), trainRoad: this.prog(ROAD_V, TRAIN_ROAD_F(HEAD)) }); return; }
+    if (st === "village") { if (!P.house) Object.assign(P, { villageLand: this.prog(LAND_V, VILLAGE_LAND_F(HEAD)), villageSky: this.prog(SKY_V, VILLAGE_SKY_F(HEAD)), lane: this.prog(ROAD_V, LANE_F(HEAD)), house: this.prog(HOUSE_V(HEAD), HOUSE_F(HEAD)), bush: this.prog(BUSH_V(HEAD), BUSH_F(HEAD)), patch: this.prog(PATCH_V(HEAD), PATCH_F(HEAD)), air: this.prog(AIR_V(HEAD), AIR_F(HEAD)) }); return; }
     if (P.land) return; Object.assign(P, { land: this.prog(LAND_V, LAND_F), sky: this.prog(SKY_V, SKY_F), road: this.prog(ROAD_V, ROAD_F), sunlit: this.prog(FULL_V, SUNLIT_F(HEAD)), surface: this.prog(FULL_V, SURFACE_F(W, HS)), woods: this.prog(FULL_V, WOODS_F(HEAD)), tree: this.prog(TREE_V(HEAD), TREE_F(HEAD)), shade: this.prog(SHADE_V(HEAD), SHADE_F(HEAD)) });
     this.suns = [SIZES.sun, SIZES.sunMoving].map((n) => ({ tex: this.tex(6, gl.R8, gl.RED, gl.UNSIGNED_BYTE, n, n, null, gl.LINEAR), n }));
     { const t = gl.createTexture()!; gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, treeArt()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); this.mips(); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); }
@@ -297,7 +302,7 @@ export class Landscape {
   private enter(id: Place) { this.here = this.maps[id]!.ground; this.rebind(); this.sunKey = ""; if (this.style === "blueprint") this.draught(); this.dirty = true; }
 
   private solve(): Cam {
-    const st = this.view, all = io(clamp(Math.max(this.s, st.calm))), swing = this.style === "train", /* these looks don't tip into a map as the page scrolls: the camera walks round the mountain */ k = swing ? io(clamp(st.calm)) : all, z = st.high ?? 1, over: V3 = [st.tar[0], 6.6 * z, st.tar[2] + 1.1 * z]; let eye: V3 = swing ? this.round(st, io(clamp(this.s))) : [...st.eye], tar: V3 = [...st.tar]; const quiet = (1 - k) * (this.held ? Math.min(1, this.held.dist / HOME) * 0.5 : 1);
+    const st = this.view, all = io(clamp(Math.max(this.s, st.calm))), swing = this.style === "train" || this.style === "village", /* these looks don't tip into a map as the page scrolls: the camera walks round the mountain */ k = swing ? io(clamp(st.calm)) : all, z = st.high ?? 1, over: V3 = [st.tar[0], 6.6 * z, st.tar[2] + 1.1 * z]; let eye: V3 = swing ? this.round(st, io(clamp(this.s))) : [...st.eye], tar: V3 = [...st.tar]; const quiet = (1 - k) * (this.held ? Math.min(1, this.held.dist / HOME) * 0.5 : 1);
     eye = mix3(eye, over, k); tar = mix3(tar, [st.tar[0], 0, st.tar[2] - 0.2], k); eye = [eye[0] + this.mx * 0.14 * quiet, eye[1] - this.my * 0.06 * quiet, eye[2]]; eye[1] = Math.max(eye[1], this.here!.gy(eye[0], eye[2]) + 0.2); let angle = mixN(st.fov, 46, k), n = 0.05, f = 60; if (this.style === "desk") { const l = fromAbove(st.eye, st.tar, k); eye = l.eye; tar = l.tar; angle = l.fov; n = 1; f = 90; } else if (this.style === "blueprint") { const l = longLens(eye, tar, angle); eye = l.eye; angle = l.fov; n = Math.max(0.05, l.dist - 24); f = l.dist + 46; }
     const F = norm(sub(tar, eye)), R = norm(cross(F, [0, 1, 0])), U = cross(R, F), ty = Math.tan((angle * Math.PI) / 360) * (this.w < this.h ? 1.35 : 1), tx = (ty * this.w) / this.h, off = this.w < 900 ? st.offN ?? 0 : st.off, ry = -(st.rise - 0.5) * 2 * (st.free ? 1 : quiet);
     const V = [R[0], U[0], -F[0], 0, R[1], U[1], -F[1], 0, R[2], U[2], -F[2], 0, -dot(R, eye), -dot(U, eye), dot(F, eye), 1], P = [1 / tx, 0, 0, 0, 0, 1 / ty, 0, 0, -off, -ry, -(f + n) / (f - n), -1, 0, 0, (-2 * f * n) / (f - n), 0], M = new Float32Array(16);
@@ -335,7 +340,7 @@ export class Landscape {
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   }
   draw() {
-    const L = this.light, gl = this.gl, map = this.here && this.maps[this.here.id]; if (!map || !L || this.dead || !this.style) return; this.cam = this.solve(); const c = this.cam; if (this.style === "blueprint" || this.style === "desk") { this[this.style === "desk" ? "desk" : "draft"](map, L, c); return this.subs.forEach((f) => f(c)); } if (this.style === "train") { this.poster(map, L, c); return this.subs.forEach((f) => f(c)); } if (!map.winter) return; this.sunlight(map.ground.id);
+    const L = this.light, gl = this.gl, map = this.here && this.maps[this.here.id]; if (!map || !L || this.dead || !this.style) return; this.cam = this.solve(); const c = this.cam; if (this.style === "blueprint" || this.style === "desk") { this[this.style === "desk" ? "desk" : "draft"](map, L, c); return this.subs.forEach((f) => f(c)); } if (this.style === "train" || this.style === "village") { this[this.style === "train" ? "poster" : "village"](map, L, c); return this.subs.forEach((f) => f(c)); } if (!map.winter) return; this.sunlight(map.ground.id);
     gl.viewport(0, 0, this.cv.width, this.cv.height); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT);
     // depth first, so slopes hidden behind others are never shaded: about half the work from low viewpoints
     const ground = (sink: WebGLUniformLocation | null) => { gl.uniform1f(sink, 0); gl.bindVertexArray(this.landV); gl.drawElements(gl.TRIANGLES, this.nIdx, gl.UNSIGNED_INT, 0); gl.uniform1f(sink, 0.05); gl.bindVertexArray(this.wideV); gl.drawElements(gl.TRIANGLES, this.nWide, gl.UNSIGNED_INT, 0); };
@@ -359,6 +364,22 @@ export class Landscape {
   /** for looks that don't become a map under the page: how far the page covers the picture, and how far it was tipped by hand */
   private cover(u: Record<string, WebGLUniformLocation | null>) { set1(this.gl, u.Veil, clamp((io(clamp(this.s)) - 0.15) / 0.6)); set1(this.gl, u.Map, clamp((io(clamp(this.view.calm)) - 0.25) / 0.6)); }
   private heaven(S: { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }, L: Light, c: Cam) { const gl = this.gl; gl.useProgram(S.p); this.common(S, L); this.cover(S.u); gl.uniform3fv(S.u.R, c.R); gl.uniform3fv(S.u.U, c.U); gl.uniform3fv(S.u.F, c.F.map((x, i) => x - c.U[i] * c.ry * c.ty)); gl.uniform2f(S.u.Tn, c.tx, c.ty); gl.uniform1f(S.u.Off, c.off); gl.bindVertexArray(this.skyV); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  /** put up the village of one mountain, again when a trail has gained a page */
+  private settled(map: Loaded): Village {
+    const ids = trailsOf(map.ground.id), key = ids.map((id) => this.steps[id] ?? 0).join(), old = map.village; if (old?.key === key) return old; const gl = this.gl; if (old) { old.bufs.forEach((b) => gl.deleteBuffer(b)); [old.house, old.tree, old.roof, old.air].forEach((v) => gl.deleteVertexArray(v)); }
+    const { houses, trees } = settle(map.ground, (id) => this.steps[id as TrailId] ?? 0, (id) => (TRAIL_IDS.indexOf(id as TrailId) + 0.5) / TRAIL_IDS.length, W), bufs = [houses, trees, houseMesh()].map((d) => { const b = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; });
+    const at = (b: WebGLBuffer, l: number, n: number, stride: number, off: number, each = 1) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, stride * 4, off * 4); gl.vertexAttribDivisor(l, each); }, card = () => at(this.quad, 0, 2, 2, 0, 0);
+    return (map.village = { key, bufs, n: houses.length / 8, trees: trees.length / 5, house: this.vao(() => { for (let i = 0; i < 3; i++) at(bufs[2], i, 3, 9, i * 3, 0); at(bufs[0], 3, 4, 8, 0); at(bufs[0], 4, 4, 8, 4); }), tree: this.vao(() => { card(); at(bufs[1], 1, 4, 5, 0); at(bufs[1], 2, 1, 5, 4); }), roof: this.vao(() => { card(); at(bufs[0], 1, 3, 8, 0); }), air: this.vao(() => { card(); at(bufs[0], 3, 4, 8, 0); at(bufs[0], 4, 4, 8, 4); }) });
+  }
+  /** the Village look */
+  private village(map: Loaded, L: Light, c: Cam) {
+    const gl = this.gl, P = this.progs, V = this.settled(map), begin = (S: { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }) => { gl.useProgram(S.p); this.common(S, L); this.cover(S.u); if (S.u.Lit) gl.uniform1i(S.u.Lit, 2); if (S.u.Up) gl.uniform3fv(S.u.Up, c.U); return S.u; };
+    this.relief(P.villageLand, L, c);
+    begin(P.patch); gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); gl.depthMask(false); gl.bindVertexArray(V.tree); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, V.trees); gl.disable(gl.BLEND); gl.depthMask(true);
+    begin(P.house); gl.bindVertexArray(V.house); gl.drawArraysInstanced(gl.TRIANGLES, 0, HOUSE_N, V.n); begin(P.bush); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.bindVertexArray(V.tree); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, V.trees); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); this.heaven(P.villageSky, L, c);
+    const D = P.lane; begin(D); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform2f(D.u.Res, this.cv.width, this.cv.height); this.roads(D, map, 11, 9);
+    const A = begin(P.air); gl.bindVertexArray(V.air); for (const k of L.day < 0.98 ? [-1, 0, 1, 2] : [0, 1, 2]) { gl.uniform1f(A.Puff, k); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, V.n); }
+  }
   /** the Night train look */
   private poster(map: Loaded, L: Light, c: Cam) {
     const gl = this.gl, P = this.progs, D = P.trainRoad; this.relief(P.trainLand, L, c); this.heaven(P.trainSky, L, c);

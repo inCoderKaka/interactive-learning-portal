@@ -102,3 +102,22 @@ html[data-look="train"] .flag i { border: 2.5px solid var(--color-text); backgro
 html[data-look="train"] .flag u { width: 2px; background: var(--color-text); } html[data-look="train"][data-theme="light"] .flag :is(u, i) { box-shadow: 0 0 0 1.5px var(--color-panel); }
 html[data-look="train"] .flag .lb { border: 0; border-bottom: 3px solid var(--color-text); border-radius: 0; padding: 6px 11px 5px; background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; font-weight: 800; font-stretch: 78%; font-size: 15.5px; line-height: 18px; letter-spacing: 0; } html[data-look="train"] .flag .lb small { font-weight: 500; font-stretch: 85%; font-size: 14px; }
 html[data-look="train"] .flag:is(.is-next, .is-now, :hover, .is-hot) .lb { border-bottom-color: var(--color-fill); } html[data-look="train"] .flag[aria-pressed="true"] .lb { background: var(--color-fill); color: var(--color-onfill); border-bottom-color: var(--color-text); }
+
+/* ---- Village: a picture book. Round corners, soft paper, a warm old-style letter ---- */
+html[data-look="village"] { --font-display: var(--font-story), Georgia, serif; --lift: 0 2px 0 rgb(from var(--color-text) r g b / .05), 0 18px 34px -20px rgb(20 40 40 / .55); --radius-lg: 13px; --radius-xl: 16px; --radius-2xl: 22px; --radius-3xl: 28px; }
+html[data-look="village"][data-look] { --haze: var(--color-bg); --hi: transparent; }
+html[data-look="village"] .stage-canvas { background: var(--color-bg); }
+html[data-look="village"] .card { border-radius: 24px; border-color: transparent; background-color: var(--color-panel); box-shadow: 0 16px 30px -24px rgb(20 40 40 / .6); } html[data-look="village"] .card .card { border-radius: 16px; background-color: var(--color-panel2); box-shadow: none; }
+@media (hover: hover) { html[data-look="village"] .card-hover:hover { border-color: transparent; transform: translateY(-3px); box-shadow: 0 22px 34px -22px rgb(20 40 40 / .65); } }
+html[data-look="village"] :is(.glass, .beside, .pane-cap, .pane-more) { background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; box-shadow: var(--lift); }
+html[data-look="village"] [class*="blur-3xl"] { display: none; }
+html[data-look="village"] .head-sheet { display: block; align-self: flex-start; width: fit-content; max-width: min(100%, 640px); padding: 26px 30px 26px; border-radius: 30px; background: var(--color-panel); box-shadow: var(--lift); } html[data-look="village"] .head-sheet > * + * { margin-top: 14px; }
+html[data-look="village"] h1.sky { font-weight: 400; font-stretch: 100%; letter-spacing: -.018em; line-height: 1.04; font-size: clamp(32px, 4.1vw, 57px); }
+html[data-look="village"] .display { font-weight: 400; font-stretch: 100%; letter-spacing: -.008em; } html[data-look="village"] .md :is(h1, h2, h3) { font-weight: 400; letter-spacing: -.005em; }
+html[data-look="village"] .sky-sub { text-shadow: none; } html[data-look="village"] [data-head] [data-sky] > span.text-mute::before { display: none; }
+html[data-look="village"] .stage-veil { background: linear-gradient(to bottom, transparent calc(var(--floor) - 64px), rgb(from var(--haze) r g b / .9) calc(var(--floor) + 6px)); } html[data-look="village"] .login-note { width: fit-content; padding: 5px 12px; border-radius: 99px; background: var(--color-panel); color: var(--color-mute); }
+/* flags are lanterns, each with a name board */
+html[data-look="village"] .flag i { border-width: 2.5px; border-color: var(--color-panel); background: var(--color-mute); } html[data-look="village"] .flag:is(.is-next, .is-now) i { background: var(--color-fill); } html[data-look="village"] .flag.is-done i { background: #ffc766; color: #3a2a10; box-shadow: 0 0 0 5px rgb(255 199 102 / .28); }
+html[data-look="village"] .flag u { width: 2.5px; border-radius: 2px; background: var(--color-panel); }
+html[data-look="village"] .flag .lb { border: 0; border-radius: 13px; padding: 6px 13px 7px; background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 8px 16px -10px rgb(20 40 40 / .7); font-family: var(--font-display); font-weight: 400; font-size: 15px; line-height: 19px; letter-spacing: 0; } html[data-look="village"] .flag .lb small { font-family: var(--font-body), sans-serif; font-size: 13.5px; }
+html[data-look="village"] .flag:is(:hover, .is-hot) .lb { outline: 2px solid var(--color-accent); } html[data-look="village"] .flag[aria-pressed="true"] .lb { background: var(--color-fill); color: var(--color-onfill); }

@@ -16,6 +16,7 @@ export const CATALOGUE: Record<Kind, Choice[]> = {
     { id: "blueprint", name: "Blueprint", hint: "The same mountains as a drawing: warm paper by day, deep blue by night. Point at a slope to see its height all the way round." },
     { id: "desk", name: "Paper desk", hint: "A folded survey map pinned to a cork board, typed pages and pins. A window by day, a lamp by night." },
     { id: "train", name: "Night train", hint: "A travel poster: black ridges, one strong colour, heavy lettering, and a lit train on every trail you have walked." },
+    { id: "village", name: "Village", hint: "A picture-book hillside with a house for every page. Its windows light up once the page is finished." },
   ],
   "site-palette": [...ACCENTS.map(([id, name, dark, light]) => ({ id, name, swatch: [dark, light] })), ...PALETTES.map((p) => ({ id: p.id, name: p.name, hint: p.hint, swatch: [p.dark.fill, p.light.fill] }))],
   "portfolio-design": [
