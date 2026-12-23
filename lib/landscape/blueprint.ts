@@ -34,10 +34,10 @@ void main(){
 }`;
 
 /** the trail on the drawing: dashes where you haven't been, a solid line where you have, a ring for every finished page */
-export const DRAFT_ROAD_F = (head: string) => head + `
+export const DRAFT_ROAD_F = (head: string, paper = "Gnd") => head.replace("precision highp float;", `precision highp float;\n#define PAPER ${paper}\n`) + `
 in vec2 t; in float far, hw; out vec4 o; uniform sampler2D Lit; uniform float Row, Steps, Show, Ghost, Len, Dim, Dot, Plot;
 void main(){ if(t.x>Show) discard; float px=1./max(hw,1.), e=abs(t.y), w=step(.2,texture(Lit,vec2(t.x,Row)).r)*mix(.55,1.,texture(Lit,vec2(t.x,Row)).r), dash=smoothstep(.36,.30,abs(fract(t.x*Len)-.5));
   float thin=1.-smoothstep(.10,.10+px,e), bold=1.-smoothstep(.22,.22+px,e), line=mix(thin*dash,bold,step(.1,w)), clear=(1.-smoothstep(.42,.62,e))*.82; vec3 c=mix(Ink,Acc,step(.1,w)*max(w,.7));
-  float a=max(line,clear); c=mix(Gnd,c,line/max(a,1e-4)); a*=mix(1.,.55,step(Ghost,.9))*mix(.45,1.,Dim);
-  if(Steps>0.){ float q=max(length(vec2(dFdx(t.x),dFdy(t.x))),1e-7), gap=1./(Steps*q), r=length(vec2((fract(t.x*Steps)-.5)*gap,e*hw)), on=smoothstep(Dot*2.6,Dot*4.,gap)*step(.9,w)*step(.9,Ghost), b=(1.-smoothstep(Dot-1.,Dot,r))*on; c=mix(c,mix(Gnd,Acc,smoothstep(Dot*.46,Dot*.62,r)),b); a=mix(a,mix(.45,1.,Dim),b); }
+  float a=max(line,clear); c=mix(PAPER,c,line/max(a,1e-4)); a*=mix(1.,.55,step(Ghost,.9))*mix(.45,1.,Dim);
+  if(Steps>0.){ float q=max(length(vec2(dFdx(t.x),dFdy(t.x))),1e-7), gap=1./(Steps*q), r=length(vec2((fract(t.x*Steps)-.5)*gap,e*hw)), on=smoothstep(Dot*2.6,Dot*4.,gap)*step(.9,w)*step(.9,Ghost), b=(1.-smoothstep(Dot-1.,Dot,r))*on; c=mix(c,mix(PAPER,Acc,smoothstep(Dot*.46,Dot*.62,r)),b); a=mix(a,mix(.45,1.,Dim),b); }
   a*=(1.-Cloud)*smoothstep(.55,1.,Plot)*step(.5,Ghost+.4*w); o=vec4(flatc(c)*a,a); }`;

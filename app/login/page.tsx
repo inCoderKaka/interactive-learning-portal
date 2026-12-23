@@ -50,7 +50,7 @@ export default function Login() {
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="relative hidden p-12 lg:flex lg:flex-col lg:justify-between">
         <div className="relative flex items-center gap-2.5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-fill text-onfill"><Mountain size={21} strokeWidth={2.4} /></span><span className="display text-2xl font-semibold">Ascent</span></div>
-        <div className="relative">
+        <div className="head-sheet relative">
           <h1 className="display text-5xl font-semibold leading-[1.05]">The whole loop,<br />one trail.</h1>
           <p className="mt-4 max-w-md text-[16px] leading-relaxed text-mute">Data structures, system design and object-oriented design for Google SWE interviews, practised the way the interview actually runs.</p>
           <ul className="mt-8 space-y-3">

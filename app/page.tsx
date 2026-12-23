@@ -70,6 +70,12 @@ function DailyPlay() {
   );
 }
 
+/** today's leaf of a tear-off calendar, for the Paper desk look (hidden in the others) */
+function TearOff() {
+  const d = new Date(), t = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString("en-GB", o);
+  return <div className="tearoff" aria-hidden><small>{t({ month: "long" })}</small><b>{d.getDate()}</b><small>{t({ weekday: "long" })}</small></div>;
+}
+
 export default function Today() {
   const s = useStore();
   const items = useItems();
@@ -114,7 +120,9 @@ export default function Today() {
     <div className="space-y-4">
       <PageHead tall={66} title={queue.length ? <>{words[Math.min(queue.length, 9)]} stop{queue.length === 1 ? "" : "s"}<br />{hour < 12 ? "this morning" : hour < 18 ? "today" : "tonight"}</> : <>{hello}{s.settings.name ? `, ${s.settings.name}` : ""}</>}
         sub={<>{queue.length ? `${queue.filter((i) => s.progress[i.id]?.status === "done").length} done, about ${fmtMin(day!.minutes)} in all. ` : ""}{left} days to your target date. {plan.coverage >= 0.995 ? "You're on pace to cover everything." : `At this pace you'll cover ${Math.round(plan.coverage * 100)}% of what's left.`}</>}
-        right={<>{next && <Link href={mockLabels.get(next.id)?.href ?? next.href} className={btnClass("primary")}>Continue<ArrowRight size={16} /></Link>}<Link href="/roadmap" className={btnClass()}>See the plan</Link><span className="num px-2 text-[14.5px] text-mute">{log.min} of {target} min today</span></>} />
+        right={<>{next && <Link href={mockLabels.get(next.id)?.href ?? next.href} className={btnClass("primary")}>Continue<ArrowRight size={16} /></Link>}<Link href="/roadmap" className={btnClass()}>See the plan</Link><span className="num px-2 text-[14.5px] text-mute">{log.min} of {target} min today</span></>}>
+        <TearOff />
+      </PageHead>
       <CareerTodayLine />
       <ProfileTodayLine />
 

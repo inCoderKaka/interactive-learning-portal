@@ -4,6 +4,7 @@
 import { CAREER_LAKE, CAREER_SUMMIT, CAREER_TRAILS, LEARN_LAKE, LEARN_SUMMIT, LEARN_TRAILS } from "./trails.gen";
 import { EDGE, FULL_V, SIZES, SPAN, SHADE_F, SHADE_V, SUNLIT_F, SURFACE_F, TREE_F, TREE_V, WOODS_F, plant, treeArt, type Trees } from "./winter";
 import { DRAFT_F, DRAFT_ROAD_F, DRAFT_V } from "./blueprint";
+import { DESK_F, DESK_V } from "./desk";
 import type { Place } from "@/lib/sitemap";
 
 export type TrailId = keyof typeof LEARN_TRAILS | keyof typeof CAREER_TRAILS;
@@ -16,7 +17,9 @@ export const trailsOf = (p: Place) => Object.keys(MAPS[p].trails) as TrailId[];
 export const TRAIL_IDS: TrailId[] = [...trailsOf("learn"), ...trailsOf("career")];
 export const mountainOf = (id: TrailId): Place => (id in CAREER_TRAILS ? "career" : "learn");
 /** how the mountain is drawn: one way for each site look (lib/looks/catalogue.ts) */
-export type Style = "mountain" | "blueprint";
+export type Style = "mountain" | "blueprint" | "desk";
+/** the ones that stand still: nothing in them moves by itself, so nothing is drawn while you read */
+const STILL = new Set<Style | null>(["blueprint", "desk"]);
 export type V3 = [number, number, number];
 export interface View { eye: V3; tar: V3; fov: number; rise: number; /** how far right of centre, for the title on the left */ off: number; /** the same on a narrow screen, where the title is above */ offN?: number; calm: number; /** explored by hand: the picture stays centred where it is put, also from above */ free?: boolean; /** how high the view from above is, 1 = the whole mountain */ high?: number; /** haze starts this much further away, so a mountain seen from afar stays clear */ clear?: number }
 /** a camera held by hand: around a point, at a distance, from a direction (az) and an angle above the ground (el) */
@@ -79,6 +82,13 @@ function longLens(eye: V3, tar: V3, fov: number): { eye: V3; fov: number; dist: 
   return { eye: [tar[0] + Math.cos(az) * c, tar[1] + Math.sin(el) * dist, tar[2] + Math.sin(az) * c], fov: LENS, dist };
 }
 
+/** The Paper desk look hangs straight above the sheet, a hair askew. Far away it centres the whole sheet; scrolling the page slides the board up a little */
+const sheet = (dist: number) => 0.86 * Math.min(dist, 11 + (dist - 11) * 0.25) * (1 + 0.25 * smooth(6, 10, dist)) + 1.7 * (1 - smooth(2, 7, dist)) * smooth(1.2, 2.4, dist);
+function fromAbove(eye: V3, tar: V3, k: number): { eye: V3; tar: V3; fov: number } {
+  const dist = Math.hypot(...sub(eye, tar)), half = sheet(dist), whole = smooth(6, 10, dist), x = tar[0] * (1 - whole), z = tar[2] * (1 - whole) + k * half * 0.3, H = half / Math.tan((30 * Math.PI) / 360);
+  return { tar: [x, 0, z], eye: [x + H * 0.004, H, z + H * 0.05], fov: 30 };
+}
+
 const HEAD = `#version 300 es
 precision highp float; precision highp sampler2D;
 uniform mat4 VP; uniform sampler2D T, A, N; uniform vec3 Eye, Sun, SunC, Amb, Top, Hor, Glow, Mist, Rock, Snow, Wood, Line, Gnd, Low, High, MLine, Ink, Acc, Sol, Lun; uniform float Sink, Dip, Day, Dusk, Glo, Hz, Map, Time, Cloud, Px, Clear;
@@ -138,8 +148,8 @@ void main(){ vec3 d=normalize(F+R*(q.x-Off)*Tn.x+U*q.y*Tn.y); vec3 c=sky(d); if(
   float b=length(d-Lun), rb=.021, wb=fwidth(b), out_=1.-smoothstep(.08,.75,Day); if(out_>0.){ vec3 s1=normalize(vec3(-Lun.z,0.,Lun.x)), s2=cross(s1,Lun); vec2 p=vec2(dot(d-Lun,s1),dot(d-Lun,s2))/rb; float z=sqrt(max(0.,1.-dot(p,p))); vec3 moon=vec3(.90,.94,1.)*mix(.46,1.,smoothstep(.36,.60,fb(p*1.15+vec2(5.3,2.1))))*(.72+.28*z)*1.25; c+=vec3(.42,.56,.78)*(.07*exp(-b*9.)+.26*exp(-b*42.))*out_*rise*smoothstep(-.10,.02,Lun.y-Hz); c=mix(c,moon,(1.-smoothstep(rb-wb,rb+wb,b))*rise*out_); }
   vec3 t=tone(c); t=mix(t,flatc(Gnd),Map); t=mix(t,tone(Mist*1.15),Cloud); t+=(h1(gl_FragCoord.xy)-.5)/255.*1.6; o=vec4(t,1.); }`;
 const ROAD_V = HEAD + `
-layout(location=0) in vec3 a; layout(location=1) in vec3 b; layout(location=2) in vec2 k; uniform vec2 Res; uniform float Wd; out vec2 t; out float far, hw;
-void main(){ vec4 A0=VP*vec4(a+vec3(0.,.024,0.),1.), B0=VP*vec4(b+vec3(0.,.024,0.),1.); vec2 d=normalize((B0.xy/B0.w-A0.xy/A0.w)*Res+1e-5); float s=k.y; far=length(a-Eye); float wd=Wd*clamp(4.4/max(far,.1),.46,1.); hw=wd; A0.xy+=vec2(-d.y,d.x)*s*wd/Res*2.*A0.w; A0.z-=.0016*A0.w; gl_Position=A0; t=vec2(k.x,s); }`;
+layout(location=0) in vec3 a; layout(location=1) in vec3 b; layout(location=2) in vec2 k; uniform vec2 Res; uniform float Wd, Rel; out vec2 t; out float far, hw;
+void main(){ vec4 A0=VP*vec4((a+vec3(0.,.024,0.))*vec3(1.,Rel,1.),1.), B0=VP*vec4((b+vec3(0.,.024,0.))*vec3(1.,Rel,1.),1.); vec2 d=normalize((B0.xy/B0.w-A0.xy/A0.w)*Res+1e-5); float s=k.y; far=length(a-Eye); float wd=Wd*clamp(4.4/max(far,.1),.46,1.); hw=wd; A0.xy+=vec2(-d.y,d.x)*s*wd/Res*2.*A0.w; A0.z-=.0016*A0.w; gl_Position=A0; t=vec2(k.x,s); }`;
 const ROAD_F = HEAD + `
 in vec2 t; in float far, hw; out vec4 o; uniform sampler2D Lit; uniform float Row, Steps, Show, Ghost, Len, Dim, Dot; void main(){ if(t.x>Show) discard; float e=abs(t.y), w=texture(Lit,vec2(t.x,Row)).r; float core=1.-smoothstep(.20,.30,e), halo=pow(1.-clamp(e,0.,1.),2.2); float dash=smoothstep(.42,.36,abs(fract(t.x*Len)-.5));
   float lit=smoothstep(.12,.40,Day), rimmed=smoothstep(.20,.34,e); vec3 hot=mix(Acc,vec3(1.),.28*(1.-Day)); vec3 c=mix(mix(mix(vec3(.90,.96,.98),vec3(.010,.016,.030),rimmed),mix(vec3(.035,.075,.10),vec3(1.),rimmed),lit),mix(hot,Acc,smoothstep(.0,.25,e)),w); float a=mix((1.-smoothstep(.30,.42,e))*mix(.66,.74,lit)*dash, max(core, halo*mix(.42,.16,Day)), w)*Ghost*Dim*(1.-Cloud);
@@ -183,7 +193,7 @@ export class Landscape {
   private light: Light | null = null; private phase: number = REST.dark; private page = 0; /** when a change of theme began, or 0. The whole sky moves then, so the picture is drawn a little softer (soft: the most pixels per point) and sharpens again once it rests */ private turning = 0; private soft = 9; private beam = [1, 0.25, 0.07]; private sky: Sky = { az: 0, from: 0.2, to: 0.5, top: 0.3, base: 0 }; private acc = [1, 0.25, 0.07]; private focus: TrailId | "all" | null = "all"; private dims: Record<string, number> = {}; private steps: Partial<Record<TrailId, number>> = {}; private show = 1;
   private dpr = 1; private maxDpr = 1.75; private slow = 0; private prev = 0; private on = false; private dirty = true; private last = 0; private seen = 0; private idle = true; private still: MediaQueryList; private dead = false;
   private anims: Record<string, { at: number; ms: number; f: (t: number) => void }> = {}; private subs = new Set<(c: Cam) => void>();
-  private progs = {} as Record<"land" | "deep" | "sky" | "road" | "sunlit" | "surface" | "woods" | "tree" | "shade" | "draft" | "draftDeep" | "draftRoad", { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }>; style: Style | null = null; /** how much of a drawing is drawn, 0–1 */ private plot = 1; private pointed = false; private landV!: WebGLVertexArrayObject; private skyV!: WebGLVertexArrayObject; private nIdx = 0; private wideV!: WebGLVertexArrayObject; private nWide = 0; private litData = new Uint8Array(LIT_W * TRAIL_IDS.length); private litTex!: WebGLTexture; private fbo!: WebGLFramebuffer; private suns!: { tex: WebGLTexture; n: number }[]; private sunKey = ""; private sunAt = 0; private quad!: WebGLBuffer; private ro?: ResizeObserver;
+  private progs = {} as Record<"land" | "deep" | "sky" | "road" | "sunlit" | "surface" | "woods" | "tree" | "shade" | "draft" | "draftDeep" | "draftRoad" | "desk" | "deskRoad", { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }>; style: Style | null = null; /** how much of a drawing is drawn, 0–1 */ private plot = 1; private pointed = false; private landV!: WebGLVertexArrayObject; private skyV!: WebGLVertexArrayObject; private nIdx = 0; private wideV!: WebGLVertexArrayObject; private nWide = 0; private litData = new Uint8Array(LIT_W * TRAIL_IDS.length); private litTex!: WebGLTexture; private fbo!: WebGLFramebuffer; private suns!: { tex: WebGLTexture; n: number }[]; private sunKey = ""; private sunAt = 0; private quad!: WebGLBuffer; private ro?: ResizeObserver;
 
   constructor(private cv: HTMLCanvasElement) {
     this.still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -218,6 +228,7 @@ export class Landscape {
   private tools(st: Style) {
     const P = this.progs, gl = this.gl;
     if (st === "blueprint") { if (!P.draft) Object.assign(P, { draft: this.prog(DRAFT_V(HEAD), DRAFT_F(HEAD)), draftDeep: this.prog(DRAFT_V(HEAD), DEEP_F), draftRoad: this.prog(ROAD_V, DRAFT_ROAD_F(HEAD)) }); return; }
+    if (st === "desk") { if (!P.desk) Object.assign(P, { desk: this.prog(DESK_V(HEAD), DESK_F(HEAD)), deskRoad: this.prog(ROAD_V, DRAFT_ROAD_F(HEAD, "mix(Low,High,.72)")) }); return; }
     if (P.land) return; Object.assign(P, { land: this.prog(LAND_V, LAND_F), deep: this.prog(LAND_V, DEEP_F), sky: this.prog(SKY_V, SKY_F), road: this.prog(ROAD_V, ROAD_F), sunlit: this.prog(FULL_V, SUNLIT_F(HEAD)), surface: this.prog(FULL_V, SURFACE_F(W, HS)), woods: this.prog(FULL_V, WOODS_F(HEAD)), tree: this.prog(TREE_V(HEAD), TREE_F(HEAD)), shade: this.prog(SHADE_V(HEAD), SHADE_F(HEAD)) });
     this.suns = [SIZES.sun, SIZES.sunMoving].map((n) => ({ tex: this.tex(6, gl.R8, gl.RED, gl.UNSIGNED_BYTE, n, n, null, gl.LINEAR), n }));
     { const t = gl.createTexture()!; gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, treeArt()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); this.mips(); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); }
@@ -227,7 +238,7 @@ export class Landscape {
   async setStyle(st: Style): Promise<void> {
     if (!this.ok) return; this.next = st; if (this.style === st) return; this.tools(st); const ids = (Object.keys(this.maps) as Place[]).sort((a) => (a === this.here?.id ? -1 : 1));
     if (st === "mountain" && this.here) { this.wanted.add(this.here.id); await this.clothe(this.here.id); } if (this.dead || this.next !== st) return; // another one was chosen meanwhile
-    this.style = st; this.sunKey = ""; if (this.here) this.rebind(); if (st === "blueprint") this.draught(); this.dirty = true; this.kick(); if (st === "mountain") for (const id of ids.slice(1)) void this.clothe(id);
+    this.style = st; this.sunKey = ""; if (this.here) this.rebind(); if (st === "blueprint") this.draught(); else this.plot = 1; this.dirty = true; this.kick(); if (st === "mountain") for (const id of ids.slice(1)) void this.clothe(id);
   }
   /** the drawing appears from the foot of the mountain up */
   private draught() { this.plot = 0; this.run("plot", 1500, (t) => { this.plot = t >= 1 ? 1 : 1 - (1 - t) ** 2.2; }); }
@@ -238,7 +249,7 @@ export class Landscape {
   /** Fetch one of the mountains; asking again returns the same one. `quiet` prepares it a little at a time, between frames, for later; asking without it hurries that along */
   load(id: Place, quiet = false): Promise<Ground | null> {
     if (!this.ok) return Promise.resolve(null); if (!quiet) this.wanted.add(id);
-    return (this.coming[id] ??= new Promise<HTMLImageElement>((ok, fail) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => { delete this.coming[id]; fail(new Error("The landscape could not be loaded.")); }; im.src = MAPS[id].src; }).then((im) => this.work(id, this.make(id, im)))).then((g) => (g && this.style !== "blueprint" ? this.clothe(id).then(() => g) : g));
+    return (this.coming[id] ??= new Promise<HTMLImageElement>((ok, fail) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => { delete this.coming[id]; fail(new Error("The landscape could not be loaded.")); }; im.src = MAPS[id].src; }).then((im) => this.work(id, this.make(id, im)))).then((g) => (g && !STILL.has(this.style) ? this.clothe(id).then(() => g) : g));
   }
   private clothing: Partial<Record<Place, Promise<unknown>>> = {};
   /** snow, rock and trees for a mountain that has its shape already */
@@ -282,20 +293,24 @@ export class Landscape {
 
   private solve(): Cam {
     const st = this.view, k = io(clamp(Math.max(this.s, st.calm))), z = st.high ?? 1, over: V3 = [st.tar[0], 6.6 * z, st.tar[2] + 1.1 * z]; let eye: V3 = [...st.eye], tar: V3 = [...st.tar]; const quiet = (1 - k) * (this.held ? Math.min(1, this.held.dist / HOME) * 0.5 : 1);
-    eye = mix3(eye, over, k); tar = mix3(tar, [st.tar[0], 0, st.tar[2] - 0.2], k); eye = [eye[0] + this.mx * 0.14 * quiet, eye[1] - this.my * 0.06 * quiet, eye[2]]; eye[1] = Math.max(eye[1], this.here!.gy(eye[0], eye[2]) + 0.2); let angle = mixN(st.fov, 46, k), n = 0.05, f = 60; if (this.style === "blueprint") { const l = longLens(eye, tar, angle); eye = l.eye; angle = l.fov; n = Math.max(0.05, l.dist - 24); f = l.dist + 46; }
+    eye = mix3(eye, over, k); tar = mix3(tar, [st.tar[0], 0, st.tar[2] - 0.2], k); eye = [eye[0] + this.mx * 0.14 * quiet, eye[1] - this.my * 0.06 * quiet, eye[2]]; eye[1] = Math.max(eye[1], this.here!.gy(eye[0], eye[2]) + 0.2); let angle = mixN(st.fov, 46, k), n = 0.05, f = 60; if (this.style === "desk") { const l = fromAbove(st.eye, st.tar, k); eye = l.eye; tar = l.tar; angle = l.fov; n = 1; f = 90; } else if (this.style === "blueprint") { const l = longLens(eye, tar, angle); eye = l.eye; angle = l.fov; n = Math.max(0.05, l.dist - 24); f = l.dist + 46; }
     const F = norm(sub(tar, eye)), R = norm(cross(F, [0, 1, 0])), U = cross(R, F), ty = Math.tan((angle * Math.PI) / 360) * (this.w < this.h ? 1.35 : 1), tx = (ty * this.w) / this.h, off = this.w < 900 ? st.offN ?? 0 : st.off, ry = -(st.rise - 0.5) * 2 * (st.free ? 1 : quiet);
     const V = [R[0], U[0], -F[0], 0, R[1], U[1], -F[1], 0, R[2], U[2], -F[2], 0, -dot(R, eye), -dot(U, eye), dot(F, eye), 1], P = [1 / tx, 0, 0, 0, 0, 1 / ty, 0, 0, -off, -ry, -(f + n) / (f - n), -1, 0, 0, (-2 * f * n) / (f - n), 0], M = new Float32Array(16);
     for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let i = 0; i < 4; i++) s += P[i * 4 + r] * V[c * 4 + i]; M[c * 4 + r] = s; }
     return { eye, F, R, U, tx, ty, off, ry, M, k, cloud: this.cloud };
   }
   /** a viewpoint as this style looks from it */
-  lens(v: View): View { if (this.style !== "blueprint") return v; const l = longLens(v.eye, v.tar, v.fov); return { ...v, eye: l.eye, fov: l.fov }; }
-  project(p: V3): [number, number, number] { const m = this.cam!.M, x = (i: number) => m[i] * p[0] + m[4 + i] * p[1] + m[8 + i] * p[2] + m[12 + i], q = x(3); return [((x(0) / q) * 0.5 + 0.5) * this.w, (0.5 - (x(1) / q) * 0.5) * this.h, q]; }
+  lens(v: View): View { if (this.style === "desk") return { ...v, ...fromAbove(v.eye, v.tar, 0) }; if (this.style !== "blueprint") return v; const l = longLens(v.eye, v.tar, v.fov); return { ...v, eye: l.eye, fov: l.fov }; }
+  /** where a point of the ground is in this style: on the desk everything lies on the sheet */
+  put(p: V3): V3 { return this.style === "desk" ? [p[0], 0, p[2]] : p; }
+  /** can you see it from there? Nothing hides anything on a sheet of paper */
+  sees(a: V3, b: V3) { return this.style === "desk" || !!this.here?.sees(a, b); }
+  project(at: V3): [number, number, number] { const p = this.put(at), m = this.cam!.M, x = (i: number) => m[i] * p[0] + m[4 + i] * p[1] + m[8 + i] * p[2] + m[12 + i], q = x(3); return [((x(0) / q) * 0.5 + 0.5) * this.w, (0.5 - (x(1) / q) * 0.5) * this.h, q]; }
 
   private common({ u }: { u: Record<string, WebGLUniformLocation | null> }, L: Light) {
     const gl = this.gl, c = this.cam!; gl.uniformMatrix4fv(u.VP, false, c.M); const v3 = (n: string, a: number[]) => u[n] && gl.uniform3fv(u[n], a);
     const H = heavens(this.phase, this.sky); v3("Eye", c.eye); v3("Sun", H.from); v3("Sol", H.sol); v3("Lun", H.lun); gl.uniform1f(u.Hz, Math.sin(this.sky.base)); gl.uniform1f(u.Dip, Math.sin(dipOf(c.eye))); gl.uniform1f(u.Dusk, lowOf(this.phase)); gl.uniform1f(u.Glo, smooth(-0.3, 0.05, height(this.phase))); v3("SunC", L.sunC); v3("Amb", L.amb); v3("Top", L.top); v3("Hor", L.hor); v3("Glow", L.glow); v3("Mist", L.mist); v3("Rock", L.rock); v3("Snow", L.snow); v3("Wood", L.wood); v3("Line", L.line); v3("Gnd", L.gnd); v3("Low", L.low); v3("High", L.high); v3("MLine", L.mline); v3("Ink", L.ink); v3("Acc", this.acc);
-    gl.uniform1f(u.Day, L.day); gl.uniform1f(u.Map, clamp((c.k - 0.25) / 0.6)); gl.uniform1f(u.Time, this.time); gl.uniform1f(u.Cloud, this.cloud); gl.uniform1f(u.Px, this.dpr); gl.uniform1f(u.Clear, this.view.clear ?? 0); gl.uniform1i(u.T, 0); gl.uniform1i(u.A, 1); gl.uniform1i(u.N, 3); if (u.Cov) { gl.uniform1i(u.Cov, 4); gl.uniform1i(u.Woods, 5); gl.uniform1i(u.Lit6, 6); }
+    gl.uniform1f(u.Day, L.day); gl.uniform1f(u.Map, clamp((c.k - 0.25) / 0.6)); gl.uniform1f(u.Time, this.time); gl.uniform1f(u.Cloud, this.cloud); gl.uniform1f(u.Px, this.dpr); gl.uniform1f(u.Clear, this.view.clear ?? 0); gl.uniform1i(u.T, 0); gl.uniform1i(u.A, 1); gl.uniform1i(u.N, 3); gl.uniform1f(u.Rel, this.style === "desk" ? 0 : 1); if (u.Cov) { gl.uniform1i(u.Cov, 4); gl.uniform1i(u.Woods, 5); gl.uniform1i(u.Lit6, 6); }
   }
   /** Which ground is lit. Only worked out when the light has moved: roughly while it is moving, finely once it stays where it is */
   private sunlight(id: Place) {
@@ -313,7 +328,7 @@ export class Landscape {
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   }
   draw() {
-    const L = this.light, gl = this.gl, map = this.here && this.maps[this.here.id]; if (!map || !L || this.dead || !this.style) return; this.cam = this.solve(); const c = this.cam; if (this.style === "blueprint") { this.draft(map, L, c); return this.subs.forEach((f) => f(c)); } if (!map.winter) return; this.sunlight(map.ground.id);
+    const L = this.light, gl = this.gl, map = this.here && this.maps[this.here.id]; if (!map || !L || this.dead || !this.style) return; this.cam = this.solve(); const c = this.cam; if (this.style === "blueprint" || this.style === "desk") { this[this.style === "desk" ? "desk" : "draft"](map, L, c); return this.subs.forEach((f) => f(c)); } if (!map.winter) return; this.sunlight(map.ground.id);
     gl.viewport(0, 0, this.cv.width, this.cv.height); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT);
     // depth first, so slopes hidden behind others are never shaded: about half the work from low viewpoints
     const ground = (sink: WebGLUniformLocation | null) => { gl.uniform1f(sink, 0); gl.bindVertexArray(this.landV); gl.drawElements(gl.TRIANGLES, this.nIdx, gl.UNSIGNED_INT, 0); gl.uniform1f(sink, 0.05); gl.bindVertexArray(this.wideV); gl.drawElements(gl.TRIANGLES, this.nWide, gl.UNSIGNED_INT, 0); };
@@ -328,18 +343,27 @@ export class Landscape {
     const gl = this.gl;
     for (const id of trailsOf(map.ground.id)) { const r = map.ground.trails[id], dim = this.dims[id] ?? 1; if (dim < 0.01) continue; const lead = this.focus === id; gl.uniform1f(D.u.Row, (TRAIL_IDS.indexOf(id) + 0.5) / TRAIL_IDS.length); gl.uniform1f(D.u.Steps, this.steps[id] ?? 0); gl.uniform1f(D.u.Wd, (lead ? wide : slim) * this.dpr); gl.uniform1f(D.u.Dim, dim); gl.uniform1f(D.u.Show, lead ? this.show : 1); gl.uniform1f(D.u.Len, r.len * 9); gl.bindVertexArray(map.roads[id]!); if (lead) { gl.disable(gl.DEPTH_TEST); gl.uniform1f(D.u.Ghost, 0.16); gl.drawArrays(gl.TRIANGLE_STRIP, 0, r.n); gl.enable(gl.DEPTH_TEST); } gl.uniform1f(D.u.Ghost, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, r.n); }
   }
+  /** the Paper desk look: one flat picture of cork, paper and map, with the trails pencilled on top */
+  private desk(map: Loaded, L: Light, c: Cam) {
+    const gl = this.gl, P = this.progs, D = P.desk; gl.viewport(0, 0, this.cv.width, this.cv.height); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(false); gl.useProgram(D.p); this.common(D, L); gl.bindVertexArray(this.skyV); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    this.pencil(P.deskRoad, map, L, c, 11, 9); gl.enable(gl.DEPTH_TEST);
+  }
+  /** trails as lines on paper */
+  private pencil(R: { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }, map: Loaded, L: Light, c: Cam, wide: number, slim: number) {
+    const gl = this.gl; gl.useProgram(R.p); this.common(R, L); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1i(R.u.Lit, 2); gl.uniform2f(R.u.Res, this.cv.width, this.cv.height); gl.uniform1f(R.u.Plot, this.plot); gl.uniform1f(R.u.Dot, 4.4 * this.dpr); this.roads(R, map, wide, slim);
+  }
   /** the Blueprint look: paper, then the ground as lines, then the trails */
   private draft(map: Loaded, L: Light, c: Cam) {
     const gl = this.gl, P = this.progs, g = L.gnd.map((x) => Math.max(0, x) ** (1 / 2.2)); gl.viewport(0, 0, this.cv.width, this.cv.height); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.clearColor(g[0], g[1], g[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const ground = (sink: WebGLUniformLocation | null) => { gl.uniform1f(sink, 0); gl.bindVertexArray(this.landV); gl.drawElements(gl.TRIANGLES, this.nIdx, gl.UNSIGNED_INT, 0); gl.uniform1f(sink, 0.05); gl.bindVertexArray(this.wideV); gl.drawElements(gl.TRIANGLES, this.nWide, gl.UNSIGNED_INT, 0); };
     gl.colorMask(false, false, false, false); gl.useProgram(P.draftDeep.p); gl.uniformMatrix4fv(P.draftDeep.u.VP, false, c.M); gl.uniform1i(P.draftDeep.u.T, 0); ground(P.draftDeep.u.Sink); gl.colorMask(true, true, true, true);
     const D = P.draft, at = this.pointed && c.k < 0.6 && !this.anims.cam ? this.under((this.mx / 2 + 0.5) * this.w, (this.my / 2 + 0.5) * this.h) : null; gl.useProgram(D.p); this.common(D, L); gl.uniform1f(D.u.Plot, this.plot); gl.uniform4f(D.u.Cut, at?.[0] ?? 0, at?.[1] ?? -9, at?.[2] ?? 0, at ? 1 : 0); ground(D.u.Sink);
-    const R = P.draftRoad; gl.useProgram(R.p); this.common(R, L); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1i(R.u.Lit, 2); gl.uniform2f(R.u.Res, this.cv.width, this.cv.height); gl.uniform1f(R.u.Plot, this.plot); gl.uniform1f(R.u.Dot, 4.4 * this.dpr); this.roads(R, map, 11, 9);
+    this.pencil(P.draftRoad, map, L, c, 11, 9);
   }
 
   // ---- one clock for everything that moves. It counts drawn time: while the page is busy loading, motion waits instead of skipping ahead ----
   private run(id: string, ms: number, f: (t: number) => void) { if (this.still.matches || ms <= 0) { delete this.anims[id]; f(1); this.dirty = true; this.kick(); return; } this.anims[id] = { at: 0, ms, f }; this.kick(); }
-  private awake() { return this.ok && this.style === "mountain" && this.idle && !this.still.matches && Math.max(this.s, this.view.calm) < 0.85 && !document.hidden && performance.now() - this.seen < 25000; }
+  private awake() { return this.ok && !!this.style && !STILL.has(this.style) && this.idle && !this.still.matches && Math.max(this.s, this.view.calm) < 0.85 && !document.hidden && performance.now() - this.seen < 25000; }
   private loop = (now: number) => {
     if (this.dead) return; const ids = Object.keys(this.anims), dt = this.prev ? Math.min(40, now - this.prev) : 16;
     if (ids.length && this.prev && now - this.prev < 200 && !(this.turning && now - this.turning < 1000)) { // in the first second of a change of theme the page is busy too, so late frames say nothing about the machine
@@ -385,20 +409,20 @@ export class Landscape {
   get flying() { return !!this.anims.cam; }
   /** the ground under a point of the screen */
   private under(px: number, py: number): V3 | null {
-    const c = this.cam; if (!c) return null; const x = ((px / this.w) * 2 - 1 - c.off) * c.tx, y = (1 - (py / this.h) * 2 - c.ry) * c.ty, d = norm(c.F.map((f, i) => f + c.R[i] * x + c.U[i] * y) as V3);
+    const c = this.cam; if (!c) return null; const x = ((px / this.w) * 2 - 1 - c.off) * c.tx, y = (1 - (py / this.h) * 2 - c.ry) * c.ty, d = norm(c.F.map((f, i) => f + c.R[i] * x + c.U[i] * y) as V3); if (this.style === "desk") { const t = -c.eye[1] / d[1], p = c.eye.map((e, i) => e + d[i] * t) as V3; return Math.max(Math.abs(p[0]), Math.abs(p[2])) < W / 2 ? p : null; }
     const t0 = d[1] < 0 && c.eye[1] > HS * 1.05 ? Math.max(0.15, (c.eye[1] - HS * 1.05) / -d[1]) : 0.15; // from far above, start where the land can begin
     for (let t = t0; t < t0 + 40; t += 0.03 + (t - t0) * 0.006) { const p = c.eye.map((e, i) => e + d[i] * t) as V3; if (Math.abs(p[0]) < W / 2 && Math.abs(p[2]) < W / 2 && p[1] <= this.here!.gy(p[0], p[2])) return p; } return null;
   }
   /** turn around the mountain: it follows the pointer. On the flat map a drag moves it instead */
-  orbit(dx: number, dy: number) { const g = this.take(); if (!g) return; if (this.flat) return this.slide(dx, dy); g.az += dx * 0.0032; g.el = clamp(g.el + dy * 0.0042, 0.07, 1.3); this.nudge(); }
+  orbit(dx: number, dy: number) { const g = this.take(); if (!g) return; if (this.flat || this.style === "desk") return this.slide(dx, dy); g.az += dx * 0.0032; g.el = clamp(g.el + dy * 0.0042, 0.07, 1.3); this.nudge(); }
   /** slide along the ground: the place under the pointer stays under it */
   slide(dx: number, dy: number) {
-    const g = this.take(); if (!g) return; const px = (2 * Math.tan(((this.flat ? 46 : this.view.fov) * Math.PI) / 360) * (this.flat ? 6.6 * high(g.dist) : g.dist)) / this.h * (this.style === "blueprint" ? roomy(g.dist) : 1), a = this.flat ? Math.PI / 2 : g.az, deep = this.flat ? 1 : Math.max(0.4, Math.sin(this.style === "blueprint" ? raised(g.el) : g.el)), f = [-Math.cos(a), -Math.sin(a)], r = [-f[1], f[0]], R = W / 2 - 2;
+    const g = this.take(); if (!g) return; const paper = this.flat || this.style === "desk", px = this.style === "desk" ? (2 * sheet(g.dist)) / this.h : (2 * Math.tan(((this.flat ? 46 : this.view.fov) * Math.PI) / 360) * (this.flat ? 6.6 * high(g.dist) : g.dist)) / this.h * (this.style === "blueprint" ? roomy(g.dist) : 1), a = paper ? Math.PI / 2 : g.az, deep = paper ? 1 : Math.max(0.4, Math.sin(this.style === "blueprint" ? raised(g.el) : g.el)), f = [-Math.cos(a), -Math.sin(a)], r = [-f[1], f[0]], R = W / 2 - 2;
     const x = clamp(g.tar[0] - r[0] * dx * px + (f[0] * dy * px) / deep, -R, R), z = clamp(g.tar[2] - r[1] * dx * px + (f[1] * dy * px) / deep, -R, R), near = 1 - clamp((g.dist - 3) / 6); g.tar = [x, mixN(g.tar[1], this.here!.gy(x, z), near), z]; this.nudge();
   }
   /** closer (f > 1) or further, towards a point of the screen when there is one. All the way out, the mountain is back in the middle */
   zoom(f: number, px?: number, py?: number) {
-    const g = this.take(); if (!g) return; const d = clamp(g.dist / f, NEAR, FAR), k = this.flat ? high(d) / high(g.dist) : d / g.dist, p = px === undefined ? null : this.under(px, py!); if (k === 1) return;
+    const g = this.take(); if (!g) return; const d = clamp(g.dist / f, NEAR, FAR), k = this.style === "desk" ? sheet(d) / sheet(g.dist) : this.flat ? high(d) / high(g.dist) : d / g.dist, p = px === undefined ? null : this.under(px, py!); if (k === 1) return;
     if (k < 1 && p) g.tar = p.map((x, i) => x + (g.tar[i] - x) * k) as V3; else if (k > 1) { const c = this.here!.at(...this.here!.summit); const far = clamp((d - g.dist) / Math.max(0.01, HOME - g.dist)); g.tar = mix3(g.tar, [c[0], HS * 0.34, c[2]], far); g.el = Math.max(g.el, mixN(g.el, 0.4, far)); } else { const y = this.here!.gy(g.tar[0], g.tar[2]); g.tar = [g.tar[0], mixN(g.tar[1], y, 1 - k), g.tar[2]]; }
     g.dist = d; this.nudge();
   }
