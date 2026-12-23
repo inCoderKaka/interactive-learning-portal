@@ -103,7 +103,8 @@ html[data-theme="light"] .card { box-shadow: inset 0 1px 0 var(--hi), 0 18px 40p
 /* the mountain behind every page (components/landscape) */
 .stage-canvas { position: fixed; inset: 0; z-index: -2; width: 100vw; height: 100dvh; display: block; opacity: 0; transition: opacity .9s ease; background: var(--color-bg); }
 .stage-canvas.is-lit { opacity: 1; }
-.stage-veil { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgb(var(--veil) / .78) 0%, rgb(var(--veil) / .58) 26%, transparent 52%), radial-gradient(96% 100% at 6% 20%, rgb(var(--veil) / .86) 0%, rgb(var(--veil) / .60) 40%, transparent 78%); transition: opacity .3s ease; }
+@property --haze { syntax: "<color>"; inherits: false; initial-value: #090f14; } /* registered, so the gradient can fade from night to day */
+.stage-veil { --haze: rgb(var(--veil)); position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgb(from var(--haze) r g b / .78) 0%, rgb(from var(--haze) r g b / .58) 26%, transparent 52%), radial-gradient(96% 100% at 6% 20%, rgb(from var(--haze) r g b / .86) 0%, rgb(from var(--haze) r g b / .60) 40%, transparent 78%); transition: opacity .3s ease; }
 /* above the page so they can be clicked; they never go below the page's opening (Stage.tsx) */
 .stage-flags { position: fixed; inset: 0; z-index: 3; pointer-events: none; } body:has([aria-modal="true"]) .stage-flags { visibility: hidden; }
 .flag { position: absolute; left: 0; top: 0; will-change: transform; transition: opacity .3s ease; text-align: left; }
@@ -225,5 +226,10 @@ input[type="range"] { accent-color: var(--color-accent); }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
+.switch { position: relative; width: 44px; height: 26px; flex: none; border-radius: 13px; background: var(--color-track); border: 1px solid var(--color-line2); transition: background-color .18s ease, border-color .18s ease; }
+.switch i { position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 9px; background: var(--color-text); transition: transform .18s cubic-bezier(.23,1,.32,1), background-color .18s ease; }
+.switch[aria-checked="true"] { background: var(--color-accent); border-color: var(--color-accent); } .switch[aria-checked="true"] i { transform: translateX(18px); background: var(--color-ink); } .switch:disabled { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .switch i { transition: none; } }
 /* changing the light: everything follows the sun */
 html.relight, html.relight *, html.relight *::before, html.relight *::after { transition: background-color .7s ease, color .5s ease, border-color .7s ease, fill .6s ease, stroke .6s ease !important; }
+html.relight .stage-veil { transition: --haze .7s ease, opacity .3s ease !important; }

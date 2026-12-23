@@ -1,5 +1,5 @@
 // The mountains, in WebGL2: one for Learn, one for Career. Each is an eroded heightfield with its own trails; moving between
-// them goes through cloud. A sun that follows the theme, and light in the accent colour. Scrolling tilts the view up into a survey map. It draws only while something is moving or the view is idle at
+// them goes through cloud. A sun and a moon that keep the time of day, and light in the accent colour. Scrolling tilts the view up into a survey map. It draws only while something is moving or the view is idle at
 // the top of a page, and lowers its own resolution if the machine can't hold the frame rate.
 import { CAREER_LAKE, CAREER_SUMMIT, CAREER_TRAILS, LEARN_LAKE, LEARN_SUMMIT, LEARN_TRAILS } from "./trails.gen";
 import type { Place } from "@/lib/sitemap";
@@ -23,7 +23,11 @@ const high = (dist: number) => (dist / HOME) ** 0.75 * 1.95, clearOf = (dist: nu
 export const W = 16, HS = 3.5;
 const LIT_W = 512;
 
-type Light = Record<"sun" | "sunC" | "amb" | "top" | "hor" | "glow" | "mist" | "rock" | "snow" | "line" | "gnd" | "low" | "high" | "mline", number[]> & { day: number };
+type Light = Record<"sunC" | "amb" | "top" | "hor" | "glow" | "mist" | "rock" | "snow" | "line" | "gnd" | "low" | "high" | "mline", number[]> & { day: number };
+/** where the sky is, for one viewpoint: the compass direction it looks in, how far to the right of that the sun comes up and goes down, how high it gets, and where it goes out of sight: the horizon, or lower when the camera looks down on the mountain */
+interface Sky { az: number; from: number; to: number; top: number; base: number }
+/** time of day as one turn: 0 sunrise, 0.25 noon, 0.5 sunset, 0.75 midnight. These two are where the sky rests when day or night is chosen by hand */
+export const REST = { light: 0.3, dark: 0.8 } as const;
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mixN = (a: number, b: number, t: number) => a + (b - a) * t;
 const mix = (a: number[], b: number[], t: number) => a.map((x, i) => mixN(x, b[i], t));
@@ -38,23 +42,37 @@ const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[
 const dot = (a: number[], b: number[]) => a.reduce((s, x, i) => s + x * b[i], 0);
 
 const LIGHT: Record<"dark" | "light", (ac: number[]) => Light> = {
-  dark: (ac) => ({ sun: [0.86, 0.20, -0.02], sunC: mix(ac, [1, 0.93, 0.88], 0.3).map((x) => x * 4.3), amb: [0.05, 0.1, 0.15], top: [0.0036, 0.0098, 0.019], hor: mix([0.03, 0.072, 0.108], ac, 0.03), glow: mix(ac, [1, 0.8, 0.7], 0.1).map((x) => x * 0.42), mist: mix([0.022, 0.05, 0.074], ac, 0.02), rock: [0.06, 0.076, 0.092], snow: [0.6, 0.72, 0.84], line: mix([0.55, 0.66, 0.68], ac, 0.1), gnd: hex("#12191b"), low: hex("#151f21"), high: hex("#25322f").map((x, i) => mixN(x, ac[i] * 0.12, 0.12)), mline: hex("#3a4c4d"), day: 0 }),
-  light: (ac) => ({ sun: [0.8, 0.42, 0.1], sunC: mix([1, 0.9, 0.76], ac, 0.16).map((x) => x * 2.5), amb: [0.145, 0.225, 0.305], top: [0.215, 0.425, 0.56], hor: mix([0.7, 0.8, 0.8], ac, 0.05), glow: mix([1, 0.9, 0.74], ac, 0.3).map((x) => x * 0.42), mist: mix([0.74, 0.82, 0.83], ac, 0.04), rock: [0.135, 0.16, 0.165], snow: [0.86, 0.9, 0.94], line: [0.1, 0.2, 0.18], gnd: hex("#f3f6f2"), low: hex("#e0ebe4"), high: hex("#fbf6ea"), mline: hex("#b4c6bc"), day: 1 }),
+  dark: (ac) => ({ sunC: mix(ac, [1, 0.93, 0.88], 0.3).map((x) => x * 4.3), amb: [0.05, 0.1, 0.15], top: [0.0036, 0.0098, 0.019], hor: mix([0.03, 0.072, 0.108], ac, 0.03), glow: mix(ac, [1, 0.8, 0.7], 0.1).map((x) => x * 0.42), mist: mix([0.022, 0.05, 0.074], ac, 0.02), rock: [0.06, 0.076, 0.092], snow: [0.6, 0.72, 0.84], line: mix([0.55, 0.66, 0.68], ac, 0.1), gnd: hex("#12191b"), low: hex("#151f21"), high: hex("#25322f").map((x, i) => mixN(x, ac[i] * 0.12, 0.12)), mline: hex("#3a4c4d"), day: 0 }),
+  light: (ac) => ({ sunC: mix([1, 0.9, 0.76], ac, 0.16).map((x) => x * 2.5), amb: [0.145, 0.225, 0.305], top: [0.10, 0.29, 0.50], hor: mix([0.62, 0.76, 0.80], ac, 0.04), glow: mix([1, 0.9, 0.74], ac, 0.3).map((x) => x * 0.42), mist: mix([0.74, 0.82, 0.83], ac, 0.04), rock: [0.135, 0.16, 0.165], snow: [0.86, 0.9, 0.94], line: [0.1, 0.2, 0.18], gnd: hex("#f3f6f2"), low: hex("#e0ebe4"), high: hex("#fbf6ea"), mline: hex("#b4c6bc"), day: 1 }),
 };
 
-/** the sun near the horizon, at sunrise and sunset: low, warm light and a glowing sky */
-const lowSun = (l: Light, k: number): Light => (k <= 0 ? l : { ...l, sun: [l.sun[0], mixN(l.sun[1], l.day ? 0.2 : 0.13, k), l.sun[2]], sunC: mix(l.sunC, (l.day ? [3, 1.8, 1] : [4.4, 1.85, 1.15]), k * 0.8), top: mix(l.top, l.day ? [0.16, 0.23, 0.4] : [0.014, 0.015, 0.045], k * 0.75), hor: mix(l.hor, l.day ? [0.86, 0.5, 0.33] : [0.17, 0.07, 0.07], k * 0.8), glow: mix(l.glow, l.day ? [0.8, 0.38, 0.16] : [0.75, 0.26, 0.12], k * 0.85), mist: mix(l.mist, l.day ? [0.8, 0.6, 0.52] : [0.085, 0.05, 0.065], k * 0.7) });
+/** the sun near the horizon, at sunrise and sunset: warm light and a glowing sky */
+const lowSun = (l: Light, k: number): Light => (k <= 0 ? l : { ...l, sunC: mix(l.sunC, (l.day ? [3, 1.8, 1] : [4.4, 1.85, 1.15]), k * 0.8), top: mix(l.top, l.day ? [0.16, 0.23, 0.4] : [0.014, 0.015, 0.045], k * 0.75), hor: mix(l.hor, l.day ? [0.86, 0.5, 0.33] : [0.17, 0.07, 0.07], k * 0.8), glow: mix(l.glow, l.day ? [0.8, 0.38, 0.16] : [0.75, 0.26, 0.12], k * 0.85), mist: mix(l.mist, l.day ? [0.8, 0.6, 0.52] : [0.085, 0.05, 0.065], k * 0.7) });
+const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+/** how high the sun is: 1 at noon, 0 on the horizon, -1 at midnight */
+const height = (phase: number) => Math.sin(phase * 2 * Math.PI), lowOf = (phase: number) => Math.max(0, 1 - Math.abs(height(phase)) / 0.22);
+/** all the light at one time of day. page: 0 for the night theme, 1 for the day one; the flat map lies under text, so its colours go with the page and not with the sky */
+function lightAt(phase: number, beam: number[], page: number): Light {
+  const h = height(phase), k = lowOf(phase), d = smooth(-0.12, 0.12, h), a = lowSun(LIGHT.dark(beam), k), b = lowSun(LIGHT.light(beam), k), paper = new Set(["gnd", "low", "high", "mline"]);
+  return Object.fromEntries(Object.keys(a).map((n) => { const x = a[n as "day"], y = b[n as "day"], t = paper.has(n) ? page : d; return [n, typeof x === "number" ? mixN(x, y, t) : mix(x as number[], y as unknown as number[], t)]; })) as unknown as Light;
+}
+const turned = (az: number, el: number): V3 => [Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)];
+/** the sun and the moon cross the open part of the sky, half a turn apart. The light falls from their side, a little in front of the mountain, so its slopes keep their shape */
+function heavens(phase: number, s: Sky): { sol: V3; lun: V3; from: V3 } {
+  const h = height(phase), up = (x: number) => s.base + (s.top - s.base) * Math.sign(x) * (1 - (1 - Math.abs(x)) ** 2), day = phase < 0.75 ? phase : phase - 1, night = phase < 0.25 ? phase + 0.5 : phase - 0.5, across = (p: number) => s.az + mixN(s.from, s.to, p * 2);
+  return { sol: turned(across(day), up(h)), lun: turned(across(night), up(-h)), from: turned(s.az + 1.58 - 0.3 * Math.cos(phase * 2 * Math.PI), 0.2 + (h > 0 ? 0.26 : -0.04) * h) };
+}
 
 const HEAD = `#version 300 es
 precision highp float; precision highp sampler2D;
-uniform mat4 VP; uniform sampler2D T, A; uniform vec3 Eye, Sun, SunC, Amb, Top, Hor, Glow, Mist, Rock, Snow, Line, Gnd, Low, High, MLine, Acc; uniform float Day, Map, Time, Cloud, Px, Clear;
+uniform mat4 VP; uniform sampler2D T, A; uniform vec3 Eye, Sun, SunC, Amb, Top, Hor, Glow, Mist, Rock, Snow, Line, Gnd, Low, High, MLine, Acc, Sol, Lun; uniform float Day, Dusk, Glo, Hz, Map, Time, Cloud, Px, Clear;
 const float W=${W.toFixed(1)}, HS=${HS.toFixed(2)};
 float hgt(vec2 uv){ return texture(T, uv).r*HS; }
 float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
 float fb(vec2 p){ return vn(p)*.5+vn(p*2.03+3.)*.27+vn(p*4.1+7.)*.14+vn(p*8.3+1.)*.09; }
-vec3 sky(vec3 d){ float y=max(d.y,0.); vec3 s=normalize(Sun); float m=max(dot(normalize(vec3(d.x,y*.8,d.z)),normalize(vec3(s.x,s.y*.4,s.z))),0.);
-  vec3 c=mix(Hor,Top,1.-exp(-y*mix(5.2,3.2,Day))); c+=Glow*(pow(m,4.)*mix(.10,.22,Day)+pow(m,12.)*.50+pow(m,60.)*.45)*exp(-y*mix(5.6,4.4,Day));
+vec3 sky(vec3 d){ float y=max(d.y,0.); vec3 e=normalize(vec3(d.x,y*.8,d.z)); vec2 g=max(vec2(dot(e,normalize(vec3(Sol.x,max(Sol.y,0.)*.4,Sol.z))),dot(e,normalize(vec3(Lun.x,max(Lun.y,0.)*.4,Lun.z)))),0.), gw=vec2(Glo*mix(.30,1.,Dusk),(1.-Glo)*mix(.34,1.,Dusk)); float m=dot(g,gw);
+  vec3 c=mix(Hor,Top,1.-exp(-y*mix(5.2,4.4,Day))); c+=Glow*(dot(pow(g,vec2(4.)),gw)*mix(.10,.22,Day)+dot(pow(g,vec2(12.)),gw)*.50+dot(pow(g,vec2(60.)),gw)*.45)*exp(-y*mix(5.6,4.4,Day));
   float cl=smoothstep(.50,.86,fb(vec2(atan(d.x,-d.z)*2.6+Time*.004, y*9.)))*exp(-y*4.)*smoothstep(.0,.05,y); return mix(c, mix(Hor*1.2+Glow*.22*pow(m,3.), vec3(1.), Day*.7), cl*mix(.34,.6,Day)); }
 vec3 tone(vec3 c){ c=max(c,0.); c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(1./2.2)); }
 vec3 flatc(vec3 c){ return pow(max(c,0.),vec3(1./2.2)); }`;
@@ -86,6 +104,8 @@ layout(location=0) in vec2 g; out vec2 q; void main(){ q=g*2.-1.; gl_Position=ve
 const SKY_F = HEAD + `
 in vec2 q; out vec4 o; uniform vec3 R, U, F; uniform vec2 Tn; uniform float Off;
 void main(){ vec3 d=normalize(F+R*(q.x-Off)*Tn.x+U*q.y*Tn.y); vec3 c=sky(d); if(Day<.98&&d.y>.0){ vec2 sp=vec2(atan(d.x,-d.z),asin(d.y))*150.; vec2 id=floor(sp); float r=h1(id); vec2 c2=fract(sp)-.5-(vec2(h1(id+3.),h1(id+9.))-.5)*.6; c+=vec3(.9,.95,1.)*step(.975,r)*smoothstep(.13,.0,length(c2))*(.35+.65*h1(id+1.))*smoothstep(.06,.34,d.y)*(1.-Day)*.8; }
+  float rise=smoothstep(-.012,.016,d.y-Hz), a=length(d-Sol), ra=mix(.023,.028,Dusk), wa=fwidth(a); vec3 sun=mix(vec3(11.,10.,8.2),vec3(7.,2.3,.55),Dusk); c+=sun*(.034*exp(-a*7.)+.16*exp(-a*30.))*smoothstep(-.10,.02,Sol.y-Hz)*rise; c=mix(c,sun,(1.-smoothstep(ra-wa,ra+wa,a))*rise);
+  float b=length(d-Lun), rb=.021, wb=fwidth(b), out_=1.-smoothstep(.08,.75,Day); if(out_>0.){ vec3 s1=normalize(vec3(-Lun.z,0.,Lun.x)), s2=cross(s1,Lun); vec2 p=vec2(dot(d-Lun,s1),dot(d-Lun,s2))/rb; float z=sqrt(max(0.,1.-dot(p,p))); vec3 moon=vec3(.90,.94,1.)*mix(.46,1.,smoothstep(.36,.60,fb(p*1.15+vec2(5.3,2.1))))*(.72+.28*z)*1.25; c+=vec3(.42,.56,.78)*(.07*exp(-b*9.)+.26*exp(-b*42.))*out_*rise*smoothstep(-.10,.02,Lun.y-Hz); c=mix(c,moon,(1.-smoothstep(rb-wb,rb+wb,b))*rise*out_); }
   vec3 t=tone(c); t=mix(t,flatc(Gnd),Map); t=mix(t,tone(Mist*1.15),Cloud); t+=(h1(gl_FragCoord.xy)-.5)/255.*1.6; o=vec4(t,1.); }`;
 const ROAD_V = HEAD + `
 layout(location=0) in vec3 a; layout(location=1) in vec3 b; layout(location=2) in vec2 k; uniform vec2 Res; uniform float Wd; out vec2 t; out float far, hw;
@@ -93,7 +113,7 @@ void main(){ vec4 A0=VP*vec4(a+vec3(0.,.024,0.),1.), B0=VP*vec4(b+vec3(0.,.024,0
 const ROAD_F = HEAD + `
 in vec2 t; in float far, hw; out vec4 o; uniform sampler2D Lit; uniform float Row, Steps, Show, Ghost, Len, Dim, Dot; void main(){ if(t.x>Show) discard; float e=abs(t.y), w=texture(Lit,vec2(t.x,Row)).r; float core=1.-smoothstep(.20,.30,e), halo=pow(1.-clamp(e,0.,1.),2.2); float dash=smoothstep(.42,.36,abs(fract(t.x*Len)-.5));
   vec3 hot=mix(Acc,vec3(1.),.28*(1.-Day)); vec3 c=mix(mix(vec3(.80,.88,.88),mix(vec3(1.),vec3(.06,.13,.12),smoothstep(.10,.24,e)),Day),mix(hot,Acc,smoothstep(.0,.25,e)),w); float a=mix(mix(core*.50,(1.-smoothstep(.30,.42,e))*.70,Day)*dash, max(core, halo*mix(.42,.16,Day)), w)*Ghost*Dim*(1.-Cloud);
-  if(Steps>0.){ float px=max(length(vec2(dFdx(t.x),dFdy(t.x))),1e-7), gap=1./(Steps*px), r=length(vec2((fract(t.x*Steps)-.5)*gap, e*hw)); float b=(1.-smoothstep(Dot-1.,Dot,r))*smoothstep(Dot*2.6,Dot*4.,gap)*step(.9,w)*step(.9,Ghost); c=mix(c,mix(vec3(1.),Acc*.35,smoothstep(Dot*.42,Dot*.62,r)),b); a=mix(a,Dim*(1.-Cloud),b); } o=vec4(pow(max(c,0.),vec3(1./2.2))*a,a); }`;
+  if(Steps>0.){ float px=max(length(vec2(dFdx(t.x),dFdy(t.x))),1e-7), gap=1./(Steps*px), r=length(vec2((fract(t.x*Steps)-.5)*gap, e*hw)); float on=smoothstep(Dot*2.6,Dot*4.,gap)*step(.9,w)*step(.9,Ghost), b=(1.-smoothstep(Dot-1.,Dot,r))*on, lamp=pow(max(0.,1.-r/hw),2.)*on*(1.-Day)*.8; c=mix(c,mix(Acc,vec3(1.,.86,.62),.6),lamp); a=max(a,lamp*Dim*(1.-Cloud)); c=mix(c,mix(vec3(1.),Acc*.35,smoothstep(Dot*.42,Dot*.62,r)),b); a=mix(a,Dim*(1.-Cloud),b); } o=vec4(pow(max(c,0.),vec3(1./2.2))*a,a); }`;
 
 export interface TrailGeo { id: TrailId; n: number; len: number; strip: Float32Array; point: (t: number) => V3 }
 /** one mountain's ground: heights, sight lines and trails. Viewpoints are worked out from this alone */
@@ -127,7 +147,7 @@ export class Landscape {
   private gl!: WebGL2RenderingContext; private maps: Partial<Record<Place, Loaded>> = {}; private coming: Partial<Record<Place, Promise<Ground | null>>> = {};
   private view: View = { eye: [0, 2, 8], tar: [0, 1, 0], fov: 36, rise: 0.5, off: 0, calm: 0 };
   private s = 0; private sTo = 0; private sV = 0; private glide = false; private cloud = 0; private mx = 0; private my = 0; private tmx = 0; private tmy = 0; private time = 0; private goal: Held | null = null; private held: Held | null = null; /** looking straight down at the flat map */ flat = false; private dest: View | null = null;
-  private light: Light | null = null; private acc = [1, 0.25, 0.07]; private focus: TrailId | "all" | null = "all"; private dims: Record<string, number> = {}; private steps: Partial<Record<TrailId, number>> = {}; private show = 1;
+  private light: Light | null = null; private phase: number = REST.dark; private page = 0; private beam = [1, 0.25, 0.07]; private sky: Sky = { az: 0, from: 0.2, to: 0.5, top: 0.3, base: 0 }; private acc = [1, 0.25, 0.07]; private focus: TrailId | "all" | null = "all"; private dims: Record<string, number> = {}; private steps: Partial<Record<TrailId, number>> = {}; private show = 1;
   private dpr = 1; private maxDpr = 1.75; private slow = 0; private prev = 0; private on = false; private dirty = true; private last = 0; private seen = 0; private idle = true; private still: MediaQueryList; private dead = false;
   private anims: Record<string, { at: number; ms: number; f: (t: number) => void }> = {}; private subs = new Set<(c: Cam) => void>();
   private progs!: Record<"land" | "sky" | "road", { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }>; private landV!: WebGLVertexArrayObject; private skyV!: WebGLVertexArrayObject; private nIdx = 0; private litData = new Uint8Array(LIT_W * TRAIL_IDS.length); private litTex!: WebGLTexture; private ro?: ResizeObserver;
@@ -181,7 +201,7 @@ export class Landscape {
 
   private common({ u }: { u: Record<string, WebGLUniformLocation | null> }, L: Light) {
     const gl = this.gl, c = this.cam!; gl.uniformMatrix4fv(u.VP, false, c.M); const v3 = (n: string, a: number[]) => u[n] && gl.uniform3fv(u[n], a);
-    v3("Eye", c.eye); v3("Sun", L.sun); v3("SunC", L.sunC); v3("Amb", L.amb); v3("Top", L.top); v3("Hor", L.hor); v3("Glow", L.glow); v3("Mist", L.mist); v3("Rock", L.rock); v3("Snow", L.snow); v3("Line", L.line); v3("Gnd", L.gnd); v3("Low", L.low); v3("High", L.high); v3("MLine", L.mline); v3("Acc", this.acc);
+    const H = heavens(this.phase, this.sky); v3("Eye", c.eye); v3("Sun", H.from); v3("Sol", H.sol); v3("Lun", H.lun); gl.uniform1f(u.Hz, Math.sin(this.sky.base)); gl.uniform1f(u.Dusk, lowOf(this.phase)); gl.uniform1f(u.Glo, smooth(-0.3, 0.05, height(this.phase))); v3("SunC", L.sunC); v3("Amb", L.amb); v3("Top", L.top); v3("Hor", L.hor); v3("Glow", L.glow); v3("Mist", L.mist); v3("Rock", L.rock); v3("Snow", L.snow); v3("Line", L.line); v3("Gnd", L.gnd); v3("Low", L.low); v3("High", L.high); v3("MLine", L.mline); v3("Acc", this.acc);
     gl.uniform1f(u.Day, L.day); gl.uniform1f(u.Map, clamp((c.k - 0.25) / 0.6)); gl.uniform1f(u.Time, this.time); gl.uniform1f(u.Cloud, this.cloud); gl.uniform1f(u.Px, this.dpr); gl.uniform1f(u.Clear, this.view.clear ?? 0); gl.uniform1i(u.T, 0); gl.uniform1i(u.A, 1);
   }
   draw() {
@@ -209,20 +229,26 @@ export class Landscape {
     if (busy || rest || this.dirty) requestAnimationFrame(this.loop); else this.on = false;
   };
   private kick() { if (!this.on && !this.dead && this.ok) { this.on = true; this.last = performance.now(); this.prev = 0; requestAnimationFrame(this.loop); } }
-  private size() { const r = this.cv.getBoundingClientRect(); this.w = r.width || 1; this.h = r.height || 1; this.dpr = Math.min(this.maxDpr, devicePixelRatio || 1); this.cv.width = Math.round(this.w * this.dpr); this.cv.height = Math.round(this.h * this.dpr); this.dirty = true; this.draw(); this.kick(); }
+  private size() { const r = this.cv.getBoundingClientRect(); this.w = r.width || 1; this.h = r.height || 1; this.dpr = Math.min(this.maxDpr, devicePixelRatio || 1); this.cv.width = Math.round(this.w * this.dpr); this.cv.height = Math.round(this.h * this.dpr); if (this.dest && !this.held && !this.anims.cam) this.sky = this.skyOf(this.dest); this.dirty = true; this.draw(); this.kick(); }
 
   onFrame(f: (c: Cam) => void) { this.subs.add(f); this.dirty = true; this.kick(); return () => { this.subs.delete(f); }; }
+  /** the open part of the sky as seen from a viewpoint: the right half of the picture, above the ridge and below the buttons */
+  private skyOf(v: View): Sky {
+    const F = norm(sub(v.tar, v.eye)), R = norm(cross(F, [0, 1, 0])), U = cross(R, F), ty = Math.tan((v.fov * Math.PI) / 360) * (this.w < this.h ? 1.35 : 1), tx = (ty * this.w) / this.h, off = this.w < 900 ? v.offN ?? 0 : v.off, ry = -(v.rise - 0.5) * 2, az = Math.atan2(F[2], F[0]);
+    const at = (x: number, y: number) => { const d = F.map((f, i) => f + R[i] * (x * 2 - 1 - off) * tx + U[i] * (1 - y * 2 - ry) * ty); return { side: ((Math.atan2(d[2], d[0]) - az + Math.PI * 3) % (Math.PI * 2)) - Math.PI, up: Math.atan2(d[1], Math.hypot(d[0], d[2])) }; };
+    const top = clamp(at(0.82, 0.17).up, -0.4, 0.8); return { az, from: at(0.6, 0.2).side, to: at(0.97, 0.2).side, top, base: Math.min(0, top - 0.14) };
+  }
   /** Fly to a viewpoint on a loaded mountain from wherever the camera is now: around the mountain, not through it, and over any
    *  ridge in between. To the other mountain, the way goes up into cloud and down out of it. */
   fly(to: Place, v: View, still = false) {
     if (!this.maps[to]) return; const cross = !!this.here && this.here.id !== to; if (!this.here) this.enter(to); const g = this.here!, c0 = this.cloud, over = (w: View, h: number): View => ({ ...w, eye: [w.eye[0], w.eye[1] + h, w.eye[2]], tar: [w.tar[0], w.tar[1] + h * 0.8, w.tar[2]] });
     const blend = (p: View, q: View, k: number): View => ({ eye: mix3(p.eye, q.eye, k), tar: mix3(p.tar, q.tar, k), fov: mixN(p.fov, q.fov, k), rise: mixN(p.rise, q.rise, k), off: mixN(p.off, q.off, k), offN: mixN(p.offN ?? 0, q.offN ?? 0, k), calm: mixN(p.calm, q.calm, k), high: mixN(p.high ?? 1, q.high ?? 1, k), clear: mixN(p.clear ?? 0, q.clear ?? 0, k), free: q.free });
     // start from what is on screen: however the camera was left by hand becomes part of the way there
-    this.goal = this.held = null; if (!v.free) this.flat = false; if (v.free) { const d = Math.hypot(...sub(v.eye, v.tar)); v = { ...v, calm: this.flat ? 1 : 0, high: high(d), clear: clearOf(d) }; } this.dest = v; const a = { ...this.view };
-    if (cross) return this.run("cam", still ? 0 : 1900, (t) => { const up = t < 0.5; if (!up && this.here!.id !== to) this.enter(to); this.view = up ? blend(a, over(a, 1.3), (t * 2) ** 2) : blend(over(v, 1.3), v, 1 - (2 - t * 2) ** 3); this.cloud = t >= 1 ? 0 : Math.max(c0 * (1 - t * 2), clamp(1.35 - Math.abs(t - 0.5) * 3.1)); });
+    this.goal = this.held = null; if (!v.free) this.flat = false; if (v.free) { const d = Math.hypot(...sub(v.eye, v.tar)); v = { ...v, calm: this.flat ? 1 : 0, high: high(d), clear: clearOf(d) }; } this.dest = v; const a = { ...this.view }, s0 = this.sky, s1 = this.skyOf(v), spin = ((s1.az - s0.az + Math.PI * 3) % (Math.PI * 2)) - Math.PI, spinTo = (k: number) => { this.sky = { az: s0.az + spin * k, from: mixN(s0.from, s1.from, k), to: mixN(s0.to, s1.to, k), top: mixN(s0.top, s1.top, k), base: mixN(s0.base, s1.base, k) }; };
+    if (cross) return this.run("cam", still ? 0 : 1900, (t) => { const up = t < 0.5; spinTo(up ? 0 : 1); if (!up && this.here!.id !== to) this.enter(to); this.view = up ? blend(a, over(a, 1.3), (t * 2) ** 2) : blend(over(v, 1.3), v, 1 - (2 - t * 2) ** 3); this.cloud = t >= 1 ? 0 : Math.max(c0 * (1 - t * 2), clamp(1.35 - Math.abs(t - 0.5) * 3.1)); });
     const C = g.at(...g.summit), pol = (e: V3) => [Math.hypot(e[0] - C[0], e[2] - C[2]), Math.atan2(e[2] - C[2], e[0] - C[0])], [r0, a0] = pol(a.eye), [r1, a1] = pol(v.eye), turn = ((a1 - a0 + Math.PI * 3) % (Math.PI * 2)) - Math.PI, way = (k: number): V3 => { const r = mixN(r0, r1, k), q = a0 + turn * k; return [C[0] + Math.cos(q) * r, mixN(a.eye[1], v.eye[1], k), C[2] + Math.sin(q) * r]; };
     let hop = 0, far = 0; for (let i = 1; i <= 24; i++) { const p = way(i / 24), q = way((i - 1) / 24); far += Math.hypot(...sub(p, q)); if (i > 1 && i < 23) hop = Math.max(hop, (g.gy(p[0], p[2]) + 0.42 - p[1]) / Math.sin((Math.PI * i) / 24)); } hop = Math.min(3, Math.max(hop, far * 0.06));
-    this.run("cam", still ? 0 : clamp(1150 + far * 130, 1250, 2600), (t) => { const k = ease(t), w = blend(a, v, k), e = way(k); w.eye = [e[0], e[1] + hop * Math.sin(Math.PI * k), e[2]]; this.view = w; this.cloud = c0 * (1 - k); });
+    this.run("cam", still ? 0 : clamp(1150 + far * 130, 1250, 2600), (t) => { const k = ease(t), w = blend(a, v, k), e = way(k); w.eye = [e[0], e[1] + hop * Math.sin(Math.PI * k), e[2]]; this.view = w; spinTo(k); this.cloud = c0 * (1 - k); });
   }
 
   // ---- exploring by hand: every gesture moves a goal, and the camera eases after it ----
@@ -256,7 +282,15 @@ export class Landscape {
   aim(): { tar: V3; dist: number; held: boolean } | null { const v = this.dest; if (this.goal) return { tar: this.goal.tar, dist: this.goal.dist, held: true }; return v ? { tar: v.tar, dist: Math.hypot(...sub(v.eye, v.tar)), held: false } : null; }
   /** put the middle of the picture somewhere else on the page (fractions of the window) */
   centre(x: number, y: number, ms = 350) { const a = this.view, off = x * 2 - 1; this.run("centre", ms, (t) => { const k = ease(t); this.view = { ...this.view, off: mixN(a.off, off, k), offN: mixN(a.offN ?? 0, off, k), rise: mixN(a.rise, y, k) }; }); }
-  setLight(theme: "dark" | "light", accent: string, beam: string, ms: number, low = 0) { const b = lowSun(LIGHT[theme](hex(beam)), low), a = this.light, ca = this.acc, cb = hex(accent); if (!a) { this.light = b; this.acc = cb; this.dirty = true; return this.kick(); } this.run("light", ms, (t) => { const k = io(t); this.light = Object.fromEntries(Object.entries(b).map(([n, x]) => [n, typeof x === "number" ? mixN(a[n as "day"], x, k) : mix(a[n as "sun"], x, k)])) as unknown as Light; this.acc = mix(ca, cb, k); }); }
+  /** the time of day and the colour of the light. phase: the real one, or null for a fixed day or night. A change of theme runs the sky forward
+   *  through sunset or sunrise to get there: quick at first, so the sky turns with the page, then the sun or the moon settles into place */
+  setLight(theme: "dark" | "light", phase: number | null, accent: string, beam: string, still = false) {
+    const p1 = phase ?? REST[theme], g1 = theme === "light" ? 1 : 0, b1 = hex(beam), c1 = hex(accent), first = !this.light, p0 = first ? p1 : this.phase, g0 = this.page, b0 = this.beam, c0 = this.acc;
+    const ahead = (((p1 - p0) % 1) + 1) % 1, way = ahead > 0.75 ? ahead - 1 : ahead; // undone half way: back the way it came
+    const to = (k: number, q: number, page: number) => { this.phase = (((p0 + way * k) % 1) + 1) % 1; this.page = page; this.beam = mix(b0, b1, q); this.acc = mix(c0, c1, q); this.light = lightAt(this.phase, this.beam, page); };
+    if (first || still) { delete this.anims.light; to(1, 1, g1); this.dirty = true; return this.kick(); }
+    this.run("light", Math.abs(way) > 0.1 ? 2800 : 1300, (t) => to(1 - (1 - t) ** 2.4, io(t), mixN(g0, g1, io(clamp(t * 3)))));
+  }
   /** which trail leads; the others stay visible but step back ("all" shows every trail equally) */
   setFocus(id: TrailId | "all" | null, ms = 700) { const was = this.focus; this.focus = id; const from = { ...this.dims }; if (was !== id && id && id !== "all") { const s0 = 0; this.run("show", ms * 1.8, (t) => { this.show = mixN(s0, 1, 1 - (1 - t) ** 3); }); } this.run("dims", ms, (t) => { for (const k of TRAIL_IDS) this.dims[k] = mixN(from[k] ?? 1, id === "all" || id === k ? 1 : id === null ? 0.5 : 0.34, t); }); }
   /** which stretches of a trail are walked: [from, to, how much] with 1 = finished, less = started. steps = beads to set along the walked part, one per page */

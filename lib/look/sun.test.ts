@@ -16,7 +16,12 @@ test("day between sunrise and sunset, night after, and the next change is always
   }
 });
 test("polar day and night don't break it", () => { assert.equal(sunNow(Date.parse("2026-06-21T12:00:00Z"), 78, 15).light, true); assert.equal(sunNow(Date.parse("2026-12-21T12:00:00Z"), 78, 15).light, false); });
-test("the sun is low only around sunrise and sunset", () => { const t = sunDay(Date.parse("2026-12-20T06:30:00Z"), 20.6, 79); assert.ok(sunNow(t.set!, 20.6, 79).low > 0.99); assert.equal(sunNow(t.set! - 2 * 36e5, 20.6, 79).low, 0); });
+test("the time of day runs once round from sunrise to sunrise, in step with the light", () => {
+  const t = sunDay(Date.parse("2026-12-20T06:30:00Z"), 20.6, 79), at = (ms: number) => sunNow(ms, 20.6, 79).phase, close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.01, `${a} should be about ${b}`);
+  close(at(t.rise! + 1000), 0); close(at((t.rise! + t.set!) / 2), 0.25); close(at(t.set! + 1000), 0.5); close(at(t.set! + 12.95 / 2 * 36e5), 0.75); close(at(t.rise! - 6e4), 1);
+  let was = at(t.rise! + 1000); for (let m = 10; m < 23.8 * 60; m += 10) { const now = t.rise! + 1000 + m * 6e4, p = at(now); assert.ok(p > was, `${m} minutes after sunrise`); assert.equal(sunNow(now, 20.6, 79).light, p < 0.5); was = p; }
+  assert.equal(sunNow(Date.parse("2026-06-21T12:00:00Z"), 78, 15).phase, 0.25); assert.equal(sunNow(Date.parse("2026-12-21T12:00:00Z"), 78, 15).phase, 0.75);
+});
 test("every time zone a browser can name has a position, old names included", () => {
   const z = JSON.parse(readFileSync(new URL("./zones.gen.json", import.meta.url), "utf8")) as Record<string, [number, number]>; for (const n of ["Asia/Calcutta", "Asia/Kolkata", "Europe/London", "America/New_York", "Asia/Katmandu"]) assert.ok(z[n], n);
   const missing = Intl.supportedValuesOf("timeZone").filter((n) => !z[n] && !/^(Etc|UTC|GMT)/.test(n)); assert.deepEqual(missing, []);

@@ -12,10 +12,10 @@ export function sunDay(now: number, lat: number, lng: number): SunDay {
   const set = ms(at(Math.acos(c))), noon = ms(at(0)); return { rise: noon * 2 - set, set };
 }
 
-export interface SunNow { light: boolean; /** the next time it changes */ next: number; rise: number | null; set: number | null; /** 0–1: how close the sun is to the horizon */ low: number }
-const GOLD = 50 * 60e3;
+export interface SunNow { light: boolean; /** the next time it changes */ next: number; rise: number | null; set: number | null; /** the time of day as one turn: 0 sunrise, 0.25 the middle of the day, 0.5 sunset, 0.75 the middle of the night */ phase: number }
 export function sunNow(now: number, lat: number, lng: number): SunNow {
-  const t = sunDay(now, lat, lng); if (t.rise === null || t.set === null) return { light: !!t.up, next: now + DAY / 4, rise: null, set: null, low: 0 };
+  const t = sunDay(now, lat, lng); if (t.rise === null || t.set === null) return { light: !!t.up, next: now + DAY / 4, rise: null, set: null, phase: t.up ? 0.25 : 0.75 };
   const light = now >= t.rise && now < t.set, next = now < t.rise ? t.rise : light ? t.set : sunDay(now + DAY, lat, lng).rise ?? now + DAY / 4;
-  return { light, next, rise: t.rise, set: t.set, low: Math.max(0, 1 - Math.min(Math.abs(now - t.rise), Math.abs(now - t.set)) / GOLD) };
+  const dusk = light || now >= t.set ? t.set : sunDay(now - DAY, lat, lng).set ?? t.rise - DAY / 2, part = light ? (now - t.rise) / (t.set - t.rise) : (now - dusk) / (next - dusk);
+  return { light, next, rise: t.rise, set: t.set, phase: Math.min(0.9999, (light ? 0 : 0.5) + part / 2) };
 }

@@ -10,6 +10,8 @@ import { useFacts } from "@/lib/career/store";
 import { initDocs, useDocs, useVersions } from "@/lib/career/docs";
 import { careerSummary } from "@/lib/profile/career";
 import { seedFromFacts, countItems } from "@/lib/portfolio/model";
+import { defaultNow } from "@/lib/looks";
+import { CATALOGUE } from "@/lib/looks/catalogue";
 import { createLink, createPortfolio, isLive, listLinks, portfoliosOf, pVersionsOf, shareUrl, type PDoc, type ShareLink } from "@/lib/portfolio/store";
 import { Button, cn } from "@/components/ui";
 
@@ -39,7 +41,8 @@ export function PortfolioList() {
 
   const build = () => {
     const years = careerSummary(factList).years;
-    const d = createPortfolio(seedFromFacts(factList, { name, years }), { title: list.length ? `Portfolio ${list.length + 1}` : "My portfolio" });
+    const c = seedFromFacts(factList, { name, years }), first = CATALOGUE["portfolio-palette"].find((p) => p.id === defaultNow("portfolio-palette"))?.swatch?.[0];
+    const d = createPortfolio(first ? { ...c, theme: { ...c.theme, accent: first } } : c, { title: list.length ? `Portfolio ${list.length + 1}` : "My portfolio" });
     router.push(`/career/portfolio/${d.id}`);
   };
   const copy = async (d: PDoc) => {

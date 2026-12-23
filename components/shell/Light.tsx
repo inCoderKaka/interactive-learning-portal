@@ -3,10 +3,11 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
 import { ACCENTS } from "@/lib/landscape/store";
-import { useLight, sharePosition, useTheme, type ThemeChoice } from "@/lib/look";
+import { useAccent, useLight, sharePosition, useTheme, type ThemeChoice } from "@/lib/look";
+import { useChoices } from "@/lib/looks";
 import { cn } from "@/components/ui";
 
-const Peak = ({ c, dark, id }: { c: string; dark: boolean | "half" | "sun"; id?: string }) => {
+export const Peak = ({ c, dark, id }: { c: string; dark: boolean | "half" | "sun"; id?: string }) => {
   const sky = dark === true ? "#0e171a" : dark === "sun" ? "#f3a877" : "#cfe0e4", far = dark === true ? "#27363b" : dark === "sun" ? "#6d5a6b" : "#8ba3ab";
   return (
     <svg viewBox="0 0 80 46" preserveAspectRatio="xMidYMid slice" className="h-11 w-full rounded-[11px]" aria-hidden>
@@ -35,7 +36,7 @@ function Why({ choice }: { choice: ThemeChoice }) {
 
 /** day, night or automatic, and the accent: in the menu and on the settings page */
 export function LookChoices({ className }: { className?: string }) {
-  const ui = useStore((s) => s.settings.ui), set = useStore((s) => s.setSettings), choice = (ui?.theme ?? "dark") as ThemeChoice, dark = useTheme() === "dark", accent = ui?.accent ?? "ember", now = ACCENTS.find((a) => a[0] === accent) ?? ACCENTS[0], id = useId();
+  const ui = useStore((s) => s.settings.ui), set = useStore((s) => s.setSettings), choice = (ui?.theme ?? "dark") as ThemeChoice, dark = useTheme() === "dark", accent = useAccent(), offered = useChoices("site-palette", accent), now = ACCENTS.find((a) => a[0] === accent) ?? ACCENTS[0], id = useId();
   const tile = (on: boolean) => cn("rounded-2xl border-2 p-1 pb-1.5 text-center text-[13.5px] font-medium leading-[18px]", on ? "border-accent bg-text/5" : "border-transparent hover:bg-text/5");
   return (
     <div className={className}>
@@ -43,7 +44,7 @@ export function LookChoices({ className }: { className?: string }) {
       <div className="mt-2 grid grid-cols-2 gap-2">{LIGHTS.map((l) => <button key={l.id} aria-pressed={choice === l.id} onClick={() => set({ ui: { ...ui, theme: l.id } })} className={tile(choice === l.id)}><Peak id={id + l.id} c={l.dark === false ? now[3] : now[2]} dark={l.dark} /><span className="mt-1 block">{l.name}</span></button>)}</div>
       <Why choice={choice} />
       <div className="mt-4 font-semibold">Colour</div>
-      <div className="mt-2 grid grid-cols-3 gap-2">{ACCENTS.map(([a, n, d, l]) => <button key={a} aria-pressed={accent === a} onClick={() => set({ ui: { ...ui, accent: a } })} className={tile(accent === a)}><Peak c={dark ? d : l} dark={dark} /><span className="mt-1 block">{n}</span></button>)}</div>
+      <div className="mt-2 grid grid-cols-3 gap-2">{offered.flatMap((o) => ACCENTS.filter((a) => a[0] === o.id)).map(([a, n, d, l]) => <button key={a} aria-pressed={accent === a} onClick={() => set({ ui: { ...ui, accent: a } })} className={tile(accent === a)}><Peak c={dark ? d : l} dark={dark} /><span className="mt-1 block">{n}</span></button>)}</div>
     </div>
   );
 }

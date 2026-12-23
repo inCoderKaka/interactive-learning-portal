@@ -1,0 +1,41 @@
+// Everything people can choose between: how the site looks, how a portfolio looks, and the colours of each. The admin page
+// (/admin) decides which of these everyone else sees. Pure data, so tests and server code can read it.
+//
+// Adding one: an entry here, and a migration that inserts its row in `look_options` (switched off, so admins can try it
+// first). lib/looks/catalogue.test.ts fails until both are there.
+export const KINDS = ["site-look", "site-palette", "portfolio-design", "portfolio-palette"] as const;
+export type Kind = (typeof KINDS)[number];
+/** swatch: [on dark, on light] for the site, [the colour] for portfolios */
+export interface Choice { id: string; name: string; hint?: string; swatch?: string[] }
+
+export const CATALOGUE: Record<Kind, Choice[]> = {
+  "site-look": [{ id: "mountain", name: "Mountain", hint: "Learn and Career as two mountains, under a sky with a sun and a moon." }],
+  "site-palette": [
+    { id: "ember", name: "Ember", swatch: ["#ff8a4c", "#c8480f"] }, { id: "dusk", name: "Dusk", swatch: ["#b49bff", "#6a4bcb"] }, { id: "glacier", name: "Glacier", swatch: ["#5fd4e6", "#0a7486"] },
+    { id: "moss", name: "Moss", swatch: ["#a5dc72", "#3d7420"] }, { id: "rose", name: "Rose", swatch: ["#ff8fae", "#bd2d5b"] }, { id: "gold", name: "Gold", swatch: ["#f2c14e", "#8a6100"] },
+  ],
+  "portfolio-design": [
+    { id: "split", name: "Split", hint: "A fixed column with your name and sections; content scrolls beside it. Calm even with a lot to show." },
+    { id: "column", name: "Column", hint: "One narrow column, text first, one line per entry. Minimal." },
+    { id: "editorial", name: "Editorial", hint: "A large serif name, numbered sections, wide margins. A magazine feel." },
+    { id: "gallery", name: "Gallery", hint: "Projects first, as a grid of cards. For project-heavy and design-minded work." },
+  ],
+  "portfolio-palette": [
+    { id: "cobalt", name: "Cobalt", swatch: ["#3d63dd"] }, { id: "pine", name: "Pine", swatch: ["#2f7d6d"] }, { id: "clay", name: "Clay", swatch: ["#b4532a"] },
+    { id: "violet", name: "Violet", swatch: ["#8a4fd8"] }, { id: "berry", name: "Berry", swatch: ["#c2185b"] }, { id: "graphite", name: "Graphite", swatch: ["#3f3f46"] },
+  ],
+};
+
+/** one row of `look_options`. plan: the plan it will need one day; nothing reads it yet */
+export interface Option { kind: Kind; id: string; enabled: boolean; is_default: boolean; plan: string | null }
+export const FIRST: Record<Kind, string> = { "site-look": "mountain", "site-palette": "ember", "portfolio-design": "split", "portfolio-palette": "cobalt" };
+
+const rowOf = (rows: Option[] | null, kind: Kind, id: string) => rows?.find((r) => r.kind === kind && r.id === id);
+/** can everyone pick it? Until the list has been fetched once, only the starting choice is certain */
+export const isOn = (rows: Option[] | null, kind: Kind, id: string) => rowOf(rows, kind, id)?.enabled ?? id === FIRST[kind];
+/** what someone who never chose gets */
+export const defaultOf = (rows: Option[] | null, kind: Kind) => { const id = rows?.find((r) => r.kind === kind && r.is_default)?.id; return CATALOGUE[kind].some((c) => c.id === id) ? id! : FIRST[kind]; };
+/** what this person can pick: whatever is on, everything for an admin, and always the one they already use. The default comes first */
+export function choicesFor(rows: Option[] | null, kind: Kind, admin: boolean, using?: string | null): (Choice & { on: boolean })[] {
+  const first = defaultOf(rows, kind); return CATALOGUE[kind].map((c) => ({ ...c, on: isOn(rows, kind, c.id) })).filter((c) => c.on || admin || c.id === using).sort((a, b) => Number(b.id === first) - Number(a.id === first));
+}

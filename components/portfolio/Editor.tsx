@@ -8,14 +8,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, GitBranch, History, Laptop, Link2, Redo2, RefreshCw, Smartphone, Target, Undo2 } from "lucide-react";
 import { KeywordGuide } from "@/components/career/KeywordGuide";
 import { initDocs, useDocs, useVersions } from "@/lib/career/docs";
-import { ACCENTS, normalize, type Layout, type PortfolioContent, type Typography } from "@/lib/portfolio/model";
+import { normalize, type Layout, type PortfolioContent, type Typography } from "@/lib/portfolio/model";
 import { setTheme } from "@/lib/portfolio/edit";
 import { applyVerified } from "@/lib/portfolio/verify";
 import { useProfile } from "@/lib/profile/useProfile";
 import { usePlay } from "@/lib/play";
 import { asP, pVersionsOf, renamePortfolio, saveVersion, setDraft, type PDoc } from "@/lib/portfolio/store";
 import { Button, cn } from "@/components/ui";
-import { LAYOUTS, PortfolioView } from "./View";
+import { useChoices } from "@/lib/looks";
+import { CATALOGUE } from "@/lib/looks/catalogue";
+import { PortfolioView } from "./View";
 import { ContentPanel } from "./ContentPanel";
 import { CatOptions } from "./CatOptions";
 import { AMBIENCES } from "./Ambience";
@@ -31,9 +33,10 @@ const TYPES: { id: Typography; name: string; hint: string }[] = [
 ];
 
 function LayoutCards({ c, value, onPick, big }: { c: PortfolioContent; value: Layout | null; onPick: (l: Layout) => void; big?: boolean }) {
+  const offered = useChoices("portfolio-design", value) as { id: Layout; name: string; hint?: string; on: boolean }[];
   return (
     <div className={cn("grid gap-3", big ? "sm:grid-cols-2" : "grid-cols-2")}>
-      {LAYOUTS.map((l) => (
+      {offered.map((l) => (
         <button key={l.id} onClick={() => onPick(l.id)} aria-pressed={value === l.id} className={cn("group overflow-hidden rounded-xl border text-left transition", value === l.id ? "border-accent ring-1 ring-accent" : "border-line hover:border-[#3a4160]")}>
           {/* zoom scales lengths in px but not percentages, so the height is divided by the zoom and the width is not */}
           <div className={cn("pointer-events-none overflow-hidden", big ? "h-56" : "h-28")} aria-hidden>
@@ -41,7 +44,7 @@ function LayoutCards({ c, value, onPick, big }: { c: PortfolioContent; value: La
               <PortfolioView content={c} layout={l.id} embedded motion={false} thumb />
             </div>
           </div>
-          <div className="border-t border-line bg-panel px-3 py-2"><div className="text-[13px] font-semibold">{l.name}</div>{big && <div className="text-[12px] text-mute">{l.hint}</div>}</div>
+          <div className="border-t border-line bg-panel px-3 py-2"><div className="flex items-baseline justify-between gap-2 text-[13px] font-semibold">{l.name}{!l.on && <span className="font-medium text-faint">Not offered</span>}</div>{big && <div className="text-[12px] text-mute">{l.hint}</div>}</div>
         </button>
       ))}
     </div>
@@ -49,7 +52,7 @@ function LayoutCards({ c, value, onPick, big }: { c: PortfolioContent; value: La
 }
 
 function DesignPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioContent) => void }) {
-  const t = c.theme;
+  const t = c.theme, used = CATALOGUE["portfolio-palette"].find((p) => p.swatch![0] === t.accent)?.id, colours = useChoices("portfolio-palette", used);
   const th = (p: Partial<PortfolioContent["theme"]>) => set(setTheme(c, p));
   const row = "grid gap-2 border-t border-line pt-4 first:border-t-0 first:pt-0";
   return (
@@ -63,7 +66,7 @@ function DesignPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioConten
       <div className={row}>
         <div className="eyebrow">Accent colour</div>
         <div className="flex flex-wrap items-center gap-2">
-          {ACCENTS.map((a) => <button key={a} aria-label={`Accent ${a}`} aria-pressed={t.accent === a} onClick={() => th({ accent: a })} className={cn("h-7 w-7 rounded-full border-2", t.accent === a ? "border-text" : "border-transparent")} style={{ background: a }} />)}
+          {colours.map(({ name, swatch: [a] = [""] }) => <button key={a} aria-label={name} title={name} aria-pressed={t.accent === a} onClick={() => th({ accent: a })} className={cn("h-7 w-7 rounded-full border-2", t.accent === a ? "border-text" : "border-transparent")} style={{ background: a }} />)}
           <label className="inline-flex items-center gap-1.5 text-[12px] text-mute"><input type="color" aria-label="Custom accent" value={t.accent} onChange={(e) => th({ accent: e.target.value })} className="h-7 w-9 cursor-pointer rounded border border-line bg-transparent" />custom</label>
         </div>
       </div>
