@@ -82,7 +82,7 @@ a:hover > .pf-arrow, .pf-row:hover .pf-arrow { transform: translate(2px, -2px); 
 .pf-dots i.on { background: var(--accent); }
 .pf-check { color: var(--accent); font-size: 12px; flex-shrink: 0; }
 
-.pf-about p + p { margin-top: 14px; }
+.pf-about > * + * { margin-top: 14px; }
 .pf-about { color: var(--muted); max-width: 62ch; font-size: 1.03em; }
 .pf-about strong, .pf-about b { color: var(--fg); font-weight: 560; }
 

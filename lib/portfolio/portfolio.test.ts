@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { applyBaseChanges, baseChanges, countItems, dateRange, diffContent, normalize, profileUpdates, applyProfileUpdates, seedFromFacts } from "./model.ts";
+import { passer, personOf, DEFAULT_PERSON, HAIR } from "./person.ts";
 import { addItem, addSection, deleteItem, dropItem, dropSection, moveItem, moveItemTo, moveSection, updateItem } from "./edit.ts";
 import type { Fact } from "../career/types.ts";
 
@@ -114,3 +115,12 @@ test("drag and drop: reorder in a section, move across groups, reorder sections"
   assert.deepEqual(c.sections.map((s) => s.id), [ids[1], ids[2], ids[0], ids[3]]);
 });
 
+
+test("the drawn person: unknown parts fall back, and the crowd is always the same people", () => {
+  assert.deepEqual(personOf(null), DEFAULT_PERSON);
+  assert.deepEqual(personOf({ hair: "mohawk", skin: "red;}", glasses: true } as never), { ...DEFAULT_PERSON, glasses: true });
+  const crowd = Array.from({ length: 34 }, (_, i) => passer(i + 1));
+  assert.deepEqual(crowd, Array.from({ length: 34 }, (_, i) => passer(i + 1)));
+  assert.deepEqual(crowd.map(personOf), crowd);
+  assert.ok(new Set(crowd.map((p) => p.hair)).size > HAIR.length / 2);
+});

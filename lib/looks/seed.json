@@ -10,6 +10,8 @@
   {"kind":"portfolio-design","id":"column","enabled":true,"is_default":false,"plan":null},
   {"kind":"portfolio-design","id":"editorial","enabled":true,"is_default":false,"plan":null},
   {"kind":"portfolio-design","id":"gallery","enabled":true,"is_default":false,"plan":null},
+  {"kind":"portfolio-design","id":"doors","enabled":false,"is_default":false,"plan":null},
+  {"kind":"portfolio-design","id":"folders","enabled":false,"is_default":false,"plan":null},
   {"kind":"portfolio-palette","id":"cobalt","enabled":true,"is_default":true,"plan":null},
   {"kind":"portfolio-palette","id":"pine","enabled":true,"is_default":false,"plan":null},
   {"kind":"portfolio-palette","id":"clay","enabled":true,"is_default":false,"plan":null},

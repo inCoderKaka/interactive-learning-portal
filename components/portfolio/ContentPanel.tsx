@@ -53,7 +53,7 @@ function ItemForm({ it, c, set, groups }: { it: PItem; c: PortfolioContent; set:
         <Field label="Note" value={it.value} onChange={(v) => up({ value: v || undefined })} placeholder="★ 940" />
       </div>
       <Field label="Link" mono value={it.url} onChange={(v) => up({ url: v || undefined })} placeholder="https://" />
-      {it.kind === "project" && <Field label="Cover image URL (Gallery layout)" mono value={it.image} onChange={(v) => up({ image: v || undefined })} placeholder="https://…/cover.png" />}
+      {it.kind === "project" && <Field label="Cover image URL (Gallery, Doors, Folders)" mono value={it.image} onChange={(v) => up({ image: v || undefined })} placeholder="https://…/cover.png" />}
       <Field label="Tags (comma-separated)" value={it.tags.join(", ")} onChange={(v) => up({ tags: v.split(",").map((t) => t.trim()).filter(Boolean) })} />
       <Field label="More (one point per line; folded under “more”)" area value={it.bullets.join("\n")} onChange={(v) => up({ bullets: v.split("\n").filter((x) => x.trim()) })} />
     </div>
