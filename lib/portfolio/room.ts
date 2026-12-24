@@ -1,5 +1,6 @@
 // Builds and draws the room of the Room design: a desk with an old computer, and a thing on the wall or the shelf for every
 // section of the portfolio. Everything is made here from simple shapes and drawn labels; no models or pictures are downloaded.
+import type { Ledge } from "../cat/ledges.ts";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -21,7 +22,10 @@ const view = (dark: boolean) => sheet(640, 720, (g, w, h) => { const s = g.creat
 
 const HOME = { at: new THREE.Vector3(0.12, 1.5, 5.35), to: new THREE.Vector3(-0.05, 1.3, 0) };
 
-export function makeRoom(canvas: HTMLCanvasElement, o: { words: RoomWords; accent: string; dark: boolean; calm: boolean; onSpots: (s: Spot[]) => void }): Room | null {
+/** Name, from x to x, height and depth of the front edge, in metres: see where each thing is built below. */
+const TOPS: [string, number, number, number, number][] = [["desk", -1.07, 1.07, 0.768, 0.83], ["monitor", -0.06, 0.5, 1.32, 0.465], ["books", -2.05, -1.42, 2.06, 0.2], ["sill", 0.92, 2.12, 1.13, 0.17], ["radio", 1.15, 1.53, 0.838, 0.305]];
+
+export function makeRoom(canvas: HTMLCanvasElement, o: { words: RoomWords; accent: string; dark: boolean; calm: boolean; onSpots: (s: Spot[]) => void; /** the tops of things a cat could sit on, in the canvas's pixels */ onLedges?: (l: Ledge[]) => void }): Room | null {
   let gl: THREE.WebGLRenderer; try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); } catch { return null; }
   gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = o.dark ? 1.12 : 1.0; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true;
   const { dark, words } = o, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(33, 1.6, 0.05, 40), accent = new THREE.Color(/^#[0-9a-f]{6}$/i.test(o.accent) ? o.accent : "#3d63dd"), pmrem = new THREE.PMREMGenerator(gl), env = pmrem.fromScene(new RoomEnvironment(), 0.05); scene.environment = env.texture; scene.environmentIntensity = dark ? 0.06 : 0.26;
@@ -84,6 +88,7 @@ export function makeRoom(canvas: HTMLCanvasElement, o: { words: RoomWords; accen
     const e = first || o.calm ? 1 : 1 - Math.exp(-dt * (want ? 4.4 : 3.6)); first = false; at.lerp(gAt, e); to.lerp(gTo, e); shift += (aside - shift) * e; drop += (under - drop) * e; if (!o.calm) lean.lerp(aim, 1 - Math.exp(-dt * 5)); const k2 = want ? 0.25 : 1; cam.position.set(at.x + lean.x * 0.34 * k2, at.y - lean.y * 0.16 * k2, at.z); cam.lookAt(to); cam.aspect = W / H; cam.setViewOffset(W, H, (want || !tall ? shift * W * 0.5 : 0) * (want ? 1 : -1), drop * H * 0.5, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const goal = lampOn ? 1 : 0; lit += (goal - lit) * (o.calm ? 1 : 1 - Math.exp(-dt * 14)); if (Math.abs(goal - lit) < 0.004) lit = goal; lampLight.intensity = lit * (dark ? 9 : 5); warm.intensity = lit * (dark ? 1.5 : 0.35); bulb.emissiveIntensity = lit * 3.4; dial.emissiveIntensity = music ? 1.6 + Math.sin(now / 160) * 0.25 : 0.15;
     gl.render(scene, cam); const spots: Spot[] = corners.filter((x) => x.on).map(({ t, pts }) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of pts) { P.copy(p).project(cam); const x = ((P.x + 1) / 2) * W, y = ((1 - P.y) / 2) * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { thing: t, x: x0, y: y0, w: x1 - x0, h: y1 - y0, seen: x1 > 20 && x0 < W - 20 && y1 > 10 && y0 < H - 10 }; }); o.onSpots(spots);
+    o.onLedges?.(TOPS.map(([name, a, b, y, z]) => { const px = (x: number) => { P.set(x, y, z).project(cam); return [((P.x + 1) / 2) * W, ((1 - P.y) / 2) * H]; }, p = px(a), q = px(b); return { name, x0: p[0], x1: q[0], y: (p[1] + q[1]) / 2 }; }));
     if (!o.calm && (music || lit !== goal || at.distanceTo(gAt) > 0.0006 || to.distanceTo(gTo) > 0.0006 || Math.abs(aside - shift) + Math.abs(under - drop) > 0.0006 || lean.distanceTo(aim) > 0.002)) wake();
   };
   function wake() { if (!id && !document.hidden) id = requestAnimationFrame(frame); }

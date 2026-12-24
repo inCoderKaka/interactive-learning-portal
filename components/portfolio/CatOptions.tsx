@@ -55,6 +55,10 @@ export function CatOptions({ cat, set, mode = "system" }: { cat: Cat; accent?: s
             {(["pixel", "line"] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={style === k} onClick={() => put({ style: k })} className={chip(style === k)}>{k === "pixel" ? "Pixel art" : "Line drawing"}</button>)}
           </div>
           <BehaviourPicker cat={cat} style={style} set={(behaviours) => put({ behaviours })} />
+          {style === "pixel" && <label className="flex items-start gap-2.5 text-[13px]">
+            <input type="checkbox" checked={cat.climb !== false} onChange={(e) => put({ climb: e.target.checked })} className="mt-1 accent-[var(--color-accent)]" />
+            <span><span className="font-semibold">Jumps on things</span><span className="block text-[12px] text-mute">It gets up on whatever your design has: cards, big letters, windows, folders, planets, the typewriter. It never sits on anything written.</span></span>
+          </label>}
           {style === "pixel" && (
             <div className="flex flex-wrap items-center gap-1.5 text-[12px]" role="radiogroup" aria-label="Cat fur">
               <span className="mr-1 text-mute">Fur</span>

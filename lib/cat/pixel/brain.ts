@@ -10,17 +10,20 @@
 //   feet first, so reactions are quick but never snap.
 // - A paw on the ground stays on its spot of ground, also when starting, stopping and changing gait.
 // - Breathing, eyes, ears, head and tail run on their own clocks, whatever the body is doing.
+// - It can also stand on things on the page (world.ts). What it stands on is its ground: `base` is that ground's height, it
+//   moves with it, and everything it does stays between its edges. Getting on, across and off again is climb.
 // Distances are in art pixels, times in milliseconds, heights measured up from the floor.
 import { PIXEL_BEHAVIOURS, type PixelBehaviour } from "./kinds.ts";
 import { draw, pace, REAL, type Spread } from "./real.ts";
 import { SHEET } from "./sheet.ts";
 import { Tail, type TailMood } from "./tail.ts";
+import { room, way, type Place, type Touch, type Way, type World } from "./world.ts";
 
 export type AnimName = keyof typeof SHEET.anims;
-type Loop = "walk" | "trot" | "stalk" | "run" | "stand";
-export type Posture = "stand" | "low" | "sit" | "lie" | "back" | "sleep" | "crouch" | "push" | "up" | "air" | "paw" | "run" | "stride"
+type Loop = "walk" | "trot" | "stalk" | "run" | "stand" | "pitch";
+export type Posture = "stand" | "low" | "sit" | "lie" | "back" | "sleep" | "crouch" | "push" | "up" | "air" | "sprung" | "dive" | "nose" | "hook" | "rear" | "paw" | "run" | "stride"
   | "walk0" | "walk16" | "trot0" | "trot6" | "trot12" | "stalk0" | "stalk16";
-export type PixelMove = PixelBehaviour | "run" | "stretch" | "stand" | "hop" | "swat";
+export type PixelMove = PixelBehaviour | "run" | "stretch" | "stand" | "hop" | "swat" | "climb";
 
 /** The posture each sequence starts in and ends in. */
 export const JOIN: Record<Exclude<AnimName, Loop>, [Posture, Posture]> = {
@@ -29,6 +32,8 @@ export const JOIN: Record<Exclude<AnimName, Loop>, [Posture, Posture]> = {
   lieDown: ["sit", "lie"], sitUp: ["lie", "sit"], lie: ["lie", "lie"], doze: ["lie", "sleep"], sleep: ["sleep", "sleep"], wake: ["sleep", "lie"],
   stretch: ["lie", "stand"], scramble: ["lie", "stand"], jolt: ["sleep", "stand"], rollIn: ["lie", "back"], roll: ["back", "back"], rollOut: ["back", "lie"],
   sink: ["stand", "low"], rise: ["low", "stand"], crouch: ["low", "crouch"], wiggle: ["crouch", "crouch"], launch: ["crouch", "push"], air: ["push", "air"], land: ["air", "stand"],
+  spring: ["crouch", "sprung"], dip: ["low", "dive"], plop: ["nose", "stand"], hang: ["hook", "hook"], haul: ["hook", "stand"],
+  rearUp: ["low", "rear"], scratch: ["rear", "rear"], rearDown: ["rear", "low"],
   hopUp: ["stand", "up"], hopAir: ["up", "air"], runIn: ["stand", "run"], runOut: ["run", "stand"], runTrot: ["run", "trot6"], trotRun: ["trot6", "run"], bolt0: ["walk0", "run"], bolt16: ["walk16", "run"], turn: ["stand", "stand"],
   walkIn: ["stand", "walk0"], walkOut0: ["walk0", "stand"], walkOut16: ["walk16", "stand"], walkTrot: ["walk0", "trot12"], trotWalk: ["trot0", "walk16"],
   stalkIn: ["low", "stalk0"], stalkOut0: ["stalk0", "low"], stalkOut16: ["stalk16", "low"],
@@ -66,6 +71,10 @@ const total = (n: AnimName) => A[n].ms.reduce((a, b) => a + b, 0);
 
 export class Brain {
   x: number; dir: 1 | -1 = 1; lift = 0;
+  /** Height of what it stands on, and what that is (null: the floor). `lift` is how far above it the cat is. */
+  base = 0; on: Place | null = null;
+  /** Nothing of the cat shows below this height: it's inside something. */
+  clip: number | null = null;
   posture: Posture = "stand";
   /** What the visitor would say it's doing. */
   doing: PixelMove = "stand";
@@ -77,6 +86,8 @@ export class Brain {
   W: number;
   enabled: readonly PixelBehaviour[];
   auto = true; reduced = false;
+  /** Whether it jumps on things, when there are any. */
+  climbs = true; world: World | null;
 
   private rand: () => number;
   private cels: Cel[] = [];
@@ -99,12 +110,14 @@ export class Brain {
   // the tail's own small life
   private flickAt = 4000; private flickTill = 0; private mood: TailMood = { pose: "level" }; private turning: number | null = null; private lastX: number; private lastLift = 0; private vel = [0, 0];
   // the cursor
-  private ptr: Pointer | null = null; private ptrMoved = -1e9; private stroke = 0; private strokeAt = 0;
+  private ptr: Pointer | null = null; private ptrMoved = -1e9; private stroke = 0; private rushed = 0; private strokeAt = 0;
   private boredUntil = 2500; private purring = false;
+  // getting about on things: whether a script has it in the air, a fall when its ground is gone, how long it has been near the top
+  private flying = false; /** how far the tail may hang below its paws */ slack = 0; private falling: { v: number } | null = null; private high = 0; private stays = 0; private been: string[] = []; private climbAt = 9000;
 
-  constructor(W: number, o: { rand?: () => number; events?: BrainEvents; enabled?: readonly PixelBehaviour[]; x?: number; enter?: boolean; auto?: boolean; reduced?: boolean } = {}) {
+  constructor(W: number, o: { rand?: () => number; events?: BrainEvents; enabled?: readonly PixelBehaviour[]; x?: number; enter?: boolean; auto?: boolean; reduced?: boolean; climbs?: boolean; world?: World | null } = {}) {
     this.W = W; this.rand = o.rand ?? Math.random; this.events = o.events ?? {}; this.enabled = o.enabled ?? PIXEL_BEHAVIOURS;
-    this.auto = o.auto ?? true; this.reduced = o.reduced ?? false;
+    this.auto = o.auto ?? true; this.reduced = o.reduced ?? false; this.climbs = o.climbs ?? true; this.world = o.world ?? null; this.base = this.world?.floor() ?? 0;
     this.x = o.x ?? W * 0.3;
     if (this.reduced) { this.posture = "sit"; this.x = clamp(this.x, EDGE, W - EDGE); this.doing = "sit"; this.mood = { pose: "sit" }; }
     // it strolls in from the edge, unless asked to start in place
@@ -118,11 +131,14 @@ export class Brain {
 
   tick(dt: number, ptr: Pointer | null) {
     this.clock += dt;
-    this.sense(ptr, dt);
+    this.ride(dt);
+    this.sense(ptr && { x: ptr.x, y: ptr.y - this.base }, dt);
     this.body(dt);
     if (this.next && (this.step ? this.step.soft : this.grounded())) this.take();
     let guard = 0;
     let left = dt;
+    // nothing under it: whatever it was doing is over in a quarter of a second
+    if (this.falling && this.next?.kind === "react" && this.step && this.grounded()) { if ((this.rushed += dt) > 250 || this.leg) this.take(); else left = dt * 4; } else this.rushed = 0;
     while (guard++ < 40) {
       if (!this.step) {
         const r = this.script.next();
@@ -147,13 +163,13 @@ export class Brain {
     if (this.reduced) return;
     this.next = { run: () => this.startled(), kind: "react" };
   }
-  resize(W: number) { this.W = W; if (this.kind !== "act" || this.x > 0) { this.x = clamp(this.x, Math.min(EDGE, W / 2), Math.max(W - EDGE, W / 2)); this.lastX = this.x; } }
+  resize(W: number) { this.W = W; if (!this.on && !this.flying && (this.kind !== "act" || this.x > 0)) { this.x = clamp(this.x, Math.min(EDGE, W / 2), Math.max(W - EDGE, W / 2)); this.lastX = this.x; } }
   dispose() { this.purr(false); }
 
   // ---- senses ----
 
   /** Between two steps it can be interrupted anywhere but mid-leap or at full gallop: those finish landing or braking. */
-  private grounded() { return !["push", "up", "air", "run"].includes(this.posture); }
+  private grounded() { return !["push", "up", "air", "run", "sprung", "dive", "nose", "hook"].includes(this.posture); }
   private take() {
     const n = this.next!;
     this.next = null; this.script.return(); this.step = null; this.lift = 0; this.purr(false); this.lidTo = 0; this.slow = null;
@@ -175,7 +191,7 @@ export class Brain {
     const calm = this.posture === "sit" || this.posture === "lie" || this.posture === "stand";
     if (this.stroke > 90 && calm && this.kind !== "react") { this.stroke = 0; this.next = { run: () => this.petted(), kind: "pet" }; return; }
     // a cursor moving about near the floor is a mouse
-    if (this.kind === "idle" && this.clock > this.boredUntil && ptr.y < ZONE && this.clock - this.ptrMoved < 120 && moved > 1.5 && this.posture !== "sleep") this.next = { run: () => this.hunt(), kind: "hunt" };
+    if (this.kind === "idle" && !over && !this.falling && this.clock > this.boredUntil && ptr.y < ZONE && (!this.on || (ptr.y > -8 && ptr.x > this.on.x0 - 40 && ptr.x < this.on.x1 + 40)) && this.clock - this.ptrMoved < 120 && moved > 1.5 && this.posture !== "sleep") this.next = { run: () => this.hunt(), kind: "hunt" };
   }
   private fresh(ms: number) { return this.clock - this.ptrMoved < ms; }
   /** Where to look: up at a high cursor, at the viewer when it's behind, ahead otherwise. With nothing going on, its gaze
@@ -234,6 +250,7 @@ export class Brain {
       if (c > this.flickAt) { this.flickTill = c + 500 + this.rand() * 1300; this.flickAt = c + 2500 + this.rand() * 9000; }
       if (c < this.flickTill) m = { ...m, amp: 24, hz: 1.1, tip: true };
     }
+    this.slack += clamp((m.pose === "drape" || !this.grounded() || this.falling ? 60 : 0) - this.slack, -0.14 * dt, 0.2 * dt);
     this.tail.set(m);
     // speed as the tail feels it: smoothed, since the body moves in whole pixels
     const q = 1 - Math.exp(-dt / 70), vx = ((this.x - this.lastX) * this.dir) / s, vy = (this.lift - this.lastLift) / s, ox = this.vel[0], oy = this.vel[1];
@@ -248,13 +265,14 @@ export class Brain {
     this.callMs = this.events.meow?.(why) || 0; this.callAt = this.calledAt = this.clock;
     return true;
   }
-  private puff(kind: Glyph, x: number, y: number, vx = 0, vy = 0, life = 700) { this.particles.push({ kind, x: this.x + x * this.dir, y, vx: vx * this.dir, vy, age: 0, life }); }
+  private puff(kind: Glyph, x: number, y: number, vx = 0, vy = 0, life = 700) { this.particles.push({ kind, x: this.x + x * this.dir, y: this.base + y, vx: vx * this.dir, vy, age: 0, life }); }
 
   // ---- drawing the body ----
 
   private show(name: AnimName, i: number) {
     const a = A[name];
-    this.cels = [{ s: a.s[i], dy: 0 }]; this.joint.x = a.tx[i]; this.joint.y = a.ty[i];
+    const up = a.up?.[i] ?? 0;
+    this.cels = [{ s: a.s[i], dy: up }]; this.joint.x = a.tx[i]; this.joint.y = a.ty[i] - up;
     if (a.hb) this.headOn("stand", -a.hb[i]); else this.headSet = null;
   }
   /** The head, turning through its in-between drawings, with the eyes, ears and mouth as they are. */
@@ -355,10 +373,10 @@ export class Brain {
         const gain = (o.hurry ?? 70) * (dt / 1000);
         this.speed += clamp(v - this.speed, -gain, gain);
         ph += (this.speed * dt) / 1000;
-        const wall = () => (this.dir > 0 ? this.W - EDGE - this.x : this.x - EDGE);
-        const out = () => { const w = wall(), left = Math.min((goal() - this.x) * this.dir, w > -40 ? w : 1e9); return exits.includes(n % N) && left - stop < half; };
+        const wall = () => (this.dir > 0 ? this.hi - this.x : this.x - this.lo);
+        const out = () => { const w = wall(), left = Math.min((goal() - this.x) * this.dir, w > -40 ? w : 1e9); return exits.includes(n % N) && (left - stop < half || (!!this.on && w - stop < half * 2)); };   // on a ledge the last stride ends before the edge, not past it
         let done = first && out(); first = false;
-        while (!done && ph >= step) { ph -= step; n++; this.x += this.dir * step; done = out(); }
+        while (!done && ph >= step) { ph -= step; n++; this.x += this.dir * step; done = out(); if (this.on && n % (N / 4) === 0) this.touch("step", this.x + this.dir * ((n / (N / 4)) % 2 ? 24 : -20)); }
         this.leg = { g, n: n % N };
         if (o.look !== false) this.face(this.interest());
         this.show(g, n % N);
@@ -376,7 +394,7 @@ export class Brain {
     return {
       soft: false,
       tick: (dt) => {
-        const s = dt / 1000, wall = this.dir > 0 ? this.W - EDGE - this.x : this.x - EDGE, left = Math.min((goal() - this.x) * this.dir, wall) - tail;
+        const s = dt / 1000, wall = this.dir > 0 ? this.hi - this.x : this.x - this.lo, left = Math.min((goal() - this.x) * this.dir, wall) - tail;
         const lim = Math.sqrt(vEnd * vEnd + 2 * G.brake * Math.max(0, left));
         this.speed = Math.max(Math.min(this.speed + G.accel * s, G.gallop.max, lim), Math.min(vEnd, this.speed), this.speed - G.brake * 1.6 * s);
         const was = ph; ph += dt / G.gallop.stride(this.speed); this.x += this.dir * this.speed * s;
@@ -390,11 +408,13 @@ export class Brain {
   // ---- scripts made of steps ----
 
   private carry(m: TailMood) { this.mood = m; }
+  /** Whether its tail can hang down the front of what it's on: not into something, and not over anything written. */
+  private drapes() { const o = this.on, x = this.x - this.dir * 22; return !!o && o.clip === undefined && (this.world?.bare?.(x - 14, x + 14, this.base - 34, this.base) ?? true); }
   /** Its bearing for the posture it's in. */
   private bearing() {
     const r = this.rand();
-    if (this.posture === "sit") this.carry(r < 0.6 ? { pose: "sit" } : { pose: "floor" });
-    else if (this.posture === "lie") this.carry(r < 0.5 ? { pose: "tuck", yaw: 2.7 } : { pose: "floor" });
+    if (this.posture === "sit") this.carry(this.drapes() && r < 0.5 ? { pose: "drape", hz: 0.5, amp: 12 } : r < 0.6 ? { pose: "sit" } : { pose: "floor" });
+    else if (this.posture === "lie") this.carry(this.drapes() && r < 0.6 ? { pose: "drape", hz: 0.45, amp: 14 } : r < 0.5 ? { pose: "tuck", yaw: 2.7 } : { pose: "floor" });
     else this.carry({ pose: "level" });
   }
 
@@ -437,7 +457,8 @@ export class Brain {
   }
   /** On foot to `goal()`: from standing to a walk, up to a trot if it's in a hurry and there's room, and down again. */
   private *walkTo(goal: () => number, o: { v?: number; trot?: boolean; tail?: TailMood } = {}): Script {
-    const v = o.v ?? clamp(G.walk.mid * pace(this.rand), G.walk.min, G.walk.max), left = () => Math.min((goal() - this.x) * this.dir, this.dir > 0 ? this.W - EDGE - this.x : this.x - EDGE);
+    if (this.on && Math.abs(goal() - this.x) < 36) return;   // a step or two is the least it can walk
+    const v = o.v ?? clamp(G.walk.mid * pace(this.rand), G.walk.min, G.walk.max), left = () => Math.min((goal() - this.x) * this.dir, this.dir > 0 ? this.hi - this.x : this.x - this.lo);
     yield* this.turnTo(goal() > this.x ? 1 : -1, o.trot ? 1.35 : 1); yield* this.toStand(o.trot ? 1.35 : 1);
     this.carry(o.tail ?? { pose: "level", hz: 1.15, amp: 7 });
     const r = clamp((o.trot ? 48 : v) / AT.walkIn, 0.8, 1.5);
@@ -451,7 +472,7 @@ export class Brain {
   }
   private *trotOn(goal: () => number, n: number): Script { yield this.cycle("trot", n, goal, G.trot, [0], STOP.trot, { hurry: 160 }); }
   private *runTo(goal: () => number, rate = 1.5): Script {
-    const way = goal() > this.x ? 1 : -1, room = () => (this.dir > 0 ? this.W - EDGE - this.x : this.x - EDGE);
+    const way = goal() > this.x ? 1 : -1, room = () => (this.dir > 0 ? this.hi - this.x : this.x - this.lo);
     this.carry({ pose: "stream", hz: 3.3, amp: 7 });
     // already on the move that way: straight into the gallop, from the next step it can be done from
     const moving = this.leg && this.leg.g !== "stalk" && way === this.dir && room() > 150; let from = OUT.in;
@@ -494,21 +515,35 @@ export class Brain {
     this.carry({ pose: "low", hz: 2.2, amp: 30, tip: true });
     yield this.frames("crouch");
     for (let i = 0; i < wiggles; i++) yield this.frames("wiggle");
-    const Hh = h(), T = 2 * Math.sqrt((2 * Hh) / REAL.jump.g), D = Math.max(0, Math.min(d(), this.dir > 0 ? this.W - EDGE - this.x : this.x - EDGE)), t = total("launch") / 1000, vx = D / (t / 2 + T + 0.1);
+    const Hh = h(), T = 2 * Math.sqrt((2 * Hh) / REAL.jump.g), D = Math.max(0, Math.min(d(), this.dir > 0 ? this.hi - this.x : this.x - this.lo)), t = total("launch") / 1000, vx = D / (t / 2 + T + 0.1);
     yield this.frames("launch", { exact: true, move: (u) => (vx * t * u * u) / 2 });
     yield* this.fly("air", Hh, vx);
   }
-  private clampX(x: number) { return clamp(x, EDGE, Math.max(EDGE, this.W - EDGE)); }
+  private clampX(x: number) { return clamp(x, this.lo, this.hi); }
+  /** The ends of the ground it's on, for its middle. */
+  private get lo() { return this.on ? room(this.on)[0] : EDGE; }
+  private get hi() { return this.on ? room(this.on)[1] : Math.max(EDGE, this.W - EDGE); }
+  /** No shadow under it: it's on something round, or its ground is falling away. */
+  get airy() { return this.on?.kind === "planet" || this.on?.kind === "letters" || !!this.falling; }
+  private get g() { return REAL.jump.g * (this.world?.g ?? 1); }
   private some(d: Spread) { return draw(d, this.rand); }
 
   /** Its own life: one thing after another, equal chances, never the same thing twice in a row. */
   private *life(): Script {
     this.kind = "idle";
     if (this.reduced || !this.auto) { for (;;) yield this.rest(1000); }
-    for (;;) yield* this.act(this.pick());
+    for (;;) {
+      if (this.on) {
+        // a planet that has drifted under something written is no place to stay
+        if (this.on.kind === "planet" && !this.world!.places().some((p) => p.id === this.on!.id)) this.stays = 0;
+        if (this.stays-- > 0) yield* this.act(this.pick()); else yield* this.moveOn(); }
+      else if (this.wants()) yield* this.act("climb");
+      else yield* this.act(this.pick());
+    }
   }
   private pick(): PixelMove {
-    const pool = this.enabled.filter((b) => b !== this.last && !(b === "sleep" && this.clock < 20000));
+    const wide = this.hi - this.lo;   // no walking, pouncing or rolling about where there is no room for it
+    const pool = this.enabled.filter((b) => b !== this.last && !(b === "sleep" && this.clock < 20000) && !(this.on && ((wide < 90 && (b === "walk" || b === "pounce")) || (wide < 40 && b === "roll"))));
     return pool.length ? pool[Math.floor(this.rand() * pool.length) % pool.length] : this.enabled[0] ?? "sit";
   }
   private *enterScene(): Script {
@@ -525,7 +560,7 @@ export class Brain {
     switch (b) {
       case "walk": {
         // toward the side with more room, most of the time
-        const right = this.x < this.W / 2 ? r() < 0.75 : r() < 0.25, to = this.clampX(this.x + (right ? 1 : -1) * (80 + r() * 240));
+        const right = this.x < (this.lo + this.hi) / 2 ? r() < 0.75 : r() < 0.25, to = this.clampX(this.x + (right ? 1 : -1) * (80 + r() * 240));
         const goal = Math.abs(to - this.x) > 50 ? to : this.clampX(this.x + (right ? -1 : 1) * 140);
         yield* this.walkTo(() => goal, { trot: Math.abs(goal - this.x) > 260 && r() < 0.5 }); yield this.rest(this.some(R.stand)); return;
       }
@@ -564,7 +599,7 @@ export class Brain {
         yield this.frames("rollIn"); for (let i = 0, n = 2 + Math.floor(r() * 3); i < n; i++) yield this.frames("roll"); yield this.frames("rollOut"); this.bearing(); yield this.rest(this.some(R.after)); return;
       }
       case "pounce": {
-        const room = () => (this.dir > 0 ? this.W - EDGE - this.x : this.x - EDGE);
+        const room = () => (this.dir > 0 ? this.hi - this.x : this.x - this.lo);
         if (room() < 150) yield* this.turnTo(-this.dir as 1 | -1);
         // something moved in the grass: it freezes, creeps, freezes again, springs
         yield* this.toStand(); yield this.ready(); this.carry({ pose: "low", hz: 1.7, amp: 20, tip: true }); yield this.frames("sink"); yield this.rest(400 + r() * 700);
@@ -577,8 +612,9 @@ export class Brain {
         for (let i = 0, n = 2 + Math.floor(r() * 3); i < n; i++) { yield this.frames("swat", { rate: 0.95 + r() * 0.35 }); if (r() < 0.35) { yield this.rest(300 + r() * 600, { look: "f" }); yield this.ready(); } }
         this.bearing(); yield this.rest(this.some(R.after)); return;
       }
+      case "climb": yield* this.climb(); return;
       case "hop": yield* this.toStand(1.4); yield this.ready(); yield this.frames("hopUp", { exact: true }); yield* this.fly("hopAir", 15, 0); return;
-      case "run": yield* this.runTo(() => (this.x < this.W / 2 ? this.W - EDGE : EDGE)); yield this.rest(this.some(R.stand)); return;
+      case "run": if (this.on) yield* this.down(); yield* this.runTo(() => (this.x < this.W / 2 ? this.hi : this.lo)); yield this.rest(this.some(R.stand)); return;
     }
   }
   /** Paw licked a few times, face wiped with it, over again, stopping now and then. */
@@ -606,13 +642,15 @@ export class Brain {
     this.particles = [];
     this.puff("alert", 34, 66, 0, 4, 1100);
     this.carry({ pose: "puff" });
-    const room = this.dir > 0 ? this.W - EDGE - this.x : this.x - EDGE;
-    // caught walking or trotting with room ahead it just bolts; otherwise it goes straight up first
+    const room = this.dir > 0 ? this.hi - this.x : this.x - this.lo;
+    // caught walking or trotting with room ahead it just bolts; otherwise it goes straight up first, and off whatever it was on
     if (this.leg && this.leg.g !== "stalk" && room > 260) { const to = this.x + this.dir * Math.min(room, 520); yield* this.runTo(() => to); }
     else {
       yield* this.toStand(2.6); this.carry({ pose: "puff" }); yield this.ready();
       yield this.frames("hopUp", { exact: true }); yield* this.fly("hopAir", 21, 0);
-      const to = this.clampX(this.x < this.W / 2 ? this.x + 480 : this.x - 480); yield* this.runTo(() => to, 1.7);
+      const to = this.clampX(this.x < this.W / 2 ? this.x + 480 : this.x - 480);
+      if (this.on) { yield* this.down(true); const far = this.clampX(this.x < this.W / 2 ? this.x + 480 : this.x - 480); yield* this.runTo(() => far, 1.7); }
+      else yield* this.runTo(() => to, 1.7);
     }
     this.boredUntil = this.clock + 6000;
     // safe: it turns its head to see what that was, then sits down
@@ -680,6 +718,261 @@ export class Brain {
     } else yield this.rest(1500, { look: "v" });
     this.bearing();
     this.boredUntil = this.clock + 13000 + r() * 8000;
+  }
+  // ---- on things ----
+
+  private touch(how: Touch, x = this.x, id = this.on?.id) { if (id) this.world?.touch?.(id, how, x); }
+  /** Stays with what it stands on: a card scrolls, a window is dragged, a planet drifts. When that is gone it falls. */
+  private ride(dt: number) {
+    const w = this.world, floor = w?.floor() ?? 0, was = this.on; if (this.reduced || !w) { this.base = floor; return; }
+    const by = (dx: number, dy: number) => { this.x += dx; this.lastX += dx; this.base += dy; for (const p of this.particles) { p.x += dx; p.y += dy; } };
+    if (was) {
+      const p = w.at(was.id);
+      if (!p) { this.on = null; this.clip = null; if (!this.flying) this.falling = { v: 0 }; }
+      else {
+        const k = (p.x1 - p.x0) / Math.max(1, was.x1 - was.x0), to = Math.abs(k - 1) < 0.02 ? this.x + p.x0 - was.x0 : p.x0 + (this.x - was.x0) * k;
+        by(to - this.x, p.y - was.y); this.on = p; if (!this.flying) this.clip = p.clip ?? null;
+        if (p.clip === undefined && this.base < floor) this.base = floor;   // on a front that scrolls down into the floor
+        if (this.flying) return;
+        // scrolled out of sight: it's waiting somewhere, and strolls back in later
+        if (p.y > w.height() + 4 || p.y < floor - (p.clip === undefined ? 1e9 : 72) || this.x < -80 || this.x > this.W + 80) return this.away();
+        if (p.clip === undefined && p.y <= floor) { this.on = null; this.base = floor; this.x = clamp(this.x, EDGE, Math.max(EDGE, this.W - EDGE)); return; }
+        // its head is over the top of the window: it comes down once the page rests
+        this.high = p.y > w.height() - 58 && Math.abs(p.y - was.y) < 0.5 ? this.high + dt : 0;
+        if (this.high > 900 && !this.next && this.kind !== "react") { this.high = 0; this.next = { run: () => this.leave(), kind: "act" }; }
+        return;
+      }
+    }
+    if (this.falling) {
+      const f = this.falling; f.v += (this.g * dt) / 1000; const y = this.base, to = y - (f.v * dt) / 1000;
+      const p = w.places().find((q) => q.clip === undefined && q.y <= y && q.y >= to && this.x > q.x0 && this.x < q.x1);
+      if (p || to <= floor) { this.falling = null; this.base = p ? p.y : floor; this.on = p ?? null; if (p) this.touch("land"); for (const q of [26, -16]) this.puff("dust", q, 1, Math.sign(q) * 16, 8, 320); }
+      else this.base = to;
+      if (this.kind !== "react" && !this.next) this.next = { run: () => this.fell(), kind: "react" };
+    } else if (!this.flying) this.base = floor;
+  }
+  /** Out of sight, it starts afresh at the edge of the window. Nothing of this shows. */
+  private away() {
+    this.script.return(); this.step = null; this.next = null; this.leg = null; this.speed = 0; this.on = null; this.clip = null; this.falling = null; this.flying = false; this.high = 0;
+    this.base = this.world?.floor() ?? 0; this.lift = this.lastLift = 0; this.posture = "stand"; this.lid = this.lidTo = 0; this.slow = null; this.purr(false); this.particles = [];
+    this.dir = this.rand() < 0.5 ? 1 : -1; this.x = this.lastX = this.dir > 0 ? -60 : this.W + 60; this.head = this.headTo = "f"; this.carry({ pose: "level" }); this.tail.set(this.mood); this.tail.settle(); this.idle();
+    this.script = this.comeBack(); this.kind = "act"; this.climbAt = this.clock + 9000;
+  }
+  private *comeBack(): Script {
+    this.doing = "walk"; yield this.rest(1500 + this.rand() * 3000);
+    const d = 90 + this.rand() * 160; yield* this.walkTo(() => (this.dir > 0 ? d : this.W - d), { tail: { pose: "up", hz: 0.8, amp: 6 } });
+    this.kind = "idle"; yield* this.toSit(); yield this.rest(1500, { look: "v" });
+  }
+  /** What it stood on has gone: it scrambles to its feet on the way down, gathers itself, and looks at you. */
+  private *fell(): Script {
+    this.say("stand"); this.puff("alert", 34, 66, 0, 4, 900); this.carry({ pose: "puff" });
+    yield* this.toStand(4); yield this.ready();
+    if (this.falling && this.base - (this.world?.floor() ?? 0) > 24) { yield this.tumble(); yield this.frames("land", { travel: 0.4 }); }
+    else { yield this.rest(3000, { look: "f", until: () => !this.falling }); yield this.ready(); }
+    this.carry({ pose: "low" }); yield this.frames("sink", { rate: 2 }); yield this.frames("rise", { rate: 0.9 });
+    this.carry({ pose: "level" }); this.climbAt = this.clock + 8000; yield this.rest(1500 + this.rand() * 1200, { look: "v" });
+  }
+
+  /** Falling with nothing under it: legs reaching for the ground, until it gets there. */
+  private tumble(): Step {
+    const M = SHEET.mid, P = SHEET.pitch, off = M.land[1] - M.pitch[1]; let t = 0;
+    return { soft: false, tick: (dt) => {
+      if (!t) { this.posture = "air"; this.lift = off; this.lastLift += off; this.carry({ pose: "air" }); }
+      t += dt;
+      if (this.falling) { this.show("pitch", P.indexOf(-4 * Math.min(2, Math.floor(t / 160)))); return false; }
+      this.lift = 0; this.lastLift -= off; this.show("land", 0); return true;
+    } };
+  }
+
+  private wants() { return this.climbs && !!this.world && this.clock > this.climbAt && this.rand() < 0.6 && this.choices().length > 0; }
+  /** What it could get onto from here, places it hasn't just been first. */
+  private choices(): { p: Place; how: Way }[] {
+    const w = this.world; if (!w) return [];
+    const top = w.height() - 66, floor = w.floor(), g = w.g ?? 1, o: { p: Place; how: Way }[] = [];
+    for (const p of w.places()) { if (p.id === this.on?.id || p.y > top || p.y < floor + (p.kind === "door" ? 5 : 24)) continue; const how = way(this.lo, this.hi, this.base, p, g); if (how) o.push({ p, how }); }
+    const fresh = o.filter(({ p }) => !this.been.includes(p.id)); return fresh.length ? fresh : o;
+  }
+  /** Onto something, and settles there. */
+  private *climb(): Script {
+    const all = this.choices(); if (!all.length) { yield* this.act(this.pick()); return; }
+    const it = all[Math.floor(this.rand() * all.length) % all.length];
+    if (!(yield* this.goTo(it.p))) { this.climbAt = this.clock + 6000; return; }
+    this.been = [it.p.id, ...this.been].slice(0, 5); this.stays = 1 + Math.floor(this.rand() * 3); this.climbAt = this.clock + 5000;
+    yield* this.arrive(it.p.id);
+  }
+  private *moveOn(): Script { if (this.climbs && this.choices().length && this.rand() < 0.62) yield* this.act("climb"); else yield* this.leave(); }
+  private *leave(): Script {
+    this.say("climb"); yield* this.down(); this.kind = "idle"; this.climbAt = this.clock + 12_000 + this.rand() * 14_000;
+    // down and off, tail up, as if nothing had happened
+    if (!this.on) { const d = this.clampX(this.x + this.dir * (90 + this.rand() * 130)); if (Math.abs(d - this.x) > 40) yield* this.walkTo(() => d, { tail: { pose: "up", hz: 0.9, amp: 7 } }); yield this.rest(this.some(REAL.rest.stand)); }
+  }
+
+  /** Works out the jump: walks to where it starts, sizes it up, wiggles, goes. Answers whether it got there. */
+  private *goTo(p0: Place): Generator<Step, boolean, void> {
+    const w = this.world!, r = this.rand, now = () => w.at(p0.id), g = w.g ?? 1;
+    let how = way(this.lo, this.hi, this.base, p0, g); if (!how) return false;
+    let [a, b] = room(p0), dy = p0.y - this.base;
+    // where to land: not far from where it is, and a little in from the edge
+    const near = clamp(this.x, a, b), into = b - a > 60 ? 14 + r() * Math.min(60, (b - a) / 3) : 0, side = near > this.x ? 1 : near < this.x ? -1 : (a + b) / 2 >= this.x ? 1 : -1;
+    const far = how === "up" ? clamp(dy * 0.42, 30, 66) : how === "grab" || how === "climb" ? 22 : how === "across" ? 62 : 58;
+    // it takes off `far` short of the landing, on its own ground
+    let land = clamp(near + side * into, a, b), from = land - side * far;
+    if (from < this.lo || from > this.hi) { from = this.clampX(from); land = clamp(from + side * far, a, b); }
+    const rel = (land - p0.x0) / Math.max(1, p0.x1 - p0.x0), at = () => { const q = now() ?? p0; return { x: q.x0 + (q.x1 - q.x0) * rel, y: q.clip === undefined ? Math.max(w.floor(), q.y) : q.y }; };
+    const start = this.on ? { id: this.on.id, rel: from - this.on.x0 } : null, spot = () => (start ? (this.on ? this.on.x0 + start.rel : this.x) : this.clampX(at().x - side * far));   // from the floor it follows a thing that moves
+    if (Math.abs(spot() - this.x) > 12) yield* this.walkTo(spot);
+    const dir = at().x > this.x + 2 ? 1 : at().x < this.x - 2 ? -1 : this.dir; yield* this.turnTo(dir);
+    // looks it over; unsure, it ducks and looks again
+    if (dy > 90 && r() < 0.45) { yield* this.toSit(); this.carry({ pose: "floor", hz: 1.2, amp: 14, tip: true }); }
+    const up = how === "up" || how === "grab" || how === "climb";
+    yield this.rest(700 + r() * 900, { look: up ? "u" : "f" });
+    yield* this.toStand(); 
+    if (Math.abs(dy) > 105 && r() < 0.6) { yield this.ready(); yield this.frames("sink"); yield this.rest(260 + r() * 260); yield this.frames("rise"); yield this.rest(500 + r() * 500, { look: up ? "u" : "f" }); }
+    // the page may have moved meanwhile
+    const q = now(); if (!q || q.y < w.floor() + 4 || !(how = way(this.lo, this.hi, this.base, q, g)) || Math.abs(at().x - this.x) > 170 / g) return false;
+    dy = q.y - this.base; [a, b] = room(q);
+    if (how === "down" && !q.clip) { yield* this.lean(false); yield* this.drop(q.id, at, "nose"); return true; }
+    yield this.ready(); this.carry({ pose: "low", hz: 2.2, amp: 28, tip: true }); yield this.frames("sink"); yield this.frames("crouch");
+    for (let i = 0, n = Math.min(4, Math.round(this.some(REAL.jump.wiggle) * (up ? 1 : 0.5))); i < n; i++) yield this.frames("wiggle");
+    if (how === "across" || how === "down") { yield this.frames("launch", { exact: true }); yield* this.drop(q.id, at, "air"); return true; }
+    this.carry({ pose: "air" }); yield this.frames("spring", { exact: true });
+    // out of easy reach, or now and then a jump that falls short: it catches the edge with its forepaws
+    const high = dy > 118 && !q.clip && g === 1, grab = how === "grab" || how === "climb" || (high && r() < 0.28);
+    if (!grab) { yield* this.drop(q.id, at, "air"); return true; }
+    if (how === "climb") {
+      // too high to jump: it lands on the front of it, claws out, and goes up hand over hand
+      const down = dy - Math.max(96 + r() * 16, (q.foot ?? 0) - this.base + 16); yield* this.drop(q.id, () => { const o = at(); return { x: o.x, y: Math.max(w.floor(), o.y - down) }; }, "hook");
+      this.carry({ pose: "level", hz: 1.6, amp: 16 }); yield this.shin(); yield this.frames("haul"); return !!this.on;
+    }
+    const slips = high && r() < 0.34, ground = this.on?.id ?? null;
+    yield* this.drop(q.id, at, "hook");
+    if (!slips) { yield this.frames("hang"); if (dy > 130 && r() < 0.6) yield this.frames("hang"); this.carry({ pose: "level" }); yield this.frames("haul"); return true; }
+    // legs kicking for two or three seconds, then it lets go
+    this.carry({ pose: "level", hz: 2.4, amp: 24 }); for (let i = 0, n = 4 + Math.floor(r() * 2); i < n; i++) yield this.frames("hang", { rate: 0.85 });
+    // back where it came from, if that's still under it, else on the floor
+    const x = this.x - this.dir * 8, o = ground ? w.at(ground) : null, back = o && x > o.x0 + 12 && x < o.x1 - 12 && o.y > w.floor() ? o : null, in_ = back ? clamp(x, ...room(back)) - back.x0 : 0;
+    yield* this.drop(back?.id ?? null, () => { const e = back && w.at(back.id); return e ? { x: e.x0 + in_, y: Math.max(w.floor(), e.y) } : { x: this.clampX(x), y: w.floor() }; }, "air");
+    // low and still for a moment, then it sees to its fur: nothing happened
+    yield this.rest(500 + r() * 1200, { look: "f" }); yield* this.groom(1); return false;
+  }
+  /** Up the front of what it's hanging on, in pulls: [E] each about 0.45 m, two a second or so, with a breather now and then. */
+  private shin(): Step {
+    const n = A.hang.s.length, one = total("hang"); let t = 0, still = 0;
+    return { soft: false, tick: (dt) => {
+      const left = this.on ? this.on.y - this.base : 0; if (left <= 0.01) return true;
+      if (still > 0) { still -= dt; this.show("hang", 0); return false; }
+      const was = t; t += dt; const u = (t % one) / one, pull = (dt / one) * 36 * (1 - 0.85 * Math.cos(2 * Math.PI * u)), by = left - pull < 0.05 ? left : pull; this.base += by; this.lastLift -= by;
+      if (Math.floor(t / one) > Math.floor(was / one) && left > 70 && this.rand() < 0.22) still = 350 + this.rand() * 500;
+      this.show("hang", Math.floor(u * n) % n); return left - by <= 0.01;
+    } };
+  }
+  /** Leans over the edge and has a look at how far down it is. */
+  private *lean(quick: boolean): Script {
+    yield* this.toStand(quick ? 2 : 1); yield this.ready(); this.carry({ pose: "low", hz: 1.6, amp: 18, tip: true });
+    yield this.frames("sink", { rate: quick ? 1.6 : 1 }); if (!quick) yield this.rest(900 + this.rand() * 700);
+    this.carry({ pose: "air" }); yield this.frames("dip", { rate: quick ? 1.5 : 1 });
+  }
+  /** Down to the floor (or what's just below), the way cats do it: over the edge nose first, forepaws down first. */
+  private *down(quick = false): Script {
+    const w = this.world, on = this.on; if (!w || !on) return;
+    const y0 = this.base, floor = w.floor(), g = w.g ?? 1, r = this.rand;
+    // toward the nearer end, if it's close, else from where it is
+    const right = this.hi - this.x < this.x - this.lo, edge = right ? this.hi : this.lo, room_ = right ? this.W - EDGE - edge : edge - EDGE;
+    let dir: 1 | -1 = right ? 1 : -1; if (room_ < 60) dir = -dir as 1 | -1;
+    if (!quick && room_ >= 60 && Math.abs(edge - this.x) > 14 && Math.abs(edge - this.x) < 170) { const e = right; yield* this.walkTo(() => (e ? this.hi : this.lo)); }
+    if (quick) { const ahead = this.dir > 0 ? this.W - EDGE - this.x : this.x - EDGE; if (ahead < 70) yield* this.turnTo(-this.dir as 1 | -1, 1.7); } else yield* this.turnTo(dir);
+    if (!this.on) return;
+    const h = y0 - floor, inside = this.on.clip !== undefined;
+    if (h < 46 || inside) {
+      yield* this.toStand(quick ? 2 : 1); yield this.ready(); yield this.frames("sink", { rate: quick ? 1.6 : 1 }); yield this.frames("crouch"); yield this.frames("launch", { exact: true });
+      const x = clamp(this.x + this.dir * (inside ? 92 : 60), EDGE, this.W - EDGE); yield* this.drop(null, () => ({ x, y: w.floor() }), h > 60 ? "nose" : "air"); return;
+    }
+    if (!quick) yield this.rest(400 + r() * 500, { look: "f" });
+    yield* this.lean(quick);
+    const x = clamp(this.x + this.dir * clamp(44 + h * 0.16, 44, 96 / g), EDGE, this.W - EDGE);
+    yield* this.drop(null, () => ({ x, y: w.floor() }), "nose");
+  }
+  /** Through the air to `to`, landing on place `id` (null: the floor). */
+  private *drop(id: string | null, to: () => { x: number; y: number }, end: "air" | "nose" | "hook"): Script {
+    const off = this.on?.id;
+    yield this.soar(id, to, end); if (off && off !== id) this.touch("off", this.x, off);
+    if (end === "hook") { this.touch("land", this.x + this.dir * 26); return; }
+    const soft = (this.world?.g ?? 1) < 0.6, dust = () => { if (!this.on && !soft) this.puff("dust", 26, 1, 16, 8, 320); };
+    this.touch("land"); this.carry({ pose: "level" });
+    // the landing drawings slide the body forward over the planted forepaws; on a small thing there's no room for that
+    const ahead = this.dir > 0 ? this.hi - this.x : this.x - this.lo;
+    yield end === "nose" ? this.frames("plop", { travel: clamp(ahead / 16, 0, 1), at: [[0, dust]] }) : this.frames("land", { travel: clamp(ahead / 16, 0, 1), at: [[0, dust]] });
+  }
+  /** Flight: the body's middle on the curve gravity gives it, the body turning from the angle it left at to the one it lands
+   *  at. If what it's aiming for moves (the page scrolls), the curve bends with it. */
+  private soar(id: string | null, to: () => { x: number; y: number }, end: "air" | "nose" | "hook"): Step {
+    const M = SHEET.mid, P = SHEET.pitch, from = ({ push: "launch", sprung: "spring", dive: "dip", hook: "hang" } as const)[this.posture as "push" | "sprung" | "dive" | "hook"];
+    if (!from) throw new Error(`cat: can't fly from ${this.posture}`);
+    const last = M[({ air: "land", nose: "plop", hook: "hang" } as const)[end]], p0 = { launch: 4, spring: 60, dip: -44, hang: 72 }[from], p1 = { air: -8, nose: -48, hook: 72 }[end];
+    const w = this.world!, d = this.dir, sx = this.x + d * M[from][0], sy = this.base + this.lift + M[from][1], t0 = to(), ex = t0.x + d * last[0], ey = t0.y + last[1];
+    const inside = this.on?.clip, into = id ? w.at(id)?.clip : undefined, over = Math.max(inside ?? -1e9, into ?? -1e9);
+    const clear = end === "hook" ? 2 : from === "dip" || from === "hang" ? 1.5 : from === "launch" ? 14 : 10, top = Math.max(sy + (from === "dip" || from === "hang" ? 1.5 : 6), ey + clear, over + 34);
+    const g = this.g, v = Math.sqrt(2 * g * (top - sy)), T = v / g + Math.sqrt((2 * (top - ey)) / g); let t = 0, begun = false;
+    return {
+      soft: false,
+      tick: (dt) => {
+        if (!begun) { begun = true; this.flying = true; this.lastX += d * M[from][0]; this.lastLift += M[from][1] - M.pitch[1]; this.carry({ pose: "air" }); }
+        t = Math.min(T, t + dt / 1000); const u = t / T, now = to();
+        const x = sx + (ex - sx) * u + (now.x - t0.x) * u, y = sy + v * t - 0.5 * g * t * t + (now.y - t0.y) * u;
+        const e = u * u * (3 - 2 * u), i = clamp(Math.round((p0 + (p1 - p0) * e - P[0]) / (P[1] - P[0])), 0, P.length - 1);
+        const falls = v - g * t < 0; this.clip = into !== undefined && falls ? (w.at(id!)?.clip ?? into) : inside !== undefined && y - 26 < inside ? inside : null;
+        if (t < T) { this.x = x; this.lift = y - M.pitch[1] - this.base; this.show("pitch", i); return false; }
+        // touchdown: this is its ground now
+        this.flying = false; this.lastX -= d * last[0]; this.x = now.x; const y0 = this.base; const got = id ? w.at(id) : null; this.on = got && (got.y > w.floor() || got.clip !== undefined) ? got : null; this.base = this.on ? now.y : Math.max(w.floor(), now.y); this.lift = 0; this.lastLift += y0 - this.base - (last[1] - M.pitch[1]);
+        this.clip = this.on?.clip ?? null; this.posture = end;
+        this.show(end === "air" ? "land" : end === "nose" ? "plop" : "hang", 0); return true;
+      },
+    };
+  }
+
+  /** What it does with the thing it has just got onto. */
+  private *arrive(id: string): Script {
+    const r = this.rand, on = this.on; if (!on || on.id !== id) return;
+    this.carry({ pose: "level" });
+    switch (on.kind) {
+      case "folder": yield* this.boxed(); return;
+      case "door": yield* this.letMeIn(); return;
+      case "planet": case "stop":
+        // the view from up here
+        yield* this.toSit(); this.carry({ pose: this.drapes() ? "drape" : "sit", hz: 0.5, amp: 12 });
+        for (const look of ["u", "f", "v"] as const) yield this.rest(900 + r() * 1100, { look });
+        return;
+      case "tile": yield this.rest(300 + r() * 500); if (r() < 0.5) this.stays = 0; else yield* this.nudge(); return;   // often straight on to the next one
+      case "keys": yield this.rest(500); { const to = this.x < (this.lo + this.hi) / 2 ? this.hi : this.lo; if (Math.abs(to - this.x) > 50) yield* this.walkTo(() => to); } yield* this.nudge(); return;
+      case "window": case "shelf": yield this.rest(500 + r() * 600); if (r() < 0.75) yield* this.nudge(); return;
+      default: yield this.rest(500 + r() * 900); if (r() < 0.4) yield* this.nudge();
+    }
+  }
+  /** Pushes at the thing, a nudge at a time, looking at you in between: you saw that? */
+  private *nudge(): Script {
+    const r = this.rand; yield* this.toSit(); this.carry({ pose: this.drapes() ? "drape" : "floor", hz: 1.4, amp: 18, tip: true });
+    for (let i = 0, n = 2 + Math.floor(r() * 2); i < n; i++) {
+      yield this.rest(350 + r() * 250, { look: "f" }); yield this.ready(); yield this.frames("swat", { at: [[0.4, () => this.touch("bat", this.x + this.dir * REACH)]] });
+      if (r() < 0.6) yield this.rest(1000 + r() * 900, { look: "v" });
+    }
+  }
+  /** In a folder like in a box: looks out, ducks until only its ears show, comes up again. */
+  private *boxed(): Script {
+    const r = this.rand; yield* this.toSit(); this.carry({ pose: "tuck", yaw: 2.7 }); yield this.rest(1300 + r() * 900, { look: "v" });
+    for (let i = 0, n = 1 + Math.floor(r() * 2); i < n; i++) {
+      yield this.rest(700 + r() * 700, { look: r() < 0.5 ? "f" : "u" }); yield* this.toLie(); this.carry({ pose: "tuck", yaw: 2.7 }); yield this.rest(1200 + r() * 1800);
+      this.touch("bat"); yield* this.toSit(); this.carry({ pose: "tuck", yaw: 2.7 }); yield this.rest(1200 + r() * 1200, { look: "v" });
+    }
+  }
+  /** At a shut door: up on its hind legs, scratching, then a look at you. */
+  private *letMeIn(): Script {
+    const r = this.rand;
+    for (let k = 0, n = 1 + Math.floor(r() * 2); k < n; k++) {
+      yield* this.toStand(); yield this.rest(500 + r() * 500, { look: "u" }); yield this.ready(); this.carry({ pose: "low" }); yield this.frames("sink"); this.carry({ pose: "level", hz: 1.6, amp: 14 }); yield this.frames("rearUp");
+      for (let i = 0, m = 4 + Math.floor(r() * 4); i < m; i++) yield this.frames("scratch", { at: [[0.5, () => this.touch("scratch", this.x + this.dir * 14)]] });
+      yield this.frames("rearDown"); yield this.frames("rise");
+      yield* this.toSit(); if (r() < 0.35) this.call("more"); yield this.rest(1700 + r() * 1500, { look: "v" });
+    }
   }
 }
 type Kind = "idle" | "act" | "react" | "hunt" | "pet";

@@ -21,3 +21,6 @@ cp out/atlas/*.webp ../../public/cat/ && cp out/sheet.txt ../../lib/cat/pixel/sh
 - `tween.py`: in-betweens follow the motion between two poses and stay in the palette, so there is no cross-fade blur. After changing it, delete
   `out/mid.pkl`. Where a limb moves too far for it, `mark()` in `bake.py` says where each paw goes.
 - Furs are palettes in `export.py` (`COAT`); add one there and in `lib/cat/pixel/kinds.ts`.
+- Jumping: `pitch` is the body in flight at every 4 degrees; the path is worked out live. `up` in the sheet is how far a frame
+  is raised because it's drawn below its own ground (hanging, leaning over an edge), and `mid` is the middle of the body
+  where a flight starts or ends, so that the two drawings meet.

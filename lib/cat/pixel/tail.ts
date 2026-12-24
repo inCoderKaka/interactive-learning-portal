@@ -17,6 +17,7 @@ const SHAPE = {
   low: [-14, -10, 0, 16],         // stalking
   air: [34, 48, 46, 28],          // the counterweight of a leap
   arch: [66, 92, 98, 84],         // up in a stretch
+  drape: [-34, -74, -92, -64],    // hanging over the edge of what it sits on
   puff: [48, 74, 88, 92],         // startled
 } as const;
 export type TailPose = keyof typeof SHAPE;

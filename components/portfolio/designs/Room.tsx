@@ -3,6 +3,7 @@
 // section beside it; the computer on the desk opens the Old computer design. Below the room the whole portfolio can be read plainly.
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ledges } from "@/lib/cat/ledges";
 import type { PItem, PortfolioContent, PSection } from "@/lib/portfolio/model";
 import { personOf } from "@/lib/portfolio/person";
 import type { radio } from "@/lib/portfolio/radio";
@@ -29,7 +30,7 @@ export default function Room({ c, footer, still, dark, onMode, thumb }: { c: Por
   useEffect(() => {
     const el = box.current, cv = canvas.current; if (!el || !cv || e) return; let gone = false, built: Built | null = null; const calm = still || matchMedia("(prefers-reduced-motion: reduce)").matches, serif = getComputedStyle(el).getPropertyValue("--font-story").trim() || "Georgia, serif", ro = new ResizeObserver(() => { built?.size(el.clientWidth, el.clientHeight); built?.look(state.current.pick, aside(state.current.pick), true); });
     void import("@/lib/portfolio/room").then(async ({ makeRoom }) => {
-      await Promise.all([document.fonts.load(`600 40px ${serif}`).catch(() => {}), document.fonts.ready]); if (gone) return; built = makeRoom(cv, { words: { ...(JSON.parse(words) as Omit<RoomWords, "serif">), serif }, accent, dark, calm, onSpots: spots }); if (!built) { setNone(true); return; } room.current = built; built.size(el.clientWidth, el.clientHeight); built.lamp(state.current.lamp); built.playing(state.current.music); built.look(state.current.pick, aside(state.current.pick), true); ro.observe(el); setReady(true);
+      await Promise.all([document.fonts.load(`600 40px ${serif}`).catch(() => {}), document.fonts.ready]); if (gone) return; built = makeRoom(cv, { words: { ...(JSON.parse(words) as Omit<RoomWords, "serif">), serif }, accent, dark, calm, onSpots: spots, onLedges: (l) => { ledges.set(el, l); } }); if (!built) { setNone(true); return; } room.current = built; built.size(el.clientWidth, el.clientHeight); built.lamp(state.current.lamp); built.playing(state.current.music); built.look(state.current.pick, aside(state.current.pick), true); ro.observe(el); setReady(true);
       const svg = el.querySelector(".rm-face svg"); if (svg) { const copy = svg.cloneNode(true) as SVGElement, from = [svg, ...svg.querySelectorAll("*")], into = [copy, ...copy.querySelectorAll("*")]; from.forEach((x, i) => { const s = getComputedStyle(x); (into[i] as SVGElement).setAttribute("style", ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "opacity"].map((p) => `${p}:${s.getPropertyValue(p)}`).join(";")); }); copy.setAttribute("xmlns", "http://www.w3.org/2000/svg"); copy.setAttribute("width", "400"); copy.setAttribute("height", "840"); const img = new Image(); img.onload = () => { if (!gone) built?.face(img); }; img.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`; }
     }).catch(() => { if (!gone) setNone(true); });
     return () => { gone = true; ro.disconnect(); room.current = null; built?.free(); };
