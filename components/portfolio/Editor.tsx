@@ -197,7 +197,7 @@ export function PortfolioEditor({ id }: { id: string }) {
   if (!doc || doc.deleted) return <div className="card mx-auto max-w-lg p-8 text-center"><p className="text-sm text-mute">{doc?.deleted ? <>You deleted “{doc.title}”. <button className="text-accent hover:underline" onClick={() => undeletePortfolio(id)}>Bring it back</button></> : <>This portfolio doesn&apos;t exist on this device.</>}</p><Link href="/career/portfolio" className="mt-3 inline-block text-accent hover:underline">Back to your portfolios</Link></div>;
   if (!draft) return null;
 
-  const leave = () => { flush(); if (dirty) toast(`Your draft of “${doc.title}” is kept. Links still show v${published?.n ?? 0} until you save.`); router.push("/career/portfolio"); };
+  const leave = () => { flush(); if (dirty) toast(`Your draft of “${doc.title}” is kept. ${published ? `Links still show v${published.n} until you save.` : "Save it to share it."}`); router.push("/career/portfolio"); };
   const nBase = base?.changes.length ?? 0;
   const remove = () => { flush(); deletePortfolio(asP(useDocs.getState().rows[id]) ?? doc); router.push("/career/portfolio"); toast(`Deleted “${doc.title}”. Its links stopped working.`, () => undeletePortfolio(id)); };
   const copy = () => { flush(); const n = duplicatePortfolio(asP(useDocs.getState().rows[id]) ?? doc); toast(`Made “${n.title}”`); router.push(`/career/portfolio/${n.id}`); };
@@ -273,7 +273,7 @@ export function PortfolioEditor({ id }: { id: string }) {
       {/* save bar */}
       {dirty && (
         <div className="fixed bottom-4 left-[var(--pl)] right-0 z-40 mx-auto flex w-fit items-center gap-3 rounded-full border border-line bg-panel px-4 py-2 text-[13px] shadow-2xl">
-          <span className="text-mute">Unsaved changes. Links still show v{published?.n ?? 0}.</span>
+          <span className="text-mute">{published ? `Unsaved changes. Links still show v${published.n}.` : "Not saved yet. Save it to share it."}</span>
           {published && <button onClick={() => set(structuredClone(published.content))} className="text-faint hover:text-text">Discard</button>}
           <Button size="sm" variant="primary" onClick={save}>Save <kbd className="text-[10px] opacity-70">⌘S</kbd></Button>
         </div>

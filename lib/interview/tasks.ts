@@ -394,7 +394,13 @@ const charsOf = (system: string, messages: Msg[]) => system.length + messages.re
 
 export interface TaskOpts { signal?: AbortSignal; params?: GenParams; cheap?: boolean }
 
-/** Run a task, retrying and then falling back to your default model if a tier model is unavailable. */
+/** The provider does not know this model: a retired name, a typo, or one your key can't use. Asking again won't help. */
+const missing = (e: unknown) => /\b404\b|not[_ ]found|does not exist/i.test(String(e));
+/** What to try when a model fails: your default model, then (if the name is unknown) the provider's small one, which always exists. */
+const backups = (s: Settings, p: ProviderId, model: string, e: unknown) =>
+  [...new Set([/\b400\b|\bmodel\b/i.test(String(e)) || missing(e) ? defaultModel(s, p) : "", missing(e) && p !== "local" ? TIERS[p].small : ""])].filter((m) => m && m !== model);
+
+/** Run a task, retrying and then falling back to a model that works if the chosen one is unavailable. */
 export async function runTask(s: Settings, task: TaskId, system: string, messages: Msg[], opts: TaskOpts = {}): Promise<string> {
   const r = resolved(s, task);
   const model = opts.cheap ? resolveModel(s, r.provider, "tier:small") : r.model;
@@ -409,28 +415,37 @@ export async function runTask(s: Settings, task: TaskId, system: string, message
     } catch (e) {
       lastErr = e;
       if (opts.signal?.aborted) throw e;
+      if (missing(e)) break;
       if (i < r.retries) await new Promise((ok) => setTimeout(ok, 600 * 2 ** i));
     }
   }
-  const fallback = defaultModel(s, r.provider);
-  if (fallback && fallback !== model && /\b(?:404|400|not[_ ]found|model)\b/i.test(String(lastErr))) {
-    const out = await complete({ ...req, model: fallback }, s, opts.signal);
-    meterLlm(r.provider, fallback, inChars, out.length);
-    return out;
+  for (const fallback of backups(s, r.provider, model, lastErr)) {
+    try {
+      const out = await complete({ ...req, model: fallback }, s, opts.signal);
+      meterLlm(r.provider, fallback, inChars, out.length);
+      return out;
+    } catch (e) { if (opts.signal?.aborted || !missing(e)) throw e; }
   }
   throw lastErr;
 }
 
 export async function* streamTask(s: Settings, task: TaskId, system: string, messages: Msg[], signal?: AbortSignal, opts: { cheap?: boolean } = {}): AsyncGenerator<string> {
   const r = resolved(s, task);
-  const model = opts.cheap ? resolveModel(s, r.provider, "tier:small") : r.model;
-  let out = 0;
-  try {
-    for await (const c of stream({ provider: r.provider, model, system, messages, params: r.params, timeoutMs: r.timeoutMs }, s, signal)) {
-      out += c.length;
-      yield c;
+  let model = opts.cheap ? resolveModel(s, r.provider, "tier:small") : r.model, next: string[] | null = null;
+  for (;;) {
+    let out = 0;
+    try {
+      for await (const c of stream({ provider: r.provider, model, system, messages, params: r.params, timeoutMs: r.timeoutMs }, s, signal)) {
+        out += c.length;
+        yield c;
+      }
+      return;
+    } catch (e) {
+      next ??= backups(s, r.provider, model, e);
+      if (out || signal?.aborted || !missing(e) || !next.length) throw e;
+      model = next.shift()!;
+    } finally {
+      if (out) meterLlm(r.provider, model, charsOf(system, messages), out);
     }
-  } finally {
-    meterLlm(r.provider, model, charsOf(system, messages), out);
   }
 }
