@@ -5,7 +5,7 @@ import { applyTidy, planTidy, undoTidy } from "../career/consolidate.ts";
 import { newestFirst } from "../career/order.ts";
 import { readTidy, tidyInput } from "../career/tidy.ts";
 import { clip, LIMITS, seedFromFacts } from "./curate.ts";
-import { asText, curate } from "./curator.ts";
+import { asText, curate, oneEach, shortLabel } from "./curator.ts";
 import { profileUpdates } from "./model.ts";
 
 let n = 0; const f = (section: Fact["section"], data: unknown, extra: Partial<Fact> = {}): Fact => ({ id: `f${++n}`, section, key: "k", data: data as never, source: "resume", status: "active", created: n, updated: n, ...extra });
@@ -52,4 +52,10 @@ test("AI writer: invented numbers are refused, the judge asks for a second go, a
   const r = await curate(FACTS, async (task, _s, user) => { seen.push(task); if (task === "portfolio.judge") return JSON.stringify({ score: judged++ ? 92 : 60, fixes: ["Say what you build."] }); if (user.includes("WHAT TO FIX")) assert.match(user, /777/); return user.includes("WHAT TO FIX") ? draft("I build pipelines that carry 40 million parcels a day.", "Cut API response times by 98%.", user) : draft("I serve 777 million people.", "Won 555 awards.", user); });
   assert.deepEqual(seen, ["portfolio.curate", "portfolio.judge", "portfolio.curate", "portfolio.judge"]); assert.equal(r.score, 92);
   const t = asText(r.content); assert.ok(!/777|555|Rust/.test(t)); assert.match(t, /40 million/); assert.deepEqual(r.content.sections.find((s) => s.kind === "experience")!.items.map((i) => i.subtitle), ["Acme", "Globex"]);
+});
+
+test("tags come once and a number's label keeps whole words", () => {
+  assert.deepEqual(oneEach(["JavaScript", "Next.js", "Javascript", "Next.js 16", "OpenAPI", "OpenAPI 3.1", "C", "C++"]), ["JavaScript", "Next.js", "OpenAPI", "C", "C++"]);
+  assert.equal(shortLabel("Microservices architected and owned"), "microservices architected");
+  assert.equal(shortLabel("API response time reduction"), "API response time reduction");
 });

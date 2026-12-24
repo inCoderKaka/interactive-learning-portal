@@ -164,7 +164,8 @@ export function PortfolioEditor({ id }: { id: string }) {
     return () => window.removeEventListener("beforeunload", h);
   }, [dirty]);
 
-  const [tab, setTab] = useState<"content" | "design" | "ai">("content");
+  const [tab, setTab] = useState<"content" | "design" | "ai">("content"), side = useRef<HTMLDivElement>(null);
+  useEffect(() => { side.current?.scrollTo(0, 0); }, [tab]); // each tab starts at its top
   const [folded, setFolded] = useState<Set<string>>(new Set());
   const fold = useCallback((sid: string) => setFolded((f) => { const n = new Set(f); if (n.has(sid)) n.delete(sid); else n.add(sid); return n; }), []);
   const [device, setDevice] = useState<"desktop" | "phone">(() => (typeof window !== "undefined" && window.innerWidth < 640 ? "phone" : "desktop"));
@@ -257,7 +258,7 @@ export function PortfolioEditor({ id }: { id: string }) {
         <aside className="w-full shrink-0 p-3 lg:w-[412px] lg:pl-0">
           <div className="sticky top-[8.5rem] flex max-h-[calc(100dvh-10rem)] flex-col overflow-hidden rounded-2xl border border-line bg-panel">
             <div className="flex gap-1 border-b border-line px-3 pt-2">{([["content", "Content"], ["design", "Design"], ["ai", "Ask AI"]] as const).map(([t, l]) => <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={cn("rounded-t-lg px-3 py-1.5 text-[13px]", tab === t ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{l}{t === "content" && ideas.list.length > 0 && <span className="ml-1.5 rounded-md bg-accent/10 px-1.5 text-[11px] font-semibold tabular-nums text-accent">{ideas.list.length}</span>}</button>)}</div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-3 pb-20">{/* room at the end for the notes button that floats over this corner */}
+            <div ref={side} className="min-h-0 flex-1 overflow-y-auto p-3 pb-20">{/* room at the end for the notes button that floats over this corner */}
               {tab === "content" && <ContentPanel c={effective ?? draft} set={set} ideas={ideas}
                 onAddSource={() => openPanel("Add from a document or text", <AddSourcePanel current={draft} onApply={set} />)}
                 onStats={() => openPanel("Proof in numbers", <StatsPanel current={draft} onApply={set} />, false)}

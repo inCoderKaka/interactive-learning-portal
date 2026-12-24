@@ -128,7 +128,7 @@ export type BasicAsk = "headline" | "summary" | "openTo";
 const BASIC_ASK: Record<BasicAsk, string> = {
   headline: `HEADLINE: one line under their name, at most 90 characters. Role and level first, then what they are known for, then one result with a number if the record has a strong one. No pipes-and-buzzwords list, no "passionate", no "aspiring".`,
   summary: `SUMMARY: 3 to 4 sentences, 55 to 90 words, first person without starting every sentence with "I". First what they do now and at what scale, then the two or three strongest results with their numbers, then what they build or care about next. No adjectives about themselves.`,
-  openTo: `OPEN TO: one line, at most 110 characters: the roles and the kind of work their experience fits. Mention a place or notice period only if it is in the record. Do not invent wishes: choose from what they have really done.`,
+  openTo: `OPEN TO: one line, at most 110 characters, that tells a recruiter what to send them: the roles they fit, then the field or kind of team, then the place ("Backend and full-stack roles in data platforms or AI tooling, Bengaluru"). No achievements and no numbers here: those belong in the headline and summary. Mention a place or notice period only if it is in the record. Do not invent wishes: choose from what they have really done.`,
 };
 /** Three versions of one line about you, from your own details (req9). Any number that isn't in the details drops the version. */
 export async function suggestBasic(s: Settings, field: BasicAsk, facts: Fact[], signal?: AbortSignal): Promise<string[]> {
