@@ -43,6 +43,7 @@ export function Details() {
   const ready = useFacts((s) => s.ready);
   const write = useFacts((s) => s.write);
   const imports = useMemo(() => importsOf(facts), [facts]);
+  const [allImports, setAllImports] = useState(false);
   const anything = useMemo(() => Object.values(facts).some((f) => f.status === "active"), [facts]);
 
   return (
@@ -68,13 +69,14 @@ export function Details() {
         </div>
         {imports.length > 0 && (
           <div className="flex flex-wrap gap-2">
-            {imports.slice(0, 6).map((g) => (
+            {(allImports ? imports : imports.slice(0, 6)).map((g) => (
               <span key={g.ref} className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-[12px] text-mute">
                 <Upload size={12} />{g.label} · {g.active} item{g.active === 1 ? "" : "s"} · {ago(g.at)}
                 <SureButton icon={<Undo2 size={12} />} sure={g.ref.startsWith("tidy:") ? "Press again to split them back up" : `Press again to take out ${g.active} item${g.active === 1 ? "" : "s"}`} className="inline-flex items-center gap-1 rounded-md px-1 text-faint hover:text-text"
                   onClick={() => write((g.ref.startsWith("tidy:") ? undoTidy : undoImport)(Object.values(facts), g.ref))}>Undo</SureButton>
               </span>
             ))}
+            {imports.length > 6 && <button onClick={() => setAllImports(!allImports)} className="rounded-full border border-line bg-panel px-3 py-1 text-[12px] text-mute hover:text-text">{allImports ? "Show fewer" : `Show ${imports.length - 6} more`}</button>}
           </div>
         )}
       </section>

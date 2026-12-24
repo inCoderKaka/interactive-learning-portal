@@ -13,7 +13,7 @@ export interface TidyDrop { fact: Fact; why: string }
 export interface Tidy { groups: TidyGroup[]; drops: TidyDrop[] }
 
 /** Words that describe any engineer's day, not a skill someone would look for. */
-const EMPTY_SKILL = /^(software (testing|development|engineering)|product development|agile( development| methodolog(y|ies)|\/scrum)?|scrum|jira|confluence|jupyter( notebook)?|vs ?code|intellij( idea)?|eclipse|ms office|microsoft office|communication|team ?work|leadership|problem solving|debugging|performance optimi[sz]ation|programming|coding|others?|tools)$/i;
+export const EMPTY_SKILL = /^(software (testing|development|engineering)|product development|agile( development| methodolog(y|ies)|\/scrum)?|scrum|jira|confluence|jupyter( notebook)?|vs ?code|intellij( idea)?|eclipse|ms office|microsoft office|communication|team ?work|leadership|problem solving|debugging|performance optimi[sz]ation|programming|coding|others?|tools)$/i;
 
 const words = (s: string) => normText(s).split(" ").filter((w) => w && !/^(and|the|of|with|apache|based|a|an|using)$/.test(w));
 /** "Kafka" and "Apache Kafka", "LangGraph" and "LangGraph agentic workflows": the shorter name is already in the longer. */

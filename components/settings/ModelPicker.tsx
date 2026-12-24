@@ -35,7 +35,7 @@ export function ModelPicker({ value, onChange, provider, filter, extra = [], pla
   useEffect(() => { if (!open) return; const out = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node) && !pop.current?.contains(e.target as Node)) hide(); }; addEventListener("pointerdown", out); return () => removeEventListener("pointerdown", out); }, [open]);
   useEffect(() => { if (open) pop.current?.querySelector('[data-on="true"]')?.scrollIntoView({ block: "nearest" }); }, [on, open]);
 
-  return (
+  return (<>
     <div ref={box} className="relative">
       <input ref={input} className={cn(className, "pr-9")} role="combobox" aria-label={label} aria-expanded={open} aria-controls={id} aria-autocomplete="list" aria-activedescendant={open && on >= 0 ? `${id}-${on}` : undefined} autoComplete="off" spellCheck={false}
         value={typed ?? value} placeholder={placeholder} onFocus={(e) => { e.target.select(); show(); }} onClick={show}
@@ -56,7 +56,7 @@ export function ModelPicker({ value, onChange, provider, filter, extra = [], pla
           {ready && !busy && <button type="button" tabIndex={-1} onClick={() => void load(true)} className="mt-1 flex w-full items-center gap-2 border-t border-line px-2.5 pb-1 pt-2 text-left text-[12px] text-mute hover:text-text"><RefreshCw size={12} />Load the list again</button>}
         </div>
       )}
-      {unknown && <p role="status" className="mt-1.5 text-[12.5px] text-warn">Your key has no model called {value}, so a small one that works is used instead. Pick one from the list.</p>}
     </div>
-  );
+    {unknown && <p role="status" className="mt-1.5 text-[12.5px] text-warn">Your key has no model called {value}, so a small one that works is used instead. Pick one from the list.</p>}
+  </>);
 }
