@@ -10,7 +10,7 @@ import { cn } from "@/components/ui";
 export interface ModelOption { id: string; hint?: string }
 const seen = new Map<string, string[]>();
 
-export function ModelPicker({ value, onChange, provider, filter, extra = [], placeholder, className, label }: { value: string; onChange: (v: string) => void; provider: Provider; filter?: "realtime"; extra?: ModelOption[]; placeholder?: string; className?: string; label: string }) {
+export function ModelPicker({ value, onChange, provider, filter, extra = [], placeholder, className, label, check }: { value: string; onChange: (v: string) => void; provider: Provider; filter?: "realtime"; extra?: ModelOption[]; placeholder?: string; className?: string; label: string; /** look the name up at once, and say so if the provider does not have it */ check?: boolean }) {
   const settings = useStore((s) => s.settings), ready = providerReady(settings, provider), key = `${provider}:${filter ?? ""}:${provider === "local" ? settings.localUrl : ""}`;
   const [open, setOpen] = useState(false), [typed, setTyped] = useState<string | null>(null), [on, setOn] = useState(-1), [got, setGot] = useState<{ key: string; list: string[]; err?: string; busy?: boolean }>({ key: "", list: [] });
   const id = useId(), box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), pop = useRef<HTMLDivElement>(null);
@@ -22,6 +22,9 @@ export function ModelPicker({ value, onChange, provider, filter, extra = [], pla
   const all: ModelOption[] = [...extra, ...list.filter((m) => !extra.some((x) => x.id === m)).map((m) => ({ id: m }))], q = typed?.trim().toLowerCase() ?? "", shown = q ? all.filter((m) => m.id.toLowerCase().includes(q)) : all;
   const show = () => { if (!open) { setOpen(true); setOn(-1); } void load(); }, hide = () => { setOpen(false); setTyped(null); };
   const pick = (m: string) => { onChange(m); hide(); };
+
+  useEffect(() => { if (check) void load(); }, [check, key, ready]); // eslint-disable-line react-hooks/exhaustive-deps -- once per provider
+  const unknown = check && !open && !!value && list.length > 0 && !list.includes(value);
 
   // in the top layer, so no card around it can cut it off
   useLayoutEffect(() => {
@@ -53,6 +56,7 @@ export function ModelPicker({ value, onChange, provider, filter, extra = [], pla
           {ready && !busy && <button type="button" tabIndex={-1} onClick={() => void load(true)} className="mt-1 flex w-full items-center gap-2 border-t border-line px-2.5 pb-1 pt-2 text-left text-[12px] text-mute hover:text-text"><RefreshCw size={12} />Load the list again</button>}
         </div>
       )}
+      {unknown && <p role="status" className="mt-1.5 text-[12.5px] text-warn">Your key has no model called {value}, so a small one that works is used instead. Pick one from the list.</p>}
     </div>
   );
 }

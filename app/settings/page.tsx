@@ -73,7 +73,7 @@ function AiKey() {
             <span className="mt-1 block text-[11.5px] text-faint">{prov.keyHint}</span>
           </label>
           <div className="block text-[13px] text-mute">Model
-            <ModelPicker key={prov.id} label="Model" provider={prov.id} className={cn(input, "mt-1.5 font-mono")} value={settings[prov.modelField]} onChange={(v) => setSettings({ [prov.modelField]: v } as Partial<Settings>)} placeholder={settings.provider === "local" ? "Open to pick one" : ""} />
+            <ModelPicker key={prov.id} check={prov.id !== "local"} label="Model" provider={prov.id} className={cn(input, "mt-1.5 font-mono")} value={settings[prov.modelField]} onChange={(v) => setSettings({ [prov.modelField]: v } as Partial<Settings>)} placeholder={settings.provider === "local" ? "Open to pick one" : ""} />
             <span className="mt-1 block text-[11.5px] text-faint">Stronger models catch more bugs; fast ones are fine for hints.</span>
           </div>
         </div>

@@ -190,5 +190,5 @@ export function Cover({ it, accent }: { it: PItem; accent: string }) {
   // a quiet generated cover: soft duotone from the accent and a hue from the title, a faint grid, the name and stack
   const h = hue(it.title);
   const bg = `radial-gradient(90% 120% at 100% 0%, color-mix(in oklab, ${accent} 26%, var(--soft)) 0%, transparent 70%), linear-gradient(160deg, color-mix(in oklab, hsl(${h} 40% 55%) 14%, var(--soft)), var(--soft))`;
-  return <div className="pf-cover"><div className="pf-cover-gen" style={{ background: bg }}><em>{it.tags.slice(0, 3).join(" · ")}</em><span>{soft(it.title)}</span></div></div>;
+  return <div className="pf-cover"><div className="pf-cover-gen" style={{ background: bg }}><em>{it.tags.slice(0, 3).join(" · ")}</em><span style={{ "--n": Math.max(6, ...it.title.split(/\s+|(?<=[a-z])(?=[A-Z])|(?<=[-_/])/).map((w) => w.length)) } as React.CSSProperties}>{soft(it.title)}</span></div></div>;
 }
