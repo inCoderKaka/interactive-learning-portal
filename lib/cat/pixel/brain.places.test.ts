@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Brain, type PixelMove } from "./brain.ts";
 import { SPRITES } from "./sheet.ts";
-import { room, way, type Place, type Touch, type World } from "./world.ts";
+import { room, spring, way, type Place, type Touch, type World } from "./world.ts";
 
 const rng = (a: number) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const DT = 1000 / 60, H = 560;
@@ -28,7 +28,7 @@ function middle(b: Brain) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (c
 
 test("what's in reach: a jump, a jump with a pull-up, a climb, a hop across, a drop", () => {
   const p = (y: number, x0 = 0, foot?: number): Place => ({ id: "p", kind: "ledge", x0, x1: x0 + 100, y, foot });
-  assert.equal(way(0, 100, 0, p(100)), "up"); assert.equal(way(0, 100, 0, p(180)), "grab"); assert.equal(way(0, 100, 0, p(300)), null); assert.equal(way(0, 100, 0, p(300, 0, 20)), "climb");
+  assert.equal(way(0, 100, 0, p(100)), "up"); assert.equal(way(0, 100, 0, p(180)), "grab"); assert.equal(way(0, 100, 0, p(300)), null); assert.equal(way(0, 100, 0, p(250)), null); assert.equal(way(0, 100, 0, p(250), 1, spring(900)), "grab", "on a tall screen"); assert.equal(way(0, 100, 0, p(700, 0, 170)), "climb"); assert.equal(way(0, 100, 0, p(300, 0, 20)), "climb");
   assert.equal(way(0, 100, 0, p(10, 180)), "across"); assert.equal(way(0, 100, 0, p(10, 400)), null); assert.equal(way(0, 100, 200, p(60, 120)), "down"); assert.equal(way(0, 100, 0, p(300), 0.3), "up");
   assert.deepEqual(room({ ...p(0), x1: 30 }), [15, 15], "a small thing is a single spot");
 });
@@ -78,6 +78,16 @@ test("a long way down it reaches for the ground, whatever it was in the middle o
     w.drop("tall"); far++; let air = false; for (let t = 0; t < 1500; t += DT) { b.tick(DT, null); if (b.posture === "air" && b.base > 0) air = true; } if (air) reached++;
   }
   assert.ok(far > 20, `${far}`); assert.ok(reached >= far - 1, `${reached} of ${far}`);
+});
+
+test("up on something, a cursor teasing it on the floor brings it down to hunt; one far above doesn't", () => {
+  let came = 0, all = 0;
+  for (let s = 1; s <= 30; s++) for (const y of [20, 400]) {
+    const w = page([PAGE[0]]), b = new Brain(1000, { rand: rng(s), world: w, x: 300 }); b.play("climb"); for (let t = 0; t < 60_000 && !b.on; t += DT) b.tick(DT, null); for (let t = 0; t < 4000; t += DT) b.tick(DT, null); if (!b.on) continue;
+    let hunted = false; for (let t = 0; t < 14_000; t += DT) { b.tick(DT, { x: 440 + Math.sin(t / 110) * 40, y }); if ((b as unknown as { kind: string }).kind === "hunt" && !b.on) hunted = true; }
+    if (y === 400) assert.ok(!hunted, "high up it's no mouse"); else { all++; if (hunted) came++; }
+  }
+  assert.ok(all > 20 && came >= all * 0.8, `${came} of ${all}`);
 });
 
 test("scrolled out of sight it comes back on foot, and a click up there sends it down", () => {

@@ -44,5 +44,7 @@ The cat gets on things: `lib/cat/pixel/world.ts` says what it can reach, `brain.
 | Journey | The cards along the way |
 | Column, editorial, split | The tops of headings and big numbers |
 
-[E] estimates, not measurements: how high it jumps (1.9 m, 2.4 m with a pull-up), how fast it climbs, the low gravity among
+A cursor teasing it on the floor for a second or two brings it down to hunt.
+
+[E] estimates, not measurements: how high it jumps (1.9 m, 2.4 m with a pull-up, and up to 1.4 times that on tall screens), how fast it climbs, the low gravity among
 the planets (0.3 g), how often it climbs, and how long it stays.

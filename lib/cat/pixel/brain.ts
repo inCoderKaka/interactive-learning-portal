@@ -17,7 +17,7 @@ import { PIXEL_BEHAVIOURS, type PixelBehaviour } from "./kinds.ts";
 import { draw, pace, REAL, type Spread } from "./real.ts";
 import { SHEET } from "./sheet.ts";
 import { Tail, type TailMood } from "./tail.ts";
-import { room, way, type Place, type Touch, type Way, type World } from "./world.ts";
+import { room, spring, way, type Place, type Touch, type Way, type World } from "./world.ts";
 
 export type AnimName = keyof typeof SHEET.anims;
 type Loop = "walk" | "trot" | "stalk" | "run" | "stand" | "pitch";
@@ -110,7 +110,7 @@ export class Brain {
   // the tail's own small life
   private flickAt = 4000; private flickTill = 0; private mood: TailMood = { pose: "level" }; private turning: number | null = null; private lastX: number; private lastLift = 0; private vel = [0, 0];
   // the cursor
-  private ptr: Pointer | null = null; private ptrMoved = -1e9; private stroke = 0; private rushed = 0; private strokeAt = 0;
+  private ptr: Pointer | null = null; private ptrMoved = -1e9; private stroke = 0; private rushed = 0; private tease = 0; private strokeAt = 0;
   private boredUntil = 2500; private purring = false;
   // getting about on things: whether a script has it in the air, a fall when its ground is gone, how long it has been near the top
   private flying = false; /** how far the tail may hang below its paws */ slack = 0; private falling: { v: number } | null = null; private high = 0; private stays = 0; private been: string[] = []; private climbAt = 9000;
@@ -190,6 +190,9 @@ export class Brain {
     if (this.kind === "pet" || this.next) return;
     const calm = this.posture === "sit" || this.posture === "lie" || this.posture === "stand";
     if (this.stroke > 90 && calm && this.kind !== "react") { this.stroke = 0; this.next = { run: () => this.petted(), kind: "pet" }; return; }
+    // up on something, it lets a cursor on the floor go for a second or two, then it can't
+    if (this.on && !over && moved > 1.5 && ptr.y + this.base - (this.world?.floor() ?? 0) < ZONE) this.tease += Math.min(dt, 50); else this.tease = Math.max(0, this.tease - dt * 0.25);
+    if (this.tease > 900 && this.kind === "idle" && !this.falling && this.clock > this.boredUntil) { this.tease = 0; this.next = { run: () => this.after(), kind: "hunt" }; return; }
     // a cursor moving about near the floor is a mouse
     if (this.kind === "idle" && !over && !this.falling && this.clock > this.boredUntil && ptr.y < ZONE && (!this.on || (ptr.y > -8 && ptr.x > this.on.x0 - 40 && ptr.x < this.on.x1 + 40)) && this.clock - this.ptrMoved < 120 && moved > 1.5 && this.posture !== "sleep") this.next = { run: () => this.hunt(), kind: "hunt" };
   }
@@ -678,6 +681,11 @@ export class Brain {
     yield this.rest(900, { look: "v" });
   }
 
+  /** Down from what it's on, after a cursor on the floor. */
+  private *after(): Script {
+    this.say("climb"); this.earAt = this.clock; this.puff("alert", 34, 66, 0, 4, 850); if (this.posture === "sit" || this.posture === "stand") yield this.rest(450 + this.rand() * 500);
+    yield* this.down(); this.climbAt = this.clock + 12_000; if (this.ptr && this.ptr.y < ZONE && this.fresh(3000)) yield* this.hunt(); else yield this.rest(1200 + this.rand() * 900);
+  }
   /** The hunt: it notices the cursor, watches it, closes in, creeps, wiggles, pounces and bats at it, all in silence. */
   private *hunt(): Script {
     this.say("pounce");
@@ -789,7 +797,7 @@ export class Brain {
   private choices(): { p: Place; how: Way }[] {
     const w = this.world; if (!w) return [];
     const top = w.height() - 66, floor = w.floor(), g = w.g ?? 1, o: { p: Place; how: Way }[] = [];
-    for (const p of w.places()) { if (p.id === this.on?.id || p.y > top || p.y < floor + (p.kind === "door" ? 5 : 24)) continue; const how = way(this.lo, this.hi, this.base, p, g); if (how) o.push({ p, how }); }
+    for (const p of w.places()) { if (p.id === this.on?.id || p.y > top || p.y < floor + (p.kind === "door" ? 5 : 24)) continue; const how = way(this.lo, this.hi, this.base, p, g, spring(w.height())); if (how) o.push({ p, how }); }
     const fresh = o.filter(({ p }) => !this.been.includes(p.id)); return fresh.length ? fresh : o;
   }
   /** Onto something, and settles there. */
@@ -810,7 +818,7 @@ export class Brain {
   /** Works out the jump: walks to where it starts, sizes it up, wiggles, goes. Answers whether it got there. */
   private *goTo(p0: Place): Generator<Step, boolean, void> {
     const w = this.world!, r = this.rand, now = () => w.at(p0.id), g = w.g ?? 1;
-    let how = way(this.lo, this.hi, this.base, p0, g); if (!how) return false;
+    let how = way(this.lo, this.hi, this.base, p0, g, spring(w.height())); if (!how) return false;
     let [a, b] = room(p0), dy = p0.y - this.base;
     // where to land: not far from where it is, and a little in from the edge
     const near = clamp(this.x, a, b), into = b - a > 60 ? 14 + r() * Math.min(60, (b - a) / 3) : 0, side = near > this.x ? 1 : near < this.x ? -1 : (a + b) / 2 >= this.x ? 1 : -1;
@@ -829,7 +837,7 @@ export class Brain {
     yield* this.toStand(); 
     if (Math.abs(dy) > 105 && r() < 0.6) { yield this.ready(); yield this.frames("sink"); yield this.rest(260 + r() * 260); yield this.frames("rise"); yield this.rest(500 + r() * 500, { look: up ? "u" : "f" }); }
     // the page may have moved meanwhile
-    const q = now(); if (!q || q.y < w.floor() + 4 || !(how = way(this.lo, this.hi, this.base, q, g)) || Math.abs(at().x - this.x) > 170 / g) return false;
+    const q = now(); if (!q || q.y < w.floor() + 4 || !(how = way(this.lo, this.hi, this.base, q, g, spring(w.height()))) || Math.abs(at().x - this.x) > 170 / g) return false;
     dy = q.y - this.base; [a, b] = room(q);
     if (how === "down" && !q.clip) { yield* this.lean(false); yield* this.drop(q.id, at, "nose"); return true; }
     yield this.ready(); this.carry({ pose: "low", hz: 2.2, amp: 28, tip: true }); yield this.frames("sink"); yield this.frames("crouch");
