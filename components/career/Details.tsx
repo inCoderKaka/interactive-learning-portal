@@ -7,6 +7,10 @@ import { BookUser, Clipboard, FileArchive, FileText, FolderGit2, Globe, IdCard, 
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { careerConfig, SALARY_LABEL, type ImportSource } from "@/lib/career/config";
 import { addFact, editFact, removeFact, undoImport } from "@/lib/career/merge";
+import { undoTidy } from "@/lib/career/consolidate";
+import { strength } from "@/lib/portfolio/curate";
+import { newestFirst } from "@/lib/career/order";
+import { TidyButton } from "./TidyButton";
 import { importsOf, useActive, useFacts } from "@/lib/career/store";
 import { APPLY_HINT, APPLY_LABEL, BASIC_LABEL, dateRange, emptyData, titleOf, type ListSection } from "@/lib/career/forms";
 import { APPLY_FIELDS, BASIC_FIELDS, SECTION_LABEL, SOURCE_LABEL, type Fact, type FieldData, type SectionData } from "@/lib/career/types";
@@ -41,8 +45,9 @@ export function Details() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="display text-lg font-semibold">Import</h2>
-            <p className="text-[13px] text-mute">Read your details from what you already have. You review every item before it is saved.</p>
+            <p className="text-[13px] text-mute">Read your details from what you already have. You review every item before it is saved, and the same thing found in two places is kept once.</p>
           </div>
+          {anything && <TidyButton />}
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
           {cfg.importSources.map((s) => {
@@ -61,7 +66,7 @@ export function Details() {
               <span key={g.ref} className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-[12px] text-mute">
                 <Upload size={12} />{g.label} · {g.active} item{g.active === 1 ? "" : "s"} · {ago(g.at)}
                 <button title="Undo this import: removes what it added and brings back what it replaced" className="inline-flex items-center gap-1 text-faint hover:text-text"
-                  onClick={() => { if (confirm(`Undo the import from ${g.label}? It removes the ${g.active} item(s) it added and brings back anything it replaced.`)) write(undoImport(Object.values(facts), g.ref)); }}>
+                  onClick={() => { if (confirm(g.ref.startsWith("tidy:") ? "Undo this tidy? Everything it combined comes back as it was." : `Undo the import from ${g.label}? It removes the ${g.active} item(s) it added and brings back anything it replaced.`)) write((g.ref.startsWith("tidy:") ? undoTidy : undoImport)(Object.values(facts), g.ref)); }}>
                   <Undo2 size={12} />Undo
                 </button>
               </span>
@@ -142,6 +147,11 @@ function FieldCard({ section, fields, labels, title, sub }: { section: "basics" 
   );
 }
 
+function Tech({ list = [] }: { list?: string[] }) {
+  if (!list.length) return null;
+  return <div className="mt-1.5 flex flex-wrap gap-1">{list.slice(0, 10).map((t) => <span key={t} className="rounded-md bg-panel2 px-1.5 py-px text-[11.5px] text-mute">{t}</span>)}{list.length > 10 && <span className="px-1 text-[11.5px] text-faint">+{list.length - 10} more</span>}</div>;
+}
+
 function Summary({ section, d }: { section: ListSection; d: SectionData[ListSection] }) {
   const cfg = useCareerConfig();
   const x = d as unknown as Record<string, string & string[]>;
@@ -154,11 +164,11 @@ function Summary({ section, d }: { section: ListSection; d: SectionData[ListSect
         <div className="num text-[12px] text-faint">{dateRange(x.start, x.end, cfg.dateDisplay)}</div>
         {bullets.length > 0 && (
           <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-[13px] text-mute marker:text-faint">
-            {bullets.slice(0, 3).map((b) => <li key={b}>{b}</li>)}
+            {[...bullets].sort((x, y) => strength(y) - strength(x)).slice(0, 3).map((b) => <li key={b}>{b}</li>)}
             {bullets.length > 3 && <li className="list-none text-faint">+{bullets.length - 3} more</li>}
           </ul>
         )}
-        {(x.tech as string[] | undefined)?.length ? <div className="mt-1.5 flex flex-wrap gap-1">{(x.tech as string[]).map((t) => <span key={t} className="rounded-md bg-panel2 px-1.5 py-px text-[11.5px] text-mute">{t}</span>)}</div> : null}
+        <Tech list={x.tech as string[] | undefined} />
       </div>
     );
   }
@@ -167,7 +177,7 @@ function Summary({ section, d }: { section: ListSection; d: SectionData[ListSect
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-2 text-[14.5px] font-medium">{x.name}{x.url && <a href={/^https?:/.test(x.url) ? x.url : `https://${x.url}`} target="_blank" rel="noreferrer" className="truncate text-[12px] font-normal text-faint hover:text-text">{x.url.replace(/^https?:\/\//, "")}</a>}{(d as SectionData["project"]).stars ? <span className="num text-[11.5px] font-normal text-faint">★ {(d as SectionData["project"]).stars}</span> : null}</div>
         {x.description && <div className="text-[13px] text-mute">{x.description}</div>}
-        {(x.tech as string[] | undefined)?.length ? <div className="mt-1.5 flex flex-wrap gap-1">{(x.tech as string[]).map((t) => <span key={t} className="rounded-md bg-panel2 px-1.5 py-px text-[11.5px] text-mute">{t}</span>)}</div> : null}
+        <Tech list={x.tech as string[] | undefined} />
       </div>
     );
   }
@@ -178,7 +188,7 @@ function Summary({ section, d }: { section: ListSection; d: SectionData[ListSect
 }
 
 function ListBlock({ section, sub, hideEmpty }: { section: ListSection; sub?: string; hideEmpty?: boolean }) {
-  const list = useActive(section);
+  const saved = useActive(section), list = useMemo(() => (["experience", "education", "project", "certification", "publication"].includes(section) ? [...saved].sort((a, b) => newestFirst(a.data as object, b.data as object)) : saved), [saved, section]);
   const write = useFacts((s) => s.write);
   const [editing, setEditing] = useState<string | "new" | null>(null);
   if (hideEmpty && !list.length && editing !== "new") return null;

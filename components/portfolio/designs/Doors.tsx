@@ -87,9 +87,9 @@ export default function Doors({ c, footer, embedded, still, dark, onMode }: { c:
     <div className="dr" ref={root} data-open={open ? "" : undefined} data-going={opening ? "" : undefined} data-editing={e ? "" : undefined}>
       <div className="dr-home">
         {onMode && !embedded && <button type="button" className="dr-cord" onClick={onMode} aria-label={dark ? "Switch the light on" : "Switch the light off"}><i /><b /></button>}
-        <header className="dr-hero" data-me={c.theme.person ? "" : undefined}>
+        <header className="dr-hero" data-me="">
           <div className="dr-hi"><h1 style={{ "--n": longest(c.name) } as CSSProperties}><span>Hi, I&rsquo;m</span> <Name c={c} /></h1>{e ? <Headline c={c} className="dr-role" /> : roles.length > 0 && <div className="dr-role"><span>{/^[aeiou]/i.test(roles[0]) && roles.length === 1 ? "I am an" : "I am a"}</span><Calendar roles={roles} still={still} /></div>}<Pitch c={c} /><Socials c={c} /></div>
-          <Stats c={c} />{c.theme.person && <div className="dr-me" aria-hidden><Person look={personOf(c.theme.person)} accent="var(--accent)" wave /></div>}
+          <Stats c={c} /><div className="dr-me" aria-hidden><Person look={personOf(c.theme.person)} accent="var(--accent)" wave /></div>
         </header>
         {about.map((s) => <section key={s.id} id={a(s.id)} className={`dr-about${s.hidden ? " pf-ed-hidden" : ""}`}><SecTitle s={s} as="h2" className="dr-h" /><Body s={s} /></section>)}
         {rooms.length > 0 && !e && <nav className="dr-hall" aria-label="Sections"><h2>Pick a door</h2><div className="dr-doors">{rooms.map((s, i) => <Door key={s.id} s={s} k={i} href={`#${a(s.id)}`} state={opening === s.id ? "opening" : undefined} onOpen={(x) => { x.preventDefault(); if (!opening) enter(s.id, x.currentTarget); }} />)}</div></nav>}

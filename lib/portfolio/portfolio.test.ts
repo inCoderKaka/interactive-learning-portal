@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyBaseChanges, baseChanges, countItems, dateRange, diffContent, normalize, profileUpdates, applyProfileUpdates, seedFromFacts } from "./model.ts";
+import { applyBaseChanges, baseChanges, countItems, dateRange, diffContent, normalize, profileUpdates, applyProfileUpdates } from "./model.ts";
+import { seedFromFacts } from "./curate.ts";
 import { around, dig, flag, H, MINES, newField, W } from "./mines.ts";
 import { hello, lineFor } from "./hello.ts";
 import { stopsOf } from "./climb.ts";
@@ -18,7 +19,7 @@ const FACTS = [
 ];
 
 test("seed builds sections from facts, newest job first, skills grouped, stats", () => {
-  const c = seedFromFacts(FACTS, { years: 7.6 });
+  const c = seedFromFacts(FACTS, { now: new Date(2026, 11, 1) });
   assert.equal(c.name, "Asha Rao");
   assert.deepEqual(c.sections.map((s) => s.kind), ["about", "experience", "projects", "skills"]);
   assert.equal(c.sections[1].items[0].subtitle, "Razorpay");

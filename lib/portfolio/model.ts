@@ -62,6 +62,8 @@ export interface PortfolioContent {
   sections: PSection[];
   stats: { label: string; value: string }[]; // custom proof strip (P12 adds AI grouping later)
   theme: PTheme;
+  /** the profile facts there were when it was written: what was left out on purpose is not offered again as new */
+  known?: string[];
 }
 
 export const DEFAULT_ACCENT = "#3d63dd";
@@ -80,10 +82,9 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
   education: "Education", certifications: "Certifications", links: "Elsewhere", custom: "Section",
 };
 
-const active = (fs: Fact[]) => fs.filter((f) => f.status === "active");
-const field = (fs: Fact[], s: "basics" | "apply", n: string) => (active(fs).find((f) => f.section === s && (f.data as { field: string }).field === n)?.data as { value: string } | undefined)?.value ?? "";
-const firstSentence = (s: string | undefined) => { const t = (s ?? "").trim(); const m = t.match(/^(.{20,200}?[.!?])(\s|$)/); return m ? m[1] : t.slice(0, 200); };
-const monthKey = (s: string | undefined) => { const n = normDate(s); return n === "present" ? "9999-99" : n || "0000"; };
+export const active = (fs: Fact[]) => fs.filter((f) => f.status === "active");
+export const field = (fs: Fact[], s: "basics" | "apply", n: string) => (active(fs).find((f) => f.section === s && (f.data as { field: string }).field === n)?.data as { value: string } | undefined)?.value ?? "";
+export const firstSentence = (s: string | undefined) => { const t = (s ?? "").trim(); const m = t.match(/^(.{20,200}?[.!?])(\s|$)/); return m ? m[1] : t.slice(0, 200); };
 
 /** Turn one fact into a portfolio item (the link back to the fact is kept). */
 export function itemFromFact(f: Fact): PItem | null {
@@ -100,52 +101,12 @@ export function itemFromFact(f: Fact): PItem | null {
   }
 }
 
-const sec = (kind: SectionKind, items: PItem[], title = SECTION_TITLE[kind]): PSection => ({ id: pid("s"), kind, title, items, subsections: [] });
-
-/** A first portfolio built from your profile facts (no AI). Empty sections are left out. */
-export function seedFromFacts(facts: Fact[], o: { name?: string; years?: number } = {}): PortfolioContent {
-  const act = active(facts);
-  const by = (s: Fact["section"]) => act.filter((f) => f.section === s).map(itemFromFact).filter((x): x is PItem => !!x);
-  const exp = by("experience").sort((a, b) => monthKey(b.start).localeCompare(monthKey(a.start)));
-  const projects = by("project").sort((a, b) => Number(b.value?.replace(/\D/g, "") || 0) - Number(a.value?.replace(/\D/g, "") || 0));
-  const skills = by("skill");
-  const summary = field(facts, "basics", "summary");
-  const links = by("link");
-  const sections: PSection[] = [];
-  if (summary) sections.push(sec("about", [{ id: pid("i"), kind: "text", title: "", description: summary, tags: [], bullets: [] }]));
-  if (exp.length) sections.push(sec("experience", exp));
-  if (projects.length) sections.push(sec("projects", projects));
-  if (skills.length) {
-    // group skills by their category; uncategorised ones go in one group
-    const groups = new Map<string, PItem[]>();
-    for (const s of skills) { const g = s.subtitle?.trim() || "Core"; groups.set(g, [...(groups.get(g) ?? []), s]); }
-    const skillSec = sec("skills", []);
-    skillSec.subsections = [...groups].map(([g, items]) => ({ ...sec("custom", items, g) }));
-    if (skillSec.subsections.length === 1) { skillSec.items = skillSec.subsections[0].items; skillSec.subsections = []; }
-    sections.push(skillSec);
-  }
-  const edu = by("education"); if (edu.length) sections.push(sec("education", edu));
-  const certs = by("certification"); if (certs.length) sections.push(sec("certifications", certs));
-  const ach = by("achievement"); if (ach.length) sections.push(sec("custom", ach, "Recognition"));
-  const stats: PortfolioContent["stats"] = [];
-  if (o.years && o.years >= 1) stats.push({ label: "years building software", value: `${Math.floor(o.years)}+` });
-  const orgs = new Set(exp.map((e) => e.subtitle)).size; if (orgs > 1) stats.push({ label: "companies", value: String(orgs) });
-  if (projects.length) stats.push({ label: "projects shipped", value: String(projects.length) });
-  const stars = projects.reduce((n, p) => n + Number(p.value?.replace(/\D/g, "") || 0), 0); if (stars > 0) stats.push({ label: "GitHub stars", value: stars >= 1000 ? `${(stars / 1000).toFixed(1)}k` : String(stars) });
-  return {
-    name: field(facts, "basics", "name") || o.name || "Your name",
-    headline: field(facts, "basics", "headline") || (exp[0] ? `${exp[0].title} at ${exp[0].subtitle}` : ""),
-    pitch: firstSentence(summary) || "",
-    location: field(facts, "basics", "location") || undefined,
-    email: field(facts, "basics", "email") || undefined,
-    socials: links.map((l) => ({ label: l.title, url: l.url! })).slice(0, 6),
-    sections, stats: stats.slice(0, 4), theme: defaultTheme(),
-  };
-}
+export const sec = (kind: SectionKind, items: PItem[], title = SECTION_TITLE[kind]): PSection => ({ id: pid("s"), kind, title, items, subsections: [] });
 
 // ---- "updates from your profile" (P1, better than personal-assistant) ----
 export interface FactUpdate { itemId: string; sectionTitle: string; title: string; kind: "changed" | "removed"; next?: PItem }
-const PROFILE_FIELDS: (keyof PItem)[] = ["title", "subtitle", "start", "end", "url", "tags", "bullets", "level"];
+
+const PLAIN = ["title", "subtitle", "start", "end", "url", "level"] as const;
 
 /** Items whose fact changed (or was removed) since the item was made. New facts are offered separately. */
 export function profileUpdates(c: PortfolioContent, facts: Fact[]): { updates: FactUpdate[]; added: Fact[] } {
@@ -160,13 +121,19 @@ export function profileUpdates(c: PortfolioContent, facts: Fact[]): { updates: F
       let f = byId.get(it.factId);
       while (f && f.status === "superseded" && f.supersededBy) { used.add(f.id); f = byId.get(f.supersededBy); if (f) used.add(f.id); }
       if (!f || f.status === "removed") { updates.push({ itemId: it.id, sectionTitle: s.title, title: it.title, kind: "removed" }); continue; }
-      const next = itemFromFact(f);
-      if (next && PROFILE_FIELDS.some((k) => JSON.stringify(next[k] ?? null) !== JSON.stringify(it[k] ?? null))) updates.push({ itemId: it.id, sectionTitle: s.title, title: it.title, kind: "changed", next: { ...next, id: it.id, factId: f.id, description: it.description, hidden: it.hidden } });
+      // the words here were chosen and shortened on purpose, so only what changed between the two versions of the fact comes over
+      const was = byId.get(it.factId), old = was && was !== f ? itemFromFact(was) : null, now = itemFromFact(f);
+      if (!old || !now) continue;
+      const next: PItem = { ...it, factId: f.id }; let differs = false;
+      for (const k of PLAIN) if (JSON.stringify(old[k] ?? null) !== JSON.stringify(now[k] ?? null) && JSON.stringify(it[k] ?? null) !== JSON.stringify(now[k] ?? null)) { Object.assign(next, { [k]: now[k] }); differs = true; }
+      if (differs) updates.push({ itemId: it.id, sectionTitle: s.title, title: it.title, kind: "changed", next });
     }
     s.subsections.forEach(walk);
   };
   c.sections.forEach(walk);
-  const added = act.filter((f) => ["experience", "project", "skill", "education", "certification"].includes(f.section) && !used.has(f.id));
+  const known = new Set(c.known ?? []);
+  for (const f of facts) { let x: Fact | undefined = f; const was = known.has(f.id); while (was && x?.supersededBy && !known.has(x.supersededBy)) { known.add(x.supersededBy); x = byId.get(x.supersededBy); } }
+  const added = act.filter((f) => !known.has(f.id)).filter((f) => ["experience", "project", "skill", "education", "certification"].includes(f.section) && !used.has(f.id));
   return { updates, added };
 }
 

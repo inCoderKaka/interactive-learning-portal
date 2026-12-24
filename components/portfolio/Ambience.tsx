@@ -10,6 +10,9 @@ export const AMBIENCES: { id: Kind; name: string }[] = [
   { id: "snow", name: "Snow" }, { id: "code-rain", name: "Code rain" }, { id: "solar", name: "Solar system" },
 ];
 
+/** the most a background canvas may hold: about a 4K window */
+const MOST_PIXELS = 8_000_000;
+
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function useCanvas(kind: Kind, dark: boolean, accent: string, still: boolean) {
@@ -20,7 +23,11 @@ function useCanvas(kind: Kind, dark: boolean, accent: string, still: boolean) {
     const ctx = cv.getContext("2d")!;
     let w = 0, h = 0, raf = 0, t0 = performance.now();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const fit = () => { const r = cv.getBoundingClientRect(); w = r.width; h = r.height; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const fit = () => {
+      w = cv.clientWidth; h = cv.clientHeight;
+      const k = Math.min(dpr, Math.sqrt(MOST_PIXELS / Math.max(1, w * h))); // whatever the page does, the canvas stays small enough to redraw
+      cv.width = Math.round(w * k); cv.height = Math.round(h * k); ctx.setTransform(k, 0, 0, k, 0, 0);
+    };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(cv);
     const ink = dark ? "255,255,255" : "20,20,30";
@@ -69,10 +76,11 @@ export function Ambience({ kind, dark, accent, embedded, motion, parallax }: { k
     return () => window.removeEventListener("scroll", on);
   }, [parallax, still, embedded]);
   if (kind === "none") return null;
-  const pos = embedded ? "absolute" : "fixed";
+  // In the editor the page can be 20,000 px tall. A canvas that size (105 megapixels, cleared every frame) froze the whole
+  // tab, so the layer there is one window tall and sticks to the top of the scrolling box instead of filling the page.
   return (
-    <div aria-hidden className="pf-amb" style={{ position: pos, inset: 0, zIndex: 0, pointerEvents: "none", overflow: "hidden" }}>
-      <div ref={layer} style={{ position: "absolute", inset: parallax ? "-20% 0" : 0 }}>
+    <div aria-hidden className="pf-amb" style={{ position: embedded ? "absolute" : "fixed", inset: 0, zIndex: 0, pointerEvents: "none", overflow: embedded ? "clip" : "hidden" }}>
+      <div ref={layer} style={embedded ? { position: "sticky", top: 0, height: "min(100%, 1100px)", overflow: "hidden" } : { position: "absolute", inset: parallax ? "-20% 0" : 0 }}>
         {kind === "mesh" && <div className={`pf-amb-mesh${still ? "" : " moving"}`} style={{ ["--a" as string]: accent, opacity: dark ? 0.5 : 0.38 }} />}
         {kind === "solar" && (
           <div className={`pf-amb-solar${still ? "" : " moving"}`} style={{ ["--a" as string]: accent, opacity: dark ? 0.5 : 0.3 }}>

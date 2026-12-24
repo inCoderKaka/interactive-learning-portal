@@ -54,3 +54,5 @@ supabase/.temp
 # saved reels used as design references (other people's work; the repo is public)
 /inputs/sdui/
 /inputs/sdui-manifest.json
+# personal documents used to test the Career import (the repo is public)
+/inputs/my_details_docs/

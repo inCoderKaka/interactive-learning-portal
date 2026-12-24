@@ -8,8 +8,8 @@ import { Copy, GitBranch, Link2, Loader2, Plus, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useFacts } from "@/lib/career/store";
 import { initDocs, useDocs, useVersions } from "@/lib/career/docs";
-import { careerSummary } from "@/lib/profile/career";
-import { seedFromFacts, countItems } from "@/lib/portfolio/model";
+import { countItems } from "@/lib/portfolio/model";
+import { writePortfolio } from "@/lib/portfolio/write";
 import { defaultNow } from "@/lib/looks";
 import { CATALOGUE } from "@/lib/looks/catalogue";
 import { createLink, createPortfolio, isLive, listLinks, portfoliosOf, pVersionsOf, shareUrl, type PDoc, type ShareLink } from "@/lib/portfolio/store";
@@ -31,7 +31,6 @@ export function PortfolioList() {
   const docs = useDocs((s) => s.rows);
   const versions = useVersions((s) => s.rows);
   const facts = useFacts((s) => s.facts);
-  const name = useStore((s) => s.settings.name);
   useEffect(() => { initDocs(); useFacts.getState().init(); }, []);
   const list = useMemo(() => portfoliosOf(docs).sort((a, b) => b.updated - a.updated), [docs]);
   const { links, reload, signedIn } = useLinks();
@@ -39,9 +38,10 @@ export function PortfolioList() {
   const [copied, setCopied] = useState<string | null>(null);
   const factList = useMemo(() => Object.values(facts), [facts]);
 
-  const build = () => {
-    const years = careerSummary(factList).years;
-    const c = seedFromFacts(factList, { name, years }), first = CATALOGUE["portfolio-palette"].find((p) => p.id === defaultNow("portfolio-palette"))?.swatch?.[0];
+  const [stage, setStage] = useState<string | null>(null);
+  const build = async () => {
+    setStage("Choosing what to show"); const c = await writePortfolio(factList, setStage); setStage(null);
+    const first = CATALOGUE["portfolio-palette"].find((p) => p.id === defaultNow("portfolio-palette"))?.swatch?.[0];
     const d = createPortfolio(first ? { ...c, theme: { ...c.theme, accent: first } } : c, { title: list.length ? `Portfolio ${list.length + 1}` : "My portfolio" });
     router.push(`/career/portfolio/${d.id}`);
   };
@@ -61,7 +61,7 @@ export function PortfolioList() {
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex gap-2">
           <Link href="/design/portfolio" className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-panel px-3 py-2 text-[13px] text-mute hover:text-text">See the layouts</Link>
-          <Button variant="primary" onClick={build}><Plus size={15} />{list.length ? "New portfolio" : "Build from my details"}</Button>
+          <Button variant="primary" onClick={() => void build()} disabled={!!stage}>{stage ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}{stage ? `${stage}…` : list.length ? "New portfolio" : "Build from my details"}</Button>
         </div>
       </div>
 
