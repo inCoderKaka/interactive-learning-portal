@@ -10,7 +10,13 @@ import { curate } from "./curator";
 import { seedFromFacts } from "./curate";
 import type { IdeaStore } from "./ideas";
 import type { PortfolioContent } from "./model";
+import { carryShows } from "./shows/model";
+import { asP } from "./store";
+import { useDocs } from "@/lib/career/docs";
 import { suggestIdeas } from "./suggest";
+
+/** A page written afresh keeps the previews its projects have in this person's other portfolios, the newest first. */
+const withPreviews = (c: PortfolioContent) => carryShows(c, Object.values(useDocs.getState().rows).flatMap((r) => { const d = asP(r); return d && !d.deleted ? [d] : []; }).sort((a, b) => b.updated - a.updated).map((d) => d.draft as PortfolioContent));
 
 export async function writePortfolio(facts: Fact[], onStage: (s: string) => void): Promise<{ content: PortfolioContent; ideas?: IdeaStore }> {
   const s = useStore.getState().settings, o = { name: s.name };
@@ -19,10 +25,10 @@ export async function writePortfolio(facts: Fact[], onStage: (s: string) => void
     try {
       const { content } = await curate(facts, (task, system, user) => runTask(s, task, system, [{ role: "user", content: user }]), { ...o, onStage });
       onStage("Looking for what else could go in");
-      return { content, ideas: await freshIdeas(content, facts).catch(() => undefined) }; // the page is worth having without them
+      return { content: withPreviews(content), ideas: await freshIdeas(content, facts).catch(() => undefined) }; // the page is worth having without them
     } catch (e) { toast(`Written without AI: ${e instanceof Error ? e.message : String(e)}`); }
   }
-  return { content: seedFromFacts(facts, o) };
+  return { content: withPreviews(seedFromFacts(facts, o)) };
 }
 
 /** Asks the AI for suggestions on this page. What the owner dismissed before stays dismissed. */

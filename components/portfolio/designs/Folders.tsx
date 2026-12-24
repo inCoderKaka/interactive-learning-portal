@@ -3,10 +3,12 @@
 // them, experience along one winding line, and at the end a drawn crowd walking past the owner, who stands still.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { PItem, PortfolioContent, PSection } from "@/lib/portfolio/model";
+import { coverOf } from "@/lib/portfolio/shows/model";
 import { passer, personOf } from "@/lib/portfolio/person";
 import { SortSections, useEdit } from "../Editable";
 import { Person } from "../Person";
 import { Body, Headline, longest, Name, Pitch, Points, Scene, sectionsOf, SecTitle, Socials, Stats, useAnchor, visible, soft } from "../Pieces";
+import { Strip } from "../shows/Strip";
 import "./folders.css";
 
 /** the role in two lines of about the same length, or three when it is long */
@@ -28,12 +30,12 @@ function Folder({ it, k }: { it: PItem; k: number }) {
   return (
     <article className="fd-folder" data-open={open ? "" : undefined} style={{ "--k": k % 3 } as CSSProperties}>
       <button type="button" className="fd-case" aria-expanded={open} aria-label={`${it.title}: ${open ? "put the papers back" : "take the papers out"}`} onClick={() => setOpen(!open)}>
-        <span className="fd-back" /><span className="fd-sheet fd-s1" /><span className="fd-sheet fd-s2">{it.image && (
+        <span className="fd-back" /><span className="fd-sheet fd-s1" /><span className="fd-sheet fd-s2">{coverOf(it) && (
           // eslint-disable-next-line @next/next/no-img-element -- any image URL the owner pastes
-          <img src={it.image} alt="" loading="lazy" />
+          <img src={coverOf(it)} alt="" loading="lazy" />
         )}</span><span className="fd-sheet fd-s3">{lines.map((l) => <span key={l}>{l}</span>)}</span><span className="fd-front"><b>{soft(it.title)}</b>{it.value && <em>{it.value}</em>}</span>
       </button>
-      {it.description && <p>{it.description}</p>}<Points it={it} lead={1} />{it.tags.length > 0 && <p className="fd-tags">{it.tags.join(", ")}</p>}{it.url && <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">Open {it.title}<span className="pf-arrow" aria-hidden>↗</span></a>}
+      {it.description && <p>{it.description}</p>}<Points it={it} lead={1} />{it.tags.length > 0 && <p className="fd-tags">{it.tags.join(", ")}</p>}<Strip it={it} />{it.url && <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">Open {it.title}<span className="pf-arrow" aria-hidden>↗</span></a>}
     </article>
   );
 }

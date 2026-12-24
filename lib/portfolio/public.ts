@@ -3,6 +3,7 @@
 // same checks). Used by the server pages, their metadata and preview images, and the password form in the browser.
 import { createClient } from "@supabase/supabase-js";
 import { isPortfolioContent, normalize, type PortfolioContent } from "./model";
+import { forVisitors } from "./shows/model";
 import { HANDLE_RE } from "./handle";
 
 /** The line at the foot of the page that names Ascent, decided by the database from the owner's account (portfolio_credit). */
@@ -27,5 +28,5 @@ export async function loadPublic(key: PublicKey | string, o: { password?: string
   if (error || !data) return null;
   if (data.locked) return { locked: true, wrong: !!data.wrong };
   if (!isPortfolioContent(data.content)) return null;
-  return { content: normalize(data.content), title: data.title, visibility: data.visibility, updated: data.updated, credit: creditOf(data.credit) };
+  return { content: forVisitors(normalize(data.content)), title: data.title, visibility: data.visibility, updated: data.updated, credit: creditOf(data.credit) };
 }

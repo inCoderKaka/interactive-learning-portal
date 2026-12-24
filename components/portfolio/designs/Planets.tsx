@@ -6,6 +6,7 @@ import type { PortfolioContent } from "@/lib/portfolio/model";
 import { sky, type Globe } from "@/lib/portfolio/planets";
 import { SortSections, useEdit } from "../Editable";
 import { Body, Headline, longest, Name, Pitch, Points, Scene, SecTitle, sectionsOf, Socials, Stats, useAnchor, visible } from "../Pieces";
+import { Strip } from "../shows/Strip";
 import "./planets.css";
 
 const MOST = 8, hash = (s: string) => { let h = 7; for (const x of s) h = (h * 31 + x.charCodeAt(0)) >>> 0; return (h % 9973) / 9973; };
@@ -44,7 +45,7 @@ export default function Planets({ c, footer, still, dark, thumb }: { c: Portfoli
         {!e && <canvas key={`${key}${dark}${accent}`} ref={canvas} aria-hidden />}{!e && <Scene over />}
         <div className="pl-name" inert={!!it}><h1 style={{ "--n": longest(c.name) } as CSSProperties}><Name c={c} /></h1><Headline c={c} /><Pitch c={c} /><Socials c={c} />{e && <Stats c={c} />}</div>
         {!e && items.length > 0 && <ul className="pl-spots" aria-label={home!.title}>{items.map((x, i) => <li key={x.id}><button type="button" className="pl-spot" style={{ "--c": css(looks[i].colour) } as CSSProperties} aria-expanded={pick === i} inert={!!it} tabIndex={thumb ? -1 : 0} onPointerEnter={() => { hold.current = true; }} onPointerLeave={() => { hold.current = false; }} onFocus={() => { hold.current = true; }} onBlur={() => { hold.current = false; }} onClick={() => go(i)}><i /><span>{x.title}</span></button></li>)}</ul>}
-        {it && <article className="pl-card" key={it.id}><button type="button" className="pl-back" onClick={() => go(null)}>← Back to the sky</button><h2 tabIndex={-1}>{it.title}</h2>{it.subtitle && <p>{it.subtitle}</p>}{it.value && <p className="pl-value">{it.value}</p>}{it.description && <p>{it.description}</p>}<Points it={it} lead={3} />{it.tags.length > 0 && <p className="pf-muted">Made of {it.tags.join(", ")}</p>}<div className="pl-row">{it.url && <a href={it.url} target="_blank" rel="noreferrer" className="pl-go">Visit {it.title}</a>}{items.length > 1 && <button type="button" className="pl-on" onClick={() => next(1)}>Next planet</button>}</div></article>}
+        {it && <article className="pl-card" key={it.id}><button type="button" className="pl-back" onClick={() => go(null)}>← Back to the sky</button><h2 tabIndex={-1}>{it.title}</h2>{it.subtitle && <p>{it.subtitle}</p>}{it.value && <p className="pl-value">{it.value}</p>}{it.description && <p>{it.description}</p>}<Points it={it} lead={3} />{it.tags.length > 0 && <p className="pf-muted">Made of {it.tags.join(", ")}</p>}<Strip it={it} /><div className="pl-row">{it.url && <a href={it.url} target="_blank" rel="noreferrer" className="pl-go">Visit {it.title}</a>}{items.length > 1 && <button type="button" className="pl-on" onClick={() => next(1)}>Next planet</button>}</div></article>}
       </header>
       {home && !e && <section className="pl-print"><h2>{home.title}</h2><Body s={home} /></section>}
       <main className="pl-ground"><Scene /><i className="pl-edge" aria-hidden />

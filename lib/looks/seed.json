@@ -46,5 +46,14 @@
   {"kind":"site-look","id":"blueprint","enabled":false,"is_default":false,"plan":null},
   {"kind":"site-look","id":"desk","enabled":false,"is_default":false,"plan":null},
   {"kind":"site-look","id":"train","enabled":false,"is_default":false,"plan":null},
-  {"kind":"site-look","id":"village","enabled":false,"is_default":false,"plan":null}
+  {"kind":"site-look","id":"village","enabled":false,"is_default":false,"plan":null},
+  {"kind":"project-preview","id":"screens","enabled":false,"is_default":false,"plan":null},
+  {"kind":"project-preview","id":"live","enabled":false,"is_default":false,"plan":null},
+  {"kind":"project-preview","id":"api","enabled":false,"is_default":false,"plan":null},
+  {"kind":"project-preview","id":"results","enabled":false,"is_default":false,"plan":null},
+  {"kind":"project-preview","id":"design","enabled":false,"is_default":false,"plan":null},
+  {"kind":"project-preview","id":"ai","enabled":false,"is_default":false,"plan":null},
+  {"kind":"project-preview","id":"example","enabled":false,"is_default":false,"plan":null},
+  {"kind":"project-preview","id":"terminal","enabled":false,"is_default":false,"plan":null},
+  {"kind":"project-preview","id":"video","enabled":false,"is_default":false,"plan":null}
 ]

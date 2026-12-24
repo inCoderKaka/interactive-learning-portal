@@ -1,16 +1,24 @@
 "use client";
 // The editor's Content panel (req6 P2, P5, P14): intro, links, proof numbers, and every section and item as small forms,
 // each with the suggestions that belong to it (Ideas.tsx). Arrows reorder here; dragging works on the preview.
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronRight, Eye, EyeOff, Lightbulb, Plus, Trash2 } from "lucide-react";
 import { SECTION_TITLE, type PItem, type PortfolioContent, type PSection, type SectionKind, type SkillLevel } from "@/lib/portfolio/model";
 import { addItem, addSection, deleteItem, deleteSection, moveItem, moveItemTo, moveSection, setHeader, updateItem, updateSection } from "@/lib/portfolio/edit";
+import { nameOf } from "@/lib/portfolio/shows/model";
+import { useChoices } from "@/lib/looks";
 import { cn } from "@/components/ui";
 import type { Idea } from "@/lib/portfolio/ideas";
 import { MissingSections, sortIdeas, Tips, TipsSummary, TipsToggle, type IdeaApi } from "./Ideas";
 import { toast } from "@/lib/career/apply/actions";
 
 type Set = (c: PortfolioContent) => void;
+/** opens a project's previews in the studio */
+const Previews = createContext<((id: string) => void) | undefined>(undefined);
+function PreviewsRow({ it }: { it: PItem }) {
+  const open = useContext(Previews), any = useChoices("project-preview").length > 0, l = (it.shows ?? []).filter((s) => !s.hidden); if (!open || (!any && !it.shows?.length)) return null;
+  return <div className="flex items-center gap-2 rounded-lg border border-line bg-panel2 px-2.5 py-2"><span className="min-w-0 flex-1 text-[12.5px]"><span className="block font-semibold text-text">Previews</span><span className="block text-mute">{l.length ? l.map(nameOf).join(", ") : "Screens, results, system design and more, for visitors to open."}</span></span><button type="button" onClick={() => open(it.id)} className="shrink-0 rounded-lg border border-line bg-panel px-2.5 py-1 text-[12.5px] font-medium hover:border-accent/60">{it.shows?.length ? "Change" : "Add"}</button></div>;
+}
 const inp = "w-full rounded-lg border border-line bg-bg px-2.5 py-1.5 text-[13px] text-text outline-none placeholder:text-faint focus:border-accent/60";
 const lbl = "grid gap-1 text-[11.5px] text-mute";
 const iconBtn = "rounded p-1 text-faint hover:bg-text/5 hover:text-text disabled:opacity-30";
@@ -62,6 +70,7 @@ function ItemForm({ it, c, set, groups }: { it: PItem; c: PortfolioContent; set:
         <Field label="Note" value={it.value} onChange={(v) => up({ value: v || undefined })} placeholder="★ 940" />
       </div>}
       <Field label="Link" mono value={it.url} onChange={(v) => up({ url: v || undefined })} placeholder="https://" />
+      {it.kind === "project" && <PreviewsRow it={it} />}
       {it.kind === "project" && <Field label="Cover image URL (Gallery, Doors, Folders)" mono value={it.image} onChange={(v) => up({ image: v || undefined })} placeholder="https://…/cover.png" />}
       {(it.kind === "experience" || it.kind === "project" || it.tags.length > 0) && <ListField label="Tags (comma-separated)" join=", " value={it.tags} onChange={(tags) => up({ tags })} />}
       {(it.kind === "experience" || it.kind === "project" || it.bullets.length > 0) && <ListField label="Points, one per line. Visitors see the first few and open the rest." join={"\n"} area value={it.bullets} onChange={(bullets) => up({ bullets })} />}
@@ -117,13 +126,13 @@ function SectionBlock({ s, c, set, i, n, nested, groups, tips, fold }: { s: PSec
 
 const ADDABLE: SectionKind[] = ["about", "experience", "projects", "skills", "achievements", "publications", "certifications", "education", "links", "custom"];
 
-export function ContentPanel({ c, set, ideas, onAddSource, onStats, onSummary }: { c: PortfolioContent; set: Set; ideas: IdeaApi; onAddSource?: () => void; onStats?: () => void; onSummary?: () => void }) {
+export function ContentPanel({ c, set, ideas, onAddSource, onStats, onSummary, onPreviews }: { c: PortfolioContent; set: Set; ideas: IdeaApi; onAddSource?: () => void; onStats?: () => void; onSummary?: () => void; onPreviews?: (id: string) => void }) {
   const [kind, setKind] = useState<SectionKind>("custom");
   const at = sortIdeas(c, ideas.list), [tipsOpen, setTips] = useState<Record<string, boolean>>({}), [open, setOpen] = useState<Record<string, boolean>>({}), [every, setEvery] = useState(false), tip = (k: string) => tipsOpen[k] ?? every, toggle = (k: string) => setTips({ ...tipsOpen, [k]: !tip(k) });
   const missing = [...at].filter(([k]) => k !== "intro" && !c.sections.some((s) => s.id === k));
   const skillGroups = c.sections.filter((s) => s.kind === "skills").flatMap((s) => (s.subsections.length ? s.subsections : [s]));
   return (
-    <div className="grid grid-cols-1 gap-4 [&_.grid>*]:min-w-0 [&_input]:w-full [&_input]:min-w-0">
+    <Previews.Provider value={onPreviews}><div className="grid grid-cols-1 gap-4 [&_.grid>*]:min-w-0 [&_input]:w-full [&_input]:min-w-0">
       <TipsSummary api={ideas} open={every} onToggle={() => { setEvery(!every); setTips({}); setOpen(every ? {} : Object.fromEntries(c.sections.filter((s) => at.has(s.id)).map((s) => [s.id, true]))); }} />
       {onAddSource && <button onClick={onAddSource} className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-[12.5px] text-mute hover:border-accent/50 hover:text-text"><Plus size={13} />Add from a document or text</button>}
       <section className="grid gap-2">
@@ -169,6 +178,6 @@ export function ContentPanel({ c, set, ideas, onAddSource, onStats, onSummary }:
           <button onClick={() => set(addSection(c, kind).content)} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-line px-2.5 text-[12.5px] text-mute hover:text-text"><Plus size={13} />Add section</button>
         </div>
       </section>
-    </div>
+    </div></Previews.Provider>
   );
 }

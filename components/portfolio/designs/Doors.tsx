@@ -7,6 +7,7 @@ import { personOf } from "@/lib/portfolio/person";
 import { SortSections, useEdit } from "../Editable";
 import { Person } from "../Person";
 import { Body, Cover, Headline, longest, Name, Pitch, Points, Scene, sectionsOf, SecTitle, Socials, Stats, useAnchor, visible } from "../Pieces";
+import { Strip } from "../shows/Strip";
 import "./doors.css";
 
 /** the roles on the calendar: the headline first, then other job titles. A calendar needs short lines */
@@ -59,7 +60,7 @@ function Room({ s, accent }: { s: PSection; accent: string }) {
   const e = useEdit(); if (s.kind !== "projects" || e) return <Body s={s} />;
   return <div className="dr-stack">{visible(s.items).map((it, i) => (
     <article key={it.id} className="dr-card" style={{ "--i": i } as CSSProperties}>
-      <div><h3>{it.url ? <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">{it.title}<span className="pf-arrow" aria-hidden>↗</span></a> : it.title}</h3>{it.value && <p className="dr-value">{it.value}</p>}{it.description && <p className="pf-muted">{it.description}</p>}<Points it={it} lead={3} />{it.tags.length > 0 && <div className="pf-tags">{it.tags.map((t) => <span key={t} className="pf-tag">{t}</span>)}</div>}</div>
+      <div><h3>{it.url ? <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">{it.title}<span className="pf-arrow" aria-hidden>↗</span></a> : it.title}</h3>{it.value && <p className="dr-value">{it.value}</p>}{it.description && <p className="pf-muted">{it.description}</p>}<Points it={it} lead={3} />{it.tags.length > 0 && <div className="pf-tags">{it.tags.map((t) => <span key={t} className="pf-tag">{t}</span>)}</div>}<Strip it={it} /></div>
       <Cover it={it} accent={accent} />
     </article>
   ))}{visible(s.subsections).map((g) => <div key={g.id}><h3 className="dr-h">{g.title}</h3><Body s={g} /></div>)}</div>;
@@ -76,13 +77,13 @@ export default function Doors({ c, footer, embedded, still, dark, onMode }: { c:
     const hall = root.current!.querySelector<HTMLElement>(".dr-home")!, h = hall.getBoundingClientRect(), d = el.querySelector(".dr-frame")!.getBoundingClientRect(); hall.style.transformOrigin = `${d.left + d.width / 2 - h.left}px ${d.top + d.height * 0.6 - h.top}px`; setOpening(id); timer.current = setTimeout(go, 820);
   };
   // the router redraws the page while Back is being handled, so this listener has to stay the same one throughout
-  const moved = useEffectEvent(() => { const id = (history.state as { room?: string } | null)?.room; if (id && secs.some((s) => s.id === id)) { setOpen(id); requestAnimationFrame(() => { scroller().scrollTop = 0; }); } else if (open || opening) leave(); });
+  const moved = useEffectEvent(() => { const id = (history.state as { room?: string } | null)?.room; if (id && id === open) return; /* a preview closed in the same room */ if (id && secs.some((s) => s.id === id)) { setOpen(id); requestAnimationFrame(() => { scroller().scrollTop = 0; }); } else if (open || opening) leave(); });
   useEffect(() => { if (embedded) return; const pop = () => moved(); addEventListener("popstate", pop); return () => removeEventListener("popstate", pop); }, [embedded]);
   useEffect(() => () => clearTimeout(timer.current), []);
   // a link straight to a room
   useEffect(() => { if (embedded || !location.hash) return; const want = decodeURIComponent(location.hash.slice(1)), s = rooms.find((r) => r.title.toLowerCase().replace(/\s+/g, "-") === want); if (s) { const id = requestAnimationFrame(() => setOpen(s.id)); return () => cancelAnimationFrame(id); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const back = () => { if (!embedded && (history.state as { room?: string } | null)?.room) history.back(); else leave(); }, k = rooms.findIndex((s) => s.id === open), next = k >= 0 && rooms.length > 1 ? rooms[(k + 1) % rooms.length] : null, tint = (i: number) => ({ "--k": i }) as CSSProperties;
-  const esc = useEffectEvent((x: KeyboardEvent) => { if (x.key === "Escape" && open) back(); }); useEffect(() => { const key = (x: KeyboardEvent) => esc(x); addEventListener("keydown", key); return () => removeEventListener("keydown", key); }, []);
+  const esc = useEffectEvent((x: KeyboardEvent) => { if (x.key === "Escape" && open && !document.querySelector("dialog[open]")) back(); }); useEffect(() => { const key = (x: KeyboardEvent) => esc(x); addEventListener("keydown", key); return () => removeEventListener("keydown", key); }, []);
   return (
     <div className="dr" ref={root} data-open={open ? "" : undefined} data-going={opening ? "" : undefined} data-editing={e ? "" : undefined}>
       <div className="dr-home">

@@ -71,10 +71,13 @@ const clean = (x: Partial<PItem>, kind: PItem["kind"]): Partial<PItem> => ({
   start: x.start || undefined, end: x.end || undefined, url: x.url || undefined, level: x.level,
 });
 
+/** without the previews: they are long, a chat edit never changes them, and items keep them by id */
+const bare = (l: PItem[]) => l.map((i) => ({ ...i, shows: undefined }));
+
 /** Step 2: rewrite one section. Items keep their ids (and their link to your profile facts); the loss guard runs here. */
 async function editOne(s: Settings, c: PortfolioContent, sec: PSection, instruction: string, o: { temperature?: number; signal?: AbortSignal; allowRemove: boolean }): Promise<{ section: PSection; warnings: string[] }> {
   const context = outline(c).slice(0, 4000);
-  const out = await runTask(s, "portfolio.section", SECTION_SYSTEM, [{ role: "user", content: `CONTEXT (other sections, outline only):\n${context}\n\nSECTION:\n${JSON.stringify({ title: sec.title, kind: sec.kind, items: sec.items })}\n\nINSTRUCTION: ${instruction}` }], { signal: o.signal, params: o.temperature !== undefined ? { temperature: o.temperature } : undefined });
+  const out = await runTask(s, "portfolio.section", SECTION_SYSTEM, [{ role: "user", content: `CONTEXT (other sections, outline only):\n${context}\n\nSECTION:\n${JSON.stringify({ title: sec.title, kind: sec.kind, items: bare(sec.items) })}\n\nINSTRUCTION: ${instruction}` }], { signal: o.signal, params: o.temperature !== undefined ? { temperature: o.temperature } : undefined });
   const j = json<{ section?: { title?: string; items?: Partial<PItem>[] } }>(out);
   if (!j.section || !Array.isArray(j.section.items)) throw new Error("The AI returned a section without items. Try again.");
   const byId = new Map(sec.items.map((i) => [i.id, i]));
@@ -90,7 +93,7 @@ async function editOne(s: Settings, c: PortfolioContent, sec: PSection, instruct
     if (!o.allowRemove && sec.items.length - kept > 0) throw new Error(`The AI's version of “${sec.title}” dropped ${sec.items.length - kept} item(s) you didn't ask to remove, so it was rejected. Try again, or say which items to remove.`);
     warnings.push(`Removes ${sec.items.length - kept} item(s) from “${sec.title}”.`);
   }
-  const before = JSON.stringify(sec.items).length, after = JSON.stringify(items).length;
+  const before = JSON.stringify(bare(sec.items)).length, after = JSON.stringify(bare(items)).length;
   if (after < before * 0.4 && !o.allowRemove) throw new Error(`The AI's version of “${sec.title}” is much shorter than the original, so it was rejected to protect your content. Try again with a more specific request.`);
   return { section: { ...sec, title: j.section.title?.trim() || sec.title, items }, warnings };
 }

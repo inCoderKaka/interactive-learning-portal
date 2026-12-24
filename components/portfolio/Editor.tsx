@@ -30,6 +30,7 @@ import { CatOptions } from "./CatOptions";
 import { PersonOptions, WITH_PERSON } from "./PersonOptions";
 import { AMBIENCES, AmbienceSwatch } from "./Ambience";
 import { AddSourcePanel, ChatPanel, StatsPanel, SummaryPanel } from "./AiPanels";
+import { Studio } from "./shows/Studio";
 import { BaseUpdatesPanel, openPanel, SharePanel, useBaseChanges, VariantsPanel, VersionsPanel } from "./Panels";
 
 const TYPES: { id: Typography; name: string; hint: string }[] = [
@@ -178,6 +179,7 @@ export function PortfolioEditor({ id }: { id: string }) {
   const [innerH, setInnerH] = useState(800);
   useEffect(() => { const el = inner.current; if (!el) return; const ro = new ResizeObserver(() => setInnerH(el.offsetHeight)); ro.observe(el); return () => ro.disconnect(); }, [device, draft === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [studio, setStudio] = useState<string | null>(null), previews = useChoices("project-preview").length > 0; // studio: the project whose previews are being made
   const ideas = useIdeas(doc, draft, set);
   const base = useBaseChanges(doc, draft ?? (doc?.draft as PortfolioContent));
   const [title, setTitle] = useState<string | null>(null);
@@ -240,14 +242,14 @@ export function PortfolioEditor({ id }: { id: string }) {
           <div ref={box} className="h-[calc(100dvh-11rem)] overflow-hidden rounded-xl border border-line bg-black/20">
             {view === "live" ? <LiveFrame c={effective ?? draft} phone={device === "phone"} /> : device === "phone" ? (
               <div className="mx-auto h-full w-[390px] overflow-y-auto border-x border-line">
-                <PortfolioView content={effective ?? draft} layout={draft.theme.layout ?? "split"} embedded showToggle={false} edit={{ c: effective ?? draft, set, folded, fold }} />
+                <PortfolioView content={effective ?? draft} layout={draft.theme.layout ?? "split"} embedded showToggle={false} edit={{ c: effective ?? draft, set, folded, fold }} manage={previews ? setStudio : undefined} />
               </div>
             ) : (
               // desktop: the page laid out at 1280 px and scaled to fit (a transform, which drag-and-drop measures correctly)
               <div className="h-full overflow-y-auto overflow-x-hidden">
                 <div style={{ height: innerH * zoom }}>
                   <div ref={inner} style={{ width: 1280, transform: `scale(${zoom})`, transformOrigin: "0 0" }}>
-                    <PortfolioView content={effective ?? draft} layout={draft.theme.layout ?? "split"} embedded showToggle={false} edit={{ c: effective ?? draft, set, folded, fold, zoom }} />
+                    <PortfolioView content={effective ?? draft} layout={draft.theme.layout ?? "split"} embedded showToggle={false} edit={{ c: effective ?? draft, set, folded, fold, zoom }} manage={previews ? setStudio : undefined} />
                   </div>
                 </div>
               </div>
@@ -259,7 +261,7 @@ export function PortfolioEditor({ id }: { id: string }) {
           <div className="sticky top-[8.5rem] flex max-h-[calc(100dvh-10rem)] flex-col overflow-hidden rounded-2xl border border-line bg-panel">
             <div className="flex gap-1 border-b border-line px-3 pt-2">{([["content", "Content"], ["design", "Design"], ["ai", "Ask AI"]] as const).map(([t, l]) => <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={cn("rounded-t-lg px-3 py-1.5 text-[13px]", tab === t ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{l}{t === "content" && ideas.list.length > 0 && <span className="ml-1.5 rounded-md bg-accent/10 px-1.5 text-[11px] font-semibold tabular-nums text-accent">{ideas.list.length}</span>}</button>)}</div>
             <div ref={side} className="min-h-0 flex-1 overflow-y-auto p-3 pb-20">{/* room at the end for the notes button that floats over this corner */}
-              {tab === "content" && <ContentPanel c={effective ?? draft} set={set} ideas={ideas}
+              {tab === "content" && <ContentPanel c={effective ?? draft} set={set} ideas={ideas} onPreviews={setStudio}
                 onAddSource={() => openPanel("Add from a document or text", <AddSourcePanel current={draft} onApply={set} />)}
                 onStats={() => openPanel("Proof in numbers", <StatsPanel current={draft} onApply={set} />, false)}
                 onSummary={() => openPanel("Your opening, three ways", <SummaryPanel current={draft} onApply={set} />)} />}
@@ -278,6 +280,8 @@ export function PortfolioEditor({ id }: { id: string }) {
           <Button size="sm" variant="primary" onClick={save}>Save <kbd className="text-[10px] opacity-70">⌘S</kbd></Button>
         </div>
       )}
+
+      {studio && <Studio key={studio} id={studio} c={draft} set={set} close={() => setStudio(null)} />}
 
       {/* first open: pick a layout */}
       {!draft.theme.layout && doc.role !== "variant" && !versions.some((v) => v.content.theme.layout) && (

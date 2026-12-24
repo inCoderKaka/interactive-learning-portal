@@ -12,6 +12,9 @@ import { DEFAULT_ACCENT, type Layout, type PortfolioContent } from "@/lib/portfo
 import { Ambience } from "./Ambience";
 import { AddHere, EditCtx, EditDnd, EdItem, SortList, SortSections, T, useEdit, type EditApi } from "./Editable";
 import { AmbCtx, Body, Cover, Headline, Name, Pitch, Points, SecTitle, sectionsOf, shown, Socials, Stats, Uid, useAnchor, useUp, Verified } from "./Pieces";
+import { ShowsHost } from "./shows/Panel";
+import type { Source } from "./shows/run";
+import { Strip } from "./shows/Strip";
 
 // the bigger designs come with their own code, fetched only by the portfolios that use them
 const Doors = dynamic(() => import("./designs/Doors")), Folders = dynamic(() => import("./designs/Folders")), Computer = dynamic(() => import("./designs/Computer")), Meet = dynamic(() => import("./designs/Meet")), Typewriter = dynamic(() => import("./designs/Typewriter")), Planets = dynamic(() => import("./designs/Planets")), Journey = dynamic(() => import("./designs/Journey")), Room = dynamic(() => import("./designs/Room"));
@@ -33,6 +36,8 @@ export interface ViewProps {
   motion?: boolean;
   edit?: EditApi;               // the editor: edit in place (P4)
   thumb?: boolean;              // a small preview: no ambience
+  source?: Source;              // the shared page this is, so that API previews can be run by visitors
+  manage?: (itemId: string) => void; // the editor: add or change a project's previews
 }
 
 
@@ -153,6 +158,7 @@ function Gallery({ c, footer }: { c: PortfolioContent; footer?: ReactNode }) {
                   {(it.description || e) && <p className="pf-muted" style={{ fontSize: 14 }}><T v={it.description} on={(v) => up(it.id, { description: v || undefined })} placeholder="One line about it." multiline /></p>}
                   {e ? <div className="pf-tags"><span className="pf-tag"><T v={it.tags.join(", ")} on={(v) => up(it.id, { tags: v.split(",").map((x) => x.trim()).filter(Boolean) })} placeholder="tags" /></span></div> : it.tags.length > 0 && <div className="pf-tags">{it.tags.slice(0, 5).map((t) => <span key={t} className="pf-tag">{t}</span>)}</div>}
                   {!e && <Points it={it} lead={i === 0 ? 3 : 1} />}
+                  <Strip it={it} />
                 </div>
               </EdItem>
             ))}
@@ -174,7 +180,7 @@ function Gallery({ c, footer }: { c: PortfolioContent; footer?: ReactNode }) {
 }
 
 // ---------------------------------------------------------------- the frame
-export function PortfolioView({ content: c, layout, mode, embedded, showToggle, footer, motion = true, edit, thumb }: ViewProps) {
+export function PortfolioView({ content: c, layout, mode, embedded, showToggle, footer, motion = true, edit, thumb, source, manage }: ViewProps) {
   const sys = useSystemMode();
   const [pick, setPick] = useState<"system" | Mode | null>(null);
   const themeMode = pick ?? c.theme.mode;
@@ -203,13 +209,13 @@ export function PortfolioView({ content: c, layout, mode, embedded, showToggle, 
       {/* the cat walks along the bottom of the window on the full page (not in the editor, thumbnails or the gallery) */}
       {!embedded && !thumb && motion && <PortfolioCat key={c.theme.layout} cat={c.theme.cat} dark={m === "dark"} />}
       <Ambience kind={!edit && SCENIC.has(lay) ? "none" : amb} dark={m === "dark"} accent={c.theme.accent || DEFAULT_ACCENT} embedded={embedded} motion={motion} parallax={c.theme.parallax} />
-      <AmbCtx.Provider value={scene}><div className="pf-c">
+      <ShowsHost c={c} source={source} manage={manage} embedded={embedded}><AmbCtx.Provider value={scene}><div className="pf-c">
       {empty ? (
         <div className="pf-empty"><div><h1 style={{ fontSize: 28 }}>{c.name}</h1><p className="pf-muted" style={{ marginTop: 10 }}>This portfolio is still being written. Check back soon.</p></div></div>
       ) : lay === "doors" ? <Doors c={c} footer={footer} embedded={embedded} still={!motion} dark={m === "dark"} onMode={showToggle ? () => setPick(m === "dark" ? "light" : "dark") : undefined} /> : lay === "computer" ? <Computer c={c} footer={footer} embedded={embedded} still={!motion} dark={m === "dark"} onMode={showToggle ? () => setPick(m === "dark" ? "light" : "dark") : undefined} /> : lay === "meet" ? <Meet c={c} footer={footer} still={!motion} /> : lay === "typewriter" ? <Typewriter c={c} footer={footer} still={!motion} /> : lay === "planets" ? <Planets c={c} footer={footer} still={!motion} dark={m === "dark"} thumb={thumb} /> : lay === "journey" ? <Journey c={c} footer={footer} still={!motion} dark={m === "dark"} thumb={thumb} /> : lay === "room" ? <Room c={c} footer={footer} still={!motion} dark={m === "dark"} thumb={thumb} onMode={showToggle ? () => setPick(m === "dark" ? "light" : "dark") : undefined} /> : lay === "folders" ? <Folders c={c} footer={footer} still={!motion} /> : lay === "column" ? <Column c={c} footer={footer} /> : lay === "editorial" ? <Editorial c={c} footer={footer} /> : lay === "gallery" ? <Gallery c={c} footer={footer} /> : (
         <><Split c={c} embedded={embedded} />{footer && <div style={{ maxWidth: 1180, margin: "0 auto", padding: "0 clamp(20px, 5vw, 64px) 48px" }}>{footer}</div>}</>
       )}
-      </div></AmbCtx.Provider>
+      </div></AmbCtx.Provider></ShowsHost>
     </div>
     </Uid.Provider>
     </Verified.Provider>

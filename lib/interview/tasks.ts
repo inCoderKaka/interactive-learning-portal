@@ -17,7 +17,7 @@ export type TaskId =
   | "paths.tag"
   | "career.extract" | "career.keywords" | "career.tailor" | "career.selection" | "career.profiles" | "career.answer"
   | "career.followup" | "career.review" | "career.outreach"
-  | "career.tidy" | "profile.mistakes" | "career.basics" | "portfolio.curate" | "portfolio.judge" | "portfolio.suggest" | "portfolio.plan" | "portfolio.section" | "portfolio.stats" | "portfolio.summary";
+  | "career.tidy" | "profile.mistakes" | "career.basics" | "portfolio.curate" | "portfolio.judge" | "portfolio.suggest" | "portfolio.plan" | "portfolio.section" | "portfolio.stats" | "portfolio.summary" | "portfolio.previews";
 
 /** The parts of the site AI works in. Each has its own preset (Learn settings and Career settings), so you can, say, keep the live
  *  interview fast and cheap while scorecards get the best model. */
@@ -75,6 +75,7 @@ export const TASKS: AiTask[] = [
   { id: "portfolio.plan", section: "portfolio", label: "Understand a chat edit", what: "Reads what you ask in the portfolio chat and decides what to change: which section to rewrite, or what to move, rename, merge or split.", latency: "medium" },
   { id: "portfolio.section", section: "portfolio", label: "Rewrite a section", what: "Rewrites the one section a chat edit targets and leaves everything else as it is.", latency: "medium" },
   { id: "portfolio.summary", section: "portfolio", label: "Pitch and About drafts", what: "Writes three versions of your one-line pitch and of your About paragraph to choose from.", latency: "low" },
+  { id: "portfolio.previews", section: "portfolio", label: "Previews of a project", what: "Reads a project's README, docs and results and writes previews from them, such as system design pages with drawings. Numbers, commands and addresses that aren't in those sources are taken out before you see it.", latency: "low" },
   { id: "portfolio.stats", section: "portfolio", label: "Proof numbers", what: "Suggests 3 or 4 numbers for the top of your portfolio, like “7+ years” or “12M payments a day”, taken from your experience.", latency: "low" },
   // Your profile
   { id: "profile.mistakes", section: "profile", label: "Name your mistakes", what: "Reads the feedback from your practice and mock rounds and names the mistake behind each line, like “off-by-one”, so repeats are counted together on your profile.", latency: "low" },
@@ -228,6 +229,7 @@ const RECOMMENDED: Record<TaskId, TaskProfile> = {
   "career.review": P("", "tier:small", { temperature: 0.4, maxOutputTokens: 300, reasoning: "off" }, { timeoutMs: 45000, retries: 0 }),
   "career.followup": P("", "tier:small", { temperature: 0.5, maxOutputTokens: 500, reasoning: "off" }, { timeoutMs: 45000, retries: 0 }),
   // a wrong plan edits the wrong section; a little thinking is cheap next to that
+  "portfolio.previews": P("", "tier:strong", { temperature: 0.3, maxOutputTokens: 16000, json: true, reasoning: "low" }, { timeoutMs: 240000, retries: 1 }),
   "portfolio.plan": P("", "", { temperature: 0.2, maxOutputTokens: 1500, json: true, reasoning: "low" }, { timeoutMs: 60000, retries: 1 }),
   // the whole section comes back: an experience section from a long portfolio can pass 5k tokens
   "portfolio.section": P("", "tier:strong", { temperature: 0.3, maxOutputTokens: 12000, json: true, reasoning: "low" }, { timeoutMs: 150000, retries: 1 }),

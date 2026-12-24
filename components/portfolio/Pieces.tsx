@@ -4,8 +4,10 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { dateRange, type Ambience as AmbienceKind, type PItem, type PortfolioContent, type PSection } from "@/lib/portfolio/model";
+import { coverOf } from "@/lib/portfolio/shows/model";
 import { Ambience } from "./Ambience";
 import { AddHere, EdItem, SectionTools, SortList, T, updateItem, updateSection, useEdit } from "./Editable";
+import { Strip } from "./shows/Strip";
 
 const LEVEL_DOTS = { beginner: 1, intermediate: 2, advanced: 3, expert: 4 } as const;
 export const visible = <T extends { hidden?: boolean }>(xs: T[]) => xs.filter((x) => !x.hidden);
@@ -49,6 +51,7 @@ export function Row({ it, dateCol = true, lead }: { it: PItem; dateCol?: boolean
         {e ? <div className="pf-tags"><span className="pf-tag"><T v={it.tags.join(", ")} on={(v) => up(it.id, { tags: v.split(",").map((x) => x.trim()).filter(Boolean) })} placeholder="tags, comma-separated" /></span></div>
           : it.tags.length > 0 && <div className="pf-tags">{it.tags.map((t) => <span key={t} className="pf-tag">{t}</span>)}</div>}
         {e ? <ul className="pf-points pf-ed-points">{[...it.bullets, ""].map((b, i) => <li key={`${i}:${b}`} data-new={b ? undefined : ""}><T as="div" v={b} on={(v) => up(it.id, { bullets: [...it.bullets.slice(0, i), ...v.split("\n").map((x) => x.trim()), ...it.bullets.slice(i + 1)].filter(Boolean) })} placeholder="Add a point" /></li>)}</ul> : null}
+        <Strip it={it} />
       </div>
     </EdItem>
   );
@@ -183,10 +186,10 @@ export const hue = (s: string) => { let h = 0; for (const ch of s) h = (h * 31 +
 /** A name like "languageIdentification" may break where its words meet, so it never runs off a card. */
 export const soft = (s: string) => s.split(/(?<=[a-z])(?=[A-Z])|(?<=[-_/])/).flatMap((w, i) => (i ? [<wbr key={i} />, w] : [w]));
 export function Cover({ it, accent }: { it: PItem; accent: string }) {
-  if (it.image) return (
+  const picture = coverOf(it); if (picture) return (
     <div className="pf-cover">
       {/* eslint-disable-next-line @next/next/no-img-element -- any image URL the owner pastes; next/image would need every host configured */}
-      <img src={it.image} alt="" loading="lazy" />
+      <img src={picture} alt="" loading="lazy" />
     </div>
   );
   // a quiet generated cover: soft duotone from the accent and a hue from the title, a faint grid, the name and stack

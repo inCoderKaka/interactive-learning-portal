@@ -4,11 +4,13 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { firstName, hello, lineFor } from "@/lib/portfolio/hello";
 import type { PortfolioContent } from "@/lib/portfolio/model";
+import { coverOf } from "@/lib/portfolio/shows/model";
 import { personOf } from "@/lib/portfolio/person";
 import { hasSpeech, speak, type Speaking } from "@/lib/reader/voice";
 import { SortSections, useEdit } from "../Editable";
 import { Person } from "../Person";
 import { Body, Cover, Headline, longest, Name, Pitch, Points, Scene, sectionsOf, SecTitle, Socials, Stats, useAnchor, visible } from "../Pieces";
+import { Strip } from "../shows/Strip";
 import "./meet.css";
 
 /** the words in a speech bubble; the one being said is marked */
@@ -45,7 +47,7 @@ export default function Meet({ c, footer, still }: { c: PortfolioContent; footer
         {secs.map((s, i) => { const line = lineFor(s); return (
           <section key={s.id} id={a(s.id)} className={`mt-band${s.hidden ? " pf-ed-hidden" : ""}`} data-tone={TONES[i % TONES.length]} data-flip={i % 2 ? "" : undefined} style={{ "--i": i } as CSSProperties}><Scene />
             <div className="mt-in"><div className="mt-side"><SecTitle s={s} as="h2" className="mt-h" /><div className="mt-tell"><span className="mt-bust mt-look" aria-hidden><Person look={me} accent="var(--shirt)" talk={saying?.id === s.id} /></span>{bubble(s.id, line)}</div></div>
-              <div className="mt-body">{s.kind === "projects" && !e ? <div className="mt-made">{visible(s.items).map((it) => <article key={it.id}>{it.image && <Cover it={it} accent={c.theme.accent} />}<h3>{it.url ? <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">{it.title}<span className="pf-arrow" aria-hidden>↗</span></a> : it.title}</h3>{it.value && <b>{it.value}</b>}{it.description && <p>{it.description}</p>}<Points it={it} lead={2} />{it.tags.length > 0 && <small>{it.tags.join(", ")}</small>}</article>)}{visible(s.subsections).map((g) => <div key={g.id} className="mt-wide"><h3>{g.title}</h3><Body s={g} /></div>)}</div> : <Body s={s} />}</div></div>
+              <div className="mt-body">{s.kind === "projects" && !e ? <div className="mt-made">{visible(s.items).map((it) => <article key={it.id}>{coverOf(it) && <Cover it={it} accent={c.theme.accent} />}<h3>{it.url ? <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">{it.title}<span className="pf-arrow" aria-hidden>↗</span></a> : it.title}</h3>{it.value && <b>{it.value}</b>}{it.description && <p>{it.description}</p>}<Points it={it} lead={2} />{it.tags.length > 0 && <small>{it.tags.join(", ")}</small>}<Strip it={it} /></article>)}{visible(s.subsections).map((g) => <div key={g.id} className="mt-wide"><h3>{g.title}</h3><Body s={g} /></div>)}</div> : <Body s={s} />}</div></div>
           </section>
         ); })}
       </SortSections>

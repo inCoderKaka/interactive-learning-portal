@@ -4,10 +4,11 @@ import { useState } from "react";
 import { loadPublic, type Credit } from "@/lib/portfolio/public";
 import type { PortfolioContent } from "@/lib/portfolio/model";
 import { CreditLine } from "./Credit";
+import type { Source } from "./shows/run";
 import { PortfolioView } from "./View";
 
-export function PublicPortfolio({ content, credit }: { content: PortfolioContent; credit: Credit }) {
-  return <PortfolioView content={content} showToggle footer={credit ? <CreditLine credit={credit} /> : undefined} />;
+export function PublicPortfolio({ content, credit, source }: { content: PortfolioContent; credit: Credit; source?: Source }) {
+  return <PortfolioView content={content} source={source} showToggle footer={credit ? <CreditLine credit={credit} /> : undefined} />;
 }
 
 const Frame = ({ children }: { children: React.ReactNode }) => (
@@ -26,7 +27,7 @@ export function PasswordGate({ token, handle }: { token?: string; handle?: strin
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [content, setContent] = useState<{ content: PortfolioContent; credit: Credit } | null>(null);
-  if (content) return <PublicPortfolio {...content} />;
+  if (content) return <PublicPortfolio {...content} source={{ ...(handle ? { handle } : { token: token ?? "" }), password: pw }} />;
   const go = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setErr(null);
     const r = await loadPublic(handle ? { handle } : { token: token ?? "" }, { password: pw }).catch(() => null);
