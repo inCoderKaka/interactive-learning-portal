@@ -1,15 +1,13 @@
 "use client";
 // The visitor's side of a shared portfolio: the page, the password form, and the "not found" page.
-import Link from "next/link";
 import { useState } from "react";
-import { loadPublic } from "@/lib/portfolio/public";
+import { loadPublic, type Credit } from "@/lib/portfolio/public";
 import type { PortfolioContent } from "@/lib/portfolio/model";
+import { CreditLine } from "./Credit";
 import { PortfolioView } from "./View";
 
-const Footer = () => <p className="pf-footer">Made with <Link href="/" className="pf-link">Ascent</Link></p>;
-
-export function PublicPortfolio({ content }: { content: PortfolioContent }) {
-  return <PortfolioView content={content} showToggle footer={<Footer />} />;
+export function PublicPortfolio({ content, credit }: { content: PortfolioContent; credit: Credit }) {
+  return <PortfolioView content={content} showToggle footer={credit ? <CreditLine credit={credit} /> : undefined} />;
 }
 
 const Frame = ({ children }: { children: React.ReactNode }) => (
@@ -27,13 +25,13 @@ export function PasswordGate({ token, handle }: { token?: string; handle?: strin
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [content, setContent] = useState<PortfolioContent | null>(null);
-  if (content) return <PublicPortfolio content={content} />;
+  const [content, setContent] = useState<{ content: PortfolioContent; credit: Credit } | null>(null);
+  if (content) return <PublicPortfolio {...content} />;
   const go = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setErr(null);
     const r = await loadPublic(handle ? { handle } : { token: token ?? "" }, { password: pw }).catch(() => null);
     setBusy(false);
-    if (r && !("locked" in r)) setContent(r.content);
+    if (r && !("locked" in r)) setContent({ content: r.content, credit: r.credit });
     else setErr(r ? "That password isn't right." : "This link isn't available any more.");
   };
   return (

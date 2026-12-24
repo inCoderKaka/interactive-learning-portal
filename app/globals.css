@@ -103,6 +103,9 @@ html[data-theme="light"] .card { box-shadow: inset 0 1px 0 var(--hi), 0 18px 40p
 .eyebrow { font-size: 13.5px; line-height: 18px; color: var(--color-mute); font-weight: 600; }
 .glass { background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(1.35); backdrop-filter: blur(24px) saturate(1.35); border: 1px solid color-mix(in srgb, var(--color-text) 11%, transparent); box-shadow: var(--lift), inset 0 1px 0 var(--hi); }
 
+/* "/" before the app has started: the landing page, or a loading line for someone who is signed in (lib/visit.ts) */
+html:not([data-visit="in"]) .visit-in, html[data-visit="in"] .visit-new { display: none; }
+
 /* the mountain behind every page (components/landscape) */
 .stage-canvas { position: fixed; inset: 0; z-index: -2; width: 100vw; height: 100dvh; display: block; opacity: 0; transition: opacity .9s ease; background: var(--color-bg); }
 .stage-canvas.is-lit { opacity: 1; }

@@ -27,6 +27,7 @@ import { Pane, PlaceSwitch } from "./shell/Pane";
 import { usePlace } from "@/lib/landscape/here";
 import { LightMenu } from "./shell/Light";
 import { useLook } from "@/lib/look";
+import { goIn, readVisit, useVisit } from "@/lib/visit";
 import { useLoadOptions, useOptions } from "@/lib/looks";
 import { cn } from "./ui";
 
@@ -130,8 +131,14 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", h);
   }, []);
   const reduced = useStore((s) => s.settings.visuals?.motion === "reduced");
-  if (path === "/login") return <><Stage />{children}</>;
-  if (path.startsWith("/p/") || path.startsWith("/u/") || path.startsWith("/preview/")) return <>{children}</>;
+  const visit = useVisit((s) => s.visit), alone = path.startsWith("/p/") || path.startsWith("/u/") || path.startsWith("/preview/"), front = path === "/welcome" || path === "/login";
+  useEffect(() => { readVisit(); }, []);
+  // opening any page of the app counts as going in, so its Today is one click away
+  useEffect(() => { if (path !== "/" && !front && !alone) goIn(); }, [path, front, alone]);
+  if (alone) return <>{children}</>;
+  // Stage is the first child here and below, so the mountain stays put when a visitor goes in: only the camera moves
+  if (front) return <MotionConfig reducedMotion={reduced ? "always" : "user"}><Stage />{children}</MotionConfig>;
+  if (path === "/" && visit !== "in") return <MotionConfig reducedMotion={reduced ? "always" : "user"}><Stage /><div className="visit-new">{children}</div><div className="visit-in grid min-h-dvh place-items-center text-sm text-mute animate-pulse-soft">Loading your trail…</div></MotionConfig>;
   const wide = /^\/career\/portfolio\/./.test(path), tabs = !!navOf(path)?.page.tabs;
   return (
     <MotionConfig reducedMotion={reduced ? "always" : "user"}>

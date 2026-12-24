@@ -57,9 +57,8 @@ export function sideFlags(side: (typeof SIDES)[number], reached: Reached | null,
 }
 
 export function Stage() {
-  const path = usePathname(), place = usePlace(path), cv = useRef<HTMLCanvasElement>(null), [L, setL] = useState<Landscape | null>(null), [lit, setLit] = useState(false);
+  const path = usePathname(), { flags: own, scene, upTo, reached, set } = useLandscape(), home = usePlace(path), place = scene?.on ?? home, story = !!scene?.story, cv = useRef<HTMLCanvasElement>(null), [L, setL] = useState<Landscape | null>(null), [lit, setLit] = useState(false);
   const progress = useStore((s) => s.progress), ready = useStore((s) => s.ready), theme = useTheme(), phase = useLight((s) => (s.sun ? Math.round(s.sun.phase * 1440) / 1440 : null)), accent = useAccent(), look = useSiteLook() as Style;
-  const { flags: own, scene, upTo, reached, set } = useLandscape();
   useEffect(() => { const l = new Landscape(cv.current!); if (l.ok) { setL(l); set({ L: l }); } return () => { set({ L: null, grounds: {} }); l.destroy(); }; }, [set]);
 
   const first = useRef(true), planted = useRef<Flag[]>([]);
@@ -85,7 +84,7 @@ export function Stage() {
   }, [L, ready, want]); // eslint-disable-line react-hooks/exhaustive-deps
   // fetch the other mountain while nothing else is happening, so crossing over doesn't have to wait for it
   useEffect(() => { if (!L || !lit || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return; const id = setTimeout(() => void L.load(place === "learn" ? "career" : "learn", true).catch(() => {}), 5000); return () => clearTimeout(id); }, [L, lit, place]);
-  useEffect(() => { const f = () => L?.scroll(scrollY / (innerHeight * 0.62)); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, [L, path]);
+  useEffect(() => { const f = () => L?.scroll(story ? 0 : scrollY / (innerHeight * 0.62)); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, [L, path, story]);
 
   const flags = useMemo<Flag[]>(() => { const done = (id: string) => progress[`t-${id}`]?.status === "done"; return own ?? (spot ? contentFlags(path, spot, done, progress[decodeURIComponent(path.split("/")[2])]?.status === "done") : placeFlags(path, place, done, reached)); }, [own, path, place, progress, reached]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { planted.current = flags; }, [flags]);
@@ -93,8 +92,8 @@ export function Stage() {
     <>
       <canvas ref={cv} aria-hidden className={cn("stage-canvas", lit && "is-lit")} />
       <div className="stage-veil" aria-hidden />
-      {L && lit && <Flags L={L} flags={flags} path={path} />}
-      {place === "career" && <CareerMarks />}
+      {L && lit && <Flags L={L} flags={flags} path={path} story={story} />}
+      {place === "career" && !story && <CareerMarks />}
     </>
   );
 }
@@ -113,15 +112,17 @@ function stand(G: Ground, path: string, place: Place, spot: Spot | null, scene: 
 }
 
 /** Flags follow the ground every frame. When labels would collide or cover the title, the less important ones fold to a dot. */
-function Flags({ L, flags, path }: { L: Landscape; flags: Flag[]; path: string }) {
+function Flags({ L, flags, path, story }: { L: Landscape; flags: Flag[]; path: string; story: boolean }) {
   const box = useRef<HTMLDivElement>(null), born = useRef(new Map<string, number>()), set = useLandscape((s) => s.set);
   useEffect(() => {
     // a flag that was already there stays; new ones come up one after another, once the camera is on its way
     const els = [...(box.current?.children ?? [])] as HTMLElement[], t0 = performance.now() + 380, was = born.current; born.current = new Map(flags.map((f, i) => [f.key, was.get(f.key) ?? (f.key === useLandscape.getState().hot ? 0 : t0 + Math.min(i, 12) * 40)])); let floor = 1e9, keep: number[][] = [], size: { w: number; h: number }[] = [];
-    const measure = () => { floor = skyFloor() - 12; document.documentElement.style.setProperty("--floor", floor > 0 ? `${Math.round(floor)}px` : "4000px"); /* looks.css: where the page's own content starts */ keep = [...document.querySelectorAll<HTMLElement>("[data-sky], .head-sheet")].map((e) => { const r = e.getBoundingClientRect(); return [r.left - 8, r.top + scrollY - 4, r.right + 8, r.bottom + scrollY + 4]; }); size = els.map((e) => { const l = e.querySelector<HTMLElement>(".lb")!; return { w: l.offsetWidth, h: l.offsetHeight }; }); };
+    const measure = () => { floor = story ? 1e9 : skyFloor() - 12; document.documentElement.style.setProperty("--floor", floor > 0 ? `${Math.min(4000, Math.round(floor))}px` : "4000px"); /* looks.css: where the page's own content starts */ keep = [...document.querySelectorAll<HTMLElement>("[data-sky], .head-sheet")].map((e) => { const r = e.getBoundingClientRect(); return [r.left - 8, r.top + scrollY - 4, r.right + 8, r.bottom + scrollY + 4]; }); size = els.map((e) => { const l = e.querySelector<HTMLElement>(".lb")!; return { w: l.offsetWidth, h: l.offsetHeight }; }); };
     const again = () => { measure(); L.look(); }; measure(); const t1 = setTimeout(again, 500), t2 = setTimeout(again, 1600);
     // a look that stands still draws no frames of its own, so ask for one as each new flag's turn comes
     const last = Math.max(0, ...born.current.values()), wake = setInterval(() => { L.look(); if (performance.now() > last + 40) clearInterval(wake); }, 40); addEventListener("resize", measure);
+    // a story changes height as it is used, and flags must stay clear of its cards
+    const grow = story ? new ResizeObserver(again) : null; grow?.observe(document.body);
     const order = flags.map((_, i) => i).sort((a, b) => (flags[b].pri ?? 0) - (flags[a].pri ?? 0));
     // the one being pointed at, here or in the contents, is labelled before any other
     let seq = order; const point = () => { const h = useLandscape.getState().hot, k = flags.findIndex((f) => f.key === h); flags.forEach((f, i) => els[i]?.classList.toggle("is-hot", i === k)); seq = k < 0 ? order : [k, ...order.filter((i) => i !== k)]; L.look(); }, unhot = useLandscape.subscribe((s, p) => { if (s.hot !== p.hot) point(); }); point();
@@ -138,8 +139,8 @@ function Flags({ L, flags, path }: { L: Landscape; flags: Flag[]; path: string }
         for (const [n, lx, ly] of spots) { const r = [lx, ly, lx + w, ly + h]; if (lx < left + 6 || r[2] > L.w - 8 || ly < 70 || r[3] > Math.min(L.h - 4, floor - scrollY)) continue; if (dots.some(([dx, dy, k]) => k !== i && dx > r[0] - 7 && dx < r[2] + 7 && dy > r[1] - 7 && dy < r[3] + 7) || used.some((u) => r[0] < u[2] + 6 && r[2] > u[0] - 6 && r[1] < u[3] + 5 && r[3] > u[1] - 5) || (n !== "right" && n !== "left" && used.some((u) => x > u[0] - 3 && x < u[2] + 3 && y - 8 > u[1] && r[3] < u[3])) || keep.some((u) => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] - scrollY && r[3] > u[1] - scrollY)) continue; put = n; used.push(r); break; }
         if (put !== "dot" && put !== "right" && put !== "left") used.push([x - 1, y - (put.startsWith("tall") ? 92 : 44), x + 1, y - 8]); if (e.dataset.lb !== put) e.dataset.lb = put; }
     });
-    return () => { off(); unhot(); clearTimeout(t1); clearTimeout(t2); clearInterval(wake); removeEventListener("resize", measure); };
-  }, [L, flags]);
+    return () => { off(); unhot(); clearTimeout(t1); clearTimeout(t2); clearInterval(wake); grow?.disconnect(); removeEventListener("resize", measure); };
+  }, [L, flags, story]);
   return (
     <nav ref={box} className="stage-flags" aria-label="Places on the mountain" key={path}>
       {flags.map((f) => { const inner = <><i /><u /><span className="lb">{f.label}{f.sub && <small>{f.sub}</small>}</span></>, cls = cn("flag", `is-${f.state}`), on = { onPointerEnter: () => set({ hot: f.key }), onPointerLeave: () => { if (useLandscape.getState().hot === f.key) set({ hot: null }); } };

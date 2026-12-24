@@ -8,6 +8,7 @@ import { GEMINI_DEFAULT, upgradeGeminiModel } from "./models";
 import { PREFS, type PrefKey } from "./prefs/registry";
 import { mergePrefs, stampChanged, toRow, type PrefRow, type Stamps } from "./prefs/sync";
 import { adoptLegacyPrefs } from "./prefs/legacy";
+import { goOut, settleVisit } from "./visit";
 import { bindCareerPrefs } from "./career/config";
 import { bindProfilePrefs } from "./profile/config";
 
@@ -275,6 +276,7 @@ export const useStore = create<State>()((set, get) => ({
         set({ user: { id: u.id, email: u.email ?? "" } });
         setTimeout(syncDown, 0); // never await Supabase calls inside the auth callback
       } else if (!u && prev) set({ user: null });
+      settleVisit(!!u);
     });
   },
 
@@ -367,6 +369,7 @@ export const useStore = create<State>()((set, get) => ({
     await supabase()?.auth.signOut();
     // the next person on this browser must not inherit this account's data
     set({ ...emptyCore(), notes: {}, user: null });
+    goOut();
   },
 }));
 
