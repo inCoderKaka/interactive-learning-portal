@@ -1,5 +1,6 @@
 // A sample portfolio for the layout gallery (/design/portfolio) and tests. The person is made up.
-import { defaultTheme, type PortfolioContent } from "./model";
+import { defaultTheme, type PortfolioContent } from "./model.ts";
+import { LEDGER, NOTES, TOLLBOOTH, UPI } from "./shows/sample.ts";
 
 export const SAMPLE: PortfolioContent = {
   name: "Asha Rao",
@@ -21,10 +22,10 @@ export const SAMPLE: PortfolioContent = {
       { id: "e3", kind: "experience", title: "Software Engineering Intern", subtitle: "Microsoft", start: "2017-05", end: "2017-07", description: "Shipped a telemetry pipeline for Azure Functions cold starts.", tags: ["C#", "Azure"], bullets: [] },
     ] },
     { id: "proj", kind: "projects", title: "Projects", subsections: [], items: [
-      { id: "p1", kind: "project", title: "tollbooth", value: "★ 940", url: "https://github.com/example/tollbooth", description: "A tiny, fast rate limiter for Go: token bucket, sliding window and a Redis-backed distributed mode.", tags: ["Go", "Redis"], bullets: [] },
-      { id: "p2", kind: "project", title: "Latency Notes", url: "https://example.com/blog", description: "Essays on tail latency, retries and queueing, read by about 20k engineers.", tags: ["Writing"], bullets: [] },
-      { id: "p3", kind: "project", title: "ledgerlite", value: "★ 210", url: "https://github.com/example/ledgerlite", description: "Double-entry ledger in PostgreSQL with append-only journal and balance snapshots.", tags: ["PostgreSQL", "Go"], bullets: [] },
-      { id: "p4", kind: "project", title: "upi-sim", value: "★ 64", description: "A UPI switch simulator for load-testing payment flows locally.", tags: ["Go", "gRPC"], bullets: [] },
+      { id: "p1", kind: "project", shows: TOLLBOOTH, title: "tollbooth", value: "★ 940", url: "https://github.com/example/tollbooth", description: "A tiny, fast rate limiter for Go: token bucket, sliding window and a Redis-backed distributed mode.", tags: ["Go", "Redis"], bullets: [] },
+      { id: "p2", kind: "project", shows: NOTES, title: "Latency Notes", url: "https://example.com/blog", description: "Essays on tail latency, retries and queueing, read by about 20k engineers.", tags: ["Writing"], bullets: [] },
+      { id: "p3", kind: "project", shows: LEDGER, title: "ledgerlite", value: "★ 210", url: "https://github.com/example/ledgerlite", description: "Double-entry ledger in PostgreSQL with append-only journal and balance snapshots.", tags: ["PostgreSQL", "Go"], bullets: [] },
+      { id: "p4", kind: "project", shows: UPI, title: "upi-sim", value: "★ 64", description: "A UPI switch simulator for load-testing payment flows locally.", tags: ["Go", "gRPC"], bullets: [] },
     ] },
     { id: "skills", kind: "skills", title: "Skills", items: [], subsections: [
       { id: "sk1", kind: "custom", title: "Languages", subsections: [], items: [{ id: "s1", kind: "skill", title: "Go", level: "expert", tags: [], bullets: [] }, { id: "s2", kind: "skill", title: "Java", level: "advanced", tags: [], bullets: [] }, { id: "s3", kind: "skill", title: "Python", level: "intermediate", tags: [], bullets: [] }, { id: "s4", kind: "skill", title: "SQL", level: "advanced", tags: [], bullets: [] }] },

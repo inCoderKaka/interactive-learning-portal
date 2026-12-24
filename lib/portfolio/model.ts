@@ -4,6 +4,7 @@
 import type { Fact, SectionData } from "../career/types.ts";
 import { normDate, normText, showDate } from "../career/identity.ts";
 import { orgName, roleName, shortName } from "./names.ts";
+import { readShows, type Show } from "./shows/model.ts";
 
 export type ItemKind = "text" | "skill" | "metric" | "project" | "experience" | "education" | "certification" | "link" | "achievement" | "publication";
 export type SkillLevel = "beginner" | "intermediate" | "advanced" | "expert";
@@ -26,6 +27,7 @@ export interface PItem {
   hidden?: boolean;
   verified?: string;       // skills: "Practised on Ascent: …" when your profile shows it strong (P13), set by the editor
   noVerify?: boolean;      // skills: you turned the practice-verified mark off for this one
+  shows?: Show[];          // projects: what a visitor can open (screens, live site, API, results, system design …)
 }
 
 export type SectionKind = "about" | "highlights" | "experience" | "projects" | "skills" | "education" | "certifications" | "achievements" | "publications" | "links" | "custom";
@@ -209,7 +211,7 @@ export function normalize(c: PortfolioContent): PortfolioContent {
   const seen = new Set<string>();
   const fix = (s: PSection): PSection => {
     const id = !s.id || seen.has(s.id) ? pid("s") : s.id; seen.add(id);
-    return { ...s, id, items: (s.items ?? []).map((i) => ({ ...i, id: !i.id || seen.has(i.id) ? pid("i") : (seen.add(i.id), i.id), tags: i.tags ?? [], bullets: i.bullets ?? [] })), subsections: (s.subsections ?? []).map(fix) };
+    return { ...s, id, items: (s.items ?? []).map((i) => ({ ...i, id: !i.id || seen.has(i.id) ? pid("i") : (seen.add(i.id), i.id), tags: i.tags ?? [], bullets: i.bullets ?? [], ...(i.shows ? { shows: readShows(i.shows) } : {}) })), subsections: (s.subsections ?? []).map(fix) };
   };
   return { ...c, socials: c.socials ?? [], stats: c.stats ?? [], theme: { ...defaultTheme(), ...c.theme, cat: normCat(c.theme?.cat) }, sections: (c.sections ?? []).map(fix) };
 }

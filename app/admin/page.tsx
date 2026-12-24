@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { setDefaultOption, setOption, useOptions } from "@/lib/looks";
-import { CATALOGUE, KINDS, defaultOf, isOn, type Choice, type Kind } from "@/lib/looks/catalogue";
+import { CATALOGUE, KINDS, MANY, defaultOf, isOn, type Choice, type Kind } from "@/lib/looks/catalogue";
 import { useTheme } from "@/lib/look";
 import { lookOf } from "@/lib/looks/palettes";
 import type { Layout } from "@/lib/portfolio/model";
@@ -17,6 +17,7 @@ import { HomePicture } from "@/components/home/Head";
 import { LookPicture, Peak } from "@/components/shell/Light";
 import { Empty, PageHead } from "@/components/ui";
 
+const ShowSample = dynamic(() => import("@/components/portfolio/shows/Sample").then((m) => m.ShowSample), { ssr: false });
 const PortfolioView = dynamic(() => import("@/components/portfolio/View").then((m) => m.PortfolioView), { ssr: false });
 
 const ABOUT: Record<Kind, { title: string; sub: string; start: (name: string) => string }> = {
@@ -25,19 +26,21 @@ const ABOUT: Record<Kind, { title: string; sub: string; start: (name: string) =>
   "site-palette": { title: "Site colours", sub: "The first six change the colour of buttons, links and finished trails. The others change the pages and cards too.", start: (n) => `Everyone starts with ${n}.` },
   "portfolio-design": { title: "Portfolio designs", sub: "What a visitor to someone's portfolio sees.", start: (n) => `The editor shows ${n} first.` },
   "portfolio-palette": { title: "Portfolio colours", sub: "The ready-made colours in the portfolio editor. Anyone can still mix their own.", start: (n) => `New portfolios start with ${n}.` },
+  "project-preview": { title: "Project previews", sub: "What people can add to a project in their portfolio, beside its words. Nobody starts with one: they pick from the ones you offer.", start: () => "" },
 };
 
 /** the thing itself, small */
 function Preview({ kind, c, dark }: { kind: Kind; c: Choice; dark: boolean }) {
   if (kind === "home-page") return <span className="block w-36"><HomePicture id={c.id} /></span>;
   if (kind === "portfolio-design") return <div inert className="h-24 w-36 overflow-hidden rounded-xl border border-line"><div style={{ zoom: 0.16, height: 96 / 0.16, width: "100%" }}><PortfolioView content={SAMPLE} layout={c.id as Layout} mode={dark ? "dark" : "light"} embedded motion={false} thumb /></div></div>;
+  if (kind === "project-preview") return <ShowSample kind={c.id} dark={dark} />;
   if (kind === "portfolio-palette") return <span className="block h-9 w-9 rounded-full" style={{ background: c.swatch![0] }} />;
   if (kind === "site-palette") return <span className="flex gap-1.5">{(["light", "dark"] as const).map((t) => { const l = lookOf(c.id, t); return <span key={t} className="block w-[68px]"><Peak c={l.accent} dark={t === "dark"} own={l.paper && l} /></span>; })}</span>;
   return <span className="block w-36"><LookPicture look={c.id} accent="ember" theme={dark ? "dark" : "light"} /></span>;
 }
 
 function Row({ kind, c }: { kind: Kind; c: Choice }) {
-  const rows = useOptions((s) => s.rows), dark = useTheme() === "dark", on = isOn(rows, kind, c.id), first = defaultOf(rows, kind) === c.id, [busy, setBusy] = useState(false), [wrong, setWrong] = useState("");
+  const rows = useOptions((s) => s.rows), dark = useTheme() === "dark", on = isOn(rows, kind, c.id), many = MANY.has(kind), first = !many && defaultOf(rows, kind) === c.id, [busy, setBusy] = useState(false), [wrong, setWrong] = useState("");
   const go = (f: () => Promise<string | null>) => async () => { setBusy(true); setWrong(""); const e = await f(); setBusy(false); if (e) setWrong(e); };
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-line py-4 first:border-t-0 first:pt-0 last:pb-0">
@@ -50,7 +53,7 @@ function Row({ kind, c }: { kind: Kind; c: Choice }) {
       <div className="flex w-full items-center justify-end gap-3 sm:w-auto">
         {busy && <Loader2 size={16} className="animate-spin text-mute" aria-label="Saving" />}
         {first ? <span className="inline-flex h-9 items-center gap-1.5 px-3 text-[14px] font-semibold text-accent"><Check size={16} />Default</span>
-          : <button onClick={go(() => setDefaultOption(kind, c.id))} disabled={busy} className="h-9 rounded-xl px-3 text-[14px] font-medium text-mute transition-colors hover:bg-text/8 hover:text-text disabled:opacity-50">Make default</button>}
+          : !many && <button onClick={go(() => setDefaultOption(kind, c.id))} disabled={busy} className="h-9 rounded-xl px-3 text-[14px] font-medium text-mute transition-colors hover:bg-text/8 hover:text-text disabled:opacity-50">Make default</button>}
         <button role="switch" aria-checked={on} aria-label={`Offer ${c.name} to everyone`} disabled={busy || first} title={first ? "The default is always offered. Make another one the default first." : undefined} onClick={go(() => setOption(kind, c.id, !on))} className="switch"><i /></button>
       </div>
     </li>
@@ -67,7 +70,7 @@ export default function AdminPage() {
       <div className="grid max-w-[860px] gap-4">
         {failed && <div role="alert" className="card border-bad/40 px-5 py-3 text-[14.5px] text-bad">The list couldn&apos;t be fetched, so this may be out of date. Reload to try again.</div>}
         {KINDS.map((k) => { const n = CATALOGUE[k].filter((c) => isOn(rows, k, c.id)).length, all = CATALOGUE[k].length; return (
-          <Section key={k} id={k} title={ABOUT[k].title} sub={<>{ABOUT[k].sub} {ABOUT[k].start(CATALOGUE[k].find((c) => c.id === defaultOf(rows, k))!.name)} {all > 1 && <span className="num">{n === all ? `All ${all} are offered.` : `${n} of ${all} are offered.`}</span>}</>}>
+          <Section key={k} id={k} title={ABOUT[k].title} sub={<>{ABOUT[k].sub} {ABOUT[k].start(CATALOGUE[k].find((c) => c.id === defaultOf(rows, k))?.name ?? "")} {all > 1 && <span className="num">{n === all ? `All ${all} are offered.` : n ? `${n} of ${all} are offered.` : "None are offered yet."}</span>}</>}>
             <ul>{CATALOGUE[k].map((c) => <Row key={c.id} kind={k} c={c} />)}</ul>
           </Section>
         ); })}

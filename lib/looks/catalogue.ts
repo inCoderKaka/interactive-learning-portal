@@ -5,7 +5,7 @@
 // first). lib/looks/catalogue.test.ts fails until both are there.
 import { ACCENTS, PALETTES } from "./palettes.ts";
 
-export const KINDS = ["home-page", "site-look", "site-palette", "portfolio-design", "portfolio-palette"] as const;
+export const KINDS = ["home-page", "site-look", "site-palette", "portfolio-design", "portfolio-palette", "project-preview"] as const;
 export type Kind = (typeof KINDS)[number];
 /** swatch: [on dark, on light] for the site, [the colour] for portfolios */
 export interface Choice { id: string; name: string; hint?: string; swatch?: string[] }
@@ -43,11 +43,24 @@ export const CATALOGUE: Record<Kind, Choice[]> = {
     { id: "cobalt", name: "Cobalt", swatch: ["#3d63dd"] }, { id: "pine", name: "Pine", swatch: ["#2f7d6d"] }, { id: "clay", name: "Clay", swatch: ["#b4532a"] },
     { id: "violet", name: "Violet", swatch: ["#8a4fd8"] }, { id: "berry", name: "Berry", swatch: ["#c2185b"] }, { id: "graphite", name: "Graphite", swatch: ["#3f3f46"] },
   ],
+  "project-preview": [ // lib/portfolio/shows: several can be on, and there is no starting choice
+    { id: "screens", name: "Screens", hint: "Pictures of the app, uploaded or taken from its address, in a window or a phone." },
+    { id: "live", name: "Live site", hint: "The real site, running inside the portfolio where the site allows it." },
+    { id: "api", name: "Try the API", hint: "Example requests visitors can change and send. They see a saved answer when the API is asleep." },
+    { id: "results", name: "Results", hint: "Training curves, benchmarks and scores, from a CSV, JSON or Markdown table." },
+    { id: "design", name: "System design", hint: "High-level and low-level design pages, with drawings visitors can walk through." },
+    { id: "ai", name: "AI architecture", hint: "Which models, how a request flows through them, and how quality is checked." },
+    { id: "example", name: "Input and output", hint: "A real input beside what came out: text, code, a picture or a recording." },
+    { id: "terminal", name: "Terminal", hint: "Commands and what they printed, replayed line by line." },
+    { id: "video", name: "Video", hint: "A demo from YouTube, Loom or Vimeo, or a video file." },
+  ],
 };
 
 /** one row of `look_options`. plan: the plan it will need one day; nothing reads it yet */
 export interface Option { kind: Kind; id: string; enabled: boolean; is_default: boolean; plan: string | null }
-export const FIRST: Record<Kind, string> = { "home-page": "pickup", "site-look": "mountain", "site-palette": "ember", "portfolio-design": "split", "portfolio-palette": "cobalt" };
+export const FIRST: Record<Kind, string> = { "home-page": "pickup", "site-look": "mountain", "site-palette": "ember", "portfolio-design": "split", "portfolio-palette": "cobalt", "project-preview": "" };
+/** kinds people use several of at once, so none of them is the default */
+export const MANY: ReadonlySet<Kind> = new Set<Kind>(["project-preview"]);
 
 const rowOf = (rows: Option[] | null, kind: Kind, id: string) => rows?.find((r) => r.kind === kind && r.id === id);
 /** can everyone pick it? Until the list has been fetched once, only the starting choice is certain */

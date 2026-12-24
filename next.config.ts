@@ -11,6 +11,8 @@ function buildId() {
 
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_APP_BUILD: buildId() },
+  // the packed browser that takes pictures of sites (lib/server/camera.ts) is opened by path, so the build can't see it is needed
+  outputFileTracingIncludes: { "/api/preview/shot": ["./node_modules/@sparticuz/chromium/bin/**/*"] },
   turbopack: {
     rules: {
       "*.css": {
