@@ -4,8 +4,12 @@
 // - Browsers allow sound only after the visitor has clicked or pressed a key on the page, so nothing loads or plays
 //   until then; `state` says "waiting" so the page can show "muted until you click".
 // - Visitors can mute; the choice is remembered on their device. The owner's setting decides how it starts.
-// - The purr is a loop. It's crossfaded with itself rather than looped sample-exactly, so the encoder's padding at
-//   the ends never clicks.
+// - Which call depends on why it's calling. Each is one of your recordings as it is, a few per cent higher or lower, like
+//   one cat's own voice from call to call; they last 0.8-1.8 s at 360-700 Hz, as cats' calls do.
+// - The purr loops from one pause between breaths to another, so its in-and-out rhythm (about 0.65 s each way, as
+//   measured in cats) never stumbles. It swells up over a second and dies away, and comes from where the cat is.
+
+import type { MeowWhy } from "./pixel/brain";
 
 export type CatSoundName = "meow";
 export type CatSoundState = "off" | "waiting" | "on";
@@ -14,7 +18,11 @@ const MEOWS = ["meow-1", "meow-2", "meow-3", "meow-4", "meow-5"] as const;
 const PURRS = ["purr-1", "purr-2", "purr-3"] as const;
 type Clip = (typeof MEOWS)[number] | (typeof PURRS)[number];
 const KEY = "ascent:cat:sound";
-const XFADE = 0.45;   // purr crossfade (s)
+/** Where to loop each purr: the quiet moments between two breaths (s). */
+const BREATHS: Record<(typeof PURRS)[number], [number, number]> = { "purr-1": [0.49, 6.52], "purr-2": [0.55, 3.98], "purr-3": [0.72, 9.68] };
+const XFADE = 0.14;   // and how long one pass runs into the next there
+/** Short and sharp when startled, short and soft for hello, long and pleading for more. */
+const CALLS: Record<MeowWhy, { of: readonly number[]; gain: number }> = { startled: { of: [3, 4, 2], gain: 0.85 }, greeting: { of: [4, 2, 0], gain: 0.55 }, more: { of: [1, 2, 0], gain: 0.6 } };
 
 export class CatSound {
   private ctx: AudioContext | null = null;
@@ -72,31 +80,42 @@ export class CatSound {
 
   private ready() { return !this.muted && this.unlocked && this.ctx; }
 
-  private shot(c: Clip, gain = 1, rate = 1) {
+  /** Where the cat is, from -1 (left edge) to 1: its sounds come faintly from that side. */
+  pan = 0;
+  private talking = 0;
+  private side(ctx: AudioContext): AudioNode {
+    if (!ctx.createStereoPanner) return ctx.destination;
+    const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, this.pan)) * 0.45; p.connect(ctx.destination); return p;
+  }
+  private shot(c: Clip, gain = 1, rate = 1): number {
     const ctx = this.ctx, b = this.buf.get(c);
-    if (!ctx || !b) return;
+    if (!ctx || !b) return 0;
     if (ctx.state === "suspended") void ctx.resume();
     const s = ctx.createBufferSource(), g = ctx.createGain();
     s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain;
-    s.connect(g).connect(ctx.destination);
+    s.connect(g).connect(this.side(ctx));
     s.start();
+    return (b.duration / rate) * 1000;
   }
 
-  /** A meow: one of five, never the same twice running, with a touch of pitch variety. */
-  play(name: CatSoundName) {
-    // the very first click both unlocks sound and makes the cat meow: wait briefly for the files instead of dropping it
+  play(name: CatSoundName) { if (name === "meow") this.meow("startled"); }
+  /** A call: one that fits the reason, never the same twice running. Returns how long it lasts (ms). */
+  meow(why: MeowWhy): number {
+    const quiet = 850;
+    // the very first click both unlocks sound and makes the cat call: wait briefly for the files instead of dropping it
     if (!this.muted && this.unlocked && this.loading && !this.buf.size) {
       const at = performance.now();
-      void this.loading.then(() => { if (performance.now() - at < 1500) this.play(name); });
-      return;
+      void this.loading.then(() => { if (performance.now() - at < 1500) this.meow(why); });
+      return quiet;
     }
-    if (!this.ready()) return;
-    const have = MEOWS.filter((m) => this.buf.has(m));
-    if (!have.length) return;
-    let i = Math.floor(Math.random() * have.length);
-    if (have.length > 1 && i === this.lastMeow) i = (i + 1) % have.length;
+    if (!this.ready() || performance.now() < this.talking) return quiet;
+    const { of, gain } = CALLS[why], have = of.filter((i) => this.buf.has(MEOWS[i])), pool = have.length > 1 ? have.filter((i) => i !== this.lastMeow) : have;
+    if (!pool.length) return quiet;
+    const i = pool[Math.floor(Math.random() * pool.length)];
     this.lastMeow = i;
-    this.shot(have[i], 0.85, 0.96 + Math.random() * 0.08);
+    const ms = this.shot(MEOWS[i], gain * (0.9 + Math.random() * 0.15), 0.955 + Math.random() * 0.1);
+    this.talking = performance.now() + ms;
+    return ms;
   }
 
   /** Starts or stops the purr loop (soft fade in and out). */
@@ -107,37 +126,39 @@ export class CatSound {
     if (this.purrTimer) clearTimeout(this.purrTimer);
     this.purrTimer = null;
     const g = this.purrGain, ctx = this.ctx;
-    if (g && ctx) { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(0, ctx.currentTime, 0.12); setTimeout(() => g.disconnect(), 800); }
+    if (g && ctx) { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(g.gain.value, ctx.currentTime); g.gain.setTargetAtTime(0, ctx.currentTime, 0.28); setTimeout(() => g.disconnect(), 1800); }
     this.purrGain = null;
   }
 
   private startPurr() {
     // one of the purrs, chosen per purring session
     const have = PURRS.filter((p) => this.buf.has(p));
-    const ctx = this.ctx, b = have.length ? this.buf.get(have[Math.floor(Math.random() * have.length)]) : undefined;
+    const ctx = this.ctx, name = have[Math.floor(Math.random() * have.length)], b = name && this.buf.get(name);
     if (!ctx || !b || this.purrGain) return;
     if (ctx.state === "suspended") void ctx.resume();
-    const master = ctx.createGain();
-    master.gain.setValueAtTime(0, ctx.currentTime);
-    master.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 0.4);
-    master.connect(ctx.destination);
+    const master = ctx.createGain(), t0 = ctx.currentTime;
+    // it starts under its breath and swells
+    master.gain.setValueAtTime(0, t0);
+    master.gain.linearRampToValueAtTime(0.35, t0 + 0.35);
+    master.gain.linearRampToValueAtTime(0.9, t0 + 1.4);
+    master.connect(this.side(ctx));
     this.purrGain = master;
-    const step = Math.max(0.5, b.duration - XFADE);
-    const layer = (at: number) => {
+    const [from, to] = BREATHS[name];
+    const pass = (at: number) => {
       if (this.purrGain !== master) return;
-      const s = ctx.createBufferSource(), g = ctx.createGain();
-      s.buffer = b;
+      const s = ctx.createBufferSource(), g = ctx.createGain(), rate = 0.98 + Math.random() * 0.04, len = (to - from) / rate;
+      s.buffer = b; s.playbackRate.value = rate;
       g.gain.setValueAtTime(0, at);
       g.gain.linearRampToValueAtTime(1, at + XFADE);
-      g.gain.setValueAtTime(1, at + b.duration - XFADE);
-      g.gain.linearRampToValueAtTime(0, at + b.duration);
+      g.gain.setValueAtTime(1, at + len);
+      g.gain.linearRampToValueAtTime(0, at + len + XFADE);
       s.connect(g).connect(master);
-      s.start(at);
-      s.stop(at + b.duration + 0.05);
-      // schedule the next layer a little before it's due
-      this.purrTimer = setTimeout(() => layer(at + step), Math.max(0, (at + step - ctx.currentTime - 0.3) * 1000));
+      s.start(at, from);
+      s.stop(at + len + XFADE + 0.02);
+      // line up the next pass a little before it's due
+      this.purrTimer = setTimeout(() => pass(at + len), Math.max(0, (at + len - ctx.currentTime - 0.3) * 1000));
     };
-    layer(ctx.currentTime + 0.02);
+    pass(t0 + 0.02);
   }
 
   dispose() {
