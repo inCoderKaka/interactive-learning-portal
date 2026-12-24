@@ -259,3 +259,11 @@ section:hover .pf-ed-sectools, .pf-ed-section:hover .pf-ed-sectools, div:hover >
 .pf-amb-solar .orbit i { position: absolute; top: 50%; left: -4px; border-radius: 99px; background: color-mix(in oklab, var(--a) 70%, var(--fg)); }
 @keyframes pf-orbit { to { transform: rotate(360deg); } }
 @media print { .pf-amb { display: none; } }
+
+/* a small preview is about 560px tall inside: first screens fit it, whatever the height of the window */
+.pf[data-thumb] :is(.jr-view, .pl-sky, .rm-stage, .tw-room) { height: 560px; min-height: 0; }
+.pf[data-thumb] :is(.jr-hero, .mt-hero) { min-height: 560px; }
+.pf[data-thumb] .jr-text { margin-top: -560px; }
+.pf[data-thumb] .mt-scene { height: 430px; }
+.pf[data-thumb] .tw-side { height: 340px; }
+.pf[data-thumb] .tw-paper { margin-top: 40px; }

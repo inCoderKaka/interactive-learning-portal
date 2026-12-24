@@ -194,7 +194,7 @@ export function PortfolioView({ content: c, layout, mode, embedded, showToggle, 
     <EditDnd>
     <Verified.Provider value={c.theme.verified}>
     <Uid.Provider value={`pf${uid}`}>
-    <div className={`pf ${serif.variable}${embedded ? " pf-embedded" : ""}`} data-mode={m} data-layout={lay} data-type={c.theme.typography} data-motion={motion ? "on" : "off"} style={style}>
+    <div className={`pf ${serif.variable}${embedded ? " pf-embedded" : ""}`} data-thumb={thumb ? "" : undefined} data-mode={m} data-layout={lay} data-type={c.theme.typography} data-motion={motion ? "on" : "off"} style={style}>
       {showToggle && (
         <div className="pf-toggle" role="group" aria-label="Colour theme">
           {([["light", Sun], ["system", Monitor], ["dark", Moon]] as const).map(([k, I]) => <button key={k} aria-pressed={(pick ?? c.theme.mode) === k} aria-label={`${k} theme`} title={k === "system" ? "Match my device" : `${k[0].toUpperCase()}${k.slice(1)}`} onClick={() => setPick(k)}><I size={14} /></button>)}

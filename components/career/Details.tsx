@@ -51,7 +51,7 @@ export function Details() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="display text-lg font-semibold">Import</h2>
-            <p className="text-[13px] text-mute">Read your details from what you already have. You review every item before it is saved, and the same thing found in two places is kept once.</p>
+            <p className="mt-1 w-fit rounded-lg bg-panel px-2 py-0.5 text-[13px] text-mute">Read your details from what you already have. You review every item before it is saved, and the same thing found in two places is kept once.</p>
           </div>
           {anything && <TidyButton />}
         </div>
@@ -69,7 +69,7 @@ export function Details() {
         {imports.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {imports.slice(0, 6).map((g) => (
-              <span key={g.ref} className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-[12px] text-mute">
+              <span key={g.ref} className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-[12px] text-mute">
                 <Upload size={12} />{g.label} · {g.active} item{g.active === 1 ? "" : "s"} · {ago(g.at)}
                 <SureButton icon={<Undo2 size={12} />} sure={g.ref.startsWith("tidy:") ? "Press again to split them back up" : `Press again to take out ${g.active} item${g.active === 1 ? "" : "s"}`} className="inline-flex items-center gap-1 rounded-md px-1 text-faint hover:text-text"
                   onClick={() => write((g.ref.startsWith("tidy:") ? undoTidy : undoImport)(Object.values(facts), g.ref))}>Undo</SureButton>
@@ -125,7 +125,7 @@ function Better({ field, current, onUse }: { field: BasicAsk; current: string; o
   return (
     <>
       <button type="button" onClick={() => void ask()} disabled={busy} className="ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-medium text-accent hover:bg-accent/10 disabled:opacity-70">{busy ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}{busy ? "Writing…" : list ? "Try again" : current ? `Suggest a better ${BETTER[field]}` : `Suggest a ${BETTER[field]}`}</button>
-      {(list || err) && <div className="order-last basis-full" role="status">
+      {(list || err) && <div data-better="" className="order-last basis-full" role="status">
         {err && <p className="text-[12.5px] text-mute">{err === "no-key" ? <>This needs an AI key. <Link href="/settings#ai" className="font-medium text-accent hover:underline">Add one in Settings</Link></> : err}</p>}
         {list && <ul className="mt-1 divide-y divide-line rounded-xl border border-line bg-panel2 px-3">{list.map((v) => <li key={v} className="flex items-start gap-3 py-2.5"><span className="min-w-0 flex-1 text-[13.5px] leading-relaxed text-text">{v}</span><Button size="sm" onClick={() => { setList(null); onUse(v); }}>Use</Button></li>)}<li className="py-1.5 text-right"><button type="button" onClick={() => setList(null)} className="text-[12px] text-mute hover:text-text">Keep mine</button></li></ul>}
       </div>}
@@ -149,12 +149,12 @@ function FieldCard({ section, fields, labels, title, sub }: { section: "basics" 
   return (
     <section>
       <SectionHead title={title} sub={sub} />
-      <div className="card grid grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-3 p-4 sm:grid-cols-2">
+      <div className="card grid grid-flow-dense grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-3 p-4 sm:grid-cols-2">
         {fields.map((field) => {
           const f = byField.get(field), long = field === "summary";
           const unit = section === "apply" && /Ctc$/.test(field) ? SALARY_LABEL[cfg.salaryUnit] : "";
           return (
-            <div key={`${field}:${f?.id ?? "none"}`} className={cn("grid content-start gap-1 text-[12.5px] text-mute", long && "sm:col-span-2")}>
+            <div key={`${field}:${f?.id ?? "none"}`} className={cn("grid content-start gap-1 text-[12.5px] text-mute", long ? "sm:col-span-2" : "sm:has-[[data-better]]:col-span-2")}>
               <span className="flex min-h-6 flex-wrap items-center gap-2"><label htmlFor={`d-${field}`}>{labels[field] ?? field}</label>{unit && <span className="text-faint">({unit})</span>}{f && <Tag f={f} />}{field in BETTER && <Better field={field as BasicAsk} current={f ? (f.data as FieldData).value : ""} onUse={(v) => { const was = f ? (f.data as FieldData).value : ""; save(field, v); toast(`Changed your ${(labels[field] ?? field).toLowerCase()}`, () => { const cur = Object.values(useFacts.getState().facts).find((x) => x.status === "active" && x.section === "basics" && (x.data as FieldData).field === field); if (cur) write(was ? editFact(cur, { field, value: was } as never) : [removeFact(cur)]); }); }} />}</span>
               {long
                 ? <textarea id={`d-${field}`} rows={5} className={inputClass} defaultValue={f ? (f.data as FieldData).value : ""} onBlur={(e) => save(field, e.target.value)} />

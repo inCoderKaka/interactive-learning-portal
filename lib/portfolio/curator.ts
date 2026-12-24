@@ -22,7 +22,7 @@ CHOOSING
 - skills: 30 to ${LIMITS.skills} when the record has them, in 5 to ${LIMITS.groups} groups with short names, best first. Names of languages, tools, platforms and technical fields (RAG, LoRA). No practices ("testing", "code review"), no near-duplicates.
 - wins: up to ${LIMITS.wins} awards, places, rankings, scholarships, records and things led outside work. Not work numbers that belong to a job.
 - papers and certs: every one that is real, up to ${LIMITS.papers} and ${LIMITS.certs}, best first. Leave out duplicates and certificates with no issuer.
-- stats: 4 numbers that impress without explanation ("3.5B", "records a day"). Not percentages, not commit counts.
+- stats: 4 numbers that impress without explanation ("3.5B", "records a day"). Labels of 2 to 4 words. Not percentages, not commit counts, no two about the same thing.
 WORDING
 - role: job title only, at most 5 words. pitch: one sentence under 22 words, first person, saying what they build and at what scale. about: 3 or 4 sentences that add what the pitch does not: the kind of problems they take on, how they work, what they care about, what they do outside work.
 - line (a job's or project's first line): what the product is and who it is for, under 25 words. Not a result; results are points.
@@ -50,6 +50,10 @@ export function record(facts: Fact[]): { text: string; ids: Map<string, Fact> } 
 
 const parse = <T,>(t: string): T => { const a = t.indexOf("{"), b = t.lastIndexOf("}"); if (a < 0 || b < 0) throw new Error("The AI did not return JSON."); return JSON.parse(t.slice(a, b + 1)) as T; };
 export const figures = (s: string) => (s.replace(/(\d),(?=\d{3})/g, "$1").match(/\d+(?:\.\d+)?/g) ?? []).map(Number).filter((n) => n > 5);
+/** "Next.js 16" and "Next.js", or "Javascript" and "JavaScript", are one tag: the first way of writing it stays. */
+export const oneEach = (tags: string[]) => { const seen = new Set<string>(); return tags.filter((t) => { const k = normText(t.replace(/\s+v?\d+(\.\d+)*$/, "")); return !seen.has(k) && !!seen.add(k); }); };
+/** A number's label: whole words, up to 30 letters, small letters except in names like API. */
+export const shortLabel = (s: string) => { const words = s.trim().split(/\s+/).map((w) => (/^[A-Z][a-z]*$/.test(w) ? w.toLowerCase() : w)); while (words.length > 1 && (words.join(" ").length > 30 || /^(and|or|of|in|a|an|the|with|for|by|to|across|per)$/i.test(words[words.length - 1]))) words.pop(); return words.join(" "); };
 type Draft = { role?: string; pitch?: string; about?: string; stats?: { value?: string; label?: string }[]; jobs?: { id?: string; line?: string; points?: string[]; tech?: string[] }[]; projects?: { id?: string; name?: string; line?: string; points?: string[]; tech?: string[] }[]; skills?: { group?: string; names?: string[] }[]; wins?: { id?: string; title?: string; org?: string; year?: string | number; text?: string }[]; papers?: string[]; certs?: string[] };
 
 /** The writer's choices as a page. Dates, places, links and names come from the facts, never from the model. */
@@ -60,9 +64,9 @@ export function fromDraft(d: Draft, base: PortfolioContent, ids: Map<string, Fac
   const make = (id: string | undefined, kind: Fact["section"], x: { line?: string; points?: string[]; tech?: string[]; name?: string }, most: number): PItem | null => {
     const f = ids.get(String(id)); if (!f || f.section !== kind) return null; const one = places.get(f.id) ?? seedFromFacts([f]).sections.flatMap((s) => s.items).find((i) => i.factId === f.id); if (!one) return null;
     const points: string[] = []; for (const p of arr(x.points)) { const t = text(p, LIMITS.bullet, one.title); if (t && !points.some((q) => sameStory(q, t))) points.push(t); }
-    const line = text(x.line, LIMITS.line, one.title) || one.description, few = kind === "experience" ? Math.min(most, one.bullets.length) : Math.min(3, one.bullets.length);
+    const line = text(x.line, LIMITS.line, one.title) || one.description, few = Math.min(one.bullets.length, kind !== "experience" ? 3 : one.end === "present" || points.length < 2 ? most : 2); // an older job the AI has written up needs no raw lines beside it
     if (points.length < few) for (const b of one.bullets) { if (points.length >= few) break; if (![line ?? "", ...points].some((q) => sameStory(q, b))) points.push(b); } // never thinner than the page made without AI
-    return { ...one, id: pid("i"), title: str(x.name) && normText(known).includes(normText(x.name)) ? shortName(str(x.name)) : one.title, description: line, bullets: points.slice(0, most), tags: [...new Set([...arr(x.tech).map(str).filter((t) => t && t.length <= 22 && normText(known).includes(normText(t))), ...one.tags])].slice(0, 8) };
+    return { ...one, id: pid("i"), title: str(x.name) && normText(known).includes(normText(x.name)) ? shortName(str(x.name)) : one.title, description: line, bullets: points.slice(0, most), tags: oneEach([...arr(x.tech).map(str).filter((t) => t && t.length <= 22 && normText(known).includes(normText(t))), ...one.tags]).slice(0, 8) };
   };
   const when = (i: PItem) => (i.end === "present" ? "9999" : normDate(i.end)) + normDate(i.start), jobs = arr(d.jobs).map((j) => make(j.id, "experience", j, LIMITS.bulletsNow)).filter((x): x is PItem => !!x).sort((a, b) => when(b).localeCompare(when(a))), projects = arr(d.projects).map((p) => make(p.id, "project", p, LIMITS.projectBullets)).filter((x): x is PItem => !!x);
   // what the rules would show and the writer dropped without a word comes back at the end of its list
@@ -76,7 +80,7 @@ export function fromDraft(d: Draft, base: PortfolioContent, ids: Map<string, Fac
   const oldWins = base.sections.find((s) => s.kind === "achievements"), allWins = [...wins, ...(oldWins?.items ?? []).filter((i) => !wins.some((w) => w.factId === i.factId || sameStory(`${w.title} ${w.subtitle ?? ""} ${w.description ?? ""}`, `${i.title} ${i.subtitle ?? ""} ${i.description ?? ""}`) || figures(i.title).some((n) => figures(w.title).includes(n))))].slice(0, LIMITS.wins);
   const pickBy = (kind: "publications" | "certifications", want: string[] | undefined, most: number) => { const old = base.sections.find((s) => s.kind === kind); if (!old) return null; const order = arr(want).map((x) => ids.get(String(x))?.id), at = (i: PItem) => { const k = order.indexOf(i.factId); return k < 0 ? 99 : k; }; return { ...old, items: [...old.items].sort((a, b) => at(a) - at(b)).slice(0, most) }; };
   const sections = [about ? sec("about", [{ id: pid("i"), kind: "text", title: "", description: about, tags: [], bullets: [] }]) : base.sections.find((s) => s.kind === "about"), allJobs.length ? sec("experience", allJobs) : null, allProjects.length ? sec("projects", allProjects) : null, skill, allWins.length ? sec("achievements", allWins) : null, pickBy("publications", d.papers, LIMITS.papers), pickBy("certifications", d.certs, LIMITS.certs), base.sections.find((s) => s.kind === "education")].filter((s): s is PSection => !!s);
-  const stats = arr(d.stats).map((s) => ({ value: str(s.value).slice(0, 8), label: str(s.label).toLowerCase().slice(0, 32) })).filter((s) => s.value && s.label && true_(s.value, "stats")).slice(0, 4);
+  const stats = arr(d.stats).map((s) => ({ value: str(s.value).slice(0, 8), label: shortLabel(str(s.label)) })).filter((s) => s.value && s.label && true_(s.value, "stats")).slice(0, 4);
   return { content: { ...base, headline: text(d.role, LIMITS.headline, "role").replace(/\.$/, "") || base.headline, pitch: text(d.pitch, LIMITS.pitch, "pitch") || base.pitch, stats: stats.length >= 2 ? stats : base.stats, sections }, problems };
 }
 
@@ -106,7 +110,7 @@ export async function curate(facts: Fact[], ask: AskAs, o: { name?: string; now?
   const base = seedFromFacts(facts, o), clean = tidied(facts).facts, { text, ids } = record(clean), judge = async (c: PortfolioContent): Promise<Verdict> => { const rules = faults(c), v = parse<{ score?: number; fixes?: string[] }>(await ask("portfolio.judge", JUDGE_SYSTEM, `PAGE\n${asText(c)}\n\nLEFT OUT\n${leftOut(c, ids).map((x) => `- ${x}`).join("\n") || "- nothing"}`)); return { score: Math.max(0, Math.min(100, Number(v.score) || 0) - rules.length * 10), fixes: [...rules, ...(Array.isArray(v.fixes) ? v.fixes.map(String) : [])].slice(0, 10) }; };
   const years = Math.floor(workYears(facts, o.now)); let best: Curated | null = null, user = `${years ? `Years in full-time jobs: ${years}+. Never claim more.\n\n` : ""}RECORD\n${text}`;
   for (let round = 1; round <= (o.rounds ?? 2); round++) {
-    o.onStage?.(round === 1 ? "Choosing what to show" : "Fixing what the judge found");
+    o.onStage?.(round === 1 ? "Choosing what to show" : "Improving the wording");
     const raw = await ask("portfolio.curate", CURATE_SYSTEM, user), { content, problems } = fromDraft(parse<Draft>(raw), base, ids, text, clean); o.onStage?.("Reading it as a hiring manager would");
     const v = await judge(content), fixes = [...problems, ...v.fixes]; if (!best || v.score > best.score!) best = { content, by: "ai", score: v.score, rounds: round, fixes };
     if (v.score >= GOOD && !problems.length) break;

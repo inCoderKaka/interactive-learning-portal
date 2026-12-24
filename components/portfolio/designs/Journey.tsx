@@ -13,7 +13,7 @@ export default function Journey({ c, footer, still, dark, thumb }: { c: Portfoli
   const e = useEdit(), a = useAnchor(), secs = sectionsOf(c, !!e), stops = stopsOf(secs), root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), signs = [...stops.map((s) => s.sign), "The top"], key = signs.join("|"), look = JSON.stringify(c.theme.person ?? null), end = c.email || c.socials.length > 0;
   useEffect(() => {
     const el = root.current, cv = canvas.current; if (!el || !cv || e) return; const calm = still || matchMedia("(prefers-reduced-motion: reduce)").matches, person = personOf(JSON.parse(look)), names = key.split("|").map((sign) => ({ sign })); let id = 0, now = -1, then = 0, busy = 0;
-    const goal = () => { const box = cv.getBoundingClientRect(), wide = box.width > 860, line = wide ? box.top + box.height * 0.58 : box.bottom + (innerHeight - box.bottom) * 0.42, tops = [...el.querySelectorAll<HTMLElement>("[data-stop]")].map((x) => x.getBoundingClientRect().top), start = el.getBoundingClientRect().top; if (!tops.length) return 0;
+    const goal = () => { if (thumb) return 0; /* a small preview stands at the foot, wherever it is in the window */ const box = cv.getBoundingClientRect(), wide = box.width > 860, line = wide ? box.top + box.height * 0.58 : box.bottom + (innerHeight - box.bottom) * 0.42, tops = [...el.querySelectorAll<HTMLElement>("[data-stop]")].map((x) => x.getBoundingClientRect().top), start = el.getBoundingClientRect().top; if (!tops.length) return 0;
         const from = Math.max(start + line - box.top, start + 1), marks = [from, ...tops]; let i = 0; while (i < marks.length - 1 && marks[i + 1] <= line) i++; if (i >= marks.length - 1) return marks.length - 1; return Math.max(0, i + (line - marks[i]) / Math.max(1, marks[i + 1] - marks[i])); };
     const frame = (t: number) => {
       id = 0; const w = cv.clientWidth, h = cv.clientHeight, dt = Math.min(0.05, (t - then) / 1000 || 0.016), g = goal(); then = t; if (!w || !h) return; if (now < 0 || calm) now = calm ? Math.round(g) : g; const d = g - now; now += d * (1 - Math.exp(-dt * 5)); if (Math.abs(d) < 0.0008) now = calm ? Math.round(g) : g; el.style.setProperty("--away", String(closeIn(now))); const wide = w > 860, scale = wide ? Math.min(1.1, Math.max(0.72, w / 1500)) : Math.max(0.42, Math.min(0.66, h / 640));
@@ -22,7 +22,7 @@ export default function Journey({ c, footer, still, dark, thumb }: { c: Portfoli
     };
     function wake() { clearTimeout(busy); if (!id) id = requestAnimationFrame(frame); }
     wake(); const ro = new ResizeObserver(() => { wake(); }); ro.observe(el); ro.observe(cv); addEventListener("scroll", wake, { passive: true, capture: true }); document.addEventListener("visibilitychange", wake); return () => { cancelAnimationFrame(id); clearTimeout(busy); ro.disconnect(); removeEventListener("scroll", wake, { capture: true }); document.removeEventListener("visibilitychange", wake); };
-  }, [key, look, dark, still, e, c.theme.accent]);
+  }, [key, look, dark, still, e, c.theme.accent, thumb]);
   return (
     <div className="jr" ref={root} data-editing={e ? "" : undefined}>
       {!e && <div className="jr-view" aria-hidden><canvas ref={canvas} /><Scene over /></div>}

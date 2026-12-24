@@ -15,9 +15,9 @@ RULES
 - Use only facts and numbers in the record. Never invent, round up or combine.
 - add: to is an entry id, text is one new point (12 to 28 words, a verb first, number near the front). Never something the page already says in other words.
 - entries: ids from the record (e2, p4, a3, b1, c2) of whole things that deserve a place and are not on the page.
-- remove: an entry id or a point id. Only when the page is better without it.
+- remove: an entry id or a point id. Repeats, mistakes, and points that say little. A whole project goes only when it repeats another one: variety is good, so small or old is no reason.
 - change: an entry id (its first line), a point id, "pitch" or "role". text is the full new wording.
-- why: at most 9 plain words, said to the owner. No jargon, no praise.
+- why: at most 9 plain words, said to the owner. Kind and matter of fact ("Says the same as the point above", "Shows the scale you worked at"). No jargon, no praise, nothing dismissive.
 At most 8 add, 6 entries, 6 remove, 6 change. Fewer is fine; an empty list is fine.
 Return ONLY JSON: {"add":[{"to":"i1","text":"","why":""}],"entries":[{"id":"p4","why":""}],"remove":[{"id":"i1.2","why":""}],"change":[{"id":"i1.3","text":"","why":""}]}`;
 

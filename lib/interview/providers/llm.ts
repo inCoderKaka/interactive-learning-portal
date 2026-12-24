@@ -262,6 +262,11 @@ export async function* stream(req: LlmRequest, settings: Settings, signal?: Abor
   }
 }
 
+/** Gemini lists its oldest models first. Newest version first, then "latest" names, then other families (Gemma). */
+export function newestFirst(ids: string[]): string[] {
+  const rank = (m: string) => { const v = m.match(/^gemini-(\d+(?:\.\d+)?)/); return v ? 100 + Number(v[1]) : m.startsWith("gemini") ? 50 : 0; };
+  return [...ids].sort((a, b) => rank(b) - rank(a) || a.length - b.length || a.localeCompare(b));
+}
 export async function listModels(settings: Settings, provider: ProviderId, filter?: "realtime"): Promise<string[]> {
   const k = getKeys();
   if (provider === "claude") {
@@ -273,9 +278,10 @@ export async function listModels(settings: Settings, provider: ProviderId, filte
     const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": k.gemini } });
     if (!res.ok) await fail(res);
     const method = filter === "realtime" ? "bidiGenerateContent" : "generateContent";
-    return ((await res.json()).models as { name: string; supportedGenerationMethods?: string[] }[])
+    const ids = ((await res.json()).models as { name: string; supportedGenerationMethods?: string[] }[])
       .filter((m) => m.supportedGenerationMethods?.includes(method))
       .map((m) => m.name.replace(/^models\//, ""));
+    return filter === "realtime" ? ids : newestFirst(ids.filter((m) => !/tts|image|imagen|veo|lyria|audio|embedding|aqa|robotics|computer-use|banana/.test(m)));
   }
   if (provider === "openai") {
     const res = await fetch("https://api.openai.com/v1/models", { headers: { authorization: `Bearer ${k.openai}` } });
