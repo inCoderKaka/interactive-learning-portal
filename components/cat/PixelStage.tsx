@@ -1,7 +1,7 @@
 "use client";
 // The pixel-art cat, live. lib/cat/pixel/brain.ts decides what it does; this draws it: one small canvas that follows the
 // cat (moved with a transform, repainted only when the picture changes), scaled up in whole device pixels so every
-// art pixel is a crisp square. React renders it once; frames never go through React.
+// art pixel is a crisp square. The tail isn't in the pictures: it's simulated (lib/cat/pixel/tail.ts) and painted here. React renders it once; frames never go through React.
 //
 // Interaction: click → it jumps, meows and runs off; rub the cursor over it → it purrs; a cursor moving near the floor
 // gets hunted; right-click (or focus it and press Shift+F10 or the menu key) → a menu, with mute and hide.
@@ -10,7 +10,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { Volume2, VolumeX } from "lucide-react";
 import { Brain, type Glyph, type Particle, type PixelMove, type Pointer } from "@/lib/cat/pixel/brain";
 import type { Fur, PixelBehaviour } from "@/lib/cat/pixel/kinds";
-import { atlasUrl, SPRITES } from "@/lib/cat/pixel/sheet";
+import { atlasUrl, SPRITES, TAIL_INK } from "@/lib/cat/pixel/sheet";
 import type { CatSound, CatSoundState } from "@/lib/cat/sound";
 import { CatMenu, type Menu } from "./CatMenu";
 import "./cat.css";
@@ -74,7 +74,7 @@ export function PixelStage({ fur = "ginger-tabby", width, size = 1.5, height, be
     let ptr: { x: number; y: number } | null = null;
     const l0 = live.current;
     const b = brain.current = new Brain(l0.W, { enabled: l0.behaviours, auto: l0.auto, reduced: l0.reduced, enter: cfg.current.enter, events: {
-      meow: () => cfg.current.sound?.play("meow"), purr: (on) => cfg.current.sound?.purr(on), behaviour: (x) => cfg.current.onBehaviour?.(x),
+      meow: (why) => cfg.current.sound?.meow(why), purr: (on) => cfg.current.sound?.purr(on), behaviour: (x) => cfg.current.onBehaviour?.(x),
     } });
 
     const glyph = (p: Particle) => {
@@ -92,6 +92,9 @@ export function PixelStage({ fur = "ginger-tabby", width, size = 1.5, height, be
       g.globalAlpha = 1;
     };
 
+    const inks = TAIL_INK[fur], runs: number[] = [];
+    /** The tail behind the body, then its first bit over the rump, so there's no line where they join. */
+    const tailOn = (rootOnly: boolean) => { for (let i = 0; i < runs.length; i += 5) if (!rootOnly || (runs[i + 4] && runs[i + 3])) { g.fillStyle = inks[runs[i + 3]]; g.fillRect(runs[i], -runs[i + 1] - 1, runs[i + 2], 1); } };
     const paint = () => {
       const dpr = window.devicePixelRatio || 1, s = Math.max(1, Math.ceil(size * dpr - 0.01));
       if (s !== S) { S = s; cv.width = CW * S; cv.height = CH * S; painted = ""; }
@@ -99,18 +102,22 @@ export function PixelStage({ fur = "ginger-tabby", width, size = 1.5, height, be
       // the canvas follows the cat, on whole device pixels
       const at = Math.round((b.x - PX) * size * dpr) / dpr;
       cv.style.transform = `translate3d(${at}px,0,0)`;
-      const key = `${cels.map((c) => `${c.s},${c.dy}`).join()}|${lift}|${b.dir}|${b.particles.map((p) => `${Math.round(p.x - b.x)},${Math.round(p.y)},${Math.round((p.age / p.life) * 20)}`).join()}`;
+      let tail = "";
+      runs.length = 0; b.tail.pixels(b.joint.x, b.joint.y, (x, y, n, ink, root) => { runs.push(x, y, n, ink, root ? 1 : 0); tail += `${x},${y},${n},${ink};`; }, lift);
+      const key = `${tail}${cels.map((c) => `${c.s},${c.dy}`).join()}|${lift}|${b.dir}|${b.particles.map((p) => `${Math.round(p.x - b.x)},${Math.round(p.y)},${Math.round((p.age / p.life) * 20)}`).join()}`;
       if (key === painted) return;
       painted = key;
       g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; g.clearRect(0, 0, CW, CH);
       let x0 = 99, x1 = -99, top = 0;
       for (const c of cels) { const p = SPRITES[c.s]; x0 = Math.min(x0, p[4]); x1 = Math.max(x1, p[4] + p[2]); top = Math.min(top, p[5] + c.dy); }
-      // the shadow: under the body rather than the tail, smaller and fainter the higher it leaps
-      const l = Math.max(x0, -26) + 2, r = Math.min(x1, 44) - 5, k = Math.max(0.35, 1 - lift / 70), mid = (l + r) / 2, half = ((r - l) / 2) * k;
+      // the shadow: under the body, smaller and fainter the higher it leaps
+      const l = Math.max(x0, -30) + 2, r = Math.min(x1, 44) - 5, k = Math.max(0.35, 1 - lift / 70), mid = (l + r) / 2, half = ((r - l) / 2) * k;
       g.fillStyle = `rgba(0,0,0,${((dark ? 0.42 : 0.15) * k).toFixed(3)})`;
       [[0.86, -1], [1, 0], [0.8, 1]].forEach(([w, dy]) => { const a = Math.round(PX + b.dir * mid - half * w); g.fillRect(a, CH - FLOOR + dy, Math.round(half * w * 2), 1); });
       g.save(); g.translate(PX, CH - FLOOR - lift); g.scale(b.dir, 1);
+      tailOn(false);
       for (const c of cels) { const p = SPRITES[c.s]; g.drawImage(img, p[0], p[1], p[2], p[3], p[4], p[5] + c.dy, p[2], p[3]); }
+      tailOn(true);
       g.restore();
       for (const p of b.particles) glyph(p);
       // the clickable cat: its body, in steps so the box isn't resized every frame
@@ -127,6 +134,7 @@ export function PixelStage({ fur = "ginger-tabby", width, size = 1.5, height, be
       const t0 = cfg.current.onFrameMs ? performance.now() : 0;
       const r = rootEl.getBoundingClientRect();
       const p: Pointer | null = ptr && { x: (ptr.x - r.left) / size, y: (r.bottom - ptr.y) / size - FLOOR };
+      if (cfg.current.sound) cfg.current.sound.pan = (b.x / b.W) * 2 - 1;
       b.tick(dt, p); paint();
       const h = hitEl, left = (b.x - PX + Number(h.dataset.at)) * size, up = Number(h.dataset.up) * size;
       h.style.transform = `translate3d(${left.toFixed(1)}px,${(-up).toFixed(1)}px,0)`;

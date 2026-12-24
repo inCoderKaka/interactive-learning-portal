@@ -1,0 +1,70 @@
+Prompts for the portfolio cat, word for word, oldest first.
+
+===== 1. 2026-12-24 =====
+
+look at this instagram post: https://www.instagram.com/p/DgaDT85ogcP/... download the video if you have to save the snippets at 60 fps. Get the descriptions, get the audio transcribed etc. I did send the message to them upon which they sent me the prompts to run which was this: "
+
+# Step 1 — Generate a Sprite Sheet with ChatGPT
+
+Upload pictures of your cat to ChatGPT and use this prompt:
+
+**Prompt:**
+
+```
+Turn my cat from these reference photos into a cute 2D pixel-art game character that I can use as an animated desktop pet.
+
+Preserve my cat's distinctive fur colors, eyes, nose, facial markings, and body proportions. Make it adorable and expressive while keeping it recognizable as my actual cat.
+
+Create a game-ready sprite sheet featuring the following animations:
+
+- Idle and blinking
+- Walking
+- Running
+- Sitting
+- Sleeping
+- Jumping
+- Playing with its paws
+- Stretching
+
+Include multiple sequential frames for each animation to allow smooth movement.
+
+Use a consistent character design, scale, pixel-art style, and equally sized grid cells. Keep every frame fully inside its cell.
+
+Use a transparent background, with no text, labels, borders, shadows, or unnecessary objects.
+
+The final sprite sheet will be used to build an interactive Windows desktop companion.
+```
+
+---
+
+## Step 2 — Build Your Desktop Pet with Claude Code
+
+Attach the generated sprite sheet to Claude Code and use this prompt:
+
+**Prompt:**
+
+```
+Build an interactive Windows desktop pet using this cat sprite sheet.
+
+Make the cat freely walk around my screen, run, jump, sleep on the taskbar, stretch, play, and chase my mouse cursor. It should also react when I click on it.
+
+Extract the animation frames from the provided sprite sheet and make the transitions smooth and natural.
+
+The cat should always appear on top of other applications, with a transparent background, without a visible application window, and without interrupting my work.
+
+Make it feel like a real little cat living inside my computer.
+```
+
+"... remember instead of the desktop cat, we have to do this with cat in the portfolio. do whatever you want, take however much time you want, test retest, deep research as much as you want. At the ned of this session I want the cat animation look like its actually professionally built. You can also merge deploy and test in prod as much as you want. You can use the claude in chrom MCP or claude extension in chrome. DO NOT INDULGE ME OR STOP UNTIL YOU YOURSELF ARE SATISFIED WITH THE RESULT ENOUGH TO SHOW ME.
+
+===== 2. 2026-12-24 =====
+
+Good enough... save all these prompts (along with the next ones related to cat) to a new requirement called portfolio_cat_req.txt, clear the context then start on this prompt: now comprehensively work on the motion of the cat. every bit of motion should feel very realistic by an original cat. deep research whatever you have to. search for exact motion parameters for all cat actions, we show today. transtions from 1 state to the other shouldn't be abrupt. All things should be performed on the frequencies and intervals based on most possible real numbers. think of more such things to keep in mind. fully verify everythings' working. only then should i be involved. test, verify deploy to prod, independently test via claude in chrome or chrome extension, do the bug fixes etc and only then report that this whole thing is done.
+
+===== 3. 2026-12-24 (sent while 2 was being worked on) =====
+
+Also, this applies to the sounds it makes... cat calls and purrs meows etc.
+
+===== 4. 2026-12-24 (sent while 2 was being worked on; the next task after it) =====
+
+also, if you want, search the cat videos from claude in chrome MCP or chrome extension, I already have my instagram account looged in. search for different angles whatever we can use for our use case, get a gist of the motion dynamics. This can be used for various other animations like jumping around various things (like tiles or tables or planets etc) in our portfolio for various designs with their unique implementations as well. build as if that's the next task in cat requirement.
