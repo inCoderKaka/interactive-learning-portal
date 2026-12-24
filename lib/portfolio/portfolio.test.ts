@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyBaseChanges, baseChanges, countItems, dateRange, diffContent, normalize, profileUpdates, applyProfileUpdates } from "./model.ts";
+import { applyBaseChanges, baseChanges, countItems, dateRange, diffContent, normalize, profileUpdates, applyProfileUpdates, CAT_CAN, catDoes, defaultTheme } from "./model.ts";
 import { seedFromFacts } from "./curate.ts";
 import { around, dig, flag, H, MINES, newField, W } from "./mines.ts";
 import { hello, lineFor } from "./hello.ts";
@@ -167,4 +167,18 @@ test("journey: jobs are climbed from the first one to today, and every other sec
   const stops = stopsOf([sec("about", "about", []), sec("work", "experience", [job("now", "2021-06"), job("mid", "2018"), job("undated"), job("old", "2017-05")])]);
   assert.deepEqual(stops.map((s) => s.id), ["about", "old", "mid", "now", "undated"]); assert.deepEqual(stops.map((s) => s.sign), ["about", "2017", "2018", "2021", "undated"]); assert.equal(stops.filter((s) => s.first).length, 1);
   assert.equal(stopsOf([sec("work", "experience", [job("only", "2020")])])[0].job, undefined);
+});
+
+test("a cat saved before the pixel cat: it becomes the pixel cat, keeps its choices, and nothing chosen is lost", () => {
+  const old = ["walk", "sit", "loaf", "look", "groom", "sniff", "swish", "pounce", "scratch", "knead", "yawn", "sleep"];
+  const cat = (saved: object) => normalize({ ...seedFromFacts(FACTS), theme: { ...defaultTheme(), cat: saved as never } }).theme.cat;
+  const all = cat({ on: true, behaviours: old, color: null, size: "l", sound: false, coat: "white-black" });
+  assert.equal(all.style, "pixel"); assert.equal(all.fur, "white-black"); assert.equal(all.size, "l"); assert.equal(all.sound, false);
+  assert.ok(all.behaviours.includes("roll") && all.behaviours.includes("play"), "it did everything, so it still does");
+  const few = cat({ on: false, behaviours: ["sit", "sniff"], coat: "leopard" });
+  assert.equal(few.on, false); assert.equal(few.fur, "brown-tabby"); assert.deepEqual(few.behaviours, ["sit", "sniff"]);
+  assert.deepEqual(catDoes("pixel", few.behaviours), ["sit"]);
+  assert.deepEqual(catDoes("pixel", ["sniff"]), [...CAT_CAN.pixel], "nothing it can do: it does everything");
+  assert.equal(cat({ ...few, style: "line" }).style, "line");
+  assert.equal(cat({ fur: "plaid" }).fur, "ginger-tabby");
 });

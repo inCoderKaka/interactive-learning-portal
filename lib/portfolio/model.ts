@@ -34,10 +34,22 @@ export interface PSection { id: string; kind: SectionKind; title: string; items:
 export type Layout = "split" | "column" | "editorial" | "gallery" | "doors" | "folders" | "computer" | "meet" | "typewriter" | "planets" | "journey" | "room";
 export type Typography = "default" | "editorial" | "terminal" | "poster" | "airy";
 export type Ambience = "none" | "mesh" | "code-rain" | "snow" | "starfield" | "solar";
-export const CAT_BEHAVIOURS = ["walk", "sit", "loaf", "look", "groom", "sniff", "swish", "pounce", "scratch", "knead", "yawn", "sleep"] as const;
+/** Two cats to choose from: the pixel-art one (2026-12-24, the default) and the line drawing before it. */
+export type CatStyle = "pixel" | "line";
+const LINE_BEHAVIOURS = ["walk", "sit", "loaf", "look", "groom", "sniff", "swish", "pounce", "scratch", "knead", "yawn", "sleep"] as const;
+export const CAT_BEHAVIOURS = [...LINE_BEHAVIOURS, "play", "roll"] as const;
 export type CatBehaviour = (typeof CAT_BEHAVIOURS)[number];
+/** What each cat knows how to do. A saved choice keeps the others, so switching cats and back loses nothing. */
+export const CAT_CAN: Record<CatStyle, readonly CatBehaviour[]> = { line: LINE_BEHAVIOURS, pixel: PIXEL_BEHAVIOURS };
+/** The chosen behaviours this cat can do; all of them if none of the choice fits it. */
+export function catDoes<S extends CatStyle>(style: S, chosen: readonly CatBehaviour[]) {
+  const on = CAT_CAN[style].filter((b) => chosen.includes(b));
+  return (on.length ? on : CAT_CAN[style]) as readonly (S extends "pixel" ? PixelBehaviour : (typeof LINE_BEHAVIOURS)[number])[];
+}
+export { FURS, type Fur } from "../cat/pixel/kinds.ts";
 export { CAT_COATS, type CatCoat } from "../cat/coat.ts";
 import type { CatCoat } from "../cat/coat.ts";
+import { furFor, FURS, PIXEL_BEHAVIOURS, type Fur, type PixelBehaviour } from "../cat/pixel/kinds.ts";
 import type { PersonLook } from "./person.ts";
 
 export interface PTheme {
@@ -50,7 +62,7 @@ export interface PTheme {
   verified: boolean;       // practice-verified marks on skills (on by default)
   person?: PersonLook;     // the drawn owner, in the designs that have one
   hello?: string;          // Meet me: what they say first (written from the portfolio when empty)
-  cat: { on: boolean; behaviours: CatBehaviour[]; color: string | null; size: "s" | "m" | "l"; sound: boolean; coat?: CatCoat }; // coat: "none" (line only) unless picked; `color` is used only for the line-only cat (a coat sets its own outline and fur colours)
+  cat: { on: boolean; behaviours: CatBehaviour[]; color: string | null; size: "s" | "m" | "l"; sound: boolean; style?: CatStyle; fur?: Fur; coat?: CatCoat }; // fur: the pixel cat's colours. The rest is the line cat's: coat: "none" (line only) unless picked; `color` is used only for the line-only cat (a coat sets its own outline and fur colours)
 }
 
 export interface PortfolioContent {
@@ -72,7 +84,7 @@ export const ACCENTS = ["#3d63dd", "#2f7d6d", "#b4532a", "#8a4fd8", "#c2185b", "
 
 export const defaultTheme = (): PTheme => ({
   layout: null, mode: "system", accent: DEFAULT_ACCENT, typography: "default", ambience: "none", verified: true,
-  cat: { on: true, behaviours: [...CAT_BEHAVIOURS], color: null, size: "m", sound: true, coat: "none" },
+  cat: { on: true, behaviours: [...CAT_BEHAVIOURS], color: null, size: "m", sound: true, style: "pixel", fur: "ginger-tabby", coat: "none" },
 });
 
 let seq = 0;
@@ -183,11 +195,14 @@ export function addFacts(c: PortfolioContent, facts: Fact[]): PortfolioContent {
 }
 
 // ---- ids and shape (personal-assistant bugs designed out: duplicate section ids, empty saves) ----
-/** A saved cat theme with defaults filled in; behaviours that no longer exist (chase-tail, removed 2026-12-13) drop out. */
+/** A saved cat theme with defaults filled in; behaviours that no longer exist (chase-tail, removed 2026-12-13) drop out.
+ * One saved before the pixel cat becomes the pixel cat, in the fur nearest its coat; if it did everything, it still does. */
 function normCat(cat: Partial<PortfolioContent["theme"]["cat"]> | undefined): PortfolioContent["theme"]["cat"] {
   const d = defaultTheme().cat, known = new Set<string>(CAT_BEHAVIOURS);
-  const behaviours = (cat?.behaviours ?? d.behaviours).filter((b) => known.has(b));
-  return { ...d, ...cat, behaviours: behaviours.length ? behaviours : d.behaviours };
+  const saved = (cat?.behaviours ?? d.behaviours).filter((b) => known.has(b));
+  const all = !saved.length || (!cat?.style && LINE_BEHAVIOURS.every((b) => saved.includes(b)));
+  const fur = cat?.fur && FURS.includes(cat.fur) ? cat.fur : furFor(cat?.coat);
+  return { ...d, ...cat, style: cat?.style === "line" ? "line" : "pixel", fur, behaviours: all ? d.behaviours : saved };
 }
 
 export function normalize(c: PortfolioContent): PortfolioContent {

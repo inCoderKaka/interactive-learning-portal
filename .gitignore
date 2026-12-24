@@ -56,3 +56,8 @@ supabase/.temp
 /inputs/sdui-manifest.json
 # personal documents used to test the Career import (the repo is public)
 /inputs/my_details_docs/
+
+# the cat sprite pipeline: its working files and Python
+scripts/cat-sprites/out/
+scripts/cat-sprites/.venv/
+scripts/cat-sprites/__pycache__/

@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { MotionLab } from "./Motion";
+import { PixelLab } from "./Pixel";
 import { CatFigure } from "@/components/cat/CatFigure";
 import { CAT_COATS, COAT, coatInk, coatMarks, type CatCoat } from "@/lib/cat/coat";
 import { POSES } from "@/lib/cat/poses";
@@ -40,7 +41,9 @@ export function CatReview({ poses, small }: { poses: P[]; small: { fur: Drawing;
   return (
     <div className="mx-auto max-w-[1400px]">
       <PageHead eyebrow="Design review · steps 2 and 3 of 3" title="The cat"
-        sub="The line-art cat, live: the same drawing as the stills below, traced afresh every frame. Try each behaviour, click it, right-click it, bring the cursor near it, slow it down, and listen to the sounds." />
+        sub="Both cats, live. Try each behaviour, click them, right-click them, bring the cursor near them, slow them down, and listen to the sounds." />
+      <PixelLab />
+      <h2 className="display mb-3 text-2xl font-semibold">The line drawing</h2>
       <MotionLab />
       <h2 className="display mb-1 mt-4 text-2xl font-semibold">Stills</h2>
       <p className="mb-6 max-w-2xl text-[13px] text-mute">Every key pose, large, in light and dark.</p>
