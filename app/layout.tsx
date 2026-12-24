@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Courier_Prime, JetBrains_Mono, Mona_Sans, Young_Serif } from "next/font/google";
 import Shell from "@/components/Shell";
+import { VISIT_SCRIPT } from "@/lib/visit-script";
 import "./globals.css";
 import "./looks.css"; // after globals.css: it changes what is set there
 
@@ -13,7 +14,7 @@ const typed = Courier_Prime({ variable: "--font-typed", subsets: ["latin"], weig
 
 export const metadata: Metadata = {
   title: "Ascent",
-  description: "An interactive, timeline-driven trail through DSA, system design and object-oriented design for Google SWE interviews.",
+  description: "Lessons, practice, mock interviews, resumes and applications for software engineers, in one place. Look around without an account.",
 };
 export const viewport: Viewport = { themeColor: "#12191b", width: "device-width", initialScale: 1 };
 
@@ -23,6 +24,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh">
         {/* the saved look, before the first paint (lib/look works it out again once the app is running) */}
         <script dangerouslySetInnerHTML={{ __html: `try{const l=JSON.parse(localStorage.getItem("ascent:look")||"{}"),d=document.documentElement.dataset;let t=l.theme;if(t==="device")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";if(t==="sun"){const n=new Date(),m=n.getHours()*60+n.getMinutes();t=l.sun?(m>=l.sun[0]&&m<l.sun[1]?"light":"dark"):l.now}if(t)d.theme=t;if(l.accent)d.accent=l.accent;if(l.look&&!/^\\/[pu]\\//.test(location.pathname))d.look=l.look;if(l.pane)d.pane=l.pane}catch{}` }} />
+        {/* landing page or Today at "/", decided before the first paint (lib/visit.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: VISIT_SCRIPT }} />
         <Shell>{children}</Shell>
       </body>
     </html>

@@ -36,28 +36,30 @@ export function streakOf(activity: Record<string, DayLog>, today = todayISO()) {
   return { cur, best: Math.max(best, cur), doneToday: active(today) };
 }
 
-export interface Badge { id: string; name: string; desc: string; got: boolean }
+/** n of `of`: how far along it is; reached once n gets there */
+export interface Badge { id: string; name: string; desc: string; got: boolean; n: number; of: number }
 export function badges(progress: Record<string, Progress>, activity: Record<string, DayLog>, items: Item[]): Badge[] {
   const done = items.filter((i) => progress[i.id]?.status === "done");
   const cnt = (f: (i: Item) => boolean) => done.filter(f).length;
   const s = streakOf(activity);
   const reviews = Object.values(progress).reduce((a, p) => a + (p.reps ?? 0), 0);
   const calibrated = Object.values(progress).filter((p) => p.conf && p.score != null).length;
+  const b = (id: string, name: string, desc: string, n: number, of: number): Badge => ({ id, name, desc, n: Math.min(n, of), of, got: n >= of });
   return [
-    { id: "first", name: "First step", desc: "Complete your first item", got: done.length >= 1 },
-    { id: "p10", name: "Ten down", desc: "Solve 10 problems", got: cnt((i) => i.kind === "problem") >= 10 },
-    { id: "p50", name: "Half century", desc: "Solve 50 problems", got: cnt((i) => i.kind === "problem") >= 50 },
-    { id: "p100", name: "Centurion", desc: "Solve 100 problems", got: cnt((i) => i.kind === "problem") >= 100 },
-    { id: "arch", name: "Architect", desc: "Finish 5 system designs", got: cnt((i) => i.kind === "design" && i.area === "hld") >= 5 },
-    { id: "oop", name: "Class act", desc: "Finish 5 object-oriented designs", got: cnt((i) => i.kind === "design" && i.area === "lld") >= 5 },
-    { id: "story", name: "Storyteller", desc: "Write 4 behavioural answers", got: cnt((i) => i.kind === "design" && i.area === "craft") >= 4 },
-    { id: "ai", name: "Prompt whisperer", desc: "Complete 8 AI topics or designs", got: cnt((i) => i.area === "ai") >= 8 },
-    { id: "s3", name: "Warm", desc: "3-day streak", got: s.best >= 3 },
-    { id: "s7", name: "On fire", desc: "7-day streak", got: s.best >= 7 },
-    { id: "s21", name: "Habit formed", desc: "21-day streak", got: s.best >= 21 },
-    { id: "rev", name: "Memory keeper", desc: "Complete 25 spaced reviews", got: reviews >= 25 },
-    { id: "cal", name: "Know thyself", desc: "Log 15 confidence predictions", got: calibrated >= 15 },
-    { id: "mock", name: "Dress rehearsal", desc: "Finish a mock interview", got: Object.keys(progress).some((k) => k.startsWith("mock-") && progress[k].status === "done") },
-    { id: "all", name: "Full spectrum", desc: "Complete items in all five areas", got: (["dsa", "hld", "lld", "craft", "ai"] as const).every((a) => cnt((i) => i.area === a) > 0) },
+    b("first", "First step", "Complete your first item", done.length, 1),
+    b("p10", "Ten down", "Solve 10 problems", cnt((i) => i.kind === "problem"), 10),
+    b("p50", "Half century", "Solve 50 problems", cnt((i) => i.kind === "problem"), 50),
+    b("p100", "Centurion", "Solve 100 problems", cnt((i) => i.kind === "problem"), 100),
+    b("arch", "Architect", "Finish 5 system designs", cnt((i) => i.kind === "design" && i.area === "hld"), 5),
+    b("oop", "Class act", "Finish 5 object-oriented designs", cnt((i) => i.kind === "design" && i.area === "lld"), 5),
+    b("story", "Storyteller", "Write 4 behavioural answers", cnt((i) => i.kind === "design" && i.area === "craft"), 4),
+    b("ai", "Prompt whisperer", "Complete 8 AI topics or designs", cnt((i) => i.area === "ai"), 8),
+    b("s3", "Warm", "3-day streak", s.best, 3),
+    b("s7", "On fire", "7-day streak", s.best, 7),
+    b("s21", "Habit formed", "21-day streak", s.best, 21),
+    b("rev", "Memory keeper", "Complete 25 spaced reviews", reviews, 25),
+    b("cal", "Know thyself", "Log 15 confidence predictions", calibrated, 15),
+    b("mock", "Dress rehearsal", "Finish a mock interview", Object.keys(progress).filter((k) => k.startsWith("mock-") && progress[k].status === "done").length, 1),
+    b("all", "Full spectrum", "Complete items in all five areas", (["dsa", "hld", "lld", "craft", "ai"] as const).filter((a) => cnt((i) => i.area === a) > 0).length, 5),
   ];
 }

@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { ArrowRight, Mountain } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cloudEnabled, supabase } from "@/lib/supabase";
+import { goIn } from "@/lib/visit";
 import { Spinner } from "@/components/Work";
 import { Button, cn } from "@/components/ui";
 
@@ -25,6 +26,7 @@ export default function Login() {
 
   useEffect(() => init(), [init]);
   useEffect(() => { if (user) router.replace("/"); }, [user, router]);
+  useEffect(() => { if (new URLSearchParams(location.search).has("new")) setMode("up"); }, []); // from "Create an account" on the landing page
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,7 +87,7 @@ export default function Login() {
           ) : (
             <p className="mt-7 rounded-xl border border-line bg-panel2 p-4 text-[13.5px] leading-relaxed text-mute">Accounts are not configured for this deployment (the Supabase environment variables are missing). You can still use everything in guest mode; progress is saved in this browser.</p>
           )}
-          <Link href="/" className="mt-6 block text-[13.5px] text-accent hover:underline">Continue as a guest →</Link>
+          <Link href="/" onClick={goIn} className="mt-6 block text-[13.5px] text-accent hover:underline">Continue as a guest →</Link>
         </motion.div>
       </div>
     </div>

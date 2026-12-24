@@ -6,7 +6,7 @@ import { ACCENTS } from "../portfolio/model.ts";
 
 const dir = new URL("../../supabase/migrations/", import.meta.url), seed = JSON.parse(readFileSync(new URL("./seed.json", import.meta.url), "utf8")) as Option[];
 const sql = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), "utf8")).filter((s) => s.includes("look_options")).join("\n");
-const rows = [...sql.matchAll(/\('(site-look|site-palette|portfolio-design|portfolio-palette)', '([a-z0-9-]+)', (true|false), (true|false)\)/g)].map(([, kind, id, on, def]) => ({ kind: kind as Kind, id, enabled: on === "true", is_default: def === "true", plan: null }));
+const rows = [...sql.matchAll(/\('(home-page|site-look|site-palette|portfolio-design|portfolio-palette)', '([a-z0-9-]+)', (true|false), (true|false)\)/g)].map(([, kind, id, on, def]) => ({ kind: kind as Kind, id, enabled: on === "true", is_default: def === "true", plan: null }));
 const key = (o: { kind: string; id: string }) => `${o.kind}/${o.id}`;
 
 test("everything in the catalogue has a row in the database, and the other way round", () => {

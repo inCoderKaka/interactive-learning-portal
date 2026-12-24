@@ -62,7 +62,7 @@ export function BehaviourCards({ model }: { model: ProfileModel }) {
   );
 }
 
-const FEAT: Record<string, string> = { today: "Today", learn: "Learn", review: "Review", play: "Play", mock: "Mock", notes: "Notes", career: "Career", roadmap: "Roadmap", progress: "Progress", profile: "Profile", settings: "Settings", other: "Other" };
+const FEAT: Record<string, string> = { today: "Home", learn: "Learn", review: "Review", play: "Play", mock: "Mock", notes: "Notes", career: "Career", roadmap: "Roadmap", progress: "Progress", profile: "Profile", settings: "Settings", other: "Other" };
 const hourLabel = (h: number) => `${((h + 11) % 12) + 1} ${h < 12 ? "am" : "pm"}`;
 
 export function HabitsTab() {

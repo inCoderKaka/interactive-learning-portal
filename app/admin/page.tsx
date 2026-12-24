@@ -1,5 +1,5 @@
 "use client";
-// Admins only: which looks, designs and colours everyone else is offered, and which one they start with. The database holds
+// Admins only: which home pages, looks, designs and colours everyone else is offered, and which one they start with. The database holds
 // the same rule (look_options), so this page is a view of it, not the lock.
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -13,12 +13,14 @@ import { lookOf } from "@/lib/looks/palettes";
 import type { Layout } from "@/lib/portfolio/model";
 import { SAMPLE } from "@/lib/portfolio/sample";
 import { Section } from "@/components/settings/Frame";
+import { HomePicture } from "@/components/home/Head";
 import { LookPicture, Peak } from "@/components/shell/Light";
 import { Empty, PageHead } from "@/components/ui";
 
 const PortfolioView = dynamic(() => import("@/components/portfolio/View").then((m) => m.PortfolioView), { ssr: false });
 
 const ABOUT: Record<Kind, { title: string; sub: string; start: (name: string) => string }> = {
+  "home-page": { title: "Home page", sub: "What people see first once they are in. Someone who has done nothing yet gets a first-day page instead, whichever of these is chosen. They can switch on the page itself when more than one is offered.", start: (n) => `Everyone starts with ${n}.` },
   "site-look": { title: "Site looks", sub: "The scene, the cards and the type on every page of Ascent.", start: (n) => `Everyone starts with ${n}.` },
   "site-palette": { title: "Site colours", sub: "The first six change the colour of buttons, links and finished trails. The others change the pages and cards too.", start: (n) => `Everyone starts with ${n}.` },
   "portfolio-design": { title: "Portfolio designs", sub: "What a visitor to someone's portfolio sees.", start: (n) => `The editor shows ${n} first.` },
@@ -27,6 +29,7 @@ const ABOUT: Record<Kind, { title: string; sub: string; start: (name: string) =>
 
 /** the thing itself, small */
 function Preview({ kind, c, dark }: { kind: Kind; c: Choice; dark: boolean }) {
+  if (kind === "home-page") return <span className="block w-36"><HomePicture id={c.id} /></span>;
   if (kind === "portfolio-design") return <div inert className="h-24 w-36 overflow-hidden rounded-xl border border-line"><div style={{ zoom: 0.16, height: 96 / 0.16, width: "100%" }}><PortfolioView content={SAMPLE} layout={c.id as Layout} mode={dark ? "dark" : "light"} embedded motion={false} thumb /></div></div>;
   if (kind === "portfolio-palette") return <span className="block h-9 w-9 rounded-full" style={{ background: c.swatch![0] }} />;
   if (kind === "site-palette") return <span className="flex gap-1.5">{(["light", "dark"] as const).map((t) => { const l = lookOf(c.id, t); return <span key={t} className="block w-[68px]"><Peak c={l.accent} dark={t === "dark"} own={l.paper && l} /></span>; })}</span>;

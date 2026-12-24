@@ -1,16 +1,22 @@
-// Everything people can choose between: how the site looks, how a portfolio looks, and the colours of each. The admin page
+// Everything people can choose between: which home page they get, how the site looks, how a portfolio looks, and the colours of each. The admin page
 // (/admin) decides which of these everyone else sees. Pure data, so tests and server code can read it.
 //
 // Adding one: an entry here, and a migration that inserts its row in `look_options` (switched off, so admins can try it
 // first). lib/looks/catalogue.test.ts fails until both are there.
 import { ACCENTS, PALETTES } from "./palettes.ts";
 
-export const KINDS = ["site-look", "site-palette", "portfolio-design", "portfolio-palette"] as const;
+export const KINDS = ["home-page", "site-look", "site-palette", "portfolio-design", "portfolio-palette"] as const;
 export type Kind = (typeof KINDS)[number];
 /** swatch: [on dark, on light] for the site, [the colour] for portfolios */
 export interface Choice { id: string; name: string; hint?: string; swatch?: string[] }
 
 export const CATALOGUE: Record<Kind, Choice[]> = {
+  "home-page": [
+    { id: "pickup", name: "Pick up", hint: "Your next stop first, then your numbers, what needs you, and a way into every part of Ascent." },
+    { id: "climb", name: "Progress", hint: "How far you’ve come: your climb as a ridge, with the plan’s way ahead, a calendar of your days and what you’re close to." },
+    { id: "places", name: "Launchpad", hint: "Every part of both mountains by name, with what is going on in each. Few numbers." },
+    { id: "daily", name: "Something new", hint: "A question, a lesson, a company and a game you haven’t opened, different every day." },
+  ],
   "site-look": [
     { id: "mountain", name: "Mountain", hint: "Learn and Career as two mountains, under a sky with a sun and a moon." },
     { id: "blueprint", name: "Blueprint", hint: "The same mountains as a drawing: warm paper by day, deep blue by night. Point at a slope to see its height all the way round." },
@@ -41,7 +47,7 @@ export const CATALOGUE: Record<Kind, Choice[]> = {
 
 /** one row of `look_options`. plan: the plan it will need one day; nothing reads it yet */
 export interface Option { kind: Kind; id: string; enabled: boolean; is_default: boolean; plan: string | null }
-export const FIRST: Record<Kind, string> = { "site-look": "mountain", "site-palette": "ember", "portfolio-design": "split", "portfolio-palette": "cobalt" };
+export const FIRST: Record<Kind, string> = { "home-page": "pickup", "site-look": "mountain", "site-palette": "ember", "portfolio-design": "split", "portfolio-palette": "cobalt" };
 
 const rowOf = (rows: Option[] | null, kind: Kind, id: string) => rows?.find((r) => r.kind === kind && r.id === id);
 /** can everyone pick it? Until the list has been fetched once, only the starting choice is certain */

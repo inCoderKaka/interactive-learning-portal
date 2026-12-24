@@ -25,5 +25,5 @@ export default async function Page({ params }: P) {
   const r = await loadPublic(token);
   if (!r) return <PublicMissing />;
   if ("locked" in r) return <PasswordGate token={token} />;
-  return <PublicPortfolio content={r.content} />;
+  return <PublicPortfolio content={r.content} credit={r.credit} />;
 }

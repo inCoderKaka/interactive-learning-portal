@@ -5,7 +5,11 @@ import { createClient } from "@supabase/supabase-js";
 import { isPortfolioContent, normalize, type PortfolioContent } from "./model";
 import { HANDLE_RE } from "./handle";
 
-export type PublicResult = { content: PortfolioContent; title: string; visibility: "unlisted" | "public"; updated: string } | { locked: true; wrong?: boolean } | null;
+/** The line at the foot of the page that names Ascent, decided by the database from the owner's account (portfolio_credit). */
+export type Credit = "maker" | "watermark" | null;
+const creditOf = (x: unknown): Credit => (x === "maker" || x === "watermark" ? x : null);
+
+export type PublicResult = { content: PortfolioContent; title: string; visibility: "unlisted" | "public"; updated: string; credit: Credit } | { locked: true; wrong?: boolean } | null;
 
 /** Which link to open: by token, or by custom address. */
 export type PublicKey = { token: string } | { handle: string };
@@ -23,5 +27,5 @@ export async function loadPublic(key: PublicKey | string, o: { password?: string
   if (error || !data) return null;
   if (data.locked) return { locked: true, wrong: !!data.wrong };
   if (!isPortfolioContent(data.content)) return null;
-  return { content: normalize(data.content), title: data.title, visibility: data.visibility, updated: data.updated };
+  return { content: normalize(data.content), title: data.title, visibility: data.visibility, updated: data.updated, credit: creditOf(data.credit) };
 }

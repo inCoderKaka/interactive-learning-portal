@@ -5,7 +5,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { Command } from "cmdk";
 import confetti from "canvas-confetti";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Flame, MessageSquarePlus, NotebookPen, Palette as Paint, Search, Sparkles, CornerDownRight } from "lucide-react";
+import { Flame, House, MessageSquarePlus, NotebookPen, Palette as Paint, Search, Sparkles, CornerDownRight } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { BookingBanner } from "@/components/interview/BookingBanner";
 import { streakOf } from "@/lib/gamify";
@@ -21,17 +21,18 @@ import { ImportPill } from "./notes/ImportPill";
 import { FeedbackButton, FeedbackOutbox, FeedbackSheet } from "./feedback/FeedbackSheet";
 import { UsageTracker } from "./profile/UsageTracker";
 import { openFeedback } from "@/lib/feedback";
-import { SETTINGS, SITE, navOf, tabOf } from "@/lib/sitemap";
+import { HOME, SETTINGS, SITE, navOf, tabOf } from "@/lib/sitemap";
 import { Stage } from "./landscape/Stage";
 import { Pane, PlaceSwitch } from "./shell/Pane";
 import { usePlace } from "@/lib/landscape/here";
 import { LightMenu } from "./shell/Light";
 import { useLook } from "@/lib/look";
+import { goIn, readVisit, useVisit } from "@/lib/visit";
 import { useLoadOptions, useOptions } from "@/lib/looks";
 import { cn } from "./ui";
 
 /** every page you can jump to from search: the menu, its tabs, and the pages that live outside it */
-const PAGES = [...(["learn", "career"] as const).flatMap((pl) => SITE[pl].flatMap((p) => [{ href: p.href, label: p.label, in: pl === "learn" ? "Learn" : "Career" }, ...(p.tabs ?? []).filter((t) => t.href !== p.href).map((t) => ({ href: t.href, label: t.label, in: p.label }))])), { href: "/interviews", label: "Design questions in course order", in: "Mock interviews" }, { href: "/notes", label: "Notes", in: "You" }, ...Object.values(SETTINGS).flatMap((g) => [{ href: g.href, label: g.label, in: "Settings" }, ...g.sections.map((x) => ({ href: `${g.href}#${x.id}`, label: x.label, in: g.label }))])];
+const PAGES = [{ href: HOME.href, label: HOME.label, in: "Both" }, ...(["learn", "career"] as const).flatMap((pl) => SITE[pl].filter((p) => p !== HOME).flatMap((p) => [{ href: p.href, label: p.label, in: pl === "learn" ? "Learn" : "Career" }, ...(p.tabs ?? []).filter((t) => t.href !== p.href).map((t) => ({ href: t.href, label: t.label, in: p.label }))])), { href: "/interviews", label: "Design questions in course order", in: "Mock interviews" }, { href: "/notes", label: "Notes", in: "You" }, { href: "/welcome", label: "About Ascent", in: "The introduction" }, ...Object.values(SETTINGS).flatMap((g) => [{ href: g.href, label: g.label, in: "Settings" }, ...g.sections.map((x) => ({ href: `${g.href}#${x.id}`, label: x.label, in: g.label }))])];
 
 function Palette({ open, setOpen }: { open: boolean; setOpen: (b: boolean) => void }) {
   const items = useItems();
@@ -130,8 +131,14 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", h);
   }, []);
   const reduced = useStore((s) => s.settings.visuals?.motion === "reduced");
-  if (path === "/login") return <><Stage />{children}</>;
-  if (path.startsWith("/p/") || path.startsWith("/u/") || path.startsWith("/preview/")) return <>{children}</>;
+  const visit = useVisit((s) => s.visit), alone = path.startsWith("/p/") || path.startsWith("/u/") || path.startsWith("/preview/"), front = path === "/welcome" || path === "/login";
+  useEffect(() => { readVisit(); }, []);
+  // opening any page of the app counts as going in, so Home is one click away
+  useEffect(() => { if (path !== "/" && !front && !alone) goIn(); }, [path, front, alone]);
+  if (alone) return <>{children}</>;
+  // Stage is the first child here and below, so the mountain stays put when a visitor goes in: only the camera moves
+  if (front) return <MotionConfig reducedMotion={reduced ? "always" : "user"}><Stage />{children}</MotionConfig>;
+  if (path === "/" && visit !== "in") return <MotionConfig reducedMotion={reduced ? "always" : "user"}><Stage /><div className="visit-new">{children}</div><div className="visit-in grid min-h-dvh place-items-center text-sm text-mute animate-pulse-soft">Loading your trail…</div></MotionConfig>;
   const wide = /^\/career\/portfolio\/./.test(path), tabs = !!navOf(path)?.page.tabs;
   return (
     <MotionConfig reducedMotion={reduced ? "always" : "user"}>
@@ -164,8 +171,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       </div>
 
       <div className="glass fixed inset-x-2.5 bottom-2.5 z-40 rounded-[26px] px-2.5 py-2 lg:hidden">
-        <PlaceSwitch place={place} path={path} />
-        <nav aria-label="Pages" className="mt-1 flex">{SITE[place].map((n) => <Link key={n.href} href={n.href} aria-current={navOf(path)?.page === n ? "page" : undefined} className={cn("flex-1 py-2 text-center text-[13.5px] font-medium tracking-[-.01em]", navOf(path)?.page === n ? "text-accent" : "text-mute")}>{n.label}</Link>)}</nav>
+        <div className="flex items-center gap-2"><Link href={HOME.href} aria-label={HOME.label} aria-current={path === HOME.href ? "page" : undefined} className="grid h-[42px] w-[46px] flex-none place-items-center rounded-2xl text-mute aria-[current]:bg-text/10 aria-[current]:text-accent"><House size={20} /></Link><div className="min-w-0 flex-1"><PlaceSwitch place={place} path={path} /></div></div>
+        <nav aria-label="Pages" className="mt-1 flex">{SITE[place].filter((n) => n !== HOME).map((n) => <Link key={n.href} href={n.href} aria-current={navOf(path)?.page === n ? "page" : undefined} className={cn("flex-1 py-2 text-center text-[13.5px] font-medium tracking-[-.01em]", navOf(path)?.page === n ? "text-accent" : "text-mute")}>{n.label}</Link>)}</nav>
       </div>
 
       <Palette open={palette} setOpen={setPalette} />

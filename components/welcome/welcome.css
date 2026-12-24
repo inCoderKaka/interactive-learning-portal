@@ -1,0 +1,28 @@
+/* The landing page. Colours, glass, cards and buttons are the app's own (app/globals.css); only the page's rhythm is here */
+.wl { position: relative; overflow-x: clip; }
+.wl-sec { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 100dvh; padding: 120px clamp(18px, 5vw, 84px); }
+.wl-in { width: 100%; max-width: 1360px; margin: 0 auto; }
+.wl-col { width: min(100%, 580px); }
+.wl-h { font-family: var(--font-display); font-weight: 520; font-stretch: 112%; letter-spacing: -.034em; line-height: 1.04; text-wrap: balance; font-size: clamp(33px, 4.1vw, 60px); text-shadow: 0 0 40px var(--haze); }
+.wl h1.sky { font-size: clamp(40px, 5.7vw, 86px); text-shadow: 0 0 60px var(--haze); }
+.wl-p { margin-top: 18px; max-width: 520px; font-size: 17.5px; line-height: 27px; color: var(--color-text); text-shadow: 0 0 22px var(--haze), 0 0 8px var(--haze); text-wrap: pretty; }
+.wl-big { height: 48px; padding-inline: 22px; font-size: 16px; border-radius: 15px; }
+.wl-bar { position: fixed; z-index: 40; top: 14px; left: 50%; width: min(1360px, 100% - 2 * clamp(12px, 5vw, 84px)); transform: translateX(-50%); display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 8px 0 18px; border-radius: 20px; }
+.wl-bar nav a { padding: 8px 13px; border-radius: 11px; font-size: 15px; font-weight: 520; color: var(--color-mute); transition: color .15s ease; }
+.wl-bar nav a:hover { color: var(--color-text); }
+
+.wl-opt { width: 100%; min-height: 48px; padding: 11px 16px; border-radius: 14px; border: 1px solid var(--color-line); background: var(--color-panel2); text-align: left; font-size: 15.5px; line-height: 22px; transition: border-color .15s ease, background-color .15s ease, opacity .2s ease, transform .12s cubic-bezier(.23,1,.32,1); }
+.wl-opt:active:not(:disabled) { transform: scale(.985); }
+@media (hover: hover) { .wl-opt:hover:not(:disabled) { border-color: var(--color-accent); } }
+.wl-opt[data-is="right"] { border-color: var(--color-ok); background: color-mix(in srgb, var(--color-ok) 14%, transparent); }
+.wl-opt[data-is="wrong"] { border-color: var(--color-bad); background: color-mix(in srgb, var(--color-bad) 12%, transparent); }
+.wl-opt[data-is="off"] { opacity: .55; }
+.wl-tab { flex: none; height: 40px; padding: 0 15px; border-radius: 12px; font-size: 15px; font-weight: 560; color: var(--color-mute); transition: color .15s ease, background-color .15s ease; }
+.wl-tab[aria-pressed="true"] { background: color-mix(in srgb, var(--color-text) 11%, transparent); color: var(--color-text); }
+@media (hover: hover) { .wl-tab:hover { color: var(--color-text); } }
+
+@media (max-width: 900px) {
+  /* one column: each part opens with a stretch of mountain, then its words */
+  .wl-sec { justify-content: flex-end; padding-top: 34vh; padding-bottom: 40px; min-height: 0; }
+  .wl-sec:first-of-type { min-height: 100dvh; padding-bottom: 56px; }
+}

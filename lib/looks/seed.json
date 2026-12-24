@@ -1,4 +1,8 @@
 [
+  {"kind":"home-page","id":"pickup","enabled":true,"is_default":true,"plan":null},
+  {"kind":"home-page","id":"climb","enabled":false,"is_default":false,"plan":null},
+  {"kind":"home-page","id":"places","enabled":false,"is_default":false,"plan":null},
+  {"kind":"home-page","id":"daily","enabled":false,"is_default":false,"plan":null},
   {"kind":"site-look","id":"mountain","enabled":true,"is_default":true,"plan":null},
   {"kind":"site-palette","id":"ember","enabled":true,"is_default":true,"plan":null},
   {"kind":"site-palette","id":"dusk","enabled":true,"is_default":false,"plan":null},

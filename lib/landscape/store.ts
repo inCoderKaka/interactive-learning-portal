@@ -9,7 +9,7 @@ import type { Ground, Landscape, TrailId } from "./scene";
 
 export interface Flag { key: string; trail: TrailId; t: number; /** a place that isn't on a trail, as a map position; then trail and t only say what it belongs to */ at?: [number, number]; label: string; sub?: string; /** the place you are at: the red dot on the map in the menu goes here. On the mountain itself it looks like any other flag */ here?: boolean; state: "done" | "now" | "next" | "todo"; href?: string; onClick?: () => void; /** higher is labelled first when space is short */ pri?: number; pressed?: boolean; dotOnly?: boolean }
 /** free: a map you can move around in (components/landscape/MountainMap.tsx); n changes to fly there again */
-export type Scene = ({ kind: "auto" } | { kind: "whole"; from?: number } | { kind: "face"; trail: TrailId } | { kind: "trail"; trail: TrailId; t: number; span?: number }) & { free?: boolean; n?: number };
+export type Scene = ({ kind: "auto" } | { kind: "whole"; from?: number } | { kind: "face"; trail: TrailId } | { kind: "trail"; trail: TrailId; t: number; span?: number }) & { free?: boolean; n?: number; /** a page that tells its story down the mountain (the landing page): scrolling moves nothing by itself, and flags may show the whole way down */ story?: boolean; /** the mountain to stand on, when it isn't the page's own */ on?: Place };
 /** a page inside a section (one job) that brings its own title to the section's opening */
 export interface Head { title: string; sub?: string }
 interface S {
