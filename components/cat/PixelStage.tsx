@@ -20,8 +20,8 @@ import "./cat.css";
 export interface PixelHandle { play: (b: PixelMove) => void }
 
 export const PIXEL_LABEL: Record<PixelMove, string> = {
-  walk: "Walk", sit: "Sit", loaf: "Loaf", look: "Look around", groom: "Groom", swish: "Tail swish", pounce: "Pounce", yawn: "Yawn",
-  sleep: "Sleep", play: "Play", roll: "Roll over", run: "Run", stretch: "Waking stretch", stand: "Stand", hop: "Hop", swat: "Swat", climb: "Jump on something",
+  walk: "Walk", sit: "Sit", loaf: "Loaf", look: "Look around", groom: "Groom", pounce: "Pounce", yawn: "Yawn",
+  sleep: "Sleep", run: "Run", stretch: "Waking stretch", stand: "Stand", hop: "Hop", swat: "Swat", climb: "Jump on something", pet: "Pet the cat",
 };
 
 // the canvas around the cat, in art pixels: room for the tail, a leap, and what floats above its head
@@ -174,9 +174,9 @@ export function PixelStage({ fur = "ginger-tabby", width, size = 1.5, height, be
 
   const poke = () => brain.current?.poke();
   const items: { label: string; act: () => void; sep?: boolean }[] = [
-    ...(reduced ? [] : (["run", ...(world ? ["climb"] : []), ...behaviours] as PixelMove[]).map((b) => ({ label: PIXEL_LABEL[b], act: () => brain.current?.play(b) }))),
-    ...(sound ? [{ label: snd === "off" ? "Turn sounds on" : "Mute sounds", act: () => sound.setMuted(snd !== "off"), sep: !reduced }] : []),
-    ...(onHide ? [{ label: "Hide the cat for this visit", act: onHide, sep: !sound && !reduced }] : []),
+    ...(reduced ? ["pet"] as PixelMove[] : ["pet", "run", ...(world ? ["climb"] : []), ...behaviours] as PixelMove[]).map((b) => ({ label: PIXEL_LABEL[b], act: () => brain.current?.play(b) })),
+    ...(sound ? [{ label: snd === "off" ? "Turn sounds on" : "Mute sounds", act: () => sound.setMuted(snd !== "off"), sep: true }] : []),
+    ...(onHide ? [{ label: "Hide the cat for this visit", act: onHide, sep: !sound }] : []),
   ];
   const said = snd === "waiting" ? "The cat's sounds start after your first click on the page" : snd === "on" ? "Mute the cat" : "Turn the cat's sounds on";
   return (

@@ -21,16 +21,16 @@ import { room, spring, way, type Place, type Touch, type Way, type World } from 
 
 export type AnimName = keyof typeof SHEET.anims;
 type Loop = "walk" | "trot" | "stalk" | "run" | "stand" | "pitch";
-export type Posture = "stand" | "low" | "sit" | "lie" | "back" | "sleep" | "crouch" | "push" | "up" | "air" | "sprung" | "dive" | "nose" | "hook" | "rear" | "paw" | "run" | "stride"
+export type Posture = "stand" | "low" | "sit" | "lie" | "sleep" | "crouch" | "push" | "up" | "air" | "sprung" | "dive" | "nose" | "hook" | "rear" | "paw" | "run" | "stride"
   | "walk0" | "walk16" | "trot0" | "trot6" | "trot12" | "stalk0" | "stalk16";
-export type PixelMove = PixelBehaviour | "run" | "stretch" | "stand" | "hop" | "swat" | "climb";
+export type PixelMove = PixelBehaviour | "run" | "stretch" | "stand" | "hop" | "swat" | "climb" | "pet";
 
 /** The posture each sequence starts in and ends in. */
 export const JOIN: Record<Exclude<AnimName, Loop>, [Posture, Posture]> = {
   sitDown: ["stand", "sit"], standUp: ["sit", "stand"], swat: ["sit", "sit"], yawn: ["sit", "sit"],
   groomIn: ["sit", "paw"], lick: ["paw", "paw"], rub: ["paw", "paw"], groomOut: ["paw", "sit"],
   lieDown: ["sit", "lie"], sitUp: ["lie", "sit"], lie: ["lie", "lie"], doze: ["lie", "sleep"], sleep: ["sleep", "sleep"], wake: ["sleep", "lie"],
-  stretch: ["lie", "stand"], scramble: ["lie", "stand"], jolt: ["sleep", "stand"], rollIn: ["lie", "back"], roll: ["back", "back"], rollOut: ["back", "lie"],
+  stretch: ["lie", "stand"], scramble: ["lie", "stand"], jolt: ["sleep", "stand"],
   sink: ["stand", "low"], rise: ["low", "stand"], crouch: ["low", "crouch"], wiggle: ["crouch", "crouch"], launch: ["crouch", "push"], air: ["push", "air"], land: ["air", "stand"],
   spring: ["crouch", "sprung"], dip: ["low", "dive"], plop: ["nose", "stand"], hang: ["hook", "hook"], haul: ["hook", "stand"],
   rearUp: ["low", "rear"], scratch: ["rear", "rear"], rearDown: ["rear", "low"],
@@ -156,7 +156,7 @@ export class Brain {
   draw(): readonly Cel[] { return this.cels; }
 
   /** Does something on request (the menu, the test page). */
-  play(b: PixelMove) { if (!this.reduced) this.next = { run: () => this.act(b), kind: "act" }; }
+  play(b: PixelMove) { if (!this.reduced || b === "pet") this.next = { run: () => this.act(b), kind: b === "pet" ? "pet" : "act" }; }
   /** A click: it jumps out of its skin, meows and dashes to the far side. */
   poke() {
     this.call("startled");
@@ -430,7 +430,6 @@ export class Brain {
     if (this.posture === "walk0" || this.posture === "walk16") yield this.frames(this.posture === "walk0" ? "walkOut0" : "walkOut16", { rate: Math.min(1.7, Math.max(rate, clamp(this.speed / AT.walkOut, 0.8, 1.6))) });
     if (this.posture === "stalk0" || this.posture === "stalk16") yield this.frames(this.posture === "stalk0" ? "stalkOut0" : "stalkOut16", { rate });
     this.speed = 0;
-    if (this.posture === "back") yield this.frames("rollOut", { rate });
     if (rate > 2 && (this.posture === "sleep" || this.posture === "lie")) { yield this.frames(this.posture === "sleep" ? "jolt" : "scramble"); return; }
     if (this.posture === "sleep") yield this.frames("wake", { rate: rate * 1.2 });
     if (this.posture === "lie") { yield this.ready(); yield this.frames("sitUp", { rate }); }
@@ -440,14 +439,12 @@ export class Brain {
     if (this.posture === "low") yield this.frames("rise", { rate });
   }
   private *toSit(): Script {
-    if (this.posture === "back") yield this.frames("rollOut");
     if (this.posture === "sleep") yield this.frames("wake");
     if (this.posture === "lie") { yield this.ready(); yield this.frames("sitUp"); this.bearing(); }
     else if (this.posture === "paw") yield this.frames("groomOut");
     if (this.posture !== "sit") { yield* this.toStand(); yield this.ready(); this.carry(this.rand() < 0.6 ? { pose: "sit" } : { pose: "floor" }); yield this.frames("sitDown"); }
   }
   private *toLie(): Script {
-    if (this.posture === "back") yield this.frames("rollOut");
     if (this.posture === "sleep") yield this.frames("wake");
     if (this.posture !== "lie") { yield* this.toSit(); yield this.ready(); this.carry(this.rand() < 0.5 ? { pose: "tuck", yaw: 2.7 } : { pose: "floor" }); yield this.frames("lieDown"); }
   }
@@ -545,8 +542,8 @@ export class Brain {
     }
   }
   private pick(): PixelMove {
-    const wide = this.hi - this.lo;   // no walking, pouncing or rolling about where there is no room for it
-    const pool = this.enabled.filter((b) => b !== this.last && !(b === "sleep" && this.clock < 20000) && !(this.on && ((wide < 90 && (b === "walk" || b === "pounce")) || (wide < 40 && b === "roll"))));
+    const wide = this.hi - this.lo;   // no walking or pouncing where there is no room for it
+    const pool = this.enabled.filter((b) => b !== this.last && !(b === "sleep" && this.clock < 20000) && !(this.on && wide < 90 && (b === "walk" || b === "pounce")));
     return pool.length ? pool[Math.floor(this.rand() * pool.length) % pool.length] : this.enabled[0] ?? "sit";
   }
   private *enterScene(): Script {
@@ -569,12 +566,6 @@ export class Brain {
       }
       case "stand": yield* this.toStand(); yield this.rest(this.some(R.stand) + 600); return;
       case "sit": yield* this.toSit(); this.bearing(); yield this.rest(this.some(R.sit)); return;
-      case "swish": {
-        yield* this.toSit();
-        // swings come in bursts, not like a pendulum
-        for (let i = 0, n = 2 + Math.floor(r() * 2); i < n; i++) { this.carry({ pose: "sit", hz: 0.7 + r() * 0.6, amp: 24 + r() * 14 }); yield this.rest(1500 + r() * 1700); this.carry({ pose: "sit" }); yield this.rest(400 + r() * 700); }
-        return;
-      }
       case "look": {
         yield* this.toSit(); let h: Head = "f";
         for (let i = 0, n = 3 + Math.floor(r() * 3); i < n; i++) { const o = (["f", "v", "u"] as const).filter((q) => q !== h); h = o[Math.floor(r() * 2) % 2]; yield this.rest(clamp(this.some(REAL.head.fix) * 0.6, 650, 3500), { look: h }); }
@@ -597,10 +588,6 @@ export class Brain {
         return;
       }
       case "stretch": yield* this.toLie(); yield this.ready(); this.carry({ pose: "arch" }); yield this.frames("stretch", { at: [[0.72, () => this.carry({ pose: "level" })]] }); yield this.rest(this.some(R.after)); return;
-      case "roll": {
-        yield* this.toLie(); yield this.ready(); this.carry({ pose: "floor", hz: 1.3, amp: 26, tip: true });
-        yield this.frames("rollIn"); for (let i = 0, n = 2 + Math.floor(r() * 3); i < n; i++) yield this.frames("roll"); yield this.frames("rollOut"); this.bearing(); yield this.rest(this.some(R.after)); return;
-      }
       case "pounce": {
         const room = () => (this.dir > 0 ? this.hi - this.x : this.x - this.lo);
         if (room() < 150) yield* this.turnTo(-this.dir as 1 | -1);
@@ -610,12 +597,13 @@ export class Brain {
         const d = 62 + r() * 40, h = 14 + r() * 12;
         yield* this.leap(() => d, () => h, Math.round(this.some(REAL.jump.wiggle))); yield this.rest(this.some(R.stand)); return;
       }
-      case "play": case "swat": {
+      case "swat": {
         yield* this.toSit(); this.carry({ pose: "floor", hz: 1.7, amp: 26, tip: true }); yield this.ready();
         for (let i = 0, n = 2 + Math.floor(r() * 3); i < n; i++) { yield this.frames("swat", { rate: 0.95 + r() * 0.35 }); if (r() < 0.35) { yield this.rest(300 + r() * 600, { look: "f" }); yield this.ready(); } }
         this.bearing(); yield this.rest(this.some(R.after)); return;
       }
       case "climb": yield* this.climb(); return;
+      case "pet": yield* this.petted(6500 + r() * 2500); return;
       case "hop": yield* this.toStand(1.4); yield this.ready(); yield this.frames("hopUp", { exact: true }); yield* this.fly("hopAir", 15, 0); return;
       case "run": if (this.on) yield* this.down(); yield* this.runTo(() => (this.x < this.W / 2 ? this.hi : this.lo)); yield this.rest(this.some(R.stand)); return;
     }
@@ -660,22 +648,23 @@ export class Brain {
     yield this.rest(900, { look: "v" }); yield* this.toSit(); yield this.rest(2200, { look: "v" });
   }
 
-  /** Stroked: it sits, shuts its eyes and purrs for as long as the hand stays. */
-  private *petted(): Script {
+  /** Stroked: it sits, shuts its eyes and purrs for as long as the hand stays, or for `ms` when petted from the menu. */
+  private *petted(ms = 0): Script {
+    this.say("pet");
     if (this.posture !== "lie") yield* this.toSit();
-    yield* this.bliss(30_000);
+    yield* this.bliss(ms || 30_000, !ms);
     this.boredUntil = this.clock + 9000;
     // now and then it asks for more
     if (this.posture === "sit" && this.rand() < 0.5 && this.call("more")) yield this.rest(1600, { look: "v" });
   }
-  private *bliss(ms: number): Script {
+  private *bliss(ms: number, hand: boolean): Script {
     let h = 900, away = 0, on = false;
-    if (this.posture === "sit") this.carry({ pose: "sit", hz: 0.45, amp: 9, tip: true });
+    if (this.posture === "sit" && !this.reduced) this.carry({ pose: "sit", hz: 0.45, amp: 9, tip: true });
     this.lidTo = 2;
     const gone = () => { const p = this.ptr; away = p && Math.abs(p.x - this.x) < 64 && p.y < 90 ? this.clock : away || this.clock; return this.clock - away > 1100; };
-    yield this.rest(ms, { look: "v", until: gone, each: (t) => {
+    yield this.rest(ms, { look: "v", until: hand ? gone : undefined, each: (t) => {
       if (!on && t > 450) { on = true; this.purr(true); }        // the eyes close, then the motor starts
-      if (t > h) { h += 1500 + this.rand() * 900; this.puff("heart", 22 + this.rand() * 12, 58, -4 + this.rand() * 8, 15, 1400); }
+      if (t > h && !this.reduced) { h += 1500 + this.rand() * 900; this.puff("heart", 22 + this.rand() * 12, 58, -4 + this.rand() * 8, 15, 1400); }
     } });
     this.purr(false); this.lidTo = 0;
     yield this.rest(900, { look: "v" });
@@ -721,7 +710,7 @@ export class Brain {
       this.carry({ pose: "floor", hz: 1.8, amp: 26, tip: true });
       const n = 2 + Math.floor(r() * 3);
       for (let i = 0; i < n; i++) { yield this.ready(); yield this.frames("swat", { rate: 1 + r() * 0.35 }); if (this.ptr && Math.abs(at() - this.x) > 110) break; }
-      if (this.ptr && Math.abs(at() - this.x) < 80 && this.ptr.y < 90) yield* this.bliss(8000);
+      if (this.ptr && Math.abs(at() - this.x) < 80 && this.ptr.y < 90) yield* this.bliss(8000, true);
       else yield this.rest(1400);
     } else yield this.rest(1500, { look: "v" });
     this.bearing();

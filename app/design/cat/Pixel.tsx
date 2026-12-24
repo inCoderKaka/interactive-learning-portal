@@ -7,7 +7,7 @@ import { cn } from "@/components/ui";
 import type { PixelMove } from "@/lib/cat/pixel/brain";
 import { FUR, FURS, PIXEL_BEHAVIOURS, type Fur } from "@/lib/cat/pixel/kinds";
 
-const MOVES: PixelMove[] = [...PIXEL_BEHAVIOURS, "run", "stretch", "hop", "stand"];
+const MOVES: PixelMove[] = ["pet", ...PIXEL_BEHAVIOURS, "run", "stretch", "hop", "stand"];
 
 export function PixelLab() {
   const stage = useRef<PixelHandle>(null), box = useRef<HTMLDivElement>(null), ms = useRef<number[]>([]);

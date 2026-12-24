@@ -28,7 +28,7 @@ const PREVIEW: Record<(typeof CAT_CAN)["line"][number] & Behaviour, string> = {
 };
 const NOTE: Record<CatStyle, Partial<Record<CatBehaviour, string>>> = {
   line: { sleep: "10 s, then always a waking stretch", walk: "3–5 s", scratch: "at the edge of the window (it walks there first)" },
-  pixel: { sleep: "10 s, then always a waking stretch", pounce: "crouch, wiggle, leap", play: "bats at something only it can see" },
+  pixel: { sleep: "10 s, then always a waking stretch", pounce: "crouch, wiggle, leap" },
 };
 const nameOf = (style: CatStyle, b: CatBehaviour) => (style === "pixel" ? PIXEL_LABEL[b as PixelBehaviour] : BEHAVIOUR_LABEL[b as Behaviour]);
 const pose = (id: string) => POSES.find((p) => p.id === id)!.pose;

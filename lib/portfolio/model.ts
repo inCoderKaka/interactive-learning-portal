@@ -37,7 +37,7 @@ export type Ambience = "none" | "mesh" | "code-rain" | "snow" | "starfield" | "s
 /** Two cats to choose from: the pixel-art one (2026-12-24, the default) and the line drawing before it. */
 export type CatStyle = "pixel" | "line";
 const LINE_BEHAVIOURS = ["walk", "sit", "loaf", "look", "groom", "sniff", "swish", "pounce", "scratch", "knead", "yawn", "sleep"] as const;
-export const CAT_BEHAVIOURS = [...LINE_BEHAVIOURS, "play", "roll"] as const;
+export const CAT_BEHAVIOURS = LINE_BEHAVIOURS;
 export type CatBehaviour = (typeof CAT_BEHAVIOURS)[number];
 /** What each cat knows how to do. A saved choice keeps the others, so switching cats and back loses nothing. */
 export const CAT_CAN: Record<CatStyle, readonly CatBehaviour[]> = { line: LINE_BEHAVIOURS, pixel: PIXEL_BEHAVIOURS };
@@ -195,7 +195,7 @@ export function addFacts(c: PortfolioContent, facts: Fact[]): PortfolioContent {
 }
 
 // ---- ids and shape (personal-assistant bugs designed out: duplicate section ids, empty saves) ----
-/** A saved cat theme with defaults filled in; behaviours that no longer exist (chase-tail, removed 2026-12-13) drop out.
+/** A saved cat theme with defaults filled in; behaviours that no longer exist (chase-tail, roll, play) drop out.
  * One saved before the pixel cat becomes the pixel cat, in the fur nearest its coat; if it did everything, it still does. */
 function normCat(cat: Partial<PortfolioContent["theme"]["cat"]> | undefined): PortfolioContent["theme"]["cat"] {
   const d = defaultTheme().cat, known = new Set<string>(CAT_BEHAVIOURS);

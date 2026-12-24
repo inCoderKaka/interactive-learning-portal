@@ -301,13 +301,6 @@ def across(t):
     o=np.where(front>0,front,np.where(r_>0,r_,fill));return F(clean(o),(T2.r[0]+(0-T2.r[0])*t,T2.r[1]))
 q=path([(0,S0),(150,T1),(290,T2)],27,(1,0));m=[across(i/5) for i in range(1,6)]
 fs=q[0][:-1]+[T2]+m;fs+=[flip(f) for f in fs[-2::-1]];ms=q[1][:-1]+[25]*6;seq['turn']=(fs,ms+ms[-2::-1])
-# rolling on its back
-xb,sb=match(FULL['A',5,4] is not None and LIE.c,C['B',5,0],X['A',5,4]-14,(50,110,G-26,G));bx={0:xb};prev=D('B',5,0,xb);RL=[prev]
-for i in (1,2,3,4,5,6):
-    x,sx=match(prev.c,C['B',5,i],bx[i-1],(38,112,G-34,G),r=10);bx[i]=x;prev=D('B',5,i,x);RL.append(prev)
-seq['rollIn']=path([(0,LIE),(260,RL[0]),(560,RL[1]),(880,RL[2])],40,(1,0))
-q=path([(0,RL[2]),(290,RL[3]),(560,RL[4]),(860,RL[5]),(1150,RL[4]),(1420,RL[3]),(1700,RL[2])],48,(0,0));seq['roll']=(q[0][:-1],q[1][:-1])
-seq['rollOut']=path([(0,RL[2]),(300,RL[1]),(600,RL[0]),(880,LIE)],40,(0,1))
 # ---- up onto things and down from them (docs/cat-video-study.md): the leap drawings, turned ----
 def rot(f,deg,p,to=None):
     """the drawing turned by deg (nose up is positive) about the point p, which ends up at `to`"""

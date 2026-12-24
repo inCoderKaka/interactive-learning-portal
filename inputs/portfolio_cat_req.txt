@@ -76,3 +76,11 @@ these are all too vague... search for a house cat actions like funny cute videos
 ===== 6. 2026-12-24 (about the videos in 4) =====
 
 A lot of these might just be useless (as in in the last video I saw it was not moving at all just the camera was zoomin in). you have to make sure to ignore those.
+
+===== 7. 2026-12-24 =====
+
+remove the chasing tail and roll over, add a pet the cat function as well, in which it also purrs.
+
+===== 8. 2026-12-24 (while 7 was being built) =====
+
+Remove the play function as well.
