@@ -42,7 +42,7 @@ export const statusOf = (s: FeedbackStatus) => STATUSES.find((x) => x.id === s) 
 
 /** Parts of the portal a report can be about. Detected from the route; the reporter can change it. */
 export const COMPONENTS = [
-  "Today", "Roadmap", "Learn", "Problems", "Designs", "Review", "Play", "Mock interviews", "Notes", "Progress",
+  "Home", "Roadmap", "Learn", "Problems", "Designs", "Review", "Play", "Mock interviews", "Notes", "Progress",
   "Settings", "Sign-in & sync", "Search", "Read aloud", "AI Explain / Doubt", "Everything / not sure",
 ] as const;
 
@@ -54,7 +54,7 @@ export const FEATURES = [
 ];
 
 const ROUTES: [RegExp, (typeof COMPONENTS)[number]][] = [
-  [/^\/((learn|career)\/)?settings/, "Settings"], [/^\/$/, "Today"], [/^\/roadmap/, "Roadmap"], [/^\/learn/, "Learn"], [/^\/problem/, "Problems"], [/^\/design/, "Designs"],
+  [/^\/((learn|career)\/)?settings/, "Settings"], [/^\/$/, "Home"], [/^\/roadmap/, "Roadmap"], [/^\/learn/, "Learn"], [/^\/problem/, "Problems"], [/^\/design/, "Designs"],
   [/^\/review/, "Review"], [/^\/play/, "Play"], [/^\/(mock|interviews)/, "Mock interviews"], [/^\/notes/, "Notes"],
   [/^\/progress/, "Progress"], [/^\/login/, "Sign-in & sync"],
 ];

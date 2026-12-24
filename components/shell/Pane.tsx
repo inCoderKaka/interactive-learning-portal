@@ -6,31 +6,33 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeftRight, Briefcase, Dumbbell, FileText, Globe, Menu, Moon, Mountain, Palette, Pin, Route, Settings as Cog, SlidersHorizontal, Sun, UserRound, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Briefcase, Dumbbell, FileText, Globe, House, Menu, Moon, Mountain, Palette, Pin, Route, Settings as Cog, SlidersHorizontal, Sun, UserRound, type LucideIcon } from "lucide-react";
 import { useStore, selectXp } from "@/lib/store";
 import { levelOf } from "@/lib/gamify";
 import { REVIEW_SESSION, useDue } from "@/lib/hooks";
-import { SETTINGS, SITE, navOf, type NavPage, type Place } from "@/lib/sitemap";
+import { HOME, SETTINGS, SITE, navOf, type NavPage, type Place } from "@/lib/sitemap";
 import { usePlace } from "@/lib/landscape/here";
 import { MiniMap } from "@/components/landscape/MiniMap";
 import { LightMenu } from "./Light";
 import { useTheme } from "@/lib/look";
 import { cn } from "@/components/ui";
 
-const ICON: Record<NavPage["icon"], LucideIcon> = { sun: Sun, mountain: Mountain, dumbbell: Dumbbell, route: Route, briefcase: Briefcase, file: FileText, globe: Globe, user: UserRound };
+const ICON: Record<NavPage["icon"], LucideIcon> = { home: House, mountain: Mountain, dumbbell: Dumbbell, route: Route, briefcase: Briefcase, file: FileText, globe: Globe, user: UserRound };
 const ROW = 54;
+/** a place's own first page: Home belongs to both */
+const FIRST: Record<Place, string> = { learn: SITE.learn[1].href, career: SITE.career[1].href };
 const lastKey = (p: Place) => `ascent:last:${p}`;
 
 /** remembers the last page opened in each place, so switching brings you back to it */
 function useLast(path: string, place: Place) {
-  const [last, setLast] = useState<Record<Place, string>>({ learn: "/", career: "/career/applications" });
-  useEffect(() => { if (navOf(path)) sessionStorage.setItem(lastKey(place), path); setLast({ learn: sessionStorage.getItem(lastKey("learn")) ?? "/", career: sessionStorage.getItem(lastKey("career")) ?? "/career/applications" }); }, [path, place]);
+  const [last, setLast] = useState<Record<Place, string>>(FIRST);
+  useEffect(() => { if (navOf(path) && path !== HOME.href) sessionStorage.setItem(lastKey(place), path); setLast({ learn: sessionStorage.getItem(lastKey("learn")) ?? FIRST.learn, career: sessionStorage.getItem(lastKey("career")) ?? FIRST.career }); }, [path, place]);
   return last;
 }
 
 export function PlaceSwitch({ place, path }: { place: Place; path: string }) {
   const last = useLast(path, place);
-  return <div className="pane-sw" data-at={place}><span />{(["learn", "career"] as const).map((p) => <Link key={p} href={p === place ? SITE[p][0].href : last[p]} aria-current={p === place ? "true" : undefined}>{p === "learn" ? "Learn" : "Career"}</Link>)}</div>;
+  return <div className="pane-sw" data-at={place}><span />{(["learn", "career"] as const).map((p) => <Link key={p} href={p === place && path !== HOME.href ? FIRST[p] : last[p]} aria-current={p === place ? "true" : undefined}>{p === "learn" ? "Learn" : "Career"}</Link>)}</div>;
 }
 const NAME: Record<Place, string> = { learn: "Learn", career: "Career" };
 /** the other place in one click, for when the menu is tucked away */

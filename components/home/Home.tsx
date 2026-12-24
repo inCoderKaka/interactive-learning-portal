@@ -1,5 +1,5 @@
 "use client";
-// "/": the landing page for someone who isn't signed in, Today for everyone else (lib/visit.ts)
+// "/": the landing page for a stranger, Home for everyone else (lib/visit.ts)
 import dynamic from "next/dynamic";
 import { useVisit } from "@/lib/visit";
 

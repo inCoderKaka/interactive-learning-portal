@@ -11,14 +11,6 @@
 .wl-bar nav a { padding: 8px 13px; border-radius: 11px; font-size: 15px; font-weight: 520; color: var(--color-mute); transition: color .15s ease; }
 .wl-bar nav a:hover { color: var(--color-text); }
 
-/* a row that opens: the sides of a mountain, the questions people ask */
-.wl-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; text-align: left; padding: 15px 20px; border-bottom: 1px solid var(--color-line); transition: background-color .16s ease; }
-.wl-row[aria-pressed="true"], .wl-row[aria-expanded="true"] { background: color-mix(in srgb, var(--color-text) 6%, transparent); }
-@media (hover: hover) { .wl-row:hover { background: color-mix(in srgb, var(--color-text) 6%, transparent); } }
-.wl-row:focus-visible { outline-offset: -3px; }
-.wl-more { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .32s cubic-bezier(.23,1,.32,1), visibility 0s .32s; } .wl-more > div { overflow: hidden; min-height: 0; }
-.wl-more.is-open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .32s cubic-bezier(.23,1,.32,1), visibility 0s; }
-
 .wl-opt { width: 100%; min-height: 48px; padding: 11px 16px; border-radius: 14px; border: 1px solid var(--color-line); background: var(--color-panel2); text-align: left; font-size: 15.5px; line-height: 22px; transition: border-color .15s ease, background-color .15s ease, opacity .2s ease, transform .12s cubic-bezier(.23,1,.32,1); }
 .wl-opt:active:not(:disabled) { transform: scale(.985); }
 @media (hover: hover) { .wl-opt:hover:not(:disabled) { border-color: var(--color-accent); } }

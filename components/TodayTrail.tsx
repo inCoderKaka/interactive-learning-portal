@@ -140,7 +140,7 @@ export function TrailNext({ current, className }: { current?: string; className?
         {finished && (
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href="/review" className={btnClass("primary", "sm")}><RefreshCw size={14} />Spaced review</Link>
-            <Link href="/" className={btnClass("soft", "sm")}><Home size={14} />Back to Today</Link>
+            <Link href="/" className={btnClass("soft", "sm")}><Home size={14} />Back to Home</Link>
           </div>
         )}
       </section>
