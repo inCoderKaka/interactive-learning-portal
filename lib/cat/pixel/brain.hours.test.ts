@@ -35,7 +35,7 @@ test("an hour alone, for several cats: no broken joins, never off the page, neve
 test("pestered at random with the cursor, clicks and menu picks, it never breaks a join", () => {
   for (let seed = 1; seed <= 6; seed++) {
     const r = rng(seed * 77), W = 300 + r() * 1400, b = new Brain(W, { rand: rng(seed), enter: seed % 2 === 0 });
-    const all: PixelMove[] = [...PIXEL_BEHAVIOURS, "run", "stretch", "stand", "hop", "swat"];
+    const all: PixelMove[] = [...PIXEL_BEHAVIOURS, "run", "stretch", "stand", "hop", "swat", "pet"];
     let p: Pointer | null = null, to = { x: 0, y: 0 }, width = W;
     for (let t = 0; t < 900_000; t += MS) {
       if (r() < 0.01) to = { x: r() * width, y: r() * (r() < 0.7 ? 110 : 500) };

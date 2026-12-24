@@ -1,5 +1,5 @@
 // What the pixel cat can do and the furs it comes in: the light part, safe to import anywhere (the sprite table isn't).
-export const PIXEL_BEHAVIOURS = ["walk", "sit", "loaf", "look", "groom", "swish", "pounce", "yawn", "sleep", "play", "roll"] as const;
+export const PIXEL_BEHAVIOURS = ["walk", "sit", "loaf", "look", "groom", "pounce", "yawn", "sleep"] as const;
 export type PixelBehaviour = (typeof PIXEL_BEHAVIOURS)[number];
 
 // Each fur is its own ready-made atlas (public/cat/<fur>.webp, same drawings, other palette), so the page never has to

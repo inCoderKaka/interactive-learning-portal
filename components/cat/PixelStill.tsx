@@ -7,7 +7,7 @@ const f = (name: keyof typeof SHEET.anims, at: number, tail: TailPose, yaw?: num
 const sit = (h: "f" | "v" | "u", tail: TailPose): Still => ({ cels: [SHEET.sit.body[0], SHEET.heads.sit[h][0]], tail, x: SHEET.sit.tx[0], y: SHEET.sit.ty[0] });
 /** The drawing that stands for each behaviour. */
 const STILL: Record<PixelBehaviour, Still> = {
-  walk: f("walk", 0.2, "level"), sit: sit("f", "sit"), loaf: f("lie", 0, "floor"), look: sit("u", "sit"), groom: f("lick", 0, "floor"), swish: sit("f", "up"), pounce: f("air", 0.5, "air"), yawn: f("yawn", 0.5, "sit"), sleep: f("sleep", 0, "tuck", 2.7), play: f("swat", 0.42, "floor"), roll: f("roll", 0.35, "floor"),
+  walk: f("walk", 0.2, "level"), sit: sit("f", "sit"), loaf: f("lie", 0, "floor"), look: sit("u", "sit"), groom: f("lick", 0, "floor"), pounce: f("air", 0.5, "air"), yawn: f("yawn", 0.5, "sit"), sleep: f("sleep", 0, "tuck", 2.7),
 };
 
 /** One still drawing of the pixel cat, cut from the atlas, with its tail. */

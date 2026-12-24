@@ -101,6 +101,17 @@ test("a click: it meows, hops and runs off; stroking makes it purr until the han
   assert.deepEqual(purr, [true, false]);
 });
 
+test("petted from the menu, with no hand near: eyes shut, hearts, and a purr of six to nine seconds, whatever it was doing", () => {
+  for (const before of ["walk", "sleep", "loaf", "groom", "run", "pounce"] as const) for (const reduced of before === "loaf" ? [false, true] : [false]) {
+    const at: number[] = []; let t = 0, hearts = 0, moved = 0;
+    const b = new Brain(1000, { rand: rng(before.length), x: 300, auto: false, reduced, events: { purr: () => at.push(t) } });
+    if (!reduced) b.play(before); for (let i = 0; i < 900; i++) b.tick(1000 / 60, null);
+    b.play("pet"); const x = b.x; for (let i = 0; i < 60 * 32; i++) { t += 1000 / 60; b.tick(1000 / 60, null); hearts = Math.max(hearts, b.particles.filter((p) => p.kind === "heart").length); moved = Math.max(moved, Math.abs(b.x - x)); }
+    assert.equal(at.length, 2, `${before}: purrs once`); const long = at[1] - at[0]; assert.ok(long > 5900 && long < 8700, `${before} ${long}`);
+    if (reduced) { assert.equal(hearts, 0); assert.equal(moved, 0); } else assert.ok(hearts > 0);
+  }
+});
+
 test("clicked while asleep it reacts at once and is off the ground within a second", () => {
   const b = new Brain(1000, { rand: rng(4), x: 200, auto: false });
   b.play("sleep"); for (let i = 0; i < 20 && b.posture !== "sleep"; i++) run(b, 1000); assert.equal(b.posture, "sleep");

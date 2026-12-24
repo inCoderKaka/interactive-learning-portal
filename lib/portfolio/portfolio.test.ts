@@ -174,10 +174,11 @@ test("a cat saved before the pixel cat: it becomes the pixel cat, keeps its choi
   const cat = (saved: object) => normalize({ ...seedFromFacts(FACTS), theme: { ...defaultTheme(), cat: saved as never } }).theme.cat;
   const all = cat({ on: true, behaviours: old, color: null, size: "l", sound: false, coat: "white-black" });
   assert.equal(all.style, "pixel"); assert.equal(all.fur, "white-black"); assert.equal(all.size, "l"); assert.equal(all.sound, false);
-  assert.ok(all.behaviours.includes("roll") && all.behaviours.includes("play"), "it did everything, so it still does");
+  assert.deepEqual(catDoes("pixel", all.behaviours), [...CAT_CAN.pixel], "it did everything, so it still does");
   const few = cat({ on: false, behaviours: ["sit", "sniff"], coat: "leopard" });
   assert.equal(few.on, false); assert.equal(few.fur, "brown-tabby"); assert.deepEqual(few.behaviours, ["sit", "sniff"]);
   assert.deepEqual(catDoes("pixel", few.behaviours), ["sit"]);
+  assert.deepEqual(cat({ on: true, style: "pixel", behaviours: ["sit", "roll", "play"] }).behaviours, ["sit"], "rolling over and playing are gone");
   assert.deepEqual(catDoes("pixel", ["sniff"]), [...CAT_CAN.pixel], "nothing it can do: it does everything");
   assert.equal(cat({ ...few, style: "line" }).style, "line");
   assert.equal(cat({ fur: "plaid" }).fur, "ginger-tabby");
