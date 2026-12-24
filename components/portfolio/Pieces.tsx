@@ -19,9 +19,11 @@ export const shown = <T extends { hidden?: boolean }>(xs: T[], editing: boolean)
 
 /** The points of an entry, without the one its first line already says. */
 export const pointsOf = (it: PItem) => it.bullets.filter((b) => !it.description || !b.startsWith(it.description.slice(0, 40)));
+/** True where there is room for every point, such as a window that fills the screen: nothing is folded away. */
+export const Roomy = createContext(false);
 /** The first few points, and the rest behind "3 more". One leftover is shown, not folded. */
 export function Points({ it, lead }: { it: PItem; lead?: number }) {
-  const all = pointsOf(it), few = lead ?? (it.kind === "experience" ? (it.end === "present" ? 5 : 3) : it.kind === "project" ? 2 : 3), n = all.length <= few + 1 ? all.length : few; if (!all.length) return null;
+  const roomy = useContext(Roomy), all = pointsOf(it), few = lead ?? (it.kind === "experience" ? (it.end === "present" ? 5 : 3) : it.kind === "project" ? 2 : 3), n = roomy || all.length <= few + 1 ? all.length : few; if (!all.length) return null;
   const li = (xs: string[]) => <ul className="pf-points">{xs.map((b, i) => <li key={i}>{b}</li>)}</ul>;
   return <>{li(all.slice(0, n))}{all.length > n && <details className="pf-more"><summary>{all.length - n} more</summary>{li(all.slice(n))}</details>}</>;
 }

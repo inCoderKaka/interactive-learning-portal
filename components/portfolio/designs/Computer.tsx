@@ -7,7 +7,7 @@ import { dig, flag, MINES, newField, W, type Field } from "@/lib/portfolio/mines
 import { personOf } from "@/lib/portfolio/person";
 import { SortSections, useEdit } from "../Editable";
 import { Person } from "../Person";
-import { Body, Headline, longest, Name, Pitch, Points, Scene, sectionsOf, SecTitle, Socials, Stats, useAnchor, visible } from "../Pieces";
+import { Body, Headline, longest, Name, Pitch, Points, Roomy, Scene, sectionsOf, SecTitle, Socials, Stats, useAnchor, visible } from "../Pieces";
 import "./computer.css";
 
 // ---- icons: little pictures on a 16 × 16 grid, as blocks of [x, y, width, height, colour]
@@ -84,7 +84,7 @@ export default function Computer({ c, footer, embedded, still, dark, onMode }: {
     return (
       <section key={p.id} id={p.s ? a(p.s.id) : undefined} data-win={p.id} tabIndex={-1} aria-label={p.name} className={`pc-win${p.s?.hidden ? " pf-ed-hidden" : ""}`} data-kind={p.id === "welcome" || p.id === "doc" || p.id === "mines" ? p.id : p.icon} data-shut={w && !w.min ? undefined : ""} data-front={w?.z === top ? "" : undefined} data-full={w?.full ? "" : undefined} style={w && !e ? { transform: w.full ? undefined : `translate(${w.x}px, ${w.y}px)`, zIndex: w.z } : undefined} onPointerDown={() => { if (w && w.z !== top) front(p.id); }} onKeyDown={(k) => { if (k.key === "Escape") shut(p.id); }}>
         <header onPointerDown={e ? undefined : drag(p.id)} onDoubleClick={() => put(p.id, { full: !w?.full })}><Icon of={p.icon} size={16} />{p.s && e ? <SecTitle s={p.s} as="h2" /> : <h2>{p.name}</h2>}{!e && <span><button type="button" aria-label={`Put ${p.name} away`} onClick={() => put(p.id, { min: true })}><i className="pc-min" /></button><button type="button" aria-label={w?.full ? `Make ${p.name} smaller` : `Make ${p.name} fill the screen`} className="pc-grow" onClick={() => put(p.id, { full: !w?.full })}><i className="pc-max" /></button><button type="button" aria-label={`Close ${p.name}`} className="pc-x" onClick={() => shut(p.id)}><i /></button></span>}</header>
-        <div className="pc-in">{p.body}</div>
+        <div className="pc-in"><Roomy.Provider value={!!w?.full}>{p.body}</Roomy.Provider></div>
       </section>
     );
   };
