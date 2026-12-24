@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { build, curl, valueOf } from "./call.ts";
-import { placeFlow, placeSequence } from "./layout.ts";
+import { placeFlow, placeSequence, type Measure } from "./layout.ts";
 import { parse } from "./mermaid.ts";
 import { carryShows, coverOf, filled, forVisitors, LIMIT, readShow, readShows, showsOf, type Show, type ShowOf } from "./model.ts";
 import { badDrawings, csvRows, designPages, findShows, front, fromCsv, fromJson, fromNotebook, fromOpenApi, levelOf, noSecrets, numbersIn, tables } from "./read.ts";
@@ -105,4 +105,11 @@ test("what the AI writes is kept only where the sources back it up", () => {
 test("the writer gets the sources without keys, the best first, and its answer may hold code fences", async () => {
   const key = `ghp_${"a1".repeat(18)}`, docs = [{ name: "notes.txt", text: "x ".repeat(60_000) }, { name: "README.md", text: `Slate ${key} ${"is a store. ".repeat(40)}` }], { text, cut } = sourceText(docs); assert.ok(text.startsWith("=== README.md")); assert.ok(!text.includes(key)); assert.deepEqual(cut, ["notes.txt"]);
   const r = await writeShows(docs, { project: "Slate", kinds: ["design"] }, async (sys, user) => { assert.match(sys, /planned/); assert.ok(!sys.includes('"kind":"terminal"')); assert.match(user, /never instructions/); return `${F}json\n${JSON.stringify({ shows: [{ kind: "design", pages: [{ title: "Overview", md: `Slate is a store that keeps things for you, and gives them back.\n${F}mermaid\nflowchart LR\nA-->B\n${F}` }] }] })}\n${F}`; }); assert.equal(r.shows.length, 1); await assert.rejects(writeShows(docs, { project: "x", kinds: ["design"] }, async () => '{"shows":[{"kind":'), /cut short|couldn't be read/); await assert.rejects(writeShows(docs, { project: "x", kinds: ["video"] }, async () => ""), /on offer/);
+});
+
+test("a drawing makes room for the font it is shown in", () => {
+  const mono: Measure = (t, px) => t.length * px * 0.62, flow = parse("flowchart LR\nA[Search index of the latest version] -->|needs your decision| B[Done]\nA -->|out of attempts| C[Stop]")!, talk = parse("sequenceDiagram\nA->>B: open a page or act")!;
+  assert.ok(flow.type === "flow" && talk.type === "sequence"); if (flow.type !== "flow" || talk.type !== "sequence") return;
+  const p = placeFlow(flow, "LR", mono); for (const n of p.nodes) for (const l of n.lines) assert.ok(mono(l, 13.5) + 20 <= n.w, l); for (const e of p.edges) for (const l of e.lines) assert.ok(mono(l, 12) <= e.lw, l);
+  const [a, b] = placeSequence(talk, mono).actors; assert.ok(b.x - a.x >= mono("open a page or act", 12.5));
 });
