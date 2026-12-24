@@ -5,7 +5,7 @@ import { seedFromFacts, tidied } from "./curate.ts";
 import { leftOut, record } from "./curator.ts";
 import { applyIdea, ideasFor, printOf } from "./ideas.ts";
 import { awardFrom, type PortfolioContent } from "./model.ts";
-import { numbered, suggestIdeas } from "./suggest.ts";
+import { numbered, readIdeas, suggestIdeas } from "./suggest.ts";
 
 let n = 0; const f = (section: Fact["section"], data: unknown, extra: Partial<Fact> = {}): Fact => ({ id: `g${++n}`, section, key: "k", data: data as never, source: "resume", status: "active", created: n, updated: n, ...extra });
 const FACTS: Fact[] = [
@@ -47,4 +47,11 @@ test("AI suggestions: only real ids, no invented numbers, nothing the page alrea
   const r = await suggestIdeas(c, FACTS, async () => JSON.stringify({ add: [{ to: job, text: "Won 777 awards for a thing nobody ever recorded anywhere.", why: "x" }, { to: "i99", text: "Points at an entry that is not there at all.", why: "x" }], entries: [{ id: paper, why: "Shows you write" }, { id: "b9" }], remove: [{ id: "i99.1" }], change: [{ id: line, text: "Cut slow API calls by 98%, from 45s to 0.5s, by fixing one query.", why: "Result first" }, { id: "pitch", text: "I serve 555 million people.", why: "x" }] }), ["old"]);
   assert.deepEqual(r.list.map((i) => i.act), ["add", "change"]); assert.deepEqual(r.dropped, ["old"]); assert.equal(r.print, printOf(FACTS));
   const next = r.list.reduce(applyIdea, c); assert.match(JSON.stringify(next), /fixing one query/); assert.match(JSON.stringify(next), /Quiet Systems/);
+});
+
+test("the AI may drop a weak point, but a whole project only as a repeat of another", () => {
+  const c = seedFromFacts(FACTS), { at } = numbered(c), id = [...at].find(([, x]) => !x.line && x.area === "projects")![0];
+  const read = (why: string) => readIdeas(JSON.stringify({ remove: [{ id, why }] }), c, FACTS, new Map(), "");
+  assert.equal(read("Small hobby project").length, 0);
+  assert.equal(read("Repeats another project").length, 1);
 });

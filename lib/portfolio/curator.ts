@@ -3,7 +3,7 @@
 // without AI (curate.ts), that one is used. Every number must be in the person's own details.
 // Pure module (the AI call is passed in) so `node --test` can run it.
 import type { Fact, SectionData } from "../career/types.ts";
-import { normDate, normText } from "../career/identity.ts";
+import { normDate, normText, skillKey } from "../career/identity.ts";
 import { sameStory } from "../career/consolidate.ts";
 import { LIMITS, clip, paragraph, plainLine, seedFromFacts, strength, tidied, workYears } from "./curate.ts";
 import { shortName } from "./names.ts";
@@ -51,7 +51,10 @@ export function record(facts: Fact[]): { text: string; ids: Map<string, Fact> } 
 const parse = <T,>(t: string): T => { const a = t.indexOf("{"), b = t.lastIndexOf("}"); if (a < 0 || b < 0) throw new Error("The AI did not return JSON."); return JSON.parse(t.slice(a, b + 1)) as T; };
 export const figures = (s: string) => (s.replace(/(\d),(?=\d{3})/g, "$1").match(/\d+(?:\.\d+)?/g) ?? []).map(Number).filter((n) => n > 5);
 /** "Next.js 16" and "Next.js", or "Javascript" and "JavaScript", are one tag: the first way of writing it stays. */
-export const oneEach = (tags: string[]) => { const seen = new Set<string>(); return tags.filter((t) => { const k = normText(t.replace(/\s+v?\d+(\.\d+)*$/, "")); return !seen.has(k) && !!seen.add(k); }); };
+export const oneEach = (tags: string[]) => {
+  const seen = new Set<string>(), short = (k: string) => (k.includes(" ") ? k.split(" ").map((w) => w[0]).join("") : k); // "Internet of Things" is IoT
+  return tags.filter((t) => { const k = skillKey(t.replace(/\s+v?\d+(\.\d+)*$/, "").replace(/\s+css$/i, "").replace(/(?<=[a-z])\.?js$/i, "")); if (seen.has(k) || (short(k).length > 2 && seen.has(short(k)))) return false; seen.add(k); if (short(k).length > 2) seen.add(short(k)); return true; });
+};
 /** A number's label: whole words, up to 30 letters, small letters except in names like API. */
 export const shortLabel = (s: string) => { const words = s.trim().split(/\s+/).map((w) => (/^[A-Z][a-z]*$/.test(w) ? w.toLowerCase() : w)); while (words.length > 1 && (words.join(" ").length > 30 || /^(and|or|of|in|a|an|the|with|for|by|to|across|per)$/i.test(words[words.length - 1]))) words.pop(); return words.join(" "); };
 type Draft = { role?: string; pitch?: string; about?: string; stats?: { value?: string; label?: string }[]; jobs?: { id?: string; line?: string; points?: string[]; tech?: string[] }[]; projects?: { id?: string; name?: string; line?: string; points?: string[]; tech?: string[] }[]; skills?: { group?: string; names?: string[] }[]; wins?: { id?: string; title?: string; org?: string; year?: string | number; text?: string }[]; papers?: string[]; certs?: string[] };

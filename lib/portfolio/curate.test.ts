@@ -56,6 +56,7 @@ test("AI writer: invented numbers are refused, the judge asks for a second go, a
 
 test("tags come once and a number's label keeps whole words", () => {
   assert.deepEqual(oneEach(["JavaScript", "Next.js", "Javascript", "Next.js 16", "OpenAPI", "OpenAPI 3.1", "C", "C++"]), ["JavaScript", "Next.js", "OpenAPI", "C", "C++"]);
+  assert.deepEqual(oneEach(["React", "ReactJs", "IoT", "Internet of Things", "Tailwind CSS", "Tailwind 4", "Next.js", "Node.js", "CSS", "JavaScript"]), ["React", "IoT", "Tailwind CSS", "Next.js", "Node.js", "CSS", "JavaScript"]);
   assert.equal(shortLabel("Microservices architected and owned"), "microservices architected");
   assert.equal(shortLabel("API response time reduction"), "API response time reduction");
 });
