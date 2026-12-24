@@ -1,19 +1,23 @@
 "use client";
-// Career → Portfolio (req6 P1, P18): your portfolios as tiles (whole tile opens it; copy or create a link on the tile),
-// and "Build from my details" which seeds a first portfolio from your profile facts and opens the layout picker.
+// Career → Portfolio (req6 P1, P18): your portfolios as tiles, each with a small picture of the real page. The whole tile
+// opens it; its menu renames, copies and deletes (with Undo).
+// Also "Build from my details" which seeds a first portfolio from your profile facts and opens the layout picker.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { Copy, GitBranch, Link2, Loader2, Plus, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Copy, CopyPlus, Ellipsis, GitBranch, Link2, Loader2, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useFacts } from "@/lib/career/store";
 import { initDocs, useDocs, useVersions } from "@/lib/career/docs";
+import { toast } from "@/lib/career/apply/actions";
 import { countItems } from "@/lib/portfolio/model";
 import { writePortfolio } from "@/lib/portfolio/write";
 import { defaultNow } from "@/lib/looks";
 import { CATALOGUE } from "@/lib/looks/catalogue";
-import { createLink, createPortfolio, isLive, listLinks, portfoliosOf, pVersionsOf, shareUrl, type PDoc, type ShareLink } from "@/lib/portfolio/store";
-import { Button, cn } from "@/components/ui";
+import { createLink, createPortfolio, deletePortfolio, duplicatePortfolio, isLive, listLinks, nextTitle, portfoliosOf, renamePortfolio, undeletePortfolio, pVersionsOf, shareUrl, type PDoc, type ShareLink } from "@/lib/portfolio/store";
+import { Button } from "@/components/ui";
+import { Menu, MenuItem } from "./Menu";
+import { PortfolioView } from "./View";
 
 export const ago = (t: number) => { const s = (Date.now() - t) / 1000; return s < 60 ? "just now" : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : s < 86400 * 30 ? `${Math.round(s / 86400)} days ago` : new Date(t).toLocaleDateString(); };
 
@@ -38,11 +42,12 @@ export function PortfolioList() {
   const [copied, setCopied] = useState<string | null>(null);
   const factList = useMemo(() => Object.values(facts), [facts]);
 
+  const [naming, setNaming] = useState<string | null>(null);
   const [stage, setStage] = useState<string | null>(null);
   const build = async () => {
-    setStage("Choosing what to show"); const c = await writePortfolio(factList, setStage); setStage(null);
+    setStage("Choosing what to show"); const { content: c, ideas } = await writePortfolio(factList, setStage); setStage(null);
     const first = CATALOGUE["portfolio-palette"].find((p) => p.id === defaultNow("portfolio-palette"))?.swatch?.[0];
-    const d = createPortfolio(first ? { ...c, theme: { ...c.theme, accent: first } } : c, { title: list.length ? `Portfolio ${list.length + 1}` : "My portfolio" });
+    const d = createPortfolio(first ? { ...c, theme: { ...c.theme, accent: first } } : c, { title: nextTitle(), ideas });
     router.push(`/career/portfolio/${d.id}`);
   };
   const copy = async (d: PDoc) => {
@@ -52,7 +57,7 @@ export function PortfolioList() {
       if (!l) { l = await createLink(d.id, { label: "Copied from the list" }); reload(); }
       await navigator.clipboard.writeText(shareUrl(l.token)).catch(() => {});
       setCopied(d.id); setTimeout(() => setCopied(null), 1800);
-    } catch (e) { alert(e instanceof Error ? e.message : String(e)); }
+    } catch (e) { toast(e instanceof Error ? e.message : String(e)); }
     finally { setBusy(null); }
   };
 
@@ -78,20 +83,27 @@ export function PortfolioList() {
           const vs = pVersionsOf(versions, d.id);
           const pub = vs.find((v) => v.id === d.activeVersion) ?? vs[0];
           const live = (links ?? []).filter((l) => l.document_id === d.id && isLive(l, d));
-          const base = d.parentId ? asTitle(docs, d.parentId) : null;
+          const base = d.parentId ? docs[d.parentId] : undefined, kids = list.filter((x) => x.parentId === d.id).length;
+          const about = [d.role === "variant" && base && !base.deleted ? `Variant of ${base.title}` : "", d.target ?? "", kids ? `${kids} variant${kids === 1 ? "" : "s"}` : "", `Edited ${ago(d.updated)}`].filter(Boolean).join(" · ");
+          const remove = () => { deletePortfolio(d); toast(`Deleted “${d.title}”.${live.length ? " Its links stopped working." : ""}`, () => undeletePortfolio(d.id)); };
           return (
-            <div key={d.id} className="card card-hover relative flex flex-col gap-2 p-4">
-              <Link href={`/career/portfolio/${d.id}`} className="absolute inset-0 rounded-[inherit]" aria-label={`Open ${d.title}`} />
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="truncate text-[15px] font-semibold">{d.title}</div>
-                  <div className="text-[12px] text-mute">{d.role === "variant" ? <span className="inline-flex items-center gap-1"><GitBranch size={11} />variant of {base ?? "a base"}</span> : "base"}{d.target ? ` · ${d.target}` : ""}</div>
+            <div key={d.id} className="card card-hover group relative flex flex-col">
+              <Link href={`/career/portfolio/${d.id}`} className="absolute inset-0 z-[1] rounded-[inherit]" aria-label={`Open ${d.title}`} />
+              <Picture d={d} />
+              <div className="flex flex-1 flex-col gap-2.5 p-3.5">
+                <div className="flex items-start gap-1">
+                  <div className="min-w-0 flex-1">
+                    {naming === d.id
+                      ? <input autoFocus aria-label="Name" defaultValue={d.title} onFocus={(e) => e.target.select()} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { e.currentTarget.value = d.title; e.currentTarget.blur(); } }} onBlur={(e) => { renamePortfolio(d, e.target.value); setNaming(null); }} className="relative z-10 w-full rounded-md border border-accent/60 bg-bg px-1.5 py-0.5 text-[15px] font-semibold outline-none" />
+                      : <div className="truncate text-[15px] font-semibold" title={d.title}>{d.role === "variant" && <GitBranch size={13} className="mr-1 inline text-faint" aria-hidden />}{d.title}</div>}
+                    <div className="text-[12px] text-mute" title={`Edited ${new Date(d.updated).toLocaleString()}. Links show v${pub?.n ?? 0}. ${countItems(d.draft)} entries.`}>{about}</div>
+                  </div>
+                  <Menu label={`More for ${d.title}`} icon={<Ellipsis size={16} />} className="z-10 -mr-1.5 -mt-1"><MenuItem icon={<Pencil size={14} />} onClick={() => setNaming(d.id)}>Rename</MenuItem><MenuItem icon={<CopyPlus size={14} />} onClick={() => { const n = duplicatePortfolio(d); toast(`Made “${n.title}”`, () => deletePortfolio(n)); }}>Duplicate</MenuItem><MenuItem icon={<Trash2 size={14} />} bad onClick={remove}>Delete</MenuItem></Menu>
                 </div>
-                <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px]", live.length ? "bg-ok/15 text-ok" : "bg-panel2 text-faint")}>{live.length ? `${live.length} live link${live.length === 1 ? "" : "s"}` : "not shared"}</span>
-              </div>
-              <div className="text-[12px] text-faint" title={new Date(d.updated).toLocaleString()}>Updated {ago(d.updated)} · v{pub?.n ?? 0} published · {countItems(d.draft)} items · {d.draft.theme.layout ?? "no layout yet"}</div>
-              <div className="relative z-10 mt-auto flex gap-2 pt-1">
-                {signedIn && <Button size="sm" disabled={busy === d.id} onClick={() => copy(d)}>{busy === d.id ? <Loader2 size={13} className="animate-spin" /> : copied === d.id ? <Link2 size={13} /> : <Copy size={13} />}{copied === d.id ? "Copied" : live.length ? "Copy link" : "Create and copy link"}</Button>}
+                <div className="relative z-10 mt-auto flex items-center gap-2.5">
+                  {signedIn && <Button size="sm" disabled={busy === d.id} onClick={() => copy(d)}>{busy === d.id ? <Loader2 size={13} className="animate-spin" /> : copied === d.id ? <Link2 size={13} /> : <Copy size={13} />}{copied === d.id ? "Copied" : live.length ? "Copy link" : "Create and copy link"}</Button>}
+                  {live.length > 0 && <span className="inline-flex items-center gap-1.5 text-[12px] text-ok"><span className="h-1.5 w-1.5 rounded-full bg-ok" />{live.length} live link{live.length === 1 ? "" : "s"}</span>}
+                </div>
               </div>
             </div>
           );
@@ -101,4 +113,11 @@ export function PortfolioList() {
     </div>
   );
 }
-const asTitle = (docs: Record<string, { title: string }>, id: string) => docs[id]?.title;
+
+/** The top of the page itself, small. Drawn once it is near the screen, so a long list stays quick. */
+function Picture({ d }: { d: PDoc }) {
+  const box = useRef<HTMLDivElement>(null), [near, setNear] = useState(false);
+  useEffect(() => { const el = box.current; if (!el) return; const io = new IntersectionObserver(([x]) => { if (x.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "200px" }); io.observe(el); return () => io.disconnect(); }, []);
+  // zoom scales px but not percentages: the height is divided by it, the width is not (as in the layout cards)
+  return <div ref={box} aria-hidden inert className="h-40 overflow-hidden rounded-t-[inherit] border-b border-line bg-panel2">{near && <div style={{ zoom: 0.3, height: `${160 / 0.3}px`, width: "100%" }}><PortfolioView content={d.draft} embedded motion={false} thumb /></div>}</div>;
+}

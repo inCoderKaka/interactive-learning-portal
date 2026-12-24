@@ -19,6 +19,8 @@ export function lineFor(s: PSection): string {
     case "skills": { const rank = { expert: 3, advanced: 2, intermediate: 1, beginner: 0 }, best = items.filter((x) => x.level === "expert" || x.level === "advanced").sort((a, b) => rank[b.level!] - rank[a.level!]).slice(0, 3).map((x) => x.title); return best.length ? `I’m strongest in ${list(best)}.` : names.length ? `I work with ${list(names.slice(0, 3))}${names.length > 3 ? ", and more" : ""}.` : "These are the tools I use."; }
     case "education": { const at = items.find((x) => x.subtitle)?.subtitle; return at ? `I studied at ${at}.` : "This is where I studied."; }
     case "certifications": return names.length === 1 ? "I passed this one." : `I passed ${names.length ? num(names.length) : ""} of these.`.replace("  ", " ");
+    case "achievements": return names.length ? `The ones I’m proudest of. Start with this: ${names[0]}.` : "What I’m proudest of.";
+    case "publications": return names.length > 1 ? `I’ve written ${num(names.length)} papers. Here they are.` : "I wrote this one.";
     case "links": return "You can find me here, too.";
     default: return `And then there’s this: ${s.title.trim() || "more"}.`;
   }

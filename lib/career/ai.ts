@@ -13,6 +13,7 @@ import { factEvidence } from "./keywords/evidence";
 import { beforeText, compactResume, TAILOR_SYSTEM, valid, type TailorChange, type TailorOp } from "./resume/tailor";
 import type { ResumeContent } from "./resume/model";
 import { newId } from "./types";
+import { figures } from "@/lib/portfolio/curator";
 
 function json<T>(text: string): T {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -121,4 +122,22 @@ export async function draftReferralAsk(s: Settings, o: { name: string; relation:
   const out = await runTask(s, "career.outreach", "You write a short LinkedIn or email message from a software engineer asking someone they know for a referral. Under 120 words. Warm, direct, easy to say no to. Mention the role and link, and at most three reasons the candidate fits, taken only from the facts given (never invent). No subject line, no flattery, no exclamation marks. End with the candidate's name if given. Return only the message.",
     [{ role: "user", content: `TO: ${o.name} (${o.relation})\nCOMPANY: ${o.company}\nROLE: ${o.role}\nLINK: ${o.link ?? "-"}\nCANDIDATE FACTS:\n${o.facts.map((f) => `- ${f}`).join("\n") || "-"}\nFIT: ${o.fit ?? "-"}\nCANDIDATE NAME: ${o.me || "-"}` }], { signal });
   return out.trim();
+}
+
+export type BasicAsk = "headline" | "summary" | "openTo";
+const BASIC_ASK: Record<BasicAsk, string> = {
+  headline: `HEADLINE: one line under their name, at most 90 characters. Role and level first, then what they are known for, then one result with a number if the record has a strong one. No pipes-and-buzzwords list, no "passionate", no "aspiring".`,
+  summary: `SUMMARY: 3 to 4 sentences, 55 to 90 words, first person without starting every sentence with "I". First what they do now and at what scale, then the two or three strongest results with their numbers, then what they build or care about next. No adjectives about themselves.`,
+  openTo: `OPEN TO: one line, at most 110 characters: the roles and the kind of work their experience fits. Mention a place or notice period only if it is in the record. Do not invent wishes: choose from what they have really done.`,
+};
+/** Three versions of one line about you, from your own details (req9). Any number that isn't in the details drops the version. */
+export async function suggestBasic(s: Settings, field: BasicAsk, facts: Fact[], signal?: AbortSignal): Promise<string[]> {
+  const basics = facts.filter((f) => f.status === "active" && f.section === "basics").map((f) => f.data as { field: string; value: string }), now = basics.find((b) => b.field === field)?.value ?? "", other = basics.filter((b) => ["headline", "summary", "openTo", "location", "interests"].includes(b.field) && b.field !== field).map((b) => `${b.field}: ${b.value}`).join("\n"), known = `${factsDigest(facts)}\n${other}`;
+  const out = await runTask(s, "career.basics", `You write short lines for a software engineer's profile. A recruiter reads them in five seconds.
+${BASIC_ASK[field]}
+Write three versions that differ in what they lead with (for example: scale, a result, the kind of work). Use only facts and numbers from the RECORD, copied exactly. Plain words, no em dashes, no clichés.
+Return ONLY JSON: {"versions":["","",""]}`, [{ role: "user", content: `NOW: ${now || "(empty)"}\n\nRECORD\n${known}` }], { signal });
+  const have = new Set(figures(`${known} ${now}`)), list = (json<{ versions?: unknown[] }>(out).versions ?? []).filter((v): v is string => typeof v === "string").map((v) => v.replace(/\s*—\s*/g, ", ").trim()).filter((v) => v && v !== now && figures(v).every((n) => have.has(n)));
+  if (!list.length) throw new Error("The AI had no version it could back with your details. Try again.");
+  return [...new Set(list)].slice(0, 3);
 }

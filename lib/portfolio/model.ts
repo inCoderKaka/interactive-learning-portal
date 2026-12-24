@@ -2,9 +2,10 @@
 // "portfolio" in the shared versioned-document engine (lib/career/docs.ts). Restoring a version restores its look too
 // (personal-assistant ADR 0022). Pure functions only: seeding from profile facts, ids, diffs, base merges.
 import type { Fact, SectionData } from "../career/types.ts";
-import { normDate, showDate } from "../career/identity.ts";
+import { normDate, normText, showDate } from "../career/identity.ts";
+import { orgName, roleName, shortName } from "./names.ts";
 
-export type ItemKind = "text" | "skill" | "metric" | "project" | "experience" | "education" | "certification" | "link";
+export type ItemKind = "text" | "skill" | "metric" | "project" | "experience" | "education" | "certification" | "link" | "achievement" | "publication";
 export type SkillLevel = "beginner" | "intermediate" | "advanced" | "expert";
 
 export interface PItem {
@@ -27,7 +28,7 @@ export interface PItem {
   noVerify?: boolean;      // skills: you turned the practice-verified mark off for this one
 }
 
-export type SectionKind = "about" | "highlights" | "experience" | "projects" | "skills" | "education" | "certifications" | "links" | "custom";
+export type SectionKind = "about" | "highlights" | "experience" | "projects" | "skills" | "education" | "certifications" | "achievements" | "publications" | "links" | "custom";
 export interface PSection { id: string; kind: SectionKind; title: string; items: PItem[]; subsections: PSection[]; hidden?: boolean }
 
 export type Layout = "split" | "column" | "editorial" | "gallery" | "doors" | "folders" | "computer" | "meet" | "typewriter" | "planets" | "journey" | "room";
@@ -79,12 +80,27 @@ export const pid = (p = "s") => `${p}${Date.now().toString(36)}${(seq++).toStrin
 
 export const SECTION_TITLE: Record<SectionKind, string> = {
   about: "About", highlights: "Highlights", experience: "Experience", projects: "Projects", skills: "Skills",
-  education: "Education", certifications: "Certifications", links: "Elsewhere", custom: "Section",
+  education: "Education", certifications: "Certifications", achievements: "Achievements", publications: "Publications", links: "Elsewhere", custom: "Section",
 };
 
 export const active = (fs: Fact[]) => fs.filter((f) => f.status === "active");
 export const field = (fs: Fact[], s: "basics" | "apply", n: string) => (active(fs).find((f) => f.section === s && (f.data as { field: string }).field === n)?.data as { value: string } | undefined)?.value ?? "";
 export const firstSentence = (s: string | undefined) => { const t = (s ?? "").trim(); const m = t.match(/^(.{20,200}?[.!?])(\s|$)/); return m ? m[1] : t.slice(0, 200); };
+
+const AWARDED = /\b(won|winner|1st|2nd|3rd|\d+th|placed?|award|rank(ed)?|finalist|gold|silver|bronze|medal|scholarship|highest|solved|secured)\b/i;
+const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** "Innovation Head, Robotics Hub: our arm placed 5th of 95 in the Acme Cup 2020 and became a paper." → what was won, where, when,
+ * and what it was for, so that a page can show it as a row and not as a loose sentence. */
+export function awardFrom(text: string): Pick<PItem, "title" | "subtitle" | "description" | "end"> {
+  const t = text.replace(/\s*:\s*[–—-]\s*/g, ": ").replace(/\s+/g, " ").trim(), parts = t.split(/:\s+/), who: string[] = [];
+  while (parts.length > 1 && parts[0].length < 80 && !AWARDED.test(parts[0]) && !/[.!?]\s/.test(parts[0])) who.push(parts.shift()!);
+  const rest = upper(parts.join(": ")), said = rest.split(/(?<=[.!?])\s+(?=[A-Z])/), at = Math.max(0, said.findIndex((x) => AWARDED.test(x))), one = said[at].replace(/[.!]$/, "");
+  const year = t.match(/\b(?:19|20)\d{2}\b/)?.[0] ?? t.match(/['’](\d{2})\b/)?.[1]?.replace(/^/, "20"), place = one.match(/\b((?:1st|2nd|3rd|\d+th)(?:\s+place)?(?:\s*(?:of|out of|\/)\s*\d+(?:\s+teams)?)?|winner|finalist|runner-up)\b.*?\b(?:in|at|of)\s+(?:the\s+)?([A-Z0-9][^.,;]*?)(?=\s+(?:and|which|with|for)\b|[.,;]|$)/);
+  let title: string, line = "";
+  if (place) { title = `${upper(place[1].replace(/\s*\/\s*/, " of "))}, ${place[2].trim()}`; const before = one.slice(0, place.index).replace(/\s*\b(and\s+)?(was\s+|were\s+)?(placed|secured|won|ranked|came|finished|took|the team|we)?\s*$/i, "").trim(), after = one.slice(place.index! + place[0].length).replace(/^\s*(and|which)\s+/i, "").trim(); line = [...said.slice(0, at), before.length > 18 ? upper(before) : "", after.length > 18 ? upper(after) : ""].filter(Boolean).map((x) => x.replace(/[.\s]+$/, "")).join(". "); }
+  else { const cut = one.search(/\s(?:covering|as|which|through|by|while|with|spanning)\s|,\s/), head = cut > 24 ? one.slice(0, cut) : one; title = upper(head.length > 90 ? `${head.slice(0, 90).replace(/\s+\S*$/, "")}…` : head); const tail = head.length > 90 ? one : cut > 24 ? one.slice(cut).replace(/^[\s,]+/, "") : ""; line = tail ? upper(tail) : said.filter((_, i) => i !== at).join(" "); }
+  return { title, subtitle: who.join(", ") || undefined, description: line ? `${line.replace(/[.\s]+$/, "")}.` : undefined, end: year };
+}
 
 /** Turn one fact into a portfolio item (the link back to the fact is kept). */
 export function itemFromFact(f: Fact): PItem | null {
@@ -93,10 +109,11 @@ export function itemFromFact(f: Fact): PItem | null {
     case "experience": { const d = f.data as SectionData["experience"]; return { ...base, kind: "experience", title: d.role, subtitle: d.org, description: firstSentence(d.description || d.bullets[0]), start: normDate(d.start), end: normDate(d.end) || "present", tags: d.tech.slice(0, 6), bullets: d.bullets }; }
     case "project": { const d = f.data as SectionData["project"]; return { ...base, kind: "project", title: d.name, description: firstSentence(d.description), url: d.url, tags: d.tech.slice(0, 6), bullets: d.bullets, start: normDate(d.start), end: normDate(d.end), value: d.stars ? `★ ${d.stars}` : undefined }; }
     case "skill": { const d = f.data as SectionData["skill"]; const lv = (d.level ?? "").toLowerCase(); return { ...base, kind: "skill", title: d.name, subtitle: d.category, level: (["beginner", "intermediate", "advanced", "expert"] as const).find((x) => lv.startsWith(x.slice(0, 4))) }; }
-    case "education": { const d = f.data as SectionData["education"]; return { ...base, kind: "education", title: [d.degree, d.field].filter(Boolean).join(", "), subtitle: d.school, start: normDate(d.start), end: normDate(d.end), description: d.grade ? `Grade: ${d.grade}` : undefined }; }
-    case "certification": { const d = f.data as SectionData["certification"]; return { ...base, kind: "certification", title: d.name, subtitle: d.issuer, end: normDate(d.date), url: d.url, description: d.grade }; }
+    case "education": { const d = f.data as SectionData["education"]; return { ...base, kind: "education", title: [d.degree, d.field].filter(Boolean).join(", "), subtitle: d.school, start: normDate(d.start), end: normDate(d.end), description: d.grade ? (/^[a-z]{2}/i.test(d.grade) ? d.grade : /%/.test(d.grade) ? `Score: ${d.grade}` : `Grade: ${d.grade}`) : undefined }; }
+    case "certification": { const d = f.data as SectionData["certification"]; return { ...base, kind: "certification", title: d.name, subtitle: d.issuer, end: /\d/.test(d.date ?? "") ? normDate(d.date) : undefined, url: d.url, description: d.grade && !/^(completed|passed|done)\b/i.test(d.grade) ? (/^[\d.]+\s*(%|\/)/.test(d.grade) ? `Score: ${d.grade}` : d.grade) : undefined }; }
     case "link": { const d = f.data as SectionData["link"]; return { ...base, kind: "link", title: d.label || d.url.replace(/^https?:\/\/(www\.)?/, ""), url: d.url }; }
-    case "achievement": { const d = f.data as SectionData["achievement"]; return { ...base, kind: "text", title: "", description: d.text }; }
+    case "achievement": { const d = f.data as SectionData["achievement"]; return { ...base, kind: "achievement", ...awardFrom(d.text) }; }
+    case "publication": { const d = f.data as SectionData["publication"]; return { ...base, kind: "publication", title: d.title, subtitle: d.venue, end: normDate(d.date), url: d.url, description: [d.description, d.authors].map((x) => x?.trim().replace(/\.$/, "")).filter(Boolean).join(". ") || undefined }; }
     default: return null;
   }
 }
@@ -107,6 +124,8 @@ export const sec = (kind: SectionKind, items: PItem[], title = SECTION_TITLE[kin
 export interface FactUpdate { itemId: string; sectionTitle: string; title: string; kind: "changed" | "removed"; next?: PItem }
 
 const PLAIN = ["title", "subtitle", "start", "end", "url", "level"] as const;
+/** What a value says once decoration is gone: "Software Engineer 2 (Full Stack)" and "Software Engineer 2" are the same role. */
+const core = (k: (typeof PLAIN)[number], v: string | undefined) => { const s = v ?? ""; return k === "title" ? normText(shortName(roleName(s)).replace(/^apache /i, "")) : k === "subtitle" ? normText(orgName(roleName(s))) : k === "url" ? s.replace(/^https?:\/\/(www\.)?|\/$/g, "").toLowerCase() : s; };
 
 /** Items whose fact changed (or was removed) since the item was made. New facts are offered separately. */
 export function profileUpdates(c: PortfolioContent, facts: Fact[]): { updates: FactUpdate[]; added: Fact[] } {
@@ -123,9 +142,9 @@ export function profileUpdates(c: PortfolioContent, facts: Fact[]): { updates: F
       if (!f || f.status === "removed") { updates.push({ itemId: it.id, sectionTitle: s.title, title: it.title, kind: "removed" }); continue; }
       // the words here were chosen and shortened on purpose, so only what changed between the two versions of the fact comes over
       const was = byId.get(it.factId), old = was && was !== f ? itemFromFact(was) : null, now = itemFromFact(f);
-      if (!old || !now) continue;
+      if (!old || !now || now.kind !== it.kind) continue;
       const next: PItem = { ...it, factId: f.id }; let differs = false;
-      for (const k of PLAIN) if (JSON.stringify(old[k] ?? null) !== JSON.stringify(now[k] ?? null) && JSON.stringify(it[k] ?? null) !== JSON.stringify(now[k] ?? null)) { Object.assign(next, { [k]: now[k] }); differs = true; }
+      for (const k of PLAIN) if (!(k === "subtitle" && it.kind === "skill") && core(k, old[k]) !== core(k, now[k]) && core(k, it[k]) === core(k, old[k])) { Object.assign(next, { [k]: now[k] }); differs = true; }
       if (differs) updates.push({ itemId: it.id, sectionTitle: s.title, title: it.title, kind: "changed", next });
     }
     s.subsections.forEach(walk);
@@ -133,7 +152,7 @@ export function profileUpdates(c: PortfolioContent, facts: Fact[]): { updates: F
   c.sections.forEach(walk);
   const known = new Set(c.known ?? []);
   for (const f of facts) { let x: Fact | undefined = f; const was = known.has(f.id); while (was && x?.supersededBy && !known.has(x.supersededBy)) { known.add(x.supersededBy); x = byId.get(x.supersededBy); } }
-  const added = act.filter((f) => !known.has(f.id)).filter((f) => ["experience", "project", "skill", "education", "certification"].includes(f.section) && !used.has(f.id));
+  const added = act.filter((f) => !known.has(f.id)).filter((f) => ["experience", "project", "skill", "education", "certification", "achievement", "publication"].includes(f.section) && !used.has(f.id));
   return { updates, added };
 }
 
@@ -149,15 +168,16 @@ export function applyProfileUpdates(c: PortfolioContent, take: FactUpdate[]): Po
 }
 
 /** Add new facts to the matching sections (creating a section when needed). */
+export const AREA_OF: Partial<Record<Fact["section"], SectionKind>> = { experience: "experience", project: "projects", skill: "skills", education: "education", certification: "certifications", achievement: "achievements", publication: "publications" };
 export function addFacts(c: PortfolioContent, facts: Fact[]): PortfolioContent {
-  const out = structuredClone(c);
-  const KIND: Partial<Record<Fact["section"], SectionKind>> = { experience: "experience", project: "projects", skill: "skills", education: "education", certification: "certifications" };
+  const out = structuredClone(c), KIND = AREA_OF;
   for (const f of facts) {
     const it = itemFromFact(f), k = KIND[f.section];
     if (!it || !k) continue;
     let s = out.sections.find((x) => x.kind === k);
     if (!s) { s = sec(k, []); out.sections.push(s); }
-    (s.subsections[0] ?? s).items.push(it);
+    // a skill goes to the group with its own name when there is one
+    (s.subsections.find((g) => it.subtitle && normText(g.title) === normText(it.subtitle)) ?? s.subsections[0] ?? s).items.push(it);
   }
   return out;
 }

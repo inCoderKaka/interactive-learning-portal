@@ -1,16 +1,19 @@
 "use client";
-// The editor's Content panel (req6 P2, P5, P14): intro, links, proof numbers, and every section and item as small
-// forms. Inline editing on the preview and drag-and-drop arrive with step E; arrows reorder here.
+// The editor's Content panel (req6 P2, P5, P14): intro, links, proof numbers, and every section and item as small forms,
+// each with the suggestions that belong to it (Ideas.tsx). Arrows reorder here; dragging works on the preview.
 import { useState } from "react";
-import { ArrowDown, ArrowUp, ChevronRight, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, Eye, EyeOff, Lightbulb, Plus, Trash2 } from "lucide-react";
 import { SECTION_TITLE, type PItem, type PortfolioContent, type PSection, type SectionKind, type SkillLevel } from "@/lib/portfolio/model";
 import { addItem, addSection, deleteItem, deleteSection, moveItem, moveItemTo, moveSection, setHeader, updateItem, updateSection } from "@/lib/portfolio/edit";
 import { cn } from "@/components/ui";
+import type { Idea } from "@/lib/portfolio/ideas";
+import { MissingSections, sortIdeas, Tips, TipsSummary, TipsToggle, type IdeaApi } from "./Ideas";
+import { toast } from "@/lib/career/apply/actions";
 
 type Set = (c: PortfolioContent) => void;
 const inp = "w-full rounded-lg border border-line bg-bg px-2.5 py-1.5 text-[13px] text-text outline-none placeholder:text-faint focus:border-accent/60";
 const lbl = "grid gap-1 text-[11.5px] text-mute";
-const iconBtn = "rounded p-1 text-faint hover:bg-white/5 hover:text-text disabled:opacity-30";
+const iconBtn = "rounded p-1 text-faint hover:bg-text/5 hover:text-text disabled:opacity-30";
 
 function Field({ label, value, onChange, area, placeholder, mono }: { label: string; value?: string; onChange: (v: string) => void; area?: boolean; placeholder?: string; mono?: boolean }) {
   return (
@@ -19,6 +22,12 @@ function Field({ label, value, onChange, area, placeholder, mono }: { label: str
         : <input className={cn(inp, mono && "font-mono")} value={value ?? ""} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />}
     </label>
   );
+}
+
+/** A list typed as text. The box keeps what is being typed (a comma, a new line) and hands over the tidy list. */
+function ListField({ label, join, value, onChange, area }: { label: string; join: string; value: string[]; onChange: (v: string[]) => void; area?: boolean }) {
+  const [own, setOwn] = useState<string | null>(null), split = (s: string) => s.split(join.trim() || "\n").map((x) => x.trim()).filter(Boolean), text = own !== null && split(own).join("\n") === value.join("\n") ? own : value.join(join), on = (v: string) => { setOwn(v); onChange(split(v)); };
+  return <label className={lbl}>{label}{area ? <textarea rows={Math.min(12, Math.max(3, value.length * 2))} className={cn(inp, "resize-y leading-relaxed")} value={text} onChange={(e) => on(e.target.value)} onBlur={() => setOwn(null)} /> : <input className={inp} value={text} onChange={(e) => on(e.target.value)} onBlur={() => setOwn(null)} />}</label>;
 }
 
 const LEVELS: SkillLevel[] = ["beginner", "intermediate", "advanced", "expert"];
@@ -44,18 +53,18 @@ function ItemForm({ it, c, set, groups }: { it: PItem; c: PortfolioContent; set:
     <div className="grid gap-2">
       <div className="grid grid-cols-2 gap-2">
         <Field label={it.kind === "experience" ? "Role" : it.kind === "education" ? "Degree" : "Title"} value={it.title} onChange={(v) => up({ title: v })} />
-        <Field label={it.kind === "experience" ? "Company" : it.kind === "education" ? "School" : it.kind === "certification" ? "Issuer" : "Subtitle"} value={it.subtitle} onChange={(v) => up({ subtitle: v })} />
+        <Field label={it.kind === "experience" ? "Company" : it.kind === "education" ? "School" : it.kind === "certification" ? "Issuer" : it.kind === "achievement" ? "With whom" : it.kind === "publication" ? "Published in" : "Subtitle"} value={it.subtitle} onChange={(v) => up({ subtitle: v })} />
       </div>
       <Field label="One line" area value={it.description} onChange={(v) => up({ description: v })} placeholder="What it was and the result, in one sentence." />
-      <div className="grid grid-cols-3 gap-2">
+      {it.kind === "achievement" || it.kind === "publication" || it.kind === "certification" ? <Field label="Date" value={it.end} onChange={(v) => up({ end: v || undefined })} placeholder="2020-11" mono /> : <div className="grid grid-cols-3 gap-2">
         <Field label="From" value={it.start} onChange={(v) => up({ start: v })} placeholder="2021-06" mono />
         <Field label="To" value={it.end} onChange={(v) => up({ end: v })} placeholder="present" mono />
         <Field label="Note" value={it.value} onChange={(v) => up({ value: v || undefined })} placeholder="★ 940" />
-      </div>
+      </div>}
       <Field label="Link" mono value={it.url} onChange={(v) => up({ url: v || undefined })} placeholder="https://" />
       {it.kind === "project" && <Field label="Cover image URL (Gallery, Doors, Folders)" mono value={it.image} onChange={(v) => up({ image: v || undefined })} placeholder="https://…/cover.png" />}
-      <Field label="Tags (comma-separated)" value={it.tags.join(", ")} onChange={(v) => up({ tags: v.split(",").map((t) => t.trim()).filter(Boolean) })} />
-      <Field label="More (one point per line; folded under “more”)" area value={it.bullets.join("\n")} onChange={(v) => up({ bullets: v.split("\n").filter((x) => x.trim()) })} />
+      {(it.kind === "experience" || it.kind === "project" || it.tags.length > 0) && <ListField label="Tags (comma-separated)" join=", " value={it.tags} onChange={(tags) => up({ tags })} />}
+      {(it.kind === "experience" || it.kind === "project" || it.bullets.length > 0) && <ListField label="Points, one per line. Visitors see the first few and open the rest." join={"\n"} area value={it.bullets} onChange={(bullets) => up({ bullets })} />}
     </div>
   );
 }
@@ -70,29 +79,30 @@ function ItemRow({ it, c, set, first, last, groups, focus }: { it: PItem; c: Por
         <button className={iconBtn} aria-label="Move up" disabled={first} onClick={() => set(moveItem(c, it.id, -1))}><ArrowUp size={13} /></button>
         <button className={iconBtn} aria-label="Move down" disabled={last} onClick={() => set(moveItem(c, it.id, 1))}><ArrowDown size={13} /></button>
         <button className={iconBtn} aria-label={it.hidden ? "Show" : "Hide"} onClick={() => set(updateItem(c, it.id, { hidden: !it.hidden }))}>{it.hidden ? <EyeOff size={13} /> : <Eye size={13} />}</button>
-        <button className={cn(iconBtn, "hover:text-bad")} aria-label={`Delete ${name}`} onClick={() => set(deleteItem(c, it.id))}><Trash2 size={13} /></button>
+        <button className={cn(iconBtn, "hover:text-bad")} aria-label={`Delete ${name}`} onClick={() => { set(deleteItem(c, it.id)); toast(`Removed “${name}”`, () => set(c)); }}><Trash2 size={13} /></button>
       </div>
       {open && <div className="border-t border-line px-2.5 py-2.5"><ItemForm it={it} c={c} set={set} groups={groups} /></div>}
     </li>
   );
 }
 
-function SectionBlock({ s, c, set, i, n, nested, groups }: { s: PSection; c: PortfolioContent; set: Set; i: number; n: number; nested?: boolean; groups: PSection[] }) {
-  const [open, setOpen] = useState(!nested && i < 2);
+function SectionBlock({ s, c, set, i, n, nested, groups, tips, fold }: { s: PSection; c: PortfolioContent; set: Set; i: number; n: number; nested?: boolean; groups: PSection[]; tips?: { list: Idea[]; api: IdeaApi; open: boolean; toggle: () => void }; fold?: { open: boolean; set: (v: boolean) => void } }) {
+  const [own, setOwn] = useState(false), open = fold?.open ?? own, setOpen = fold?.set ?? setOwn;
   const [fresh, setFresh] = useState<string | null>(null);
   return (
     <div className={cn("rounded-xl border border-line", nested ? "bg-panel2/40" : "bg-panel2", s.hidden && "opacity-60")}>
       <div className="flex items-center gap-1 px-2.5 py-2">
         <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`${open ? "Fold" : "Open"} ${s.title}`} className={iconBtn}><ChevronRight size={14} className={cn("transition", open && "rotate-90")} /></button>
         <input aria-label="Section title" className="min-w-0 flex-1 bg-transparent text-[13.5px] font-semibold outline-none" value={s.title} onChange={(e) => set(updateSection(c, s.id, { title: e.target.value }))} />
-        <span className="text-[11px] text-faint">{s.items.length + s.subsections.reduce((k, x) => k + x.items.length, 0)}</span>
+        {tips && tips.list.length > 0 && !open && <button onClick={() => { setOpen(true); if (!tips.open) tips.toggle(); }} title={`${tips.list.length} suggestions`} aria-label={`${tips.list.length} suggestions for ${s.title}`} className="inline-flex items-center gap-0.5 rounded-md bg-accent/10 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-accent hover:bg-accent/20"><Lightbulb size={11} />{tips.list.length}</button>}<span className="text-[11px] tabular-nums text-faint">{s.items.length + s.subsections.reduce((k, x) => k + x.items.length, 0)}</span>
         <button className={iconBtn} aria-label="Move section up" disabled={i === 0} onClick={() => set(moveSection(c, s.id, -1))}><ArrowUp size={13} /></button>
         <button className={iconBtn} aria-label="Move section down" disabled={i === n - 1} onClick={() => set(moveSection(c, s.id, 1))}><ArrowDown size={13} /></button>
         <button className={iconBtn} aria-label={s.hidden ? "Show section" : "Hide section"} onClick={() => set(updateSection(c, s.id, { hidden: !s.hidden }))}>{s.hidden ? <EyeOff size={13} /> : <Eye size={13} />}</button>
-        <button className={cn(iconBtn, "hover:text-bad")} aria-label={`Delete section ${s.title}`} onClick={() => { if (confirm(`Delete the section “${s.title}” and its ${s.items.length} item(s)? Undo can bring it back.`)) set(deleteSection(c, s.id)); }}><Trash2 size={13} /></button>
+        <button className={cn(iconBtn, "hover:text-bad")} aria-label={`Delete section ${s.title}`} onClick={() => { set(deleteSection(c, s.id)); toast(`Removed the section “${s.title}”`, () => set(c)); }}><Trash2 size={13} /></button>
       </div>
       {open && (
         <div className="grid gap-2 border-t border-line px-2.5 py-2.5">
+          {tips && tips.list.length > 0 && <div className="grid gap-1.5"><TipsToggle list={tips.list} open={tips.open} onClick={tips.toggle} />{tips.open && <Tips list={tips.list} api={tips.api} area={s.kind} />}</div>}
           {s.items.length > 0 && <ul className="grid gap-1.5">{s.items.map((it, k) => <ItemRow key={it.id} it={it} c={c} set={set} first={k === 0} last={k === s.items.length - 1} groups={groups} focus={fresh === it.id} />)}</ul>}
           {s.subsections.map((sub, k) => <SectionBlock key={sub.id} s={sub} c={c} set={set} i={k} n={s.subsections.length} nested groups={groups} />)}
           <div className="flex flex-wrap gap-1.5">
@@ -105,17 +115,20 @@ function SectionBlock({ s, c, set, i, n, nested, groups }: { s: PSection; c: Por
   );
 }
 
-const ADDABLE: SectionKind[] = ["about", "experience", "projects", "skills", "education", "certifications", "links", "custom"];
+const ADDABLE: SectionKind[] = ["about", "experience", "projects", "skills", "achievements", "publications", "certifications", "education", "links", "custom"];
 
-export function ContentPanel({ c, set, onAddSource, onStats, onSummary }: { c: PortfolioContent; set: Set; onAddSource?: () => void; onStats?: () => void; onSummary?: () => void }) {
+export function ContentPanel({ c, set, ideas, onAddSource, onStats, onSummary }: { c: PortfolioContent; set: Set; ideas: IdeaApi; onAddSource?: () => void; onStats?: () => void; onSummary?: () => void }) {
   const [kind, setKind] = useState<SectionKind>("custom");
+  const at = sortIdeas(c, ideas.list), [tipsOpen, setTips] = useState<Record<string, boolean>>({}), [open, setOpen] = useState<Record<string, boolean>>({}), [every, setEvery] = useState(false), tip = (k: string) => tipsOpen[k] ?? every, toggle = (k: string) => setTips({ ...tipsOpen, [k]: !tip(k) });
+  const missing = [...at].filter(([k]) => k !== "intro" && !c.sections.some((s) => s.id === k));
   const skillGroups = c.sections.filter((s) => s.kind === "skills").flatMap((s) => (s.subsections.length ? s.subsections : [s]));
   return (
     <div className="grid grid-cols-1 gap-4 [&_.grid>*]:min-w-0 [&_input]:w-full [&_input]:min-w-0">
-      <p className="text-[11.5px] text-faint">Tip: click any text on the preview to edit it there; hover a row for its tools, or drag it.</p>
+      <TipsSummary api={ideas} open={every} onToggle={() => { setEvery(!every); setTips({}); setOpen(every ? {} : Object.fromEntries(c.sections.filter((s) => at.has(s.id)).map((s) => [s.id, true]))); }} />
       {onAddSource && <button onClick={onAddSource} className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-[12.5px] text-mute hover:border-accent/50 hover:text-text"><Plus size={13} />Add from a document or text</button>}
       <section className="grid gap-2">
         <div className="eyebrow">Intro</div>
+        {at.has("intro") && <div className="grid gap-1.5"><TipsToggle list={at.get("intro")!} open={tip("intro")} onClick={() => toggle("intro")} />{tip("intro") && <Tips list={at.get("intro")!} api={ideas} area="intro" />}</div>}
         <div className="grid grid-cols-2 gap-2"><Field label="Name" value={c.name} onChange={(v) => set(setHeader(c, { name: v }))} /><Field label="Role" value={c.headline} onChange={(v) => set(setHeader(c, { headline: v }))} /></div>
         <Field label="One line about you" area value={c.pitch} onChange={(v) => set(setHeader(c, { pitch: v }))} />
         {onSummary && <button onClick={onSummary} className="w-fit text-[12px] text-accent hover:underline">Write 3 versions with AI</button>}
@@ -149,10 +162,11 @@ export function ContentPanel({ c, set, onAddSource, onStats, onSummary }: { c: P
       </section>
       <section className="grid gap-2">
         <div className="eyebrow">Sections</div>
-        {c.sections.map((s, i) => <SectionBlock key={s.id} s={s} c={c} set={set} i={i} n={c.sections.length} groups={skillGroups} />)}
+        {c.sections.map((s, i) => <SectionBlock key={s.id} s={s} c={c} set={set} i={i} n={c.sections.length} groups={skillGroups} fold={{ open: open[s.id] ?? false, set: (v) => setOpen({ ...open, [s.id]: v }) }} tips={{ list: at.get(s.id) ?? [], api: ideas, open: tip(s.id), toggle: () => toggle(s.id) }} />)}
+        <MissingSections groups={missing} api={ideas} open={tip} onToggle={toggle} />
         <div className="flex gap-1.5">
           <select aria-label="New section kind" className={cn(inp, "w-auto")} value={kind} onChange={(e) => setKind(e.target.value as SectionKind)}>{ADDABLE.map((k) => <option key={k} value={k}>{k === "custom" ? "Custom section" : SECTION_TITLE[k]}</option>)}</select>
-          <button onClick={() => set(addSection(c, kind).content)} className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 text-[12.5px] text-mute hover:text-text"><Plus size={13} />Add section</button>
+          <button onClick={() => set(addSection(c, kind).content)} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-line px-2.5 text-[12.5px] text-mute hover:text-text"><Plus size={13} />Add section</button>
         </div>
       </section>
     </div>

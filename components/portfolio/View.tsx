@@ -11,7 +11,7 @@ import { CATALOGUE } from "@/lib/looks/catalogue";
 import { DEFAULT_ACCENT, type Layout, type PortfolioContent } from "@/lib/portfolio/model";
 import { Ambience } from "./Ambience";
 import { AddHere, EditCtx, EditDnd, EdItem, SortList, SortSections, T, useEdit, type EditApi } from "./Editable";
-import { Body, Cover, Headline, Name, Pitch, SecTitle, sectionsOf, shown, Socials, Stats, Uid, useAnchor, useUp, Verified } from "./Pieces";
+import { AmbCtx, Body, Cover, Headline, Name, Pitch, Points, SecTitle, sectionsOf, shown, Socials, Stats, Uid, useAnchor, useUp, Verified } from "./Pieces";
 
 // the bigger designs come with their own code, fetched only by the portfolios that use them
 const Doors = dynamic(() => import("./designs/Doors")), Folders = dynamic(() => import("./designs/Folders")), Computer = dynamic(() => import("./designs/Computer")), Meet = dynamic(() => import("./designs/Meet")), Typewriter = dynamic(() => import("./designs/Typewriter")), Planets = dynamic(() => import("./designs/Planets")), Journey = dynamic(() => import("./designs/Journey")), Room = dynamic(() => import("./designs/Room"));
@@ -20,6 +20,8 @@ const serif = Newsreader({ subsets: ["latin"], variable: "--pf-serif", style: ["
 
 type Mode = "light" | "dark";
 /** designs whose picture is a night one: they open dark unless the owner or the visitor chooses light */
+/** designs with scenery of their own from edge to edge: the ambience goes inside it (Pieces: Scene) */
+export const SCENIC = new Set<Layout>(["journey", "planets", "room", "computer", "typewriter", "meet"]);
 const NIGHT = new Set<Layout>(["planets", "doors", "folders"]);
 export interface ViewProps {
   content: PortfolioContent;
@@ -129,7 +131,7 @@ function Gallery({ c, footer }: { c: PortfolioContent; footer?: ReactNode }) {
   const secs = sectionsOf(c, !!e);
   const projects = secs.find((s) => s.kind === "projects");
   const rest = secs.filter((s) => s !== projects);
-  const left = rest.filter((s) => ["experience", "about", "custom"].includes(s.kind));
+  const left = rest.filter((s) => ["experience", "about", "achievements", "publications", "custom"].includes(s.kind));
   const right = rest.filter((s) => !left.includes(s));
   return (
     <div className="pf-gallery">
@@ -149,7 +151,8 @@ function Gallery({ c, footer }: { c: PortfolioContent; footer?: ReactNode }) {
                 <div className="pf-card-body">
                   <h3>{it.url && !e ? <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">{it.title}<span className="pf-arrow" aria-hidden>↗</span></a> : <T v={it.title} on={(v) => up(it.id, { title: v })} placeholder="Project" />}{(it.value || e) && <span className="pf-row-value"><T v={it.value} on={(v) => up(it.id, { value: v || undefined })} placeholder="note" /></span>}</h3>
                   {(it.description || e) && <p className="pf-muted" style={{ fontSize: 14 }}><T v={it.description} on={(v) => up(it.id, { description: v || undefined })} placeholder="One line about it." multiline /></p>}
-                  {e ? <div className="pf-tags"><span className="pf-tag"><T v={it.tags.join(", ")} on={(v) => up(it.id, { tags: v.split(",").map((x) => x.trim()).filter(Boolean) })} placeholder="tags" /></span></div> : it.tags.length > 0 && <div className="pf-tags">{it.tags.slice(0, 4).map((t) => <span key={t} className="pf-tag">{t}</span>)}</div>}
+                  {e ? <div className="pf-tags"><span className="pf-tag"><T v={it.tags.join(", ")} on={(v) => up(it.id, { tags: v.split(",").map((x) => x.trim()).filter(Boolean) })} placeholder="tags" /></span></div> : it.tags.length > 0 && <div className="pf-tags">{it.tags.slice(0, 5).map((t) => <span key={t} className="pf-tag">{t}</span>)}</div>}
+                  {!e && <Points it={it} lead={i === 0 ? 3 : 1} />}
                 </div>
               </EdItem>
             ))}
@@ -182,6 +185,7 @@ export function PortfolioView({ content: c, layout, mode, embedded, showToggle, 
     window.addEventListener("beforeprint", open);
     return () => window.removeEventListener("beforeprint", open);
   }, []);
+  const amb = thumb ? "none" as const : c.theme.ambience, scene = useMemo(() => (edit || amb === "none" ? null : { kind: amb, accent: c.theme.accent || DEFAULT_ACCENT, dark: m === "dark", still: !motion }), [edit, amb, c.theme.accent, m, motion]);
   const style = useMemo(() => ({ "--accent": c.theme.accent || DEFAULT_ACCENT } as CSSProperties), [c.theme.accent]);
   const empty = !edit && !sectionsOf(c).length && !c.pitch;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -198,14 +202,14 @@ export function PortfolioView({ content: c, layout, mode, embedded, showToggle, 
       )}
       {/* the cat walks along the bottom of the window on the full page (not in the editor, thumbnails or the gallery) */}
       {!embedded && !thumb && motion && <PortfolioCat cat={c.theme.cat} dark={m === "dark"} />}
-      <Ambience kind={thumb ? "none" : c.theme.ambience} dark={m === "dark"} accent={c.theme.accent || DEFAULT_ACCENT} embedded={embedded} motion={motion} parallax={c.theme.parallax} />
-      <div className="pf-c">
+      <Ambience kind={!edit && SCENIC.has(lay) ? "none" : amb} dark={m === "dark"} accent={c.theme.accent || DEFAULT_ACCENT} embedded={embedded} motion={motion} parallax={c.theme.parallax} />
+      <AmbCtx.Provider value={scene}><div className="pf-c">
       {empty ? (
         <div className="pf-empty"><div><h1 style={{ fontSize: 28 }}>{c.name}</h1><p className="pf-muted" style={{ marginTop: 10 }}>This portfolio is still being written. Check back soon.</p></div></div>
       ) : lay === "doors" ? <Doors c={c} footer={footer} embedded={embedded} still={!motion} dark={m === "dark"} onMode={showToggle ? () => setPick(m === "dark" ? "light" : "dark") : undefined} /> : lay === "computer" ? <Computer c={c} footer={footer} embedded={embedded} still={!motion} dark={m === "dark"} onMode={showToggle ? () => setPick(m === "dark" ? "light" : "dark") : undefined} /> : lay === "meet" ? <Meet c={c} footer={footer} still={!motion} /> : lay === "typewriter" ? <Typewriter c={c} footer={footer} still={!motion} /> : lay === "planets" ? <Planets c={c} footer={footer} still={!motion} dark={m === "dark"} thumb={thumb} /> : lay === "journey" ? <Journey c={c} footer={footer} still={!motion} dark={m === "dark"} thumb={thumb} /> : lay === "room" ? <Room c={c} footer={footer} still={!motion} dark={m === "dark"} thumb={thumb} onMode={showToggle ? () => setPick(m === "dark" ? "light" : "dark") : undefined} /> : lay === "folders" ? <Folders c={c} footer={footer} still={!motion} /> : lay === "column" ? <Column c={c} footer={footer} /> : lay === "editorial" ? <Editorial c={c} footer={footer} /> : lay === "gallery" ? <Gallery c={c} footer={footer} /> : (
         <><Split c={c} embedded={embedded} />{footer && <div style={{ maxWidth: 1180, margin: "0 auto", padding: "0 clamp(20px, 5vw, 64px) 48px" }}>{footer}</div>}</>
       )}
-      </div>
+      </div></AmbCtx.Provider>
     </div>
     </Uid.Provider>
     </Verified.Provider>

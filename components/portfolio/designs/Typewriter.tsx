@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { PortfolioContent } from "@/lib/portfolio/model";
 import { SortSections, useEdit } from "../Editable";
-import { Body, Headline, longest, Name, Pitch, SecTitle, sectionsOf, Socials, Stats, useAnchor } from "../Pieces";
+import { Body, Headline, longest, Name, Pitch, Scene, SecTitle, sectionsOf, Socials, Stats, useAnchor } from "../Pieces";
 import "./typewriter.css";
 
 const ROWS = ["1234567890-", "QWERTYUIOP", "ASDFGHJKL;", "ZXCVBNM,.?"], KEYS = ROWS.flatMap((r, y) => [...r].map((k, i) => ({ k, x: 450 + (i - (r.length - 1) / 2) * (51 + y * 3.2) + (y - 1.5) * 7, y: 206 + y * 43, r: 18.5 + y * 1.1 })));
@@ -48,7 +48,7 @@ export default function Typewriter({ c, footer, still }: { c: PortfolioContent; 
   const tap = (k: string) => { press(k); const p = pad.current; if (p && p.getBoundingClientRect().top < innerHeight) setText((t) => (t + (/[.?!\n]\s*$|^$/.test(t) ? k : k.toLowerCase())).slice(0, 1500)); };
   return (
     <div className="tw" ref={root} data-editing={e ? "" : undefined}>
-      <div className="tw-room" aria-hidden><i /><b /></div>
+      <div className="tw-room" aria-hidden><i /><b /><Scene over /></div>
       <div className="tw-side" aria-hidden>{!e && <div key={now}><p style={{ "--n": longest(now) } as CSSProperties}>{now}</p>{at < 0 && c.headline && <span>{c.headline}</span>}</div>}</div>
       <div className="tw-paper">
         <header><h1><Name c={c} /></h1><Headline c={c} /><Pitch c={c} /><Socials c={c} /><Stats c={c} /></header>

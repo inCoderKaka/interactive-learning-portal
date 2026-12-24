@@ -1,17 +1,17 @@
 "use client";
 // Editor drawers (req6 P1, P6, P7, P8): versions with compare and a change minimap, share links, variants with
-// "bring in base updates", and updates from your profile. Each opens in the Career drawer (one at a time).
+// "bring in base updates". Each opens in the Career drawer (one at a time).
 import { useEffect, useMemo, useState } from "react";
 import { AtSign, Check, Copy, Eye, GitBranch, KeyRound, Link2, Loader2, Lock, Power, RefreshCw, RotateCcw, Trash2, X } from "lucide-react";
 import { useDocs, useVersions } from "@/lib/career/docs";
-import { useFacts } from "@/lib/career/store";
-import { addFacts, applyBaseChanges, applyProfileUpdates, baseChanges, countItems, diffContent, profileUpdates, type PortfolioContent, type SectionDiff } from "@/lib/portfolio/model";
+import { applyBaseChanges, baseChanges, countItems, diffContent, type PortfolioContent, type SectionDiff } from "@/lib/portfolio/model";
 import { asP, createLink, deleteLink, deleteVersion, handleTaken, isLive, labelVersion, makeVariant, portfoliosOf, pVersionsOf, restoreVersion, setLinkHandle, setLinkPassword, setLinksOff, shareUrl, updateLink, type PDoc, type PVersion, type ShareLink } from "@/lib/portfolio/store";
-import { titleOf } from "@/lib/career/forms";
+import { toast } from "@/lib/career/apply/actions";
 import { Button, cn } from "@/components/ui";
 import { closeDrawer, openDrawer } from "@/components/career/Drawer";
 import { PortfolioView } from "./View";
 import { handleProblem, handleUrl, normalizeHandle } from "@/lib/portfolio/handle";
+import { SureButton } from "./Menu";
 import { ago, useLinks } from "./List";
 
 const CAUSE: Record<string, string> = { manual: "Saved", seed: "Created", restore: "Restored", auto: "Auto", "base-update": "Base updates brought in" };
@@ -71,7 +71,7 @@ export function VersionsPanel({ docId, onRestore }: { docId: string; onRestore: 
                 <span className="ml-auto flex gap-1">
                   <button onClick={() => setOpen(open === v.id ? null : v.id)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-panel2 hover:text-text"><Eye size={12} />{open === v.id ? "Close" : "View and compare"}</button>
                   {!pub && <button onClick={() => { const d = restoreVersion(doc, v); onRestore(d.draft); }} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-panel2 hover:text-text"><RotateCcw size={12} />Restore</button>}
-                  {!pub && !v.frozen && <button onClick={() => { if (confirm(`Delete version ${v.n} for good?`)) void deleteVersion(doc, v); }} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-panel2 hover:text-bad"><Trash2 size={12} />Delete</button>}
+                  {!pub && !v.frozen && <SureButton icon={<Trash2 size={12} />} sure={`Delete v${v.n} for good?`} onClick={() => void deleteVersion(doc, v)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-panel2 hover:text-bad">Delete</SureButton>}
                 </span>
               </div>
               {open === v.id && current && <div className="mt-2"><Compare v={v} current={current} /></div>}
@@ -117,7 +117,7 @@ function HandleRow({ l, reload }: { l: ShareLink; reload: () => void }) {
         <code className="min-w-0 flex-1 truncate rounded-md bg-panel2 px-2 py-1 text-[12px] text-mute" title="Custom address">{handleUrl(l.handle)}</code>
         <CopyButton text={handleUrl(l.handle)} />
         <button onClick={() => { setEdit(l.handle ?? ""); setErr(null); }} className="rounded-md px-1.5 py-0.5 text-[12px] text-mute hover:text-text">Change</button>
-        <button onClick={() => { if (confirm(`Remove ${handleUrl(l.handle!)}? It stops working, and someone else could take the name.`)) void save(null); }} className="rounded-md px-1.5 py-0.5 text-[12px] text-mute hover:text-bad">Remove</button>
+        <SureButton sure="Stop this address?" onClick={() => void save(null)} className="rounded-md px-1.5 py-0.5 text-[12px] text-mute hover:text-bad">Remove</SureButton>
       </div>
     );
   }
@@ -143,7 +143,7 @@ function HandleRow({ l, reload }: { l: ShareLink; reload: () => void }) {
 function LinkRow({ l, doc, others, reload }: { l: ShareLink; doc: PDoc; others: PDoc[]; reload: () => void }) {
   const [busy, setBusy] = useState(false);
   const [pw, setPw] = useState<string | null>(null);
-  const run = async (f: () => Promise<unknown>) => { setBusy(true); try { await f(); reload(); } catch (e) { alert(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
+  const run = async (f: () => Promise<unknown>) => { setBusy(true); try { await f(); reload(); } catch (e) { toast(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
   const live = isLive(l, doc);
   return (
     <li className="grid gap-2 rounded-xl border border-line p-3">
@@ -167,8 +167,8 @@ function LinkRow({ l, doc, others, reload }: { l: ShareLink; doc: PDoc; others: 
           : <span className="inline-flex items-center gap-1"><input type="password" autoFocus aria-label="New password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password (empty removes it)" className="w-44 rounded-md border border-line bg-panel2 px-2 py-0.5" /><Button size="sm" disabled={busy} onClick={() => run(async () => { await setLinkPassword(l.id, pw); setPw(null); })}>Set</Button><button onClick={() => setPw(null)} className="text-faint"><X size={12} /></button></span>}
         {l.has_password && <span className="inline-flex items-center gap-1 text-faint"><Lock size={11} />password set</span>}
         <button onClick={() => run(() => updateLink(l.id, { disabled: !l.disabled }))} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-mute hover:text-text"><Power size={12} />{l.disabled ? "Turn on" : "Turn off"}</button>
-        <button onClick={() => { if (confirm("Give this link a new address? The old address stops working.")) run(() => updateLink(l.id, { newToken: true })); }} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-mute hover:text-text"><RefreshCw size={12} />New address</button>
-        <button onClick={() => { if (confirm("Delete this link? Anyone with it loses access.")) run(() => deleteLink(l.id)); }} className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-mute hover:text-bad"><Trash2 size={12} />Delete</button>
+        <SureButton icon={<RefreshCw size={12} />} sure="The old one stops working. Change it?" onClick={() => run(() => updateLink(l.id, { newToken: true }))} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-mute hover:text-text">New address</SureButton>
+        <SureButton icon={<Trash2 size={12} />} sure="Everyone with it loses access. Delete?" onClick={() => run(() => deleteLink(l.id))} className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-mute hover:text-bad">Delete</SureButton>
         {busy && <Loader2 size={13} className="animate-spin text-faint" />}
       </div>
     </li>
@@ -188,7 +188,7 @@ export function SharePanel({ docId, dirty }: { docId: string; dirty: boolean }) 
   if (!signedIn) return <p className="text-[13px] text-mute">Sign in to share: links are stored in your account so other people can open them. Everything else works signed out.</p>;
   const mine = (links ?? []).filter((l) => l.document_id === docId);
   const empty = countItems(doc.draft) === 0;
-  const create = async () => { setBusy(true); try { await createLink(docId, { label, visibility: vis, password: pw || undefined }); setLabel(""); setPw(""); reload(); } catch (e) { alert(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
+  const create = async () => { setBusy(true); try { await createLink(docId, { label, visibility: vis, password: pw || undefined }); setLabel(""); setPw(""); reload(); } catch (e) { toast(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
   return (
     <div className="grid gap-4">
       {dirty && <p className="rounded-lg border border-warn/30 bg-warn/5 px-3 py-2 text-[12.5px] text-warn">You have unsaved changes. Links show the last saved version until you press Save.</p>}
@@ -223,7 +223,7 @@ export function VariantsPanel({ docId, onCreated }: { docId: string; onCreated: 
   const variants = portfoliosOf(docs).filter((d) => d.parentId === base?.id);
   return (
     <div className="grid gap-4">
-      <p className="text-[12.5px] text-mute">A variant is a copy of your base portfolio adjusted for one purpose (“Backend”, “ML infra”, “For Razorpay”). It remembers the base version it came from, so later changes to the base can be brought in section by section.</p>
+      <p className="text-[12.5px] text-mute">A variant is a copy of this portfolio, adjusted for one purpose (“Backend”, “ML infra”, “For Razorpay”). It remembers where it came from, so when you change the original you can bring those changes in, section by section.</p>
       {base && <div className="grid gap-2 rounded-xl border border-line p-3">
         <div className="text-[13px] font-semibold">New variant of “{base.title}”</div>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Name, e.g. Backend" className="rounded-lg border border-line bg-panel2 px-2.5 py-1.5 text-[13px]" />
@@ -275,35 +275,6 @@ export function BaseUpdatesPanel({ docId, onApply }: { docId: string; onApply: (
         ))}
       </ul>
       <div><Button variant="primary" onClick={() => { onApply(applyBaseChanges(current, r.changes, take, r.now!.content), r.now!.id); closeDrawer(); }}><Check size={14} />Bring in the ticked changes</Button></div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------- updates from your profile
-export function useProfileUpdates(current: PortfolioContent | undefined) {
-  const facts = useFacts((s) => s.facts);
-  useEffect(() => { useFacts.getState().init(); }, []);
-  return useMemo(() => (current ? profileUpdates(current, Object.values(facts)) : { updates: [], added: [] }), [current, facts]);
-}
-
-export function ProfileUpdatesPanel({ docId, onApply }: { docId: string; onApply: (c: PortfolioContent) => void }) {
-  const current = asP(useDocs((s) => s.rows[docId]))?.draft as PortfolioContent;
-  const { updates, added } = useProfileUpdates(current);
-  const [skip, setSkip] = useState<Record<string, boolean>>({});
-  const [addSel, setAddSel] = useState<Record<string, boolean>>({});
-  return (
-    <div className="grid gap-4">
-      <p className="text-[12.5px] text-mute">Items here came from your details in Career. When those details change, the change shows up here so you decide whether the portfolio follows. Your own wording of the one-line description is kept.</p>
-      {updates.length > 0 && <ul className="grid gap-1.5">{updates.map((u) => (
-        <li key={u.itemId} className="rounded-xl border border-line px-3 py-2 text-[13px]">
-          <label className="flex items-start gap-2"><input type="checkbox" checked={!skip[u.itemId]} onChange={(e) => setSkip({ ...skip, [u.itemId]: !e.target.checked })} className="mt-1 accent-[var(--color-accent)]" />
-            <span className="flex-1"><span className="font-medium">{u.title}</span> <span className="text-faint">in {u.sectionTitle}</span><span className="block text-[12px] text-mute">{u.kind === "removed" ? "Removed from your details: remove it here too." : `Now: ${u.next?.title}${u.next?.subtitle ? ` · ${u.next.subtitle}` : ""}`}</span></span>
-          </label>
-        </li>
-      ))}</ul>}
-      {added.length > 0 && <div className="grid gap-1.5"><div className="eyebrow">New in your details</div>{added.map((f) => <label key={f.id} className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={!!addSel[f.id]} onChange={(e) => setAddSel({ ...addSel, [f.id]: e.target.checked })} className="accent-[var(--color-accent)]" /><span className="flex-1">{titleOf(f.section, f.data)}</span><span className="text-[11.5px] text-faint">{f.section}</span></label>)}</div>}
-      {!updates.length && !added.length && <p className="text-sm text-mute">Your portfolio matches your details.</p>}
-      {(updates.length > 0 || added.length > 0) && <div><Button variant="primary" onClick={() => { let c = applyProfileUpdates(current, updates.filter((u) => !skip[u.itemId])); c = addFacts(c, added.filter((f) => addSel[f.id])); onApply(c); closeDrawer(); }}><Check size={14} />Apply</Button></div>}
     </div>
   );
 }

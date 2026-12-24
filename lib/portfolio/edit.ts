@@ -28,7 +28,7 @@ export function moveSection(c: PortfolioContent, id: string, d: -1 | 1): Portfol
   return out;
 }
 
-const KIND_ITEM: Record<SectionKind, ItemKind> = { about: "text", highlights: "metric", experience: "experience", projects: "project", skills: "skill", education: "education", certifications: "certification", links: "link", custom: "text" };
+const KIND_ITEM: Record<SectionKind, ItemKind> = { about: "text", highlights: "metric", experience: "experience", projects: "project", skills: "skill", education: "education", certifications: "certification", links: "link", achievements: "achievement", publications: "publication", custom: "text" };
 
 export function addSection(c: PortfolioContent, kind: SectionKind, title = SECTION_TITLE[kind], parent?: string): { content: PortfolioContent; id: string } {
   const s: PSection = { id: pid("s"), kind, title, items: [], subsections: [] };
@@ -37,7 +37,7 @@ export function addSection(c: PortfolioContent, kind: SectionKind, title = SECTI
 }
 
 export function newItem(kind: ItemKind): PItem {
-  const title = { text: "", skill: "New skill", metric: "", project: "New project", experience: "New role", education: "Degree", certification: "Certificate", link: "Link" }[kind];
+  const title = { text: "", skill: "New skill", metric: "", project: "New project", experience: "New role", education: "Degree", certification: "Certificate", link: "Link", achievement: "What you won or reached", publication: "Title of the paper" }[kind];
   return { id: pid("i"), kind, title, tags: [], bullets: [], ...(kind === "text" ? { description: "Write something here." } : {}), ...(kind === "experience" ? { subtitle: "Company", start: "", end: "present" } : {}) };
 }
 

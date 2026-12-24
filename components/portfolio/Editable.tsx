@@ -8,6 +8,7 @@ import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalList
 import { CSS } from "@dnd-kit/utilities";
 import { addItem, deleteItem, deleteSection, dropItem, dropSection, moveItem, moveSection, updateItem, updateSection } from "@/lib/portfolio/edit";
 import type { PortfolioContent } from "@/lib/portfolio/model";
+import { toast } from "@/lib/career/apply/actions";
 
 export interface EditApi { c: PortfolioContent; set: (c: PortfolioContent) => void; folded?: Set<string>; fold?: (id: string) => void; zoom?: number }
 export const EditCtx = createContext<EditApi | null>(null);
@@ -85,7 +86,7 @@ export function SectionTools({ id, hidden, folded, onFold }: { id: string; hidde
       <Tool label="Move section down" onClick={() => set(moveSection(c, id, 1))}>↓</Tool>
       {onFold && <Tool label={folded ? "Unfold" : "Fold"} onClick={onFold}>{folded ? "▸" : "▾"}</Tool>}
       <Tool label={hidden ? "Show section" : "Hide section"} onClick={() => set(updateSection(c, id, { hidden: !hidden }))}>{hidden ? "◌" : "◉"}</Tool>
-      <Tool label="Delete section" danger onClick={() => { if (confirm("Delete this section? Undo can bring it back.")) set(deleteSection(c, id)); }}>✕</Tool>
+      <Tool label="Delete section" danger onClick={() => { set(deleteSection(c, id)); toast("Removed the section", () => set(c)); }}>✕</Tool>
     </span>
   );
 }

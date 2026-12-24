@@ -9,7 +9,7 @@ import type { radio } from "@/lib/portfolio/radio";
 import type { Room as Built, RoomWords, Spot, Thing } from "@/lib/portfolio/room";
 import { SortSections, useEdit } from "../Editable";
 import { Person } from "../Person";
-import { Body, Headline, longest, Name, Pitch, SecTitle, sectionsOf, Socials, Stats, useAnchor, visible } from "../Pieces";
+import { Body, Headline, longest, Name, Pitch, Scene, sectionsOf, SecTitle, Socials, Stats, useAnchor, visible } from "../Pieces";
 import "./room.css";
 
 const Computer = dynamic(() => import("./Computer"));
@@ -23,7 +23,7 @@ export default function Room({ c, footer, still, dark, onMode, thumb }: { c: Por
   const words = JSON.stringify((() => { const of = (k: PSection["kind"]) => flat(secs.find((s) => s.kind === k)), rank = { expert: 3, advanced: 2, intermediate: 1, beginner: 0 }; return { name: c.name, role: c.headline, projects: of("projects").map((x) => x.title), jobs: of("experience").map((x) => ({ at: x.subtitle || x.title, when: year(x.start) || year(x.end) })), skills: [...of("skills")].sort((x, y) => rank[y.level ?? "beginner"] - rank[x.level ?? "beginner"]).map((x) => x.title), certificates: of("certifications").map((x) => ({ title: x.title, by: x.subtitle ?? "" })), books: [...of("education").map((x) => x.subtitle || x.title), ...secs.filter((s) => !PLACE[s.kind]).map((s) => s.title)] }; })());
   const face = JSON.stringify(c.theme.person ?? null), accent = c.theme.accent;
 
-  const spots = useCallback((all: Spot[]) => { const el = box.current; if (!el) return; for (const s of all) for (const b of el.querySelectorAll<HTMLElement>(`[data-thing="${s.thing}"]`)) { b.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px)`; b.style.width = `${s.w.toFixed(1)}px`; b.style.height = `${s.h.toFixed(1)}px`; b.style.visibility = s.seen ? "" : "hidden"; el.querySelector(`[data-chip="${s.thing}"]`)?.toggleAttribute("data-far", !s.seen); } }, []);
+  const spots = useCallback((all: Spot[]) => { const el = box.current; if (!el) return; for (const s of all) for (const b of el.querySelectorAll<HTMLElement>(`[data-thing="${s.thing}"]`)) { b.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px)`; b.style.width = `${s.w.toFixed(1)}px`; b.style.height = `${s.h.toFixed(1)}px`; b.style.visibility = s.seen ? "" : "hidden"; const tag = b.firstElementChild as HTMLElement | null; if (tag) { const mid = s.x + s.w / 2, half = tag.offsetWidth / 2 + 10; tag.style.setProperty("--shift", `${(Math.min(Math.max(mid, half), Math.max(half, el.clientWidth - half)) - mid).toFixed(1)}px`); } el.querySelector(`[data-chip="${s.thing}"]`)?.toggleAttribute("data-far", !s.seen); } }, []);
   const state = useRef({ pick: null as Thing | null, pc, lamp, music }); useEffect(() => { state.current = { pick: pc ? "computer" : pick ? where[pick] ?? null : null, pc, lamp, music }; });
   const aside = useCallback((t: Thing | null) => { const el = box.current, w = el?.clientWidth || 1, tall = w / (el?.clientHeight || 1) < 0.95; el?.toggleAttribute("data-tall", tall); return tall ? 0 : t === "computer" ? 0 : t ? Math.min(0.5, 560 / w) : Math.min(0.3, 430 / w); }, []);
   useEffect(() => {
@@ -42,7 +42,7 @@ export default function Room({ c, footer, still, dark, onMode, thumb }: { c: Por
   return (
     <div className="rm" data-editing={e ? "" : undefined}>
       {!e && !none && <div className="rm-stage" ref={box} data-ready={ready ? "" : undefined} data-busy={sec || pc ? "" : undefined} onPointerMove={(p) => { if (p.pointerType !== "mouse") return; const r = p.currentTarget.getBoundingClientRect(); room.current?.point(((p.clientX - r.left) / r.width) * 2 - 1, ((p.clientY - r.top) / r.height) * 2 - 1); }} onKeyDown={(k) => { if (k.key === "Escape" && !k.defaultPrevented) { if (sec) go(null); } }}>
-        <canvas key={`${words}${face}${accent}${dark}`} ref={canvas} aria-hidden /><div className="rm-face" aria-hidden><Person look={personOf(c.theme.person)} accent={accent} /></div>
+        <canvas key={`${words}${face}${accent}${dark}`} ref={canvas} aria-hidden /><Scene over /><div className="rm-face" aria-hidden><Person look={personOf(c.theme.person)} accent={accent} /></div>
         <div className="rm-name" inert={!!sec || pc}><h1 style={{ "--n": longest(c.name) } as CSSProperties}>{c.name}</h1>{c.headline && <p className="pf-headline">{c.headline}</p>}{c.pitch && <p className="pf-pitch">{c.pitch}</p>}<Socials c={c} /></div>
         {!thumb && <div className="rm-things" inert={!!sec || pc}>
           {things.map((s) => <button key={s.id} type="button" data-thing={where[s.id]} data-sec={s.id} onClick={() => go(s.id)}><span>{s.title}</span></button>)}

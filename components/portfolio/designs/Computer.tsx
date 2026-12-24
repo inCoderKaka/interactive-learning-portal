@@ -7,7 +7,7 @@ import { dig, flag, MINES, newField, W, type Field } from "@/lib/portfolio/mines
 import { personOf } from "@/lib/portfolio/person";
 import { SortSections, useEdit } from "../Editable";
 import { Person } from "../Person";
-import { Body, Headline, longest, Name, Pitch, SecTitle, sectionsOf, Socials, Stats, useAnchor, visible } from "../Pieces";
+import { Body, Headline, longest, Name, Pitch, Points, Scene, sectionsOf, SecTitle, Socials, Stats, useAnchor, visible } from "../Pieces";
 import "./computer.css";
 
 // ---- icons: little pictures on a 16 × 16 grid, as blocks of [x, y, width, height, colour]
@@ -19,6 +19,8 @@ const K = "#22201c", P = "#f7f4ea", Y = "#f0c04c", G = "#8d8a80", A = "var(--acc
   skills: [[3, 3, 10, 10, K], [4, 4, 8, 8, "#3f7a59"], [6, 6, 4, 4, P], [1, 4, 2, 1, G], [1, 7, 2, 1, G], [1, 10, 2, 1, G], [13, 4, 2, 1, G], [13, 7, 2, 1, G], [13, 10, 2, 1, G], [5, 1, 1, 2, G], [8, 1, 1, 2, G], [10, 13, 1, 2, G], [6, 13, 1, 2, G]],
   education: [[7, 2, 2, 1, K], [4, 3, 8, 1, K], [1, 4, 14, 2, K], [4, 6, 8, 1, K], [4, 7, 8, 4, A], [4, 11, 8, 1, K], [14, 6, 1, 5, Y], [13, 11, 2, 2, Y]],
   certifications: [[4, 1, 8, 8, K], [5, 2, 6, 6, Y], [7, 3, 2, 4, "#fff1c0"], [4, 9, 3, 6, A], [9, 9, 3, 6, A]],
+  achievements: [[4, 1, 8, 7, K], [5, 2, 6, 5, Y], [2, 2, 2, 4, K], [12, 2, 2, 4, K], [3, 3, 1, 2, Y], [12, 3, 1, 2, Y], [6, 2, 1, 4, "#fff1c0"], [6, 8, 4, 1, K], [7, 9, 2, 3, K], [4, 12, 8, 3, K], [5, 13, 6, 1, A]],
+  publications: [[1, 2, 14, 12, K], [2, 3, 5, 10, P], [9, 3, 5, 10, P], [7, 3, 2, 10, "#d9d4c4"], [3, 5, 3, 1, G], [3, 7, 3, 1, G], [3, 9, 3, 1, G], [10, 5, 3, 1, A], [10, 7, 3, 1, G], [10, 9, 3, 1, G]],
   links: [[4, 1, 8, 1, K], [2, 2, 12, 12, K], [1, 4, 14, 8, K], [4, 14, 8, 1, K], [3, 3, 10, 10, "#5fa3d8"], [4, 4, 4, 3, "#63a35c"], [8, 8, 4, 4, "#63a35c"], [5, 9, 2, 3, "#63a35c"]],
   custom: [[2, 2, 12, 12, K], [3, 3, 10, 10, P], [3, 3, 10, 2, A], [5, 7, 6, 1, G], [5, 9, 6, 1, G], [5, 11, 4, 1, G]],
   doc: [[2, 1, 11, 14, K], [3, 2, 9, 12, P], [4, 3, 3, 3, A], [8, 3, 3, 1, G], [8, 5, 3, 1, G], [4, 8, 7, 1, G], [4, 10, 7, 1, G], [4, 12, 7, 1, G]],
@@ -52,7 +54,7 @@ function Files({ s }: { s: PSection }) {
   return <div className="pc-files"><ul>{items.map((x) => <li key={x.id}><button type="button" aria-pressed={x === it} onClick={() => setAt(x.id)}><Icon of="projects" size={22} />{x.title}</button></li>)}</ul><div className="pc-file">{it.image && (
     // eslint-disable-next-line @next/next/no-img-element -- any image URL the owner pastes
     <img src={it.image} alt="" loading="lazy" />
-  )}<h3>{it.title}</h3>{it.value && <p className="pc-value">{it.value}</p>}{it.description && <p>{it.description}</p>}{it.bullets.length > 0 && <ul className="pc-points">{it.bullets.map((b) => <li key={b}>{b}</li>)}</ul>}{it.tags.length > 0 && <p className="pf-muted">Made with {it.tags.join(", ")}</p>}{it.url && <a href={it.url} target="_blank" rel="noreferrer" className="pc-btn">Open the project</a>}</div></div>;
+  )}<h3>{it.title}</h3>{it.value && <p className="pc-value">{it.value}</p>}{it.description && <p>{it.description}</p>}<Points it={it} lead={5} />{it.tags.length > 0 && <p className="pf-muted">Made with {it.tags.join(", ")}</p>}{it.url && <a href={it.url} target="_blank" rel="noreferrer" className="pc-btn">Open the project</a>}</div></div>;
 }
 
 interface Win { id: string; x: number; y: number; z: number; min?: boolean; full?: boolean }
@@ -71,7 +73,7 @@ export default function Computer({ c, footer, embedded, still, dark, onMode }: {
   };
   const apps: { id: string; name: string; icon: string; s?: PSection; body: ReactNode }[] = [
     { id: "welcome", name: e ? "Welcome" : `Welcome to ${first}’s computer`, icon: "welcome", body: <div className="pc-hello"><div className="pc-face" aria-hidden><Person look={personOf(c.theme.person)} accent="var(--accent)" wave={!still} /></div><div><h1 style={{ "--n": longest(c.name) } as CSSProperties}><Name c={c} /></h1><Headline c={c} /><Pitch c={c} /><Stats c={c} /><Socials c={c} />{!e && <div className="pc-row">{secs[0] && <button type="button" className="pc-btn" onClick={() => open(secs.find((s) => s.kind === "projects")?.id ?? secs[0].id)}>Look around</button>}<button type="button" className="pc-btn" onClick={() => open("doc")}>In a hurry? See it all on one page</button></div>}</div></div> },
-    ...secs.map((s) => ({ id: s.id, name: s.title, icon: s.kind === "highlights" ? "certifications" : s.kind, s, body: s.kind === "projects" && !e ? <Files s={s} /> : <Body s={s} /> })),
+    ...secs.map((s) => ({ id: s.id, name: s.title, icon: s.kind === "highlights" ? "achievements" : s.kind, s, body: s.kind === "projects" && !e ? <Files s={s} /> : <Body s={s} /> })),
     ...(e ? [] : [
       { id: "doc", name: "Everything on one page", icon: "doc", body: <article className="pc-paper"><button type="button" className="pc-btn pc-print" onClick={() => window.print()}>Print</button><h2 className="pc-big">{c.name}</h2>{c.headline && <p>{c.headline}</p>}{c.pitch && <p className="pf-muted">{c.pitch}</p>}<Socials c={c} />{secs.map((s) => <section key={s.id}><h3>{s.title}</h3><Body s={s} /></section>)}{footer}</article> },
       { id: "mines", name: "Mines", icon: "mines", body: <Mines say={say} /> },
@@ -89,7 +91,7 @@ export default function Computer({ c, footer, embedded, still, dark, onMode }: {
   if (off) return <div className="pc-off" data-in={embedded ? "" : undefined}><p>It is now safe to close this tab.</p><button type="button" onClick={() => { setOff(false); say(392, 523, 659); }}>Switch it back on</button></div>;
   return (
     <div className="pc" ref={desk} data-in={embedded ? "" : undefined} data-editing={e ? "" : undefined}>
-      <svg className="pc-wall" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden><rect width="1600" height="900" className="w-sky" /><circle cx="1230" cy="300" r="104" className="w-sun" /><path d="M0 610L170 500L300 560L470 420L640 540L800 460L980 590L1180 480L1370 580L1600 500V900H0Z" className="w-back" /><path d="M260 900L700 300L770 372L842 268L1290 900Z" className="w-peak" /><path d="M842 268L770 372L700 300L596 442L664 424L704 470L762 432L806 486L858 424L914 470L974 454Z" className="w-snow" /><path d="M842 268L858 424L914 470L974 454L1290 900H900L806 486Z" className="w-shade" /><path d="M0 700L260 610L520 720L800 640L1120 730L1380 640L1600 700V900H0Z" className="w-mid" /><path d="M0 800L330 730L700 810L1080 750L1600 820V900H0Z" className="w-near" />{TREES.map(([x, y, h]) => <path key={x} className="w-tree" d={`M${x} ${y - h}L${x - h * 0.2} ${y - h * 0.56}H${x - h * 0.1}L${x - h * 0.29} ${y - h * 0.24}H${x - h * 0.14}L${x - h * 0.36} ${y}H${x + h * 0.36}L${x + h * 0.14} ${y - h * 0.24}H${x + h * 0.29}L${x + h * 0.1} ${y - h * 0.56}H${x + h * 0.2}Z`} />)}</svg>
+      <svg className="pc-wall" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden><rect width="1600" height="900" className="w-sky" /><circle cx="1230" cy="300" r="104" className="w-sun" /><path d="M0 610L170 500L300 560L470 420L640 540L800 460L980 590L1180 480L1370 580L1600 500V900H0Z" className="w-back" /><path d="M260 900L700 300L770 372L842 268L1290 900Z" className="w-peak" /><path d="M842 268L770 372L700 300L596 442L664 424L704 470L762 432L806 486L858 424L914 470L974 454Z" className="w-snow" /><path d="M842 268L858 424L914 470L974 454L1290 900H900L806 486Z" className="w-shade" /><path d="M0 700L260 610L520 720L800 640L1120 730L1380 640L1600 700V900H0Z" className="w-mid" /><path d="M0 800L330 730L700 810L1080 750L1600 820V900H0Z" className="w-near" />{TREES.map(([x, y, h]) => <path key={x} className="w-tree" d={`M${x} ${y - h}L${x - h * 0.2} ${y - h * 0.56}H${x - h * 0.1}L${x - h * 0.29} ${y - h * 0.24}H${x - h * 0.14}L${x - h * 0.36} ${y}H${x + h * 0.36}L${x + h * 0.14} ${y - h * 0.24}H${x + h * 0.29}L${x + h * 0.1} ${y - h * 0.56}H${x + h * 0.2}Z`} />)}</svg><Scene />
       {!e && <ul className="pc-icons">{apps.map((p) => <li key={p.id}><button type="button" onClick={() => open(p.id)}><Icon of={p.icon} size={40} /><span>{p.id === "welcome" ? "Welcome" : p.name}</span></button></li>)}{c.email && <li><a href={`mailto:${c.email}`}><Icon of="mail" size={40} /><span>Write to me</span></a></li>}</ul>}
       <SortSections ids={secs.map((s) => s.id)}>{apps.map(window_)}</SortSections>
       {!e && <div className="pc-bar">

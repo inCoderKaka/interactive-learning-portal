@@ -61,8 +61,8 @@ export function KeywordGuide({ docId, preferJob, onPick, collapsible }: { docId:
   const what = doc.kind === "portfolio" ? "portfolio" : "resume";
 
   if (!jobs.length) return (
-    <p className="flex flex-wrap items-center gap-1.5 rounded-xl border border-line px-4 py-2.5 text-[12.5px] text-mute">
-      <Target size={13} className="text-faint" />Add the job you want in <Link href="/career/applications" className="text-accent hover:underline">Career → Applications</Link>, with its description, and its keywords show here.
+    <p className="flex items-start gap-2 rounded-xl border border-line px-4 py-2.5 text-[12.5px] text-mute">
+      <Target size={13} className="mt-1 shrink-0 text-faint" /><span>Add the job you want in <Link href="/career/applications" className="text-accent hover:underline">Career → Applications</Link>, with its description, and its keywords show here.</span>
     </p>
   );
 
