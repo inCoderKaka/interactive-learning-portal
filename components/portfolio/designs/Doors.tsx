@@ -6,7 +6,7 @@ import type { PortfolioContent, PSection } from "@/lib/portfolio/model";
 import { personOf } from "@/lib/portfolio/person";
 import { SortSections, useEdit } from "../Editable";
 import { Person } from "../Person";
-import { Body, Cover, Headline, longest, Name, Pitch, SecTitle, sectionsOf, Socials, Stats, useAnchor, visible } from "../Pieces";
+import { Body, Cover, Headline, longest, Name, Pitch, Points, Scene, sectionsOf, SecTitle, Socials, Stats, useAnchor, visible } from "../Pieces";
 import "./doors.css";
 
 /** the roles on the calendar: the headline first, then other job titles. A calendar needs short lines */
@@ -59,7 +59,7 @@ function Room({ s, accent }: { s: PSection; accent: string }) {
   const e = useEdit(); if (s.kind !== "projects" || e) return <Body s={s} />;
   return <div className="dr-stack">{visible(s.items).map((it, i) => (
     <article key={it.id} className="dr-card" style={{ "--i": i } as CSSProperties}>
-      <div><h3>{it.url ? <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">{it.title}<span className="pf-arrow" aria-hidden>↗</span></a> : it.title}</h3>{it.value && <p className="dr-value">{it.value}</p>}{it.description && <p className="pf-muted">{it.description}</p>}{it.bullets.length > 0 && <ul>{it.bullets.slice(0, 4).map((b) => <li key={b}>{b}</li>)}</ul>}{it.tags.length > 0 && <div className="pf-tags">{it.tags.map((t) => <span key={t} className="pf-tag">{t}</span>)}</div>}</div>
+      <div><h3>{it.url ? <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">{it.title}<span className="pf-arrow" aria-hidden>↗</span></a> : it.title}</h3>{it.value && <p className="dr-value">{it.value}</p>}{it.description && <p className="pf-muted">{it.description}</p>}<Points it={it} lead={3} />{it.tags.length > 0 && <div className="pf-tags">{it.tags.map((t) => <span key={t} className="pf-tag">{t}</span>)}</div>}</div>
       <Cover it={it} accent={accent} />
     </article>
   ))}{visible(s.subsections).map((g) => <div key={g.id}><h3 className="dr-h">{g.title}</h3><Body s={g} /></div>)}</div>;
@@ -71,7 +71,7 @@ export default function Doors({ c, footer, embedded, still, dark, onMode }: { c:
   const scroller = useCallback((): { scrollTop: number } => { let p = root.current?.parentElement ?? null; while (p) { const o = getComputedStyle(p).overflowY; if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight) return p; p = p.parentElement; } return document.scrollingElement as HTMLElement; }, []);
   const leave = useCallback(() => { clearTimeout(timer.current); setOpening(null); setOpen(null); requestAnimationFrame(() => { scroller().scrollTop = from.current; }); }, [scroller]);
   const enter = (id: string, el?: HTMLElement) => {
-    if (open === null) from.current = scroller().scrollTop; const go = () => { setOpening(null); setOpen(id); if (!embedded) history.pushState({ room: id }, "", `#${encodeURIComponent(secs.find((s) => s.id === id)?.title.toLowerCase().replace(/\s+/g, "-") ?? id)}`); requestAnimationFrame(() => { scroller().scrollTop = 0; root.current?.querySelector<HTMLElement>(".dr-room h2")?.focus({ preventScroll: true }); }); };
+    if (open === null) from.current = scroller().scrollTop; const go = () => { setOpening(null); setOpen(id); if (!embedded) history[(history.state as { room?: string } | null)?.room ? "replaceState" : "pushState"]({ room: id }, "", `#${encodeURIComponent(secs.find((s) => s.id === id)?.title.toLowerCase().replace(/\s+/g, "-") ?? id)}`); requestAnimationFrame(() => { scroller().scrollTop = 0; root.current?.querySelector<HTMLElement>(".dr-room h2")?.focus({ preventScroll: true }); }); };
     if (still || !el || matchMedia("(prefers-reduced-motion: reduce)").matches) return go(); // the corridor grows from the middle of this door, so that you walk through it
     const hall = root.current!.querySelector<HTMLElement>(".dr-home")!, h = hall.getBoundingClientRect(), d = el.querySelector(".dr-frame")!.getBoundingClientRect(); hall.style.transformOrigin = `${d.left + d.width / 2 - h.left}px ${d.top + d.height * 0.6 - h.top}px`; setOpening(id); timer.current = setTimeout(go, 820);
   };
@@ -99,7 +99,7 @@ export default function Doors({ c, footer, embedded, still, dark, onMode }: { c:
       <SortSections ids={rooms.map((s) => s.id)}>
         {rooms.map((s, i) => (
           <section key={s.id} id={a(s.id)} className={`dr-room${s.hidden ? " pf-ed-hidden" : ""}`} data-on={open === s.id ? "" : undefined} style={tint(i)}>
-            {!e && <button type="button" className="dr-back" onClick={back}>← Back to the doors</button>}
+            {!e && <button type="button" className="dr-back" onClick={back}>← Back to the doors</button>}{open === s.id && !e && <Scene />}
             <SecTitle s={s} as="h2" className="dr-title" /><div className="dr-floor"><Room s={s} accent={c.theme.accent} /></div>
             {!e && next && open === s.id && <button type="button" className="dr-next" style={tint((i + 1) % rooms.length)} onClick={() => enter(next.id)}><small>Next door</small>{next.title}</button>}
           </section>

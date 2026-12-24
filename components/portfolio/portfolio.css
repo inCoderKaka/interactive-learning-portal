@@ -44,6 +44,7 @@
 a:hover > .pf-arrow, .pf-row:hover .pf-arrow { transform: translate(2px, -2px); }
 
 .pf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 18px 24px; }
+@container pf (max-width: 620px) { .pf-stats:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pf-stat b { display: block; font-family: var(--pf-head); font-weight: var(--pf-head-weight); letter-spacing: var(--pf-head-track); font-size: 26px; line-height: 1.1; color: var(--fg); font-variant-numeric: tabular-nums; }
 .pf-stat span { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 
@@ -68,6 +69,7 @@ a:hover > .pf-arrow, .pf-row:hover .pf-arrow { transform: translate(2px, -2px); 
 .pf-more summary::-webkit-details-marker { display: none; }
 .pf-more summary::before { content: "+"; font-family: var(--font-code), monospace; transition: transform .2s; }
 .pf-more[open] summary::before { content: "–"; }
+.pf-points { margin: 10px 0 0; padding-left: 1.1em; list-style: disc; display: grid; gap: 7px; color: var(--muted); max-width: 64ch; } .pf-points li { padding-left: 2px; line-height: 1.5; } .pf-points li::marker { color: var(--accent-fg); } .pf-points + .pf-more { margin-top: 6px; } .pf-more .pf-points { margin-top: 7px; } .pf-more summary { min-height: 24px; }
 .pf-more summary:hover { color: var(--accent-fg); }
 .pf-more ul { margin: 8px 0 0; padding-left: 1.1em; color: var(--muted); display: grid; gap: 4px; max-width: 62ch; }
 .pf-more li::marker { color: var(--faint); }
@@ -108,7 +110,7 @@ a:hover > .pf-arrow, .pf-row:hover .pf-arrow { transform: translate(2px, -2px); 
 .pf-split-aside .pf-socials { margin-top: auto; }
 .pf-split-main { padding: 96px 0 120px; display: grid; gap: 96px; }
 .pf-split-main section { scroll-margin-top: 80px; }
-.pf-split-main .pf-sechead { display: none; }
+.pf-split-main .pf-sechead { margin-bottom: 18px; }
 @container pf (max-width: 960px) {
   .pf-split { grid-template-columns: 1fr; gap: 0; }
   .pf-split-aside { position: static; height: auto; padding: 72px 0 24px; }
@@ -168,7 +170,7 @@ a:hover > .pf-arrow, .pf-row:hover .pf-arrow { transform: translate(2px, -2px); 
 .pf-cover-gen { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 18px 20px; }
 .pf-cover-gen::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(color-mix(in oklab, var(--fg) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--fg) 5%, transparent) 1px, transparent 1px); background-size: 28px 28px; mask-image: linear-gradient(to top, black, transparent 85%); pointer-events: none; }
 .pf-cover-gen em { font-style: normal; font-family: var(--font-code), monospace; font-size: 11.5px; letter-spacing: .04em; color: color-mix(in oklab, var(--fg) 55%, transparent); position: relative; z-index: 1; }
-.pf-cover-gen span { position: relative; z-index: 1; font-family: var(--pf-head); font-weight: var(--pf-head-weight); font-size: clamp(26px, 3.2vw, 44px); letter-spacing: -0.035em; line-height: .95; color: color-mix(in oklab, var(--fg) 82%, transparent); }
+.pf-cover-gen span { overflow-wrap: anywhere; position: relative; z-index: 1; font-family: var(--pf-head); font-weight: var(--pf-head-weight); font-size: clamp(26px, 3.2vw, 44px); letter-spacing: -0.035em; line-height: .95; color: color-mix(in oklab, var(--fg) 82%, transparent); }
 .pf-card-body { padding: 18px 20px 20px; display: grid; gap: 6px; }
 .pf-card-body h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
 .pf-gallery section { margin-top: 88px; }
@@ -219,7 +221,7 @@ a:hover > .pf-arrow, .pf-row:hover .pf-arrow { transform: translate(2px, -2px); 
 .pf-ed-text:focus { box-shadow: 0 0 0 2px var(--accent); background: var(--accent-soft); }
 .pf-ed-text:empty::before { content: attr(data-placeholder); color: var(--faint); font-style: italic; font-weight: 400; }
 div.pf-ed-text { display: block; white-space: pre-wrap; }
-.pf-ed-bullets { font-size: 13.5px; color: var(--muted); padding: 4px 6px; margin-top: 4px; border-left: 2px solid var(--line); }
+.pf-ed-points li[data-new] { list-style: none; }
 .pf-ed-item { position: relative; }
 .pf-ed-item.pf-skill { padding-right: 11px; }
 .pf-ed-tools { position: absolute; top: 6px; right: 6px; z-index: 3; display: none; gap: 1px; padding: 2px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 6px 18px -8px rgb(0 0 0 / .3); font-family: var(--font-body), sans-serif; }
@@ -242,6 +244,7 @@ section:hover .pf-ed-sectools, .pf-ed-section:hover .pf-ed-sectools, div:hover >
 
 /* ambience (P15): behind the content, never above it */
 .pf-c { position: relative; z-index: 1; }
+.pf-amb-in { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; } .pf-amb-in.over { z-index: 0; } :has(> .pf-amb-in) { isolation: isolate; } :is(.dr-room, .mt-hero, .mt-band, .mt-bye, .fd-hi, .fd-talk):has(> .pf-amb-in) { position: relative; }
 .pf-amb-mesh { position: absolute; inset: -20%; background:
   radial-gradient(40% 35% at 20% 25%, color-mix(in oklab, var(--a) 55%, transparent), transparent 70%),
   radial-gradient(35% 40% at 80% 20%, color-mix(in oklab, var(--a) 30%, #ff8fb3), transparent 70%),
@@ -251,8 +254,8 @@ section:hover .pf-ed-sectools, .pf-ed-section:hover .pf-ed-sectools, div:hover >
 @keyframes pf-drift { from { transform: translate3d(-3%, -2%, 0) rotate(0deg); } to { transform: translate3d(3%, 2%, 0) rotate(8deg); } }
 .pf-amb-solar { position: absolute; right: -320px; top: -320px; width: 1240px; height: 1240px; display: grid; place-items: center; }
 .pf-amb-solar::before { content: ""; position: absolute; width: 40px; height: 40px; border-radius: 99px; background: radial-gradient(circle, var(--a), transparent 70%); }
-.pf-amb-solar .orbit { position: absolute; border-radius: 99px; border: 1px solid color-mix(in oklab, var(--fg) 14%, transparent); }
+.pf-amb-solar .orbit { position: absolute; border-radius: 50%; border: 1px solid color-mix(in oklab, color-mix(in oklab, var(--a) 60%, var(--fg)) 42%, transparent); }
 .pf-amb-solar.moving .orbit { animation: pf-orbit linear infinite; }
-.pf-amb-solar .orbit i { position: absolute; top: 50%; left: -4px; border-radius: 99px; background: var(--a); }
+.pf-amb-solar .orbit i { position: absolute; top: 50%; left: -4px; border-radius: 99px; background: color-mix(in oklab, var(--a) 70%, var(--fg)); }
 @keyframes pf-orbit { to { transform: rotate(360deg); } }
 @media print { .pf-amb { display: none; } }

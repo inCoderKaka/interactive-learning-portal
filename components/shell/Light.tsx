@@ -67,7 +67,7 @@ function Why({ choice }: { choice: ThemeChoice }) {
 
 /** day, night or automatic, and the accent: in the menu and on the settings page */
 export function LookChoices({ className }: { className?: string }) {
-  const ui = useStore((s) => s.settings.ui), set = useStore((s) => s.setSettings), choice = (ui?.theme ?? "dark") as ThemeChoice, dark = useTheme() === "dark", accent = useAccent(), look = useSiteLook(), looks = useChoices("site-look", look), offered = useChoices("site-palette", accent), id = useId(), theme = dark ? "dark" : "light", whole = offered.filter((o) => lookOf(o.id, theme).paper), hidden = [...offered, ...looks].some((o) => !o.on), star = (on: boolean) => !on && <span className="text-mute" title="Not offered to others"> *</span>;
+  const ui = useStore((s) => s.settings.ui), set = useStore((s) => s.setSettings), choice = (ui?.theme ?? "dark") as ThemeChoice, dark = useTheme() === "dark", accent = useAccent(), look = useSiteLook(), looks = useChoices("site-look", look), offered = useChoices("site-palette", accent), id = useId(), theme = dark ? "dark" : "light", hidden = [...offered, ...looks].some((o) => !o.on), star = (on: boolean) => !on && <span className="text-mute" title="Not offered to others"> *</span>;
   const tile = (on: boolean) => cn("rounded-2xl border-2 p-1 pb-1.5 text-center text-[13.5px] font-medium leading-[18px]", on ? "border-accent bg-text/5" : "border-transparent hover:bg-text/5");
   return (
     <div className={className}>
@@ -80,12 +80,12 @@ export function LookChoices({ className }: { className?: string }) {
       <div className="font-semibold">Light</div>
       <div className="mt-2 grid grid-cols-2 gap-2">{LIGHTS.map((l) => <button key={l.id} aria-pressed={choice === l.id} onClick={() => set({ ui: { ...ui, theme: l.id } })} className={tile(choice === l.id)}><Peak id={id + l.id} c={lookOf(accent, l.dark === false ? "light" : "dark").accent} dark={l.dark} /><span className="mt-1 block">{l.name}</span></button>)}</div>
       <Why choice={choice} />
-      {[{ name: "Colour", list: offered.filter((o) => !whole.includes(o)) }, { name: "Palette", list: whole }].filter((g) => g.list.length).map((g) => (
-        <div key={g.name} role="group" aria-label={g.name}>
-          <div className="mt-4 font-semibold">{g.name}</div>
-          <div className="mt-2 grid grid-cols-3 gap-2">{g.list.map((o) => { const l = lookOf(o.id, theme, look); return <button key={o.id} aria-pressed={accent === l.id} title={o.hint} onClick={() => set({ ui: { ...ui, accent: l.id } })} className={tile(accent === l.id)}><Peak c={l.accent} dark={dark} own={l.paper && l} /><span className="mt-1 block">{o.name}{star(o.on)}</span></button>; })}</div>
+      {offered.length > 0 && (
+        <div role="group" aria-label="Colour">
+          <div className="mt-4 font-semibold">Colour</div>
+          <div className="mt-2 grid grid-cols-3 gap-2">{[...offered].sort((x, y) => Number(!!lookOf(x.id, theme).paper) - Number(!!lookOf(y.id, theme).paper)).map((o) => { const l = lookOf(o.id, theme, look); return <button key={o.id} aria-pressed={accent === l.id} title={o.hint} onClick={() => set({ ui: { ...ui, accent: l.id } })} className={tile(accent === l.id)}><Peak c={l.accent} dark={dark} own={l.paper && l} /><span className="mt-1 block">{o.name}{star(o.on)}</span></button>; })}</div>
         </div>
-      ))}
+      )}
       {hidden && <p className="mt-2 text-[13.5px] leading-[19px] text-mute">* Only admins see these. Offer them to everyone on the <Link href="/admin" className="font-medium text-accent underline underline-offset-2">admin page</Link>.</p>}
     </div>
   );

@@ -6,7 +6,7 @@ import type { PItem, PortfolioContent, PSection } from "@/lib/portfolio/model";
 import { passer, personOf } from "@/lib/portfolio/person";
 import { SortSections, useEdit } from "../Editable";
 import { Person } from "../Person";
-import { Body, Headline, longest, Name, Pitch, SecTitle, sectionsOf, Socials, Stats, useAnchor, visible } from "../Pieces";
+import { Body, Headline, longest, Name, Pitch, Points, Scene, sectionsOf, SecTitle, Socials, Stats, useAnchor, visible, soft } from "../Pieces";
 import "./folders.css";
 
 /** the role in two lines of about the same length, or three when it is long */
@@ -31,9 +31,9 @@ function Folder({ it, k }: { it: PItem; k: number }) {
         <span className="fd-back" /><span className="fd-sheet fd-s1" /><span className="fd-sheet fd-s2">{it.image && (
           // eslint-disable-next-line @next/next/no-img-element -- any image URL the owner pastes
           <img src={it.image} alt="" loading="lazy" />
-        )}</span><span className="fd-sheet fd-s3">{lines.map((l) => <span key={l}>{l}</span>)}</span><span className="fd-front"><b>{it.title}</b>{it.value && <em>{it.value}</em>}</span>
+        )}</span><span className="fd-sheet fd-s3">{lines.map((l) => <span key={l}>{l}</span>)}</span><span className="fd-front"><b>{soft(it.title)}</b>{it.value && <em>{it.value}</em>}</span>
       </button>
-      {it.description && <p>{it.description}</p>}{it.tags.length > 0 && <p className="fd-tags">{it.tags.join(", ")}</p>}{it.url && <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">Open {it.title}<span className="pf-arrow" aria-hidden>↗</span></a>}
+      {it.description && <p>{it.description}</p>}<Points it={it} lead={1} />{it.tags.length > 0 && <p className="fd-tags">{it.tags.join(", ")}</p>}{it.url && <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">Open {it.title}<span className="pf-arrow" aria-hidden>↗</span></a>}
     </article>
   );
 }
@@ -72,7 +72,7 @@ export default function Folders({ c, footer, still }: { c: PortfolioContent; foo
         <div className="fd-stand" aria-hidden><Person look={personOf(c.theme.person)} line accent="var(--accent)" /></div>
         <div className="fd-under">{c.location && <span>{c.location}</span>}<Socials c={{ ...c, location: undefined }} /></div>
       </header>
-      <section className="fd-hi"><h1 style={{ "--n": longest(first) } as CSSProperties}>{e ? <Name c={c} /> : <><span className="fd-name">{c.name}</span>Hi, I&rsquo;m {first}.</>}</h1><div><Pitch c={c} /><Stats c={c} /></div></section>
+      <section className="fd-hi"><Scene /><h1 style={{ "--n": longest(first) } as CSSProperties}>{e ? <Name c={c} /> : <><span className="fd-name">{c.name}</span>Hi, I&rsquo;m {first}.</>}</h1><div><Pitch c={c} /><Stats c={c} /></div></section>
       <SortSections ids={secs.map((s) => s.id)}>
         {secs.map((s) => (
           <section key={s.id} id={a(s.id)} className={`fd-sec${s.hidden ? " pf-ed-hidden" : ""}`} data-kind={s.kind}>

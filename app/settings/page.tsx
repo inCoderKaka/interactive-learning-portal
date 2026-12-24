@@ -5,15 +5,16 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Download, LogOut, PlugZap, RefreshCw, Trash2 } from "lucide-react";
+import { Check, Download, LogOut, PlugZap, Trash2 } from "lucide-react";
 import { DEFAULT_VISUALS } from "@/components/viz/Frame";
 import { useStore } from "@/lib/store";
 import { useOptions } from "@/lib/looks";
-import { chat, getKeys, listModels, setKeys, type Keys, type Provider } from "@/lib/ai";
+import { chat, getKeys, setKeys, type Keys, type Provider } from "@/lib/ai";
 import { cloudEnabled } from "@/lib/supabase";
 import { MOVED } from "@/lib/sitemap";
 import { Spinner } from "@/components/Work";
 import { AiBasics } from "@/components/interview/AiSettingsPanel";
+import { ModelPicker } from "@/components/settings/ModelPicker";
 import { Section, SettingsFrame, Tick, input } from "@/components/settings/Frame";
 import { LookChoices } from "@/components/shell/Light";
 import { Button, cn } from "@/components/ui";
@@ -31,11 +32,10 @@ const PROVIDERS: { id: Provider; name: string; note: string; keyLabel: string; k
 function AiKey() {
   const settings = useStore((x) => x.settings), setSettings = useStore((x) => x.setSettings);
   const [keys, setK] = useState<Keys>({ gemini: "", claude: "", openai: "", local: "" });
-  const [models, setModels] = useState<string[]>([]);
   const [test, setTest] = useState<{ state: "idle" | "busy" | "ok" | "bad"; msg: string }>({ state: "idle", msg: "" });
 
   useEffect(() => { setK(getKeys()); }, []);
-  useEffect(() => { setModels([]); setTest({ state: "idle", msg: "" }); }, [settings.provider]);
+  useEffect(() => { setTest({ state: "idle", msg: "" }); }, [settings.provider]);
 
   const prov = PROVIDERS.find((p) => p.id === settings.provider)!;
   const saveKey = (v: string) => { const next = { ...keys, [prov.id]: v.trim() }; setK(next); setKeys(next); };
@@ -50,15 +50,6 @@ function AiKey() {
       const m = e instanceof Error ? e.message : String(e);
       setTest({ state: "bad", msg: /failed to fetch|networkerror|load failed/i.test(m) ? `${m}. The browser could not reach the server: check the URL, that the server allows cross-origin requests from this site, and (for local-server) that this device is on the same network.` : m });
     }
-  };
-  const loadModels = async () => {
-    setTest({ state: "busy", msg: "" });
-    try {
-      const list = await listModels(settings, settings.provider);
-      setModels(list);
-      if (list.length && !settings[prov.modelField]) setSettings({ [prov.modelField]: list[0] } as Partial<Settings>);
-      setTest({ state: "ok", msg: `${list.length} models available.` });
-    } catch (e) { setTest({ state: "bad", msg: e instanceof Error ? e.message : String(e) }); }
   };
   return (
     <>
@@ -81,16 +72,14 @@ function AiKey() {
             <input className={cn(input, "mt-1.5 font-mono")} type="password" autoComplete="off" value={keys[prov.id]} onChange={(e) => saveKey(e.target.value)} placeholder="Paste key" />
             <span className="mt-1 block text-[11.5px] text-faint">{prov.keyHint}</span>
           </label>
-          <label className="block text-[13px] text-mute">Model
-            <input className={cn(input, "mt-1.5 font-mono")} list="model-list" value={settings[prov.modelField]} onChange={(e) => setSettings({ [prov.modelField]: e.target.value.trim() } as Partial<Settings>)} placeholder={settings.provider === "local" ? "Load models to pick one" : ""} spellCheck={false} />
-            <datalist id="model-list">{models.map((m) => <option key={m} value={m} />)}</datalist>
+          <div className="block text-[13px] text-mute">Model
+            <ModelPicker key={prov.id} label="Model" provider={prov.id} className={cn(input, "mt-1.5 font-mono")} value={settings[prov.modelField]} onChange={(v) => setSettings({ [prov.modelField]: v } as Partial<Settings>)} placeholder={settings.provider === "local" ? "Open to pick one" : ""} />
             <span className="mt-1 block text-[11.5px] text-faint">Stronger models catch more bugs; fast ones are fine for hints.</span>
-          </label>
+          </div>
         </div>
         {insecureLocal && <p className="mt-4 rounded-xl border border-warn/30 bg-warn/10 p-3 text-[13px] leading-relaxed text-warn">This page is served over HTTPS, so the browser will block a plain <code>http://</code> address unless it is <code>localhost</code>. Use the server&apos;s HTTPS address (for Tailscale, the <code>https://…ts.net</code> name), or run this portal locally.</p>}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Button variant="primary" disabled={test.state === "busy"} onClick={runTest}>{test.state === "busy" ? <Spinner label="Working" /> : <><PlugZap size={15} />Test connection</>}</Button>
-          <Button disabled={test.state === "busy"} onClick={loadModels}><RefreshCw size={15} />Load available models</Button>
         </div>
         {test.msg && <p role="status" className={cn("mt-3 rounded-xl border p-3 text-[13px] leading-relaxed", test.state === "ok" ? "border-ok/30 bg-ok/10 text-ok" : "border-bad/30 bg-bad/10 text-bad")}>{test.msg}</p>}
     </>

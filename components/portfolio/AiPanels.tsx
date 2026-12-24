@@ -97,7 +97,7 @@ export function AddSourcePanel({ current, onApply }: { current: PortfolioContent
       const keys = existingKeys(current);
       const facts = r.candidates.map((cand, i) => ({ id: `src${i}`, section: cand.section, key: "", data: cand.data, source: "paste", status: "active", created: 0, updated: 0 }) as Fact);
       // only what's new: anything already in the portfolio (same title and place) is left out
-      const fresh = facts.filter((f) => { const it = itemFromFact(f); return it && ["experience", "project", "skill", "education", "certification"].includes(f.section) && !keys.has(keyOf(it.title, it.subtitle)); });
+      const fresh = facts.filter((f) => { const it = itemFromFact(f); return it && f.section !== "link" && !keys.has(keyOf(it.title, it.subtitle)); });
       setFound({ facts: fresh, known: facts.length - fresh.length, method: r.method === "ai" ? "with your AI key" : "with simple heading rules" });
       setPick(Object.fromEntries(fresh.map((f) => [f.id, true])));
     } catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
@@ -105,7 +105,7 @@ export function AddSourcePanel({ current, onApply }: { current: PortfolioContent
   };
   return (
     <div className="grid gap-3">
-      <p className="text-[12.5px] text-mute">Add from a resume (PDF or Word) or pasted text. Only things that aren&apos;t already in this portfolio are offered, and nothing existing is changed or removed. To add from your saved details instead, use “updates from your profile”.</p>
+      <p className="text-[12.5px] text-mute">Add from a resume (PDF or Word) or pasted text. Only things that aren&apos;t already in this portfolio are offered, and nothing existing is changed or removed. What your saved details could add is already under each section, as suggestions.</p>
       <input ref={file} type="file" accept=".pdf,.docx,.txt,.md" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void read({ kind: "resume", file: f }); e.target.value = ""; }} />
       <div className="flex gap-2"><Button disabled={busy} onClick={() => file.current?.click()}><FileUp size={14} />Upload a document</Button></div>
       <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder="…or paste text (a resume, a LinkedIn About, a project write-up)" className="rounded-lg border border-line bg-panel2 px-2.5 py-1.5 text-[13px]" />

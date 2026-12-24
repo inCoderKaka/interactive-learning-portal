@@ -6,7 +6,7 @@ import { defaultModel, providerReady, runTask } from "./interview/tasks";
 
 export type Provider = Settings["provider"];
 export type { Msg };
-export { getKeys, setKeys, type Keys };
+export { getKeys, setKeys, providerReady, type Keys };
 
 export function aiReady(s: Settings): boolean {
   return providerReady(s, s.provider);
@@ -17,7 +17,7 @@ export async function chat(s: Settings, system: string, messages: Msg[], opts: {
   return complete({ provider: s.provider, model: defaultModel(s, s.provider), system, messages, params: { temperature: 0.4, maxOutputTokens: opts.maxTokens ?? 2500 } }, s, opts.signal);
 }
 
-export const listModels = (s: Settings, provider: Provider) => listProviderModels(s, provider);
+export const listModels = (s: Settings, provider: Provider, filter?: "realtime") => listProviderModels(s, provider, filter);
 
 function parseJson<T>(text: string): T {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);

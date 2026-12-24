@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { RefreshCw, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { Button, cn } from "@/components/ui";
 import { useStore } from "@/lib/store";
 import type { Place } from "@/lib/sitemap";
-import { CAPABILITY_WHY, capabilities, listModels, type Capabilities, type GenParams } from "@/lib/interview/providers/llm";
+import { CAPABILITY_WHY, capabilities, type Capabilities, type GenParams } from "@/lib/interview/providers/llm";
 import { PRESETS, getAi, partsOf, presetFor, presetLabel, profileFor, providerReady, resolved, tasksIn, type AiSettings, type PresetId, type TaskId, type TaskProfile } from "@/lib/interview/tasks";
+import { ModelPicker } from "@/components/settings/ModelPicker";
 import { SectionPresets } from "./AiSections";
 import { BUCKETS, totalOf, type Bucket, type Budgets } from "@/lib/interview/core/usage";
 import { onSpend, resetMonth, spendThisMonth } from "@/lib/interview/meter";
@@ -116,12 +117,12 @@ export function AiBasics() {
   );
 }
 
+const TIERS = [{ id: "tier:strong", hint: "Your provider’s strong model" }, { id: "tier:small", hint: "Your provider’s fast, cheap model" }];
+
 /** Learn settings → Mock interview voice: how the interviewer speaks and listens */
 export function VoiceSettings() {
   const settings = useStore((x) => x.settings), setSettings = useStore((x) => x.setSettings), ai = getAi(settings), save = (p: Partial<AiSettings>) => setSettings({ ai: { ...ai, ...p } });
   const [voices, setVoices] = useState<string[]>([]);
-  const [rtModels, setRtModels] = useState<string[]>([]);
-  const [msg, setMsg] = useState("");
   const rtProv = ai.realtime.provider;
 
   useEffect(() => {
@@ -132,15 +133,6 @@ export function VoiceSettings() {
     return () => speechSynthesis.removeEventListener("voiceschanged", load);
   }, []);
 
-  const loadRt = async () => {
-    setMsg("");
-    try {
-      const list = await listModels(settings, ai.realtime.provider, "realtime");
-      setRtModels(list);
-      setMsg(`${list.length} realtime models available.`);
-    } catch (e) { setMsg(e instanceof Error ? e.message : String(e)); }
-  };
-
   return (
     <div className="space-y-5">
       <div className="grid gap-5 lg:grid-cols-2">
@@ -149,7 +141,7 @@ export function VoiceSettings() {
           <p className="text-[12px] leading-relaxed text-mute">Uses the AI key from Settings, so you do not need another account. Gemini Live or OpenAI Realtime run directly between this browser and the provider.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className={label}>Provider
-              <select className={cn(field, "mt-1")} value={rtProv} onChange={(e) => { setRtModels([]); save({ realtime: { ...ai.realtime, provider: e.target.value as "gemini" | "openai" } }); }}>
+              <select className={cn(field, "mt-1")} value={rtProv} onChange={(e) => { save({ realtime: { ...ai.realtime, provider: e.target.value as "gemini" | "openai" } }); }}>
                 <option value="gemini">Gemini Live{providerReady(settings, "gemini") ? "" : " (add a Gemini key in Settings)"}</option>
                 <option value="openai">OpenAI Realtime{providerReady(settings, "openai") ? "" : " (add an OpenAI key in Settings)"}</option>
               </select>
@@ -157,10 +149,9 @@ export function VoiceSettings() {
             <label className={label}>Voice
               <input className={cn(field, "mt-1 font-mono")} value={rtProv === "gemini" ? ai.realtime.geminiVoice : ai.realtime.openaiVoice} onChange={(e) => save({ realtime: { ...ai.realtime, [rtProv === "gemini" ? "geminiVoice" : "openaiVoice"]: e.target.value.trim() } })} placeholder={rtProv === "gemini" ? "Charon, Puck, Kore…" : "cedar, marin, alloy…"} />
             </label>
-            <label className={cn(label, "sm:col-span-2")}>Model
-              <input className={cn(field, "mt-1 font-mono")} list="rt-models" value={rtProv === "gemini" ? ai.realtime.geminiModel : ai.realtime.openaiModel} onChange={(e) => save({ realtime: { ...ai.realtime, [rtProv === "gemini" ? "geminiModel" : "openaiModel"]: e.target.value.trim() } })} />
-              <datalist id="rt-models">{rtModels.map((m) => <option key={m} value={m} />)}</datalist>
-            </label>
+            <div className={cn(label, "sm:col-span-2")}>Model
+              <ModelPicker key={rtProv} label="Realtime model" provider={rtProv} filter="realtime" className={cn(field, "mt-1 font-mono")} value={rtProv === "gemini" ? ai.realtime.geminiModel : ai.realtime.openaiModel} onChange={(v) => save({ realtime: { ...ai.realtime, [rtProv === "gemini" ? "geminiModel" : "openaiModel"]: v } })} />
+            </div>
             {rtProv === "openai" && (
               <label className={label}>Turn detection
                 <select className={cn(field, "mt-1")} value={ai.realtime.vad} onChange={(e) => save({ realtime: { ...ai.realtime, vad: e.target.value as "semantic" | "server" } })}>
@@ -170,8 +161,6 @@ export function VoiceSettings() {
               </label>
             )}
           </div>
-          <Button size="sm" onClick={loadRt}><RefreshCw size={13} />Load realtime models</Button>
-          {msg && <p className="text-[12px] text-mute">{msg}</p>}
         </div>
 
         <div className="space-y-3 rounded-xl border border-line bg-panel2 p-4">
@@ -263,10 +252,9 @@ export function AiParts({ place }: { place: Place }) {
                           {(["gemini", "claude", "openai", "local"] as const).map((pv) => <option key={pv} value={pv} disabled={!providerReady(settings, pv)}>{pv}{providerReady(settings, pv) ? "" : " (not set up)"}</option>)}
                         </select>
                       </label>
-                      <label className={cn(label, "sm:col-span-2")}>Model
-                        <input className={cn(field, "mt-1 font-mono")} list={`models-${t.id}`} value={eff.model} placeholder="your default model" onChange={(e) => setTask(t.id, { model: e.target.value.trim() })} />
-                        <datalist id={`models-${t.id}`}><option value="tier:small" /><option value="tier:strong" /></datalist>
-                      </label>
+                      <div className={cn(label, "sm:col-span-2")}>Model
+                        <ModelPicker label={`Model for ${t.label}`} provider={eff.provider || settings.provider} extra={TIERS} className={cn(field, "mt-1 font-mono")} value={eff.model} placeholder="your default model" onChange={(v) => setTask(t.id, { model: v })} />
+                      </div>
                       <label className={label}>Reasoning
                         <select className={cn(field, "mt-1")} disabled={!cap.reasoning} title={!cap.reasoning ? CAPABILITY_WHY.reasoning : undefined} value={p.reasoning ?? ""} onChange={(e) => setTask(t.id, { params: { reasoning: (e.target.value || undefined) as GenParams["reasoning"] } })}>
                           <option value="">model default</option><option value="off">off</option><option value="low">low</option><option value="medium">medium</option><option value="high">high</option>

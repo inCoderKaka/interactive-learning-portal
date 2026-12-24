@@ -6,7 +6,7 @@ import { closeIn, drawClimb, stopsOf } from "@/lib/portfolio/climb";
 import type { PortfolioContent } from "@/lib/portfolio/model";
 import { personOf } from "@/lib/portfolio/person";
 import { SortSections, useEdit } from "../Editable";
-import { Body, Headline, longest, Name, Pitch, Row, SecTitle, sectionsOf, Socials, Stats, useAnchor } from "../Pieces";
+import { Body, Headline, longest, Name, Pitch, Row, Scene, SecTitle, sectionsOf, Socials, Stats, useAnchor } from "../Pieces";
 import "./journey.css";
 
 export default function Journey({ c, footer, still, dark, thumb }: { c: PortfolioContent; footer?: ReactNode; still?: boolean; dark: boolean; thumb?: boolean }) {
@@ -25,7 +25,7 @@ export default function Journey({ c, footer, still, dark, thumb }: { c: Portfoli
   }, [key, look, dark, still, e, c.theme.accent]);
   return (
     <div className="jr" ref={root} data-editing={e ? "" : undefined}>
-      {!e && <div className="jr-view" aria-hidden><canvas ref={canvas} /></div>}
+      {!e && <div className="jr-view" aria-hidden><canvas ref={canvas} /><Scene over /></div>}
       <div className="jr-text">
         <header className="jr-hero"><h1 style={{ "--n": longest(c.name) } as CSSProperties}><Name c={c} /></h1><Headline c={c} /><Pitch c={c} /><Socials c={c} />
           {!e && !thumb && secs.length > 0 && <nav aria-label="Stops on the way"><p>The way up</p><ol>{secs.map((s) => <li key={s.id}><a href={`#${a(s.id)}`}>{s.title}</a></li>)}{end && <li><a href={`#${a("top")}`}>Contact</a></li>}</ol></nav>}</header>

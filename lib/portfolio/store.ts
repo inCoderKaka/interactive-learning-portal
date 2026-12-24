@@ -9,6 +9,7 @@ import { useDocs, useVersions, versionsOf, type Doc, type DocVersion } from "@/l
 import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
 import { newId } from "@/lib/career/types";
+import type { IdeaStore } from "./ideas";
 import { normalize, type PortfolioContent } from "./model";
 import { handleProblem, HANDLE_LIMIT, normalizeHandle } from "./handle";
 
@@ -22,9 +23,9 @@ export const pVersionsOf = (all: Record<string, DocVersion>, id: string) => vers
 const writeDoc = (d: PDoc) => useDocs.getState().write([d as unknown as Doc]);
 const writeVersion = (v: PVersion) => useVersions.getState().write([v as unknown as DocVersion]);
 
-export function createPortfolio(content: PortfolioContent, o: { title: string; role?: "base" | "variant"; parentId?: string; basedOn?: string; target?: string }): PDoc {
+export function createPortfolio(content: PortfolioContent, o: { title: string; role?: "base" | "variant"; parentId?: string; basedOn?: string; target?: string; ideas?: IdeaStore }): PDoc {
   const now = Date.now();
-  const d: PDoc = { id: newId(), kind: "portfolio", role: o.role ?? "base", parentId: o.parentId, basedOn: o.basedOn, title: o.title, target: o.target, draft: normalize(content), draftAt: now, created: now, updated: now };
+  const d: PDoc = { id: newId(), kind: "portfolio", role: o.role ?? "base", parentId: o.parentId, basedOn: o.basedOn, title: o.title, target: o.target, ideas: o.ideas, draft: normalize(content), draftAt: now, created: now, updated: now };
   writeDoc(d);
   saveVersion(d, "seed", o.role === "variant" ? "Variant created" : "First version");
   return d;
@@ -49,6 +50,15 @@ export function saveVersion(d: PDoc, cause: DocVersion["cause"] = "manual", labe
   return v;
 }
 
+/** The first look chosen for a new portfolio is part of its first version, so it doesn't start out with "unsaved changes". */
+export function settleFirst(d: PDoc, content: PortfolioContent) {
+  const first = pVersionsOf(useVersions.getState().rows, d.id), now = Date.now(), draft = structuredClone(normalize(content));
+  if (first.length !== 1 || first[0].cause !== "seed") { setDraft(d, content); return; }
+  writeVersion({ ...first[0], content: draft, updated: now });
+  writeDoc({ ...d, draft, draftAt: now, versionedAt: now, activeVersion: first[0].id, updated: now });
+}
+export function setIdeas(id: string, ideas: IdeaStore) { const d = asP(useDocs.getState().rows[id]); if (d) writeDoc({ ...d, ideas, updated: Date.now() }); }
+
 /** Restore: the draft becomes that version, and links show it again. No new version row (personal-assistant ADR 0019). */
 export function restoreVersion(d: PDoc, v: PVersion): PDoc {
   const now = Date.now();
@@ -68,7 +78,14 @@ export async function deleteVersion(d: PDoc, v: PVersion) {
 export function freezeVersion(v: PVersion, note: string) { if (!v.frozen) writeVersion({ ...v, frozen: { at: Date.now(), note }, updated: Date.now() }); }
 
 export function renamePortfolio(d: PDoc, title: string) { writeDoc({ ...d, title: title.trim() || d.title, updated: Date.now() }); }
+/** Deleting hides it and stops its links at once; the row stays, so Undo brings everything back as it was. */
 export function deletePortfolio(d: PDoc) { writeDoc({ ...d, deleted: Date.now(), updated: Date.now() }); }
+export function undeletePortfolio(id: string) { const d = asP(useDocs.getState().rows[id]); if (d) { const back = { ...d, updated: Date.now() }; delete back.deleted; writeDoc(back); } }
+/** A separate copy: what the original shows in its editor now, with its own versions and no links. */
+export function duplicatePortfolio(d: PDoc): PDoc { const n = createPortfolio(structuredClone(d.draft), { title: freeTitle(`${d.title} copy`), target: d.target, ideas: d.ideas && structuredClone(d.ideas) }); return n; }
+/** A name no other portfolio has: "Portfolio 7", "Portfolio 6 copy 2". */
+export function freeTitle(want: string): string { const taken = new Set(portfoliosOf(useDocs.getState().rows).map((d) => d.title.toLowerCase())); let t = want; for (let n = 2; taken.has(t.toLowerCase()); n++) t = `${want} ${n}`; return t; }
+export function nextTitle(): string { const all = portfoliosOf(useDocs.getState().rows); return all.length ? `Portfolio ${Math.max(all.length, ...all.map((d) => Number(d.title.match(/^Portfolio (\d+)$/)?.[1] ?? 0))) + 1}` : "My portfolio"; }
 export function setLinksOff(d: PDoc, off: boolean) { writeDoc({ ...d, linksOff: off, updated: Date.now() }); }
 
 /** A variant starts as a copy of the base's published version and remembers it, for "bring in base updates". */

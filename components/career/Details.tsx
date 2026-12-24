@@ -3,7 +3,12 @@
 // Imports open in the drawer; edits supersede (history is kept); removing keeps a tombstone so it syncs.
 
 import { useMemo, useState } from "react";
-import { BookUser, Clipboard, FileArchive, FileText, FolderGit2, Globe, IdCard, Pencil, Plus, Trash2, Undo2, Upload, X } from "lucide-react";
+import Link from "next/link";
+import { aiReady } from "@/lib/ai";
+import { suggestBasic, type BasicAsk } from "@/lib/career/ai";
+import { toast } from "@/lib/career/apply/actions";
+import { useStore } from "@/lib/store";
+import { BookUser, Clipboard, FileArchive, FileText, FolderGit2, Globe, IdCard, Loader2, Pencil, Plus, Sparkles, Trash2, Undo2, Upload, X } from "lucide-react";
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { careerConfig, SALARY_LABEL, type ImportSource } from "@/lib/career/config";
 import { addFact, editFact, removeFact, undoImport } from "@/lib/career/merge";
@@ -16,6 +21,7 @@ import { APPLY_HINT, APPLY_LABEL, BASIC_LABEL, dateRange, emptyData, titleOf, ty
 import { APPLY_FIELDS, BASIC_FIELDS, SECTION_LABEL, SOURCE_LABEL, type Fact, type FieldData, type SectionData } from "@/lib/career/types";
 import { SOURCE_UI } from "@/lib/career/import/run";
 import { Button, cn } from "@/components/ui";
+import { SureButton } from "@/components/portfolio/Menu";
 import { openDrawer } from "./Drawer";
 import { FactForm, inputClass } from "./FactForm";
 import { ImportFlow } from "./ImportFlow";
@@ -40,7 +46,7 @@ export function Details() {
   const anything = useMemo(() => Object.values(facts).some((f) => f.status === "active"), [facts]);
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
       <section aria-label="Import" className="grid gap-3">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
@@ -65,10 +71,8 @@ export function Details() {
             {imports.slice(0, 6).map((g) => (
               <span key={g.ref} className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-[12px] text-mute">
                 <Upload size={12} />{g.label} · {g.active} item{g.active === 1 ? "" : "s"} · {ago(g.at)}
-                <button title="Undo this import: removes what it added and brings back what it replaced" className="inline-flex items-center gap-1 text-faint hover:text-text"
-                  onClick={() => { if (confirm(g.ref.startsWith("tidy:") ? "Undo this tidy? Everything it combined comes back as it was." : `Undo the import from ${g.label}? It removes the ${g.active} item(s) it added and brings back anything it replaced.`)) write((g.ref.startsWith("tidy:") ? undoTidy : undoImport)(Object.values(facts), g.ref)); }}>
-                  <Undo2 size={12} />Undo
-                </button>
+                <SureButton icon={<Undo2 size={12} />} sure={g.ref.startsWith("tidy:") ? "Press again to split them back up" : `Press again to take out ${g.active} item${g.active === 1 ? "" : "s"}`} className="inline-flex items-center gap-1 rounded-md px-1 text-faint hover:text-text"
+                  onClick={() => write((g.ref.startsWith("tidy:") ? undoTidy : undoImport)(Object.values(facts), g.ref))}>Undo</SureButton>
               </span>
             ))}
           </div>
@@ -113,6 +117,22 @@ function SectionHead({ title, sub, onAdd, count }: { title: string; sub?: string
   );
 }
 
+const BETTER: Record<BasicAsk, string> = { headline: "headline", summary: "summary", openTo: "line" };
+/** "Suggest a better one" beside a field: three versions from your own details, and you choose. */
+function Better({ field, current, onUse }: { field: BasicAsk; current: string; onUse: (v: string) => void }) {
+  const settings = useStore((s) => s.settings), [list, setList] = useState<string[] | null>(null), [busy, setBusy] = useState(false), [err, setErr] = useState(""), ready = aiReady(settings);
+  const ask = async () => { setErr(""); if (!ready) { setErr("no-key"); return; } setBusy(true); try { setList(await suggestBasic(settings, field, Object.values(useFacts.getState().facts))); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
+  return (
+    <>
+      <button type="button" onClick={() => void ask()} disabled={busy} className="ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-medium text-accent hover:bg-accent/10 disabled:opacity-70">{busy ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}{busy ? "Writing…" : list ? "Try again" : current ? `Suggest a better ${BETTER[field]}` : `Suggest a ${BETTER[field]}`}</button>
+      {(list || err) && <div className="order-last basis-full" role="status">
+        {err && <p className="text-[12.5px] text-mute">{err === "no-key" ? <>This needs an AI key. <Link href="/settings#ai" className="font-medium text-accent hover:underline">Add one in Settings</Link></> : err}</p>}
+        {list && <ul className="mt-1 divide-y divide-line rounded-xl border border-line bg-panel2 px-3">{list.map((v) => <li key={v} className="flex items-start gap-3 py-2.5"><span className="min-w-0 flex-1 text-[13.5px] leading-relaxed text-text">{v}</span><Button size="sm" onClick={() => { setList(null); onUse(v); }}>Use</Button></li>)}<li className="py-1.5 text-right"><button type="button" onClick={() => setList(null)} className="text-[12px] text-mute hover:text-text">Keep mine</button></li></ul>}
+      </div>}
+    </>
+  );
+}
+
 /** Basics and apply facts: one fact per field, edited in place. */
 function FieldCard({ section, fields, labels, title, sub }: { section: "basics" | "apply"; fields: readonly string[]; labels: Record<string, string>; title: string; sub?: string }) {
   const cfg = useCareerConfig();
@@ -129,17 +149,17 @@ function FieldCard({ section, fields, labels, title, sub }: { section: "basics" 
   return (
     <section>
       <SectionHead title={title} sub={sub} />
-      <div className="card grid gap-x-5 gap-y-3 p-4 sm:grid-cols-2">
+      <div className="card grid grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-3 p-4 sm:grid-cols-2">
         {fields.map((field) => {
           const f = byField.get(field), long = field === "summary";
           const unit = section === "apply" && /Ctc$/.test(field) ? SALARY_LABEL[cfg.salaryUnit] : "";
           return (
-            <label key={`${field}:${f?.id ?? "none"}`} className={cn("grid gap-1 text-[12.5px] text-mute", long && "sm:col-span-2")}>
-              <span className="flex items-center gap-2">{labels[field] ?? field}{unit && <span className="text-faint">({unit})</span>}{f && <Tag f={f} />}</span>
+            <div key={`${field}:${f?.id ?? "none"}`} className={cn("grid content-start gap-1 text-[12.5px] text-mute", long && "sm:col-span-2")}>
+              <span className="flex min-h-6 flex-wrap items-center gap-2"><label htmlFor={`d-${field}`}>{labels[field] ?? field}</label>{unit && <span className="text-faint">({unit})</span>}{f && <Tag f={f} />}{field in BETTER && <Better field={field as BasicAsk} current={f ? (f.data as FieldData).value : ""} onUse={(v) => { const was = f ? (f.data as FieldData).value : ""; save(field, v); toast(`Changed your ${(labels[field] ?? field).toLowerCase()}`, () => { const cur = Object.values(useFacts.getState().facts).find((x) => x.status === "active" && x.section === "basics" && (x.data as FieldData).field === field); if (cur) write(was ? editFact(cur, { field, value: was } as never) : [removeFact(cur)]); }); }} />}</span>
               {long
-                ? <textarea rows={3} className={inputClass} defaultValue={f ? (f.data as FieldData).value : ""} onBlur={(e) => save(field, e.target.value)} />
-                : <input className={inputClass} placeholder={section === "apply" ? APPLY_HINT[field] : undefined} defaultValue={f ? (f.data as FieldData).value : ""} onBlur={(e) => save(field, e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} />}
-            </label>
+                ? <textarea id={`d-${field}`} rows={5} className={inputClass} defaultValue={f ? (f.data as FieldData).value : ""} onBlur={(e) => save(field, e.target.value)} />
+                : <input id={`d-${field}`} className={inputClass} placeholder={section === "apply" ? APPLY_HINT[field] : undefined} defaultValue={f ? (f.data as FieldData).value : ""} onBlur={(e) => save(field, e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} />}
+            </div>
           );
         })}
       </div>

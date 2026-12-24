@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import type { PortfolioContent } from "@/lib/portfolio/model";
 import { sky, type Globe } from "@/lib/portfolio/planets";
 import { SortSections, useEdit } from "../Editable";
-import { Body, Headline, longest, Name, Pitch, SecTitle, sectionsOf, Socials, Stats, useAnchor, visible } from "../Pieces";
+import { Body, Headline, longest, Name, Pitch, Points, Scene, SecTitle, sectionsOf, Socials, Stats, useAnchor, visible } from "../Pieces";
 import "./planets.css";
 
 const MOST = 8, hash = (s: string) => { let h = 7; for (const x of s) h = (h * 31 + x.charCodeAt(0)) >>> 0; return (h % 9973) / 9973; };
@@ -41,13 +41,13 @@ export default function Planets({ c, footer, still, dark, thumb }: { c: Portfoli
   return (
     <div className="pl" data-editing={e ? "" : undefined}>
       <header className="pl-sky" ref={box} data-picked={it ? "" : undefined} data-flat={flat || e ? "" : undefined} onKeyDown={(x) => { if (it && x.key === "Escape") { const was = pick!; go(null); setTimeout(() => box.current?.querySelectorAll<HTMLElement>(".pl-spot")[was]?.focus(), 40); /* once the planets can be used again */ } if (it && x.key === "ArrowRight") next(1); if (it && x.key === "ArrowLeft") next(-1); }}>
-        {!e && <canvas key={`${key}${dark}${accent}`} ref={canvas} aria-hidden />}
+        {!e && <canvas key={`${key}${dark}${accent}`} ref={canvas} aria-hidden />}{!e && <Scene over />}
         <div className="pl-name" inert={!!it}><h1 style={{ "--n": longest(c.name) } as CSSProperties}><Name c={c} /></h1><Headline c={c} /><Pitch c={c} /><Socials c={c} />{e && <Stats c={c} />}</div>
         {!e && items.length > 0 && <ul className="pl-spots" aria-label={home!.title}>{items.map((x, i) => <li key={x.id}><button type="button" className="pl-spot" style={{ "--c": css(looks[i].colour) } as CSSProperties} aria-expanded={pick === i} inert={!!it} tabIndex={thumb ? -1 : 0} onPointerEnter={() => { hold.current = true; }} onPointerLeave={() => { hold.current = false; }} onFocus={() => { hold.current = true; }} onBlur={() => { hold.current = false; }} onClick={() => go(i)}><i /><span>{x.title}</span></button></li>)}</ul>}
-        {it && <article className="pl-card" key={it.id}><button type="button" className="pl-back" onClick={() => go(null)}>← Back to the sky</button><h2 tabIndex={-1}>{it.title}</h2>{it.subtitle && <p>{it.subtitle}</p>}{it.value && <p className="pl-value">{it.value}</p>}{it.description && <p>{it.description}</p>}{it.bullets.length > 0 && <ul>{it.bullets.slice(0, 5).map((b) => <li key={b}>{b}</li>)}</ul>}{it.tags.length > 0 && <p className="pf-muted">Made of {it.tags.join(", ")}</p>}<div className="pl-row">{it.url && <a href={it.url} target="_blank" rel="noreferrer" className="pl-go">Visit {it.title}</a>}{items.length > 1 && <button type="button" className="pl-on" onClick={() => next(1)}>Next planet</button>}</div></article>}
+        {it && <article className="pl-card" key={it.id}><button type="button" className="pl-back" onClick={() => go(null)}>← Back to the sky</button><h2 tabIndex={-1}>{it.title}</h2>{it.subtitle && <p>{it.subtitle}</p>}{it.value && <p className="pl-value">{it.value}</p>}{it.description && <p>{it.description}</p>}<Points it={it} lead={3} />{it.tags.length > 0 && <p className="pf-muted">Made of {it.tags.join(", ")}</p>}<div className="pl-row">{it.url && <a href={it.url} target="_blank" rel="noreferrer" className="pl-go">Visit {it.title}</a>}{items.length > 1 && <button type="button" className="pl-on" onClick={() => next(1)}>Next planet</button>}</div></article>}
       </header>
       {home && !e && <section className="pl-print"><h2>{home.title}</h2><Body s={home} /></section>}
-      <main className="pl-ground"><i className="pl-edge" aria-hidden />
+      <main className="pl-ground"><Scene /><i className="pl-edge" aria-hidden />
         <div className="pl-in">{!e && <Stats c={c} />}<SortSections ids={rest.map((s) => s.id)}>{rest.map((s) => <section key={s.id} id={a(s.id)} className={s.hidden ? "pf-ed-hidden" : undefined}><SecTitle s={s} as="h2" className="pl-h" /><div><Body s={s === home && !e ? { ...s, items: s.items.filter((x) => !items.includes(x)), subsections: s.subsections.map((g) => ({ ...g, items: g.items.filter((x) => !items.includes(x)) })) } : s} /></div></section>)}</SortSections>
           {!e && (c.email || c.socials.length > 0) && <section className="pl-call"><h2 className="pl-h">Make contact</h2><div>{c.email && <a className="pl-mail" href={`mailto:${c.email}`}>{c.email}</a>}<Socials c={{ ...c, email: undefined }} /></div></section>}{footer}</div>
       </main>

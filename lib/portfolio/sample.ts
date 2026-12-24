@@ -30,6 +30,10 @@ export const SAMPLE: PortfolioContent = {
       { id: "sk1", kind: "custom", title: "Languages", subsections: [], items: [{ id: "s1", kind: "skill", title: "Go", level: "expert", tags: [], bullets: [] }, { id: "s2", kind: "skill", title: "Java", level: "advanced", tags: [], bullets: [] }, { id: "s3", kind: "skill", title: "Python", level: "intermediate", tags: [], bullets: [] }, { id: "s4", kind: "skill", title: "SQL", level: "advanced", tags: [], bullets: [] }] },
       { id: "sk2", kind: "custom", title: "Systems", subsections: [], items: [{ id: "s5", kind: "skill", title: "Distributed Systems", level: "advanced", tags: [], bullets: [] }, { id: "s6", kind: "skill", title: "Data Structures and Algorithms", level: "advanced", tags: [], bullets: [] }, { id: "s7", kind: "skill", title: "Kafka", level: "advanced", tags: [], bullets: [] }, { id: "s8", kind: "skill", title: "PostgreSQL", level: "advanced", tags: [], bullets: [] }, { id: "s9", kind: "skill", title: "Kubernetes", level: "intermediate", tags: [], bullets: [] }] },
     ] },
+    { id: "ach", kind: "achievements", title: "Achievements", subsections: [], items: [
+      { id: "h1", kind: "achievement", title: "1st of 120 teams, FinHack India", subtitle: "Payments track", end: "2022", description: "Built a working dispute tracker in 36 hours.", tags: [], bullets: [] },
+      { id: "h2", kind: "achievement", title: "Engineer of the year", subtitle: "Razorpay", end: "2023", tags: [], bullets: [] },
+    ] },
     { id: "edu", kind: "education", title: "Education", subsections: [], items: [{ id: "d1", kind: "education", title: "B.Tech, Computer Science", subtitle: "NIT Trichy", start: "2014", end: "2018", tags: [], bullets: [] }] },
     { id: "cert", kind: "certifications", title: "Certifications", subsections: [], items: [{ id: "c1", kind: "certification", title: "Certified Kubernetes Application Developer", subtitle: "CNCF", end: "2023", tags: [], bullets: [] }] },
   ],

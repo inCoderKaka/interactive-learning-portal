@@ -8,6 +8,7 @@ import { createSynced } from "./synced";
 import type { ResumeContent } from "./resume/model";
 import { resumeLines } from "./resume/diff";
 import { newId } from "./types";
+import type { IdeaStore } from "@/lib/portfolio/ideas";
 
 /** An uploaded resume file (req7): the file itself lives in lib/career/resume/files.ts; its text is kept for keywords. */
 export interface UploadMeta { fileId: string; name: string; type: string; size: number; text: string; at: number }
@@ -27,6 +28,7 @@ export interface Doc<C = ResumeContent> {
   draftAt: number;           // when the draft last changed
   versionedAt?: number;      // draftAt of the last snapshot (draftAt > versionedAt ⇒ unsaved burst)
   activeVersion?: string;    // portfolios: the published version share links show (Save sets it; restore re-points it)
+  ideas?: IdeaStore;         // portfolios: the AI's suggestions and which ones were dismissed (never in the public content)
   linksOff?: boolean;        // portfolios: every share link of this document switched off at once
   created: number;
   updated: number;

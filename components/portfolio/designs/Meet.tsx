@@ -8,7 +8,7 @@ import { personOf } from "@/lib/portfolio/person";
 import { hasSpeech, speak, type Speaking } from "@/lib/reader/voice";
 import { SortSections, useEdit } from "../Editable";
 import { Person } from "../Person";
-import { Body, Cover, Headline, longest, Name, Pitch, SecTitle, sectionsOf, Socials, Stats, useAnchor, visible } from "../Pieces";
+import { Body, Cover, Headline, longest, Name, Pitch, Points, Scene, sectionsOf, SecTitle, Socials, Stats, useAnchor, visible } from "../Pieces";
 import "./meet.css";
 
 /** the words in a speech bubble; the one being said is marked */
@@ -37,19 +37,19 @@ export default function Meet({ c, footer, still }: { c: PortfolioContent; footer
   const bubble = (id: string, text: string, big?: boolean) => { const on = saying?.id === id; return <button type="button" className={`mt-says${big ? " mt-loud" : ""}`} onClick={() => say(id, text)} aria-label={`${text} ${on ? "Stop" : "Hear it"}`}><span><Words text={text} at={on ? saying.at : null} /></span><small aria-hidden>{on ? "Stop" : "Hear it"}</small></button>; };
   return (
     <div className="mt" ref={root}>
-      <header className="mt-hero">
+      <header className="mt-hero"><Scene dark />
         <div className="mt-name"><h1 style={{ "--n": longest(c.name) } as CSSProperties}><Name c={c} /></h1><Headline c={c} />{e ? <Pitch c={c} /> : null}<Socials c={c} /><Stats c={c} /></div>
         <div className="mt-scene"><Desk /><div className="mt-me mt-look"><Person look={me} accent="var(--shirt)" wave={!saying} talk={saying?.id === "hello"} /></div>{bubble("hello", greet, true)}</div>
       </header>
       <SortSections ids={secs.map((s) => s.id)}>
         {secs.map((s, i) => { const line = lineFor(s); return (
-          <section key={s.id} id={a(s.id)} className={`mt-band${s.hidden ? " pf-ed-hidden" : ""}`} data-tone={TONES[i % TONES.length]} data-flip={i % 2 ? "" : undefined} style={{ "--i": i } as CSSProperties}>
+          <section key={s.id} id={a(s.id)} className={`mt-band${s.hidden ? " pf-ed-hidden" : ""}`} data-tone={TONES[i % TONES.length]} data-flip={i % 2 ? "" : undefined} style={{ "--i": i } as CSSProperties}><Scene />
             <div className="mt-in"><div className="mt-side"><SecTitle s={s} as="h2" className="mt-h" /><div className="mt-tell"><span className="mt-bust mt-look" aria-hidden><Person look={me} accent="var(--shirt)" talk={saying?.id === s.id} /></span>{bubble(s.id, line)}</div></div>
-              <div className="mt-body">{s.kind === "projects" && !e ? <div className="mt-made">{visible(s.items).map((it) => <article key={it.id}>{it.image && <Cover it={it} accent={c.theme.accent} />}<h3>{it.url ? <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">{it.title}<span className="pf-arrow" aria-hidden>↗</span></a> : it.title}</h3>{it.value && <b>{it.value}</b>}{it.description && <p>{it.description}</p>}{it.tags.length > 0 && <small>{it.tags.join(", ")}</small>}</article>)}{visible(s.subsections).map((g) => <div key={g.id} className="mt-wide"><h3>{g.title}</h3><Body s={g} /></div>)}</div> : <Body s={s} />}</div></div>
+              <div className="mt-body">{s.kind === "projects" && !e ? <div className="mt-made">{visible(s.items).map((it) => <article key={it.id}>{it.image && <Cover it={it} accent={c.theme.accent} />}<h3>{it.url ? <a href={it.url} target="_blank" rel="noreferrer" className="pf-link">{it.title}<span className="pf-arrow" aria-hidden>↗</span></a> : it.title}</h3>{it.value && <b>{it.value}</b>}{it.description && <p>{it.description}</p>}<Points it={it} lead={2} />{it.tags.length > 0 && <small>{it.tags.join(", ")}</small>}</article>)}{visible(s.subsections).map((g) => <div key={g.id} className="mt-wide"><h3>{g.title}</h3><Body s={g} /></div>)}</div> : <Body s={s} />}</div></div>
           </section>
         ); })}
       </SortSections>
-      {!e && <footer className="mt-bye"><div className="mt-in"><div><h2>{c.email || c.socials.length ? "Nice to meet you. Say hello back?" : `That’s ${firstName(c)}.`}</h2>{c.email && <a className="mt-mail" href={`mailto:${c.email}`}>{c.email}</a>}<Socials c={{ ...c, email: undefined }} />{footer}</div><div className="mt-last mt-look" aria-hidden><Person look={me} accent="var(--shirt)" wave /></div></div></footer>}
+      {!e && <footer className="mt-bye"><Scene dark /><div className="mt-in"><div><h2>{c.email || c.socials.length ? "Nice to meet you. Say hello back?" : `That’s ${firstName(c)}.`}</h2>{c.email && <a className="mt-mail" href={`mailto:${c.email}`}>{c.email}</a>}<Socials c={{ ...c, email: undefined }} />{footer}</div><div className="mt-last mt-look" aria-hidden><Person look={me} accent="var(--shirt)" wave /></div></div></footer>}
     </div>
   );
 }

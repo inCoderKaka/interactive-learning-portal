@@ -22,7 +22,7 @@ export type Op =
 export interface Proposal { reply: string; ops: Op[]; next: PortfolioContent; deletes: string[]; warnings: string[] }
 export interface ChatTurn { role: "user" | "assistant"; text: string }
 
-const KINDS: SectionKind[] = ["about", "experience", "projects", "skills", "education", "certifications", "links", "custom"];
+const KINDS: SectionKind[] = ["about", "experience", "projects", "skills", "education", "certifications", "achievements", "publications", "links", "custom"];
 
 function json<T>(text: string): T {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
