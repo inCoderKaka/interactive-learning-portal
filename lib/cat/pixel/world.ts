@@ -43,16 +43,18 @@ export interface World {
 export const PAW = 25;
 /** [E] What a house cat clears without a run-up at 1.25 cm a pixel: 1.9 m onto its feet, and up to 2.4 m if it catches the
  *  edge with its forepaws and pulls itself up. Across, about two body lengths; down, 3 m by choice. */
-export const REACH = { up: 150, grab: 192, across: 130, down: 250, level: 28, climb: 480 } as const;
+export const REACH = { up: 150, grab: 192, across: 130, down: 250, level: 28, climb: 1000, foot: 176 } as const;
+/** [E] On a tall screen everything is further up: there it jumps up to 1.4 times as high. */
+export const spring = (height: number) => Math.min(1.4, Math.max(1, height / 560));
 
 /** The stretch of a place the middle of the cat can be on. A place too small to walk on is a single spot. */
 export function room(p: Place): [number, number] { const m = (p.x0 + p.x1) / 2; return [Math.min(p.x0 + PAW, m), Math.max(p.x1 - PAW, m)]; }
 
 export type Way = "up" | "grab" | "climb" | "across" | "down";
 /** How to get from a stretch of ground [lo, hi] at height `y` onto a place, if at all. */
-export function way(lo: number, hi: number, y: number, p: Place, g = 1): Way | null {
+export function way(lo: number, hi: number, y: number, p: Place, g = 1, s = 1): Way | null {
   const [a, b] = room(p), gap = Math.max(0, a - hi, lo - b), dy = p.y - y, k = 1 / g;
-  if (dy > REACH.level) return gap > 70 * k ? null : dy <= REACH.up * k ? "up" : dy <= REACH.grab && gap < 40 ? "grab" : p.foot !== undefined && dy <= REACH.climb && gap < 40 && p.foot - y < 160 ? "climb" : null;
+  if (dy > REACH.level) return gap > 70 * k ? null : dy <= REACH.up * k * s ? "up" : dy <= REACH.grab * s && gap < 40 ? "grab" : p.foot !== undefined && dy <= REACH.climb && gap < 40 && p.foot - y < REACH.foot * s ? "climb" : null;
   if (dy >= -REACH.level) return gap <= REACH.across * k ? "across" : null;
   return dy >= -REACH.down * k && gap <= 110 * k ? "down" : null;
 }

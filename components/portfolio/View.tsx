@@ -201,7 +201,7 @@ export function PortfolioView({ content: c, layout, mode, embedded, showToggle, 
         </div>
       )}
       {/* the cat walks along the bottom of the window on the full page (not in the editor, thumbnails or the gallery) */}
-      {!embedded && !thumb && motion && <PortfolioCat cat={c.theme.cat} dark={m === "dark"} />}
+      {!embedded && !thumb && motion && <PortfolioCat key={c.theme.layout} cat={c.theme.cat} dark={m === "dark"} />}
       <Ambience kind={!edit && SCENIC.has(lay) ? "none" : amb} dark={m === "dark"} accent={c.theme.accent || DEFAULT_ACCENT} embedded={embedded} motion={motion} parallax={c.theme.parallax} />
       <AmbCtx.Provider value={scene}><div className="pf-c">
       {empty ? (

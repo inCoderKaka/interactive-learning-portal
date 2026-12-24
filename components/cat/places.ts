@@ -25,6 +25,8 @@ function drawn(el: Element): boolean {
   const s = getComputedStyle(el);
   return (parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== "none" && !clear(s.borderTopColor)) || !clear(s.backgroundColor) || s.backgroundImage !== "none";
 }
+/** A front to hold on to, and not just a line. */
+const filled = (el: Element) => { const s = getComputedStyle(el); return !clear(s.backgroundColor) || s.backgroundImage !== "none"; };
 /** The same, with a front that claws hold on. */
 const face = (el: Element): Edge | null => { const r = el.getBoundingClientRect(); return r.width && r.height ? { left: r.left, right: r.right, top: r.top, foot: r.bottom } : null; };
 const box = (el: Element): Edge | null => { const r = el.getBoundingClientRect(); return r.width && r.height ? { left: r.left, right: r.right, top: r.top } : null; };
@@ -79,7 +81,7 @@ export function pageWorld(stage: HTMLElement, size: number): World & { free(): v
         put(".mt-desk .d-top", "shelf"); put(".mt-desk .d-shell", "shelf", box, (el) => el.getBoundingClientRect().height > 60); put(".mt-says", "ledge", box, both); put(".mt-made > article", "tile", face, both); break;
       case "room": { const el = root.querySelector(".rm-stage"); if (el && !el.hasAttribute("data-busy")) for (const g of ledges.get(el) ?? []) o.push({ el, kind: "shelf", sub: g.name, edge: () => { const r = el.getBoundingClientRect(), now = ledges.get(el)?.find((x) => x.name === g.name); return now && r.width ? { left: r.left + now.x0, right: r.left + now.x1, top: r.top + now.y } : null; } }); break; }
     }
-    put(".pf-card", "tile", face, both); put("section, .pf-stats, .pf-cover, .pf-skill, footer, .pl-call", "ledge", box, (el) => !el.matches(".pf-card .pf-cover") && both(el));
+    put(".pf-card", "tile", face, both); put("section, .pf-stats, .pf-cover, .pf-skill, footer, .pl-call", "ledge", (el) => (filled(el) ? face(el) : box(el)), (el) => !el.matches(".pf-card .pf-cover") && both(el));
     // in the plain designs even a small heading or a number will do; on the computer they're inside windows
     if (layout !== "computer") put("h1, h2, h3, .pf-stat b, .pf-label, .pf-ed-title, .fd-big > span, .dr-title", "letters", box, (el) => (PLAIN.has(layout) || parseFloat(getComputedStyle(el).fontSize) > 24 * size) && seen(el));
     return o;
