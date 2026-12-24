@@ -17,7 +17,8 @@ test("the sheet: every sequence points at real drawings inside the atlas, with a
     for (const s of a.s) assert.ok(SPRITES[s], `${name} ${s}`);
     for (const m of a.ms) assert.ok(m > 0, name);
   }
-  for (const [x, y, w, h, , oy] of SPRITES) { assert.ok(x >= 0 && y >= 0 && x + w <= ATLAS.w && y + h <= ATLAS.h); assert.ok(oy + h <= 3, "nothing hangs below the floor"); }
+  for (const [x, y, w, h, , oy] of SPRITES) { assert.ok(x >= 0 && y >= 0 && x + w <= ATLAS.w && y + h <= ATLAS.h); assert.ok(oy + h <= 5, "nothing hangs far below its ground"); }
+  for (const [name, a] of Object.entries(SHEET.anims)) if (name !== "pitch") a.s.forEach((s, i) => assert.ok(SPRITES[s][5] + SPRITES[s][3] - (a.up?.[i] ?? 0) <= 4, `${name} ${i}: drawn into the ground`));
   for (const s of [...SHEET.lids, ...SHEET.ears.lie.flat(), ...SHEET.ears.sleep.flat(), ...Object.values(SHEET.heads.sit).flat(), ...Object.values(SHEET.heads.stand).flat(), ...SHEET.sit.body]) assert.ok(SPRITES[s]);
   for (const k of Object.keys(JOIN)) assert.ok(k in SHEET.anims, k);
 });

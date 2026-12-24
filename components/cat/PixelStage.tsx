@@ -5,12 +5,14 @@
 //
 // Interaction: click → it jumps, meows and runs off; rub the cursor over it → it purrs; a cursor moving near the floor
 // gets hunted; right-click (or focus it and press Shift+F10 or the menu key) → a menu, with mute and hide.
+// Given a world, it also jumps on the things of the page: the canvas then moves up and down as well as along.
 // Only the cat itself catches the mouse. Reduced motion: it sits still and blinks.
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { Brain, type Glyph, type Particle, type PixelMove, type Pointer } from "@/lib/cat/pixel/brain";
 import type { Fur, PixelBehaviour } from "@/lib/cat/pixel/kinds";
 import { atlasUrl, SPRITES, TAIL_INK } from "@/lib/cat/pixel/sheet";
+import type { World } from "@/lib/cat/pixel/world";
 import type { CatSound, CatSoundState } from "@/lib/cat/sound";
 import { CatMenu, type Menu } from "./CatMenu";
 import "./cat.css";
@@ -19,7 +21,7 @@ export interface PixelHandle { play: (b: PixelMove) => void }
 
 export const PIXEL_LABEL: Record<PixelMove, string> = {
   walk: "Walk", sit: "Sit", loaf: "Loaf", look: "Look around", groom: "Groom", swish: "Tail swish", pounce: "Pounce", yawn: "Yawn",
-  sleep: "Sleep", play: "Play", roll: "Roll over", run: "Run", stretch: "Waking stretch", stand: "Stand", hop: "Hop", swat: "Swat",
+  sleep: "Sleep", play: "Play", roll: "Roll over", run: "Run", stretch: "Waking stretch", stand: "Stand", hop: "Hop", swat: "Swat", climb: "Jump on something",
 };
 
 // the canvas around the cat, in art pixels: room for the tail, a leap, and what floats above its head
@@ -34,7 +36,7 @@ const GLYPH: Record<Exclude<Glyph, "dust">, { rows: string[]; ink: Record<string
     "ooooooooo", "owwwwwwwo", "owwwwwwwo", "oooowwwoo", "..owwwoo.", ".owwwoo..", "oowwwoooo", "owwwwwwwo", "owwwwwwwo", "ooooooooo"] },
 };
 
-export function PixelStage({ fur = "ginger-tabby", width, size = 1.5, height, behaviours, auto = true, slow = false, reduced = false, enter = false, dark = false, sound = null, onHide, onBehaviour, onFrameMs, ref }: {
+export function PixelStage({ fur = "ginger-tabby", width, size = 1.5, height, behaviours, auto = true, slow = false, reduced = false, enter = false, dark = false, sound = null, world, onHide, onBehaviour, onFrameMs, ref }: {
   fur?: Fur;
   width: number;
   /** CSS pixels per art pixel. */
@@ -47,6 +49,8 @@ export function PixelStage({ fur = "ginger-tabby", width, size = 1.5, height, be
   /** The page behind is dark: the shadow is deeper, and a hairline of light keeps a dark cat's outline readable. */
   dark?: boolean;
   sound?: CatSound | null;
+  /** Makes the things on the page it can stand on, given how to turn screen positions into the stage's. */
+  world?: ((el: HTMLElement, size: number) => World & { free(): void }) | null;
   onHide?: () => void; onBehaviour?: (b: PixelMove) => void; onFrameMs?: (ms: number) => void;
   ref?: Ref<PixelHandle>;
 }) {
@@ -70,23 +74,24 @@ export function PixelStage({ fur = "ginger-tabby", width, size = 1.5, height, be
   useEffect(() => {
     // held here, not read from the refs each frame: React empties those before this effect is cleaned up
     const rootEl = root.current!, hitEl = hit.current!, cv = canvas.current!, g = cv.getContext("2d")!, img = new Image();
-    let raf = 0, prev = 0, gone = false, S = 0, painted = "", box = "", near = false;
+    let raf = 0, prev = 0, gone = false, S = 0, painted = "", box = "", near = false, org = 0;
     let ptr: { x: number; y: number } | null = null;
     const l0 = live.current;
-    const b = brain.current = new Brain(l0.W, { enabled: l0.behaviours, auto: l0.auto, reduced: l0.reduced, enter: cfg.current.enter, events: {
+    const earth = world && !l0.reduced ? world(rootEl, size) : null;
+    const b = brain.current = new Brain(l0.W, { enabled: l0.behaviours, auto: l0.auto, reduced: l0.reduced, enter: cfg.current.enter, world: earth, events: {
       meow: (why) => cfg.current.sound?.meow(why), purr: (on) => cfg.current.sound?.purr(on), behaviour: (x) => cfg.current.onBehaviour?.(x),
     } });
 
     const glyph = (p: Particle) => {
       const u = p.age / p.life, x = p.x - b.x, a = u > 0.7 ? (1 - u) / 0.3 : 1;
       g.globalAlpha = a;
-      if (p.kind === "dust") { const r = u < 0.3 ? 3 : u < 0.65 ? 2 : 1; g.globalAlpha = a * 0.55; g.fillStyle = dark ? "#8b8a90" : "#b9b2a6"; g.fillRect(Math.round(PX + x) - (r >> 1), CH - FLOOR - Math.round(p.y) - r, r, r); }
+      if (p.kind === "dust") { const r = u < 0.3 ? 3 : u < 0.65 ? 2 : 1; g.globalAlpha = a * 0.55; g.fillStyle = dark ? "#8b8a90" : "#b9b2a6"; g.fillRect(Math.round(PX + x) - (r >> 1), CH - FLOOR - Math.round(p.y - org) - r, r, r); }
       else {
         const { rows, ink } = GLYPH[p.kind];
         // pops up over the first moments; a z drifts sideways as it rises
         const rise = p.kind === "alert" ? Math.round(3 * (1 - Math.min(1, p.age / 90))) : 0, sway = p.kind === "alert" ? 0 : Math.round(2 * Math.sin(p.age / 260));
         const hop = p.kind === "alert" ? Math.round(b.lift) : 0; // it stays above the head through the jump
-        const X = Math.round(PX + x) + sway - (rows[0].length >> 1), Y = CH - FLOOR - Math.round(p.y) - rows.length + rise - hop;
+        const X = Math.round(PX + x) + sway - (rows[0].length >> 1), Y = CH - FLOOR - Math.round(p.y - org) - rows.length + rise - hop;
         rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== ".") { g.fillStyle = ink[r[i]]; g.fillRect(X + i, Y + j, 1, 1); } });
       }
       g.globalAlpha = 1;
@@ -98,23 +103,31 @@ export function PixelStage({ fur = "ginger-tabby", width, size = 1.5, height, be
     const paint = () => {
       const dpr = window.devicePixelRatio || 1, s = Math.max(1, Math.ceil(size * dpr - 0.01));
       if (s !== S) { S = s; cv.width = CW * S; cv.height = CH * S; painted = ""; }
-      const cels = b.draw(), lift = Math.round(b.lift);
+      const cels = b.draw(), base = b.base, up = Math.round(b.lift);
+      let tail = "";
+      runs.length = 0; b.tail.pixels(b.joint.x, b.joint.y, (x, y, n, ink, root) => { runs.push(x, y, n, ink, root ? 1 : 0); tail += `${x},${y},${n},${ink};`; }, up + b.slack);
+      // `lift` is how high in the canvas the cat is drawn: a hop fits, a leap or a body hanging below its ledge moves the canvas
+      let low = 0, high = 0;
+      for (const c of cels) { const q = SPRITES[c.s]; low = Math.max(low, q[5] + c.dy + q[3]); high = Math.max(high, -q[5] - c.dy); }
+      for (let i = 0; i < runs.length; i += 5) { low = Math.max(low, -runs[i + 1]); high = Math.max(high, runs[i + 1] + 1); }
+      const lift = Math.max(low, Math.min(up, 60, CH - FLOOR - high));
+      org = base + up - lift;
       // the canvas follows the cat, on whole device pixels
       const at = Math.round((b.x - PX) * size * dpr) / dpr;
-      cv.style.transform = `translate3d(${at}px,0,0)`;
-      let tail = "";
-      runs.length = 0; b.tail.pixels(b.joint.x, b.joint.y, (x, y, n, ink, root) => { runs.push(x, y, n, ink, root ? 1 : 0); tail += `${x},${y},${n},${ink};`; }, lift);
-      const key = `${tail}${cels.map((c) => `${c.s},${c.dy}`).join()}|${lift}|${b.dir}|${b.particles.map((p) => `${Math.round(p.x - b.x)},${Math.round(p.y)},${Math.round((p.age / p.life) * 20)}`).join()}`;
+      cv.style.transform = `translate3d(${at}px,${-Math.round(org * size * dpr) / dpr}px,0)`;
+      const key = `${tail}${cels.map((c) => `${c.s},${c.dy}`).join()}|${lift}|${up}|${b.clip === null ? "" : Math.round(b.clip - org)}|${b.dir}|${b.particles.map((p) => `${Math.round(p.x - b.x)},${Math.round(p.y - org)},${Math.round((p.age / p.life) * 20)}`).join()}`;
       if (key === painted) return;
       painted = key;
       g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; g.clearRect(0, 0, CW, CH);
       let x0 = 99, x1 = -99, top = 0;
       for (const c of cels) { const p = SPRITES[c.s]; x0 = Math.min(x0, p[4]); x1 = Math.max(x1, p[4] + p[2]); top = Math.min(top, p[5] + c.dy); }
       // the shadow: under the body, smaller and fainter the higher it leaps
-      const l = Math.max(x0, -30) + 2, r = Math.min(x1, 44) - 5, k = Math.max(0.35, 1 - lift / 70), mid = (l + r) / 2, half = ((r - l) / 2) * k;
+      const l = Math.max(x0, -30) + 2, r = Math.min(x1, 44) - 5, k = Math.max(0, 1 - Math.max(0, up) / 80), row = CH - FLOOR - lift + up, mid = (l + r) / 2, half = ((r - l) / 2) * k;
       g.fillStyle = `rgba(0,0,0,${((dark ? 0.42 : 0.15) * k).toFixed(3)})`;
-      [[0.86, -1], [1, 0], [0.8, 1]].forEach(([w, dy]) => { const a = Math.round(PX + b.dir * mid - half * w); g.fillRect(a, CH - FLOOR + dy, Math.round(half * w * 2), 1); });
-      g.save(); g.translate(PX, CH - FLOOR - lift); g.scale(b.dir, 1);
+      if (k > 0 && !b.airy && b.clip === null) [[0.86, -1], [1, 0], [0.8, 1]].forEach(([w, dy]) => { const a = Math.round(PX + b.dir * mid - half * w); g.fillRect(a, row + dy, Math.round(half * w * 2), 1); });
+      g.save();
+      if (b.clip !== null) { g.beginPath(); g.rect(0, 0, CW, Math.max(0, CH - FLOOR - Math.round(b.clip - org))); g.clip(); }   // inside something: its front hides the rest
+      g.translate(PX, CH - FLOOR - lift); g.scale(b.dir, 1);
       tailOn(false);
       for (const c of cels) { const p = SPRITES[c.s]; g.drawImage(img, p[0], p[1], p[2], p[3], p[4], p[5] + c.dy, p[2], p[3]); }
       tailOn(true);
@@ -125,8 +138,8 @@ export function PixelStage({ fur = "ginger-tabby", width, size = 1.5, height, be
       let hw = Math.ceil((hx1 - hx0) / 6) * 6, hh = Math.ceil(Math.min(70, -top) / 6) * 6, hl = PX + (b.dir > 0 ? hx0 : -hx0 - hw);
       // while the keyboard is on it the box holds still, so the focus ring doesn't change shape with every pose
       if (hitEl.matches(":focus-visible")) { hl = PX - 42; hw = 84; hh = 72; }
-      const nb = `${hl},${hw},${hh},${lift}`;
-      if (nb !== box) { box = nb; const e = hitEl.style; e.width = `${hw * size}px`; e.height = `${hh * size}px`; hitEl.dataset.at = String(hl); hitEl.dataset.up = String(lift + FLOOR); }
+      const nb = `${hl},${hw},${hh},${Math.round(base + up)}`;
+      if (nb !== box) { box = nb; const e = hitEl.style; e.width = `${hw * size}px`; e.height = `${hh * size}px`; hitEl.dataset.at = String(hl); hitEl.dataset.up = String(base + up + FLOOR); }
     };
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
@@ -140,9 +153,9 @@ export function PixelStage({ fur = "ginger-tabby", width, size = 1.5, height, be
       h.style.transform = `translate3d(${left.toFixed(1)}px,${(-up).toFixed(1)}px,0)`;
       const sp = speaker.current;
       if (sp) {
-        const is = !!p && Math.abs(p.x - b.x) < 90 && p.y < 110;
+        const is = !!p && Math.abs(p.x - b.x) < 90 && p.y - b.base > -30 && p.y - b.base < 110;
         if (is !== near) { near = is; sp.dataset.near = is ? "1" : ""; }
-        sp.style.transform = `translate3d(${((b.x - b.dir * 34) * size - 9).toFixed(1)}px,${(-(56 * size)).toFixed(1)}px,0)`;
+        sp.style.transform = `translate3d(${((b.x - b.dir * 34) * size - 9).toFixed(1)}px,${(-((56 + b.base + b.lift) * size)).toFixed(1)}px,0)`;
       }
       if (t0) cfg.current.onFrameMs?.(performance.now() - t0);
     };
@@ -154,14 +167,14 @@ export function PixelStage({ fur = "ginger-tabby", width, size = 1.5, height, be
     const blur = () => { ptr = null; };
     window.addEventListener("pointermove", move, { passive: true }); document.addEventListener("pointerout", out); window.addEventListener("blur", blur);
     return () => {
-      gone = true; cancelAnimationFrame(raf); b.dispose(); brain.current = null;
+      gone = true; cancelAnimationFrame(raf); b.dispose(); earth?.free(); brain.current = null;
       window.removeEventListener("pointermove", move); document.removeEventListener("pointerout", out); window.removeEventListener("blur", blur);
     };
-  }, [fur, size, dark, reduced]);
+  }, [fur, size, dark, reduced, world]);
 
   const poke = () => brain.current?.poke();
   const items: { label: string; act: () => void; sep?: boolean }[] = [
-    ...(reduced ? [] : (["run", ...behaviours] as PixelMove[]).map((b) => ({ label: PIXEL_LABEL[b], act: () => brain.current?.play(b) }))),
+    ...(reduced ? [] : (["run", ...(world ? ["climb"] : []), ...behaviours] as PixelMove[]).map((b) => ({ label: PIXEL_LABEL[b], act: () => brain.current?.play(b) }))),
     ...(sound ? [{ label: snd === "off" ? "Turn sounds on" : "Mute sounds", act: () => sound.setMuted(snd !== "off"), sep: !reduced }] : []),
     ...(onHide ? [{ label: "Hide the cat for this visit", act: onHide, sep: !sound && !reduced }] : []),
   ];

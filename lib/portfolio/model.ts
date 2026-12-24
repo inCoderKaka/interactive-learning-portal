@@ -62,7 +62,7 @@ export interface PTheme {
   verified: boolean;       // practice-verified marks on skills (on by default)
   person?: PersonLook;     // the drawn owner, in the designs that have one
   hello?: string;          // Meet me: what they say first (written from the portfolio when empty)
-  cat: { on: boolean; behaviours: CatBehaviour[]; color: string | null; size: "s" | "m" | "l"; sound: boolean; style?: CatStyle; fur?: Fur; coat?: CatCoat }; // fur: the pixel cat's colours. The rest is the line cat's: coat: "none" (line only) unless picked; `color` is used only for the line-only cat (a coat sets its own outline and fur colours)
+  cat: { on: boolean; behaviours: CatBehaviour[]; color: string | null; size: "s" | "m" | "l"; sound: boolean; style?: CatStyle; fur?: Fur; coat?: CatCoat; climb?: boolean }; // fur: the pixel cat's colours. The rest is the line cat's: coat: "none" (line only) unless picked; `color` is used only for the line-only cat (a coat sets its own outline and fur colours)
 }
 
 export interface PortfolioContent {

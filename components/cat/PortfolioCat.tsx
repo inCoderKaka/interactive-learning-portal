@@ -6,6 +6,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { CatSound } from "@/lib/cat/sound";
+import { pageWorld } from "./places";
 import { catDoes, type PortfolioContent } from "@/lib/portfolio/model";
 
 /** Pixels per centimetre of cat at each size setting. */
@@ -49,7 +50,7 @@ export function PortfolioCat({ cat, dark }: { cat: PortfolioContent["theme"]["ca
   const hide = () => { try { sessionStorage.setItem(HIDE_KEY, "1"); } catch { /* private mode */ } setHidden(true); };
   return (
     <div aria-label="A cat" role="region" style={{ position: "fixed", left: 0, right: 0, bottom: 0, height, zIndex: 40, pointerEvents: "none", color: pixel ? "var(--fg)" : cat.color ?? "var(--fg)" }}>
-      {pixel ? <PixelStage fur={cat.fur} width={width} size={PIXEL_SIZE[cat.size]} height={0} behaviours={does} dark={dark} reduced={reduced} sound={sound} onHide={hide} enter />
+      {pixel ? <PixelStage fur={cat.fur} width={width} size={PIXEL_SIZE[cat.size]} height={0} behaviours={does} dark={dark} reduced={reduced} sound={sound} world={cat.climb === false ? null : pageWorld} onHide={hide} enter />
         : <CatStage key={cat.coat ?? "none"} coat={cat.coat ?? "none"} color="currentColor" paper="var(--bg)" dark={dark} width={width} height={height}
         behaviours={catDoes("line", cat.behaviours)} reduced={reduced} sound={sound} onHide={hide} ground={false} />}
     </div>

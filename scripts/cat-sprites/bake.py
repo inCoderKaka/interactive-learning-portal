@@ -308,7 +308,58 @@ for i in (1,2,3,4,5,6):
 seq['rollIn']=path([(0,LIE),(260,RL[0]),(560,RL[1]),(880,RL[2])],40,(1,0))
 q=path([(0,RL[2]),(290,RL[3]),(560,RL[4]),(860,RL[5]),(1150,RL[4]),(1420,RL[3]),(1700,RL[2])],48,(0,0));seq['roll']=(q[0][:-1],q[1][:-1])
 seq['rollOut']=path([(0,RL[2]),(300,RL[1]),(600,RL[0]),(880,LIE)],40,(0,1))
+# ---- up onto things and down from them (docs/cat-video-study.md): the leap drawings, turned ----
+def rot(f,deg,p,to=None):
+    """the drawing turned by deg (nose up is positive) about the point p, which ends up at `to`"""
+    to=to or p;r=np.deg2rad(deg);yy,xx=np.mgrid[0:H,0:W].astype(np.float32);dx,dy=xx-to[0],yy-to[1]
+    sx=dx*np.cos(r)-dy*np.sin(r)+p[0];sy=dx*np.sin(r)+dy*np.cos(r)+p[1]
+    c=clean(warp(f.c,np.dstack([xx-sx,yy-sy]).astype(np.float32),1.));x,y=turned((f.r[0]+PX,G-f.r[1]),deg,p,to);return F(c,(x-PX,G-y))
+def turned(q,deg,p,to):
+    r=np.deg2rad(deg);dx,dy=q[0]-p[0],q[1]-p[1];return (dx*np.cos(r)+dy*np.sin(r)+to[0],-dx*np.sin(r)+dy*np.cos(r)+to[1])
+MIDDLE=(68,66);HIGH=26   # a leaping cat's middle in the drawings; flight and hanging are drawn HIGH px higher so they fit
+HIND,FORE=(29,85),(100,86);extra={'high':HIGH}
+PITCH=list(range(-56,77,4))
+seq['pitch']=([rot(a[1] if d>=16 else a[2] if d>-8 else a[3],d,MIDDLE,(PX,MIDDLE[1]-HIGH+8)) for d in PITCH],[30]*len(PITCH))
+def middle(f_deg,p,to):x,y=turned(MIDDLE,f_deg,p,to);return [round(x-PX,1),round(G-y,1)]
+extra['mid']=round(G-MIDDLE[1],1)-8+HIGH    # height of the middle in the flight drawings
+# straight up: hind paws stay where they were while the body unfolds over them
+st_=lambda d:rot(a[0],d,HIND,(50,86))
+mark(c2,st_(28),((50,74),(50,86)),((87,86),turned((103,87),28,HIND,(50,86))),((79,80),turned((93,82),28,HIND,(50,86))))
+seq['spring']=path([(0,c0),(55,c2),(95,st_(28)),(125,st_(44)),(150,st_(60))],19,(0,0));extra['spring']=middle(60,HIND,(50,86))
+# nose first: the forepaws land and stay, the rump comes down behind them
+pl_=lambda d:rot(a[3],d,FORE,(PX+28,G-3))
+seq['plop']=path([(0,pl_(-48)),(35,pl_(-34)),(70,pl_(-20)),(105,pl_(-8)),(150,l),(260,l),(480,S0)],18,(0,1));extra['plop']=middle(-48,FORE,(PX+28,G-3))
+adv['plop']=[int(round(16*min(1,(sum(seq['plop'][1][:i])/300)**.7))) for i in range(len(seq['plop'][0])+1)]
+# hooked by the forepaws, hind legs kicking; then hauls itself up over them
+def hook(i,d):
+    q=R[i];ys,xs=np.nonzero(q.c[76:,84:]);k=(xs+.2*ys).argmax();return rot(q,d,(84+xs[k]-2,76+ys[k]-1),(PX+26,G-HIGH-39))
+seq['hang']=path([(0,hook(6,76)),(120,hook(0,70)),(240,hook(1,74)),(360,hook(0,70)),(480,hook(6,76))],40,(0,0));seq['hang']=(seq['hang'][0][:-1],seq['hang'][1][:-1]);extra['hang']=[26,HIGH+48]
+# drawings that reach below the ground they belong to are drawn `up` px higher; the brain puts them back
+def lifted(n,keys,ms,ez):
+    """keys: (time, how far the drawing was raised, drawing)"""
+    seq[n]=path([(t,f) for t,_,f in keys],ms,ez);T=[k[0] for k in keys];U=[k[1] for k in keys];c=0;o=[]
+    for m in seq[n][1]:o.append(round(float(np.interp(c,T,U)),1));c+=m
+    o[-1]=U[-1];extra.setdefault('up',{})[n]=o
+paws=lambda i,d,u:rot(a[i],d,FORE,(PX+26,G-3-u))
+lifted('haul',[(0,HIGH+36,hook(6,76)),(150,52,paws(1,56,52)),(290,36,paws(1,32,36)),(400,12,paws(2,10,12)),(480,0,l),(720,0,S0)],24,(0,1))
+extra['up']['hang']=[HIGH+36]*len(seq['hang'][0])
+# leaning over the edge, hind paws holding on
+ov=lambda d,u:rot(a[3],d,HIND,(50,86-u))
+lifted('dip',[(0,0,l),(150,12,ov(-12,12)),(290,34,ov(-28,34)),(420,44,ov(-42,44))],24,(0,0))
+x,y=turned(MIDDLE,-42,HIND,(50,86-44));extra['dip']=[round(float(x-PX),1),round(float(G-y-44),1)]
+# up on its hind legs, forepaws against something; one paw then the other
+seq['rearUp']=path([(0,l),(120,st_(24)),(260,st_(48)),(400,st_(66))],25,(1,1))
+st2=rot(R[0],66,(38,86),(50,86))
+seq['scratch']=path([(0,st_(66)),(95,st2),(190,st_(66))],24,(1,1))
+seq['rearDown']=rev(seq['rearUp'])
+def at(f,x=0):   # middle of a drawn body, from the outline: where flight has to take over
+    ys,xs=np.nonzero(f.c);return [round(float(xs.mean()-PX),1),round(float(G-ys.mean()),1)]
+z_=at(rot(a[1],0,MIDDLE));off=(MIDDLE[0]-PX-z_[0],G-MIDDLE[1]-z_[1])
+for n_,f_ in (('launch',a[0]),('land',a[3])):x,y=at(f_);extra[n_]=[round(x+off[0],1),round(y+off[1],1)]
+extra['spring']=[round(float(v),1) for v in extra['spring']];extra['plop']=[round(float(v),1) for v in extra['plop']]
+del extra['hang']
+for d in ('hang',):x,y=turned(MIDDLE,76,(98,86),(PX+26,G-3));extra[d]=[round(float(x-PX),1),round(float(G-y),1)]
 if __name__=='__main__':
     pickle.dump(_mid,open('out/mid.pkl','wb'))
-    pickle.dump(dict(seq={k:([f.c for f in v[0]],v[1]) for k,v in seq.items()},root={k:[f.r for f in v[0]] for k,v in seq.items()},hb=hb,adv=adv,HEADST=HEADST,HEADS=HEADS),open('out/baked.pkl','wb'))
+    pickle.dump(dict(seq={k:([f.c for f in v[0]],v[1]) for k,v in seq.items()},root={k:[f.r for f in v[0]] for k,v in seq.items()},hb=hb,adv=adv,HEADST=HEADST,HEADS=HEADS,extra=extra),open('out/baked.pkl','wb'))
     print({k:(len(v[0]),sum(v[1])) for k,v in seq.items()},'frames',sum(len(v[0]) for v in seq.values()))
