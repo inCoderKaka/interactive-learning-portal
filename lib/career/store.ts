@@ -116,8 +116,8 @@ export function importsOf(facts: Record<string, Fact>): ImportGroup[] {
   const g = new Map<string, ImportGroup>();
   for (const f of Object.values(facts)) {
     if (!f.sourceRef) continue;
-    const x = g.get(f.sourceRef) ?? { ref: f.sourceRef, label: f.sourceLabel ?? f.source, source: f.source, at: f.created, active: 0, total: 0 };
-    x.total++; if (f.status === "active") x.active++; x.at = Math.min(x.at, f.created);
+    const x = g.get(f.sourceRef) ?? { ref: f.sourceRef, label: f.sourceLabel ?? f.source, source: f.source, at: Infinity, active: 0, total: 0 };
+    x.total++; if (f.status === "active") x.active++; x.at = Math.min(x.at, f.sourceRef.startsWith("tidy:") ? f.updated : f.created); // a tidy keeps the age of what it combined, but it ran later
     g.set(f.sourceRef, x);
   }
   return [...g.values()].filter((x) => x.active > 0).sort((a, b) => b.at - a.at);
