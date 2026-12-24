@@ -9,6 +9,7 @@ import { aiReady } from "@/lib/ai";
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { type ImportSource } from "@/lib/career/config";
 import { readImport, SOURCE_UI, type ImportInput, type ImportRead, type ReadProgress } from "@/lib/career/import/run";
+import { tidyNow } from "@/lib/career/tidyNow";
 import { applyPlan, planImport, resolve, shownItems, toggleLine, type PlanItem } from "@/lib/career/merge";
 import { fieldLabel, titleOf } from "@/lib/career/forms";
 import { useFacts } from "@/lib/career/store";
@@ -84,7 +85,7 @@ export function ImportFlow({ initial }: { initial?: ImportSource }) {
     );
   }
 
-  if (read) return <Review read={read} plan={plan} setPlan={setPlan} onDone={(n) => { const rows = applyPlan(plan, { source: read.source, sourceRef: newId(), sourceLabel: read.label }); write(rows); closeDrawer(); void n; }} onBack={() => { setRead(null); setPlan([]); }} />;
+  if (read) return <Review read={read} plan={plan} setPlan={setPlan} onDone={(n) => { const rows = applyPlan(plan, { source: read.source, sourceRef: newId(), sourceLabel: read.label }); write(rows); closeDrawer(); void n; tidyNow(); }} onBack={() => { setRead(null); setPlan([]); }} />;
 
   const isFile = source === "resume" || source === "linkedin-pdf" || source === "linkedin-zip";
   return (

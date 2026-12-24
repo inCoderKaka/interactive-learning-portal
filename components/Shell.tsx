@@ -131,7 +131,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   }, []);
   const reduced = useStore((s) => s.settings.visuals?.motion === "reduced");
   if (path === "/login") return <><Stage />{children}</>;
-  if (path.startsWith("/p/") || path.startsWith("/u/")) return <>{children}</>;
+  if (path.startsWith("/p/") || path.startsWith("/u/") || path.startsWith("/preview/")) return <>{children}</>;
   const wide = /^\/career\/portfolio\/./.test(path), tabs = !!navOf(path)?.page.tabs;
   return (
     <MotionConfig reducedMotion={reduced ? "always" : "user"}>

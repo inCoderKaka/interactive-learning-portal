@@ -98,7 +98,7 @@ function unionLines(a: string[] = [], b: string[] = [], field = "bullets"): stri
 const weight = (d: unknown) => JSON.stringify(d ?? "").length;
 
 /** Merge two mentions of the same thing found in one import (a summary table row and its own section, or two parts). */
-function fold(a: Candidate, b: Candidate): Candidate {
+export function fold(a: Candidate, b: Candidate): Candidate {
   const out: Record<string, unknown> = { ...(a.data as object) };
   const richer = weight(b.data) > weight(a.data);
   for (const [k, v] of Object.entries(b.data as object)) {

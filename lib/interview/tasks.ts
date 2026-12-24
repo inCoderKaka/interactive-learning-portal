@@ -17,7 +17,7 @@ export type TaskId =
   | "paths.tag"
   | "career.extract" | "career.keywords" | "career.tailor" | "career.selection" | "career.profiles" | "career.answer"
   | "career.followup" | "career.review" | "career.outreach"
-  | "profile.mistakes" | "portfolio.plan" | "portfolio.section" | "portfolio.stats" | "portfolio.summary";
+  | "career.tidy" | "profile.mistakes" | "portfolio.curate" | "portfolio.judge" | "portfolio.plan" | "portfolio.section" | "portfolio.stats" | "portfolio.summary";
 
 /** The parts of the site AI works in. Each has its own preset (Learn settings and Career settings), so you can, say, keep the live
  *  interview fast and cheap while scorecards get the best model. */
@@ -57,6 +57,7 @@ export const TASKS: AiTask[] = [
   { id: "notes.coverage", section: "notes", label: "Missing-content check", what: "Compares each section with the notes made from it and brings back anything that was left out.", latency: "low" },
   // Career: your details and resumes
   { id: "career.extract", section: "career-details", label: "Read an import", what: "Reads a resume, portfolio document, LinkedIn PDF or web page and sorts everything into My details: jobs, projects, skills, education and more. Long documents are read in parts and checked line by line.", latency: "low" },
+  { id: "career.tidy", section: "career-details", label: "Tidy your details", what: "After an import, finds the same job, project, skill or bullet saved twice in different words, and small details not worth keeping. It can only point at what you have, never write anything new, and you can undo it.", latency: "low" },
   { id: "career.keywords", section: "career-details", label: "Keywords from job descriptions", what: "Finds the words recruiters and applicant-tracking systems search for in a job's description, so you can see whether your resume covers them.", latency: "low" },
   { id: "career.tailor", section: "career-details", label: "Tailor a resume to a job", what: "Suggests edits that fit a resume to one job, using only facts from My details. You accept or skip each edit.", latency: "low" },
   { id: "career.selection", section: "career-details", label: "Improve a bullet", what: "Rewrites one resume bullet when you ask: clearer, numbers first, shorter, or with a keyword worked in.", latency: "medium" },
@@ -67,6 +68,8 @@ export const TASKS: AiTask[] = [
   { id: "career.followup", section: "career-apply", label: "Follow-ups and thank-yous", what: "Drafts a follow-up on an application, or a thank-you note after an interview. You copy and send it yourself.", latency: "medium" },
   { id: "career.review", section: "career-apply", label: "Weekly review", what: "Writes three sentences about your application week, from its numbers only.", latency: "low" },
   // Portfolio
+  { id: "portfolio.curate", section: "portfolio", label: "Write a portfolio", what: "Chooses what a visitor should see from My details and words it briefly. Every number is checked against your details.", latency: "low" },
+  { id: "portfolio.judge", section: "portfolio", label: "Judge a portfolio", what: "Reads the finished portfolio as a hiring manager would, scores it for clutter, repeats and clarity, and says what to fix before you see it.", latency: "low" },
   { id: "portfolio.plan", section: "portfolio", label: "Understand a chat edit", what: "Reads what you ask in the portfolio chat and decides what to change: which section to rewrite, or what to move, rename, merge or split.", latency: "medium" },
   { id: "portfolio.section", section: "portfolio", label: "Rewrite a section", what: "Rewrites the one section a chat edit targets and leaves everything else as it is.", latency: "medium" },
   { id: "portfolio.summary", section: "portfolio", label: "Pitch and About drafts", what: "Writes three versions of your one-line pitch and of your About paragraph to choose from.", latency: "low" },
@@ -209,6 +212,9 @@ const RECOMMENDED: Record<TaskId, TaskProfile> = {
   // and an import is rare (a whole portfolio is ~25k tokens in, ~15k out). Light reasoning helps the routing without
   // eating the output budget (Gemini counts thinking tokens against it). Temperature 0 and no penalties: copy verbatim.
   "career.extract": P("", "tier:strong", { temperature: 0, maxOutputTokens: 16000, json: true, reasoning: "low", promptCaching: true }, { timeoutMs: 180000, retries: 2 }),
+  "career.tidy": P("", "tier:strong", { temperature: 0, maxOutputTokens: 6000, json: true, reasoning: "low" }, { timeoutMs: 150000, retries: 1 }),
+  "portfolio.curate": P("", "tier:strong", { temperature: 0.4, maxOutputTokens: 6000, json: true, reasoning: "medium" }, { timeoutMs: 150000, retries: 1 }),
+  "portfolio.judge": P("", "tier:strong", { temperature: 0, maxOutputTokens: 1500, json: true, reasoning: "low" }, { timeoutMs: 90000, retries: 1 }),
   "career.keywords": P("", "tier:small", { temperature: 0.1, maxOutputTokens: 3000, json: true, reasoning: "off" }, { timeoutMs: 90000 }),
   "career.tailor": P("", "tier:strong", { temperature: 0.3, maxOutputTokens: 4000, json: true, reasoning: "medium" }, { timeoutMs: 120000 }),
   "career.selection": P("", "", { temperature: 0.5, maxOutputTokens: 300, reasoning: "off" }, { timeoutMs: 30000, retries: 0 }),

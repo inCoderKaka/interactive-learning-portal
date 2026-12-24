@@ -19,6 +19,8 @@ const Doors = dynamic(() => import("./designs/Doors")), Folders = dynamic(() => 
 const serif = Newsreader({ subsets: ["latin"], variable: "--pf-serif", style: ["normal", "italic"], weight: ["300", "400", "500"] });
 
 type Mode = "light" | "dark";
+/** designs whose picture is a night one: they open dark unless the owner or the visitor chooses light */
+const NIGHT = new Set<Layout>(["planets", "doors", "folders"]);
 export interface ViewProps {
   content: PortfolioContent;
   layout?: Layout;              // override (gallery page, picker)
@@ -173,8 +175,8 @@ export function PortfolioView({ content: c, layout, mode, embedded, showToggle, 
   const sys = useSystemMode();
   const [pick, setPick] = useState<"system" | Mode | null>(null);
   const themeMode = pick ?? c.theme.mode;
-  const m: Mode = mode ?? (themeMode === "system" ? sys : themeMode);
   const lay = layout ?? c.theme.layout ?? "split";
+  const m: Mode = mode ?? (themeMode !== "system" ? themeMode : pick === null && NIGHT.has(lay) ? "dark" : sys);
   useEffect(() => {
     const open = () => document.querySelectorAll<HTMLDetailsElement>(".pf details").forEach((d) => { d.open = true; });
     window.addEventListener("beforeprint", open);

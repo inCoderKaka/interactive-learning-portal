@@ -16,7 +16,7 @@ const host = (u?: string) => (u ? u.replace(/^https?:\/\/(www\.)?/, "").replace(
 export const useUp = () => { const e = useEdit(); return { e, up: (id: string, p: Partial<PItem>) => e?.set(updateItem(e.c, id, p)) }; };
 export const shown = <T extends { hidden?: boolean }>(xs: T[], editing: boolean) => (editing ? xs : visible(xs));
 
-export function Row({ it, dateCol = true }: { it: PItem; dateCol?: boolean }) {
+export function Row({ it, dateCol = true, open }: { it: PItem; dateCol?: boolean; open?: boolean }) {
   const { e, up } = useUp();
   const date = dateRange(it);
   const title = <><T v={it.title} on={(v) => up(it.id, { title: v })} placeholder="Title" />{(it.subtitle || e) && <span className="pf-row-sub"> · <T v={it.subtitle} on={(v) => up(it.id, { subtitle: v || undefined })} placeholder="Where" /></span>}</>;
@@ -30,10 +30,11 @@ export function Row({ it, dateCol = true }: { it: PItem; dateCol?: boolean }) {
           {(it.value || e) && <span className="pf-row-value"><T v={it.value} on={(v) => up(it.id, { value: v || undefined })} placeholder="note" /></span>}
         </h3>
         {(it.description || e) && <p className="pf-row-line"><T v={it.description} on={(v) => up(it.id, { description: v || undefined })} placeholder="One line: what it was and the result." multiline /></p>}
+        {open && more && !e && <div className="pf-more"><ul>{it.bullets.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
         {e ? <div className="pf-tags"><span className="pf-tag"><T v={it.tags.join(", ")} on={(v) => up(it.id, { tags: v.split(",").map((x) => x.trim()).filter(Boolean) })} placeholder="tags, comma-separated" /></span></div>
           : it.tags.length > 0 && <div className="pf-tags">{it.tags.map((t) => <span key={t} className="pf-tag">{t}</span>)}</div>}
         {e ? <div className="pf-more"><T as="div" className="pf-ed-bullets" v={it.bullets.join("\n")} on={(v) => up(it.id, { bullets: v.split("\n").map((x) => x.trim()).filter(Boolean) })} placeholder="More: one point per line (folded under “more”)" multiline /></div>
-          : more && <details className="pf-more"><summary>more</summary><ul>{it.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul></details>}
+          : more && !open && <details className="pf-more"><summary>more</summary><ul>{it.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul></details>}
       </div>
     </EdItem>
   );
@@ -103,7 +104,7 @@ export function Body({ s, dateCol = true }: { s: PSection; dateCol?: boolean }) 
   if (s.kind === "education" || s.kind === "certifications" || s.kind === "links") return <Compact s={s} />;
   return (
     <>
-      <SortList ids={items.map((x) => x.id)}><Group id={s.id}><ul className="pf-list">{items.map((it) => <Row key={it.id} it={it} dateCol={dateCol} />)}</ul></Group></SortList>
+      <SortList ids={items.map((x) => x.id)}><Group id={s.id}><ul className="pf-list">{items.map((it, i) => <Row key={it.id} it={it} dateCol={dateCol} open={i === 0 && s.kind === "experience"} />)}</ul></Group></SortList>
       <AddHere section={s.id} label={s.kind === "experience" ? "role" : s.kind === "projects" ? "project" : "item"} />
       {shown(s.subsections, !!e).map((sub) => <div key={sub.id} style={{ marginTop: 28 }}><div className="pf-label" style={{ marginBottom: 8 }}><T v={sub.title} on={(v) => e?.set(updateSection(e.c, sub.id, { title: v }))} /></div><Body s={sub} dateCol={dateCol} /></div>)}
     </>

@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, GitBranch, History, Laptop, Link2, Redo2, RefreshCw, Smartphone, Target, Undo2 } from "lucide-react";
+import { ArrowLeft, Check, Eye, GitBranch, History, Laptop, Link2, Loader2, Pencil, Redo2, RefreshCw, Smartphone, Sparkles, Target, Undo2 } from "lucide-react";
 import { KeywordGuide } from "@/components/career/KeywordGuide";
 import { initDocs, useDocs, useVersions } from "@/lib/career/docs";
 import { countItems, normalize, type Layout, type PortfolioContent, type Typography } from "@/lib/portfolio/model";
@@ -19,6 +19,8 @@ import { asP, pVersionsOf, renamePortfolio, saveVersion, setDraft, type PDoc } f
 import { Button, cn } from "@/components/ui";
 import { useChoices } from "@/lib/looks";
 import { CATALOGUE } from "@/lib/looks/catalogue";
+import { useFacts } from "@/lib/career/store";
+import { writePortfolio } from "@/lib/portfolio/write";
 import { PortfolioView } from "./View";
 import { ContentPanel } from "./ContentPanel";
 import { CatOptions } from "./CatOptions";
@@ -35,8 +37,8 @@ const TYPES: { id: Typography; name: string; hint: string }[] = [
   { id: "airy", name: "Airy", hint: "Light and spacious" },
 ];
 
-/** designs that hide sections until a visitor opens them: the editor shows all of them at once */
-const LAID_OPEN = new Set<Layout>(["doors", "folders", "computer", "meet", "planets", "journey", "room"]);
+/** designs that move or hide sections until a visitor opens them: they can only be edited laid open */
+const LAID_OPEN = new Set<Layout>(["doors", "folders", "computer", "meet", "typewriter", "planets", "journey", "room"]);
 
 function LayoutCards({ c: own, value, onPick, big }: { c: PortfolioContent; value: Layout | null; onPick: (l: Layout) => void; big?: boolean }) {
   const c = countItems(own) ? own : { ...SAMPLE, theme: { ...own.theme, person: own.theme.person ?? SAMPLE.theme.person } }; // nothing written yet: show the sample person instead of the same empty page in every card
@@ -166,6 +168,7 @@ export function PortfolioEditor({ id }: { id: string }) {
   const [folded, setFolded] = useState<Set<string>>(new Set());
   const fold = useCallback((sid: string) => setFolded((f) => { const n = new Set(f); if (n.has(sid)) n.delete(sid); else n.add(sid); return n; }), []);
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
+  const [view, setView] = useState<"live" | "edit">("live"); // live: the design itself, playing, as visitors get it
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(900);
   useEffect(() => { const el = box.current; if (!el) return; const ro = new ResizeObserver(() => setW(el.clientWidth)); ro.observe(el); return () => ro.disconnect(); }, [draft === null]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -177,6 +180,12 @@ export function PortfolioEditor({ id }: { id: string }) {
   const profile = useProfileUpdates(draft ?? undefined);
   const base = useBaseChanges(doc, draft ?? (doc?.draft as PortfolioContent));
   const [title, setTitle] = useState<string | null>(null);
+  // starts the text again from My details and keeps the design; Undo brings the old text back
+  const [stage, setStage] = useState<string | null>(null);
+  const rewrite = async () => {
+    const facts = Object.values(useFacts.getState().facts); if (!draft || !facts.some((f) => f.status === "active")) return;
+    setStage("Choosing what to show"); const c = await writePortfolio(facts, setStage); setStage(null); set({ ...c, name: draft.name || c.name, theme: draft.theme }); setView("live");
+  };
 
   // arriving from a job's keyword grid (?job=) opens that job's keywords
   const openedFor = useRef<string | null>(null);
@@ -201,6 +210,7 @@ export function PortfolioEditor({ id }: { id: string }) {
           <button aria-label="Undo" title="Undo (⌘Z)" disabled={!past.current.length} onClick={undo} className="rounded-lg p-1.5 text-mute hover:bg-panel2 hover:text-text disabled:opacity-30"><Undo2 size={15} /></button>
           <button aria-label="Redo" title="Redo (⇧⌘Z)" disabled={!future.current.length} onClick={redo} className="rounded-lg p-1.5 text-mute hover:bg-panel2 hover:text-text disabled:opacity-30"><Redo2 size={15} /></button>
           <span className="mx-1 h-5 w-px bg-line" />
+          <Button size="sm" variant="ghost" disabled={!!stage} title="Chooses and words everything again from My details. Your design stays, and Undo brings this text back." onClick={() => void rewrite()}>{stage ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}{stage ? `${stage}…` : "Rewrite"}</Button>
           <Button size="sm" variant="ghost" onClick={() => openPanel("Versions", <VersionsPanel docId={id} onRestore={(c) => { past.current.push(draft); future.current = []; setLocal(normalize(c)); bump((n) => n + 1); }} />)}><History size={14} />Versions <span className="num text-faint">{versions.length}</span></Button>
           <Button size="sm" variant="ghost" onClick={() => openPanel("Variants", <VariantsPanel docId={id} onCreated={(nid) => router.push(`/career/portfolio/${nid}`)} />, false)}><GitBranch size={14} />Variants</Button>
           <Button size="sm" variant="ghost" title="The keywords of the job this portfolio is for" onClick={() => openPanel("Job keywords", <KeywordsPanel docId={id} />)}><Target size={14} />Keywords</Button>
@@ -223,10 +233,13 @@ export function PortfolioEditor({ id }: { id: string }) {
             <div className="inline-flex rounded-lg border border-line p-0.5">
               {([["desktop", Laptop], ["phone", Smartphone]] as const).map(([d, I]) => <button key={d} onClick={() => setDevice(d)} aria-pressed={device === d} className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5 capitalize", device === d ? "bg-panel2 text-text" : "hover:text-text")}><I size={13} />{d}</button>)}
             </div>
-            <span className="text-faint">{draft.theme.layout && LAID_OPEN.has(draft.theme.layout) ? "Every section lies open here so that you can edit it" : "This is exactly what visitors see"}{device === "desktop" && zoom < 1 ? ` (shown at ${Math.round(zoom * 100)}%)` : ""}.</span>
+            <div className="inline-flex rounded-lg border border-line p-0.5">
+              {([["live", "Preview", Eye], ["edit", "Edit text", Pencil]] as const).map(([v, l, I]) => <button key={v} onClick={() => setView(v)} aria-pressed={view === v} className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5", view === v ? "bg-panel2 text-text" : "hover:text-text")}><I size={13} />{l}</button>)}
+            </div>
+            <span className="text-faint">{view === "live" ? "This is what visitors see" : draft.theme.layout && LAID_OPEN.has(draft.theme.layout) ? "Every section lies open so that you can edit it" : "Click any text to change it"}{device === "desktop" && zoom < 1 ? ` (shown at ${Math.round(zoom * 100)}%)` : ""}.</span>
           </div>
           <div ref={box} className="h-[calc(100dvh-11rem)] overflow-hidden rounded-xl border border-line bg-black/20">
-            {device === "phone" ? (
+            {view === "live" ? <LiveFrame c={effective ?? draft} phone={device === "phone"} /> : device === "phone" ? (
               <div className="mx-auto h-full w-[390px] overflow-y-auto border-x border-line">
                 <PortfolioView content={effective ?? draft} layout={draft.theme.layout ?? "split"} embedded showToggle={false} edit={{ c: effective ?? draft, set, folded, fold }} />
               </div>
@@ -279,6 +292,17 @@ export function PortfolioEditor({ id }: { id: string }) {
       )}
     </div>
   );
+}
+
+/** The page itself in a frame of its own, so that window-sized scenes, scrolling and phone widths behave as they do for visitors. */
+function LiveFrame({ c, phone }: { c: PortfolioContent; phone: boolean }) {
+  const frame = useRef<HTMLIFrameElement>(null), latest = useRef(c), box = useRef<HTMLDivElement>(null), [w, setW] = useState(0);
+  const send = useCallback(() => frame.current?.contentWindow?.postMessage({ type: "ascent:portfolio", content: latest.current }, location.origin), []);
+  useEffect(() => { latest.current = c; const id = setTimeout(send, 120); return () => clearTimeout(id); }, [c, send]);
+  useEffect(() => { const on = (e: MessageEvent) => { if (e.origin === location.origin && e.source === frame.current?.contentWindow && e.data?.type === "ascent:portfolio-ready") send(); }; addEventListener("message", on); return () => removeEventListener("message", on); }, [send]);
+  useEffect(() => { const el = box.current; if (!el) return; const ro = new ResizeObserver(() => setW(el.clientWidth)); ro.observe(el); return () => ro.disconnect(); }, []);
+  const wide = phone ? 390 : 1280, k = w ? Math.min(1, w / wide) : 1;
+  return <div ref={box} className="h-full overflow-hidden"><iframe ref={frame} src="/preview/portfolio" title="Your portfolio as visitors see it" className="mx-auto block border-0" style={{ width: phone ? 390 : w ? w / k : "100%", height: `${100 / k}%`, transform: k < 1 ? `scale(${k})` : undefined, transformOrigin: "0 0" }} /></div>;
 }
 
 function KeywordsPanel({ docId, preferJob }: { docId: string; preferJob?: string | null }) {
