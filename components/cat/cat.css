@@ -1,0 +1,11 @@
+/* The pixel cat's own controls (PixelStage.tsx). The drawing is a canvas; these are the parts a visitor can reach. */
+.px-cat canvas { image-rendering: pixelated; }
+.px-cat-hit, .px-cat-snd { position: absolute; left: 0; bottom: 0; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.px-cat-hit { width: 0; height: 0; border-radius: 8px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.px-cat-hit:focus { outline: none; }
+.px-cat-hit:focus-visible { outline: 2px dashed currentColor; outline-offset: 2px; }
+/* the speaker keeps out of sight until the cursor is near the cat or the keyboard reaches it */
+.px-cat-snd { width: 22px; height: 22px; display: grid; place-items: center; line-height: 0; color: inherit; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
+.px-cat-snd[data-near="1"], .px-cat-snd:focus-visible { opacity: .6; pointer-events: auto; }
+.px-cat-snd:hover { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .px-cat-snd { transition: none; } }
