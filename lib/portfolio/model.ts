@@ -4,6 +4,7 @@
 import type { Fact, SectionData } from "../career/types.ts";
 import { normDate, normText, showDate } from "../career/identity.ts";
 import { orgName, roleName, shortName } from "./names.ts";
+import { readLooks, type Looks } from "./shows/drawings.ts";
 import { readShows, type Show } from "./shows/model.ts";
 
 export type ItemKind = "text" | "skill" | "metric" | "project" | "experience" | "education" | "certification" | "link" | "achievement" | "publication";
@@ -61,6 +62,7 @@ export interface PTheme {
   typography: Typography;
   ambience: Ambience;      // off ("none") by default
   parallax?: boolean;      // the ambience drifts with scroll
+  drawings?: Looks;        // how the drawings on design pages look; one that isn't here is plain
   verified: boolean;       // practice-verified marks on skills (on by default)
   person?: PersonLook;     // the drawn owner, in the designs that have one
   hello?: string;          // Meet me: what they say first (written from the portfolio when empty)
@@ -213,7 +215,7 @@ export function normalize(c: PortfolioContent): PortfolioContent {
     const id = !s.id || seen.has(s.id) ? pid("s") : s.id; seen.add(id);
     return { ...s, id, items: (s.items ?? []).map((i) => ({ ...i, id: !i.id || seen.has(i.id) ? pid("i") : (seen.add(i.id), i.id), tags: i.tags ?? [], bullets: i.bullets ?? [], ...(i.shows ? { shows: readShows(i.shows) } : {}) })), subsections: (s.subsections ?? []).map(fix) };
   };
-  return { ...c, socials: c.socials ?? [], stats: c.stats ?? [], theme: { ...defaultTheme(), ...c.theme, cat: normCat(c.theme?.cat) }, sections: (c.sections ?? []).map(fix) };
+  return { ...c, socials: c.socials ?? [], stats: c.stats ?? [], theme: { ...defaultTheme(), ...c.theme, ...(c.theme?.drawings ? { drawings: readLooks(c.theme.drawings) } : {}), cat: normCat(c.theme?.cat) }, sections: (c.sections ?? []).map(fix) };
 }
 
 export const isPortfolioContent = (x: unknown): x is PortfolioContent =>

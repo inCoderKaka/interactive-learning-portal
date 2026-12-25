@@ -5,7 +5,7 @@
 // first). lib/looks/catalogue.test.ts fails until both are there.
 import { ACCENTS, PALETTES } from "./palettes.ts";
 
-export const KINDS = ["home-page", "site-look", "site-palette", "portfolio-design", "portfolio-palette", "project-preview"] as const;
+export const KINDS = ["home-page", "site-look", "site-palette", "portfolio-design", "portfolio-palette", "project-preview", "drawing-system", "drawing-calls", "drawing-states", "drawing-data"] as const;
 export type Kind = (typeof KINDS)[number];
 /** swatch: [on dark, on light] for the site, [the colour] for portfolios */
 export interface Choice { id: string; name: string; hint?: string; swatch?: string[] }
@@ -54,11 +54,36 @@ export const CATALOGUE: Record<Kind, Choice[]> = {
     { id: "terminal", name: "Terminal", hint: "Commands and what they printed, replayed line by line." },
     { id: "video", name: "Video", hint: "A demo from YouTube, Loom or Vimeo, or a video file." },
   ],
+  // how the drawings on design pages look (lib/portfolio/shows/drawings.ts), one list for each kind of drawing
+  "drawing-system": [
+    { id: "plain", name: "Clean", hint: "Boxes and arrows in the portfolio's own colours." },
+    { id: "signal", name: "Signal", hint: "A dark panel with thin bright lines and an icon for each kind of part. Dark in light portfolios too." },
+    { id: "tiles", name: "Tiles", hint: "Blocks standing on a floor, seen at an angle: databases as discs, queues as trays. Up to 24 parts." },
+    { id: "layers", name: "Layers", hint: "The system taken apart into floors stacked one above the other, with the names beside them. Best with groups." },
+  ],
+  "drawing-calls": [
+    { id: "plain", name: "Ladder", hint: "The classic sequence diagram: one column for each part, messages from top to bottom." },
+    { id: "signal", name: "Signal", hint: "The ladder on a dark panel, with numbered steps and icons." },
+    { id: "stage", name: "Stage", hint: "One message at a time, in large type, travelling between the parts. Up to 8 parts." },
+    { id: "trace", name: "Trace", hint: "Every call as a bar, one inside the other, the way monitoring tools show a request." },
+  ],
+  "drawing-states": [
+    { id: "plain", name: "Chart", hint: "States as boxes, with an arrow for each change." },
+    { id: "signal", name: "Signal", hint: "The chart on a dark panel, with bright lines." },
+    { id: "orbit", name: "Orbit", hint: "A machine visitors can run: the states stand in a ring, and buttons show what can happen next. Up to 12 states." },
+    { id: "transit", name: "Transit", hint: "Like a metro map: the usual way through is one thick line, everything else branches off it. Up to 24 states." },
+  ],
+  "drawing-data": [
+    { id: "plain", name: "Tables", hint: "Each table with its fields, and a line for each relation." },
+    { id: "signal", name: "Signal", hint: "The tables on a dark panel." },
+    { id: "keys", name: "Keys", hint: "Coloured tables, with every line running from the exact field to the key it points at." },
+    { id: "focus", name: "Focus", hint: "One table at a time, with the ones it is tied to on either side. Good for many tables and small screens." },
+  ],
 };
 
 /** one row of `look_options`. plan: the plan it will need one day; nothing reads it yet */
 export interface Option { kind: Kind; id: string; enabled: boolean; is_default: boolean; plan: string | null }
-export const FIRST: Record<Kind, string> = { "home-page": "pickup", "site-look": "mountain", "site-palette": "ember", "portfolio-design": "split", "portfolio-palette": "cobalt", "project-preview": "" };
+export const FIRST: Record<Kind, string> = { "home-page": "pickup", "site-look": "mountain", "site-palette": "ember", "portfolio-design": "split", "portfolio-palette": "cobalt", "project-preview": "", "drawing-system": "plain", "drawing-calls": "plain", "drawing-states": "plain", "drawing-data": "plain" };
 /** kinds people use several of at once, so none of them is the default */
 export const MANY: ReadonlySet<Kind> = new Set<Kind>(["project-preview"]);
 

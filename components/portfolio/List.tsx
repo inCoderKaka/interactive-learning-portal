@@ -13,6 +13,7 @@ import { toast } from "@/lib/career/apply/actions";
 import { countItems } from "@/lib/portfolio/model";
 import { writePortfolio } from "@/lib/portfolio/write";
 import { defaultNow } from "@/lib/looks";
+import { DRAWINGS, readLooks } from "@/lib/portfolio/shows/drawings";
 import { CATALOGUE } from "@/lib/looks/catalogue";
 import { createLink, createPortfolio, deletePortfolio, duplicatePortfolio, isLive, listLinks, nextTitle, portfoliosOf, renamePortfolio, undeletePortfolio, pVersionsOf, shareUrl, type PDoc, type ShareLink } from "@/lib/portfolio/store";
 import { Button } from "@/components/ui";
@@ -47,7 +48,8 @@ export function PortfolioList() {
   const build = async () => {
     setStage("Choosing what to show"); const { content: c, ideas } = await writePortfolio(factList, setStage); setStage(null);
     const first = CATALOGUE["portfolio-palette"].find((p) => p.id === defaultNow("portfolio-palette"))?.swatch?.[0];
-    const d = createPortfolio(first ? { ...c, theme: { ...c.theme, accent: first } } : c, { title: nextTitle(), ideas });
+    const drawings = readLooks(Object.fromEntries(DRAWINGS.map((k) => [k, defaultNow(`drawing-${k}`)]).filter(([, l]) => l !== "plain")));
+    const d = createPortfolio({ ...c, theme: { ...c.theme, ...(first ? { accent: first } : {}), ...(drawings ? { drawings } : {}) } }, { title: nextTitle(), ideas });
     router.push(`/career/portfolio/${d.id}`);
   };
   const copy = async (d: PDoc) => {

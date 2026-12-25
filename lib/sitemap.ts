@@ -22,7 +22,7 @@ export const SITE: Record<Place, NavPage[]> = {
     ] },
     { href: "/career/journey", label: "Journey", icon: "mountain", match: ["/career/journey"] },
     { href: "/career/resumes", label: "Resumes", icon: "file", match: ["/career/resumes"] },
-    { href: "/career/portfolio", label: "Portfolio", icon: "globe", match: ["/career/portfolio", "/design/portfolio"] },
+    { href: "/career/portfolio", label: "Portfolio", icon: "globe", match: ["/career/portfolio", "/design/portfolio", "/design/drawings"] },
     { href: "/career", label: "Details", icon: "user", match: ["/career", "/career/profiles"], tabs: [
       { href: "/career", label: "About you" }, { href: "/career/profiles", label: "Online profiles" },
     ] },

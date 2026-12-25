@@ -26,6 +26,7 @@ RULES
 - Write new, short pages for an outsider; don't paste the documents. Start with what the system does and why it is built this way. Explain a term the first time it appears.
 - Say nothing private: no keys, internal addresses, people's names, customer names, or file paths.
 - md is Markdown: headings from ##, short paragraphs, a table for decisions (Choice | Why | What it costs) when the sources give reasons. 80 to 350 words a page.
+- Pick the drawing that fits the page. flowchart: the parts of a system. sequenceDiagram: one request or job where the order of the messages matters; give every call its answer with -->>. stateDiagram-v2: only when the sources describe something that moves between named states, such as an order or a job. erDiagram: only when the sources give the tables; mark PK and FK. Never draw a state machine or tables just to have one.
 - Each design and ai page has one drawing in a \`\`\`mermaid block where it helps: flowchart LR or TB, sequenceDiagram, stateDiagram-v2 or erDiagram. 4 to 14 boxes, labels of 1 to 4 words, [(name)] for stores, {{name}} for choices, subgraph to group. Label an arrow when it isn't obvious. No styling, no colours, no links, no HTML except <br/>.
 - Numbers exactly as the sources write them.
 - Plain words. No sales talk ("robust", "seamless", "cutting-edge", "leverages").

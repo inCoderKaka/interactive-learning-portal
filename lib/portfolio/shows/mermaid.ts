@@ -4,8 +4,8 @@
 
 export type Shape = "box" | "round" | "store" | "choice" | "actor" | "dot" | "end" | "table";
 export interface Node { id: string; label: string; shape: Shape; group?: string; fields?: string[][] }
-export interface Edge { from: string; to: string; label?: string; dashed?: boolean; plain?: boolean }
-export interface Flow { type: "flow"; dir: "LR" | "TB"; nodes: Node[]; edges: Edge[]; groups: { id: string; label: string; parent?: string }[] }
+export interface Edge { from: string; to: string; label?: string; dashed?: boolean; plain?: boolean; /** between tables: how many of each */ ends?: [string, string] }
+export interface Flow { type: "flow"; /** a state machine or tables; anything else is a system */ what?: "states" | "data"; dir: "LR" | "TB"; nodes: Node[]; edges: Edge[]; groups: { id: string; label: string; parent?: string }[] }
 export interface Step { from: string; to: string; label: string; reply?: boolean; /** "loop: every hour", shown above it */ inside?: string; note?: boolean }
 export interface Sequence { type: "sequence"; actors: { id: string; label: string }[]; steps: Step[] }
 export type Drawing = Flow | Sequence;
@@ -88,7 +88,7 @@ function state(lines: string[]): Flow {
   }
   const ids = new Set(groups.map((g) => g.id)), first = (id: string) => [...nodes.values()].find((n) => n.group === id && n.shape !== "dot")?.id ?? [...nodes.values()].find((n) => n.group === id)?.id;
   for (const e of edges) { if (ids.has(e.from)) e.from = first(e.from) ?? e.from; if (ids.has(e.to)) e.to = first(e.to) ?? e.to; } for (const id of ids) if (first(id)) nodes.delete(id);
-  return { type: "flow", dir, nodes: [...nodes.values()], edges, groups };
+  return { type: "flow", what: "states", dir, nodes: [...nodes.values()], edges, groups };
 }
 
 // ---- tables and how they relate
@@ -98,10 +98,10 @@ function er(lines: string[]): Flow {
   for (const l of lines) {
     if (open) { if (l === "}") open = null; else { const f = l.match(/^(\S+)\s+(\S+)\s*(.*)$/); if (f) open.fields!.push([f[2], f[1], f[3].match(/\b(PK|FK|UK)\b/)?.[1] ?? ""]); } continue; }
     const d = l.match(/^direction\s+(\w+)/i); if (d) { dir = /R/i.test(d[1]) ? "LR" : "TB"; continue; }
-    const r = l.match(/^("[^"]+"|[\w.-]+)\s*([|}][|o]|[|o]\|)\s*(--|\.\.)\s*([|o][|{]|\|[|o])\s*("[^"]+"|[\w.-]+)\s*(?::\s*(.*))?$/); if (r) { const a = see(r[1]), b = see(r[5]); edges.push({ from: a.id, to: b.id, label: [r[6] ? tidy(r[6]) : "", `${MANY(r[2])} to ${MANY(r[4])}`].filter(Boolean).join("\n"), dashed: r[3] === ".." || undefined, plain: true }); continue; }
+    const r = l.match(/^("[^"]+"|[\w.-]+)\s*([|}][|o]|[|o]\|)\s*(--|\.\.)\s*([|o][|{]|\|[|o])\s*("[^"]+"|[\w.-]+)\s*(?::\s*(.*))?$/); if (r) { const a = see(r[1]), b = see(r[5]); edges.push({ from: a.id, to: b.id, label: [r[6] ? tidy(r[6]) : "", `${MANY(r[2])} to ${MANY(r[4])}`].filter(Boolean).join("\n"), dashed: r[3] === ".." || undefined, plain: true, ends: [MANY(r[2]), MANY(r[4])] }); continue; }
     const e = l.match(/^("[^"]+"|[\w.-]+)(?:\s*\[([^\]]+)\])?\s*(\{)?\s*(\})?$/); if (e) { const n = see(e[1]); if (e[2]) n.label = tidy(e[2]); if (e[3] && !e[4]) open = n; }
   }
-  return { type: "flow", dir, nodes: [...nodes.values()], edges, groups: [] };
+  return { type: "flow", what: "data", dir, nodes: [...nodes.values()], edges, groups: [] };
 }
 
 /** what a drawing says, for people who can't see it */

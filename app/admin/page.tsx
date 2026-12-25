@@ -11,6 +11,7 @@ import { CATALOGUE, KINDS, MANY, defaultOf, isOn, type Choice, type Kind } from 
 import { useTheme } from "@/lib/look";
 import { lookOf } from "@/lib/looks/palettes";
 import type { Layout } from "@/lib/portfolio/model";
+import type { DrawingKind } from "@/lib/portfolio/shows/drawings";
 import { SAMPLE } from "@/lib/portfolio/sample";
 import { Section } from "@/components/settings/Frame";
 import { HomePicture } from "@/components/home/Head";
@@ -18,6 +19,7 @@ import { LookPicture, Peak } from "@/components/shell/Light";
 import { Empty, PageHead } from "@/components/ui";
 
 const ShowSample = dynamic(() => import("@/components/portfolio/shows/Sample").then((m) => m.ShowSample), { ssr: false });
+const DrawingSample = dynamic(() => import("@/components/portfolio/shows/draw/Picker").then((m) => m.DrawingSample), { ssr: false });
 const PortfolioView = dynamic(() => import("@/components/portfolio/View").then((m) => m.PortfolioView), { ssr: false });
 
 const ABOUT: Record<Kind, { title: string; sub: string; start: (name: string) => string }> = {
@@ -26,6 +28,10 @@ const ABOUT: Record<Kind, { title: string; sub: string; start: (name: string) =>
   "site-palette": { title: "Site colours", sub: "The first six change the colour of buttons, links and finished trails. The others change the pages and cards too.", start: (n) => `Everyone starts with ${n}.` },
   "portfolio-design": { title: "Portfolio designs", sub: "What a visitor to someone's portfolio sees.", start: (n) => `The editor shows ${n} first.` },
   "portfolio-palette": { title: "Portfolio colours", sub: "The ready-made colours in the portfolio editor. Anyone can still mix their own.", start: (n) => `New portfolios start with ${n}.` },
+  "drawing-system": { title: "Drawings: systems", sub: "How boxes and arrows look on the design pages of a project.", start: (n) => `New portfolios start with ${n}.` },
+  "drawing-calls": { title: "Drawings: call flows", sub: "How the messages between the parts of a system look.", start: (n) => `New portfolios start with ${n}.` },
+  "drawing-states": { title: "Drawings: state machines", sub: "How states and the changes between them look.", start: (n) => `New portfolios start with ${n}.` },
+  "drawing-data": { title: "Drawings: data models", sub: "How tables and the relations between them look.", start: (n) => `New portfolios start with ${n}.` },
   "project-preview": { title: "Project previews", sub: "What people can add to a project in their portfolio, beside its words. Nobody starts with one: they pick from the ones you offer.", start: () => "" },
 };
 
@@ -33,6 +39,7 @@ const ABOUT: Record<Kind, { title: string; sub: string; start: (name: string) =>
 function Preview({ kind, c, dark }: { kind: Kind; c: Choice; dark: boolean }) {
   if (kind === "home-page") return <span className="block w-36"><HomePicture id={c.id} /></span>;
   if (kind === "portfolio-design") return <div inert className="h-24 w-36 overflow-hidden rounded-xl border border-line"><div style={{ zoom: 0.16, height: 96 / 0.16, width: "100%" }}><PortfolioView content={SAMPLE} layout={c.id as Layout} mode={dark ? "dark" : "light"} embedded motion={false} thumb /></div></div>;
+  if (kind.startsWith("drawing-")) return <DrawingSample kind={kind.slice(8) as DrawingKind} look={c.id} dark={dark} />;
   if (kind === "project-preview") return <ShowSample kind={c.id} dark={dark} />;
   if (kind === "portfolio-palette") return <span className="block h-9 w-9 rounded-full" style={{ background: c.swatch![0] }} />;
   if (kind === "site-palette") return <span className="flex gap-1.5">{(["light", "dark"] as const).map((t) => { const l = lookOf(c.id, t); return <span key={t} className="block w-[68px]"><Peak c={l.accent} dark={t === "dark"} own={l.paper && l} /></span>; })}</span>;

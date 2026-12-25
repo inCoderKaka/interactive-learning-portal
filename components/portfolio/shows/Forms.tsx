@@ -96,7 +96,7 @@ function Results({ s, up }: { s: ShowOf<"results">; up: Up<ShowOf<"results">> })
   </>;
 }
 
-const STARTERS: [string, string][] = [["Boxes and arrows", "flowchart LR\n  A[Client] --> B[API]\n  B --> C[(Database)]\n  B -- slow work --> D[Queue]\n  D --> E[Worker]"], ["Steps between parts", "sequenceDiagram\n  participant U as User\n  participant A as API\n  participant D as Database\n  U->>A: Place an order\n  A->>D: Save it\n  D-->>A: Saved\n  A-->>U: Confirmation"], ["Data model", "erDiagram\n  USER ||--o{ ORDER : places\n  USER {\n    uuid id PK\n    text email\n  }\n  ORDER {\n    uuid id PK\n    uuid user_id FK\n    int total\n  }"], ["States", "stateDiagram-v2\n  [*] --> Draft\n  Draft --> Paid: pay\n  Paid --> Shipped: ship\n  Shipped --> [*]"]];
+const STARTERS: [string, string][] = [["System", "flowchart LR\n  A[Client] --> B[API]\n  B --> C[(Database)]\n  B -- slow work --> D[Queue]\n  D --> E[Worker]"], ["Call flow", "sequenceDiagram\n  participant U as User\n  participant A as API\n  participant D as Database\n  U->>A: Place an order\n  A->>D: Save it\n  D-->>A: Saved\n  A-->>U: Confirmation"], ["Data model", "erDiagram\n  USER ||--o{ ORDER : places\n  USER {\n    uuid id PK\n    text email\n  }\n  ORDER {\n    uuid id PK\n    uuid user_id FK\n    int total\n  }"], ["State machine", "stateDiagram-v2\n  [*] --> Draft\n  Draft --> Paid: pay\n  Paid --> Shipped: ship\n  Shipped --> [*]"]];
 function Pages({ s, up }: { s: ShowOf<"design" | "ai">; up: Up<ShowOf<"design" | "ai">> }) {
   const [open, setOpen] = useState(s.pages[0]?.id ?? ""), set = (pages: Page[]) => up((x) => ({ ...x, pages })), first = s.kind === "ai" ? "ai" as const : "hld" as const;
   return <>
