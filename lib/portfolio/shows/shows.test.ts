@@ -113,3 +113,9 @@ test("a drawing makes room for the font it is shown in", () => {
   const p = placeFlow(flow, "LR", mono); for (const n of p.nodes) for (const l of n.lines) assert.ok(mono(l, 13.5) + 20 <= n.w, l); for (const e of p.edges) for (const l of e.lines) assert.ok(mono(l, 12) <= e.lw, l);
   const [a, b] = placeSequence(talk, mono).actors; assert.ok(b.x - a.x >= mono("open a page or act", 12.5));
 });
+
+test("the writer reads one preview or a plain list as well", async () => {
+  const docs = [{ name: "README.md", text: "Slate is a store that keeps things for you, and gives them back when you ask. ".repeat(4) }], one = { kind: "design", pages: [{ title: "Overview", md: "Slate is a store that keeps things for you, and gives them back." }] }, run = (a: unknown) => writeShows(docs, { project: "Slate", kinds: ["design"] }, async () => JSON.stringify(a));
+  for (const a of [{ shows: [one] }, one, [one]]) assert.equal((await run(a)).shows.length, 1); assert.equal((await run([one, { kind: "terminal" }])).shows.length, 1);
+  for (const a of [{ shows: [] }, { sorry: true }]) assert.equal((await run(a)).shows.length, 0);
+});
