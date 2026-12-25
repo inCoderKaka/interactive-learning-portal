@@ -7,6 +7,10 @@ import { embedOf } from "@/lib/portfolio/shows/video";
 import { useEdit } from "../Editable";
 import { ShowsCtx } from "./ctx";
 import { MiniDiagram } from "./Diagram";
+import { LooksCtx } from "./draw/ctx";
+import { Thumb } from "./draw/Picker";
+import { parse } from "@/lib/portfolio/shows/mermaid";
+import { kindOf, type Looks } from "@/lib/portfolio/shows/drawings";
 import { MiniPlot } from "./Plot";
 import "./shows.css";
 
@@ -15,13 +19,14 @@ const Pic = ({ src }: { src: string }) => (
   // eslint-disable-next-line @next/next/no-img-element -- the owner's own picture
   <img src={src} alt="" loading="lazy" decoding="async" />
 );
+function MiniDrawing({ code, looks }: { code: string; looks?: Looks }) { const all = useContext(LooksCtx), d = parse(code), k = d && kindOf(d), l = (k && (looks?.[k] ?? all[k])) || "plain"; return l === "plain" ? <MiniDiagram code={code} /> : <Thumb code={code} look={l} />; }
 export function Mini({ s }: { s: Show }) {
   switch (s.kind) {
     case "screens": { const x = s.shots.find((y) => y.frame !== "phone") ?? s.shots[0]; return <><Pic src={x.src} />{s.shots.length > 1 && <em>{s.shots.length}</em>}</>; }
     case "live": return s.poster ? <><Pic src={s.poster} /><em>Live</em></> : <span className="pm-host"><i /><i /><i /><b>{host(s.url)}</b></span>;
     case "api": { const c = s.calls[0]; return <span className="pm-mono"><b>{c.method} {c.path}</b>{c.saved && <u>{c.saved.status} · {c.saved.ms} ms</u>}<s>{(c.saved?.body ?? "").replace(/\s+/g, " ").slice(0, 110)}</s></span>; }
     case "results": return s.charts[0] ? <MiniPlot c={s.charts[0]} /> : s.tiles[0] ? <span className="pm-big"><b>{s.tiles[0].value}</b><u>{s.tiles[0].label}</u></span> : <span className="pm-rows">{[0, 1, 2, 3, 4].map((i) => <i key={i} />)}</span>;
-    case "design": case "ai": { const d = firstDrawing(s.pages); return d ? <MiniDiagram code={d} /> : <span className="pm-rows">{[0, 1, 2, 3, 4].map((i) => <i key={i} />)}</span>; }
+    case "design": case "ai": { const d = firstDrawing(s.pages); return d ? <MiniDrawing code={d} looks={s.looks} /> : <span className="pm-rows">{[0, 1, 2, 3, 4].map((i) => <i key={i} />)}</span>; }
     case "example": { const p = s.pairs[0]; return p.after.type === "image" ? <Pic src={p.after.value} /> : <span className="pm-pair"><u>{p.before.type === "audio" ? "Recording" : p.before.value.slice(0, 60)}</u><b>{p.after.type === "audio" ? "Recording" : p.after.value.slice(0, 80)}</b></span>; }
     case "terminal": return <span className="pm-mono" data-dark="">{s.runs.slice(0, 2).map((r, i) => <span key={i}><b>$ {r.cmd}</b><s>{r.out.split("\n")[0].slice(0, 60)}</s></span>)}</span>;
     case "video": { const src = s.poster ?? embedOf(s.url).poster; return <>{src && <Pic src={src} />}<span className="pm-play" /></>; }

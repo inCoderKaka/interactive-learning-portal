@@ -2,6 +2,7 @@
 // the project's item (PItem.shows) so that versions, variants and copies carry it along. The kinds are the admin's to offer
 // (lib/looks/catalogue.ts, "project-preview"). Everything here is public once the portfolio is shared: no keys, ever.
 import type { PItem, PortfolioContent, PSection } from "../model.ts";
+import { readLooks, type Looks } from "./drawings.ts";
 
 export const SHOW_KINDS = ["screens", "live", "api", "results", "design", "ai", "example", "terminal", "video"] as const;
 export type ShowKind = (typeof SHOW_KINDS)[number];
@@ -25,8 +26,8 @@ export type Show =
   | (Base & { kind: "live"; url: string; frames: boolean; poster?: string })
   | (Base & { kind: "api"; base: string; calls: ApiCall[] })
   | (Base & { kind: "results"; tiles: Tile[]; charts: Chart[]; tables: Grid[] })
-  | (Base & { kind: "design"; pages: Page[] })
-  | (Base & { kind: "ai"; pages: Page[] })
+  | (Base & { kind: "design"; pages: Page[]; /** drawings that look different here than in the rest of the portfolio */ looks?: Looks })
+  | (Base & { kind: "ai"; pages: Page[]; looks?: Looks })
   | (Base & { kind: "example"; pairs: Pair[] })
   | (Base & { kind: "terminal"; runs: Run[] })
   | (Base & { kind: "video"; url: string; poster?: string });
@@ -87,7 +88,7 @@ export function readShow(x: unknown): Show | null {
     case "live": { const url = webUrl(o.url); return url ? { ...base, kind, url, frames: o.frames === true, poster: picture(o.poster) } : null; }
     case "api": { const b = webUrl(o.base); return b ? { ...base, kind, base: b.replace(/\/+$/, ""), calls: list(o.calls).slice(0, LIMIT.calls).flatMap((c) => readCall(c) ?? []) } : null; }
     case "results": return { ...base, kind, tiles: list(o.tiles).slice(0, 8).flatMap((t) => (str(t.value) ? [{ label: str(t.label, 80), value: str(t.value, 40), note: opt(t.note, 140) }] : [])), charts: list(o.charts).slice(0, 6).flatMap((c) => readChart(c) ?? []), tables: list(o.tables).slice(0, 6).flatMap((t) => readGrid(t) ?? []) };
-    case "design": case "ai": return { ...base, kind, pages: list(o.pages).slice(0, LIMIT.pages).flatMap((p) => { const md = str(p.md, LIMIT.md); return md.trim() ? [{ id: str(p.id, 40) || sid(), title: str(p.title, 80) || "Overview", level: (["hld", "lld", "ai", "note"] as const).find((l) => l === p.level) ?? (kind === "ai" ? "ai" : "hld"), md }] : []; }) };
+    case "design": case "ai": return { ...base, kind, ...(readLooks(o.looks) && { looks: readLooks(o.looks) }), pages: list(o.pages).slice(0, LIMIT.pages).flatMap((p) => { const md = str(p.md, LIMIT.md); return md.trim() ? [{ id: str(p.id, 40) || sid(), title: str(p.title, 80) || "Overview", level: (["hld", "lld", "ai", "note"] as const).find((l) => l === p.level) ?? (kind === "ai" ? "ai" : "hld"), md }] : []; }) };
     case "example": return { ...base, kind, pairs: list(o.pairs).slice(0, LIMIT.pairs).flatMap((p) => { const before = sample(p.before), after = sample(p.after), l = words(p.labels, 40); return before && after ? [{ title: opt(p.title, 120), before, after, note: opt(p.note, 300), ...(l.length === 2 ? { labels: [l[0], l[1]] as [string, string] } : {}) }] : []; }) };
     case "terminal": return { ...base, kind, runs: list(o.runs).slice(0, LIMIT.runs).flatMap((r) => (str(r.cmd) ? [{ cmd: str(r.cmd, 600), out: str(r.out, 6000) }] : [])) };
     case "video": { const url = webUrl(o.url); return url ? { ...base, kind, url, poster: picture(o.poster) } : null; }
@@ -111,6 +112,8 @@ export function coverOf(it: Pick<PItem, "shows" | "image">): string | undefined 
   return (sc?.shots.find((x) => x.frame !== "phone") ?? sc?.shots[0])?.src ?? all.map((s) => ("poster" in s ? s.poster : undefined)).find(Boolean);
 }
 
+/** Every Mermaid drawing in a set of pages. */
+export const drawingsIn = (pages: Page[]) => pages.flatMap((p) => [...p.md.matchAll(/```mermaid\s*\n([\s\S]*?)```/g)].map((m) => m[1]));
 /** The first Mermaid drawing in a set of pages. */
 export const firstDrawing = (pages: Page[]) => { for (const p of pages) { const m = p.md.match(/```mermaid\s*\n([\s\S]*?)```/); if (m) return m[1]; } return undefined; };
 

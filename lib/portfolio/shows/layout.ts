@@ -19,12 +19,12 @@ export function wrap(text: string, max: number, px: number, wide_: Measure = wid
   return text.split("\n").flatMap((para) => { const out: string[] = []; let line = ""; for (let w of para.split(/\s+/).filter(Boolean)) { while (wide_(w, px) > max) { let n = w.length - 1; while (n > 4 && wide_(w.slice(0, n), px) > max) n--; if (line) { out.push(line); line = ""; } out.push(w.slice(0, n)); w = w.slice(n); } const next = line ? `${line} ${w}` : w; if (line && wide_(next, px) > max) { out.push(line); line = w; } else line = next; } return line ? [...out, line] : out; });
 }
 
-const fixed: Measure = (s, px) => s.length * px * 0.605; // a table's fields are always in the code font
-function size(n: Node, wide: Measure): { w: number; h: number; lines: string[] } {
+export const fixed: Measure = (s, px) => s.length * px * 0.605; // a table's fields are always in the code font
+function size(n: Node, wide: Measure, icon = 0): { w: number; h: number; lines: string[] } {
   if (n.shape === "dot" || n.shape === "end") return { w: 20, h: 20, lines: [] };
   if (n.shape === "table") { const rows = (n.fields ?? []).slice(0, 14), w = Math.max(wide(n.label, 14) + 28, ...rows.map((f) => fixed(f[0], 12.5) + fixed(f[1], 12.5) + (f[2] ? 28 : 0) + 44), 130); return { w: Math.min(w, 340), h: 34 + rows.length * 21 + (rows.length ? 8 : 0), lines: [n.label] }; }
   const choice = n.shape === "choice", lines = wrap(n.label, choice ? 160 : 200, 13.5, wide).slice(0, 7), w = Math.max(...lines.map((l) => wide(l, 13.5)), 24), h = lines.length * LINE;
-  return choice ? { w: Math.max(96, w + 58), h: h + 36, lines } : { w: Math.max(76, w + 32), h: h + (n.shape === "store" ? 34 : 22), lines };
+  return choice ? { w: Math.max(96, w + 58), h: h + 36, lines } : icon ? { w: Math.max(96, w + 30 + icon), h: Math.max(46, h + 22), lines } : { w: Math.max(76, w + 32), h: h + (n.shape === "store" ? 34 : 22), lines };
 }
 
 /** a line through the points with softened corners */
@@ -34,9 +34,10 @@ function curve(p: { x: number; y: number }[]): string {
   return d;
 }
 
-export function placeFlow(d: Flow, dir: Flow["dir"] = d.dir, by: Measure = wide): FlowPlan {
+/** icon: room for one beside the words of each box */
+export function placeFlow(d: Flow, dir: Flow["dir"] = d.dir, by: Measure = wide, icon = 0): FlowPlan {
   const g = new dagre.graphlib.Graph({ compound: true, multigraph: true }); g.setGraph({ rankdir: dir, nodesep: dir === "LR" ? 22 : 30, ranksep: dir === "LR" ? 46 : 42, edgesep: 14, marginx: 14, marginy: 14 }); g.setDefaultEdgeLabel(() => ({}));
-  const of = new Map(d.nodes.map((n) => [n.id, size(n, by)]));
+  const of = new Map(d.nodes.map((n) => [n.id, size(n, by, icon)]));
   for (const n of d.nodes) { const s = of.get(n.id)!; g.setNode(n.id, { width: s.w, height: s.h }); }
   for (const x of d.groups) g.setNode(`g:${x.id}`, {});
   for (const x of d.groups) if (x.parent && d.groups.some((y) => y.id === x.parent)) g.setParent(`g:${x.id}`, `g:${x.parent}`);
@@ -57,8 +58,8 @@ const shift = (d: string, dx: number, dy: number) => { if (!dx && !dy) return d;
 
 export interface Line { i: number; x1: number; x2: number; y: number; lines: string[]; ty: number; reply?: boolean; note?: boolean; self?: boolean; inside?: string; iy?: number }
 export interface SeqPlan { type: "sequence"; w: number; h: number; head: number; actors: { id: string; x: number; w: number; lines: string[] }[]; steps: Line[] }
-export function placeSequence(d: Sequence, by: Measure = wide): SeqPlan {
-  const at = new Map(d.actors.map((a, i) => [a.id, i])), heads = d.actors.map((a) => { const lines = wrap(a.label, 128, 13.5, by).slice(0, 3); return { lines, w: Math.max(72, ...lines.map((l) => by(l, 13.5) + 24)) }; });
+export function placeSequence(d: Sequence, by: Measure = wide, icon = 0): SeqPlan {
+  const at = new Map(d.actors.map((a, i) => [a.id, i])), heads = d.actors.map((a) => { const lines = wrap(a.label, 128, 13.5, by).slice(0, 3); return { lines, w: Math.max(72, ...lines.map((l) => by(l, 13.5) + 24 + icon)) }; });
   // columns as far apart as their longest short message needs
   const gap = d.actors.slice(1).map((_, i) => Math.max((heads[i].w + heads[i + 1].w) / 2 + 26, 116, ...d.steps.filter((s) => !s.note && Math.min(at.get(s.from)!, at.get(s.to)!) === i && Math.abs(at.get(s.from)! - at.get(s.to)!) === 1).map((s) => Math.min(220, by(s.label, 12.5) + 30))));
   const xs = [heads[0].w / 2 + 14]; gap.forEach((g, i) => xs.push(xs[i] + g));

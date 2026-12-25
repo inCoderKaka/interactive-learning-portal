@@ -1,4 +1,5 @@
 // Previews for the made-up portfolio in the layout gallery and in tests (../sample.ts). The projects and numbers are invented.
+import type { DrawingKind } from "./drawings.ts";
 import type { Show } from "./model.ts";
 
 const F = "```";
@@ -22,3 +23,11 @@ export const UPI: Show[] = [
 ];
 export const LEDGER: Show[] = [{ id: "ll-ex", kind: "example", title: "A transfer, written down", pairs: [{ before: { type: "code", value: "transfer(\n  from = \"wallet:asha\",\n  to   = \"merchant:42\",\n  paise = 25000)" }, after: { type: "code", value: "journal #1093\n  debit   wallet:asha    250.00\n  credit  merchant:42    250.00\n  balance check          ok" }, labels: ["You call", "The ledger writes"], note: "Every movement is two lines that must add up to zero. Nothing is ever edited." }] }];
 export const NOTES: Show[] = [{ id: "ln-live", kind: "live", url: "https://example.com/blog", frames: false }];
+
+/** one made-up drawing of each kind, to show what a look does with it */
+export const DRAWING_SAMPLE: Record<DrawingKind, string> = {
+  system: "flowchart LR\n  U[Shopper] --> W[Web app]\n  W --> G[API gateway]\n  subgraph Core\n    G --> O[Orders service]\n    G --> S[Search]\n    O -- order placed --> Q[Order queue]\n  end\n  O --> D[(Orders database)]\n  S --> C[(Redis cache)]\n  Q --> K[Email worker]\n  Q --> P[Payment service]",
+  calls: "sequenceDiagram\n  participant A as Web app\n  participant G as API gateway\n  participant O as Orders service\n  participant D as Database\n  participant P as Payments\n  A->>G: POST /orders\n  G->>O: Place the order\n  O->>D: Reserve the stock\n  D-->>O: 2 items held\n  O->>P: Charge the card\n  P->>P: Check for fraud\n  P-->>O: Paid\n  O->>D: Mark it paid\n  D-->>O: Saved\n  O-->>G: Order 4821\n  G-->>A: 201 Created",
+  states: "stateDiagram-v2\n  [*] --> Draft\n  Draft --> Placed: place order\n  Placed --> Paid: payment clears\n  Placed --> Cancelled: payment fails\n  Paid --> Shipped: hand to courier\n  Paid --> Refunded: cancel\n  Shipped --> Delivered: signed for\n  Shipped --> Returned: send back\n  Returned --> Refunded: inspected\n  Delivered --> [*]\n  Refunded --> [*]\n  Cancelled --> [*]",
+  data: "erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER ||--|{ ORDER_ITEM : contains\n  PRODUCT ||--o{ ORDER_ITEM : \"is in\"\n  ORDER ||--o| PAYMENT : \"paid by\"\n  CUSTOMER {\n    uuid id PK\n    text email\n    text name\n  }\n  ORDER {\n    uuid id PK\n    uuid customer_id FK\n    text status\n    timestamptz placed_at\n  }\n  ORDER_ITEM {\n    uuid order_id FK\n    uuid product_id FK\n    int quantity\n  }\n  PRODUCT {\n    uuid id PK\n    text title\n    int price\n  }\n  PAYMENT {\n    uuid id PK\n    uuid order_id FK\n    text provider\n    int amount\n  }",
+};

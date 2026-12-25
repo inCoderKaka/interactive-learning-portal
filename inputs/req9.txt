@@ -51,3 +51,7 @@ Q (Claude): When a project has a live API, what should a visitor be able to do? 
 A (me): Edit the inputs too
 Q (Claude): Once it's deployed, what should be switched on? (My draft, others off / my live page, others off / on for everyone)
 A (me): My live page, others off
+
+
+[2026-12-25, later the same day]
+conitnue the req9.txt. Now, you'll be able to connect to the chrome so check the instagram for various professional and modern ways of showing designs of software with futuristic yet simple diagrams, call flows, state machines (only wherever required). Users should also be able to select between various UI styles they can select for a particular type of content (like if call flows, user should be able to select between different UIs for call flows etc). I (as an admin) can select what the users can be able to select from. you can again verify visuals, test functionalities, deploy, verify and test and repeat until the UI looks as close to perfect as possible without any functionality bug.

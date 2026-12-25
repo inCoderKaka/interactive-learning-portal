@@ -55,5 +55,21 @@
   {"kind":"project-preview","id":"ai","enabled":false,"is_default":false,"plan":null},
   {"kind":"project-preview","id":"example","enabled":false,"is_default":false,"plan":null},
   {"kind":"project-preview","id":"terminal","enabled":false,"is_default":false,"plan":null},
-  {"kind":"project-preview","id":"video","enabled":false,"is_default":false,"plan":null}
+  {"kind":"project-preview","id":"video","enabled":false,"is_default":false,"plan":null},
+  {"kind":"drawing-system","id":"plain","enabled":true,"is_default":true,"plan":null},
+  {"kind":"drawing-system","id":"signal","enabled":false,"is_default":false,"plan":null},
+  {"kind":"drawing-system","id":"tiles","enabled":false,"is_default":false,"plan":null},
+  {"kind":"drawing-system","id":"layers","enabled":false,"is_default":false,"plan":null},
+  {"kind":"drawing-calls","id":"plain","enabled":true,"is_default":true,"plan":null},
+  {"kind":"drawing-calls","id":"signal","enabled":false,"is_default":false,"plan":null},
+  {"kind":"drawing-calls","id":"stage","enabled":false,"is_default":false,"plan":null},
+  {"kind":"drawing-calls","id":"trace","enabled":false,"is_default":false,"plan":null},
+  {"kind":"drawing-states","id":"plain","enabled":true,"is_default":true,"plan":null},
+  {"kind":"drawing-states","id":"signal","enabled":false,"is_default":false,"plan":null},
+  {"kind":"drawing-states","id":"orbit","enabled":false,"is_default":false,"plan":null},
+  {"kind":"drawing-states","id":"transit","enabled":false,"is_default":false,"plan":null},
+  {"kind":"drawing-data","id":"plain","enabled":true,"is_default":true,"plan":null},
+  {"kind":"drawing-data","id":"signal","enabled":false,"is_default":false,"plan":null},
+  {"kind":"drawing-data","id":"keys","enabled":false,"is_default":false,"plan":null},
+  {"kind":"drawing-data","id":"focus","enabled":false,"is_default":false,"plan":null}
 ]

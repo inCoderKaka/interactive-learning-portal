@@ -18,13 +18,14 @@ import { usePlay } from "@/lib/play";
 import { asP, pVersionsOf, deletePortfolio, duplicatePortfolio, renamePortfolio, saveVersion, setDraft, setIdeas, settleFirst, undeletePortfolio, type PDoc } from "@/lib/portfolio/store";
 import { Button, cn } from "@/components/ui";
 import { useChoices } from "@/lib/looks";
+import { LookPicker, pagesOf, pickEverywhere, useCanPick } from "./shows/draw/Picker";
 import { CATALOGUE } from "@/lib/looks/catalogue";
 import { useFacts } from "@/lib/career/store";
 import { writePortfolio } from "@/lib/portfolio/write";
 import { toast } from "@/lib/career/apply/actions";
 import { Menu, MenuItem } from "./Menu";
 import { useIdeas } from "./Ideas";
-import { PortfolioView } from "./View";
+import { PortfolioView, useSystemMode } from "./View";
 import { ContentPanel } from "./ContentPanel";
 import { CatOptions } from "./CatOptions";
 import { PersonOptions, WITH_PERSON } from "./PersonOptions";
@@ -64,6 +65,12 @@ function LayoutCards({ c: own, value, onPick, big }: { c: PortfolioContent; valu
   );
 }
 
+/** how drawings look in the whole portfolio, once it has any and there is a choice */
+function DrawingLooks({ c, set }: { c: PortfolioContent; set: (c: PortfolioContent) => void }) {
+  const site = useSystemMode() === "dark", pages = useMemo(() => pagesOf(c), [c]), looks = c.theme.drawings ?? {}; if (!useCanPick(pages, looks)) return null;
+  return <div className="grid gap-3 border-t border-line pt-4"><div className="eyebrow">Drawings</div><LookPicker c={c} pages={pages} looks={looks} dark={c.theme.mode === "system" ? site : c.theme.mode === "dark"} onPick={(k, l) => set(pickEverywhere(c, { [k]: l }))} /><p className="text-[12px] text-faint">For the design pages of every project. To make one project different, choose it in that project&apos;s previews. <Link href="/design/drawings" target="_blank" className="hover:text-mute">See them all full size ↗</Link></p></div>;
+}
+
 function DesignPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioContent) => void }) {
   const t = c.theme, used = CATALOGUE["portfolio-palette"].find((p) => p.swatch![0] === t.accent)?.id, colours = useChoices("portfolio-palette", used);
   const th = (p: Partial<PortfolioContent["theme"]>) => set(setTheme(c, p));
@@ -85,6 +92,7 @@ function DesignPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioConten
         <div className="eyebrow">Type</div>
         <div className="grid grid-cols-2 gap-1.5">{TYPES.map((x) => <button key={x.id} onClick={() => th({ typography: x.id })} aria-pressed={t.typography === x.id} className={cn("rounded-lg border px-3 py-2 text-left", t.typography === x.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-accent/50")}><span className="block text-[13px] font-semibold">{x.name}</span><span className="block text-[11.5px] text-mute">{x.hint}</span></button>)}</div>
       </div>
+      <DrawingLooks c={c} set={set} />
       <div className={row}>
         <div className="eyebrow">Ambience</div>
         <div className="grid grid-cols-3 gap-1.5">{AMBIENCES.map((a) => <button key={a.id} onClick={() => th({ ambience: a.id })} aria-pressed={t.ambience === a.id} className={cn("overflow-hidden rounded-lg border text-left", t.ambience === a.id ? "border-accent ring-1 ring-accent" : "border-line hover:border-accent/50")}><AmbienceSwatch kind={a.id} accent={t.accent} /><span className="block border-t border-line px-2 py-1 text-[12px]">{a.name}</span></button>)}</div>

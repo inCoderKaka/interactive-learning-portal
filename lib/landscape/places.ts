@@ -55,13 +55,13 @@ export const BASECAMP: Record<Place, Hut[]> = {
 export interface Where { name: string; trail?: TrailId; t?: number; at?: [number, number] }
 const under = (path: string, h: string) => path === h || (h !== "/" && h !== "/career" && h !== "/practice" && path.startsWith(h + "/"));
 /** the side of the career mountain a page is on */
-export const sideOf = (path: string): Side | null => (path === "/design/portfolio" ? "portfolio" : path.startsWith("/career/apply") || path.startsWith("/career/keywords") ? "jobs" : SIDES.find((s) => CAREER[s].lodges.some((l) => under(path, l.href))) ?? null);
+export const sideOf = (path: string): Side | null => (/^\/design\/(portfolio|drawings)$/.test(path) ? "portfolio" : path.startsWith("/career/apply") || path.startsWith("/career/keywords") ? "jobs" : SIDES.find((s) => CAREER[s].lodges.some((l) => under(path, l.href))) ?? null);
 /** where a page is. Today and the two Journey pages have no place of their own: they show where you are, so they return null */
 export function whereIs(path: string, place: Place): Where | null {
   const spot = spotOfPath(path); if (spot) return { name: titleOf(path), trail: spot.trail, t: path.startsWith("/learn/") && spot.to - spot.from > 1.5 / spot.of ? spot.from : spot.t }; // a chapter stands at the foot of its stretch
   const hut = [...BASECAMP[place], ...(place === "learn" ? LAKESIDE : [])].find((h) => [h.href, ...(h.match ?? [])].some((x) => under(path, x))); if (hut) return { name: hut.label, at: hut.at };
   const look = LOOKOUTS.find((l) => under(path, l.href)); if (look) return { name: look.label, trail: "plan", t: look.t };
   const side = sideOf(path); if (!side) return null;
-  const l = path === "/design/portfolio" || /^\/career\/portfolio\/./.test(path) ? { label: "Your site", t: campOf("portfolio", "site")!.t } : CAREER[side].lodges.find((x) => under(path, x.href)) ?? CAREER[side].lodges[CAREER[side].lodges.length - 1];
+  const l = /^\/design\/(portfolio|drawings)$/.test(path) || /^\/career\/portfolio\/./.test(path) ? { label: "Your site", t: campOf("portfolio", "site")!.t } : CAREER[side].lodges.find((x) => under(path, x.href)) ?? CAREER[side].lodges[CAREER[side].lodges.length - 1];
   return { name: l.label, trail: side, t: l.t };
 }

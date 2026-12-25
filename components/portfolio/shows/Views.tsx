@@ -10,6 +10,7 @@ import { Diagram } from "./Diagram";
 import { GridView, Plot } from "./Plot";
 import { runCall } from "./run";
 import { ShowsCtx } from "./ctx";
+import { LooksCtx } from "./draw/ctx";
 
 export const hostOf = (u: string) => { try { return new URL(u).host.replace(/^www\./, ""); } catch { return u; } };
 const Copy = ({ text }: { text: string }) => { const [done, setDone] = useState(false); return <button type="button" className="pv-quiet" onClick={() => { void navigator.clipboard?.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }); }}>{done ? "Copied" : "Copy"}</button>; };
@@ -106,6 +107,9 @@ function Video({ s }: { s: ShowOf<"video"> }) {
   return <div className="pv-stage"><div className="pv-video">{on ? <iframe src={e.src} title="Video" allow="autoplay; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation" /> : <button type="button" onClick={() => setOn(true)}>{poster && <Img src={poster} alt="" eager />}<span className="pv-main">Play the video</span></button>}</div></div>;
 }
 
+/** the pages in the looks chosen for this preview, and otherwise in the portfolio's */
+function Drawn({ s }: { s: ShowOf<"design" | "ai"> }) { const all = useContext(LooksCtx), looks = useMemo(() => ({ ...all, ...s.looks }), [all, s.looks]); return <LooksCtx.Provider value={looks}><Pages s={s} /></LooksCtx.Provider>; }
+
 export function ShowView({ s, item }: { s: Show; item: string }) {
-  return <div className="pv-view" data-kind={s.kind}>{s.note && <p className="pv-lead">{s.note}</p>}{s.kind === "screens" ? <Screens s={s} /> : s.kind === "live" ? <Live s={s} /> : s.kind === "api" ? <Api s={s} item={item} /> : s.kind === "results" ? <Results s={s} /> : s.kind === "design" || s.kind === "ai" ? <Pages s={s} /> : s.kind === "example" ? <Example s={s} /> : s.kind === "terminal" ? <Terminal s={s} /> : <Video s={s} />}</div>;
+  return <div className="pv-view" data-kind={s.kind}>{s.note && <p className="pv-lead">{s.note}</p>}{s.kind === "screens" ? <Screens s={s} /> : s.kind === "live" ? <Live s={s} /> : s.kind === "api" ? <Api s={s} item={item} /> : s.kind === "results" ? <Results s={s} /> : s.kind === "design" || s.kind === "ai" ? <Drawn s={s} /> : s.kind === "example" ? <Example s={s} /> : s.kind === "terminal" ? <Terminal s={s} /> : <Video s={s} />}</div>;
 }

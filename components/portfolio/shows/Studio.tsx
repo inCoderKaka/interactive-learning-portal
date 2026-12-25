@@ -3,18 +3,23 @@
 // see on the right, as it changes. "Fill from a source" (Fill.tsx) makes them from a repository, a page, files or text.
 // Every change goes straight into the portfolio's draft, so the editor's undo, versions and Save work as for anything else.
 import { useDeferredValue, useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, ArrowRightLeft, BrainCircuit, Braces, ChartLine, Eye, EyeOff, Globe, Images, Laptop, Moon, Play, Plus, Smartphone, SquareTerminal, Sun, Trash2, Undo2, Wand2, Workflow, type LucideIcon } from "lucide-react";
+import { ChevronDown, ArrowDown, ArrowLeft, ArrowUp, ArrowRightLeft, BrainCircuit, Braces, ChartLine, Eye, EyeOff, Globe, Images, Laptop, Moon, Play, Plus, Smartphone, SquareTerminal, Sun, Trash2, Undo2, Wand2, Workflow, type LucideIcon } from "lucide-react";
 import { useChoices } from "@/lib/looks";
 import { useTheme } from "@/lib/look";
 import type { PItem, PortfolioContent } from "@/lib/portfolio/model";
 import { updateItem } from "@/lib/portfolio/edit";
-import { eachItem, filled, LIMIT, nameOf, SHOW_NAME, sid, type Show, type ShowKind } from "@/lib/portfolio/shows/model";
+import { eachItem, filled, LIMIT, drawingsIn, nameOf, SHOW_NAME, sid, type Show, type ShowKind, type ShowOf } from "@/lib/portfolio/shows/model";
+import { CATALOGUE } from "@/lib/looks/catalogue";
+import { kindOf, type Looks } from "@/lib/portfolio/shows/drawings";
+import { parse } from "@/lib/portfolio/shows/mermaid";
 import { Button, cn } from "@/components/ui";
 import "../portfolio.css";
 import "./shows.css";
 import { Fill } from "./Fill";
 import { ShowForm } from "./Forms";
-import { iconBtn } from "./fields";
+import { LooksCtx } from "./draw/ctx";
+import { LookPicker, pickEverywhere, useCanPick } from "./draw/Picker";
+import { iconBtn, small } from "./fields";
 import { ShowView } from "./Views";
 
 export const KIND_ICON: Record<ShowKind, LucideIcon> = { screens: Images, live: Globe, api: Braces, results: ChartLine, design: Workflow, ai: BrainCircuit, example: ArrowRightLeft, terminal: SquareTerminal, video: Play };
@@ -29,9 +34,19 @@ export function fresh(kind: ShowKind, it: PItem): Show {
   }
 }
 
+const NONE = {};
 /** the portfolio's own colours and type around one preview, as wide as a phone or as the space allows */
 export function Paper({ c, dark, phone, children }: { c: PortfolioContent; dark: boolean; phone?: boolean; children: React.ReactNode }) {
-  return <div className={cn("h-full overflow-hidden rounded-xl border border-line", phone && "mx-auto w-[390px] max-w-full")}><div className="pf pf-embedded h-full" data-mode={dark ? "dark" : "light"} data-type={c.theme.typography} data-layout={c.theme.layout ?? "split"} data-motion="off" style={{ "--accent": c.theme.accent, minHeight: 0, background: "var(--card)" } as CSSProperties}><div className="pv-panel h-full"><div className="pv-body">{children}</div></div></div></div>;
+  return <div className={cn("h-full overflow-hidden rounded-xl border border-line", phone && "mx-auto w-[390px] max-w-full")}><div className="pf pf-embedded h-full" data-mode={dark ? "dark" : "light"} data-type={c.theme.typography} data-layout={c.theme.layout ?? "split"} data-motion="off" style={{ "--accent": c.theme.accent, minHeight: 0, background: "var(--card)" } as CSSProperties}><div className="pv-panel h-full"><div className="pv-body"><LooksCtx.Provider value={c.theme.drawings ?? NONE}>{children}</LooksCtx.Provider></div></div></div></div>;
+}
+
+/** how this preview's drawings look, with a way to use the same everywhere */
+function Drawings({ c, s, dark, set, everywhere }: { c: PortfolioContent; s: ShowOf<"design" | "ai">; dark: boolean; set: (f: (x: Show) => Show) => void; everywhere: (l: Looks) => void }) {
+  const looks = { ...c.theme.drawings, ...s.looks }, own = !!s.looks && Object.keys(s.looks).length > 0; if (!useCanPick(s.pages, looks)) return null;
+  const names = [...new Set(drawingsIn(s.pages).flatMap((x) => { const d = parse(x); return d ? [kindOf(d)] : []; }))].map((k) => CATALOGUE[`drawing-${k}`].find((l) => l.id === (looks[k] ?? "plain"))?.name).join(", ");
+  return <details className="group mb-4 rounded-xl border border-line bg-panel"><summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 [&::-webkit-details-marker]:hidden"><span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">How the drawings look</span><span className="block truncate text-[12.5px] text-mute">{names}</span></span><ChevronDown size={16} aria-hidden className="shrink-0 text-mute transition group-open:rotate-180" /></summary><section aria-label="How the drawings look" className="grid gap-3 border-t border-line p-3"><LookPicker c={c} pages={s.pages} looks={looks} dark={dark} onPick={(k, l) => set((x) => ({ ...x, looks: { ...(x as typeof s).looks, [k]: l } }) as Show)} />
+    {own ? <div className="flex flex-wrap items-center gap-2"><button type="button" className={small} onClick={() => everywhere(s.looks!)}>Use in every project</button><button type="button" className={small} onClick={() => set((x) => ({ ...x, looks: undefined }) as Show)}>Follow the portfolio</button></div> : <p className="text-[12.5px] text-mute">Same as the rest of your portfolio. A change here is for this preview only.</p>}
+  </section></details>;
 }
 
 export function Studio({ c, id, set, close }: { c: PortfolioContent; id: string; set: (c: PortfolioContent) => void; close: () => void }) {
@@ -69,7 +84,7 @@ export function Studio({ c, id, set, close }: { c: PortfolioContent; id: string;
               {full ? <p className="mt-3 px-2 text-[13px] text-mute">Nine is the most a project can have.</p> : <button aria-expanded={adding} onClick={() => setAdding(!adding)} className="mt-3 flex w-full items-center gap-2 rounded-lg border border-line px-2.5 py-2 text-[14px] font-medium hover:border-accent/60"><Plus size={15} className={cn("transition", adding && "rotate-45")} />Add a preview</button>}
               {adding && !full && <ul className="mt-2 grid gap-0.5">{offered.map((o) => { const I = KIND_ICON[o.id]; return <li key={o.id}><button onClick={() => add(o.id)} className="flex w-full gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-text/5"><I size={16} className="mt-0.5 shrink-0 text-accent" /><span><span className="block text-[14px] font-medium">{o.name}{!o.on && <span className="font-normal text-mute"> (only you)</span>}</span><span className="block text-[12.5px] leading-[17px] text-mute">{o.hint}</span></span></button></li>; })}</ul>}
             </nav>
-            <section aria-label="Edit" className={cn("min-h-0 overflow-y-auto border-r border-line p-4", tab !== "form" && "max-lg:hidden")}>{s ? <ShowForm key={s.id} s={s} item={item} set={upd(s.id)} /> : <p className="text-[14px] text-mute">Add a preview, or fill them from your repository.</p>}</section>
+            <section aria-label="Edit" className={cn("min-h-0 overflow-y-auto border-r border-line p-4", tab !== "form" && "max-lg:hidden")}>{s && (s.kind === "design" || s.kind === "ai") && <Drawings c={c} s={s} dark={dark} set={upd(s.id)} everywhere={(l) => { const n = pickEverywhere(now.current, l); now.current = n; set(n); }} />}{s ? <ShowForm key={s.id} s={s} item={item} set={upd(s.id)} /> : <p className="text-[14px] text-mute">Add a preview, or fill them from your repository.</p>}</section>
             <section aria-label="How it looks" className={cn("flex min-h-0 flex-col gap-2 bg-panel2/50 p-3", tab !== "look" && "max-lg:hidden")}>
               <div className="flex items-center gap-1"><span className="mr-auto text-[13px] text-mute">What visitors see when they open it</span><button className={iconBtn} aria-pressed={!phone} aria-label="Desktop width" onClick={() => setPhone(false)}><Laptop size={16} className={cn(!phone && "text-accent")} /></button><button className={iconBtn} aria-pressed={phone} aria-label="Phone width" onClick={() => setPhone(true)}><Smartphone size={16} className={cn(phone && "text-accent")} /></button><button className={iconBtn} aria-label={dark ? "Show it light" : "Show it dark"} onClick={() => setDark(!dark)}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button></div>
               <div className="min-h-0 flex-1">{look && <Paper c={c} dark={dark} phone={phone}>{filled(look) ? <ShowView key={look.id} s={look} item={item.id} /> : <p style={{ color: "var(--muted)", padding: "12vh 0", textAlign: "center" }}>{EMPTY[look.kind]}</p>}</Paper>}</div>

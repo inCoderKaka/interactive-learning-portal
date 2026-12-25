@@ -41,7 +41,7 @@ export interface ViewProps {
 }
 
 
-function useSystemMode(): Mode {
+export function useSystemMode(): Mode {
   const [m, setM] = useState<Mode>("light");
   useEffect(() => {
     const q = window.matchMedia("(prefers-color-scheme: dark)");
