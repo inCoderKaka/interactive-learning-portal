@@ -12,10 +12,12 @@ import { SECURITY } from "./security";
 import { GEO } from "./geo";
 import { PAPERS } from "./papers";
 import { LLD } from "./lld";
+import { WEB } from "./web";
 
 /** Sequence scenarios by widget id. Each file holds one chapter's scenarios. */
 export const SCENARIOS: Record<string, Scenario> = {
   ...NET,
+  ...WEB,
   ...TRAFFIC,
   ...CACHING,
   ...REPLICATION,

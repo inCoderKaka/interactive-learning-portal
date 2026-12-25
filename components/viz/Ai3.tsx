@@ -317,7 +317,7 @@ function BiasVariance() {
         </svg>
         <svg viewBox="0 0 260 230" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Error by degree">
           {(["tr", "te"] as const).map((k) => <path key={k} d={curve.map((c, i) => `${i ? "L" : "M"}${20 + (c.d - 1) * 16},${200 - (c[k] / maxE) * 180}`).join("")} fill="none" stroke={k === "tr" ? LIME : AI} strokeWidth={2} />)}
-          <line x1={20 + (deg - 1) * 16} x2={20 + (deg - 1) * 16} y1={12} y2={200} stroke="#fff" opacity={0.3} strokeDasharray="3 3" />
+          <line x1={20 + (deg - 1) * 16} x2={20 + (deg - 1) * 16} y1={12} y2={200} stroke="var(--color-text)" opacity={0.3} strokeDasharray="3 3" />
           <text x={130} y={222} textAnchor="middle" className="fill-faint text-[10px]">degree 1 → 15</text>
           <text x={24} y={22} className="fill-faint text-[10px]"><tspan fill="var(--color-ai)">test error</tspan> · <tspan fill={LIME}>training error</tspan></text>
         </svg>
@@ -475,7 +475,7 @@ function RegularisationPaths() {
         <svg viewBox="0 0 420 220" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Coefficient paths">
           <line x1={20} x2={400} y1={110} y2={110} stroke={GRID} />
           {FEAT.map((_, j) => <path key={j} d={paths.map((p, i) => `${i ? "L" : "M"}${20 + grid[i] * 380},${110 - p[j] * 30}`).join("")} fill="none" stroke={FCOL[j]} strokeWidth={2} />)}
-          <line x1={20 + s * 380} x2={20 + s * 380} y1={8} y2={212} stroke="#fff" opacity={0.35} strokeDasharray="3 3" />
+          <line x1={20 + s * 380} x2={20 + s * 380} y1={8} y2={212} stroke="var(--color-text)" opacity={0.35} strokeDasharray="3 3" />
           <text x={210} y={214} textAnchor="middle" className="fill-faint text-[10px]">weak → strong regularisation</text>
         </svg>
         <svg viewBox="0 0 220 220" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Constraint geometry">
@@ -483,7 +483,7 @@ function RegularisationPaths() {
           {[0.25, 1, 2.2].map((m) => <path key={m} d={ellipse(level * m)} fill="none" stroke={AI} opacity={m === 1 ? 0.9 : 0.35} />)}
           {kind === "l1" ? <polygon points={ball} fill={LIME} opacity={0.15} stroke={LIME} /> : <circle cx={O2} cy={O2} r={t * S2} fill={LIME} opacity={0.15} stroke={LIME} />}
           <circle cx={P2(...ws)[0]} cy={P2(...ws)[1]} r={3} fill={AI} />
-          <motion.circle animate={{ cx: P2(sol[0], sol[1])[0], cy: P2(sol[0], sol[1])[1] }} r={5} fill="#fff" />
+          <motion.circle animate={{ cx: P2(sol[0], sol[1])[0], cy: P2(sol[0], sol[1])[1] }} r={5} fill="var(--color-text)" />
           <text x={6} y={14} className="fill-faint text-[9.5px]">● unregularised best · ○ regularised</text>
         </svg>
       </div>

@@ -169,7 +169,7 @@ function KvCache() {
         <Chips label="KV dtype" value={fp8 ? 1 : 0} onChange={(v) => setFp8(!!v)} options={[{ id: 0, label: "bf16" }, { id: 1, label: "fp8" }]} />
       </div>
       <div className="mt-3 flex h-9 w-full overflow-hidden rounded-xl border border-line bg-bg"><motion.div animate={{ width: `${(M.w / scale) * 100}%` }} style={{ background: AI }} /><motion.div animate={{ width: `${(kvTotal / scale) * 100}%` }} style={{ background: M.w + kvTotal > cap ? "var(--color-bad)" : LIME }} /></div>
-      <div className="relative h-4 text-[10px] text-faint"><span className="absolute -translate-x-1/2" style={{ left: `${(cap / scale) * 100}%` }}>│ {cap} GB capacity</span></div>
+      <div className="relative h-4 text-[10px] text-faint"><span className="absolute whitespace-nowrap border-r border-text pr-1" style={{ right: `${100 - (cap / scale) * 100}%` }}>{cap} GB in all</span></div>
       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4"><Stat k="Weights" v={`${M.w} GB`} tone={AI} /><Stat k="KV per token" v={`${(perTok / 1024).toFixed(0)} KB`} /><Stat k="KV total" v={`${kvTotal.toFixed(1)} GB`} tone={LIME} /><Stat k="Max users at this context" v={maxUsers} tone={maxUsers < users ? "var(--color-bad)" : undefined} sub="leaving 4 GB headroom" /></div>
     </Frame>
   );
@@ -236,7 +236,7 @@ function Quantization() {
     { say: "Add one large outlier. With one scale for the whole tensor, the scale stretches to fit it, and most small weights collapse to zero.", act: () => { setOutlier(true); setGroup(0); } },
     { say: "Small groups limit the damage: only the group containing the outlier loses precision.", act: () => setGroup(8) },
   ];
-  const Y = (v: number) => 80 - Math.max(-7, Math.min(7, v)) * 9;
+  const reach = Math.max(...w.map(Math.abs), ...q.map(Math.abs)), Y = (v: number) => 80 - (v / reach) * 70; // the largest weight fills the height
   return (
     <Frame title="Quantising weights: bits, groups and outliers" about="64 weights (purple) and their quantised values (lime). Each group shares one scale; fewer bits mean coarser steps; an outlier stretches its group's scale." drive={drive}>
       <div className="flex flex-wrap items-center gap-3">
@@ -378,7 +378,7 @@ function IvfPq() {
       <svg ref={svg} viewBox="0 0 360 260" onClick={click} className="mt-2 w-full cursor-crosshair rounded-xl border border-line bg-bg" role="img" aria-label="IVF clusters">
         {pts.map((p, i) => { const [x, y] = P(p); return <circle key={i} cx={x} cy={y} r={2.8} fill={probed.includes(label[i]) ? AI : MUTE} opacity={probed.includes(label[i]) ? 0.9 : 0.35} />; })}
         {truth.map((i) => { const [x, y] = P(pts[i]); return <circle key={`t${i}`} cx={x} cy={y} r={6} fill="none" stroke={found.includes(i) ? LIME : "var(--color-bad)"} strokeWidth={1.5} />; })}
-        {cents.map((c, j) => { const [x, y] = P(c); return <path key={j} d={`M${x - 5},${y - 5}L${x + 5},${y + 5}M${x - 5},${y + 5}L${x + 5},${y - 5}`} stroke="#fff" strokeWidth={2} />; })}
+        {cents.map((c, j) => { const [x, y] = P(c); return <path key={j} d={`M${x - 5},${y - 5}L${x + 5},${y + 5}M${x - 5},${y + 5}L${x + 5},${y - 5}`} stroke="var(--color-text)" strokeWidth={2} />; })}
         <circle cx={P(q)[0]} cy={P(q)[1]} r={5} fill={LIME} />
       </svg>
       <div className="mt-3 grid grid-cols-3 gap-2"><Stat k="Vectors scanned" v={`${label.filter((l) => probed.includes(l)).length} / ${pts.length}`} tone={AI} /><Stat k="Recall@5" v={pct(recall)} tone={recall === 1 ? LIME : "var(--color-bad)"} sub="red rings = true neighbours missed" /><Stat k="PQ code for a 768-d vector" v="96 bytes" sub="96 sub-vectors × 1-byte centroid ID (vs 3,072 B)" /></div>

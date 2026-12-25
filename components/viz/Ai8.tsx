@@ -71,7 +71,7 @@ function DriftMonitor() {
         <line x1={10} x2={590} y1={90 - 0.25 * 120} y2={90 - 0.25 * 120} stroke="var(--color-bad)" strokeDasharray="4 4" />
         {series.map((x, d) => <rect key={d} x={12 + d * 19.3} width={14} y={90 - Math.min(0.7, x.psi) * 120} height={Math.min(0.7, x.psi) * 120} fill={x.psi > 0.25 ? "var(--color-bad)" : AI} opacity={0.8} />)}
         <path d={series.map((x, d) => `${d ? "L" : "M"}${19 + d * 19.3},${190 - (x.acc - 0.75) * 500}`).join("")} fill="none" stroke={LIME} strokeWidth={2} />
-        {retrain > 0 && <line x1={12 + retrain * 19.3} x2={12 + retrain * 19.3} y1={0} y2={200} stroke="#fff" opacity={0.4} strokeDasharray="3 3" />}
+        {retrain > 0 && <line x1={12 + retrain * 19.3} x2={12 + retrain * 19.3} y1={0} y2={200} stroke="var(--color-text)" opacity={0.4} strokeDasharray="3 3" />}
         <text x={14} y={14} className="fill-faint text-[9.5px]">PSI (bars) · accuracy (lime line)</text>
       </svg>
       <div className="mt-3 grid grid-cols-3 gap-2"><Stat k="First alert" v={alertDay >= 0 ? `day ${alertDay}` : "none"} tone={alertDay >= 0 ? "var(--color-bad)" : LIME} /><Stat k="Worst accuracy" v={pct(Math.min(...series.map((x) => x.acc)), 1)} /><Stat k="Final accuracy" v={pct(series[29].acc, 1)} tone={AI} /></div>
@@ -156,7 +156,7 @@ function GanGame() {
       <svg viewBox="0 0 600 180" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="GAN distributions">
         <path d={xs.map((x, i) => `${i ? "L" : "M"}${X(x)},${Y(real(x))}`).join("")} fill="none" stroke={AI} strokeWidth={2.5} />
         <path d={xs.map((x, i) => `${i ? "L" : "M"}${X(x)},${Y(gen(x))}`).join("")} fill="none" stroke={LIME} strokeWidth={2.5} />
-        <path d={xs.map((x, i) => `${i ? "L" : "M"}${X(x)},${170 - dCurve[i] * 140}`).join("")} fill="none" stroke="#fff" strokeOpacity={0.6} strokeDasharray="4 3" />
+        <path d={xs.map((x, i) => `${i ? "L" : "M"}${X(x)},${170 - dCurve[i] * 140}`).join("")} fill="none" stroke="var(--color-text)" strokeOpacity={0.6} strokeDasharray="4 3" />
       </svg>
       <div className="mt-3 grid grid-cols-3 gap-2"><Stat k="Training step" v={step} /><Stat k="Average D on real data" v={pct(xs.reduce((a, x, i) => a + real(x) * dCurve[i], 0) / xs.reduce((a, x) => a + real(x), 0))} tone={AI} sub="→ 50% when the generator matches" /><Stat k="Modes covered" v={mode === "good" ? "2 of 2" : "1 of 2"} tone={mode === "good" ? LIME : "var(--color-bad)"} /></div>
     </Frame>
@@ -297,6 +297,7 @@ const GUARDS = [
   { id: "pii", k: "Output: PII filter", ms: 5, catch: { offtopic: 0, harmful: 0, pii: 0.95, halluc: 0 }, fp: 0.005 },
   { id: "ground", k: "Output: groundedness check", ms: 120, catch: { offtopic: 0, harmful: 0, pii: 0, halluc: 0.7 }, fp: 0.03 },
 ] as const;
+const RISK_NAME = { offtopic: "Off-topic answers", harmful: "Harmful answers", pii: "Answers with personal data", halluc: "Made-up facts" } as const;
 const RISK = { offtopic: 0.05, harmful: 0.01, pii: 0.005, halluc: 0.04 } as const;
 function GuardrailStack() {
   const [on, setOn] = useState<string[]>(["safety", "pii"]);
@@ -312,7 +313,7 @@ function GuardrailStack() {
   return (
     <Frame title="Stacking guardrails: catches, misses, latency" about="Per million responses, with assumed problem rates and per-guardrail catch rates. Turn guardrails on and off to see what slips through, how many good answers get wrongly blocked, and the added latency." drive={drive}>
       <div className="flex flex-wrap gap-1.5">{GUARDS.map((g) => <button key={g.id} onClick={() => toggle(g.id)} className={cn("rounded-full border px-2.5 py-1 text-[12px]", on.includes(g.id) ? "border-ai/60 bg-ai/15 text-text" : "border-line text-mute")}>{on.includes(g.id) ? "✓ " : ""}{g.k} · {g.ms} ms</button>)}</div>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{missed.map((m) => <Stat key={m.r} k={`${m.r} slipping through`} v={Math.round(m.left * 1e6).toLocaleString()} sub={`of ${Math.round(RISK[m.r] * 1e6).toLocaleString()}`} tone={m.left < RISK[m.r] * 0.3 ? LIME : "var(--color-bad)"} />)}</div>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{missed.map((m) => <Stat key={m.r} k={`${RISK_NAME[m.r]} that slip through`} v={Math.round(m.left * 1e6).toLocaleString()} sub={`of ${Math.round(RISK[m.r] * 1e6).toLocaleString()}`} tone={m.left < RISK[m.r] * 0.3 ? LIME : "var(--color-bad)"} />)}</div>
       <div className="mt-2 grid grid-cols-2 gap-2"><Stat k="Good answers wrongly blocked" v={Math.round(fp * 1e6).toLocaleString()} tone={fp > 0.04 ? "var(--color-bad)" : AI} /><Stat k="Added latency (sequential)" v={`${latency} ms`} sub="run input checks in parallel to save time" /></div>
     </Frame>
   );

@@ -145,6 +145,7 @@ This chapter's other pages expand each phase: [requirements](/learn/sd-requireme
     blurb: "Turning \"design X\" into a precise problem: the few features that matter, what is deliberately left out, and the targets for scale, speed, availability and correctness that every later decision depends on.",
     signals: ["The prompt is one vague sentence", "You are not sure which features to include", "You need numbers to decide between designs"],
     prereq: ["sd-round"],
+    widgets: ["error-budget"],
     lesson: md`
 :::words
 - **Functional requirement**: something users can do with the system ("send a message", "see my feed").
@@ -216,6 +217,8 @@ Suppose 99 requests take 10 ms and one takes 5 seconds. The average is about 60 
 | 99.999% (five nines) | 5.3 minutes | 26 seconds |
 
 Each extra nine is roughly ten times harder and more expensive. Four nines is hard to reach with any single machine or data centre, because hardware failures and deploys alone exceed it, so it implies redundancy across zones and automated failover. If you ask for five nines, you should be able to say where the redundancy comes from.
+
+[[widget:error-budget]]
 
 ## Turning answers into design pressure
 
@@ -846,6 +849,7 @@ Stop estimating when the numbers have classified the problem: read-heavy or writ
     blurb: "From estimates to hardware: how many servers, shards, cache nodes and connections a design needs, with headroom for peaks and failures, and how to tell which resource runs out first.",
     signals: ["You have peak QPS and storage and must size the system", "Deciding how many partitions or cache nodes", "The interviewer asks \"what's your bottleneck?\""],
     prereq: ["capacity-math"],
+    widgets: ["queueing"],
     lesson: md`
 :::words
 - **Capacity**: the most work a component can do before it gets too slow or fails.
@@ -879,8 +883,6 @@ Every component is limited by one resource before the others. Identify it, becau
 
 Try it on a whole system. Break one part at a time and see which resource gives way first; it is often not the part you broke.
 
-[[widget:whole-system]]
-
 ## Step 2: decide the safe utilisation
 
 You never plan to run machines at 100%. Latency rises sharply as utilisation approaches 100% (the queueing page shows why), and you need room for spikes. Common planning targets:
@@ -890,6 +892,8 @@ You never plan to run machines at 100%. Latency rises sharply as utilisation app
 - **Disks: 70–80% full** (databases slow down near full; compaction and rebalancing need free space).
 
 If one server handles 10,000 QPS at 100% CPU, plan for about 6,000 QPS at 60%.
+
+[[widget:queueing]]
 
 ## Step 3: add failure headroom
 

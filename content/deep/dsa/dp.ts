@@ -7,6 +7,7 @@ export const dp: Record<string, Deep> = {
   "dp-foundations": {
     blurb: "How to derive any DP instead of recalling it: brute-force recursion, find the changing parameters (the state), memoise, flip to a table, then compress space. Plus how to recognise DP and talk about it.",
     signals: ["Count the ways, find the minimum or maximum, decide feasibility", "Choices at each step, and the same subproblems recur", "Brute force recursion is exponential but has few distinct arguments"],
+    widgets: ["fib-memo"],
     lesson: md`
 ## What dynamic programming is
 
@@ -16,6 +17,8 @@ Dynamic programming solves a problem by expressing its answer in terms of answer
 - **Overlapping subproblems**: the brute-force recursion meets the same subproblem many times. Naive Fibonacci calls f(30) over 800,000 times while there are only 31 distinct arguments.
 
 Divide and conquer has the first property but not the second (merge sort's halves never repeat), which is why it needs no memo.
+
+[[widget:fib-memo]]
 
 ## The derivation path (say it out loud)
 
@@ -130,7 +133,7 @@ Every other DP page is this method applied to a particular state shape: prefix (
   "linear-dp": {
     blurb: "One index, a few look-backs: climbing stairs, house robber, decode ways, minimum cost tickets. The bread-and-butter DP family and its rolling-variable form.",
     signals: ["dp[i] depends on dp[i − 1], dp[i − 2] or a few earlier entries", "Choose or skip each element with an adjacency rule", "Count ways to parse or decode a sequence"],
-    widgets: ["lis"],
+    widgets: ["house-robber"],
     lesson: md`
 ## What "linear" DP means
 
@@ -176,6 +179,8 @@ def rob(a):
 - **House Robber II** (LC 213, circular): the first and last houses are adjacent, so at most one of them is robbed. Run the linear version on a[0..n − 2] and on a[1..n − 1] and take the max. Each run excludes one of the two, which covers every legal choice. Edge case: n = 1 returns a[0].
 - **House Robber III** (LC 337, tree): return a pair (robbed, skipped) from each subtree; robbed = val + skipped(left) + skipped(right); skipped = max of each child's pair summed. See tree DP.
 - **Delete and Earn** (LC 740): taking value v deletes all v − 1 and v + 1. Bucket points[v] = v × count(v), then House Robber over v = 0..max. Values that are far apart do not interact, so sorting distinct values and resetting at gaps also works.
+
+[[widget:house-robber]]
 
 ## Decode Ways (LC 91)
 
@@ -246,6 +251,7 @@ Linear DP is the 1D base of everything else: state-machine DP adds a small state
   "state-machine-dp": {
     blurb: "Model each day as a transition between a few states (holding, not holding, cooling down, transactions left). The six stock problems become one template.",
     signals: ["Buy/sell stock with rules (cooldown, fee, k transactions)", "Each step you are in one of a few modes", "Flip a binary string to a monotone form"],
+    widgets: ["stock-states"],
     lesson: md`
 ## When an index is not enough
 
@@ -276,6 +282,8 @@ Dry run on prices [7, 1, 5, 3, 6, 4]:
 | 5 | 4 | 3 | 7 |
 
 The answer is 7 (buy 1 sell 5, buy 3 sell 6).
+
+[[widget:stock-states]]
 
 ## The six stock problems
 
@@ -490,6 +498,7 @@ LIS is a DP on a DAG (edges from smaller earlier values to larger later ones). T
   "partition-dp": {
     blurb: "Can the sequence be cut into valid pieces, and what is the best way to cut it? dp[i] over prefixes with a loop over the last piece: word break, palindrome cuts, splitting arrays.",
     signals: ["Segment a string into dictionary words", "Minimum cuts so every piece is a palindrome", "Split an array into k parts optimising a score", "Partition with a cost per piece"],
+    widgets: ["word-break"],
     lesson: md`
 ## The shape
 
@@ -531,6 +540,8 @@ def word_break(s, words):
 \`\`\`
 
 **Word Break II** (LC 140) lists all sentences. Memoise start → list of sentences for the suffix; the output itself can be exponential ("aaaa…" with {a, aa, aaa}), so the complexity is output-bound. Run Word Break I first to return [] quickly when no split exists.
+
+[[widget:word-break]]
 
 ## Palindrome Partitioning II (LC 132)
 
@@ -595,6 +606,7 @@ Partition DP is linear DP whose look-back reaches all the way to the start. When
   "grid-dp": {
     blurb: "dp[r][c] from the cell above and the cell to the left: unique paths, minimum path sum, maximal square, falling paths, and the two-walkers trick for cherry pickup.",
     signals: ["Paths moving only right/down (or down with diagonals)", "Largest square or rectangle of ones", "Two people collecting along paths at once"],
+    widgets: ["grid-dp"],
     lesson: md`
 ## The basic recurrence
 
@@ -623,6 +635,8 @@ def min_path_sum(g):
             dp[c] = g[r][c] + min(dp[c], left)   # dp[c] is still the top value here
     return dp[-1]
 \`\`\`
+
+[[widget:grid-dp]]
 
 ## Maximal Square (LC 221)
 
@@ -847,6 +861,7 @@ Grid DP fills the same table shape. Palindromic subsequences are LCS of a string
   "palindrome-dp": {
     blurb: "Palindromic substrings and subsequences: expand around centres, the isPal table, longest palindromic subsequence as LCS with the reverse, and minimum insertions.",
     signals: ["Longest palindromic substring or subsequence", "Count palindromic substrings", "Minimum insertions or deletions to make a palindrome"],
+    widgets: ["palindrome"],
     lesson: md`
 ## Two different questions
 
@@ -878,6 +893,8 @@ O(n²) time in the worst case ("aaaa…"), O(1) space. Uses:
 - **Longest Palindromic Substring** (LC 5): keep the longest expansion.
 - **Palindromic Substrings** (LC 647): count every successful expansion step (each step is a distinct palindrome by position).
 - **Longest palindrome by concatenating two-letter words** (LC 2131) and similar counting puzzles are greedy, not DP.
+
+[[widget:palindrome]]
 
 ## Substrings: the isPal table
 
@@ -962,6 +979,7 @@ LPS is interval DP; the isPal table feeds partition DP; LPS = LCS with the rever
   "counting-dp": {
     blurb: "Count the ways rather than find the best: distinct subsequences, dice rolls, paths with constraints, and the mod-arithmetic and double-counting traps.",
     signals: ["\"How many ways\" / \"number of distinct\"", "Answer modulo 10⁹ + 7", "Sequences built under rules (dice sums, ordered vs unordered)"],
+    widgets: ["coin-ways"],
     lesson: md`
 ## Sum instead of max
 
@@ -978,6 +996,8 @@ Coin problems show rule 2 most clearly.
 - **Permutations** (order matters, Combination Sum IV, LC 377): loop over **amounts outside**, coins inside. dp[a] = Σ dp[a − c] asks "what was the last coin?", so 1 + 2 and 2 + 1 are different paths and both count.
 
 Example with coins {1, 2} and amount 3: combinations = 2 ({1,1,1}, {1,2}); permutations = 3 (1+1+1, 1+2, 2+1). Swapping the loops silently changes the problem: the most common counting-DP bug.
+
+[[widget:coin-ways]]
 
 ## Bounded counts and prefix sums
 
@@ -1179,6 +1199,7 @@ If items can be split, sort by val/wt descending and take greedily, splitting th
   "knapsack-unbounded": {
     blurb: "Unlimited copies of each item: iterate capacity upwards. Coin change (minimum coins and number of ways), rod cutting and perfect squares.",
     signals: ["Unlimited supply of each coin / item", "Minimum number of pieces to reach a total", "Count ways to form an amount"],
+    widgets: ["coin-change"],
     lesson: md`
 ## The difference from 0/1
 
@@ -1218,6 +1239,8 @@ Using amount + 1 as "infinity" avoids overflow when adding 1 (the answer can nev
 **BFS view.** Amounts are nodes and each coin is an edge of weight 1; the minimum number of coins is the shortest path from 0 to amount. BFS can stop as soon as it reaches the amount, which helps when the answer is small.
 
 **When does greedy work?** For "canonical" coin systems such as {1, 2, 5, 10, 20, 50, 100}, largest-first is optimal. Whether a system is canonical can be checked in polynomial time (Pearson's algorithm), and the smallest counterexample, if one exists, is below the sum of the two largest coins. For arbitrary coins, use the DP.
+
+[[widget:coin-change]]
 
 ## Coin Change II (LC 518): number of ways
 
@@ -1275,6 +1298,7 @@ The unbounded knapsack is also a shortest path on the DAG of amounts (each item 
   "subset-sum": {
     blurb: "Can a subset reach exactly a target? Boolean knapsack, bitset speed-ups, and the classic reductions: equal partition, target sum with signs, minimum subset difference.",
     signals: ["Split into two groups with equal (or closest) sums", "Assign + and − signs to reach a target", "Is a sum reachable using each number once?"],
+    widgets: ["subset-sum"],
     lesson: md`
 ## The question
 
@@ -1285,6 +1309,8 @@ Given non-negative integers and a target T, is there a subset summing to exactly
 reach[s] = can some subset of the items seen so far sum to s. reach[0] = true (the empty subset). For each x, for s from T **down** to x: reach[s] |= reach[s − x]. O(n · T) time, O(T) space. Downwards for the same reason as the 0/1 knapsack: each item once.
 
 Dry run, items [3, 34, 4, 12, 5, 2], T = 9: after 3 → {0, 3}; after 34 → unchanged (too big); after 4 → {0, 3, 4, 7}; after 12 → unchanged; after 5 → {0, 3, 4, 5, 7, 8, 9, 12 (capped)}; reach[9] is true (4 + 5).
+
+[[widget:subset-sum]]
 
 ## The bitset trick
 
@@ -1365,10 +1391,13 @@ Subset sum is the decision core of knapsack; Partition Equal Subset Sum is its m
   "knapsack-variants": {
     blurb: "Bounded counts, groups where you pick one per group, dependencies, and value-indexed DP when capacities are huge: the knapsack variants that appear as hard follow-ups.",
     signals: ["Item i available c_i times", "Pick at most one item from each group", "Items with prerequisites", "Capacity up to 10⁹ but values small"],
+    widgets: ["knapsack"],
     lesson: md`
 ## The family
 
 The 0/1 and unbounded knapsacks are two ends of a range. Real problems add limits on copies, groups of mutually exclusive options, dependencies, extra budgets, or exact capacities. Each is one change to the same table.
+
+[[widget:knapsack]]
 
 ## Bounded knapsack (each item at most c copies)
 
@@ -1551,6 +1580,7 @@ Palindrome DP and game DP on sequences are interval DPs. Interval DP is to parti
   "bitmask-dp": {
     blurb: "When n ≤ 20, a subset fits in an integer: dp over masks for travelling salesman, assignment, visiting all nodes and partitioning, in O(2ⁿ · n) or O(2ⁿ · n²).",
     signals: ["n ≤ 20 and you need to track which items are used", "Visit all nodes / cities (Hamiltonian path or TSP)", "Assign n workers to n jobs", "Partition into groups with compatibility constraints"],
+    widgets: ["mask-dp"],
     lesson: md`
 ## The state
 
@@ -1591,6 +1621,8 @@ def assign(cost):
 \`\`\`
 
 Problems: Campus Bikes II (LC 1066), Minimum XOR Sum of Two Arrays (LC 1879), Maximum Compatibility Score Sum (LC 1947), Maximum AND Sum of Array (LC 2172: slots with capacity 2 → base-3 mask or doubled slots). The general assignment problem has a polynomial algorithm (Hungarian, O(n³)), so mention it when n is large.
+
+[[widget:mask-dp]]
 
 ## Travelling salesman: dp[mask][last]
 
@@ -1666,6 +1698,7 @@ Bitmask DP is DP over the subset lattice. BFS over (node, mask) is the same idea
   "tree-dp": {
     blurb: "DP where the state is a tree node: include/exclude a node (house robber III), subtree sizes and sums, rerooting to get every node's answer in O(n), and knapsack on trees.",
     signals: ["Optimisation over a tree with a rule between parent and child", "Answer needed for every node as root (sum of distances, minimum height)", "Select nodes with constraints (independent set, vertex cover, cameras)"],
+    widgets: ["tree-rob"],
     lesson: md`
 ## Why trees make DP easy
 
@@ -1694,6 +1727,8 @@ def rob(root):
 This is the **maximum-weight independent set** on a tree: NP-hard on general graphs, linear on trees. The same pattern gives **minimum vertex cover** (if v is not in the cover, every child must be) and **minimum dominating set**.
 
 **Binary Tree Cameras** (LC 968): each node reports one of three states: 0 = not covered, 1 = covered without a camera, 2 = has a camera. Greedy post-order: if any child is 0, put a camera here (return 2); else if any child is 2, return 1; else return 0. Count a camera at the root if it returns 0. Placing cameras as high as possible (at parents of leaves) is the exchange argument behind it.
+
+[[widget:tree-rob]]
 
 ## Subtree aggregates
 
@@ -1778,6 +1813,7 @@ Tree DP is DP on a DAG where edges go from children to parents. LCA, diameter an
   "game-dp": {
     blurb: "Two optimal players: minimax over states, score differences instead of two totals, win/lose positions, Nim and Sprague–Grundy numbers for sums of games.",
     signals: ["Two players alternate, both play optimally", "Can the first player win? / maximum score difference", "Take stones from piles or from either end"],
+    widgets: ["take-stones"],
     lesson: md`
 ## What "game DP" solves
 
@@ -1838,6 +1874,8 @@ For games where only the winner matters (the player who cannot move loses, under
 
 **Cat and Mouse** (LC 913) and similar games can loop forever (a draw). Plain recursion fails there; use **retrograde analysis**: start from known terminal results and propagate backwards with a queue, counting for each state how many moves lead to losses (a degree count, like Kahn's algorithm). States never decided are draws.
 
+[[widget:take-stones]]
+
 ## Nim and Sprague–Grundy
 
 **Nim**: several piles; a move removes any positive number of stones from one pile; the player who cannot move loses. The player to move **loses iff the XOR of the pile sizes is 0**.
@@ -1897,6 +1935,7 @@ Interval DP (taking from ends), bitmask DP (used numbers), XOR tricks (Nim) and 
   "digit-dp": {
     blurb: "Count numbers in [L, R] with a digit property by walking digits from the most significant with a \"tight\" flag. Turns 10¹⁸ ranges into a few thousand states.",
     signals: ["Count integers ≤ N (or in [L, R]) whose digits satisfy a rule", "N up to 10⁹ or 10¹⁸", "Digit sums, no repeated digits, no consecutive ones, divisibility"],
+    widgets: ["digit-dp"],
     lesson: md`
 ## When to use it
 
@@ -1935,6 +1974,8 @@ def count_upto(N, ok):
 (Here step and init describe the property: for a digit sum, init = 0 and step adds d.)
 
 **Memoising tight.** Only one path through the recursion is tight at each position (the prefix of N), so states with tight = true are visited once anyway. Caching them is harmless within one call to f, but a cache shared between f(R) and f(L − 1) must key on N as well, or must exclude the tight states. A common clean approach: memoise only non-tight states in a table indexed by (pos, state, started), which is independent of N's digits after the release, and reuse it across queries.
+
+[[widget:digit-dp]]
 
 ## Examples
 

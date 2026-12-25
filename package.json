@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "node --test 'lib/**/*.test.ts'",
     "audit": "node scripts/ts.mjs scripts/audit-content.ts",
+    "viz:titles": "node scripts/ts.mjs scripts/viz-titles.ts",
     "deep:meta": "node scripts/ts.mjs scripts/deep-meta.ts"
   },
   "dependencies": {

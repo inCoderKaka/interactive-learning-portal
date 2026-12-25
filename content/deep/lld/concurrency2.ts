@@ -446,6 +446,7 @@ If four outer tasks occupy all four threads and each waits for a subtask sitting
   "concurrent-collections": {
     blurb: "The thread-safe collections you build components from: ConcurrentHashMap and its atomic compound operations (compute, merge, computeIfAbsent), how it reaches high concurrency, copy-on-write lists for read-mostly listener lists, concurrent queues and skip lists, and why synchronized wrappers are rarely the answer.",
     signals: ["Caches, registries, per-user counters and session maps shared by request threads", "\"Count words with many threads\"", "Listener lists", "Sorted data accessed concurrently (leaderboards, order books)"],
+    widgets: ["lock-lab"],
     lesson: md`
 :::words
 - **Thread-safe collection**: a collection whose individual operations are safe to call from many threads at once.
@@ -491,6 +492,8 @@ Other details interviewers probe:
 - \`size()\` and \`isEmpty()\` are **estimates** under concurrent updates; don't make decisions on them ("if size < limit then put" is a race; use a separate atomic counter or a semaphore).
 - **Iterators are weakly consistent:** no \`ConcurrentModificationException\`, but they may or may not see concurrent changes.
 - Compound logic **across keys** (move value from key A to key B atomically) is not supported: use a lock or redesign.
+
+[[widget:lock-lab]]
 
 ## Synchronized wrappers vs concurrent collections
 

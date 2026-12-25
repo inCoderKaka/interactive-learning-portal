@@ -507,6 +507,7 @@ A small table of d rows × w counters, each row with its own hash function. Addi
     blurb: "Storing metrics and other time-stamped data efficiently: the shape of time-series workloads, compression (delta-of-delta, XOR), downsampling and retention, the cardinality problem, and how systems like Prometheus and Google's Monarch are built.",
     signals: ["Metrics and monitoring", "IoT sensor data", "\"Store 10 million data points per second\"", "High-cardinality labels blowing up storage"],
     prereq: ["btree-lsm"],
+    widgets: ["downsample"],
     lesson: md`
 :::words
 - **Time series**: a sequence of (timestamp, value) points for one thing being measured, such as CPU usage of one server.
@@ -541,6 +542,8 @@ Facebook's Gorilla paper (2015) showed the classic techniques:
 ## Downsampling and retention
 
 Keep raw points for days, 1-minute rollups for weeks, 1-hour rollups for months or years. Store several aggregates per rollup (min, max, sum, count) so averages and spikes both survive: an average alone hides the peak that caused an outage.
+
+[[widget:downsample]]
 
 ## The cardinality problem
 

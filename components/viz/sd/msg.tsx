@@ -204,7 +204,7 @@ export function Watermarks() {
           <svg viewBox={`0 0 ${W} 170`} style={{ width: "100%", minWidth: 520 }} role="img" aria-label="Event-time windows with arriving events and the watermark">
             {windows.map((wd) => (
               <g key={wd.w}>
-                <rect x={x(wd.w) + 2} y={18} width={x(1) - x(0) - 4} height={100} rx={8} fill={wd.fired ? "color-mix(in srgb, var(--color-lime) 6%, transparent)" : "#11131c"} stroke={wd.fired ? "var(--color-lime)" : "var(--color-line2)"} strokeOpacity={wd.fired ? 0.6 : 1} />
+                <rect x={x(wd.w) + 2} y={18} width={x(1) - x(0) - 4} height={100} rx={8} fill={wd.fired ? "color-mix(in srgb, var(--color-lime) 6%, transparent)" : "var(--color-panel2)"} stroke={wd.fired ? "var(--color-lime)" : "var(--color-line2)"} strokeOpacity={wd.fired ? 0.6 : 1} />
                 <text x={x(wd.w + 0.5)} y={14} textAnchor="middle" className="fill-faint text-[9.5px]">{wd.w}:00–{wd.w + 1}:00</text>
                 {wd.evs.filter((ev) => ev.seen).map((ev, k) => <motion.circle key={k} initial={{ cy: 22, opacity: 0 }} animate={{ cy: 108 - k * 12, opacity: 1 }} cx={x(ev.e)} r={4.5} fill={ev.dropped ? "var(--color-bad)" : ev.isLate ? "var(--color-lld)" : "var(--color-hld)"} />)}
                 <text x={x(wd.w + 0.5)} y={136} textAnchor="middle" className={cn("text-[11px] font-semibold", wd.fired ? "fill-accent" : "fill-faint")}>{wd.fired ? `${wd.count}${wd.corrections ? " (updated)" : ""}` : "open"}</text>
@@ -212,7 +212,7 @@ export function Watermarks() {
               </g>
             ))}
             <line x1={x(Math.min(8, wm))} x2={x(Math.min(8, wm))} y1={18} y2={122} stroke="var(--color-lime)" strokeWidth={2} />
-            <text x={x(Math.min(8, wm)) + 3} y={128} className="fill-accent text-[9px]">watermark</text>
+            <text x={x(Math.min(8, wm)) + 3} y={150} className="fill-accent text-[9px]">watermark</text>
             <line x1={x(Math.min(8, t))} x2={x(Math.min(8, t))} y1={18} y2={122} stroke="var(--color-mute)" strokeDasharray="3 3" />
           </svg>
         </div>

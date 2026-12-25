@@ -241,6 +241,7 @@ Off-the-shelf embeddings often miss domain vocabulary (legal clauses, internal p
     blurb: "Using embeddings well: cosine, dot product and Euclidean distance and when they agree, normalisation and anisotropy, choosing dimensions and compressing (PCA, quantisation, Matryoshka), versioning and drift, and evaluating embeddings.",
     signals: ["\"Cosine or dot product?\"", "\"Our embeddings take 3 TB, how do we shrink them?\"", "\"We upgraded the embedding model and search broke\"", "Deduplication thresholds"],
     prereq: ["contrastive-embeddings"],
+    widgets: ["embedding-space"],
     lesson: md`
 :::words
 - **Cosine similarity**: the cosine of the angle between two vectors; ignores their lengths.
@@ -268,6 +269,8 @@ For vectors $\mathbf{a}, \mathbf{b}$: dot product $\mathbf{a}^\top\mathbf{b}$, c
 - For **unit vectors**, all three rank neighbours identically: $\|\mathbf{a} - \mathbf{b}\|^2 = 2 - 2\cos\theta$, and dot = cosine. So normalise once at indexing and use the fastest metric your index supports (inner product).
 - **Dot product without normalisation** favours long vectors: in recommenders that can be desirable (popular items get a boost) or a bias you must control.
 - **Maximum inner product search** (MIPS) is the ANN problem for unnormalised dot products; some indexes convert it to Euclidean search by adding a dimension.
+
+[[widget:embedding-space]]
 
 ## Anisotropy and centring
 

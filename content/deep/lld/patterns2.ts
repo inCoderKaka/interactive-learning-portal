@@ -7,6 +7,7 @@ export const patterns2: Record<string, Deep> = {
   "strategy-template": {
     blurb: "Strategy (put an interchangeable algorithm behind an interface and inject it: pricing, routing, eviction, ranking) and template method (fix the steps of an algorithm in a base class and let subclasses fill in some of them), when to choose which, and how lambdas made strategies one line.",
     signals: ["\"Pricing / discount / fee rules differ and change\"", "\"Support LRU, LFU and FIFO eviction\"", "Several algorithms for one job chosen by config or user", "A fixed sequence of steps where only some steps differ"],
+    widgets: ["dispatch-lab"],
     lesson: md`
 :::words
 - **Strategy**: one of several interchangeable algorithms for the same job, each behind a common interface, chosen and injected at run time.
@@ -72,6 +73,8 @@ final class CalendarPricing implements PricingStrategy {          // a strategy 
 \`\`\`
 
 Where strategies show up in LLD interviews: pricing and fees, discounts, spot or seat assignment, elevator scheduling (nearest car, SCAN), cache eviction (LRU, LFU, FIFO), rate-limiting algorithms (token bucket, sliding window), split rules in expense sharing (equal, exact, percentage), ranking and matching (ride hailing), retry and backoff policies.
+
+[[widget:dispatch-lab]]
 
 ## Template method
 
@@ -742,6 +745,7 @@ Servlet filters and Spring interceptors, Express/Koa middleware, gRPC intercepto
   "iterator-visitor": {
     blurb: "Iterator (walk through a collection without knowing how it is stored: lazily, one element at a time, with hasNext/next) including fail-fast behaviour, and visitor (add new operations over a fixed set of node types without editing them, via double dispatch), with modern alternatives (generators, streams, sealed types with pattern matching).",
     signals: ["\"Implement an iterator over a nested list / a tree / a paginated API\"", "\"Flatten, zigzag, peeking iterator\" questions", "Many operations over an AST, a document model or a shape set", "ConcurrentModificationException in loops"],
+    widgets: ["nested-iterator"],
     lesson: md`
 :::words
 - **Iterator**: an object that walks through a collection one element at a time, with \`hasNext()\` and \`next()\`.
@@ -799,6 +803,8 @@ Contract details interviewers check: \`hasNext()\` must be **idempotent** (calli
 **Fail-fast:** Java's \`ArrayList\` iterator remembers a modification count and throws \`ConcurrentModificationException\` if the list is changed outside the iterator during the loop. Remove elements with \`iterator.remove()\` or \`list.removeIf(...)\`, not \`list.remove(x)\` inside a for-each. Concurrent collections instead give **weakly consistent** iterators that never throw but may or may not show concurrent changes.
 
 **External vs internal iteration:** the caller pulling with \`next()\` is external; passing a function (\`list.forEach(...)\`, streams) is internal. Streams add laziness and composition (\`filter\`, \`map\`, \`limit\`) on top.
+
+[[widget:nested-iterator]]
 
 ## Visitor
 
@@ -892,6 +898,7 @@ static String toHtml(Node n) {
   "mediator-null-object": {
     blurb: "Three smaller patterns that come up in LLD rounds: mediator (objects talk through one coordinator instead of to each other: chat rooms, auctions, air-traffic control, UI forms), null object (a do-nothing implementation instead of null checks), and interpreter (a tiny language as a tree of expression objects: rules, filters, formulas).",
     signals: ["Many objects that would otherwise all reference each other (users in a chat room, bidders, UI widgets)", "`if (x != null)` before every call", "User-defined rules or filters (\"price > 100 AND category = books\")", "Spreadsheet formulas"],
+    widgets: ["mediator-hub"],
     lesson: md`
 :::words
 - **Mediator**: an object that coordinates how a group of objects interact, so they refer only to the mediator, not to each other.
@@ -929,6 +936,8 @@ final class ModeratedRoom implements ChatRoom {
 \`\`\`
 
 Users know only \`ChatRoom\`. Rules (muting, blocking, profanity filtering, history) live in one place. In an **auction**, the \`Auction\` mediator validates each bid (above current, above minimum increment, before the deadline), updates the leader, and notifies the outbid bidder. Mediator differs from observer: observers react to a subject; a mediator **decides** how colleagues interact. The risk is the mediator becoming a god object, so keep each mediator to one interaction (one room, one auction).
+
+[[widget:mediator-hub]]
 
 ## Null object
 

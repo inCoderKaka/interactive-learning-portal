@@ -212,8 +212,8 @@ export function LspLab() {
           {done && <div className={cn("mt-2 text-[13px] font-semibold", pass ? "text-ok" : "text-bad")}>{pass ? "✓ area 20: test passes" : `✗ area ${area}: test fails`}</div>}
         </div>
         <div className="grid place-items-center rounded-xl border border-line bg-bg p-3">
-          <svg viewBox="0 0 220 150" className="w-full max-w-[260px]">
-            <rect x={110 - dims.w * 10} y={75 - dims.h * 10} width={dims.w * 20} height={dims.h * 20} fill={done ? (pass ? "rgba(91,228,155,.15)" : "rgba(255,107,107,.15)") : "rgba(122,167,255,.15)"} stroke={done ? (pass ? "var(--color-ok)" : "var(--color-bad)") : "var(--color-hld)"} strokeWidth={2} style={{ transition: "all .4s" }} />
+          <svg viewBox="0 0 220 150" className="w-full max-w-[320px]">
+            <rect x={110 - dims.w * 13} y={70 - dims.h * 13} width={dims.w * 26} height={dims.h * 26} fill={done ? (pass ? "rgba(91,228,155,.15)" : "rgba(255,107,107,.15)") : "rgba(122,167,255,.15)"} stroke={done ? (pass ? "var(--color-ok)" : "var(--color-bad)") : "var(--color-hld)"} strokeWidth={2} style={{ transition: "all .4s" }} />
             <text x={110} y={145} textAnchor="middle" fontSize="12" fill="var(--color-mute)">{dims.w} × {dims.h} = {area}{dims.note ? ` (${dims.note})` : ""}</text>
           </svg>
         </div>

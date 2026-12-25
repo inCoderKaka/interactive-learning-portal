@@ -15,6 +15,7 @@ export const HLD_WIDGET_IDS = new Set<string>([
   "jwt", "seq-oauth", "zanzibar", "seq-new-enemy", "seq-envelope", "tenant-queue", "defence-layers",
   "region-failover", "crdt-lab", "rpo-rto", "seq-residency",
   "seq-gfs", "bigtable-keys", "truetime", "seq-chubby", "seq-dynamo", "borg-sched",
+  "seq-optimistic", "seq-idempotency", "seq-csrf",
   // LLD (same player and kit)
   "noun-verb", "rel-lab", "seq-park", "state-lab", "vending-state",
   "invariant-guard", "combo-explosion", "dispatch-lab", "ocp-lab", "lsp-lab", "di-swap",

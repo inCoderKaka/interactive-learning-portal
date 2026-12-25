@@ -8,6 +8,7 @@ export const orchestration: Record<string, Deep> = {
     blurb: "How production agent systems are wired: fixed workflows vs autonomous agents, graph orchestration with explicit state, checkpointing for pause, resume and human approval, the evaluator–optimizer loop with bounded retries, routing and parallel fan-out, controlling cost and context in long loops, and when not to use a model at all.",
     signals: ["Your agent sometimes loops forever or burns tokens", "A step needs human approval before continuing", "You must choose between a workflow and a free-roaming agent", "An interviewer asks how you'd make an agent reliable in production"],
     prereq: ["agent-reliability"],
+    widgets: ["agent-graph"],
     lesson: md`
 :::words
 - **Workflow**: steps and their order are fixed in code; the model fills in each step.
@@ -55,6 +56,8 @@ Save the state after each node to durable storage (a database keyed by run id). 
 - **Replay and debug**: rerun a step with a changed prompt on the saved state.
 
 Side effects (payments, emails) need **idempotency keys**, because a resumed run may repeat the last step.
+
+[[widget:agent-graph]]
 
 ## Evaluator–optimizer with bounded retries
 

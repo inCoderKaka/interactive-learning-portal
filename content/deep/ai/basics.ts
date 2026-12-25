@@ -285,6 +285,7 @@ Averaging $k$ models with independent errors divides the variance part by $k$ wi
     blurb: "Train, validation and test splits and what each is for, k-fold and time-based cross-validation, grouping, the many forms of data leakage, and how to keep evaluation honest when you tune.",
     signals: ["\"How would you split the data?\"", "\"Offline results were amazing, production was terrible\"", "Any time-series, user-level or fraud problem", "\"How do you tune hyperparameters without overfitting?\""],
     prereq: ["bias-variance"],
+    widgets: ["split-data"],
     lesson: md`
 :::words
 - **Training set**: data the model learns from. **Validation set**: data for choosing models and settings. **Test set**: data touched once, at the end, for an honest final number.
@@ -328,6 +329,8 @@ If the data has a time order (fraud, demand, ads, recommendations, anything in p
 - **Hold-out by time**: train on weeks 1–8, validate on week 9, test on week 10.
 - **Rolling / expanding window** (time-series CV): train on months 1–3 → test 4; train 1–4 → test 5; and so on.
 - Leave a **gap** between train and test when labels mature slowly (a chargeback takes 60 days to arrive: don't train on transactions whose labels aren't final).
+
+[[widget:split-data]]
 
 ## Leakage, the silent killer
 

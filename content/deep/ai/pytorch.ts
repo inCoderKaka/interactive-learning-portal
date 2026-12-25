@@ -155,6 +155,7 @@ What happens: every operation on a tensor with \`requires_grad=True\` creates a 
     blurb: "Writing a correct PyTorch training loop: Dataset and DataLoader, nn.Module, the five-line step, train and eval modes, validation, checkpointing, gradient accumulation and clipping, schedulers, and the structure interviewers expect in an ML coding round.",
     signals: ["\"Write a training loop for this model\"", "\"Fine-tune this classifier in PyTorch\"", "Debugging a provided training script", "\"How do you resume training?\""],
     prereq: ["tensors-autograd", "optimisers"],
+    widgets: ["train-loop"],
     lesson: md`
 :::words
 - **Dataset**: an object that returns one example by index (\`__getitem__\`) and knows its size (\`__len__\`).
@@ -246,6 +247,8 @@ Things interviewers look for:
 - Validation loss averaged by **example count**, not by batch count (the last batch is smaller).
 - Moving batches to the device; no shuffling for validation.
 - Saving **state dicts** (not whole pickled models), including optimiser and scheduler state, so training can resume exactly.
+
+[[widget:train-loop]]
 
 ## Variable-length data
 

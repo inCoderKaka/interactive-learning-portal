@@ -72,7 +72,7 @@ export function NounVerb() {
       </div>
       <p className="mt-3 rounded-xl border border-line bg-bg p-3.5 text-[14.5px] leading-[1.9]">
         {toks.map((t, i) => t.tag && show[t.tag]
-          ? <button key={i} onClick={() => setPick(i)} className={cn("rounded px-0.5 underline decoration-2 underline-offset-4 transition", pick === i && "bg-panel2")} style={{ textDecorationColor: TAG[t.tag].color, color: t.tag === "x" ? "#ff9b9b" : undefined }}>{t.w}</button>
+          ? <button key={i} onClick={() => setPick(i)} className={cn("rounded px-0.5 underline decoration-2 underline-offset-4 transition", pick === i && "bg-panel2")} style={{ textDecorationColor: TAG[t.tag].color, color: t.tag === "x" ? "var(--color-bad)" : undefined }}>{t.w}</button>
           : <span key={i}>{t.w}</span>)}
       </p>
       <div className="mt-2 min-h-[44px] rounded-xl border border-line bg-panel2/40 px-3 py-2 text-[13px]">
@@ -119,7 +119,7 @@ export function RelLab() {
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${x.a} ${r} ${x.b}`}>
             <defs>
               <marker id="oo-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="var(--color-text)" strokeWidth="1.4" /></marker>
-              <marker id="oo-tri" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M0,0 L13,7 L0,14 Z" fill="#11141c" stroke="var(--color-text)" strokeWidth="1.4" /></marker>
+              <marker id="oo-tri" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M0,0 L13,7 L0,14 Z" fill="var(--color-bg)" stroke="var(--color-text)" strokeWidth="1.4" /></marker>
             </defs>
             <g opacity={gone ? 0.15 : 1} style={{ transition: "opacity .5s" }}>
               <rect x={ax} y={y} width={bw} height={56} rx={8} fill="var(--color-panel2)" stroke="var(--color-hld)" />
@@ -133,7 +133,7 @@ export function RelLab() {
               <line x1={x.diamond ? x1 + 18 : x1} y1={y + 28} x2={x.head === "none" ? x2 : x2 - 2} y2={y + 28} stroke="var(--color-text)" strokeWidth={1.6} strokeDasharray={x.line === "dashed" ? "6 5" : undefined}
                 markerEnd={x.head === "arrow" ? "url(#oo-arrow)" : x.head === "triangle" ? "url(#oo-tri)" : undefined} />
             )}
-            {x.diamond && !(gone && partsShown) && <path d={`M${x1},${y + 28} l9,-7 l9,7 l-9,7 Z`} fill={x.diamond === "filled" ? "var(--color-text)" : "#11141c"} stroke="var(--color-text)" strokeWidth={1.4} />}
+            {x.diamond && !(gone && partsShown) && <path d={`M${x1},${y + 28} l9,-7 l9,7 l-9,7 Z`} fill={x.diamond === "filled" ? "var(--color-text)" : "var(--color-bg)"} stroke="var(--color-text)" strokeWidth={1.4} />}
             {x.mult && !gone && <><text x={x1 + 24} y={y + 20} fontSize="12" fill="var(--color-mute)">{x.mult[0]}</text><text x={x2 - 30} y={y + 20} fontSize="12" fill="var(--color-mute)">{x.mult[1]}</text></>}
             {gone && partsShown && <text x={W / 2} y={y + 95} textAnchor="middle" fontSize="12.5" fill={x.parts === "die" ? "var(--color-bad)" : "var(--color-ok)"}>{x.parts === "die" ? `${x.b}s destroyed with the ${x.a}` : `${x.b} still exists`}</text>}
             <text x={W / 2} y={H - 8} textAnchor="middle" fontSize="12" fill="var(--color-mute)">{x.read}</text>
@@ -230,7 +230,7 @@ export function StateLab({ id = "state-lab" }: { id?: string }) {
             const hot = !!last && e.trs.includes(last);
             if (e.from === e.to) {
               return <g key={i}><path d={`M${a.x - 20},${a.y - BH / 2} C${a.x - 40},${a.y - 75} ${a.x + 40},${a.y - 75} ${a.x + 20},${a.y - BH / 2}`} fill="none" stroke={hot ? "var(--color-lime)" : "var(--color-faint)"} strokeWidth={hot ? 2.2 : 1.4} markerEnd={`url(#sm-${id})`} />
-                <text x={a.x} y={a.y - 62} textAnchor="middle" fontSize="10.5" fill={hot ? "var(--color-lime)" : "var(--color-mute)"}>{e.labels.map((l) => l.replace("\n", " ")).join(" · ")}</text></g>;
+                <text x={a.x} y={a.y - 70} textAnchor="middle" fontSize="12" fill={hot ? "var(--color-lime)" : "var(--color-mute)"}>{e.labels.map((l) => l.replace("\n", " ")).join(" · ")}</text></g>;
             }
             const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
             const sx = a.x + ux * (Math.abs(ux) > 0.5 ? BW / 2 : BH / 1.2), sy = a.y + uy * (Math.abs(uy) > 0.5 ? BH / 2 : BH / 2.2);
@@ -240,7 +240,7 @@ export function StateLab({ id = "state-lab" }: { id?: string }) {
             const mx = (sx + ex) / 2 + px, my = (sy + ey) / 2 + py;
             return <g key={i}>
               <line x1={sx + px} y1={sy + py} x2={ex + px} y2={ey + py} stroke={hot ? "var(--color-lime)" : "var(--color-faint)"} strokeWidth={hot ? 2.2 : 1.4} markerEnd={`url(#sm-${id})`} />
-              {e.labels.flatMap((l) => l.split("\n")).map((l, j, all) => <text key={j} x={Math.abs(uy) > 0.3 ? mx + (ux < 0 ? -8 : 8) : mx} y={Math.abs(uy) > 0.3 ? my - (all.length - 1 - j) * 12 : py > 0 ? my + 14 + j * 12 : my - 6 - (all.length - 1 - j) * 12} textAnchor={Math.abs(uy) > 0.3 ? (ux < 0 ? "end" : "start") : "middle"} fontSize="10.5" fill={hot ? "var(--color-lime)" : "var(--color-mute)"}>{l}</text>)}
+              {e.labels.flatMap((l) => l.split("\n")).map((l, j, all) => <text key={j} x={Math.abs(uy) > 0.3 ? mx + (ux < 0 ? -8 : 8) : mx} y={Math.abs(uy) > 0.3 ? my - (all.length - 1 - j) * 12 : py > 0 ? my + 14 + j * 12 : my - 6 - (all.length - 1 - j) * 13.5} textAnchor={Math.abs(uy) > 0.3 ? (ux < 0 ? "end" : "start") : "middle"} fontSize="12" fill={hot ? "var(--color-lime)" : "var(--color-mute)"}>{l}</text>)}
             </g>;
           })}
           {m.states.map((s) => (

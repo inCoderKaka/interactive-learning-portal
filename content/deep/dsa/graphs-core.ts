@@ -130,6 +130,7 @@ Permutations differ only in ignoring "start" and tracking used elements. N-Queen
   permutations: {
     blurb: "Arrange all elements: used-flags or in-place swapping, duplicate handling with a sorted skip rule, and next_permutation for lexicographic order without recursion.",
     signals: ["All orderings of a small set (n ≤ 8–10)", "Permutations with duplicates", "Next lexicographic arrangement", "k-th permutation"],
+    widgets: ["permutations"],
     lesson: md`
 ## The problem
 
@@ -160,6 +161,8 @@ If the input is sorted, the output is in lexicographic order.
 Both make n! leaves and copy n elements at each: **O(n · n!)** time. The number of internal nodes is n!/(n−1)! + n!/(n−2)! + … < e · n!, so the leaves dominate.
 
 **Heap's algorithm** generates each permutation from the previous one by a single swap (useful when the consumer processes permutations incrementally).
+
+[[widget:permutations]]
 
 ## Duplicates (LC 47)
 
@@ -239,6 +242,7 @@ Permutations are the search space of TSP and assignment problems, which bitmask 
   "constraint-search": {
     blurb: "N-Queens, Sudoku and other constraint puzzles: place, check constraints in O(1) with bookkeeping, and prune early. The craft is in the bookkeeping and the order of choices.",
     signals: ["Fill a board so constraints hold (queens, Sudoku, crosswords)", "Insert operators to reach a target", "Small search space with strong constraints"],
+    widgets: ["queens"],
     lesson: md`
 ## Constraint satisfaction
 
@@ -276,6 +280,8 @@ Solution counts: n = 4 → 2, 8 → 92, 12 → 14,200. The search explores far f
 **Bitmask version** (N-Queens II, counting only): keep cols, diag and anti as integers. For the next row, available = ~(cols | diag | anti) & full. Take the lowest available bit p = available & −available, recurse with (cols | p, (diag | p) << 1, (anti | p) >> 1), and clear p from available. Shifting the diagonal masks by one per row moves each attack line to the next row. This counts n = 15 (2,279,184 solutions) in about a second in C++.
 
 **Symmetry breaking**: count solutions with the first queen in the left half of row 0 and double, adding the middle column separately when n is odd.
+
+[[widget:queens]]
 
 ## Sudoku Solver (LC 37)
 
@@ -354,6 +360,7 @@ Constraint search is backtracking plus bookkeeping. The same MRV idea drives SAT
   "grid-backtracking": {
     blurb: "DFS over a grid that marks cells on the path and unmarks them on return: word search, unique paths through obstacles, gold collection, with pruning that makes it pass.",
     signals: ["Find a word or path in a grid without reusing cells", "Visit every empty cell exactly once", "Maximum collected along a self-avoiding path"],
+    widgets: ["grid-word"],
     lesson: md`
 ## Paths, not regions
 
@@ -386,6 +393,8 @@ def exist(board, word):
 - **Search from the rarer end**: if the word's last letter is rarer on the board than its first, reverse the word. Fewer starting cells and earlier failures.
 - **Early exit**: any() stops at the first success; do not explore further.
 - Overwriting the cell with '#' avoids a separate visited set and is O(1); restore it afterwards so the board is unchanged for the caller.
+
+[[widget:grid-word]]
 
 ## The difference from flood fill
 
@@ -447,6 +456,7 @@ Grid backtracking is DFS with undo. When the "visited" information is small (a m
   "partition-backtracking": {
     blurb: "Split a string or array into pieces that each satisfy a rule: palindrome partitioning, k equal-sum subsets and matchsticks, with memoisation and ordering tricks.",
     signals: ["Partition a string into valid pieces (palindromes, dictionary words)", "Split an array into k groups with equal sum", "Assign items to buckets with capacity"],
+    widgets: ["pal-partition"],
     lesson: md`
 ## Two kinds of partitioning
 
@@ -481,6 +491,8 @@ def partition(s):
 \`\`\`
 
 The output can be exponential: "aaaa…a" has 2^(n − 1) partitions (every gap can be cut or not), so O(n · 2ⁿ) is the honest bound. The minimum number of cuts (LC 132) is a DP, not backtracking.
+
+[[widget:pal-partition]]
 
 ## Partition to K Equal Sum Subsets (LC 698)
 
@@ -560,6 +572,7 @@ Cutting sequences is partition DP's listing cousin; distributing sets is bitmask
   "graph-representations": {
     blurb: "Adjacency lists, adjacency matrices and edge lists: what each costs, when to use which, and how to build graphs from the messy inputs interviews give you.",
     signals: ["Any problem with entities and relationships", "Input given as edges, prerequisites, equations, words or grids", "Choosing a structure before running an algorithm"],
+    widgets: ["graph-store"],
     lesson: md`
 ## What a graph is
 
@@ -580,6 +593,8 @@ A graph G = (V, E) is a set of vertices and a set of edges joining pairs of them
 - **CSR (compressed sparse row)**: one flat array of neighbours plus an offsets array; the fastest layout for huge static graphs, used in graph libraries.
 
 Most interview graphs are sparse (E ≈ V to 10V): use adjacency lists.
+
+[[widget:graph-store]]
 
 ## Vocabulary
 
@@ -910,6 +925,7 @@ Topological sort, bridges and articulation points (tin and low), SCCs (Kosaraju 
   "cycle-detection": {
     blurb: "Undirected: a visited neighbour that is not your parent, or a union-find merge that fails. Directed: a back edge to a grey vertex, or Kahn's algorithm leaving vertices behind.",
     signals: ["Can all courses be finished? (cycle in prerequisites)", "Is this graph a tree?", "Redundant connection", "Deadlock or circular dependency detection", "Safe states that cannot reach a cycle"],
+    widgets: ["dfs-edges"],
     lesson: md`
 ## Why cycle detection matters
 
@@ -962,6 +978,8 @@ Why "visited" alone is not enough: in the graph a → b, a → c, c → b, DFS f
 **Kahn's algorithm.** Repeatedly remove vertices with in-degree 0. If some vertices are never removed, a cycle exists (the remaining vertices are on cycles or downstream of them). **Course Schedule** (LC 207) is exactly this: return removed == n. Kahn is iterative (no recursion depth issues) and also yields an order (Course Schedule II, LC 210).
 
 Kahn or DFS? Both O(V + E). Kahn is easier to make iterative and gives the order directly; DFS gives the actual cycle more easily.
+
+[[widget:dfs-edges]]
 
 ## Eventual safe states (LC 802)
 
@@ -1133,6 +1151,7 @@ Grids are the most common implicit graph. When the state needs more than the cel
   bipartite: {
     blurb: "Can vertices be split into two sides with every edge crossing? Two-colour with BFS or DFS; an odd cycle is the only obstacle. The gateway to matching.",
     signals: ["Split people into two groups where enemies are separated", "Two-colourability, odd cycles", "Graphs whose edges always go between two kinds of things"],
+    widgets: ["bipartite"],
     lesson: md`
 ## Definition
 
@@ -1160,6 +1179,8 @@ def is_bipartite(adj):
 \`\`\`
 
 The colouring is forced: once the start's colour is fixed, BFS determines every other colour in its component. So if the forced colouring has a conflict, no colouring works.
+
+[[widget:bipartite]]
 
 ## Why odd cycles are the only obstacle
 
@@ -1230,6 +1251,7 @@ Bipartite graphs feed matching and flow; parity DSU generalises the test; grid p
   "state-space-bfs": {
     blurb: "When vertices are configurations (lock codes, board states, (cell, keys) pairs), BFS over the implicit graph finds the minimum number of moves. Design the state, then run plain BFS.",
     signals: ["Minimum moves to transform one configuration into another", "Puzzles: sliding tiles, locks, jugs", "Grid search where extra information matters (keys collected, obstacles removed)"],
+    widgets: ["jugs"],
     lesson: md`
 ## Searching over situations
 
@@ -1252,6 +1274,8 @@ Ask: if I am in this situation twice, via different histories, are the future mo
 | Water jugs | (amount in jug A, amount in jug B) | (a+1)(b+1) |
 
 Multiply the field ranges before coding: if the product is above about 10⁷, rethink the state.
+
+[[widget:jugs]]
 
 ## The search loop
 
@@ -1440,6 +1464,7 @@ Kahn's order is the evaluation order for DP on DAGs; leaf peeling on trees is th
   "dfs-topo": {
     blurb: "Topological order as reversed DFS finish times: a vertex finishes only after everything it points to, so reversing finish order puts every edge left to right.",
     signals: ["You are already running DFS (and want an order or cycle check)", "Recursive dependency resolution", "Ordering for DP on a DAG"],
+    widgets: ["dfs-topo"],
     lesson: md`
 ## The algorithm
 
@@ -1462,6 +1487,8 @@ def topo_dfs(n, adj):
 \`\`\`
 
 O(V + E) time and O(V) space plus the recursion stack.
+
+[[widget:dfs-topo]]
 
 ## Why reversed finish time works
 
@@ -1538,6 +1565,7 @@ DFS finish times appear again in Kosaraju (SCC) and in the parenthesis theorem; 
   "dag-dp": {
     blurb: "On a DAG, process vertices in topological order and every DP over paths becomes one linear pass: longest path, number of paths, critical path scheduling.",
     signals: ["Longest path (only tractable on DAGs)", "Count paths between two vertices", "Project scheduling with durations (critical path)", "DP whose dependencies form a DAG"],
+    widgets: ["project"],
     lesson: md`
 ## The principle
 
@@ -1562,6 +1590,8 @@ ways[s] = 1; ways[v] = Σ over u → v of ways[u]. The number of paths can be ex
 ## Critical path method (project scheduling)
 
 Tasks with durations and dependencies: earliest finish of v = duration[v] + max over prerequisites of earliest finish. The project length is the maximum finish; the **critical path** is the chain achieving it (any delay on it delays the project). **Parallel Courses III** (LC 2050) is exactly this. Latest start times come from a backward pass; slack = latest − earliest.
+
+[[widget:project]]
 
 ## Implicit DAGs: memoised DFS
 
@@ -1633,6 +1663,7 @@ Topological sorting provides the order; DP pages are DAG DPs on implicit state g
   "order-constraints": {
     blurb: "Infer a hidden order from evidence (sorted alien words, sequences, pairwise rules) by building a precedence graph and topologically sorting it, with the edge cases that make these problems hard.",
     signals: ["Recover an alphabet or ranking from sorted examples", "Is a given order consistent with constraints?", "Arrange items satisfying \"x before y\" rules"],
+    widgets: ["alien-order"],
     lesson: md`
 ## Constraints as edges
 
@@ -1672,6 +1703,8 @@ def alien_order(words):
 Pitfalls interviewers check: duplicate edges (use sets, or in-degrees are counted twice and the order never completes), the prefix rule, letters with no edges, and comparing only adjacent words (comparing all pairs adds nothing, because order is transitive).
 
 Complexity: O(total characters) to extract edges plus O(V + E) for the sort, with V ≤ 26 and E ≤ number of words.
+
+[[widget:alien-order]]
 
 ## Sequence Reconstruction (LC 444)
 
@@ -1859,6 +1892,7 @@ Kruskal's MST, cycle detection in undirected graphs, offline queries, weighted/p
   "dsu-applications": {
     blurb: "Union-find in the wild: merging accounts, equations, similar strings, stones and islands added over time. The trick is choosing what to union.",
     signals: ["Group items that are transitively equivalent", "Connectivity questions while edges are added", "Count groups after merging rules"],
+    widgets: ["union-find"],
     lesson: md`
 ## The modelling question
 
@@ -1881,6 +1915,8 @@ Union-find solves a problem once you decide two things: **what the elements are*
 | Similar String Groups (LC 839) | strings | pairs differing by one swap | number of components |
 | Largest Component Size by Common Factor (LC 952) | numbers and primes | each number with each of its prime factors | largest set size counting numbers only |
 | Remove Max Number of Edges (LC 1579) | vertices, two DSUs | shared edges first, then each type | removed edges, or −1 if either is disconnected |
+
+[[widget:union-find]]
 
 ## Patterns worth naming
 
@@ -1945,6 +1981,7 @@ Kruskal is DSU over sorted edges; offline queries add sorting by threshold; weig
   "weighted-dsu": {
     blurb: "Union-find that also stores a relation to the parent (a ratio, an offset, a parity), so it can answer \"what is a/b?\" or \"same or opposite team?\" while merging.",
     signals: ["Ratios between variables (a / b = k)", "Parity or opposition constraints (enemies, bipartiteness online)", "Relative positions or offsets that must stay consistent"],
+    widgets: ["rates"],
     lesson: md`
 ## Relations, not just membership
 
@@ -1968,6 +2005,8 @@ def find(x):
 \`\`\`
 
 The order matters: compose with the parent's weight **after** the parent has been compressed, so you combine x → p with p → root, not with p → its old parent.
+
+[[widget:rates]]
 
 ## Evaluate Division (LC 399)
 
@@ -2039,6 +2078,7 @@ Parity DSU generalises the bipartite test; offset DSU handles difference constra
   "offline-dsu": {
     blurb: "Sort queries and edges together, or run time backwards, so a structure that only supports merging can answer threshold and deletion problems.",
     signals: ["Queries with a limit (\"using edges < limit, connected?\")", "Edges or cells removed over time", "Answer many queries that can be reordered"],
+    widgets: ["kruskal"],
     lesson: md`
 ## Offline means "all queries known up front"
 
@@ -2061,6 +2101,8 @@ The same "threshold sweep" pattern:
 - **Path With Minimum Effort** (LC 1631) and **Swim in Rising Water** (LC 778): add edges (or cells) in increasing cost until the start and end connect; the last cost added is the answer.
 - **Minimum Score of a Path Between Two Cities** (LC 2492): the component of city 1 and its minimum edge.
 - **Maximum Segment Sum After Removals** (LC 2382): reverse the removals into additions, merging adjacent active segments and tracking the maximum sum.
+
+[[widget:kruskal]]
 
 ## Reverse time for deletions
 
@@ -2248,6 +2290,7 @@ The code looks almost identical: both grow a set using a heap. Dijkstra keys a v
   "zero-one-bfs": {
     blurb: "Edge weights only 0 or 1: a deque replaces Dijkstra's heap. Push 0-edges to the front and 1-edges to the back for O(V + E) shortest paths.",
     signals: ["Moves that are free versus moves that cost one (follow an arrow vs change it)", "Minimum number of obstacles to remove, walls to break, flips to make", "Grid with two kinds of steps"],
+    widgets: ["zero-one-bfs"],
     lesson: md`
 ## When it applies
 
@@ -2276,6 +2319,8 @@ def zero_one_bfs(adj, s):
 \`\`\`
 
 O(V + E): each vertex can be pushed a small number of times (at most once per improvement, and each vertex improves at most twice in practice), and every push and pop is O(1).
+
+[[widget:zero-one-bfs]]
 
 ## Why the order stays correct
 
@@ -2551,6 +2596,7 @@ Floyd–Warshall is DP; its boolean form is Warshall's transitive closure; the s
   "state-dijkstra": {
     blurb: "Dijkstra where a vertex is a richer state (city + stops used, cell + coupons left) or the cost is not a plain sum (maximum edge, probability). The most common way shortest paths appear in Google interviews.",
     signals: ["Shortest path with an extra resource (stops, fuel, discounts, keys)", "Minimise the maximum step (effort, time to swim)", "Edge cost depends on time or state"],
+    widgets: ["flights"],
     lesson: md`
 ## When the vertex is not enough
 
@@ -2587,6 +2633,8 @@ def cheapest_with_coupons(adj, s, t, k):
 \`\`\`
 
 **Layered graph view.** Picture k + 1 copies (layers) of the graph, one per coupon count. Normal edges stay within a layer; coupon edges go from layer i to layer i + 1 at half price. The answer is the best distance to t in any layer. Thinking in layers makes such problems easy to explain.
+
+[[widget:flights]]
 
 ## Cheapest Flights Within K Stops with Dijkstra
 
@@ -2648,6 +2696,7 @@ This is state-space search with weights. Bellman–Ford handles the "at most K e
   "a-star": {
     blurb: "Dijkstra guided by a heuristic estimate of the remaining distance. Admissible and consistent heuristics keep it optimal; bidirectional search and contraction hierarchies are how real map routing scales.",
     signals: ["Point-to-point shortest path with a known geometry (grids, maps)", "Large search spaces where Dijkstra explores too much", "Puzzle solving (8-puzzle) with a distance estimate"],
+    widgets: ["a-star"],
     lesson: md`
 ## The idea
 
@@ -2674,6 +2723,8 @@ def a_star(start, goal, neighbours, h):
                 heapq.heappush(pq, (nd + h(v), nd, v))
     return -1
 \`\`\`
+
+[[widget:a-star]]
 
 ## Admissible and consistent heuristics
 

@@ -257,7 +257,7 @@ export function TenantQueue() {
           <div className="mb-1.5 text-[10.5px] uppercase tracking-wider text-faint">Workers</div>
           <div className="flex gap-1.5">{s.workers.map((w, i) => <motion.div key={i} className="flex h-9 flex-1 items-center justify-center rounded-lg text-[11px] font-semibold" animate={{ backgroundColor: w ? TCOL[w.tenant] : "var(--color-track)", color: w ? "var(--color-code)" : "var(--color-faint)" }}>{w ? ["A", "B", "C"][w.tenant] : "idle"}</motion.div>)}</div>
           <div className="mb-1 mt-3 text-[10.5px] uppercase tracking-wider text-faint">Waiting jobs, in queue order (first 80)</div>
-          <div className="flex flex-wrap gap-[3px]">{s.queue.slice(0, 80).map((q, i) => <span key={i} className="h-3 w-3 rounded-[3px]" style={{ background: TCOL[q.tenant], outline: q.tenant ? "1.5px solid #fff" : undefined }} />)}{s.queue.length > 80 && <span className="text-[11px] text-faint">+{s.queue.length - 80}</span>}</div>
+          <div className="flex flex-wrap gap-[3px]">{s.queue.slice(0, 80).map((q, i) => <span key={i} className="h-3 w-3 rounded-[3px]" style={{ background: TCOL[q.tenant], outline: q.tenant ? "1.5px solid var(--color-text)" : undefined }} />)}{s.queue.length > 80 && <span className="text-[11px] text-faint">+{s.queue.length - 80}</span>}</div>
           <div className="mt-2 flex flex-wrap gap-3 text-[11.5px] text-mute">{TNAME.map((n, i) => <span key={n} className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: TCOL[i] }} />{n}</span>)}</div>
         </div>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">

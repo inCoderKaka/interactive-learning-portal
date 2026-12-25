@@ -285,7 +285,7 @@ function Convolution() {
           <svg width={O * C} height={O * C} role="img" aria-label="Feature map">
             {out.map((row, r) => row.map((v, c) => {
               const on = r === pr && c === pc;
-              return <g key={`${r}-${c}`}><rect x={c * C} y={r * C} width={C - 2} height={C - 2} rx={4} fill={v >= 0 ? "var(--color-lime)" : "var(--color-bad)"} fillOpacity={0.08 + (Math.abs(v) / max) * 0.8} stroke={on ? "#fff" : "none"} strokeWidth={1.5} /><text x={c * C + C / 2 - 1} y={r * C + C / 2 + 3} textAnchor="middle" className="fill-text font-mono text-[9.5px]">{v}</text></g>;
+              return <g key={`${r}-${c}`}><rect x={c * C} y={r * C} width={C - 2} height={C - 2} rx={4} fill={v >= 0 ? "var(--color-lime)" : "var(--color-bad)"} fillOpacity={0.08 + (Math.abs(v) / max) * 0.8} stroke={on ? "var(--color-text)" : "none"} strokeWidth={1.5} /><text x={c * C + C / 2 - 1} y={r * C + C / 2 + 3} textAnchor="middle" className="fill-text font-mono text-[9.5px]">{v}</text></g>;
             }))}
           </svg>
         </div>
@@ -330,7 +330,7 @@ function EmbeddingSpace() {
           <motion.line animate={{ x1: X(WORDS[a][0] - WORDS[b][0]), y1: Y(WORDS[a][1] - WORDS[b][1]), x2: X(target[0]), y2: Y(target[1]) }} stroke="var(--color-lime)" strokeWidth={2} markerEnd="url(#emb-arrow)" />
           {Object.entries(WORDS).map(([w, v]) => {
             const role = w === a ? "var(--color-lld)" : w === b || w === c ? AI : w === ranked[0].w ? "var(--color-lime)" : w === focus ? "var(--color-hld)" : "var(--color-faint)";
-            return <g key={w} onClick={() => setFocus(w)} className="cursor-pointer"><circle cx={X(v[0])} cy={Y(v[1])} r={w === ranked[0].w ? 6 : 4.5} fill={role} /><text x={X(v[0]) + 7} y={Y(v[1]) + 4} className="text-[11px]" fill={role === "var(--color-faint)" ? "var(--color-mute)" : role}>{w}</text></g>;
+            return <g key={w} onClick={() => setFocus(w)} className="cursor-pointer"><circle cx={X(v[0])} cy={Y(v[1])} r={w === ranked[0].w ? 6 : 4.5} fill={role} /><text x={X(v[0]) + (w === "prince" ? -7 : 7)} y={Y(v[1]) + (w === "prince" ? 9 : 4)} textAnchor={w === "prince" ? "end" : "start"} paintOrder="stroke" stroke="var(--color-bg)" strokeWidth={3} className="text-[11px]" fill={role === "var(--color-faint)" ? "var(--color-mute)" : role}>{w}</text></g>;
           })}
           <motion.circle animate={{ cx: X(target[0]), cy: Y(target[1]) }} r={11} fill="none" stroke="var(--color-lime)" strokeDasharray="3 3" />
         </svg>

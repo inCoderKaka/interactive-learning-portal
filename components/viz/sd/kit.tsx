@@ -28,9 +28,9 @@ export function Frame({ title, q, about, children, foot, readRef }: { title: str
 
 export const Stat = ({ k, v, tone, sub }: { k: string; v: ReactNode; tone?: string; sub?: ReactNode }) => (
   <div className="min-w-0 rounded-xl border border-line bg-bg px-3 py-2">
-    <div className="truncate text-[10.5px] uppercase tracking-wider text-faint">{k}</div>
-    <div className="num display truncate text-[17px] font-semibold" style={{ color: tone }}>{v}</div>
-    {sub && <div className="truncate text-[11px] text-faint">{sub}</div>}
+    <div className="text-[11px] leading-snug text-faint">{k}</div>
+    <div className="num display break-words text-[17px] leading-snug font-semibold" style={{ color: tone }}>{v}</div>
+    {sub && <div className="text-[11px] leading-snug text-faint">{sub}</div>}
   </div>
 );
 

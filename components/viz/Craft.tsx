@@ -347,7 +347,7 @@ function RoundClock() {
       drive={() => [{ say: "In a 45-minute coding round, coding usually starts only after about thirteen minutes of clarifying and agreeing an approach.", act: () => { setR("Coding (45 min)"); setM(14); } }, { say: "In system design, deep dives take the biggest block.", act: () => { setR("System design (45 min)"); setM(30); } }]}>
       <Chips tone={T} value={r} onChange={(v) => setR(v)} options={(Object.keys(ROUNDS) as (keyof typeof ROUNDS)[]).map((id) => ({ id, label: id }))} />
       <div className="relative mt-4 flex h-6 overflow-hidden rounded-full">
-        {cfg.segs.map(([a, b, what], i) => <div key={what + a} title={`${what}: ${a}–${b} min`} className="h-6 border-r border-bg text-center text-[10px] leading-6 text-bg" style={{ width: `${((b - a) / cfg.min) * 100}%`, background: cur[0] === a ? T : [MID, SEN, "var(--color-ai)", "#ffd479"][i % 4], opacity: cur[0] === a ? 1 : 0.55 }}>{b - a >= 5 ? what : ""}</div>)}
+        {cfg.segs.map(([a, b, what], i) => <div key={what + a} title={`${what}: ${a}–${b} min`} className="h-6 border-r border-bg text-center overflow-hidden text-[10px] leading-6" style={{ width: `${((b - a) / cfg.min) * 100}%`, color: cur[0] === a ? "var(--color-bg)" : "var(--color-text)", background: cur[0] === a ? T : `color-mix(in srgb, ${[MID, SEN, "var(--color-ai)", "var(--color-warn)"][i % 4]} 32%, var(--color-panel))` }}>{b - a >= 5 ? what : ""}</div>)}
         <div className="absolute top-0 h-6 w-0.5 bg-text" style={{ left: `${(m / cfg.min) * 100}%` }} />
       </div>
       <div className="mt-3"><Slider label="Minute" value={m} min={0} max={cfg.min - 1} onChange={setM} fmt={(v) => `${v} of ${cfg.min}`} /></div>

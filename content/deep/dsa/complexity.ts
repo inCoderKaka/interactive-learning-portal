@@ -6,6 +6,7 @@ export const complexity: Record<string, Deep> = {
   "big-o": {
     blurb: "What Big-O, Big-Ω and Big-Θ actually claim, how to compare growth rates, and the counting habits that make complexity analysis fast and right.",
     signals: ["Every interview solution: you state time and space before and after coding", "Comparing two approaches (\"is n log n really better than n√n here?\")", "Reading a nested loop and deciding whether it is quadratic or linear"],
+    widgets: ["growth-race"],
     lesson: md`
 ## Why we count steps, not seconds
 
@@ -49,6 +50,8 @@ Useful facts:
 - **Polylog beats polynomial**: (log n)^k grows slower than n^ε for any k and any ε > 0.
 - **Polynomial beats exponential**: n^k grows slower than cⁿ for any c > 1.
 - **Sums of terms**: keep the dominant one. n² + 1000n log n = Θ(n²).
+
+[[widget:growth-race]]
 
 ## Counting rules that cover 90% of code
 
@@ -134,12 +137,15 @@ Count extra memory beyond the input: arrays you allocate, hash maps, recursion s
   amortized: {
     blurb: "Why a dynamic array's append is O(1) even though some appends copy everything, and the three ways (aggregate, accounting, potential) to prove cheap-on-average costs.",
     signals: ["One operation is occasionally expensive but most are cheap (resizing, rebuilding, flushing)", "A pointer or stack that only moves one way across the whole run", "Union-find, splay trees, two-stack queues, monotonic stacks"],
+    widgets: ["array-doubling"],
     lesson: md`
 ## The idea
 
 Some operations are usually cheap but occasionally expensive: a dynamic array's append is O(1) until it must resize and copy everything. Worst-case analysis per operation would call append O(n), which badly overstates the real cost of n appends. **Amortised analysis** bounds the **total** cost of any sequence of m operations, then divides by m: if any sequence costs at most O(m · f), each operation costs O(f) amortised.
 
 Amortised cost is a **worst-case guarantee over sequences**, not an average over random inputs and not a probability: no matter which sequence of operations an adversary chooses, the total stays within the bound. (Average-case and expected costs depend on input or random choices; amortised costs do not.)
+
+[[widget:array-doubling]]
 
 ## Method 1: aggregate
 
@@ -241,6 +247,7 @@ Dynamic arrays and hash tables (resizing), stacks and queues (two-stack queue), 
   recurrences: {
     blurb: "Turn recursive code into a recurrence, then solve it with the recursion tree or the Master theorem. The skill that lets you state divide-and-conquer complexity in seconds.",
     signals: ["Any recursive algorithm (merge sort, binary search, tree recursion, divide and conquer)", "\"What is the complexity of this recursive function?\"", "Choosing between splitting in halves vs peeling one element"],
+    widgets: ["merge-sort"],
     lesson: md`
 ## From code to recurrence
 
@@ -270,6 +277,8 @@ Draw the tree of calls: the root does f(n) work; its a children each do f(n/b); 
 - **Levels grow geometrically** (Karatsuba: n, 3n/2, 9n/4, …): the leaves dominate: O(number of leaves) = O(a^(log_b n)) = O(n^(log_b a)).
 
 The tree makes the Master theorem's three cases intuitive.
+
+[[widget:merge-sort]]
 
 ## The Master theorem
 
@@ -355,6 +364,7 @@ Divide and conquer (merge sort, quickselect, Karatsuba), DP (counting distinct s
   "space-recursion": {
     blurb: "Memory is part of the answer: auxiliary space, the recursion stack, in-place tricks and the stack-overflow trap that bites recursive DFS on large inputs.",
     signals: ["\"Can you do it in O(1) extra space?\"", "Deep recursion on 10⁵+ nodes (linked lists, skewed trees, path graphs)", "Choosing between memoisation (more memory) and recomputation"],
+    widgets: ["call-stack"],
     lesson: md`
 ## What counts
 
@@ -375,6 +385,8 @@ Every function call pushes a **stack frame**: return address, arguments, local v
 - Quicksort: O(log n) expected depth; O(n) worst case, unless you recurse on the smaller part and loop on the larger part (tail-call elimination by hand), which guarantees O(log n).
 - Backtracking (subsets, permutations): depth n plus the path: O(n) besides the output.
 - Memoised DP: the memo table (number of states) plus the recursion depth.
+
+[[widget:call-stack]]
 
 ## Stack overflow in practice
 
@@ -462,6 +474,7 @@ Recurrences (depth), DP space optimisation, Morris traversal, in-place array tri
   "constraints-budget": {
     blurb: "Read the constraints first: n ≤ 20, 10³, 10⁵ or 10⁹ each point to a different family of algorithms. The fastest way to find the intended approach and to know when you are done.",
     signals: ["The very first minute of every problem", "You have a solution and want to know whether it is fast enough", "Stuck: the constraint often names the technique"],
+    widgets: ["growth-race"],
     lesson: md`
 ## The budget
 
@@ -481,6 +494,8 @@ Before designing an algorithm, read the **constraints**: they tell you the inten
 Also check the **sum of sizes** across test cases ("Σ n ≤ 2·10⁵") and the **number of queries** q: O(n + q log n) is typical when both are 10⁵.
 
 **Memory**: 256 MB holds about 6·10⁷ 4-byte ints. A 10⁴ × 10⁴ table (10⁸ cells) does not fit; roll the DP to one dimension or reconsider the state.
+
+[[widget:growth-race]]
 
 ## The problem-solving loop
 

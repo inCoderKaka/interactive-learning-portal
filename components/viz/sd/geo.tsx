@@ -87,7 +87,7 @@ export function RegionFailover() {
               const [x, y] = POS[r], dead = r === fail, has = o.data.includes(r);
               return (
                 <g key={r}>
-                  <circle cx={x} cy={y} r={30} fill={dead ? "#2a1418" : has ? "color-mix(in srgb, var(--color-lime) 12%, transparent)" : "var(--color-panel2)"} stroke={dead ? "var(--color-bad)" : has ? "var(--color-lime)" : "var(--color-line2)"} strokeWidth={1.5} />
+                  <circle cx={x} cy={y} r={30} fill={dead ? "color-mix(in srgb, var(--color-bad) 18%, var(--color-panel))" : has ? "color-mix(in srgb, var(--color-lime) 12%, transparent)" : "var(--color-panel2)"} stroke={dead ? "var(--color-bad)" : has ? "var(--color-lime)" : "var(--color-line2)"} strokeWidth={1.5} />
                   <text x={x} y={y - 2} textAnchor="middle" className="text-[10px] font-semibold" fill={dead ? "var(--color-bad)" : "var(--color-text)"}>{dead ? "✕ down" : RN[r].split(" ")[0]}</text>
                   <text x={x} y={y + 11} textAnchor="middle" className="text-[8.5px]" fill="var(--color-mute)">{dead ? "" : has ? (t === "consensus" && r === (fail === "us" ? "eu" : "us") ? "leader + data" : "data") : "not used"}</text>
                 </g>

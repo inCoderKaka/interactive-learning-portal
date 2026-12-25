@@ -294,11 +294,11 @@ function ReactAgent() {
         <svg viewBox="0 0 220 220" className="mx-auto w-full max-w-[240px]" role="img" aria-label="Agent loop">
           <motion.circle cx={110} cy={60} r={36} fill="var(--color-panel)" stroke={AI} animate={{ strokeWidth: cur.k === "thought" || cur.k === "answer" ? 3 : 1.4 }} />
           <text x={110} y={58} textAnchor="middle" className="fill-text text-[12px] font-semibold">LLM</text>
-          <text x={110} y={73} textAnchor="middle" className="fill-faint text-[9px]">reason · decide</text>
+          <text x={110} y={73} textAnchor="middle" className="fill-faint text-[9px]">decides</text>
           {TOOLS.map((t, i) => { const x = 40 + i * 70, on = cur.k !== "thought" && cur.k !== "answer" && trace.slice(0, n).filter((l) => l.tool).at(-1)?.tool === t; return (
             <g key={t}><motion.line x1={110} y1={96} x2={x} y2={160} stroke={on ? "var(--color-lld)" : "var(--color-line2)"} strokeWidth={on ? 2 : 1} strokeDasharray={on ? undefined : "3 3"} />
-              <motion.rect x={x - 30} y={160} width={60} height={30} rx={8} fill="var(--color-panel)" animate={{ stroke: on ? (cur.k === "error" ? "var(--color-bad)" : "var(--color-lld)") : "var(--color-line2)" }} strokeWidth={1.6} />
-              <text x={x} y={179} textAnchor="middle" className="fill-mute font-mono text-[10px]">{t}</text></g>); })}
+              <motion.rect x={x - 33} y={160} width={66} height={30} rx={8} fill="var(--color-panel)" animate={{ stroke: on ? (cur.k === "error" ? "var(--color-bad)" : "var(--color-lld)") : "var(--color-line2)" }} strokeWidth={1.6} />
+              <text x={x} y={179} textAnchor="middle" className="fill-mute font-mono text-[9.5px]">{t}</text></g>); })}
           <text x={110} y={212} textAnchor="middle" className="fill-faint text-[9px]">observations flow back into context</text>
         </svg>
         <div ref={box} className="max-h-[260px] space-y-1.5 overflow-y-auto pr-1">
@@ -341,7 +341,7 @@ function McpHandshake() {
           <div className="relative space-y-1.5">
             {MCP.map((x, i) => (
               <button key={i} onClick={() => setK(i)} className={cn("relative block w-full py-1 text-left", i > k && "opacity-30")}>
-                <div className={cn("mx-[25%] flex items-center", x.from === "server" && "flex-row-reverse")}>
+                <div className={cn("mx-[22%] flex items-center", x.from === "server" && "flex-row-reverse")}>
                   <motion.div className="h-[2px] flex-1 rounded" animate={{ background: i === k ? "var(--color-lime)" : x.from === "client" ? "var(--color-hld)" : "var(--color-ai)" }} />
                   <span className={cn("text-[9px]", i === k ? "text-accent" : "text-faint")}>{x.from === "client" ? "▶" : "◀"}</span>
                 </div>
@@ -351,7 +351,7 @@ function McpHandshake() {
           </div>
         </div>
         <div className="min-w-0">
-          <AnimatePresence mode="wait"><motion.pre key={k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="code min-h-[180px] whitespace-pre-wrap text-[11.5px]">{m.json}</motion.pre></AnimatePresence>
+          <AnimatePresence mode="wait"><motion.pre key={k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="code min-h-[180px] whitespace-pre-wrap text-[11.5px] [overflow-wrap:anywhere]">{m.json}</motion.pre></AnimatePresence>
           <p className="mt-2 text-[13px] leading-relaxed text-mute">{m.say}</p>
           <div className="mt-2 flex gap-2"><Button size="sm" variant="ghost" disabled={k === 0} onClick={() => setK(k - 1)}>← Back</Button><Button size="sm" variant="primary" disabled={k === MCP.length - 1} onClick={() => setK(k + 1)}>Next message →</Button></div>
         </div>
@@ -660,8 +660,8 @@ function Scaling() {
           <line x1={lx(1e8)} y1={ly(1e9 * 20)} x2={lx(1e13)} y2={ly(1e13 * 20)} stroke="var(--color-lime)" strokeDasharray="5 4" opacity={0.7} />
           {[1e8, 1e9, 1e10, 1e11, 1e12].map((v) => <text key={v} x={lx(v)} y={192} textAnchor="middle" className="fill-faint font-mono text-[9px]">{fmtBig(v)}</text>)}
           {[1e10, 1e11, 1e12, 1e13].map((v) => <text key={v} x={6} y={ly(v) + 3} className="fill-faint font-mono text-[9px]">{fmtBig(v)}</text>)}
-          {RUNS.map((r) => <g key={r.n}><circle cx={lx(r.p)} cy={ly(r.d)} r={4.5} fill={r.c} /><text x={lx(r.p) + 7} y={ly(r.d) + 3} className="text-[10px]" fill={r.c}>{r.n}</text></g>)}
-          <motion.circle animate={{ cx: lx(N), cy: ly(D) }} r={7} fill="none" stroke="#fff" strokeWidth={2} />
+          {RUNS.map((r) => <g key={r.n}><circle cx={lx(r.p)} cy={ly(r.d)} r={4.5} fill={r.c} /><text x={lx(r.p) + (r.n === "GPT-3" ? -7 : 7)} y={ly(r.d) + (r.n === "GPT-3" ? 14 : 3)} textAnchor={r.n === "GPT-3" ? "end" : "start"} className="text-[10px]" fill={r.c}>{r.n}</text></g>)}
+          <motion.circle animate={{ cx: lx(N), cy: ly(D) }} r={7} fill="none" stroke="var(--color-text)" strokeWidth={2} />
           <text x={320} y={14} textAnchor="end" className="fill-faint text-[9px]">tokens ↑ · parameters →</text>
         </svg>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-1">

@@ -426,7 +426,7 @@ def nms(boxes, scores, thr=0.5):
     return keep
 ```
 
-$O(n^2)$ worst case; vectorise the IoU of one box against all others with NumPy. Variants: **Soft-NMS** (decay overlapping scores instead of deleting, better for crowds), class-agnostic NMS. Drag the boxes and threshold below:
+$O(n^2)$ worst case; vectorise the IoU of one box against all others with NumPy. Variants: **Soft-NMS** (decay overlapping scores instead of deleting, better for crowds), class-agnostic NMS. Click two boxes below to compare them, then move the threshold and step through:
 
 [[widget:iou-nms]]
 

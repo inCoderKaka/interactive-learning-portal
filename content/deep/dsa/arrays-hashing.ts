@@ -6,6 +6,7 @@ export const arraysHashing: Record<string, Deep> = {
   "dynamic-arrays": {
     blurb: "Contiguous memory, O(1) indexing, amortised O(1) append and O(n) middle inserts. Why arrays win on real hardware, and the operations that quietly cost linear time.",
     signals: ["Index-based access, iteration, in-place rearrangement", "Choosing between an array, a linked list and a deque", "\"Do it in place\" or \"O(1) extra space\""],
+    widgets: ["array-doubling"],
     lesson: md`
 ## What an array is
 
@@ -25,6 +26,8 @@ An array stores elements of one size **contiguously** in memory. Element i lives
 | slice of length k | O(k) | copies in most languages |
 
 **Why appends are amortised O(1)**: with doubling, the copies over n appends cost 1 + 2 + 4 + … + n < 2n element moves in total, so each append costs O(1) on average over any sequence. A single append that triggers a resize is O(n), which matters for latency-sensitive code (reserve capacity up front if you know the size). Growing by a constant amount instead (+10 each time) makes appends O(n) amortised.
+
+[[widget:array-doubling]]
 
 ## Why arrays are fast in practice
 
@@ -237,6 +240,7 @@ Counting patterns, prefix sums with hash maps, memoised DP, LRU caches, and syst
   "counting-patterns": {
     blurb: "Frequency maps, \"seen\" sets, complement lookups and majority voting: the small toolkit behind most easy and medium array problems.",
     signals: ["Pairs that sum to a target (complement lookup)", "Duplicates, anagrams, \"appears more than n/k times\"", "Counting occurrences or comparing two multisets"],
+    widgets: ["letter-count"],
     lesson: md`
 ## Count instead of compare
 
@@ -273,6 +277,8 @@ Counter in Python, int[26] for lowercase letters, HashMap&lt;K, Integer&gt; in J
 - **Top K Frequent Elements** (LC 347): count, then a size-k heap (O(n log k)) or bucket sort by frequency (O(n)).
 - **Sort Characters by Frequency** (LC 451), **Find Players With Zero or One Losses** (LC 2225), **Unique Number of Occurrences** (LC 1207).
 - **Minimum Number of Steps to Make Two Strings Anagram** (LC 1347): Σ max(0, count_s[c] − count_t[c]).
+
+[[widget:letter-count]]
 
 ## Seen sets and consecutive runs
 
@@ -356,7 +362,7 @@ Prefix sums with hash maps, sliding windows with count maps, bucket sort for fre
   "prefix-sums": {
     blurb: "Precompute cumulative sums once and answer any range sum in O(1). The 2D version, difference arrays for range updates, and prefix products.",
     signals: ["Many range-sum queries on a static array", "Range updates applied in bulk, then read once (difference array)", "Sums over rectangles in a grid", "Product of array except self"],
-    widgets: ["prefix-sum"],
+    widgets: ["range-sum"],
     lesson: md`
 ## 1D prefix sums
 
@@ -378,6 +384,8 @@ range_sum = lambda l, r: P[r + 1] - P[l]
 - **Running Sum** (LC 1480), **Left and Right Sum Differences** (LC 2574).
 - **Minimum Value to Get Positive Step by Step Sum** (LC 1413): 1 − min prefix sum.
 - **Number of Ways to Split Array** (LC 2270), **Maximum Score After Splitting a String** (LC 1422): prefix counts on each side.
+
+[[widget:range-sum]]
 
 ## 2D prefix sums
 
@@ -586,6 +594,7 @@ Prefix sums, counting patterns, sliding windows (the non-negative special case),
   kadane: {
     blurb: "Maximum subarray in one pass: at each position, extend the best run ending here or start fresh. The smallest example of dynamic programming, with circular and product variants.",
     signals: ["Maximum (or minimum) sum of a contiguous subarray", "Best time to buy and sell once (max difference)", "Circular arrays", "Maximum product subarray"],
+    widgets: ["kadane"],
     lesson: md`
 ## The problem
 
@@ -611,6 +620,8 @@ def max_subarray(a):
 Equivalently: restart exactly when the running sum would become worse than starting fresh, i.e. when cur < 0 before adding x. A negative prefix only drags down whatever follows, so dropping it is always right. Note the condition is on the **running sum**, not on a[i]: a negative element inside a good run should be kept if the run's total is still positive.
 
 Dry run on [−2, 1, −3, 4, −1, 2, 1, −5, 4]: cur = −2, 1, −2, 4, 3, 5, 6, 1, 5; best = 6 (subarray [4, −1, 2, 1]).
+
+[[widget:kadane]]
 
 ## Edge cases
 
