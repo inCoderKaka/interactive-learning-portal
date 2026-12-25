@@ -14,6 +14,7 @@ export interface Plan {
   days: PlanDay[];
   overflow: Item[];
   endDate: string;
+  weeks: number; // how long this plan runs; longer than settings.weeks when it was stretched (lib/plan-fit.ts)
   totalMin: number; // remaining work
   capacityMin: number; // remaining capacity for new material
   coverage: number; // 0..1 of remaining work that fits
@@ -52,7 +53,7 @@ export function mockSlots(weeks: number): Item[] {
 }
 
 
-function isRest(date: string, daysPerWeek: number) {
+export function isRest(date: string, daysPerWeek: number) {
   const dow = weekday(date);
   if (daysPerWeek >= 7) return false;
   if (daysPerWeek === 6) return dow === 0;
@@ -163,7 +164,7 @@ export function buildPlan(items: Item[], progress: Record<string, Progress>, s: 
   const fitMin = totalMin - overflow.reduce((a, b) => a + b.est, 0);
   const workDays = days.filter((d) => !d.rest).length || 1;
   return {
-    days, overflow, endDate, totalMin, capacityMin,
+    days, overflow, endDate, weeks: s.weeks, totalMin, capacityMin,
     coverage: totalMin ? fitMin / totalMin : 1,
     neededHoursPerDay: Math.round(((totalMin + mocks.filter((m) => !doneToday(m.id)).length * 60) / workDays / (1 - REVIEW_SHARE) / 60) * 10) / 10,
   };

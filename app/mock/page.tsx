@@ -7,7 +7,7 @@ import { MockWays } from "@/components/interview/MockWays";
 import { useEffect, useRef, useState } from "react";
 import { CalendarClock, Cloud, Download, History, Repeat2, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { useItems, useTrackTime } from "@/lib/hooks";
+import { useItems, usePlan, useTrackTime } from "@/lib/hooks";
 import { mockSlots } from "@/lib/schedule";
 import { Button, Md, PageHead, Pill, fmtClock } from "@/components/ui";
 import { RatingBar, Spinner } from "@/components/Work";
@@ -63,7 +63,7 @@ function downloadIcs(b: Booking) {
 }
 
 export default function Mock() {
-  const settings = useStore((s) => s.settings);
+  const settings = useStore((s) => s.settings), planWeeks = usePlan().weeks;
   const progress = useStore((s) => s.progress);
   const custom = useStore((s) => s.custom);
   const attempts = useStore((s) => s.attempts);
@@ -338,7 +338,7 @@ export default function Mock() {
   const rate = (r: Rating) => {
     const card = record?.scorecard;
     const extra = card ? { score: scoreOf(card) } : {};
-    const slot = mockSlots(settings.weeks).find((m) => progress[m.id]?.status !== "done");
+    const slot = mockSlots(planWeeks).find((m) => progress[m.id]?.status !== "done");
     if (slot) complete({ ...slot, title: `Mock: ${record?.question.title ?? "interview"}` }, r, extra);
     else addXp(150, "Extra mock interview");
     // the question joins spaced review so its weak points return
@@ -515,13 +515,13 @@ export default function Mock() {
     );
   }
 
-  const done = mockSlots(settings.weeks).filter((m) => progress[m.id]?.status === "done").length;
+  const done = mockSlots(planWeeks).filter((m) => progress[m.id]?.status === "done").length;
   const all = mergeHistory(history, remote);
   const soon = now ? upcoming(bookings, now) : [];
   const lost = now ? missed(bookings, now).filter((b) => b.at > now - 7 * 86400000) : [];
   return (
     <div>
-      <PageHead eyebrow="Dress rehearsal" title="Mock interview" sub="A timed round, by voice or text, with an interviewer who underspecifies the question, follows your whiteboard and code, cuts in when something is off, and writes the feedback a hiring committee would read." right={<><MockWays at="/mock" /><span className="glass num rounded-2xl px-3.5 py-2.5 text-[14px] text-mute">{done} of {mockSlots(settings.weeks).length} weekly rounds done</span></>} />
+      <PageHead eyebrow="Dress rehearsal" title="Mock interview" sub="A timed round, by voice or text, with an interviewer who underspecifies the question, follows your whiteboard and code, cuts in when something is off, and writes the feedback a hiring committee would read." right={<><MockWays at="/mock" /><span className="glass num rounded-2xl px-3.5 py-2.5 text-[14px] text-mute">{done} of {mockSlots(planWeeks).length} weekly rounds done</span></>} />
       {err && <p role="alert" className="mb-4 rounded-xl border border-bad/30 bg-bad/10 p-3 text-[13px] text-bad">{err} <button className="underline" onClick={() => setErr("")}>Dismiss</button></p>}
       {notice && <p className="mb-4 rounded-xl border border-warn/30 bg-warn/10 p-3 text-[13px] text-warn">{notice}</p>}
       {(soon.length > 0 || lost.length > 0) && (

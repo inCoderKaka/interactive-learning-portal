@@ -216,6 +216,8 @@ export interface Settings {
   blind: boolean; // hide topic tags while practising
   visuals?: VisualPrefs; // which visuals, animations and interactions to show
   glossary?: boolean; // hover definitions on technical words (default on)
+  aim?: "date" | "all"; // when time is short: keep the last day and leave things out, or keep everything and move the last day (lib/plan-fit.ts)
+  planSeen?: string; // the day on which the notice about a changed plan was closed
   trail?: TrailLog; // the last planned day and what was left over from it (lib/trail.ts)
   areas: Record<Area, boolean>;
   companies?: string[]; // company focus (req4): undefined = every company; see lib/focus.ts

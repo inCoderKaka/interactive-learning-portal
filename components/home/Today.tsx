@@ -4,6 +4,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useStage } from "@/lib/landscape/store";
+import { PlanNotice } from "@/components/PlanNotice";
 import { useHomePage } from "./Head";
 import { useHome, type HomeData } from "./useHome";
 import PickUp from "./versions/PickUp";
@@ -20,6 +21,7 @@ export default function Today() {
   useStage(h.flags, h.scene);
   return (
     <>
+      {!h.isNew && <PlanNotice className="mb-6" />}
       <View h={h} />
       <HuntFeed />
       {!h.user && <p className="mt-8 text-[15px] text-mute">You’re using Ascent without an account, and your work is kept in this browser. <Link href="/login?new" className="font-medium text-accent hover:underline">Create an account</Link> or <Link href="/welcome" className="font-medium text-accent hover:underline">read about Ascent</Link>.</p>}
