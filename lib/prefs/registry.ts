@@ -19,6 +19,8 @@ export const PREFS = {
   weekendHours: plain,
   startDate: plain,
   daysPerWeek: plain,
+  aim: plain,
+  planSeen: plain,
   trail: plain,
   areas: plain,
   companies: plain,

@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { useStore } from "./store";
 import { useHidden } from "./focus";
 import { buildItems, problemById } from "@/content";
-import { buildPlan, mockSlots } from "./schedule";
+import { MAX_WEEKS, fitPlan } from "./plan-fit";
+import { mockSlots } from "./schedule";
 import { solvedButOpen } from "./solve";
 import { leftovers, nextLog } from "./trail";
 import { recommendMocks } from "./interview/core/recommender";
@@ -49,7 +50,7 @@ export function usePlan() {
   const settings = useStore((s) => s.settings);
   return useMemo(() => {
     const since = leftovers(settings.trail, progress, today);
-    return { ...buildPlan(items, progress, settings, today, Object.keys(since)), since };
+    return { ...fitPlan(items, progress, settings, today, Object.keys(since)), since };
   }, [items, progress, settings, today]);
 }
 
@@ -69,7 +70,7 @@ export function useTrailLog() {
   useEffect(() => {
     if (!settled) return; // the account's own record may still be on its way
     const day = plan.days.find((d) => d.date === today);
-    const next = nextLog(log, today, day && { rest: day.rest, ids: day.items.map((i) => i.id) }, plan.since);
+    const next = nextLog(log, today, day && { rest: day.rest, ids: day.items.map((i) => i.id), end: plan.endDate, over: plan.overflow.length }, plan.since);
     if (!next || next === log) return;
     const t = setTimeout(() => useStore.getState().setSettings({ trail: next }), 1500); // a slider being dragged is not a plan yet
     return () => clearTimeout(t);
@@ -128,11 +129,11 @@ export function useMockLabels(): Map<string, { title: string; href: string; reas
     const recs = recommendMocks({ items, progress, attempts, areas: settings.areas }, 4);
     const out = new Map<string, { title: string; href: string; reason: string }>();
     if (!recs.length) return out;
-    mockSlots(settings.weeks).filter((m) => progress[m.id]?.status !== "done").forEach((m, i) => {
+    mockSlots(MAX_WEEKS).filter((m) => progress[m.id]?.status !== "done").forEach((m, i) => {
       const r = recs[i % recs.length];
       const q = new URLSearchParams({ kind: r.kind, ...(r.pool.topics?.length ? { topics: r.pool.topics.join(",") } : {}) });
       out.set(m.id, { title: i < recs.length ? r.title : `${r.title} (repeat)`, href: `/mock?${q}`, reason: r.reason });
     });
     return out;
-  }, [items, progress, attempts, settings.areas, settings.weeks]);
+  }, [items, progress, attempts, settings.areas]);
 }

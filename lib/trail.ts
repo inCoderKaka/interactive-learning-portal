@@ -7,6 +7,9 @@ export interface TrailLog {
   day: string; // the last study day that was planned
   ids: string[]; // what was on it
   since: Record<string, string>; // leftovers on that day: item id → the day it was first planned
+  end?: string; // the plan's last day, as planned then
+  over?: number; // how many things did not fit
+  before?: { day: string; end?: string; over?: number }; // the study day before that one, to tell what changed
 }
 
 const open = (p: Progress | undefined, today: string) => p?.status !== "done" || p.doneOn === today;
@@ -21,8 +24,9 @@ export function leftovers(log: TrailLog | undefined, progress: Record<string, Pr
 }
 
 /** The record to keep once today is planned; the same object when nothing changed. A rest day keeps the old one. */
-export function nextLog(log: TrailLog | undefined, today: string, planned: { rest: boolean; ids: string[] } | undefined, since: Record<string, string>): TrailLog | undefined {
+export function nextLog(log: TrailLog | undefined, today: string, planned: { rest: boolean; ids: string[]; end?: string; over?: number } | undefined, since: Record<string, string>): TrailLog | undefined {
   if (!planned || planned.rest) return log;
-  const same = log?.day === today && log.ids.join() === planned.ids.join() && JSON.stringify(log.since) === JSON.stringify(since);
-  return same ? log : { day: today, ids: planned.ids, since };
+  const { ids, end, over } = planned, before = log && (log.day < today ? { day: log.day, end: log.end, over: log.over } : log.before);
+  const same = log?.day === today && log.ids.join() === ids.join() && log.end === end && log.over === over && JSON.stringify(log.since) === JSON.stringify(since);
+  return same ? log : { day: today, ids, since, end, over, before };
 }

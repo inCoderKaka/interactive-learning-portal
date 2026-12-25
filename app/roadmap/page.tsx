@@ -7,6 +7,7 @@ import { useStore } from "@/lib/store";
 import { useMockLabels, usePlan } from "@/lib/hooks";
 import { todayISO } from "@/lib/srs";
 import { studiesWeekends, weekHours } from "@/lib/schedule";
+import { AimChoice, PlanChanges, PlanNotice } from "@/components/PlanNotice";
 import { leftFrom } from "@/components/TodayTrail";
 import { AREAS, areaOf } from "@/content";
 import { Bar, PageHead, Pill, cn, fmtMin } from "@/components/ui";
@@ -31,14 +32,16 @@ export default function Roadmap() {
 
   return (
     <div>
-      <PageHead tall={62} title={fits ? <>You reach<br />the summit</> : <>{Math.round(plan.coverage * 100)}% of the way<br />by {new Date(plan.endDate + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "long" })}</>} sub={fits ? "Everything you picked fits before your date. Anything unfinished rolls forward." : "That's how much of what's left fits at this pace. Add time or weeks below and watch it change."} />
+      <PageHead tall={62} title={fits ? <>You reach<br />the summit</> : <>{Math.round(plan.coverage * 100)}% of the way<br />by {new Date(plan.endDate + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "long" })}</>} sub={fits ? "Everything you picked fits by the last day. Anything unfinished rolls forward." : "That's how much of what's left fits at this pace. Add time or weeks below and watch it change."} />
 
+      <PlanNotice className="mb-6" />
       <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
         <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+          <div className="card p-5"><h2 className="mb-3 text-[14px] font-semibold">What matters more to you?</h2><AimChoice /></div>
           <div className="card space-y-5 p-5">
             <label className="block">
-              <div className="mb-1.5 flex justify-between text-[13px]"><span className="text-mute">Duration</span><span className="num font-semibold">{settings.weeks} weeks</span></div>
-              <input type="range" min={2} max={24} value={settings.weeks} onChange={(e) => setSettings({ weeks: +e.target.value })} className="w-full" />
+              <div className="mb-1.5 flex justify-between text-[13px]"><span className="text-mute">Duration</span><span className="num font-semibold">{settings.weeks} weeks{plan.weeks > settings.weeks && <span className="font-medium text-accent"> + {plan.weeks - settings.weeks}</span>}</span></div>
+              <input type="range" min={2} max={Math.max(24, settings.weeks)} value={settings.weeks} onChange={(e) => setSettings({ weeks: +e.target.value })} className="w-full" />
             </label>
             <label className="block">
               <div className="mb-1.5 flex justify-between text-[13px]"><span className="text-mute">Weekdays, a day</span><span className="num font-semibold">{settings.hoursPerDay} h</span></div>
@@ -75,9 +78,10 @@ export default function Roadmap() {
               {fmtMin(plan.totalMin)} of material left; {fmtMin(plan.capacityMin)} available before {new Date(plan.endDate + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}. One fifth of each day is kept free for spaced reviews.{settings.areas.craft && " Craft (behavioural rounds, negotiation) waits for the last part of the plan."}{waiting > 0 && ` ${waiting} unfinished from earlier ${waiting === 1 ? "is" : "are"} first in line today.`}
             </p>
             {!fits && (
-              <p className="mt-3 flex gap-2 rounded-xl border border-warn/30 bg-warn/5 p-3 text-[12.5px] leading-relaxed text-[#ffe6a8]"><AlertTriangle size={15} className="mt-0.5 shrink-0" />
-                <span>{plan.overflow.length} lower-priority items do not fit. Must-know items are scheduled first, so nothing essential is dropped. To fit everything, study about <b>{plan.neededHoursPerDay} h/day</b> or add weeks.</span></p>
+              <p className="mt-3 flex gap-2 rounded-xl border border-warn/30 bg-warn/5 p-3 text-[13px] leading-relaxed"><AlertTriangle size={15} className="mt-0.5 shrink-0 text-warn" />
+                <span>{plan.overflow.length} lower-priority items do not fit. Must-know items are scheduled first, so nothing essential is dropped. To fit everything:</span></p>
             )}
+            {!fits && <div className="mt-3"><PlanChanges /></div>}
           </div>
         </aside>
 
@@ -92,7 +96,7 @@ export default function Roadmap() {
                 <button onClick={() => setOpen(isOpen ? -1 : w)} aria-expanded={isOpen} className="flex w-full items-center gap-4 px-5 py-4 text-left">
                   <span className={cn("display grid h-11 w-11 shrink-0 place-items-center rounded-xl text-lg font-semibold num", hasToday ? "bg-fill text-onfill" : "bg-panel2 text-mute")}>{w}</span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">Week {w}</span>{hasToday && <Pill color="var(--color-accent)">this week</Pill>}{w === settings.weeks && <Pill color="var(--color-craft)"><Flag size={11} />final</Pill>}</div>
+                    <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">Week {w}</span>{hasToday && <Pill color="var(--color-accent)">this week</Pill>}{w === plan.weeks && <Pill color="var(--color-craft)"><Flag size={11} />final</Pill>}</div>
                     <div className="mt-1.5 flex h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-track">{mix.map(({ a, m }) => <div key={a.id} style={{ width: `${(m / totalM) * 100}%`, background: a.color }} />)}</div>
                   </div>
                   <span className="num text-[13px] text-mute">{its.length} items · {fmtMin(its.reduce((x, i) => x + i.est, 0))}{done ? ` · ${done} done` : ""}</span>
