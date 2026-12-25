@@ -282,6 +282,7 @@ Offline ranking metrics guide model choice, but the decision is made online: A/B
     blurb: "Regression metrics (MAE, RMSE, MAPE and its traps, R², quantile coverage), choosing one from the cost of errors, and connecting model metrics to product, guardrail and long-term business metrics.",
     signals: ["ETA, price, demand or time-to-event predictions", "\"Which metric would you report to the business?\"", "\"MAPE exploded on small values\"", "Defining success for an ML feature"],
     prereq: ["classification-metrics"],
+    widgets: ["mae-rmse"],
     lesson: md`
 :::words
 - **MAE**: mean absolute error, the average size of mistakes in the target's units.
@@ -317,6 +318,8 @@ Notes worth saying out loud:
 - RMSE ≥ MAE always; a big gap between them means a few large errors.
 - MAPE is undefined at $y = 0$ and huge for small $y$; and since over-forecasting can cost more than 100% while under-forecasting can't, models tuned on MAPE under-forecast. Prefer **WAPE** for aggregates.
 - Report errors **by segment** (short vs long trips, cities, hours): one global number hides where the model fails.
+
+[[widget:mae-rmse]]
 
 ## Uncertainty: intervals and quantiles
 

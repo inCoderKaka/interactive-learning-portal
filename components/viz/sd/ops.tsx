@@ -149,7 +149,7 @@ export function Gossip() {
         <svg viewBox="0 0 320 300" className="mx-auto w-full max-w-[420px] rounded-xl border border-line bg-code" role="img" aria-label="Gossip spread across a cluster">
           {s.last.map(([a, b], i) => { const [x1, y1] = pos(a), [x2, y2] = pos(b); return <motion.line key={s.round + "-" + i} initial={{ opacity: 0.9 }} animate={{ opacity: 0.25 }} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--color-lime)" strokeWidth={1} />; })}
           {Array.from({ length: GN }, (_, i) => { const [x, y] = pos(i); const dead = i === s.dead, k = s.known.has(i); return (
-            <g key={i}><circle cx={x} cy={y} r={9} fill={dead ? "#2a1418" : k ? "color-mix(in srgb, var(--color-lime) 85%, transparent)" : "var(--color-panel2)"} stroke={dead ? "var(--color-bad)" : k ? "var(--color-lime)" : "var(--color-line2)"} />
+            <g key={i}><circle cx={x} cy={y} r={9} fill={dead ? "color-mix(in srgb, var(--color-bad) 18%, var(--color-panel))" : k ? "color-mix(in srgb, var(--color-lime) 85%, transparent)" : "var(--color-panel2)"} stroke={dead ? "var(--color-bad)" : k ? "var(--color-lime)" : "var(--color-line2)"} />
               <text x={x} y={y + 3} textAnchor="middle" className="text-[8px] font-bold" fill={dead ? "var(--color-bad)" : k ? "var(--color-ink)" : "var(--color-faint)"}>{dead ? "✕" : i + 1}</text></g>
           ); })}
         </svg>

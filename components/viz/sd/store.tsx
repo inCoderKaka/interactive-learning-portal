@@ -225,7 +225,7 @@ export function Hll() {
           <Slider label="Registers (m)" value={b} min={4} max={10} onChange={setB} fmt={(v) => `${2 ** v}`} />
         </div>
         <div className="flex flex-wrap gap-[3px] rounded-xl border border-line bg-bg p-2">
-          {Array.from(reg).map((v, i) => <span key={i} title={`register ${i}: ${v}`} className="grid h-5 w-5 place-items-center rounded-sm font-mono text-[9px]" style={{ background: `rgb(122 167 255 / ${Math.min(0.9, v / 22)})`, color: v > 10 ? "var(--color-ink)" : "var(--color-mute)" }}>{v}</span>)}
+          {Array.from(reg).map((v, i) => <span key={i} title={`register ${i}: ${v}`} className="grid h-5 w-5 place-items-center rounded-sm font-mono text-[9px]" style={{ background: `rgb(122 167 255 / ${Math.min(0.5, v / 36)})`, color: "var(--color-text)" }}>{v}</span>)}
         </div>
         <div className="grid grid-cols-3 gap-1.5">
           <Stat k="True distinct" v={n.toLocaleString()} />

@@ -98,6 +98,9 @@ function MatrixFactorisation() {
     return { P, Q, step: s.step + 1 };
   });
   useTicker(run, 40, () => { if (st.step > 600) setRun(false); else step(); });
+  // film names that would sit on each other move apart
+  const spread = MOVIES.map(() => 0);
+  { const ys = st.Q.map((q, i) => ({ i, x: q[0] * 60, y: -q[1] * 60 })).sort((a, b) => a.y - b.y); let last = -1e9; for (const p of ys) { const y = Math.max(p.y, last + 11); spread[p.i] = y - p.y; last = y; } }
   let se = 0, n = 0;
   R0.forEach((row, u) => row.forEach((r, i) => { if (r !== null) { se += (r - pred(u, i)) ** 2; n++; } }));
   const drive = () => [
@@ -119,7 +122,7 @@ function MatrixFactorisation() {
         </table>
         <svg viewBox="0 0 220 200" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Latent space">
           <line x1={110} x2={110} y1={0} y2={200} stroke={GRID} /><line x1={0} x2={220} y1={100} y2={100} stroke={GRID} />
-          {st.Q.map((q, i) => <g key={i}><circle cx={110 + q[0] * 60} cy={100 - q[1] * 60} r={5} fill={i < 3 ? RED : BLUE} /><text x={116 + q[0] * 60} y={103 - q[1] * 60} className="fill-mute text-[9px]">{MOVIES[i]}</text></g>)}
+          {st.Q.map((q, i) => <g key={i}><circle cx={110 + q[0] * 60} cy={100 - q[1] * 60} r={5} fill={i < 3 ? RED : BLUE} /><text x={110 + q[0] * 60 + (q[0] > 0.55 ? -8 : 8)} y={103 - q[1] * 60 + spread[i]} textAnchor={q[0] > 0.55 ? "end" : "start"} className="fill-mute text-[9.5px]">{MOVIES[i]}</text></g>)}
         </svg>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2"><Stat k="Epoch" v={st.step} /><Stat k="Training RMSE (known cells)" v={Math.sqrt(se / n).toFixed(3)} tone={AI} /></div>
@@ -483,7 +486,7 @@ function MoeRouter() {
         <Button size="sm" onClick={() => setSeed((s) => s + 1)}><RotateCcw size={14} />New batch</Button>
       </div>
       <svg viewBox="0 0 600 170" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Expert load">
-        <line x1={10} x2={590} y1={150 - (res.capacity / max) * 140} y2={150 - (res.capacity / max) * 140} stroke="#fff" strokeDasharray="5 4" opacity={0.5} />
+        <line x1={10} x2={590} y1={150 - (res.capacity / max) * 140} y2={150 - (res.capacity / max) * 140} stroke="var(--color-text)" strokeDasharray="5 4" opacity={0.5} />
         {res.load.map((l, e) => { const x = 20 + e * 72; const hOk = (Math.min(l, res.capacity) / max) * 140, hOver = (Math.max(0, l - res.capacity) / max) * 140; return <g key={e}><motion.rect x={x} width={50} animate={{ y: 150 - hOk, height: hOk }} fill={AI} /><motion.rect x={x} width={50} animate={{ y: 150 - hOk - hOver, height: hOver }} fill="var(--color-bad)" /><text x={x + 25} y={164} textAnchor="middle" className="fill-faint text-[10px]">E{e + 1}: {l}</text></g>; })}
       </svg>
       <div className="mt-3 grid grid-cols-3 gap-2"><Stat k="Capacity per expert" v={res.capacity} sub={`${cap.toFixed(2)} × ${T}·${k}/${E}`} /><Stat k="Dropped assignments" v={res.dropped} tone={res.dropped ? "var(--color-bad)" : LIME} /><Stat k="Active / total experts per token" v={`${k} / ${E}`} tone={AI} /></div>

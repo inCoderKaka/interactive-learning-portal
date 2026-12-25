@@ -8,7 +8,7 @@ export const searchLists: Record<string, Deep> = {
   "bs-boundaries": {
     blurb: "Binary search as \"find the first index where a predicate turns true\". One invariant-driven template that handles lower bound, upper bound, first/last occurrence and insert position without off-by-one bugs.",
     signals: ["Sorted data and you need a position, not just membership", "First / last occurrence, insert position, count of elements in a range", "Any monotone yes/no predicate over indices"],
-    widgets: ["binary-search"],
+    widgets: ["lower-bound"],
     lesson: md`
 ## Think in predicates, not in "found it"
 
@@ -35,13 +35,13 @@ def first_true(lo, hi, P):          # smallest i in [lo, hi) with P(i), or hi if
     return lo
 \`\`\`
 
-[[widget:binary-search]]
-
 **Invariant**: every index < lo has P false; every index ≥ hi has P true. The loop keeps it: if P(mid) is true, the answer is at most mid (hi = mid); otherwise it is above mid (lo = mid + 1). When lo == hi, that index is the first true (or n if none).
 
 **Termination**: mid < hi always (floor division with lo < hi), so hi = mid strictly shrinks the range, and lo = mid + 1 strictly grows lo. The range shrinks every iteration: about log₂ n iterations.
 
 Why hi = n and not n − 1: it lets the search return "not found" (n) without a special case, and keeps the half-open convention consistent.
+
+[[widget:lower-bound]]
 
 ## Other styles, and why to pick one
 
@@ -139,6 +139,7 @@ int firstTrue(int n, function<bool(int)> pred) {
   "bs-rotated": {
     blurb: "Rotated sorted arrays, peaks and arrays of unknown size: binary search still works because one half is always sorted, or because the slope tells you which way is up.",
     signals: ["A sorted array rotated at an unknown pivot", "Find a peak / mountain top", "The array length is unknown (only get(i) is available)", "Find the minimum of a rotated array"],
+    widgets: ["rotated-search"],
     lesson: md`
 ## Rotated sorted arrays
 
@@ -169,6 +170,8 @@ def search(a, t):
 The range check is only possible in the sorted half; if the target is not in it, it must be in the other half (rotated or not). O(log n).
 
 An alternative: find the rotation point (the minimum) first, then run a normal binary search on the correct run.
+
+[[widget:rotated-search]]
 
 ## Find Minimum in Rotated Sorted Array (LC 153)
 
@@ -254,6 +257,7 @@ Binary search on predicates, exponential search, and mountain-array problems tha
   "bs-answer": {
     blurb: "When checking a candidate answer is easy but finding it directly is hard, binary search over the answer space: feasibility is monotone, so the smallest feasible value is a first-true search.",
     signals: ["Minimise the maximum (or maximise the minimum)", "Smallest capacity / speed / days that makes something possible", "\"At most k\" splits, ships, painters, workers", "The answer is a number in a big range (up to 10⁹)"],
+    widgets: ["binary-search"],
     lesson: md`
 ## The pattern
 
@@ -287,6 +291,8 @@ def min_eating_speed(piles, h):
 \`\`\`
 
 O(n log max(p)).
+
+[[widget:binary-search]]
 
 ## The family
 
@@ -375,6 +381,7 @@ Binary search boundaries (first true), greedy algorithms (the checks), two point
   "bs-2d-median": {
     blurb: "Binary search in matrices (flattened, or row and column sorted) and the hardest classic: the median of two sorted arrays in O(log min(m, n)) by binary searching a partition.",
     signals: ["Fully sorted matrix (each row continues the previous)", "Rows and columns sorted independently", "Median or kth element of two sorted arrays"],
+    widgets: ["staircase"],
     lesson: md`
 ## Two families
 
@@ -389,6 +396,8 @@ Rows are sorted and each row starts after the previous ends: reading row by row 
 Rows sorted left to right, columns top to bottom, but rows overlap. Start at the **top-right** corner: if the value is larger than the target, the whole column below is larger too: move left; if smaller, the whole row to the left is smaller: move down. Each step discards a row or a column: O(R + C). (Bottom-left works symmetrically; top-left and bottom-right do not, because both moves go in the same direction of value.)
 
 When R ≪ C, binary searching each row (O(R log C)) is faster. The same staircase **counts** elements ≤ x in O(R + C), which powers "k-th smallest in a sorted matrix" via binary search on the value (see binary search on the answer).
+
+[[widget:staircase]]
 
 ## Median of Two Sorted Arrays (LC 4)
 
@@ -473,6 +482,7 @@ Binary search on predicates, staircase search, k-th smallest by counting, and qu
   "bs-real-ternary": {
     blurb: "Binary search on real numbers (bisection) and ternary search for the peak of a unimodal function, with the precision traps that come with floating point.",
     signals: ["The answer is a real number (square root, time, distance)", "A function first increases then decreases (unimodal)", "Minimise a convex cost over a continuous or integer parameter"],
+    widgets: ["ternary-search"],
     lesson: md`
 ## Bisection on real numbers
 
@@ -508,6 +518,8 @@ Pick m1 = lo + (hi − lo)/3 and m2 = hi − (hi − lo)/3. If f(m1) < f(m2), th
 **On integers**, a cleaner method: binary search for the first index where f(i) ≥ f(i + 1) (the descent starts); that index is the peak. This is just a peak search, needs one comparison of neighbours per step, and avoids the off-by-one traps of integer ternary search.
 
 **Plateaus break ternary search**: if f(m1) == f(m2) on a flat region, you cannot tell which side the maximum is on. The function must be strictly unimodal (or you need extra structure).
+
+[[widget:ternary-search]]
 
 ## Golden-section search
 
@@ -563,6 +575,7 @@ Binary search on the answer, peak finding, convex optimisation, and Newton's met
   "ll-basics": {
     blurb: "Nodes and pointers: traversal, insertion and deletion, the dummy head that removes edge cases, and why linked lists are rarer in practice than in interviews.",
     signals: ["The input is a ListNode head", "O(1) insertion or removal when you already hold the node", "Splicing, splitting and re-linking sequences"],
+    widgets: ["list-insert"],
     lesson: md`
 ## Structure
 
@@ -600,6 +613,8 @@ Use a dummy whenever the head may change or when building a new list by appendin
 - **Remove the N-th node from the end** (LC 19): move a lead pointer n steps ahead from the dummy, then move both until the lead reaches the last node; the trailing pointer is just before the target. The dummy handles removing the head.
 - **Intersection of two lists** (LC 160): walk a from headA and b from headB; when one reaches the end, restart it at the other list's head. Both travel lenA + lenB steps and meet at the intersection (or both reach null together). O(1) space.
 - **Middle node**: fast and slow pointers.
+
+[[widget:list-insert]]
 
 ## Add Two Numbers (LC 2)
 
@@ -893,6 +908,7 @@ Linked-list basics, functional graphs and cycle detection in graphs, and Pollard
   "ll-merge-sort": {
     blurb: "Merging sorted lists, merging k of them, and sorting a linked list in O(n log n) with merge sort: the one sort that suits lists naturally.",
     signals: ["Merge two or k sorted lists", "Sort a linked list", "Partition a list around a value"],
+    widgets: ["merge-sort"],
     lesson: md`
 ## Merging sorted lists
 
@@ -928,6 +944,8 @@ Sort a linked list in O(n log n) time. **Merge sort** fits lists perfectly:
 Why merge sort and not quicksort or heapsort: merging needs only sequential access and relinking (no extra array, no random access), and it is stable. Quicksort on lists is possible but suffers on sorted input; heapsort needs random access.
 
 **Bottom-up merge sort (O(1) extra space)**: the recursive version uses O(log n) stack. Iteratively, merge runs of size 1, then 2, 4, 8, …: for each size, walk the list cutting off two runs of that size, merging them, and appending to a tail pointer. log n passes of O(n): O(n log n) time, O(1) extra space, which is the follow-up interviewers ask for.
+
+[[widget:merge-sort]]
 
 ## Partition List (LC 86)
 
@@ -986,6 +1004,7 @@ Merge sort, k-way merge with heaps, fast/slow pointers (splitting), and partitio
   "ll-copy-design": {
     blurb: "Deep copies with random pointers, flattening multilevel lists, and the list-plus-map designs (LRU, browser history) that need O(1) moves.",
     signals: ["Copy a list (or graph) whose nodes have extra pointers", "Flatten nested or multilevel lists", "Design with O(1) reordering of elements"],
+    widgets: ["copy-list"],
     lesson: md`
 ## Copy List with Random Pointer (LC 138)
 
@@ -1018,6 +1037,8 @@ def copy_random_list(head):
 \`\`\`
 
 The interleaving trick works because "the copy of X" becomes "X.next" during step 2, replacing the hash map lookup. Step 3 must restore the original list, since callers expect their input unchanged.
+
+[[widget:copy-list]]
 
 ## Flatten a Multilevel Doubly Linked List (LC 430)
 

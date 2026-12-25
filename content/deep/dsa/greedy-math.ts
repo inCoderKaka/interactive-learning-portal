@@ -8,6 +8,7 @@ export const greedyMath: Record<string, Deep> = {
   "greedy-proofs": {
     blurb: "Make the locally best choice and never look back, but only after proving it safe. Exchange arguments, \"greedy stays ahead\", and the counterexamples that send you to DP.",
     signals: ["Choose an order or a subset where one rule seems obviously right", "Constraints too large for DP (n ≤ 10⁵ with values to 10⁹)", "Sorting by one key appears to solve it"],
+    widgets: ["activity"],
     lesson: md`
 ## What greedy means
 
@@ -33,6 +34,8 @@ Example, **Assign Cookies** (LC 455): give the smallest sufficient cookie to the
 Show by induction that after each step, greedy's partial solution is **at least as good** as any other solution's after the same number of steps, measured by some quantity.
 
 Example, **interval scheduling** (maximise non-overlapping intervals): pick by earliest end time. Claim: greedy's k-th interval ends no later than the k-th interval of any other valid selection. Induction: if greedy's (k − 1)-th ends no later, then the other solution's k-th interval is still available to greedy, and greedy picks the one ending earliest among available ones. So greedy never falls behind, and can always fit at least as many intervals.
+
+[[widget:activity]]
 
 ## Proof technique 3: structural bound
 
@@ -117,6 +120,7 @@ DP is the fallback when the greedy choice is unsafe; heaps implement "best avail
   "greedy-reach": {
     blurb: "Track the farthest point you can reach (jump game), or the running surplus (gas station). One linear pass replaces a quadratic DP.",
     signals: ["Can you reach the end? Minimum jumps?", "Circular route with fuel gains and costs", "Minimum number of taps / clips / refuelling stops to cover a range"],
+    widgets: ["jump-game"],
     lesson: md`
 ## Reachability greedies
 
@@ -140,6 +144,8 @@ def can_jump(nums):
 Why one number suffices: if index j is reachable, every index between 0 and j is reachable too (from any position you can jump fewer steps), so the reachable set is always a prefix.
 
 Backward version: lastGood = n − 1; scan from the right; if i + nums[i] ≥ lastGood, set lastGood = i. Answer lastGood == 0.
+
+[[widget:jump-game]]
 
 ## Jump Game II (LC 45): minimum jumps
 
@@ -227,6 +233,7 @@ Interval covering is the same scan; BFS levels explain minimum jumps; heaps add 
   "greedy-heap": {
     blurb: "Greedy choices that need the best remaining option at every step: Huffman coding, merging ropes or stones, reorganising strings, IPO and course scheduling.",
     signals: ["Repeatedly combine the two smallest / largest", "Pick the best available option among those unlocked so far", "Arrange items so equal ones are not adjacent"],
+    widgets: ["huffman"],
     lesson: md`
 ## "Best available now" with a heap
 
@@ -245,6 +252,8 @@ Build an optimal prefix-free binary code for symbols with frequencies: frequent 
 The total encoded length Σ freq × depth is minimal. **Why merging the two smallest is optimal**: in some optimal tree, the two least frequent symbols are siblings at the deepest level (exchange: if a more frequent symbol were deeper, swapping it with a shallower rarer one would not increase the cost). Merging them reduces the problem to one with a combined symbol of the summed frequency, and induction finishes it.
 
 Cost: O(n log n). Same algorithm: **Minimum Cost to Connect Sticks** (LC 1167): merging sticks a and b costs a + b; always merge the two shortest. Also optimal merge order of sorted files (k-way merge cost).
+
+[[widget:huffman]]
 
 ## Reorganize String (LC 767)
 
@@ -322,6 +331,7 @@ Heaps (top-k, scheduling), sorting-based greedies, and DP for the cases where th
   "greedy-sorting": {
     blurb: "Sort by the right key, then sweep: boats, assigning tasks to workers, maximum units on a truck, reducing arrays. The key is the whole insight.",
     signals: ["Pair items optimally (heaviest with lightest)", "Assign jobs to workers by capability", "Maximise or minimise a sum after sorting"],
+    widgets: ["glue-sort"],
     lesson: md`
 ## Sort first, then decide
 
@@ -359,6 +369,8 @@ Many greedy problems become obvious once the input is in the right order: after 
 - **Car Fleet** (LC 853): sort cars by position descending; compute each car's time to the target; a car forms a new fleet if its time is greater than the current fleet's time.
 - **Minimum moves to make array elements equal** (LC 462): sort, the median is optimal for Σ|x − m| (moving m toward the median never increases the sum, because as many points are on each side).
 - **Meeting point / Best Meeting Point** (LC 296): medians per coordinate.
+
+[[widget:glue-sort]]
 
 ## Proving it
 
@@ -403,6 +415,7 @@ Interval greedies sort by end or start; heap greedies handle orders that change 
   "merge-intervals": {
     blurb: "Sort by start, then merge whenever the next interval starts before the current one ends. Insert, merge, intersect and remove intervals with the boundary conventions stated.",
     signals: ["Overlapping ranges to combine", "Insert a new interval into a sorted list", "Total covered length or free time"],
+    widgets: ["intervals"],
     lesson: md`
 ## The basic problem
 
@@ -429,6 +442,8 @@ Details that matter:
 - **Touching intervals**: with s ≤ last end, [1, 2] and [2, 3] merge; with s < last end they do not. Decide from the problem (closed intervals usually merge when touching; half-open time slots usually do not).
 - **max on the end**: [1, 10] followed by [2, 3] must keep end 10.
 - **Why sort by start**: after sorting by start, any interval that overlaps the current merged block must come before any interval that does not (its start is ≤ the block's end, while a non-overlapping one starts after the end). Sorting by end does not give this property ([1, 10] can come after [2, 3] and still contain it).
+
+[[widget:intervals]]
 
 ## Insert Interval (LC 57)
 
@@ -496,6 +511,7 @@ Sweep lines count overlaps; interval scheduling selects disjoint intervals; diff
   "sweep-line": {
     blurb: "Turn intervals into +1/−1 events at their endpoints and sweep in order: maximum overlap, meeting rooms, car pooling, and the tie-breaking rule that decides touching intervals.",
     signals: ["Maximum number of simultaneous intervals", "Resource capacity over time (seats, rooms, passengers)", "Counting coverage at points"],
+    widgets: ["sweep-line"],
     lesson: md`
 ## The idea
 
@@ -527,6 +543,8 @@ Variants:
 - **Number of Flowers in Full Bloom** (LC 2251): for a query time t, the answer is (#starts ≤ t) − (#ends < t): two sorted arrays and two binary searches per query, no explicit sweep.
 - **Describe the Painting** (LC 1943): sweep colour-sum changes and output segments between event points.
 - **Minimum Interval to Include Each Query** (LC 1851): sort queries; sweep, adding intervals whose start ≤ query into a heap by length, removing those whose end < query.
+
+[[widget:sweep-line]]
 
 ## Points and intervals
 
@@ -597,7 +615,7 @@ Merge intervals and interval scheduling are specialised sweeps; segment trees an
   "interval-scheduling": {
     blurb: "Choose the most non-overlapping intervals (earliest end first), remove the fewest to make the rest disjoint, burst balloons with the fewest arrows, and weighted scheduling with DP.",
     signals: ["Maximum number of compatible intervals", "Minimum removals to eliminate overlaps", "Minimum points piercing every interval"],
-    widgets: ["intervals"],
+    widgets: ["activity"],
     lesson: md`
 ## Four questions about intervals
 
@@ -624,13 +642,13 @@ def max_non_overlapping(intervals):
     return count
 \`\`\`
 
-[[widget:intervals]]
-
 **Why earliest end works (stays ahead)**: let greedy pick g₁, g₂, … and any other valid selection pick o₁, o₂, … (both sorted by end). By induction, end(g_k) ≤ end(o_k): for k = 1, greedy picks the globally earliest end; if end(g_{k−1}) ≤ end(o_{k−1}), then o_k starts after o_{k−1} ends, hence after g_{k−1} ends, so o_k is available to greedy, and greedy picks the earliest-ending available interval. So greedy never falls behind and selects at least as many intervals.
 
 Wrong rules and their counterexamples: shortest first fails with a short interval overlapping two long disjoint ones; earliest start fails with one long interval covering many short ones; fewest conflicts first also has counterexamples.
 
 Uses: **Non-overlapping Intervals** (LC 435: removals = n − kept), **Maximum Length of Pair Chain** (LC 646), **Minimum Number of Arrows** (LC 452: an arrow at each selected end), **Maximum Number of Events That Can Be Attended** (LC 1353, a per-day variant with a heap).
+
+[[widget:activity]]
 
 ## Weighted interval scheduling
 
@@ -712,6 +730,7 @@ Merge intervals and sweep lines handle unions and depths; DP handles weights; he
   skyline: {
     blurb: "The Skyline Problem and its relatives: a sweep over building edges with a multiset (or heap with lazy deletion) of active heights, emitting a key point whenever the maximum changes.",
     signals: ["Outline formed by overlapping rectangles", "Maximum height over time as intervals start and end", "Falling squares stacking"],
+    widgets: ["skyline"],
     lesson: md`
 ## The Skyline Problem (LC 218)
 
@@ -751,6 +770,8 @@ def get_skyline(buildings):
 (Heap entries are stored as −height; dead is keyed by the stored value.) O(n log n).
 
 Alternative active set: a sorted multiset (SortedList, TreeMap of height → count) where removals are direct and the maximum is the last element.
+
+[[widget:skyline]]
 
 ## Divide and conquer
 
@@ -812,6 +833,7 @@ Sweep line with a max structure, lazy deletion in heaps, merge-sort-style divide
   "bit-basics": {
     blurb: "Bitwise operators, two's complement, shifts and the idioms (lowest set bit, clear lowest bit, test/set/toggle) that interviewers expect you to write without thinking.",
     signals: ["Operate on individual bits of integers", "Power-of-two checks, masks, flags", "Add or multiply without arithmetic operators"],
+    widgets: ["bit-switches"],
     lesson: md`
 ## Why bits
 
@@ -829,6 +851,8 @@ Integers are stored in binary, and processors operate on all bits of a word at o
 | a >> k | shift right: floor-divide by 2^k (arithmetic: copies the sign bit) | 0110 >> 1 = 0011 |
 
 Java and JavaScript also have >>> (logical shift right: fills with zeros), useful for treating an int as unsigned. **Precedence trap**: in C, C++ and Java, == binds tighter than &, so x & 1 == 0 parses as x & (1 == 0). Always parenthesise: (x & 1) == 0.
+
+[[widget:bit-switches]]
 
 ## Two's complement
 
@@ -920,6 +944,7 @@ XOR tricks, bitmask enumeration and DP, binary tries, Fenwick trees (lowbit) and
   "xor-tricks": {
     blurb: "x ^ x = 0 and x ^ 0 = x: find the single number, the missing number, two unique numbers, and XOR over prefixes and ranges.",
     signals: ["Every element appears twice except one (or two)", "Find the missing or duplicated number in O(1) space", "XOR of a subarray or a range"],
+    widgets: ["xor-single"],
     lesson: md`
 ## Properties
 
@@ -940,6 +965,8 @@ So XORing a multiset of numbers leaves only the values that appear an **odd** nu
 - **Find the Duplicate and the Missing** (Set Mismatch, LC 645): XOR of values and indices gives dup ^ missing; split by a set bit as above, then check which of the two is the duplicate.
 - **Single Number II** (LC 137): every element three times except one: count each bit modulo 3 (the bits of the single number are the bits whose count is not divisible by 3), or the two-variable state machine: ones = (ones ^ x) & ~twos; twos = (twos ^ x) & ~ones, which counts each bit mod 3 in two bits.
 - **Find the Difference** (LC 389): XOR all characters of both strings.
+
+[[widget:xor-single]]
 
 ## Prefix XOR problems
 
@@ -1006,6 +1033,7 @@ Prefix XOR mirrors prefix sums; bit tries and linear bases handle maximisation; 
   "bitmask-enum": {
     blurb: "Represent subsets as integers: enumerate all subsets, iterate submasks, use masks as compact sets of letters or visited states.",
     signals: ["n ≤ 20 elements and all subsets matter", "Compact set of letters (26 bits) for fast comparisons", "Visited sets inside search states"],
+    widgets: ["subsets"],
     lesson: md`
 ## Masks as sets
 
@@ -1031,6 +1059,8 @@ for mask in range(1 << n):
 \`\`\`
 
 2ⁿ masks, O(n) to decode each: O(n · 2ⁿ). Practical up to about n = 20 (10⁶ subsets) in Python and n = 25 in C++. Masks also make **subset DP** easy because every subset of a mask is numerically smaller than the mask.
+
+[[widget:subsets]]
 
 ## Submasks of a mask
 
@@ -1122,6 +1152,7 @@ Bitmask DP builds on these enumerations; XOR prefix masks mirror prefix sums; me
   "bit-counting": {
     blurb: "Count set bits for a single number, for every number up to n with DP, and in Hamming-distance sums using per-bit contributions.",
     signals: ["Popcount of many numbers", "Sum of Hamming distances over all pairs", "Total number of 1 bits up to n"],
+    widgets: ["bit-switches"],
     lesson: md`
 ## Counting set bits, one number at a time
 
@@ -1131,6 +1162,8 @@ popcount(x) is the number of 1 bits in x. Ways to compute it:
 - **Kernighan**: while x: x &= x − 1; count += 1. O(number of set bits).
 - **SWAR** (parallel bit counting): add adjacent bits, then adjacent pairs, then nibbles, using masks 0x55555555, 0x33333333, 0x0F0F0F0F, and a final multiplication: O(1) with ~12 operations.
 - **Lookup table** of popcounts for every byte, summing four lookups for a 32-bit number.
+
+[[widget:bit-switches]]
 
 ## Counting Bits for 0..n (LC 338)
 
@@ -1207,6 +1240,7 @@ Bit basics (x & (x − 1)), XOR prefix parities, and combinatorics (counting pai
   "gcd-primes": {
     blurb: "Euclid's GCD and why it is fast, LCM without overflow, primality by trial division, the sieve of Eratosthenes, and prime factorisation for divisor problems.",
     signals: ["Divisibility, common divisors, fractions to simplify", "Count or list primes up to n", "Factorise numbers, count divisors"],
+    widgets: ["sieve"],
     lesson: md`
 ## GCD and Euclid's algorithm
 
@@ -1263,6 +1297,8 @@ def sieve(n):
 - **Smallest prime factor sieve**: store spf[x] (the first prime that crosses x out). Then factorising any x ≤ n takes O(log x): repeatedly divide by spf[x].
 - **Linear sieve** (Euler's): each composite is crossed out exactly once by its smallest prime factor: O(n), and produces spf as a by-product.
 - **Segmented sieve**: primes in a range [L, R] with R up to 10¹² and R − L ≤ 10⁶: sieve the primes up to √R, then cross out their multiples inside the window.
+
+[[widget:sieve]]
 
 ## Factorisation and divisors
 
@@ -1325,6 +1361,7 @@ Modular arithmetic uses extended Euclid for inverses; combinatorics needs factor
   modular: {
     blurb: "Arithmetic modulo 10⁹ + 7: safe addition and multiplication, fast exponentiation, modular inverses via Fermat, and why the modulus is prime.",
     signals: ["\"Return the answer modulo 10⁹ + 7\"", "Huge exponents (x^n with n up to 10¹⁸)", "Division under a modulus (combinations)"],
+    widgets: ["fast-power"],
     lesson: md`
 ## Why a modulus
 
@@ -1357,6 +1394,8 @@ Python's built-in pow(b, e, m) does exactly this (and pow(b, −1, m) computes a
 - **Pow(x, n)** (LC 50): the same with floating point; handle negative n with 1/x, and the INT_MIN edge case (−n overflows in 32 bits).
 - **Super Pow** (LC 372): the exponent is a huge number given as an array of digits: a^(10·e + d) = (a^e)^10 · a^d, processed digit by digit.
 - **Count Good Numbers** (LC 1922): 5^(even positions) · 4^(odd positions) mod M with fast power.
+
+[[widget:fast-power]]
 
 ## Modular inverse
 
@@ -1434,6 +1473,7 @@ Combinatorics relies on C(n, k) mod p; DP counting problems apply the modulus at
   combinatorics: {
     blurb: "Counting without enumerating: permutations, combinations, stars and bars, Catalan numbers, inclusion–exclusion and the pigeonhole principle.",
     signals: ["Number of ways to choose or arrange (with a closed form)", "Grid paths, balanced parentheses, BST shapes", "\"At least one\" conditions (complement or inclusion–exclusion)"],
+    widgets: ["pascal"],
     lesson: md`
 ## Counting without enumerating
 
@@ -1448,6 +1488,8 @@ Combinatorics turns "how many ways" questions into formulas, often replacing an 
 - **Multiset permutations**: n!/(c₁!·c₂!·…) for repeated items.
 - **Lattice paths**: from (0, 0) to (r, c) with right and down moves: C(r + c, r) (choose which moves go down). Unique Paths (LC 62).
 - **Circular arrangements**: (n − 1)! (rotations are identical).
+
+[[widget:pascal]]
 
 ## Stars and bars
 
@@ -1544,6 +1586,7 @@ Counting DP when no closed form exists; modular arithmetic for large answers; pr
   geometry: {
     blurb: "Points, lines and polygons with integers only: cross products for orientation, segment intersection, polygon area (shoelace), convex hull, and Max Points on a Line.",
     signals: ["Collinearity, orientation, turns", "Area of a polygon from coordinates", "Smallest enclosing shape, rectangles from points"],
+    widgets: ["turn-test"],
     lesson: md`
 ## Integer geometry first
 
@@ -1567,6 +1610,8 @@ def cross(o, a, b):
 \`\`\`
 
 The **dot product** (a − o)·(b − o) tells whether the angle at o is acute (> 0), right (= 0) or obtuse (< 0).
+
+[[widget:turn-test]]
 
 ## Uses of orientation
 
@@ -1642,6 +1687,7 @@ GCD for slope normalisation, sorting for hulls and angular sweeps, sliding windo
   randomized: {
     blurb: "Fisher–Yates shuffle, reservoir sampling for streams, weighted random picks with prefix sums, rejection sampling, and randomised algorithms like quickselect.",
     signals: ["Shuffle uniformly", "Pick a random element from a stream of unknown length", "Random pick with weights", "Generate rand10 from rand7"],
+    widgets: ["shuffle"],
     lesson: md`
 ## Why randomness
 
@@ -1662,6 +1708,8 @@ def shuffle(a):
 Each step chooses which remaining element goes to position i, uniformly among the i + 1 candidates, so the number of equally likely execution paths is n·(n − 1)·…·1 = n!, one per permutation. O(n).
 
 **The naive bug**: swapping a[i] with a random index from the whole array (j in [0, n − 1]) for every i produces nⁿ equally likely paths, and since nⁿ is not divisible by n! (for n ≥ 3), some permutations must be more likely than others. Choosing j in [0, i − 1] (excluding i) is also wrong: it only produces cyclic permutations (Sattolo's algorithm).
+
+[[widget:shuffle]]
 
 ## Reservoir sampling (LC 382, LC 398)
 

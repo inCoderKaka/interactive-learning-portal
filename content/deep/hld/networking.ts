@@ -413,6 +413,7 @@ With anycast, many sites announce the **same IP address** to the internet's rout
     blurb: "REST, gRPC and GraphQL compared the way an interviewer expects: what each one is, how a request looks, where each shines and hurts, and which to choose for public APIs, internal services, mobile apps and streaming.",
     signals: ["Choosing how clients and services talk to each other", "\"Why gRPC internally?\"", "A mobile screen needs data from many services", "You need streaming between services"],
     prereq: ["http-tls"],
+    widgets: ["api-styles"],
     lesson: md`
 :::words
 - **REST**: a style of HTTP API built around *resources* (things with URLs, like \`/users/42\`) and the standard HTTP methods.
@@ -503,6 +504,8 @@ The server's schema defines types and fields; **resolvers** fetch each field fro
 
 Mixing is normal: GraphQL or REST at the edge for clients, gRPC between services behind it.
 
+[[widget:api-styles]]
+
 ## Evolving an API without breaking clients
 
 Whatever the style, old clients keep running for months or years (nobody updates their phone app on your schedule). Rules that work everywhere:
@@ -564,6 +567,7 @@ Whatever the style, old clients keep running for months or years (nobody updates
     blurb: "The details that separate a toy API from a production one: resource naming, cursor pagination, idempotency keys for safe retries, versioning, consistent errors, rate-limit signals and long-running operations.",
     signals: ["Writing the API section of a design", "A client retries and creates duplicates", "Paginating a feed or list", "Exposing an operation that takes minutes"],
     prereq: ["api-styles"],
+    widgets: ["paging-cursor", "seq-idempotency"],
     lesson: md`
 :::words
 - **Idempotent**: doing it twice has the same effect as doing it once.
@@ -599,6 +603,8 @@ Why not \`?page=7\` or \`?offset=140\`?
 
 The token encodes the position (for example the last item's sort key and ID). Make it **opaque** (encode it, possibly sign it) so clients cannot build their own and you can change its format later. Cap \`limit\` on the server.
 
+[[widget:paging-cursor]]
+
 ## Idempotency: safe retries
 
 The network can fail **after** the server did the work but **before** the client saw the answer. The client cannot tell the difference, so it retries. For reads that is harmless; for "charge this card" it is a disaster.
@@ -611,6 +617,8 @@ The pattern:
 4. Keys expire after a window (Stripe keeps them for 24 hours).
 
 Subtleties a senior mentions: two concurrent requests with the same key (lock or use a unique constraint so only one proceeds); the key must be stored atomically with the effect, or a crash between them breaks the guarantee.
+
+[[widget:seq-idempotency]]
 
 ## Versioning
 

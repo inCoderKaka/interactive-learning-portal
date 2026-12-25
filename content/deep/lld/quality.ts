@@ -132,6 +132,7 @@ Practical techniques:
   "modelling-data": {
     blurb: "How to model the data of a domain in code: entities (identity that lasts) versus value objects (defined by their values, immutable), enums for closed sets, IDs as types, money and time done right, and \"make illegal states unrepresentable\" with types instead of flags.",
     signals: ["Money, dates, quantities and IDs in a design", "Several booleans describing one status", "\"What is the type of this field?\"", "Booking, payment and inventory models where wrong data costs money"],
+    widgets: ["money-cents"],
     lesson: md`
 :::words
 - **Entity**: an object with an identity that stays the same while its data changes (a user, an order, a seat).
@@ -189,6 +190,8 @@ record Money(long minorUnits, Currency currency) {
 - **Currency travels with the amount**, and mixing currencies fails loudly.
 - **Rounding is a business rule** (per line or per total? half-up or banker's?), so it lives in one place.
 - **Splitting** money (₹100 three ways) needs an allocation that distributes the leftover paisa (33.34 + 33.33 + 33.33), not three times 33.33.
+
+[[widget:money-cents]]
 
 ## Time, done right
 

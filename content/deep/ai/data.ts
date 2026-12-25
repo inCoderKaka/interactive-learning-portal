@@ -128,6 +128,7 @@ Training data about people needs a lawful basis and minimisation: collect only w
     blurb: "Why rare positives break naive training and evaluation, the metrics to use instead, resampling (undersampling, oversampling, SMOTE), class weights and focal loss, threshold tuning, and recalibrating afterwards.",
     signals: ["Fraud, abuse, disease, click prediction: anything with under 5% positives", "\"The model predicts 'not fraud' for everything and gets 99.8% accuracy\"", "\"Should you oversample?\"", "Choosing a decision threshold"],
     prereq: ["loss-functions"],
+    widgets: ["threshold"],
     lesson: md`
 :::words
 - **Imbalanced data**: one class (usually the interesting one) is much rarer than the other: 1 fraud per 1,000 transactions.
@@ -166,6 +167,8 @@ A model outputs a score; the action threshold should come from the **costs** of 
 $$p \cdot 200 > (1 - p) \cdot 5 \;\Rightarrow\; p > \frac{5}{205} \approx 0.024$$
 
 So with calibrated probabilities, flag anything above about 2.4%. Operational limits (review capacity) can override this: take the top $k$ scores per day.
+
+[[widget:threshold]]
 
 ## Step 3: rebalance training, if needed
 

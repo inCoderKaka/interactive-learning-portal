@@ -8,6 +8,7 @@ export const stringsStructures: Record<string, Deep> = {
   "string-basics": {
     blurb: "Immutability and builders, character counts, anagram and palindrome checks, encoding and parsing: the everyday string skills and the hidden quadratic traps.",
     signals: ["Character frequency or comparison questions", "Build a string incrementally", "Parse or encode/decode strings"],
+    widgets: ["string-build"],
     lesson: md`
 ## Strings are arrays with rules
 
@@ -30,6 +31,8 @@ can be quadratic. (CPython sometimes optimises in-place appends when the string 
 - C++: std::string is mutable; += is amortised O(1) like vector::push_back.
 
 Related costs: **slicing copies** (s[i:j] is O(j − i) in Python and Java's substring since Java 7), so passing slices into recursion multiplies work; pass indices instead. **Equality and hashing** are O(L). **Concatenation of two strings** is O(len1 + len2).
+
+[[widget:string-build]]
 
 ## Character tables
 
@@ -107,6 +110,7 @@ Counting tables lead to sliding windows over strings; rolling hashes, KMP and Z 
   "rolling-hash": {
     blurb: "Hash every substring in O(1) after O(n) preprocessing: Rabin–Karp search, repeated substrings with binary search, and the collision risks you must manage.",
     signals: ["Compare many substrings quickly", "Longest duplicate substring", "Pattern search with multiple patterns of equal length"],
+    widgets: ["rolling-hash"],
     lesson: md`
 ## The idea
 
@@ -141,6 +145,8 @@ def sub(h, pw, l, r):
 ## Rabin–Karp (1987)
 
 Find a pattern P (length m) in a text T (length n): compute H(P), slide a window of length m over T updating its hash in O(1) (remove the leading character's contribution, multiply by B, add the new character), and compare hashes; on a match, verify characters to rule out collisions. Expected O(n + m). Its strength is **many patterns of the same length**: put all pattern hashes in a set and test each window against the set in O(1).
+
+[[widget:rolling-hash]]
 
 ## Collisions
 
@@ -331,6 +337,7 @@ The Z-function encodes the same information differently; Aho–Corasick extends 
   "z-algorithm": {
     blurb: "Z[i] = length of the longest substring starting at i that matches a prefix. Linear time with a sliding [l, r) box; pattern search, periods and string compression follow.",
     signals: ["Match length of the prefix at every position", "Pattern occurrences via pattern + '$' + text", "Sum of prefix-match lengths (LC 2223)"],
+    widgets: ["z-function"],
     lesson: md`
 ## Definition
 
@@ -369,6 +376,8 @@ def z_function(s):
 **Why linear**: every successful comparison in step 2 pushes r to the right (when the starting value came from inside the box and is less than r − i, the copy is exact and the first comparison fails immediately). r only increases and never exceeds n, so there are at most n successful comparisons plus one failure per i: O(n).
 
 **Why min(r − i, Z[i − l])**: inside the box, s[i..r) equals s[i − l..r − l), so whatever matched the prefix at i − l also matches at i, but only up to the box's edge r; beyond r nothing is known yet and must be compared directly.
+
+[[widget:z-function]]
 
 ## Uses
 
@@ -420,10 +429,13 @@ KMP's prefix function is the dual; suffix arrays and suffix automata answer more
   manacher: {
     blurb: "All maximal palindromes in O(n): mirror palindrome radii inside the rightmost known palindrome. The linear answer to longest palindromic substring.",
     signals: ["Longest palindromic substring with n up to 10⁵–10⁶", "Count all palindromic substrings in O(n)", "Palindrome radius at every centre"],
+    widgets: ["palindrome"],
     lesson: md`
 ## The problem
 
 Find, for every centre of a string, the longest palindrome around it, in O(n) total. Expanding around each of the 2n − 1 centres costs O(n²) on strings like "aaaa…a". Manacher's algorithm (1975) reuses information from palindromes already found, exactly like the Z-algorithm reuses its Z-box.
+
+[[widget:palindrome]]
 
 ## The transform
 
@@ -515,6 +527,7 @@ The Z-algorithm uses the same "known window plus mirror" trick for prefix matche
   "suffix-structures": {
     blurb: "Suffix arrays with LCP, suffix automata and Aho–Corasick: the heavy machinery for distinct substrings, longest repeats and multi-pattern matching, and how to talk about them in interviews.",
     signals: ["Many queries about all substrings", "Longest repeated or common substring", "Search for many patterns at once"],
+    widgets: ["suffix-array"],
     lesson: md`
 ## Why suffix structures
 
@@ -540,6 +553,8 @@ What they give:
 - **Longest common substring of A and B**: build SA of A + "#" + B; the answer is the max LCP between adjacent suffixes that come from different strings.
 - **LCP of any two suffixes**: range minimum over LCP between their SA positions (sparse table): O(1) per query, which gives O(1) lexicographic substring comparisons.
 - **k-th smallest distinct substring**: walk SA, each suffix contributing (length − LCP) new substrings.
+
+[[widget:suffix-array]]
 
 ## Suffix automaton
 
@@ -613,6 +628,7 @@ Rolling hashes are the lightweight alternative; KMP and Z are the single-pattern
   "sparse-table": {
     blurb: "Precompute minimums over power-of-two lengths and answer range-minimum queries in O(1) with two overlapping blocks. Static data only.",
     signals: ["Many range min/max/gcd queries on a static array", "LCA via Euler tour + RMQ", "O(1) query time required"],
+    widgets: ["sparse-table"],
     lesson: md`
 ## The problem
 
@@ -647,6 +663,8 @@ query(l, r) = op(st[k][l], st[k][r − 2^k + 1]).
 The overlap is harmless when op is **idempotent**: op(x, x) = x. min, max, gcd, AND and OR qualify. Sum, product and XOR do not: overlapping elements would be counted twice.
 
 Fast ⌊log₂⌋: precompute lg[1] = 0, lg[i] = lg[i // 2] + 1 for i up to n; or use bit_length() − 1 in Python and __builtin_clz in C++.
+
+[[widget:sparse-table]]
 
 ## Non-idempotent operations
 
@@ -947,6 +965,7 @@ Fenwick trees for invertible prefix operations; sparse tables for static idempot
   "lazy-propagation": {
     blurb: "Range updates in O(log n): store pending updates on nodes and push them to children only when needed. Range add, range assign, and composing tags correctly.",
     signals: ["Add v to every element in [l, r] and query sums or minimums", "Assign a value to a range", "Many overlapping range updates interleaved with queries"],
+    widgets: ["lazy-tree"],
     lesson: md`
 ## The problem
 
@@ -956,6 +975,8 @@ A plain segment tree updates one element in O(log n). Updating every element of 
 
 1. A node's stored aggregate is always **correct for its whole segment**, including its own pending tag. Only the children are out of date.
 2. Before descending into a node's children (for a query or an update that partially overlaps), **push** its tag: apply it to both children's aggregates and tags, then clear it.
+
+[[widget:lazy-tree]]
 
 ## Range add + range sum
 
@@ -1052,6 +1073,7 @@ Segment trees without lazy handle point updates; difference arrays handle offlin
   "sqrt-mo": {
     blurb: "Split the array into √n blocks for O(√n) updates and queries, and Mo's algorithm for offline range queries by sorting them cleverly.",
     signals: ["Range queries where merging halves is hard but adding/removing one element is easy", "Offline queries about distinct counts or frequencies in ranges", "A simpler alternative to segment trees"],
+    widgets: ["sqrt-blocks"],
     lesson: md`
 ## Square-root decomposition
 
@@ -1081,6 +1103,8 @@ class SqrtSum:
 Why it is worth knowing when segment trees exist: it is simpler for **operations that do not merge nicely**. Examples: "count elements ≤ x in a range, with updates" (keep each block sorted: O(√n log n) per query, O(√n) per update); "range add and query the number of elements equal to k" (per-block counters with a lazy offset); problems where a block can be rebuilt quickly but no O(1) merge exists. It is also a robust fallback under interview pressure.
 
 **Choosing B**: balance the two costs. If a query costs O(B + (n/B)·c) and an update O(B), pick B to equalise them; √n is right when both parts cost about the same per element.
+
+[[widget:sqrt-blocks]]
 
 ## Mo's algorithm (offline range queries)
 
@@ -1162,6 +1186,7 @@ Segment trees replace blocks with a hierarchy; Mo's sorting is an instance of "r
   "lru-lfu": {
     blurb: "LRU: hash map + doubly linked list for O(1) get and put. LFU: frequency buckets with a minimum-frequency pointer. The most asked design-a-data-structure questions.",
     signals: ["\"Design a cache with capacity\" and an eviction policy", "O(1) get and put", "Evict least recently or least frequently used"],
+    widgets: ["lru-cache"],
     lesson: md`
 ## Why caches are a design staple
 
@@ -1207,6 +1232,8 @@ class LRUCache:
 Why doubly linked: unlinking a node in O(1) needs its predecessor; a singly linked list would need an O(n) search. Why sentinels: they remove every null check at the ends (empty list, single node).
 
 Library shortcuts: Python's OrderedDict (move_to_end(key), popitem(last=False)); Java's LinkedHashMap with accessOrder = true and an overridden removeEldestEntry. Interviewers usually want the explicit version, then accept a mention of these.
+
+[[widget:lru-cache]]
 
 ## LFU Cache (LC 460)
 
@@ -1284,6 +1311,7 @@ public:
   iterators: {
     blurb: "Lazy iteration with hasNext/next: flatten nested lists, peeking iterators, zigzag over several sources, and iterators over trees, all with O(1) amortised steps and small memory.",
     signals: ["\"Design an iterator\" over a nested or composite structure", "Stream values lazily without materialising everything", "Peek without consuming"],
+    widgets: ["nested-iterator"],
     lesson: md`
 ## What an iterator promises
 
@@ -1332,6 +1360,8 @@ class NestedIterator:
 **Merging iterators**: merge k sorted iterators with a heap of (value, iterator id); interleave by priority; dedupe consecutive equal values by remembering the last output.
 
 **Range and generator iterators**: Python's range, itertools.chain, islice, and generator functions produce elements on demand with O(1) memory.
+
+[[widget:nested-iterator]]
 
 ## Generators
 
@@ -1383,6 +1413,7 @@ Iterator stacks are explicit DFS; BST iterators reuse in-order traversal; mergin
   "time-versioned": {
     blurb: "Key-value stores with timestamps and snapshots: binary search over per-key histories, snapshot arrays that store only changes, and stock-price style correction streams.",
     signals: ["get(key, timestamp) returning the value at or before a time", "Take snapshots and read old versions cheaply", "Updates that may correct earlier data points"],
+    widgets: ["time-map"],
     lesson: md`
 ## The pattern
 
@@ -1406,6 +1437,8 @@ class TimeMap:
 \`\`\`
 
 bisect_right finds the first timestamp > t; one step back is the last ≤ t. Separate parallel lists avoid comparing (timestamp, value) tuples. If timestamps could arrive **out of order**, appending breaks the sorted order: use an ordered map per key (TreeMap.floorEntry in Java, SortedDict in Python), or insort (O(n) per insert).
+
+[[widget:time-map]]
 
 ## Snapshot Array (LC 1146)
 
@@ -1475,6 +1508,7 @@ Binary search on sorted histories; persistent data structures via path copying; 
   "randomized-set": {
     blurb: "Insert, delete and getRandom in O(1): an array for uniform sampling plus a hash map from value to index, deleting by swapping with the last element.",
     signals: ["O(1) insert, delete and uniform random element", "Duplicates allowed in the random collection"],
+    widgets: ["swap-remove"],
     lesson: md`
 ## The problem
 
@@ -1510,6 +1544,8 @@ class RandomizedSet:
 The edge case: when x is itself the last element, last == x; the code writes x onto itself, sets pos[x] = i, then pops and deletes pos[x]. The order of operations above (update first, delete pos[x] last) makes it correct without a special case.
 
 All operations are O(1) on average (hash map expected O(1), array append and pop amortised O(1)).
+
+[[widget:swap-remove]]
 
 ## With duplicates (LC 381)
 
@@ -1566,6 +1602,7 @@ Swap-with-last deletion is a general O(1) removal trick for unordered arrays; re
   "stream-counters": {
     blurb: "Designs over event streams: hit counters, loggers, moving averages, rate limiters and medians, with queues, circular buckets and the trade-offs systems interviews probe next.",
     signals: ["Count events in the last N seconds", "Allow at most k requests per window", "Running statistics over a stream"],
+    widgets: ["hit-counter"],
     lesson: md`
 ## Counting over a moving window of time
 
@@ -1580,6 +1617,8 @@ hit(t) records a hit at time t (seconds, non-decreasing); getHits(t) returns hit
 **Circular buckets** (the follow-up for high rates): 300 slots, each holding (timestamp, count). For hit(t): slot = t % 300; if slot.timestamp ≠ t, reset it to (t, 1); else increment. For getHits(t): sum the counts of slots whose timestamp > t − 300. O(300) per query, O(1) per hit, and **O(window) memory regardless of the hit rate**. Precision is one second; finer resolution needs more buckets.
 
 **Concurrency**: hits from many threads need per-bucket atomic counters, or striped counters merged at read time.
+
+[[widget:hit-counter]]
 
 ## Logger Rate Limiter (LC 359)
 
@@ -1655,6 +1694,7 @@ Sliding windows on arrays, monotonic deques for window maxima, heaps for medians
   skiplist: {
     blurb: "A probabilistic alternative to balanced trees: layered linked lists with expected O(log n) search, insert and delete. How Redis sorted sets and LevelDB memtables work.",
     signals: ["\"Design a skiplist\" (LC 1206)", "Ordered set with simple concurrent-friendly code", "Discussing Redis ZSET internals"],
+    widgets: ["skip-list"],
     lesson: md`
 ## The idea
 
@@ -1714,6 +1754,8 @@ class Skiplist:
 
 That is **Design Skiplist** (LC 1206), duplicates allowed.
 
+[[widget:skip-list]]
+
 ## Why the expected cost is logarithmic
 
 Trace a search **backwards** from the found node to the head: at each step, the path either came from the left on the same level or from the level above. A node's height is "level i + 1" with probability p, so moving up happens with probability p and moving left with 1 − p. The expected number of left moves per level is (1 − p)/p, and there are log_(1/p) n levels: total O(log n / p · …) = O(log n) for constant p. The probability of a much longer path decays exponentially, so with high probability every operation is O(log n).
@@ -1765,6 +1807,7 @@ Balanced BSTs and B-trees give the same operations deterministically; treaps sha
   "matrix-traversal": {
     blurb: "Spiral, diagonal and layer-by-layer traversals, in-place rotation by transpose-and-reverse, and boundary bookkeeping that avoids off-by-one errors.",
     signals: ["Walk a matrix in a non-row-major order", "Rotate or transpose a square matrix in place", "Generate a matrix in spiral order"],
+    widgets: ["spiral", "rotate-image"],
     lesson: md`
 ## Traversal is index bookkeeping
 
@@ -1803,6 +1846,8 @@ The checks before steps 3 and 4 matter when a single row or column remains: with
 
 **Spiral Matrix II** (LC 59): fill 1..n² in the same order. **Spiral Matrix III** (LC 885): walk an outward spiral from a start cell with step lengths 1, 1, 2, 2, 3, 3, …, recording only cells inside the grid. **Spiral Matrix IV** (LC 2326): fill from a linked list.
 
+[[widget:spiral]]
+
 ## Rotate Image (LC 48)
 
 Rotate an n × n matrix 90° clockwise in place.
@@ -1815,6 +1860,8 @@ Rotate an n × n matrix 90° clockwise in place.
 **Four-way cycles**: for each layer and each offset, rotate the four cells (top, right, bottom, left) at once with one temporary variable. Same O(n²), one pass.
 
 Non-square matrices cannot rotate in place (the shape changes); build a new C × R matrix with result[j][R − 1 − i] = a[i][j].
+
+[[widget:rotate-image]]
 
 ## Diagonals
 
@@ -1866,6 +1913,7 @@ Grid BFS/DFS uses the same direction vectors; in-place matrix updates use encodi
   "matrix-in-place": {
     blurb: "Mark changes without extra memory: reuse the first row and column as flags (Set Matrix Zeroes), encode old and new states in one cell (Game of Life), and simulate on the grid itself.",
     signals: ["\"In place\" / O(1) extra space on a matrix", "Simultaneous updates where every cell depends on old neighbours", "Simulations (gravity, rotations of boxes)"],
+    widgets: ["set-zeroes"],
     lesson: md`
 ## The difficulty
 
@@ -1884,6 +1932,8 @@ Every zero must zero its entire row and column, based on the original zeros.
 4. Finally zero row 0 if firstRowZero and column 0 if firstColZero.
 
 The first row and column are processed **last** because they hold the markers; zeroing them earlier would wipe information that step 3 still needs.
+
+[[widget:set-zeroes]]
 
 ## Game of Life (LC 289)
 
@@ -1951,6 +2001,7 @@ Merging sorted arrays from the back, cyclic sort and negation marking in arrays 
   "matrix-search": {
     blurb: "Searching sorted matrices: flatten for fully sorted, staircase from a corner for row-and-column sorted, and value binary search with counting for k-th smallest.",
     signals: ["Matrix sorted by rows and columns", "Find a target or count elements ≤ x", "k-th smallest in a sorted matrix"],
+    widgets: ["staircase"],
     lesson: md`
 ## Sorted matrices come in two kinds
 
@@ -1993,6 +2044,8 @@ def search_2d(m, target):
 The **bottom-left** corner works symmetrically. The top-left and bottom-right do not: from the top-left, both moves increase the value, so a comparison cannot discard anything.
 
 Lower bound: for this structure, Ω(R + C) comparisons are needed in the worst case when R and C are comparable, so the staircase is optimal there. When R ≪ C, binary searching each of the R rows (O(R log C)) is better; the optimal general bound is O(R log(C/R)) for R ≤ C, achieved by a refined divide-and-conquer.
+
+[[widget:staircase]]
 
 ## Count elements ≤ x in O(R + C)
 
@@ -2057,7 +2110,7 @@ Binary search on the answer (the k-th smallest by counting), k-way merge with he
   "comparison-sorts": {
     blurb: "Merge sort, quicksort and heapsort: how they work, their worst cases, stability and memory, and what real libraries (Timsort, introsort, pdqsort) actually do.",
     signals: ["\"Implement a sort\" or analyse one", "Sorting as a preprocessing step (and its cost)", "Questions about stability or worst-case guarantees"],
-    widgets: ["quickselect"],
+    widgets: ["merge-sort", "insertion-sort"],
     lesson: md`
 ## Why sorting matters
 
@@ -2084,6 +2137,8 @@ def merge_sort(a):
 - O(n) extra memory for arrays (in-place merging exists but is complicated and slow); O(1) extra for linked lists (relinking nodes), which is why it is the standard list sort (Sort List, LC 148).
 - Natural for **external sorting** (merge sorted runs from disk) and parallel sorting.
 - **Counting inversions** and **count of smaller numbers after self** piggyback on the merge step.
+
+[[widget:merge-sort]]
 
 ## Quicksort
 
@@ -2114,6 +2169,8 @@ Build a max-heap in O(n), then repeatedly move the maximum to the end and sift d
 | heapsort | n log n | n log n | n log n | 1 | no |
 | insertion | n | n² | n² | 1 | yes |
 | Timsort | n | n log n | n log n | n | yes |
+
+[[widget:insertion-sort]]
 
 ## What libraries do
 
@@ -2168,6 +2225,7 @@ Quickselect reuses partitioning; merge sort's merge is the two-sequence merge pa
   "linear-sorts": {
     blurb: "Beat n log n by not comparing: counting sort for small key ranges, radix sort digit by digit, bucket sort for uniform data, and pigeonhole tricks like Maximum Gap.",
     signals: ["Keys are small integers (ages, scores 0–100, letters)", "Fixed-width keys (32-bit ints, strings of equal length)", "Uniformly distributed reals", "O(n) required"],
+    widgets: ["counting-sort"],
     lesson: md`
 ## Beating n log n
 
@@ -2193,6 +2251,8 @@ def counting_sort(a, key, k):
 \`\`\`
 
 O(n + k) time and space. If only the keys matter (no attached data), skip step 3 and write each value cnt[v] times. Good when k = O(n); wasteful when k ≫ n (sorting 10 numbers up to 10⁹).
+
+[[widget:counting-sort]]
 
 ## Radix sort
 
@@ -2373,6 +2433,7 @@ Partitioning (Lomuto, Hoare, Dutch national flag) is shared with quicksort; the 
   "custom-sort": {
     blurb: "Comparators that encode the problem (largest number, custom orders), stability for multi-key sorts, and counting inversions during merge sort.",
     signals: ["Sort by a derived key or a pairwise rule", "Sort by several keys", "Count pairs out of order"],
+    widgets: ["glue-sort"],
     lesson: md`
 ## Sorting by your own rules
 
@@ -2394,6 +2455,8 @@ Language idioms:
 - **Python**: prefer key functions: sorted(xs, key=lambda x: (−x.count, x.name)). For pairwise rules, functools.cmp_to_key(cmp).
 - **Java**: Comparator.comparingInt(X::a).thenComparing(X::b).reversed() chains; never (a, b) -> a − b for ints that can overflow (use Integer.compare).
 - **C++**: a lambda returning a < b (a strict "less", never ≤: using ≤ breaks irreflexivity and is undefined behaviour in std::sort).
+
+[[widget:glue-sort]]
 
 ## Multi-key sorting
 
@@ -2478,6 +2541,7 @@ Merge sort's merge step powers inversion counting; Fenwick trees answer the same
   "meet-in-middle": {
     blurb: "Split n ≤ 40 items into two halves, enumerate 2^(n/2) subsets of each, and combine with sorting, hashing or two pointers: 2⁴⁰ becomes about 2·10⁶.",
     signals: ["n between ~25 and ~40 with subset choices", "Subset sum or closest subset sum with large values (DP infeasible)", "Bidirectional search in state spaces"],
+    widgets: ["meet-middle"],
     lesson: md`
 ## The idea
 
@@ -2508,6 +2572,8 @@ def min_abs_difference(nums, goal):
 \`\`\`
 
 For each left sum a, the best right sum is the one closest to goal − a, found by binary search in the sorted right sums. O(2^(n/2) · n) overall. Sorting both lists and sweeping with two pointers avoids the log factor.
+
+[[widget:meet-middle]]
 
 ## Problems
 
@@ -2571,6 +2637,7 @@ Subset-sum DP is the alternative when values are small; bitmask enumeration gene
   "heavy-light": {
     blurb: "Decompose a tree into heavy paths so any root-to-node path crosses O(log n) of them; combine with a segment tree for path queries and updates. Centroid decomposition for distance queries.",
     signals: ["Path sums / max on a tree with updates", "Many queries about distances between tree nodes", "\"Count paths of length k\" in a tree"],
+    widgets: ["tree-flatten"],
     lesson: md`
 ## Why decompose a tree
 
@@ -2586,6 +2653,8 @@ Run a DFS and number nodes by entry time tin. A node's subtree is exactly the co
 **Path-to-root sums with point updates**: add +x at tin[v] and −x at tout[v] + 1 in a Fenwick tree; then the prefix sum at tin[u] is the sum of updates on the path from the root to u. Path u–v sums then follow with the LCA.
 
 The Euler tour handles subtrees perfectly but paths only in the "to the root" form.
+
+[[widget:tree-flatten]]
 
 ## Heavy-light decomposition (HLD)
 
@@ -2657,6 +2726,7 @@ Segment trees and Fenwick trees do the array work; LCA and binary lifting handle
   persistent: {
     blurb: "Keep every version of a structure by copying only the changed path: persistent arrays, stacks and segment trees, and the k-th smallest in a range trick.",
     signals: ["Query any past version", "k-th smallest in a subarray range (offline-free)", "Undo / time travel"],
+    widgets: ["path-copy"],
     lesson: md`
 ## What persistence means
 
@@ -2669,6 +2739,8 @@ Copying the whole structure per update is persistence too, but costs O(n) time a
 In a tree-shaped structure, an update changes one root-to-leaf path. Instead of modifying those nodes, **copy them**: create new nodes along the path that point to the new child on the changed side and to the **old, shared** children elsewhere. The new root represents the new version; the old root still represents the old one, untouched.
 
 Cost per update: O(depth) new nodes, O(log n) for balanced trees. Memory: O(n + updates · log n) for all versions.
+
+[[widget:path-copy]]
 
 ## Persistent segment tree
 
@@ -2743,6 +2815,7 @@ Segment trees supply the base structure; Snapshot Array and TimeMap are fat-node
   "randomized-structures": {
     blurb: "Treaps (BST by key, heap by random priority) with split and merge, and splay trees: balanced in expectation or amortised, with simple code for ordered sets with extra operations.",
     signals: ["Ordered set with split/merge, range reversal or k-th element", "Implement a balanced BST quickly", "Self-adjusting structures for skewed access"],
+    widgets: ["treap"],
     lesson: md`
 ## Randomness as a balancing tool
 
@@ -2788,6 +2861,8 @@ def insert(t, k):
 Insert = split + merge twice; delete = split out the key's range and merge the rest. Storing subtree **sizes** gives rank and k-th element in O(log n).
 
 **Implicit treap**: drop the explicit keys and use the in-order **position** (computed from subtree sizes) as the key. The treap then represents a **sequence** supporting insert at any index, delete at any index, split, concatenate, and — with a lazy "reversed" flag — reverse a range, all in expected O(log n). It is a flexible "rope" for problems like "reverse subarrays repeatedly then print" or editor buffers.
+
+[[widget:treap]]
 
 ## Splay tree
 

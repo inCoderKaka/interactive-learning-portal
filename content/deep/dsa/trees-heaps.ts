@@ -8,7 +8,7 @@ export const treesHeaps: Record<string, Deep> = {
   "tree-traversals": {
     blurb: "Pre-, in-, post- and level-order: recursive, iterative with an explicit stack, and Morris traversal in O(1) space. Choosing the order is choosing when you do the work.",
     signals: ["Visit every node in a specific order", "Iterative traversal (stack overflow risk, or an iterator interface)", "O(1) space traversal"],
-    widgets: ["tree-dfs"],
+    widgets: ["tree-orders"],
     lesson: md`
 ## Why traversal order matters
 
@@ -28,7 +28,7 @@ Dry run on the tree 1 (left 2 with children 4, 5; right 3):
 | post | 4 5 2 3 1 |
 | level | 1 2 3 4 5 |
 
-[[widget:tree-dfs]]
+[[widget:tree-orders]]
 
 ## Recursive versions
 
@@ -145,6 +145,8 @@ Most binary-tree problems are solved by one recursive function whose return valu
 
 The base case is the empty tree: return the neutral value (0 for height or sums, true for "balanced", −∞ for a maximum that must include a node).
 
+[[widget:tree-dfs]]
+
 ## Examples
 
 **Maximum depth** (LC 104): depth(node) = 1 + max(depth(left), depth(right)); depth(None) = 0.
@@ -245,6 +247,7 @@ This is tree DP in its simplest form. Rerooting extends it to answers for every 
   "tree-bfs": {
     blurb: "Level-order traversal with a queue: per-level processing, right-side view, zigzag, widths, cousins and distance-K problems (with parent pointers).",
     signals: ["\"Level by level\", minimum depth, nodes at distance k", "Right/left side view, zigzag order", "Width of a level", "Treat the tree as an undirected graph"],
+    widgets: ["tree-bfs"],
     lesson: md`
 ## Level by level
 
@@ -267,6 +270,8 @@ def level_order(root):
 \`\`\`
 
 The snapshot of the queue size at the start of each round is what separates levels: children appended during the round belong to the next level. Without it, you would need to store the depth with each node.
+
+[[widget:tree-bfs]]
 
 ## Problems that are one line on top of this
 
@@ -353,6 +358,7 @@ Tree BFS is graph BFS without a visited set; vertical order and views add a coor
   "tree-construct": {
     blurb: "Build trees from traversals, serialise and deserialise them, and build balanced trees from sorted input. Index maps and recursion ranges make these O(n).",
     signals: ["Construct from pre/in/post-order", "Serialise / deserialise a tree", "Sorted array or list to a balanced BST", "Verify a serialisation"],
+    widgets: ["tree-build"],
     lesson: md`
 ## Rebuilding a tree from traversals
 
@@ -383,6 +389,8 @@ Dry run: pre = [3, 9, 20, 15, 7], in = [9, 3, 15, 20, 7]. Root 3 (in-order index
 **Post-order + in-order** (LC 106): the **last** post-order value is the root; consume post-order from the end and build the **right** subtree first.
 
 **Pre-order + post-order** (LC 889): ambiguous in general (a single child could be left or right). When every node has 0 or 2 children it is unique: the element after the root in pre-order is the left child's root; find it in post-order to size the left subtree.
+
+[[widget:tree-build]]
 
 ## Serialise and deserialise (LC 297)
 
@@ -605,6 +613,7 @@ int lca(int u, int v) {
   "bst-ops": {
     blurb: "Search, insert and delete in a binary search tree, including the three deletion cases and why an unbalanced BST degrades to a linked list.",
     signals: ["Ordered data with frequent inserts and deletes", "Floor / ceiling / range operations", "Implement or modify a BST"],
+    widgets: ["bst-ops"],
     lesson: md`
 ## The BST property
 
@@ -648,6 +657,8 @@ def delete(root, key):
 \`\`\`
 
 Why the successor: it is the smallest key larger than every key in the left subtree and smaller than every other key in the right subtree, so putting it in the node's place preserves the invariant. The in-order **predecessor** (maximum of the left subtree) works equally well. Always using the successor tends to skew trees after many deletions; real implementations alternate or rebalance.
+
+[[widget:bst-ops]]
 
 ## Floor, ceiling, rank and range
 
@@ -713,10 +724,13 @@ In-order traversal gives sorted order (validation, k-th smallest, iterators). Ba
   "bst-inorder": {
     blurb: "In-order traversal of a BST is sorted, and that single fact solves validation, k-th smallest, recovering swapped nodes, iterators and two-sum on a BST.",
     signals: ["Validate a BST", "k-th smallest / largest", "Two nodes swapped by mistake", "BST iterator or two-sum on a BST"],
+    widgets: ["bst-sorted"],
     lesson: md`
 ## In-order is sorted order
 
 An in-order traversal of a BST visits keys in increasing order. Many BST problems are therefore "array problems on the sorted sequence", solved during a traversal without building the array: compare each key with the previous one, count up to k, find adjacent differences, or walk two iterators towards each other. Keep a **prev** pointer (or value) across the traversal and you have the previous element of the sorted sequence at every step.
+
+[[widget:bst-sorted]]
 
 ## Validate a BST (LC 98)
 
@@ -1071,10 +1085,13 @@ Trie-powered searches (Word Search II, streams), Aho–Corasick (trie plus failu
   "trie-search": {
     blurb: "Tries as search engines: Word Search II on a board, streaming suffix matches, palindrome pairs and autocomplete with ranking.",
     signals: ["Find many dictionary words on a grid", "Match a stream of characters against many patterns", "Pairs of words with a combined property"],
+    widgets: ["trie"],
     lesson: md`
 ## Why a trie speeds up searches
 
 When you must check many candidate strings against a dictionary **character by character** (walking a board, reading a stream, building words), a hash set only helps once a whole candidate is formed. A trie lets you test every **prefix** as you extend it and abandon the search the moment no dictionary word starts that way. That early abandonment is the entire speed-up.
+
+[[widget:trie]]
 
 ## Word Search II (LC 212)
 
@@ -1182,6 +1199,7 @@ These are trie basics plus DFS, backtracking or word-break DP. Aho–Corasick ex
   "bit-trie": {
     blurb: "Store numbers bit by bit from the most significant bit and answer \"maximum XOR with x\" greedily in O(bits). Offline queries with limits sort first.",
     signals: ["Maximum XOR of two numbers", "Maximum XOR with an element under a limit (queries)", "Count pairs with XOR in a range"],
+    widgets: ["bit-trie"],
     lesson: md`
 ## A trie over bits
 
@@ -1211,6 +1229,8 @@ def find_maximum_xor(nums, B=31):
 \`\`\`
 
 Inserting before querying lets x pair with itself (XOR 0), which is harmless. O(n · B) time and memory (each number adds up to B nodes).
+
+[[widget:bit-trie]]
 
 ## Why greedy from the top bit is correct
 
@@ -1284,7 +1304,7 @@ Bit tries are ordinary tries over a two-letter alphabet. XOR tricks, prefix XORs
   "heap-internals": {
     blurb: "A complete binary tree in an array: sift up, sift down, why building a heap is O(n) not O(n log n), heap sort, and the API differences across languages.",
     signals: ["Repeatedly take the smallest or largest", "Need a priority queue's guarantees and costs", "Implement a heap or decrease-key"],
-    widgets: ["heap"],
+    widgets: ["heap-ops"],
     lesson: md`
 ## What a heap is
 
@@ -1299,8 +1319,6 @@ Because the tree is complete, it fits in an array with no pointers. With 0-based
 - the last internal node: n // 2 − 1.
 
 (1-based layouts use 2i, 2i + 1 and i // 2.) The array is compact and cache-friendly, which is a big reason heaps are fast in practice.
-
-[[widget:heap]]
 
 ## Operations
 
@@ -1322,6 +1340,8 @@ def heapify(a):
     for i in range(len(a) // 2 - 1, -1, -1):
         sift_down(a, i, len(a))
 \`\`\`
+
+[[widget:heap-ops]]
 
 ## Why heapify is O(n)
 
@@ -1402,6 +1422,7 @@ Top-k selection, k-way merging, running medians, schedulers, Dijkstra, Prim and 
   "top-k": {
     blurb: "k largest, k smallest, k closest, k most frequent and merging k sorted streams: a size-k heap, quickselect, or bucket sort, each with its own trade-off.",
     signals: ["\"k largest / smallest / closest / most frequent\"", "Streaming data where only the best k matter", "Merge k sorted lists, arrays or iterators"],
+    widgets: ["heap"],
     lesson: md`
 ## The size-k heap trick
 
@@ -1420,6 +1441,8 @@ def kth_largest(nums, k):
 \`\`\`
 
 O(n log k) time and O(k) space, and it works on **streams** (Kth Largest Element in a Stream, LC 703: keep the heap between calls). Symmetrically, the k smallest use a max-heap of size k.
+
+[[widget:heap]]
 
 ## Alternatives
 
@@ -1494,6 +1517,7 @@ Heaps underpin top-k and merging; quickselect is partitioning; bucket sort uses 
   "two-heaps": {
     blurb: "A max-heap for the lower half and a min-heap for the upper half: the running median in O(log n) per insert, sliding medians with lazy deletion, and IPO-style two-pool problems.",
     signals: ["Median of a stream", "Sliding window median", "Two pools: candidates unlocked by a threshold, chosen by best value"],
+    widgets: ["two-heaps"],
     lesson: md`
 ## The idea
 
@@ -1524,6 +1548,8 @@ class MedianFinder:
 Why push into lo and then move lo's maximum to hi: x might belong to either half. Passing it through lo and handing lo's largest to hi guarantees that hi receives the right element (either x or something larger than x in lo), preserving invariant 1 without comparing x to the tops. Step 3 then fixes the sizes. Three heap operations per insert: O(log n); median O(1).
 
 Dry run: add 5 → lo [5]; add 2 → lo [2], hi [5], median 3.5; add 8 → lo [5, 2], hi [8], median 5.
+
+[[widget:two-heaps]]
 
 ## Follow-ups interviewers ask
 
@@ -1593,6 +1619,7 @@ Two heaps are a special case of maintaining a split point in a dynamic set; orde
   "heap-scheduling": {
     blurb: "Simulate time with heaps: meeting rooms, task schedulers with cooldowns, CPU queues, servers and events processed in order of availability.",
     signals: ["Events with start and end times, resources freed when done", "Pick the next task by priority among those that are ready", "Cooldown between identical tasks"],
+    widgets: ["meeting-rooms"],
     lesson: md`
 ## Heaps as event schedulers
 
@@ -1618,6 +1645,8 @@ def min_meeting_rooms(intervals):
 Ties: a meeting ending at 10 frees its room for one starting at 10 (half-open intervals), hence ≤. **Sweep alternative**: sort all starts and all ends separately; walk the starts, and for each start advance the end pointer past every end ≤ it; the number of rooms in use is (starts processed − ends passed); the maximum is the answer. Or +1/−1 events sorted with ends before starts at equal times. All O(n log n).
 
 **Car Pooling** (LC 1094) is the capacity version (difference array over positions if they are small). **Meeting Rooms III** (LC 2402) asks which room hosts the most meetings, with delays: free rooms in a min-heap by room number, busy rooms in a min-heap by (end time, room); when no room is free, the meeting waits for the earliest-ending room and its end shifts by the delay.
+
+[[widget:meeting-rooms]]
 
 ## Simulation with two heaps
 
@@ -1696,6 +1725,7 @@ Sweep lines and difference arrays solve the counting versions; interval scheduli
   "indexed-pq": {
     blurb: "When priorities change: lazy deletion with stale entries, indexed priority queues with decrease-key, and when an ordered set is the simpler tool.",
     signals: ["Update the priority of an element already in the heap", "Delete arbitrary elements from a heap", "Dijkstra/Prim implementations with decrease-key"],
+    widgets: ["indexed-heap"],
     lesson: md`
 ## The problem: changing priorities
 
@@ -1739,6 +1769,8 @@ Keep, alongside the heap array, an index map pos[key] → the key's position in 
 - **contains(key)**: O(1).
 
 The heap never holds stale entries, so its size stays at most the number of keys (V in Dijkstra, instead of E with lazy deletion). Sedgewick's IndexMinPQ is the textbook version. More code and more chances for index-maintenance bugs; worth it when memory matters or priorities change very often.
+
+[[widget:indexed-heap]]
 
 ## Ordered set as a priority queue
 

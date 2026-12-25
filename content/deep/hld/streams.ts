@@ -311,6 +311,7 @@ Google Cloud Dataflow achieves exactly-once differently: it records which record
     blurb: "Two architectures for combining fresh and complete results: Lambda (a batch layer for correctness plus a speed layer for freshness) and Kappa (one streaming pipeline, reprocessing by replaying the log), with why the industry moved toward unified streaming.",
     signals: ["Real-time and historical views of the same metrics", "Recomputing results after a bug fix", "Maintaining two codebases for batch and stream", "Choosing an analytics architecture"],
     prereq: ["stream-windows"],
+    widgets: ["lambda-kappa"],
     lesson: md`
 :::words
 - **Lambda architecture**: run a batch pipeline (complete, slow) and a streaming pipeline (fast, approximate) side by side, and merge their outputs at query time.
@@ -342,6 +343,8 @@ Pros: correctness from batch recomputation; easy reprocessing (rerun batch). Con
 - **Reprocessing**: start a new version of the job from the beginning of the log, write to a new output table, switch readers when it catches up, delete the old one.
 
 Pros: one codebase, one system. Cons: needs a stream processor with exactly-once state, event-time windows and the ability to replay large histories efficiently (which is now standard), and long log retention.
+
+[[widget:lambda-kappa]]
 
 ## Where things are now
 

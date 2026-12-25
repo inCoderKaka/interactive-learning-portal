@@ -117,6 +117,7 @@ Same-direction pointers and sliding windows; binary search (two pointers on a so
   "same-direction-pointers": {
     blurb: "A slow write pointer and a fast read pointer moving the same way: filter, compact, deduplicate and merge in place in one pass.",
     signals: ["Remove or compact elements in place, keep order", "Remove duplicates from sorted data (allow at most k copies)", "Is s a subsequence of t?"],
+    widgets: ["move-zeroes"],
     lesson: md`
 ## Read and write pointers
 
@@ -130,6 +131,8 @@ def remove_element(a, val):                 # LC 27
             a[w] = a[r]; w += 1
     return w                                 # new length; a[:w] is the result
 \`\`\`
+
+[[widget:move-zeroes]]
 
 ## Problems
 
@@ -311,6 +314,7 @@ Quicksort and quickselect are built on partitioning; read/write pointers do stab
   "merge-pointers": {
     blurb: "One pointer per sorted sequence, always advancing the smaller: merging, intersecting and comparing in linear time.",
     signals: ["Two sorted arrays or lists", "Intersection or union of sorted sequences", "Merge step of merge sort", "Interval list intersections"],
+    widgets: ["merge-two"],
     lesson: md`
 ## Merging two sorted sequences
 
@@ -327,6 +331,8 @@ def merge(a, b):
 \`\`\`
 
 Taking from a on ties (≤) keeps the merge **stable**: equal elements from a stay before those from b, which is what makes merge sort stable.
+
+[[widget:merge-two]]
 
 ## Merging in place: fill from the back (LC 88)
 
@@ -398,7 +404,7 @@ Merge sort, k-way merge with heaps, external sorting, and the two-pointer family
   "fixed-window": {
     blurb: "A window of exactly k elements slides one step at a time: add the new element, remove the old one, and keep the answer updated in O(1) per step.",
     signals: ["\"Every subarray / substring of length k\"", "Maximum average or sum of size k", "Anagram or permutation of a pattern inside a string"],
-    widgets: ["sliding-window"],
+    widgets: ["fixed-window"],
     lesson: md`
 ## The pattern
 
@@ -416,6 +422,8 @@ def max_sum_k(a, k):
 \`\`\`
 
 A general template: for each i, add a[i]; if i ≥ k, remove a[i − k]; if i ≥ k − 1, the window a[i − k + 1..i] is complete: record the answer.
+
+[[widget:fixed-window]]
 
 ## What the window maintains
 
@@ -605,6 +613,7 @@ Fixed windows (length given), counting windows (exactly k = atMost(k) − atMost
   "count-windows": {
     blurb: "Count subarrays instead of finding one: every valid window ending at r contributes r − l + 1, and \"exactly k\" is at-most(k) minus at-most(k − 1).",
     signals: ["\"Number of subarrays\" with at most / exactly k of something", "Subarrays with k different integers", "Count nice subarrays (k odd numbers)"],
+    widgets: ["count-windows"],
     lesson: md`
 ## Counting instead of optimising
 
@@ -628,6 +637,8 @@ def at_most(a, k):                     # subarrays with at most k distinct value
 \`\`\`
 
 O(n): each pointer moves at most n times.
+
+[[widget:count-windows]]
 
 ## Exactly k = atMost(k) − atMost(k − 1)
 
@@ -698,6 +709,7 @@ Variable windows (longest/shortest), prefix sums with hash maps, and combinatori
   "window-structures": {
     blurb: "When the window must answer max, min, median or \"any value within t\", pair the two pointers with a deque, two heaps or an ordered set.",
     signals: ["Sliding window maximum / minimum", "Sliding window median", "Longest subarray where max − min ≤ limit", "Contains nearby almost duplicate (|i − j| ≤ k, |a[i] − a[j]| ≤ t)"],
+    widgets: ["mono-deque"],
     lesson: md`
 ## When counts are not enough
 
@@ -733,6 +745,8 @@ def longest_subarray(a, limit):
 \`\`\`
 
 (A sorted multiset of window values also works in O(n log n).)
+
+[[widget:mono-deque]]
 
 ## Sliding Window Median (LC 480)
 
@@ -804,6 +818,7 @@ Monotonic deques, two heaps, ordered sets, and bucketing (also used in Maximum G
   "stack-parsing": {
     blurb: "Last in, first out: matching brackets, evaluating expressions, decoding nested strings and simplifying paths. Whenever structure nests, a stack remembers where you came from.",
     signals: ["Brackets, nesting, \"undo\"", "Evaluate an expression (with precedence or parentheses)", "Decode strings like 3[a2[c]]", "Simplify a Unix path"],
+    widgets: ["brackets"],
     lesson: md`
 ## Why stacks fit nesting
 
@@ -831,6 +846,8 @@ For a **single** bracket type, a counter suffices (depth +1 / −1, never negati
 - **Longest Valid Parentheses** (LC 32): stack of indices with a base: push −1 first. For '(' push its index. For ')' pop; if the stack becomes empty, push the current index as the new base (an unmatched ')' resets); otherwise the valid length is i − stack top. The −1 base makes a valid prefix starting at 0 measure correctly. (A two-pass counter solution uses O(1) space.)
 - **Score of Parentheses** (LC 856), **Maximum Nesting Depth** (LC 1614), **Check if a Parentheses String Can Be Valid** (LC 2116, with locked positions: two passes with counts).
 - **Valid Parenthesis String with '*'** (LC 678): track the range [lo, hi] of possible open counts; '*' widens it; clamp lo at 0; fail if hi < 0.
+
+[[widget:brackets]]
 
 ## Expression evaluation
 
@@ -1013,7 +1030,7 @@ Monotonic deques (sliding window extremes), histogram rectangles, and Cartesian 
   histogram: {
     blurb: "Largest rectangle under a histogram in O(n) with a monotonic stack, and the matrix version that runs it once per row.",
     signals: ["Largest rectangle of bars", "Maximal rectangle of 1s in a binary matrix", "Count or maximise submatrices of 1s"],
-    widgets: ["mono-stack"],
+    widgets: ["histogram"],
     lesson: md`
 ## Largest Rectangle in Histogram (LC 84)
 
@@ -1050,6 +1067,8 @@ Dry run on [2, 1, 5, 6, 2, 3]: at i = 4 (height 2), pop 6 (width 1, area 6), pop
 **Equal heights**: with "pop while h[top] > x", equal bars stay on the stack, and the rectangle of the earlier equal bar is computed later with the full width (the later equal bar under-reports its own width, but the maximum is still found). Either strictness is correct for the maximum.
 
 O(n) time: each index is pushed and popped once. O(n) space.
+
+[[widget:histogram]]
 
 ## Maximal Rectangle (LC 85)
 
@@ -1111,6 +1130,7 @@ Monotonic stacks (previous/next smaller), contribution counting, and Cartesian t
   "stack-design": {
     blurb: "Augmented stacks and adapters: O(1) getMin, a max stack, queues from stacks and stacks from queues, and frequency stacks.",
     signals: ["\"Design a stack that also supports getMin / getMax in O(1)\"", "Implement a queue using stacks (or the reverse)", "Pop the most frequent element"],
+    widgets: ["min-stack", "queue-stacks"],
     lesson: md`
 ## Augmenting a stack
 
@@ -1136,6 +1156,8 @@ class MinStack:
 
 **Single stack with encoding** (O(1) extra memory): store 2x − min when x < min and update min = x; on popping an encoded value (less than min), restore min = 2·min − value. Clever but prone to overflow; mention it, do not lead with it.
 
+[[widget:min-stack]]
+
 ## Max Stack (LC 716)
 
 push, pop, top, peekMax and **popMax** (remove the most recent maximum). popMax removes from the middle, so a plain stack is not enough.
@@ -1149,6 +1171,8 @@ push, pop, top, peekMax and **popMax** (remove the most recent maximum). popMax 
 Push onto the **in** stack. To pop or peek: if the **out** stack is empty, move everything from in to out (reversing the order, so the oldest element is on top); then pop or peek out.
 
 Each element moves from in to out exactly once, so pop is **amortised O(1)** (a single pop can cost O(n) when out is empty). This is the classic accounting example: charge each push 3 units (push to in, move, pop from out).
+
+[[widget:queue-stacks]]
 
 ## Stack from queues (LC 225)
 
@@ -1211,6 +1235,7 @@ Monotonic stacks keep a different invariant (sortedness) for "next greater" ques
   "queues-deques": {
     blurb: "FIFO queues, double-ended queues and circular buffers: the structure behind BFS, schedulers and streams, and how each language implements them.",
     signals: ["Process in arrival order (BFS, task queues)", "Add/remove at both ends", "Fixed-capacity buffers (last k events)"],
+    widgets: ["ring-buffer"],
     lesson: md`
 ## Queues
 
@@ -1242,6 +1267,8 @@ Language choices:
 - **Python**: collections.deque (O(1) at both ends); never list.pop(0), which is O(n). queue.Queue adds thread safety for producer–consumer code.
 - **Java**: ArrayDeque (a circular buffer: faster and more compact than LinkedList; does not allow null). LinkedList implements Deque but allocates a node per element.
 - **C++**: std::queue (an adapter, by default over std::deque); std::deque is a sequence of fixed-size blocks, giving O(1) at both ends and O(1) random access; iterators are invalidated by insertions at the ends.
+
+[[widget:ring-buffer]]
 
 ## Deque (double-ended queue)
 
@@ -1417,6 +1444,7 @@ Monotonic stacks, sliding windows, prefix sums with negative numbers, and deque-
   "deque-dp": {
     blurb: "When a DP transition takes the best of the previous k states, a monotonic deque turns O(n·k) into O(n).",
     signals: ["dp[i] depends on max/min of dp over a sliding range of previous indices", "Jump at most k steps", "Subsequence with gaps at most k between chosen elements"],
+    widgets: ["mono-deque"],
     lesson: md`
 ## The shape
 
@@ -1448,6 +1476,8 @@ def max_result(nums, k):                    # Jump Game VI (LC 1696)
 \`\`\`
 
 Why it is valid even though dp values are computed on the fly: dp[i] depends only on dp[j] for j < i, which are final when i is processed; and once dp[i] is pushed, any older j with a smaller or equal candidate is dominated for every future state (i stays in the window longer and is at least as good), exactly as in the sliding-window maximum.
+
+[[widget:mono-deque]]
 
 ## Problems
 

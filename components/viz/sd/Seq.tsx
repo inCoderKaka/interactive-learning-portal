@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react";
 import { Btn, Chips, Frame, Predict } from "./kit";
-import { SeqMap } from "./SeqMap";
+import { SeqMap, lines, statesOf } from "./SeqMap";
 import { useReadable } from "@/lib/reader/registry";
 import { cn } from "../../ui";
 
@@ -61,9 +61,11 @@ export function Seq({ sc }: { sc: Scenario }) {
   useEffect(() => { logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" }); }, [cur]);
 
   const n = sc.actors.length;
-  const W = Math.max(560, n * 150), M = 70, ROW = 34, TOP = 62;
+  const W = Math.max(560, n * 150), M = 70, ROW = 34;
+  const nameRows = Math.max(...sc.actors.map((a) => lines(a.label, 18).length)), stateRows = Math.max(0, ...sc.actors.flatMap((a) => statesOf(sc, v, a.id).map((s) => lines(s, 19).length)));
+  const BOX = 14 + nameRows * 14 + stateRows * 13, TOP = BOX + 18;
   const x = (id: string) => { const i = sc.actors.findIndex((a) => a.id === id); return M + (i * (W - 2 * M)) / Math.max(1, n - 1); };
-  const H = TOP + v.steps.length * ROW + 16;
+  const H = TOP + Math.max(1, cur + 1) * ROW + 12; // grows with the messages
   const state = useMemo(() => {
     const st: Record<string, string> = { ...(sc.init ?? {}), ...(v.init ?? {}) };
     v.steps.slice(0, cur + 1).forEach((s) => Object.assign(st, s.set ?? {}));
@@ -92,7 +94,7 @@ export function Seq({ sc }: { sc: Scenario }) {
         </div>
         </div>
         <Chips label="Show" value={view} options={[["both", "Map and messages"], ["map", "Map only"], ["chart", "Messages only"]]} onChange={setView} />
-        {view !== "map" && <><div className="overflow-x-auto rounded-xl border border-line bg-code">
+        {view !== "map" && cur >= 0 && <><div className="overflow-x-auto rounded-xl border border-line bg-code">
           <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", minWidth: Math.min(W, 520) }} role="img" aria-label={`Message sequence: ${sc.title}`}>
             <defs>
               {Object.entries(TONE).map(([k, c]) => <marker key={k} id={`sq-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill={c} /></marker>)}
@@ -101,9 +103,9 @@ export function Seq({ sc }: { sc: Scenario }) {
             {sc.actors.map((a) => (
               <g key={a.id}>
                 <line x1={x(a.id)} x2={x(a.id)} y1={TOP - 10} y2={H - 6} stroke="var(--color-line2)" strokeDasharray="3 4" />
-                <rect x={x(a.id) - 62} y={6} width={124} height={state[a.id] ? 44 : 30} rx={9} fill="var(--color-panel)" stroke="var(--color-line2)" />
-                <text x={x(a.id)} y={25} textAnchor="middle" className="fill-text text-[12px] font-semibold">{a.label}</text>
-                {state[a.id] && <motion.text key={state[a.id]} initial={{ opacity: 0 }} animate={{ opacity: 1 }} x={x(a.id)} y={42} textAnchor="middle" className="fill-accent font-mono text-[10px]">{state[a.id].slice(0, 22)}</motion.text>}
+                <rect x={x(a.id) - 62} y={6} width={124} height={BOX} rx={9} fill="var(--color-panel)" stroke="var(--color-line2)" />
+                {lines(a.label, 18).map((t, k) => <text key={k} x={x(a.id)} y={24 + k * 14} textAnchor="middle" className="fill-text text-[12px] font-semibold">{t}</text>)}
+                {state[a.id] && <motion.g key={state[a.id]} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{lines(state[a.id], 19).map((t, k) => <text key={k} x={x(a.id)} y={24 + nameRows * 14 + k * 13} textAnchor="middle" className="fill-accent font-mono text-[10px]">{t}</text>)}</motion.g>}
               </g>
             ))}
             {v.steps.map((s, k) => {
@@ -112,11 +114,11 @@ export function Seq({ sc }: { sc: Scenario }) {
               const kind = s.kind ?? (x2 >= x1 ? "req" : "res");
               const c = live ? TONE[kind] : "var(--color-line2)";
               if (s.from === s.to) {
-                const w = Math.min(190, 14 + s.label.length * 6.2);
+                const w = 14 + s.label.length * 6.4, cx = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, x1));
                 return (
                   <motion.g key={k} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                    <rect x={x1 - w / 2} y={y - 12} width={w} height={22} rx={6} fill={live ? "var(--color-panel2)" : "var(--color-panel)"} stroke={c} />
-                    <text x={x1} y={y + 3} textAnchor="middle" className={cn("font-mono text-[10.5px]", live ? "fill-text" : "fill-faint")}>{s.label}</text>
+                    <rect x={cx - w / 2} y={y - 12} width={w} height={22} rx={6} fill={live ? "var(--color-panel2)" : "var(--color-panel)"} stroke={c} />
+                    <text x={cx} y={y + 3} textAnchor="middle" className={cn("font-mono text-[10.5px]", live ? "fill-text" : "fill-faint")}>{s.label}</text>
                   </motion.g>
                 );
               }
@@ -126,13 +128,14 @@ export function Seq({ sc }: { sc: Scenario }) {
                   <motion.line initial={{ x2: x1 }} animate={{ x2: end }} transition={{ duration: live ? 0.55 : 0 }} x1={x1 + dir * 3} y1={y} y2={y} stroke={c} strokeWidth={live ? 2.2 : 1.4}
                     strokeDasharray={kind === "async" ? "5 4" : undefined} markerEnd={kind === "drop" ? undefined : `url(#${live ? "sq-" + kind : "sq-dim"})`} />
                   {kind === "drop" && <text x={end + dir * 8} y={y + 4} textAnchor="middle" className="fill-bad text-[13px] font-bold">✕</text>}
-                  <text x={(x1 + x2) / 2} y={y - 6} textAnchor="middle" className={cn("font-mono text-[10.5px]", live ? "fill-text" : "fill-faint")}>{s.label}</text>
+                  <text x={Math.max(s.label.length * 3.2 + 3, Math.min(W - s.label.length * 3.2 - 3, (x1 + x2) / 2))} y={y - 6} textAnchor="middle" paintOrder="stroke" stroke="var(--color-code)" strokeWidth={4} className={cn("font-mono text-[10.5px]", live ? "fill-text" : "fill-faint")}>{s.label}</text>
                 </g>
               );
             })}
           </svg>
         </div>
-        <div ref={logRef} className="max-h-40 overflow-y-auto rounded-xl border border-line">
+        <details className="text-[12.5px]"><summary className="cursor-pointer text-mute">Message log with times</summary>
+        <div ref={logRef} className="mt-2 max-h-40 overflow-y-auto rounded-xl border border-line">
           <table className="w-full text-left font-mono text-[11.5px]">
             <thead className="sticky top-0 bg-panel2 text-faint"><tr><th className="px-2 py-1">#</th><th className="px-2 py-1">time</th><th className="px-2 py-1">from → to</th><th className="px-2 py-1">message</th></tr></thead>
             <tbody>
@@ -146,10 +149,9 @@ export function Seq({ sc }: { sc: Scenario }) {
                   </tr>
                 );
               })}
-              {cur < 0 && <tr><td colSpan={4} className="px-2 py-2 text-faint">The log fills as messages are sent.</td></tr>}
             </tbody>
           </table>
-        </div></>}
+        </div></details></>}
       </div>
     </Frame>
   );

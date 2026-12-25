@@ -28,6 +28,7 @@ import { LEVELS } from "@/content/levels";
 import { SEE_IT } from "@/content/see-it";
 import { PLACED } from "@/lib/learn/figures";
 import { ALGOS } from "@/components/viz/algos";
+import { LAB_IDS } from "@/components/viz/labs-ids";
 
 const errors: string[] = [];
 const warns: string[] = [];
@@ -42,7 +43,7 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const src = (f: string) => readFileSync(f, "utf8");
 const hldBlock = /export const WIDGETS[^{]*\{([^}]*)\}/.exec(src("components/viz/Hld.tsx"))?.[1] ?? "";
 const hldIds = [...hldBlock.matchAll(/"?([\w-]+)"?\s*:/g)].map((m) => m[1]);
-const WIDGETS = new Set([...Object.keys(ALGOS), ...hldIds, ...AI_WIDGET_IDS, ...AI_DEEP_WIDGET_IDS, ...CRAFT_WIDGET_IDS, ...HLD_WIDGET_IDS]);
+const WIDGETS = new Set([...Object.keys(ALGOS), ...LAB_IDS, ...hldIds, ...AI_WIDGET_IDS, ...AI_DEEP_WIDGET_IDS, ...CRAFT_WIDGET_IDS, ...HLD_WIDGET_IDS]);
 
 // ---- topics ----
 const seen = new Set<string>();

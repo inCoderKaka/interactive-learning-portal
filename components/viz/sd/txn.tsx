@@ -155,8 +155,8 @@ export function Raft() {
                 const col = !n.alive ? "var(--color-bad)" : n.role === "leader" ? "var(--color-lime)" : n.role === "candidate" ? "var(--color-lld)" : "var(--color-faint)";
                 return (
                   <g key={i} onClick={() => toggle(i)} className="cursor-pointer">
-                    <circle cx={x} cy={y} r={27} fill="#141724" stroke={col} strokeWidth={n.role === "leader" ? 3 : 2} strokeDasharray={n.alive ? undefined : "4 3"} />
-                    {prog > 0 && <circle cx={x} cy={y} r={31} fill="none" stroke="var(--color-lld)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray={`${prog * 195} 195`} transform={`rotate(-90 ${x} ${y})`} />}
+                    <circle cx={x} cy={y} r={33} fill="var(--color-panel2)" stroke={col} strokeWidth={n.role === "leader" ? 3 : 2} strokeDasharray={n.alive ? undefined : "4 3"} />
+                    {prog > 0 && <circle cx={x} cy={y} r={37} fill="none" stroke="var(--color-lld)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray={`${prog * 233} 233`} transform={`rotate(-90 ${x} ${y})`} />}
                     <text x={x} y={y - 3} textAnchor="middle" className="text-[13px] font-bold" fill={col}>{NAMES[i]}</text>
                     <text x={x} y={y + 11} textAnchor="middle" className="fill-mute text-[9px]">{n.alive ? `${n.role === "leader" ? "leader" : n.role === "candidate" ? "candidate" : "follower"} · t${n.term}` : "crashed"}</text>
                     <g>{n.log.slice(-8).map((e, k) => { const idx = n.log.length - Math.min(8, n.log.length) + k + 1; return <rect key={k} x={x - 34 + k * 8.5} y={y + 33} width={7} height={9} rx={1.5} fill={idx <= n.commit ? TERM_COL[e.term % TERM_COL.length] : "transparent"} stroke={TERM_COL[e.term % TERM_COL.length]} />; })}</g>

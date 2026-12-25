@@ -8,6 +8,7 @@ export const databases: Record<string, Deep> = {
     blurb: "Choosing a database the way senior engineers do: from the access patterns, consistency needs and scale of each kind of data, not from \"SQL vs NoSQL\" slogans, with the trade-offs of relational, key-value, document, wide-column, graph, search and time-series stores.",
     signals: ["\"Which database would you use?\"", "Several kinds of data in one design", "Very high write rates or very large data", "Strong transactional needs (money, inventory)"],
     prereq: ["sd-api-data"],
+    widgets: ["data-shapes"],
     lesson: md`
 :::words
 - **Relational database (SQL)**: stores data in tables of rows and columns, links tables with keys, and answers flexible queries written in SQL. PostgreSQL, MySQL, Spanner.
@@ -48,6 +49,8 @@ Their traditional limit is **write scaling beyond one machine**: you can add rea
 | **Search** | inverted index over documents | Full-text search, relevance ranking, faceted filtering | Being the source of truth | Elasticsearch, OpenSearch |
 | **Time-series** | (series, time) → value, compressed | Metrics and sensor data, downsampling | General queries | Prometheus, InfluxDB, Monarch |
 | **Object storage** | key → large immutable file | Photos, video, backups, data lakes | Small frequent updates, queries | Cloud Storage, S3 |
+
+[[widget:data-shapes]]
 
 ## How to decide, step by step
 
@@ -118,6 +121,7 @@ A typical large design ends up with: a relational (or distributed SQL) database 
     blurb: "Designing tables and keys for real access patterns: normalisation and when to break it, one-to-many and many-to-many relationships, choosing primary keys, modelling for key-value and wide-column stores, and handling counters, history and soft deletes.",
     signals: ["Writing the data model section of a design", "Reads need several joins and are slow", "Moving data to a store without joins", "Designing keys for a partitioned database"],
     prereq: ["sql-nosql"],
+    widgets: ["data-shapes"],
     lesson: md`
 :::words
 - **Entity**: a kind of thing you store (User, Order, Product).
@@ -148,6 +152,8 @@ In a **normalised** model each fact lives in one place: \`users(id, name)\`, \`o
 - Maintain a per-user "inbox" of conversation IDs sorted by latest activity in addition to the messages themselves.
 
 Notice \`price_at_purchase\` in order_items: copying the price is not denormalisation for speed; it is **history**. The order must keep the price that was paid even after the product's price changes. Ask "should this value change when the source changes?" and the answer often settles the design.
+
+[[widget:data-shapes]]
 
 ## Relationships
 
@@ -581,6 +587,7 @@ Google's **Dremel** (2010 paper) introduced the columnar nested-data storage and
     blurb: "A closer look at how the main non-relational stores work inside and how you design for them: key-value stores like DynamoDB, document stores like MongoDB and Firestore, wide-column stores like Bigtable and Cassandra, and graph databases, with their partitioning, consistency options and design rules.",
     signals: ["Designing tables for DynamoDB, Bigtable or Cassandra", "Choosing between document and wide-column stores", "Explaining partition keys and hot partitions", "Multi-hop relationship queries"],
     prereq: ["sql-nosql"],
+    widgets: ["data-shapes"],
     lesson: md`
 :::words
 - **Partition key**: the part of a record's key that decides which machine stores it.
@@ -647,6 +654,8 @@ Use them for deep, variable-depth relationship queries (fraud rings, recommendat
 | Best query | Get / range by key | Get doc; query by indexed fields | Range scan by row key | Multi-hop traversal |
 | Scale-out | Excellent | Good (shard key) | Excellent | Harder |
 | Typical use | Sessions, carts, profiles | Catalogues, content, mobile apps | Messages, events, time series | Fraud, recommendations |
+
+[[widget:data-shapes]]
 
 ## Interview angles
 

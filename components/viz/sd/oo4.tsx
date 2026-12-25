@@ -213,7 +213,7 @@ export function LockLab() {
     }
   }, [mode, reads], 1);
   const s = sim.s;
-  const C: Record<string, string> = { r: "var(--color-ok)", w: "var(--color-lld)", x: "var(--color-bad)", ".": "#2a2f3d" };
+  const C: Record<string, string> = { r: "var(--color-ok)", w: "var(--color-lld)", x: "var(--color-bad)", ".": "var(--color-line2)" };
   return (
     <Frame title="Same workload, three kinds of lock" q="Eight threads read and write a shared map. How much time do they spend waiting under each locking scheme?"
       about="Green = holding the lock to read, orange = holding to write, red = waiting. A mutex lets one thread in; a read-write lock lets readers share; striping gives each group of keys its own lock."

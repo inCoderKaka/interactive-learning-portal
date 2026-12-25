@@ -60,7 +60,7 @@ export function L4L7() {
                 </div>
                 {mode === "l7" ? layer("http", "HTTP request", <>
                   <span className={cn(l7.field === "path" && "rounded bg-accent/20 px-1 text-accent")}>{r.http.method} {r.http.path}</span><br />Host: shop.example.com{r.http.cookie && <><br /><span className={cn(l7.field === "cookie" && "rounded bg-accent/20 px-1 text-accent")}>Cookie: {r.http.cookie}</span></>}
-                </>, "var(--color-dsa)") : <div className="select-none rounded-md bg-code px-3 py-3 font-mono text-[11px] text-line2">8f3a 91c2 e07b 44d1 a9ff 0c13 …</div>}
+                </>, "var(--color-dsa)") : <div className="select-none rounded-md bg-code px-3 py-3 font-mono text-[11px] text-faint">8f3a 91c2 e07b 44d1 a9ff 0c13 …</div>}
               </div>
             ) : layer("http", "Payload", <>{r.proto}</>, "var(--color-ai)")}
           </div>

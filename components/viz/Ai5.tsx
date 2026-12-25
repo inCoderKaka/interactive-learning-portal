@@ -167,7 +167,7 @@ function Activations() {
         <svg viewBox="0 0 420 220" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Activation plot">
           <line x1={20} x2={400} y1={120} y2={120} stroke={GRID} /><line x1={X(0)} x2={X(0)} y1={6} y2={214} stroke={GRID} />
           {on.map((k) => <path key={k} d={Array.from({ length: 201 }, (_, i) => -5 + i / 20).map((v, i) => `${i ? "L" : "M"}${X(v)},${Math.max(4, Math.min(216, Y(view === "f" ? ACTS[k].f(v) : ACTS[k].d(v))))}`).join("")} fill="none" stroke={ACTS[k].col} strokeWidth={2.2} />)}
-          <line x1={X(x)} x2={X(x)} y1={6} y2={214} stroke="#fff" opacity={0.3} strokeDasharray="3 3" />
+          <line x1={X(x)} x2={X(x)} y1={6} y2={214} stroke="var(--color-text)" opacity={0.3} strokeDasharray="3 3" />
         </svg>
         <table className="w-full text-[12.5px]">
           <thead><tr className="text-faint"><th className="text-left font-normal">at x = {x.toFixed(1)}</th><th className="text-right font-normal">f</th><th className="text-right font-normal">f′</th><th className="text-right font-normal">f′¹⁰</th></tr></thead>
@@ -224,7 +224,7 @@ function BackpropSteps() {
         {BN.map((n) => (
           <g key={n.id}>
             <rect x={n.x - 22} y={n.y - 16} width={44} height={32} rx={8} fill="var(--color-panel2)" stroke={shownGrad(n.id) ? RED : shownVal(n.id) ? AI : GRID} />
-            <text x={n.x} y={n.y + 5} textAnchor="middle" className="fill-text font-mono text-[13px]">{n.label}</text>
+            <text x={n.x} y={n.y + 5} textAnchor="middle" className={cn("fill-text font-mono", n.label.length > 4 ? "text-[10.5px]" : "text-[13px]")}>{n.label}</text>
             {shownVal(n.id) && <text x={n.x} y={n.y - 22} textAnchor="middle" className="font-mono text-[10.5px]" fill={AI}>{val[n.id].toFixed(3)}</text>}
             {shownGrad(n.id) && n.id !== "t" && <text x={n.x} y={n.y + 31} textAnchor="middle" className="font-mono text-[10.5px]" fill={RED}>∂ {grad[n.id].toFixed(3)}</text>}
           </g>
@@ -356,10 +356,10 @@ function DepthStats({ title, about, defaults, focus }: { title: string; about: s
         <Chips label="LayerNorm" value={norm ? 1 : 0} onChange={(v) => setNorm(!!v)} options={[{ id: 0, label: "off" }, { id: 1, label: "on" }]} />
         <Chips label="Residual" value={res ? 1 : 0} onChange={(v) => setRes(!!v)} options={[{ id: 0, label: "off" }, { id: 1, label: "on" }]} />
       </div>
-      <svg viewBox="0 0 600 190" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Spread per layer">
+      <svg viewBox="0 0 600 200" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Spread per layer">
         {[-6, -3, 0, 3].map((e) => <g key={e}><line x1={40} x2={590} y1={95 - e * 13} y2={95 - e * 13} stroke={GRID} /><text x={4} y={98 - e * 13} className="fill-faint font-mono text-[9px]">1e{e}</text></g>)}
-        {series.map((v, i) => { const y = 95 - Math.max(-6.5, Math.min(6.5, lg(v))) * 13; return <motion.rect key={i} x={46 + i * 27} width={20} animate={{ y, height: Math.max(1, 180 - y) }} fill={focus === "fwd" ? AI : RED} opacity={0.8} />; })}
-        <text x={315} y={186} textAnchor="middle" className="fill-faint text-[10px]">layer 1 → 20 · bar = standard deviation of {focus === "fwd" ? "activations (forward)" : "gradients (backward)"}, log scale</text>
+        {series.map((v, i) => { const y = 95 - Math.max(-6.5, Math.min(6.5, lg(v))) * 13; return <motion.rect key={i} x={46 + i * 27} width={20} animate={{ y, height: Math.max(1, 172 - y) }} fill={focus === "fwd" ? AI : RED} opacity={0.8} />; })}
+        <text x={315} y={191} textAnchor="middle" className="fill-faint text-[10.5px]">layer 1 → 20 · bar = standard deviation of {focus === "fwd" ? "activations (forward)" : "gradients (backward)"}, log scale</text>
       </svg>
       <div className="mt-3 grid grid-cols-3 gap-2">
         <Stat k={focus === "fwd" ? "Layer 1 spread" : "Gradient at layer 20"} v={(focus === "fwd" ? series[0] : series[series.length - 1]).toExponential(1)} />
@@ -479,10 +479,10 @@ function Roofline() {
         <Slider label="Decode batch size" value={Math.log2(batch)} min={0} max={9} onChange={(v) => setBatch(2 ** v)} fmt={() => `${batch}`} />
       </div>
       <svg viewBox="0 0 600 205" className="mt-2 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Roofline">
-        <path d={`M${X(0.1)},${Y(0.1 * c.bw)} L${X(ridge)},${Y(c.tf)} L${X(1e5)},${Y(c.tf)}`} fill="none" stroke="#fff" strokeWidth={2} opacity={0.8} />
+        <path d={`M${X(0.1)},${Y(0.1 * c.bw)} L${X(ridge)},${Y(c.tf)} L${X(1e5)},${Y(c.tf)}`} fill="none" stroke="var(--color-text)" strokeWidth={2} opacity={0.8} />
         <line x1={X(ridge)} x2={X(ridge)} y1={Y(c.tf)} y2={195} stroke={MUTE} strokeDasharray="3 3" />
         <text x={X(ridge) + 4} y={192} className="fill-faint font-mono text-[9.5px]">ridge ≈ {ridge.toFixed(0)} FLOP/byte</text>
-        {ops.map((o) => { const I = Math.max(0.1, Math.min(1e5, o.I)); return <g key={o.k}><circle cx={X(I)} cy={Y(att(I))} r={6} fill={o.col} /><text x={X(I) + 8} y={Y(att(I)) - 6} className="text-[10px]" fill={o.col}>{o.k}</text></g>; })}
+        {ops.map((o, i) => { const I = Math.max(0.1, Math.min(1e5, o.I)), far = X(I) > 380, low = ops.filter((q, k) => k < i && Math.abs(X(Math.max(0.1, Math.min(1e5, q.I))) - X(I)) < 90).length, base = Math.max(...ops.filter((q) => Math.abs(X(Math.max(0.1, Math.min(1e5, q.I))) - X(I)) < 90).map((q) => Y(att(Math.max(0.1, Math.min(1e5, q.I)))))); return <g key={o.k}><circle cx={X(I)} cy={Y(att(I))} r={6} fill={o.col} />{/* points that crowd together get their names one below the other, joined by a thin line */}<line x1={X(I)} y1={Y(att(I))} x2={X(I) + (far ? 0 : 14)} y2={far ? Y(att(I)) : Math.min(150, base) + 6 + low * 14} stroke={o.col} strokeWidth={0.8} opacity={0.6} /><text x={X(I) + (far ? 0 : 17)} y={far ? Y(att(I)) - 11 : Math.min(150, base) + 10 + low * 14} textAnchor={far ? "middle" : "start"} className="text-[10.5px]" fill={o.col}>{o.k}</text></g>; })}
       </svg>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {ops.map((o) => <Stat key={o.k} k={o.k} v={`${att(o.I).toFixed(att(o.I) < 10 ? 2 : 0)} TF/s`} tone={o.col} sub={o.I < ridge ? `memory-bound (${pct(att(o.I) / c.tf)} of peak)` : "compute-bound"} />)}
@@ -576,8 +576,8 @@ function IouNms() {
       <svg viewBox="0 0 460 220" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Boxes">
         {BOXES.map((b, i) => { const kept = st.keep.includes(i), gone = st.gone.includes(i); return (
           <g key={i} onClick={() => pick(i)} className="cursor-pointer">
-            <motion.rect x={b.x1} y={b.y1} width={b.x2 - b.x1} height={b.y2 - b.y1} fill={sel.includes(i) ? "rgba(255,255,255,0.06)" : "transparent"} animate={{ opacity: gone ? 0.15 : 1 }} stroke={kept ? LIME : st.cur === i ? "#fff" : AI} strokeWidth={kept ? 3 : sel.includes(i) ? 2.5 : 1.5} strokeDasharray={kept ? undefined : "4 3"} />
-            <text x={b.x1 + 4} y={b.y1 + 13} className="font-mono text-[10px]" fill={kept ? LIME : AI} opacity={gone ? 0.3 : 1}>{b.s.toFixed(2)}</text>
+            <motion.rect x={b.x1} y={b.y1} width={b.x2 - b.x1} height={b.y2 - b.y1} fill={sel.includes(i) ? "color-mix(in srgb, var(--color-text) 6%, transparent)" : "transparent"} animate={{ opacity: gone ? 0.15 : 1 }} stroke={kept ? LIME : st.cur === i ? "var(--color-text)" : AI} strokeWidth={kept ? 3 : sel.includes(i) ? 2.5 : 1.5} strokeDasharray={kept ? undefined : "4 3"} />
+            <rect x={i % 3 === 2 ? b.x2 - 30 : b.x1} y={i % 3 ? b.y2 - 15 : b.y1} width={30} height={15} rx={3} fill="var(--color-bg)" stroke={kept ? LIME : AI} strokeWidth={0.8} opacity={gone ? 0.3 : 1} /><text x={(i % 3 === 2 ? b.x2 - 30 : b.x1) + 15} y={(i % 3 ? b.y2 - 15 : b.y1) + 11} textAnchor="middle" className="font-mono text-[10px]" fill={kept ? LIME : AI} opacity={gone ? 0.3 : 1}>{b.s.toFixed(2)}</text>
           </g>
         ); })}
       </svg>

@@ -231,7 +231,7 @@ function TreeSplit() {
         <svg viewBox="0 0 260 260" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Data and split">
           {feat === "x" ? <rect x={P(t, 0)[0]} y={10} width={250 - P(t, 0)[0]} height={240} fill={LIME} opacity={0.06} /> : <rect x={10} y={10} width={240} height={P(0, t)[1] - 10} fill={LIME} opacity={0.06} />}
           {data.map((p, i) => { const [x, y] = P(p.x, p.y); return <circle key={i} cx={x} cy={y} r={4} fill={p.c ? LIME : AI} />; })}
-          {feat === "x" ? <motion.line animate={{ x1: P(t, 0)[0], x2: P(t, 0)[0] }} y1={10} y2={250} stroke="#fff" strokeWidth={2} /> : <motion.line animate={{ y1: P(0, t)[1], y2: P(0, t)[1] }} x1={10} x2={250} stroke="#fff" strokeWidth={2} />}
+          {feat === "x" ? <motion.line animate={{ x1: P(t, 0)[0], x2: P(t, 0)[0] }} y1={10} y2={250} stroke="var(--color-text)" strokeWidth={2} /> : <motion.line animate={{ y1: P(0, t)[1], y2: P(0, t)[1] }} x1={10} x2={250} stroke="var(--color-text)" strokeWidth={2} />}
         </svg>
         <div className="space-y-2">
           <div className="grid grid-cols-2 gap-2">
@@ -242,7 +242,7 @@ function TreeSplit() {
           </div>
           <svg viewBox="0 0 300 80" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Gain by threshold">
             <path d={curve.map((c, i) => `${i ? "L" : "M"}${c.th * 30},${75 - (c.g / maxG) * 65}`).join("")} fill="none" stroke={AI} strokeWidth={2} />
-            <line x1={t * 30} x2={t * 30} y1={0} y2={80} stroke="#fff" opacity={0.4} />
+            <line x1={t * 30} x2={t * 30} y1={0} y2={80} stroke="var(--color-text)" opacity={0.4} />
             <circle cx={best.th * 30} cy={75 - (best.g / maxG) * 65} r={3.5} fill={LIME} />
           </svg>
         </div>
@@ -324,11 +324,11 @@ function BoostingResiduals() {
         <svg viewBox="0 0 420 230" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Boosted fit">
           {tr.map((p, i) => { const y0 = Y(predict(p.x, m)); return <g key={i}><line x1={X(p.x)} x2={X(p.x)} y1={y0} y2={Y(p.y)} stroke={RED} opacity={0.35} /><circle cx={X(p.x)} cy={Y(p.y)} r={3.2} fill={LIME} /></g>; })}
           <path d={curve((x) => predict(x, m))} fill="none" stroke={AI} strokeWidth={2.5} />
-          {last && <path d={curve((x) => predict(x, m - 1) + eta * evalTree(last, x))} fill="none" stroke="#fff" strokeOpacity={0.35} strokeDasharray="4 3" />}
+          {last && <path d={curve((x) => predict(x, m - 1) + eta * evalTree(last, x))} fill="none" stroke="var(--color-text)" strokeOpacity={0.35} strokeDasharray="4 3" />}
         </svg>
         <svg viewBox="0 0 260 230" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Error by number of trees">
           {(["tr", "va"] as const).map((k) => <path key={k} d={model.errs.map((e, i) => `${i ? "L" : "M"}${10 + (i / 150) * 240},${210 - Math.min(1, e[k] / maxE) * 195}`).join("")} fill="none" stroke={k === "tr" ? LIME : AI} strokeWidth={2} />)}
-          <line x1={10 + (m / 150) * 240} x2={10 + (m / 150) * 240} y1={10} y2={210} stroke="#fff" opacity={0.3} />
+          <line x1={10 + (m / 150) * 240} x2={10 + (m / 150) * 240} y1={10} y2={210} stroke="var(--color-text)" opacity={0.3} />
           <circle cx={10 + (bestVa / 150) * 240} cy={210 - (model.errs[bestVa].va / maxE) * 195} r={4} fill={AI} />
           <text x={16} y={24} className="fill-faint text-[10px]"><tspan fill="var(--color-ai)">validation</tspan> · <tspan fill={LIME}>training</tspan> error</text>
         </svg>
@@ -359,10 +359,10 @@ function KnnBoundary() {
   const [k, setK] = useState(5);
   const [q, setQ] = useState<{ x: number; y: number }>({ x: 0.5, y: 0.25 });
   const svg = useRef<SVGSVGElement>(null);
-  const S = 90, OX = 110, OY = 160, P = (x: number, y: number) => [OX + x * S, OY - y * S];
+  const S = 100, OX = 150, OY = 160, P = (x: number, y: number) => [OX + x * S, OY - y * S];
   const nearest = (p: { x: number; y: number }) => data.map((d, i) => ({ i, d: (d.x - p.x) ** 2 + (d.y - p.y) ** 2 })).sort((a, b) => a.d - b.d).slice(0, k);
   const vote = (p: { x: number; y: number }) => nearest(p).reduce((a, n) => a + data[n.i].c, 0) / k;
-  const cells = useMemo(() => { const out: { x: number; y: number; v: number }[] = []; for (let x = -1.2; x <= 2.2; x += 0.08) for (let y = -0.9; y <= 1.5; y += 0.08) out.push({ x, y, v: vote({ x, y }) }); return out; }, [k]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cells = useMemo(() => { const out: { x: number; y: number; v: number }[] = []; for (let x = -1.5; x <= 2.7; x += 0.08) for (let y = -1; y <= 1.6; y += 0.08) out.push({ x, y, v: vote({ x, y }) }); return out; }, [k]); // eslint-disable-line react-hooks/exhaustive-deps
   const nn = nearest(q), qv = nn.reduce((a, n) => a + data[n.i].c, 0) / k;
   const click = (e: React.MouseEvent) => { if (!svg.current) return; const r = svg.current.getBoundingClientRect(), s = 420 / r.width; setQ({ x: ((e.clientX - r.left) * s - OX) / S, y: (OY - (e.clientY - r.top) * s) / S }); };
   const drive = () => [
@@ -374,10 +374,10 @@ function KnnBoundary() {
     <Frame title="k-nearest neighbours: the effect of k" about="Background colour is the class a kNN vote would predict at each spot. Click anywhere to place a query point and see its k nearest neighbours." drive={drive}>
       <Slider label="k (neighbours voting)" value={k} min={1} max={75} step={2} onChange={setK} />
       <svg ref={svg} viewBox="0 0 420 260" onClick={click} className="mt-2 w-full cursor-crosshair rounded-xl border border-line bg-bg" role="img" aria-label="kNN decision regions">
-        {cells.map((c, i) => { const [x, y] = P(c.x, c.y); return <rect key={i} x={x - 3.7} y={y - 3.7} width={7.4} height={7.4} fill={c.v > 0.5 ? LIME : AI} opacity={0.12 + Math.abs(c.v - 0.5) * 0.25} />; })}
-        {nn.map((n) => { const [x1, y1] = P(q.x, q.y), [x2, y2] = P(data[n.i].x, data[n.i].y); return <line key={n.i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#fff" opacity={0.35} />; })}
+        {cells.map((c, i) => { const [x, y] = P(c.x, c.y); return <rect key={i} x={x - 4} y={y - 4} width={8.1} height={8.1} fill={c.v > 0.5 ? LIME : AI} opacity={0.12 + Math.abs(c.v - 0.5) * 0.25} />; })}
+        {nn.map((n) => { const [x1, y1] = P(q.x, q.y), [x2, y2] = P(data[n.i].x, data[n.i].y); return <line key={n.i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--color-text)" opacity={0.35} />; })}
         {data.map((p, i) => { const [x, y] = P(p.x, p.y); return <circle key={i} cx={x} cy={y} r={3.4} fill={p.c ? LIME : AI} stroke="var(--color-code)" strokeWidth={0.8} />; })}
-        <circle cx={P(q.x, q.y)[0]} cy={P(q.x, q.y)[1]} r={6} fill="none" stroke="#fff" strokeWidth={2} />
+        <circle cx={P(q.x, q.y)[0]} cy={P(q.x, q.y)[1]} r={6} fill="none" stroke="var(--color-text)" strokeWidth={2} />
       </svg>
       <div className="mt-3 grid grid-cols-3 gap-2">
         <Stat k="Query vote" v={`${Math.round(qv * k)} lime / ${k}`} tone={qv > 0.5 ? LIME : AI} sub={qv > 0.5 ? "predict lime" : "predict purple"} />
@@ -489,13 +489,13 @@ function PcaProjection() {
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-[300px_1fr]">
         <svg viewBox="0 0 300 260" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Projection">
-          <line x1={P(-u[0] * 4, -u[1] * 4)[0]} y1={P(-u[0] * 4, -u[1] * 4)[1]} x2={P(u[0] * 4, u[1] * 4)[0]} y2={P(u[0] * 4, u[1] * 4)[1]} stroke="#fff" strokeWidth={2} />
+          <line x1={P(-u[0] * 4, -u[1] * 4)[0]} y1={P(-u[0] * 4, -u[1] * 4)[1]} x2={P(u[0] * 4, u[1] * 4)[0]} y2={P(u[0] * 4, u[1] * 4)[1]} stroke="var(--color-text)" strokeWidth={2} />
           {data.map((p, i) => { const [x, y] = P(p.x, p.y), [px, py] = P(proj[i] * u[0], proj[i] * u[1]); return <g key={i}><line x1={x} y1={y} x2={px} y2={py} stroke={MUTE} opacity={0.5} /><circle cx={x} cy={y} r={3} fill={AI} /><circle cx={px} cy={py} r={2.4} fill={LIME} /></g>; })}
         </svg>
         <div className="space-y-2">
           <svg viewBox="0 0 300 120" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Variance by angle">
             <path d={curve.map((v, d) => `${d ? "L" : "M"}${d * (300 / 180)},${112 - (v / Math.max(...curve)) * 100}`).join("")} fill="none" stroke={AI} strokeWidth={2} />
-            <line x1={deg * (300 / 180)} x2={deg * (300 / 180)} y1={0} y2={120} stroke="#fff" opacity={0.4} />
+            <line x1={deg * (300 / 180)} x2={deg * (300 / 180)} y1={0} y2={120} stroke="var(--color-text)" opacity={0.4} />
             <circle cx={pcDeg * (300 / 180)} cy={12} r={4} fill={LIME} />
           </svg>
           <div className="grid grid-cols-2 gap-2">

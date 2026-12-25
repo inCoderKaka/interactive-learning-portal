@@ -82,6 +82,7 @@ Interviewers look for the same things as in backend design (clear requirements, 
     blurb: "Where and when HTML gets made: client-side rendering, server-side rendering with hydration, static generation, incremental regeneration, streaming and islands; what each does to first paint, interactivity, SEO, cost and freshness, and how to choose per page.",
     signals: ["You must choose how a page is rendered", "SEO matters for the page", "The page is blank until JavaScript loads", "You hear hydration, SSR, SSG or streaming"],
     prereq: ["fe-framework"],
+    widgets: ["render-race"],
     lesson: md`
 :::words
 - **CSR (client-side rendering)**: the server sends a nearly empty page and JavaScript builds it in the browser.
@@ -111,6 +112,8 @@ Furniture: build it yourself at home from a flat pack (CSR), have the shop assem
 | Streaming SSR | Fast, in pieces | Progressive | Strong | Per request | Higher |
 
 **Islands / partial hydration** ship JavaScript only for interactive parts; the rest stays static HTML. **Server components** render on the server and send no JS for non-interactive parts.
+
+[[widget:render-race]]
 
 ## How to choose
 
@@ -151,6 +154,7 @@ Hydration runs your components again in the browser; big pages hydrate slowly, h
     blurb: "Where data lives in a client app (server cache, UI state, URL, local storage), normalised caches so one change updates every view, optimistic updates and rollback, offline queues, and keeping data fresh with polling, SSE or WebSockets.",
     signals: ["The same data appears in several places on screen", "Users edit data and want instant feedback", "The app must work offline", "You must choose polling, SSE or WebSockets"],
     prereq: ["rendering-strategies"],
+    widgets: ["seq-optimistic"],
     lesson: md`
 :::words
 - **Server state**: data owned by the server that the client caches (posts, profile).
@@ -188,6 +192,8 @@ Store \`posts[id]\`, \`users[id]\`, and lists of ids. A "like" updates \`posts[4
 1. Apply the change locally and show it.
 2. Send the mutation with an idempotency key.
 3. On success: reconcile with the server's version. On failure: roll back and tell the user.
+
+[[widget:seq-optimistic]]
 
 ## Freshness: polling, SSE, WebSockets
 
@@ -230,6 +236,7 @@ Queue mutations in IndexedDB while offline, replay on reconnect with idempotency
     blurb: "What users feel and how Google measures it: Core Web Vitals (LCP, INP, CLS) and their targets, lab vs field data, and the fixes that matter most: smaller JavaScript, code splitting, image and font loading, caching, virtualised lists and avoiding layout shifts.",
     signals: ["A page feels slow", "You're asked about Core Web Vitals", "A long list makes scrolling janky", "Images make the page jump while loading"],
     prereq: ["client-state-sync"],
+    widgets: ["virtual-list"],
     lesson: md`
 :::words
 - **LCP (Largest Contentful Paint)**: when the biggest visible element (hero image, headline) appears. Good: under 2.5 s.
@@ -259,6 +266,8 @@ A café: how long until your coffee is on the table (LCP), how quickly the waite
 ## Lists of 10,000 items
 
 Render only visible rows (**virtualisation/windowing**) plus a small buffer; keep row heights predictable; paginate or infinite-scroll with cursors.
+
+[[widget:virtual-list]]
 
 ## Measuring
 
@@ -353,6 +362,7 @@ Automated checks (axe, Lighthouse) catch about a third of issues; add keyboard-o
     blurb: "The attacks that hit frontends and the defences: cross-site scripting (escaping, sanitising, CSP), CSRF (SameSite cookies, tokens), CORS and what it does and doesn't protect, where to keep auth tokens (cookies vs storage), clickjacking and third-party scripts.",
     signals: ["User content is shown on a page", "You're deciding where to store a login token", "A cross-origin request is blocked", "You add a third-party script"],
     prereq: ["web-accessibility"],
+    widgets: ["seq-csrf"],
     lesson: md`
 :::words
 - **Origin**: scheme + host + port (https://app.example.com:443); browsers isolate origins from each other.
@@ -382,6 +392,8 @@ A shared office: XSS is a stranger slipping a forged memo into your inbox that y
 - **SameSite=Lax or Strict** cookies stop most cross-site sends.
 - For state-changing requests, require a CSRF token or a custom header plus checking the Origin header.
 - Never change state on GET requests.
+
+[[widget:seq-csrf]]
 
 ## Tokens: where to keep them
 

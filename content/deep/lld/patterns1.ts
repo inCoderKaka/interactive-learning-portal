@@ -162,6 +162,7 @@ A related, everyday technique: a static method instead of a public constructor. 
   "builder-prototype": {
     blurb: "The builder (assemble an object with many optional parts step by step, validate once, end up immutable) versus telescoping constructors and setter soup, and the prototype (create new objects by copying a configured one), with the shallow-versus-deep copy trap.",
     signals: ["Constructors with 6+ parameters, several of the same type", "Many optional settings (an HTTP request, a query, a pizza order)", "Objects that must be immutable but are built gradually", "Creating many near-identical objects from a template"],
+    widgets: ["copy-depth"],
     lesson: md`
 :::words
 - **Telescoping constructors**: a series of constructors with more and more parameters (\`Pizza(size)\`, \`Pizza(size, cheese)\`, \`Pizza(size, cheese, pepperoni)\`, ...).
@@ -249,6 +250,8 @@ With immutable objects, "copy" is just "make a new one with one field changed" (
 - A **deep copy** copies the list and each paragraph. Correct, but you must decide how deep to go (do you also copy shared images? the author object?).
 
 Java's \`Object.clone()\` is widely considered broken (it is shallow by default, bypasses constructors and has awkward checked exceptions); prefer **copy constructors** or static copy factories (\`new Document(other)\`, \`Document.copyOf(other)\`) that copy exactly what should be copied.
+
+[[widget:copy-depth]]
 
 ## What breaks
 
