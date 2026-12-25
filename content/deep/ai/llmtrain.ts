@@ -104,10 +104,10 @@ Trillions of tokens means petabytes of raw text: pipelines run on distributed sy
     ],
     pitfalls: ["Training on raw crawls without deduplication", "Over-aggressive word-list filters that remove whole dialects or topics", "Ignoring benchmark contamination", "Leaving PII in the corpus", "Choosing mixtures without small-scale ablations"],
     quiz: [
-      Q("What is MinHash used for in data pipelines?", ["Tokenization", "*Estimating Jaccard similarity to find near-duplicate documents", "Language identification", "Toxicity scoring"], "Combined with LSH it scales to billions of documents."),
-      Q("Why does deduplication improve models?", ["It increases dataset size", "*It saves compute, reduces memorisation and improves quality per token", "It adds diversity", "It removes code"], "Duplicates waste training and encourage memorisation."),
-      Q("Benchmark contamination means?", ["Toxic content in the benchmark", "*Test questions (or answers) appearing in training data", "Slow evaluation", "Too many benchmarks"], "Scores then overstate generalisation."),
-      Q("What is \"annealing\" at the end of pretraining?", ["Raising the learning rate", "*A low-learning-rate phase emphasising the highest-quality and specialised data", "Removing data", "Freezing the model"], "It gives outsized gains on benchmarks and capabilities."),
+      Q("What is MinHash used for in data pipelines?", ["Splitting documents into tokens in the same way on all machines", "*Estimating Jaccard similarity to find near-duplicate documents", "Finding the language of each document from its characters", "Toxicity scoring"], "Combined with LSH it scales to billions of documents."),
+      Q("Why does deduplication improve models?", ["It increases the size of the dataset, so that training can run for longer", "*It saves compute, reduces memorisation and improves quality per token", "It adds diversity", "It removes most of the code, which confuses language models"], "Duplicates waste training and encourage memorisation."),
+      Q("Benchmark contamination means?", ["Toxic content in the benchmark", "*Test questions", "Slow evaluation", "Too many benchmarks"], "Test questions (or answers) appearing in training data. Scores then overstate generalisation."),
+      Q("What is \"annealing\" at the end of pretraining?", ["Raising the learning rate for a short time so that the model leaves a bad minimum", "*A low-learning-rate phase emphasising the highest-quality and specialised data", "Removing data", "Freezing most of the layers while the last few are trained"], "It gives outsized gains on benchmarks and capabilities."),
     ],
     sources: [
       S.paper("The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale", "Penedo et al., Hugging Face (2024)", "https://arxiv.org/abs/2406.17557"),
@@ -226,8 +226,8 @@ Recent gains also come from **post-training** (alignment) and **test-time comput
     quiz: [
       Q("Training compute for a model with N parameters on D tokens is about?", ["2ND", "*6ND", "N²D", "ND/6"], "Forward 2, backward 4 FLOPs per parameter per token."),
       Q("Chinchilla's compute-optimal ratio is about?", ["1 token per parameter", "*20 tokens per parameter", "200 tokens per parameter", "2,000 tokens per parameter"], "Model size and data should scale together."),
-      Q("Why do labs train small models on far more tokens than Chinchilla-optimal?", ["It's cheaper to train", "*Smaller models are cheaper to serve, and loss keeps improving with more data", "Chinchilla was wrong", "More tokens reduce memory"], "Lifetime cost includes inference."),
-      Q("What did later work suggest about many \"emergent abilities\"?", ["They're fake data", "*Their apparent jumps often come from all-or-nothing metrics; smoother metrics improve gradually", "They only appear in small models", "They require MoE"], "The metric choice creates the discontinuity."),
+      Q("Why do labs train small models on far more tokens than Chinchilla-optimal?", ["A small model is cheaper to train, and the extra tokens cost almost nothing", "*Smaller models are cheaper to serve, and loss keeps improving with more data", "Chinchilla was wrong", "More tokens reduce the memory that the finished model needs"], "Lifetime cost includes inference."),
+      Q("What did later work suggest about many \"emergent abilities\"?", ["They were measured on fake data and disappear when the tests are repeated with new questions", "*Their apparent jumps often come from all-or-nothing metrics; smoother metrics improve gradually", "They only appear in small models, which are forced to find short cuts", "They require MoE"], "The metric choice creates the discontinuity."),
     ],
     sources: [
       S.paper("Scaling Laws for Neural Language Models", "Kaplan et al., OpenAI (2020)", "https://arxiv.org/abs/2001.08361"),
@@ -353,9 +353,9 @@ Pick a model size and GPU count below and see how the layout changes memory per 
     ],
     pitfalls: ["Tensor parallelism across slow inter-node links", "Too few micro-batches for the number of pipeline stages", "Scaling DP without adjusting the learning rate or exceeding the critical batch size", "No checkpointing or failure handling at large scale", "Ignoring activation memory when planning sharding"],
     quiz: [
-      Q("In data parallelism, what is communicated each step?", ["Activations", "*Gradients (averaged with all-reduce)", "Input data", "Nothing"], "Replicas must agree on the update."),
+      Q("In data parallelism, what is communicated each step?", ["Activations", "*Gradients", "Input data", "Nothing"], "Gradients (averaged with all-reduce). Replicas must agree on the update."),
       Q("ZeRO stage 3 additionally shards?", ["Activations", "Data", "*Parameters", "Tokens"], "Stage 1 optimiser, stage 2 gradients, stage 3 parameters."),
-      Q("Why is tensor parallelism usually limited to one server?", ["It needs CPUs", "*It all-reduces activations in every layer, needing very fast links", "It can't use GPUs", "It's only for inference"], "NVLink bandwidth is far higher than between servers."),
+      Q("Why is tensor parallelism usually limited to one server?", ["It needs CPUs to combine the results, and these can't be reached from other servers", "*It all-reduces activations in every layer, needing very fast links", "It can't use GPUs", "It works only for inference, where the batches are small"], "NVLink bandwidth is far higher than between servers."),
       Q("With 4 pipeline stages and 12 micro-batches, the bubble fraction is about?", ["4%", "*20%", "50%", "75%"], "(4 − 1)/(12 + 4 − 1) = 3/15."),
     ],
     sources: [
@@ -466,8 +466,8 @@ Adjust model size, sequence length, batch, precision and techniques below to see
     pitfalls: ["Sizing training hardware by inference memory", "Forgetting activations scale with sequence length", "No activation checkpointing for long sequences", "Expecting identical memory for Adam and SGD (Adam adds 8 bytes/param)", "Full fine-tuning when LoRA would suffice"],
     quiz: [
       Q("About how many bytes per parameter does Adam mixed-precision training need for model and optimiser state?", ["2", "4", "*16", "64"], "Weights, gradients, master copy and two moments."),
-      Q("Activation memory grows with?", ["Only the number of parameters", "*Batch size, sequence length, hidden size and number of layers", "The optimiser type", "The vocabulary size only"], "Every layer saves its activations for every token in the batch."),
-      Q("Activation checkpointing costs roughly?", ["Nothing", "*About one extra forward pass of compute (~33% more)", "Twice the memory", "Lower accuracy"], "Activations are recomputed during backward."),
+      Q("Activation memory grows with?", ["Only the number of parameters, whatever the batch size is", "*Batch size, sequence length, hidden size and number of layers", "The optimiser type", "The size of the vocabulary and the learning rate"], "Every layer saves its activations for every token in the batch."),
+      Q("Activation checkpointing costs roughly?", ["Nothing, since the activations are only moved to the CPU", "*About one extra forward pass of compute (~33% more)", "Twice the memory, but only for the first layer", "Lower accuracy"], "Activations are recomputed during backward."),
       Q("Which lets a 7B model be fine-tuned on a single 24 GB GPU?", ["Full fine-tuning with Adam", "*QLoRA", "Data parallelism", "Larger batch size"], "4-bit frozen base plus small trainable adapters."),
     ],
     sources: [

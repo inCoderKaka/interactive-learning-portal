@@ -81,10 +81,10 @@ For an image-generation product, talk about: latency (steps, distillation, GPU t
       "Ignoring watermarking, safety filters and likeness abuse in product designs",
     ],
     quiz: [
-      Q("What is a diffusion model trained to predict?", ["The final image directly", "*The noise that was added to an image at a given timestep", "The text prompt", "The discriminator's output"], "A simple MSE loss on predicted vs actual noise."),
-      Q("What is mode collapse in a GAN?", ["The discriminator stops training", "*The generator produces only a few similar outputs, losing diversity", "Images become too noisy", "The loss becomes negative"], "It fools the discriminator with a narrow set of samples."),
-      Q("Why does latent diffusion run in a VAE's latent space?", ["Better colours", "*Far fewer dimensions to denoise, so it's much faster and cheaper", "It removes the need for text", "It avoids attention"], "64×64×4 latents instead of full-resolution pixels."),
-      Q("What does raising the classifier-free guidance scale do?", ["Adds more steps", "*Follows the prompt more strongly at the cost of diversity and, eventually, oversaturation", "Lowers resolution", "Disables the text encoder"], "It extrapolates from the unconditional toward the conditional prediction."),
+      Q("What is a diffusion model trained to predict?", ["The final image directly, in one single step from the noise", "*The noise that was added to an image at a given timestep", "The text prompt", "Whether the image is real or was made by a generator"], "A simple MSE loss on predicted vs actual noise."),
+      Q("What is mode collapse in a GAN?", ["The discriminator stops learning, so that every image it sees gets the same score", "*The generator produces only a few similar outputs, losing diversity", "The images get more and more noisy until nothing can be recognised in them", "The loss becomes negative"], "It fools the discriminator with a narrow set of samples."),
+      Q("Why does latent diffusion run in a VAE's latent space?", ["Better colours", "*Far fewer dimensions to denoise", "It removes the need for text", "It avoids attention"], "Far fewer dimensions to denoise, so it's much faster and cheaper. 64×64×4 latents instead of full-resolution pixels."),
+      Q("What does raising the classifier-free guidance scale do?", ["Adds more denoising steps, which makes each image sharper but takes longer and needs more memory", "*Follows the prompt more strongly at the cost of diversity and, eventually, oversaturation", "Lowers the resolution of the image at first and raises it again during the last few of the steps", "Disables the text encoder"], "It extrapolates from the unconditional toward the conditional prediction."),
     ],
   }),
 
@@ -158,10 +158,10 @@ Hosted APIs: no ops, best models, pay per token, data-handling terms to check. S
       "Reporting average latency instead of p99 and time to first token",
     ],
     quiz: [
-      Q("Why is the decode phase memory-bandwidth-bound?", ["It uses large matrices", "*Each new token requires reading all weights and the KV cache for very little computation", "It runs on the CPU", "Tokens are large"], "Batching amortises those reads across many requests."),
+      Q("Why is the decode phase memory-bandwidth-bound?", ["It multiplies much larger matrices than the prefill phase, as the whole text is processed again", "*Each new token requires reading all weights and the KV cache for very little computation", "It runs on the CPU, because the GPU is kept free for the prefill of other users' requests", "Tokens are large"], "Batching amortises those reads across many requests."),
       Q("A 13B model in INT4 needs roughly how much memory for weights?", ["26 GB", "13 GB", "*6.5 GB", "52 GB"], "13 × 10⁹ × 0.5 bytes."),
       Q("Doubling both context length and concurrent users does what to KV-cache memory?", ["Doubles it", "*Quadruples it", "No change", "Halves it"], "KV memory ∝ context × users."),
-      Q("What does speculative decoding rely on?", ["A larger model", "*A small draft model proposing tokens that the big model verifies in parallel", "Higher temperature", "Quantisation"], "Accepted drafts skip sequential big-model steps without changing the output distribution."),
+      Q("What does speculative decoding rely on?", ["A larger model that corrects the answer of a small one after it is complete", "*A small draft model proposing tokens that the big model verifies in parallel", "Higher temperature", "Storing the weights with fewer bits, so that each of the steps takes less time"], "Accepted drafts skip sequential big-model steps without changing the output distribution."),
     ],
   }),
 
@@ -239,9 +239,9 @@ Google's long-running Search quality programme uses thousands of trained human *
       "Evaluating a stochastic agent with a single run per task",
     ],
     quiz: [
-      Q("What is benchmark contamination?", ["Noisy labels", "*Test questions appearing in the model's training data, inflating scores", "Slow evaluation", "Using too many benchmarks"], "Memorised answers aren't capability."),
-      Q("Which is a known bias of LLM-as-judge?", ["Prefers shorter answers", "*Position bias: favouring an answer because of where it appears", "Always agrees with humans", "Can't read JSON"], "Randomise order and evaluate both orders."),
-      Q("Your RAG system gives wrong answers. What should evals separate first?", ["Latency vs cost", "*Retrieval quality vs generation faithfulness", "Prompt length vs temperature", "Model size vs vocabulary"], "You need to know whether the right context was retrieved at all."),
+      Q("What is benchmark contamination?", ["Wrong labels in the test set, which make good models look worse", "*Test questions appearing in the model's training data, inflating scores", "Slow evaluation", "Using so many benchmarks that one of them looks good by chance"], "Memorised answers aren't capability."),
+      Q("Which is a known bias of LLM-as-judge?", ["Prefers shorter answers", "*Position bias", "Always agrees with humans", "Can't read JSON"], "Position bias: favouring an answer because of where it appears. Randomise order and evaluate both orders."),
+      Q("Your RAG system gives wrong answers. What should evals separate first?", ["The latency of the answers vs their cost per request", "*Retrieval quality vs generation faithfulness", "The length of the prompt vs the temperature used", "Model size vs vocabulary"], "You need to know whether the right context was retrieved at all."),
     ],
   }),
 
@@ -322,10 +322,10 @@ Before launch, have people (and automated attackers) try to break it: jailbreaks
       "Promising zero hallucinations instead of designing for detection and review",
     ],
     quiz: [
-      Q("What makes indirect prompt injection especially dangerous for agents?", ["It is always visible to the user", "*Malicious instructions arrive inside content the agent reads (web pages, emails, docs)", "It only affects image models", "It requires model weights"], "The user never typed it, and the agent may act on it."),
-      Q("Which control limits the damage of a successful injection most directly?", ["A longer system prompt", "*Least-privilege tools plus human approval for side effects", "Higher temperature", "A bigger model"], "Assume compromise; constrain what a compromised agent can do."),
-      Q("What did the Air Canada chatbot case establish?", ["Chatbots are separate legal entities", "*A company is responsible for what its chatbot tells customers", "Chatbots can't give refunds", "AI output can't be used in court"], "In Moffatt v. Air Canada (2024) the tribunal rejected the claim that the chatbot was responsible for its own actions and ordered the airline to pay the fare difference the bot had promised."),
-      Q("Where should you put API secrets for an LLM app?", ["In the system prompt, hidden", "*In server-side code or tool configuration the model never sees", "In few-shot examples", "In the user message"], "Assume prompts can be extracted."),
+      Q("What makes indirect prompt injection especially dangerous for agents?", ["The attack is always shown to the user, who then approves it without reading what it says", "*Malicious instructions arrive inside content the agent reads (web pages, emails, docs)", "It changes the model's weights, so that the attack goes on after the conversation has ended", "It requires model weights"], "The user never typed it, and the agent may act on it."),
+      Q("Which control limits the damage of a successful injection most directly?", ["A longer system prompt that lists all of the known attacks", "*Least-privilege tools plus human approval for side effects", "Higher temperature", "A bigger model that follows its instructions better"], "Assume compromise; constrain what a compromised agent can do."),
+      Q("What did the Air Canada chatbot case establish?", ["Chatbots are separate legal entities that are responsible for what they say", "*A company is responsible for what its chatbot tells customers", "Customers have to check a chatbot's answers against the terms on the website", "AI output can't be used in court"], "In Moffatt v. Air Canada (2024) the tribunal rejected the claim that the chatbot was responsible for its own actions and ordered the airline to pay the fare difference the bot had promised."),
+      Q("Where should you put API secrets for an LLM app?", ["In the system prompt, together with an instruction never to repeat them to users", "*In server-side code or tool configuration the model never sees", "In few-shot examples", "In the user message, encrypted with a key that only the model knows"], "Assume prompts can be extracted."),
     ],
   }),
 
@@ -402,9 +402,9 @@ What breaks at 10× traffic (cost, GPU capacity, rate limits from providers), ho
       "No evaluation plan beyond “we'll test it”",
     ],
     quiz: [
-      Q("Why rate-limit LLM features by tokens rather than by requests?", ["Tokens are easier to count", "*Cost and load vary enormously per request depending on token counts", "Providers require it", "Requests are cached"], "One request can cost 100× another."),
-      Q("What's a risk of semantic response caching?", ["It's slow", "*Returning an answer to a similar but different question, or to a user without access", "It uses too many GPUs", "It breaks streaming"], "Similarity ≠ same question; permissions must be part of the cache key."),
-      Q("Autocomplete must respond in under 100 ms. Which choice fits?", ["The largest reasoning model", "*A small, fast model with tight context, served close to the user", "An agent with tools", "Self-consistency with 10 samples"], "Latency budgets drive model size."),
+      Q("Why rate-limit LLM features by tokens rather than by requests?", ["Tokens are easier to count than requests, because each request can be split over several servers", "*Cost and load vary enormously per request depending on token counts", "Providers don't allow any other kind of limit, and they reject apps that count requests instead", "Requests are cached"], "One request can cost 100× another."),
+      Q("What's a risk of semantic response caching?", ["It's slow, because every question has to be compared with each of the stored questions one by one", "*Returning an answer to a similar but different question, or to a user without access", "It uses too many GPUs", "It breaks streaming, since an answer from the cache can only be sent when all of it has been read"], "Similarity ≠ same question; permissions must be part of the cache key."),
+      Q("Autocomplete must respond in under 100 ms. Which choice fits?", ["The largest reasoning model, with its thinking hidden from the user of the editor", "*A small, fast model with tight context, served close to the user", "An agent with tools", "Self-consistency with ten samples that are run in parallel, taking the most common"], "Latency budgets drive model size."),
     ],
   }),
 
@@ -478,9 +478,9 @@ Connect a specific Google AI capability to the kind of work you want to do: "Goo
       "Practising coding only with AI autocomplete before a no-assistance interview",
     ],
     quiz: [
-      Q("Which Google paper introduced the Transformer?", ["BERT", "*Attention Is All You Need (2017)", "word2vec", "MapReduce"], "Eight Google researchers, 2017."),
-      Q("What did AlphaFold's creators receive in 2024?", ["The Turing Award", "*The Nobel Prize in Chemistry", "A Fields Medal", "An Oscar"], "Hassabis and Jumper shared it with David Baker."),
-      Q("Unless your recruiter says otherwise, how should you prepare for AI assistance in a Google coding round?", ["Assume you can use it freely", "*Assume none: practise in a plain document without autocomplete", "Assume it is allowed for syntax only", "Assume it is allowed for tests only"], "The coding rounds assess your own problem solving and communication. Policies change, so confirm the format with your recruiter, but prepare for no assistance."),
+      Q("Which Google paper introduced the Transformer?", ["BERT: Pre-training of Deep Transformers (2018)", "*Attention Is All You Need (2017)", "word2vec", "MapReduce"], "Eight Google researchers, 2017."),
+      Q("What did AlphaFold's creators receive in 2024?", ["The Turing Award for their work", "*The Nobel Prize in Chemistry", "A Fields Medal", "An Oscar"], "Hassabis and Jumper shared it with David Baker."),
+      Q("Unless your recruiter says otherwise, how should you prepare for AI assistance in a Google coding round?", ["Assume you can use it freely", "*Assume none", "Assume it is allowed for syntax only", "Assume it is allowed for tests only"], "Assume none: practise in a plain document without autocomplete. The coding rounds assess your own problem solving and communication. Policies change, so confirm the format with your recruiter, but prepare for no assistance."),
     ],
   }),
 ];

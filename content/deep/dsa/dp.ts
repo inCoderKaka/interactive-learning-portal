@@ -1171,7 +1171,7 @@ If items can be split, sort by val/wt descending and take greedily, splitting th
     pitfalls: ["Upward loop in 0/1 knapsack", "Allocating n × W tables when W is huge", "Greedy by ratio for 0/1"],
     quiz: [
       Q("In the 1D 0/1 knapsack, capacity is iterated…", ["upwards", "*downwards", "either way", "randomly"], "So each item is used once."),
-      Q("O(n·W) knapsack is called pseudo-polynomial because…", ["it uses recursion", "*it is polynomial in W's value, not its bit length", "it is approximate", "it needs sorting"], "Input size of W is log W."),
+      Q("O(n·W) knapsack is called pseudo-polynomial because…", ["it uses recursion with memoisation in place of a real loop", "*it is polynomial in W's value, not its bit length", "it finds only an approximate answer when W is large", "it needs sorting"], "Input size of W is log W."),
     ],
     sources: [S.article("Knapsack problem", "cp-algorithms", "https://cp-algorithms.com/dynamic_programming/knapsack.html"), S.article("Knapsack problem", "Wikipedia", "https://en.wikipedia.org/wiki/Knapsack_problem"), S.book("Algorithms, chapter 3: Dynamic Programming", "Jeff Erickson", "https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf")],
     problems: [474, 1049, 879, 956, 2915],
@@ -1890,7 +1890,7 @@ Interval DP (taking from ends), bitmask DP (used numbers), XOR tricks (Nim) and 
 ? Grundy for moves {1,3,4}? :: g = 0,1,0,1,2,… via mex of reachable values.
 `,
     pitfalls: ["Tracking both scores separately (state blow-up)", "Forgetting perspective switches", "Assuming greedy play is optimal"],
-    quiz: [Q("Nim with piles 3, 4, 7. Who wins with optimal play?", ["*Second player (XOR = 0)", "First player", "Draw", "Depends on order"], "3 ⊕ 4 ⊕ 7 = 0.")],
+    quiz: [Q("Nim with piles 3, 4, 7. Who wins with optimal play?", ["*Second player", "First player", "Draw", "Depends on order"], "Second player (XOR = 0). 3 ⊕ 4 ⊕ 7 = 0.")],
     sources: [S.article("Sprague–Grundy theorem. Nim", "cp-algorithms", "https://cp-algorithms.com/game_theory/sprague-grundy-nim.html"), S.article("Games on arbitrary graphs", "cp-algorithms", "https://cp-algorithms.com/game_theory/games_on_graphs.html"), S.article("Alpha–beta pruning", "Wikipedia", "https://en.wikipedia.org/wiki/Alpha%E2%80%93beta_pruning")],
     problems: [486, 877, 1140, 1406, 464, 1025, 292, 1510],
   },
@@ -1988,7 +1988,7 @@ Digit DP is a state-machine DP over digits with an upper-bound constraint. The s
 ? L given as a huge string? :: Count [0, R] − [0, L] and add 1 if L itself qualifies.
 `,
     pitfalls: ["Leading zeros", "L = 0 edge case", "Memoising across different N without clearing"],
-    quiz: [Q("Digit DP for N = 10¹⁸ typically has about how many states?", ["10¹⁸", "10⁹", "*a few thousand to tens of thousands", "2⁶⁴"], "Digits × property values.")],
+    quiz: [Q("Digit DP for N = 10¹⁸ typically has about how many states?", ["10¹⁸", "about 10⁹, the square root of N", "*a few thousand to tens of thousands", "2⁶⁴, one for each possible 64-bit number"], "Digits × property values.")],
     sources: [S.article("Digit DP", "USACO Guide", "https://usaco.guide/gold/digit-dp"), S.article("Digit DP tutorial", "Codeforces blog", "https://codeforces.com/blog/entry/53960")],
     problems: [902, 357, 1012, 600, 233, 2719, 788, 2801],
   },

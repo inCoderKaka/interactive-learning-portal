@@ -94,9 +94,9 @@ Ask, in order:
     pitfalls: ["Partitioning before the numbers require it", "Timestamps or auto-increment IDs as the leading partition key", "Low-cardinality keys (country, status)", "Frequent queries that don't include the partition key", "Splitting data that must be updated together into different partitions"],
     quiz: [
       Q("Which scheme makes \"all orders from 2026-11-01 to 2026-11-07\" cheapest?", ["Hash partitioning on order_id", "*Range partitioning on date", "Random placement", "Directory by customer"], "The date range maps to a few contiguous partitions."),
-      Q("Hash partitioning's main cost is…", ["Uneven load", "*Range queries must ask every partition", "Slow point lookups", "No replication"], "Neighbouring keys are scattered."),
-      Q("A compound (partition key, sort key) design lets you…", ["Avoid replication", "*Spread load by the first part and range-scan by the second within a partition", "Skip indexes entirely", "Use any field in queries"], "Even distribution plus sorted access within each key."),
-      Q("Why is user_id usually a better partition key than country?", ["It is shorter", "*Many distinct, evenly used values spread load; a few countries would dominate", "Countries change", "Databases can't hash strings"], "Cardinality and evenness prevent hot partitions."),
+      Q("Hash partitioning's main cost is…", ["Uneven load, as similar keys end up together", "*Range queries must ask every partition", "Slow point lookups", "No replication"], "Neighbouring keys are scattered."),
+      Q("A compound (partition key, sort key) design lets you…", ["Avoid replication, because each item is found in two different places at the same time", "*Spread load by the first part and range-scan by the second within a partition", "Skip indexes entirely", "Use any field you like in a query, without having to create an index for it first"], "Even distribution plus sorted access within each key."),
+      Q("Why is user_id usually a better partition key than country?", ["It is shorter, so the hash is faster to compute and the partitions take up less space on disk", "*Many distinct, evenly used values spread load; a few countries would dominate", "Countries change from time to time, and then all of their data would have to be moved", "Databases can't hash strings"], "Cardinality and evenness prevent hot partitions."),
     ],
     sources: [
       S.book("Designing Data-Intensive Applications, ch. 6 (Partitioning)", "Martin Kleppmann", "https://dataintensive.net/"),
@@ -188,8 +188,8 @@ Distributed caches (clients choosing a Memcached server), Dynamo-style databases
     quiz: [
       Q("Adding one server to 10 with hash % N moves roughly…", ["10% of keys", "50% of keys", "*About 90% of keys", "No keys"], "Only keys with equal hash % 10 and hash % 11 stay (about 1 in 11)."),
       Q("With consistent hashing, adding one server to N moves about…", ["*1/N of the keys", "Half the keys", "All keys", "No keys"], "Only the new server's arc changes owner."),
-      Q("Virtual nodes mainly help…", ["Encrypt keys", "*Balance ownership and spread a departing server's load across many servers", "Make lookups faster", "Avoid replication"], "Many points per server smooth out the random arcs."),
-      Q("Rendezvous hashing assigns a key to…", ["The next server clockwise", "*The server with the highest score for that key", "A random server", "The least loaded server"], "Highest random weight; minimal movement on changes."),
+      Q("Virtual nodes mainly help…", ["Encrypt the keys, since no server ever knows which range it holds", "*Balance ownership and spread a departing server's load across many servers", "Make lookups faster, because the ring has more points to jump to", "Avoid replication"], "Many points per server smooth out the random arcs."),
+      Q("Rendezvous hashing assigns a key to…", ["The next server clockwise on a ring", "*The server with the highest score for that key", "A random server", "The server with the least load right now"], "Highest random weight; minimal movement on changes."),
     ],
     sources: [
       S.paper("Consistent Hashing and Random Trees (STOC 1997)", "Karger et al.", "https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf"),
@@ -284,10 +284,10 @@ A partition key that is fine on average can still have one enormous value (one c
     ],
     pitfalls: ["Assuming hashing removes hot spots", "Synchronous fan-out of a celebrity's post to every follower", "Single counter rows for very hot items", "No plan for the biggest tenant or user", "Not measuring per-key traffic"],
     quiz: [
-      Q("A single key gets more traffic than one partition can handle. Which helps?", ["Rehashing with a better hash function", "*Splitting the key into sub-keys (salting) or replicating it", "Adding more partitions", "Range partitioning"], "A key lives in one place; you must make it several keys."),
-      Q("The usual fix for the celebrity feed problem is…", ["Fan-out on write for everyone", "Fan-out on read for everyone", "*Hybrid: fan-out on write for normal users, merge celebrity posts at read time", "No feed"], "Special-case the tiny hot minority."),
-      Q("A split counter's read cost is…", ["Nothing extra", "*Summing all sub-counters (usually cached briefly)", "A full table scan", "A distributed transaction"], "Write capacity is bought with slightly costlier reads."),
-      Q("Which tool finds hot keys cheaply in a request stream?", ["Bloom filter", "*Count-Min sketch / top-k sampling", "B-tree", "Consistent hashing"], "Approximate per-key counts in small memory."),
+      Q("A single key gets more traffic than one partition can handle. Which helps?", ["Rehashing with a better hash function", "*Splitting the key into sub-keys", "Adding more partitions", "Range partitioning"], "Splitting the key into sub-keys (salting) or replicating it. A key lives in one place; you must make it several keys."),
+      Q("The usual fix for the celebrity feed problem is…", ["Fan-out on write for everyone", "Fan-out on read for everyone", "*Hybrid", "No feed"], "Hybrid: fan-out on write for normal users, merge celebrity posts at read time. Special-case the tiny hot minority."),
+      Q("A split counter's read cost is…", ["Nothing extra", "*Summing all sub-counters", "A full table scan", "A distributed transaction"], "Summing all sub-counters (usually cached briefly). Write capacity is bought with slightly costlier reads."),
+      Q("Which tool finds hot keys cheaply in a request stream?", ["A Bloom filter that remembers all the keys it has seen", "*Count-Min sketch / top-k sampling", "B-tree", "Consistent hashing"], "Approximate per-key counts in small memory."),
     ],
     sources: [
       S.article("Timelines at Scale (Twitter fan-out, QCon 2013)", "Raffi Krikorian", "https://www.infoq.com/presentations/Twitter-Timeline-Scalability/"),
@@ -378,10 +378,10 @@ A third option is to **denormalise into a second table** partitioned by the othe
     ],
     pitfalls: ["Frequent queries on local indexes across many partitions", "Assuming global secondary indexes are always up to date", "Synchronous cross-partition index updates on a hot write path without need", "Forgetting the tail-latency cost of scatter-gather", "Not making the dominant access path the partition key"],
     quiz: [
-      Q("A local secondary index makes which operation expensive?", ["Writes", "*Reads by the indexed field (they go to every partition)", "Reads by the partition key", "Replication"], "Each partition only knows its own records."),
-      Q("A global secondary index makes which operation more expensive?", ["*Writes, which must also update an index partition elsewhere", "Reads by the indexed field", "Point lookups by key", "Backups"], "The index entry usually lives on a different partition."),
+      Q("A local secondary index makes which operation expensive?", ["Writes", "*Reads by the indexed field", "Reads by the partition key", "Replication"], "Reads by the indexed field (they go to every partition). Each partition only knows its own records."),
+      Q("A global secondary index makes which operation more expensive?", ["*Writes", "Reads by the indexed field", "Point lookups by key", "Backups"], "Writes, which must also update an index partition elsewhere. The index entry usually lives on a different partition."),
       Q("DynamoDB global secondary indexes are updated…", ["Synchronously in the same transaction", "*Asynchronously, so they can briefly lag", "Only nightly", "Never"], "Eventually consistent index reads."),
-      Q("Why does Elasticsearch send each query to every shard?", ["It has no indexes", "*Each shard indexes only its own documents (document-partitioned)", "Shards are replicas", "To balance load"], "Local indexes require scatter-gather."),
+      Q("Why does Elasticsearch send each query to every shard?", ["It has no indexes, so each shard has to read all of its documents", "*Each shard indexes only its own documents (document-partitioned)", "Shards are replicas", "To balance the load, so that no shard gets more queries than another"], "Local indexes require scatter-gather."),
     ],
     sources: [
       S.book("Designing Data-Intensive Applications, ch. 6 (Partitioning and secondary indexes)", "Martin Kleppmann", "https://dataintensive.net/"),
@@ -478,10 +478,10 @@ Fully automatic rebalancing is convenient but dangerous: a node that is merely s
     ],
     pitfalls: ["hash % N partition mapping", "Too few fixed partitions to scale later", "Unthrottled data movement competing with live traffic", "Dual writes without verification before cutover", "Fully automatic rebalancing triggered by flaky failure detection"],
     quiz: [
-      Q("Why create many more partitions than nodes?", ["To use more disk", "*So adding nodes means moving whole partitions, never re-keying data", "To make queries faster", "To avoid replication"], "Partition membership of keys never changes; only partition placement does."),
-      Q("Bigtable handles growth by…", ["A fixed slot count", "*Splitting tablets that grow too big and moving them", "hash % N", "Manual resharding only"], "Dynamic partitioning by key range."),
-      Q("The usual way to move a live partition is…", ["Stop the service, copy, restart", "*Snapshot copy, stream changes until caught up, brief pause, switch routing", "Delete and rebuild from backups", "Dual-read forever"], "Only the final cutover pauses writes, briefly."),
-      Q("A risk of fully automatic rebalancing is…", ["Too little data movement", "*Cascading failures when slow nodes are falsely declared dead", "Losing the routing table", "Slower point lookups"], "Data movement adds load exactly when the cluster is struggling."),
+      Q("Why create many more partitions than nodes?", ["To use more of each disk, because small partitions pack better than large ones do", "*So adding nodes means moving whole partitions, never re-keying data", "To make each query faster, as it can then run on all of the partitions at once", "To avoid replication"], "Partition membership of keys never changes; only partition placement does."),
+      Q("Bigtable handles growth by…", ["A fixed number of slots that was chosen on the first day", "*Splitting tablets that grow too big and moving them", "hash % N", "Resharding by hand whenever a table gets too large"], "Dynamic partitioning by key range."),
+      Q("The usual way to move a live partition is…", ["Stop the service for a while, copy all of the data over, then start it again", "*Snapshot copy, stream changes until caught up, brief pause, switch routing", "Delete and rebuild from backups", "Read from both the old and the new place for ever, and compare the results"], "Only the final cutover pauses writes, briefly."),
+      Q("A risk of fully automatic rebalancing is…", ["Too little data movement, so that new nodes stay empty for a long time", "*Cascading failures when slow nodes are falsely declared dead", "Losing the routing table when two nodes change it at the same moment", "Slower point lookups"], "Data movement adds load exactly when the cluster is struggling."),
     ],
     sources: [
       S.book("Designing Data-Intensive Applications, ch. 6 (Rebalancing partitions)", "Martin Kleppmann", "https://dataintensive.net/"),
@@ -588,9 +588,9 @@ Build an ID and see how the bits combine:
     pitfalls: ["A central counter queried for every ID", "UUIDv4 as a clustered primary key at high insert rates", "Ignoring clock regression in time-based generators", "Sending 64-bit IDs to JavaScript as numbers", "Exposing sequential IDs publicly when volume is sensitive"],
     quiz: [
       Q("In a Snowflake ID, how many bits hold the timestamp?", ["32", "*41", "48", "64"], "41 bits of milliseconds give about 69 years."),
-      Q("Why are UUIDv7 IDs better database keys than UUIDv4?", ["They are shorter", "*They start with a timestamp, so inserts are roughly time-ordered", "They are guaranteed unique without randomness", "They are human-readable"], "Ordered inserts keep B-tree writes local."),
+      Q("Why are UUIDv7 IDs better database keys than UUIDv4?", ["They are shorter", "*They start with a timestamp", "They are guaranteed unique without randomness", "They are human-readable"], "They start with a timestamp, so inserts are roughly time-ordered. Ordered inserts keep B-tree writes local."),
       Q("A Snowflake machine can generate at most how many IDs per millisecond?", ["1,024", "*4,096", "65,536", "Unlimited"], "12 sequence bits."),
-      Q("What should a time-based ID generator do if its clock goes backwards?", ["Keep going", "*Wait (or refuse) until the clock passes the last timestamp it used", "Reset the sequence to 0", "Switch to UUIDv4 permanently"], "Reusing a timestamp risks duplicate IDs."),
+      Q("What should a time-based ID generator do if its clock goes backwards?", ["Keep going", "*Wait", "Reset the sequence to 0", "Switch to UUIDv4 permanently"], "Wait (or refuse) until the clock passes the last timestamp it used. Reusing a timestamp risks duplicate IDs."),
     ],
     sources: [
       S.article("Announcing Snowflake", "Twitter Engineering", "https://blog.x.com/engineering/en_us/a/2010/announcing-snowflake"),

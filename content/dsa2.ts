@@ -27,9 +27,9 @@ int gain(TreeNode* n) {               // best downward path starting at n
 }`,
     pitfalls: ["Returning the 'answer' value instead of the 'extendable' value", "Recursion depth on skewed trees (10⁵ nodes) → iterative or mention stack limits", "Confusing depth (from root) with height (to leaf)", "Assuming unique values when building maps"],
     quiz: [
-      Q("In Max Path Sum, why does the helper return node + max(l, r) rather than node + l + r?", ["To avoid overflow", "*A path continuing to the parent can use only one child branch", "Because the tree is a BST", "It is a bug"], "A path cannot fork twice."),
-      Q("Find all nodes at distance K from a target node.", ["In-order traversal", "*Parent map + BFS from target", "Binary lifting", "Sort by depth"], "Treat the tree as an undirected graph once parents are known."),
-      Q("Many LCA queries on a static tree of 10⁵ nodes.", ["Recursive LCA per query", "*Binary lifting or Euler tour + sparse table", "BFS per query", "Union-Find only"], "O(n log n) preprocess, O(log n) or O(1) per query."),
+      Q("In Max Path Sum, why does the helper return node + max(l, r) rather than node + l + r?", ["To avoid an overflow when the sums of both of the branches are large", "*A path continuing to the parent can use only one child branch", "Because the tree is a BST, where the larger child is on the right", "It is a bug"], "A path cannot fork twice."),
+      Q("Find all nodes at distance K from a target node.", ["In-order traversal with a counter", "*Parent map + BFS from target", "Binary lifting from the root", "Sort by depth"], "Treat the tree as an undirected graph once parents are known."),
+      Q("Many LCA queries on a static tree of 10⁵ nodes.", ["One recursive LCA search from the root for each query", "*Binary lifting or Euler tour + sparse table", "A BFS from both nodes for each of the queries", "Union-Find only"], "O(n log n) preprocess, O(log n) or O(1) per query."),
     ],
   }),
   T("dsa", "bst", "Binary search trees", 2, 30, "In-order is sorted; bounds flow down; successor/predecessor logic.", {
@@ -54,7 +54,7 @@ Counting BSTs → Catalan numbers.`,
 }`,
     pitfalls: ["Checking only node vs its children instead of full bounds", "INT_MIN / INT_MAX node values with int bounds", "Assuming the BST is balanced: O(h) can be O(n)", "Duplicates policy (left? right? count field?) not clarified"],
     quiz: [
-      Q("Two nodes of a BST were swapped. How do you find them in O(n)?", ["Sort the values", "*In-order traversal; record the first and last inversion", "BFS", "Compare each node with its children"], "A swap creates one or two descents in the sorted order."),
+      Q("Two nodes of a BST were swapped. How do you find them in O(n)?", ["Sort the values", "*In-order traversal", "BFS", "Compare each node with its children"], "In-order traversal; record the first and last inversion. A swap creates one or two descents in the sorted order."),
       Q("BST iterator with O(h) memory uses…", ["A queue of all nodes", "*A stack of the left spine", "Morris traversal only", "Parent pointers only"], "Push lefts; on next() pop and push the left spine of the right child."),
     ],
   }),
@@ -80,8 +80,8 @@ void insert(Trie* t, const string& w) {
 }`,
     pitfalls: ["Memory blow-up with array children on large alphabets", "Not marking visited cells / restoring them in board DFS", "Returning duplicates in Word Search II", "Forgetting isEnd (prefix ≠ word)"],
     quiz: [
-      Q("Word Search II with 3×10⁴ words: why a trie instead of running Word Search per word?", ["Tries use less memory", "*One DFS explores all words sharing prefixes simultaneously and prunes dead prefixes", "Tries avoid recursion", "It is not better"], "Shared prefixes are searched once."),
-      Q("Max XOR of two numbers in an array in O(n·32) uses…", ["Sorting", "*Binary trie, choosing the opposite bit greedily", "DP", "Segment tree"], "Higher bits dominate, so greedy from MSB is optimal."),
+      Q("Word Search II with 3×10⁴ words: why a trie instead of running Word Search per word?", ["A trie needs less memory than a list of the words, and so more of the board fits in the cache at once", "*One DFS explores all words sharing prefixes simultaneously and prunes dead prefixes", "A trie avoids recursion, which is what makes the depth-first search on the board slow for long words", "It is not better"], "Shared prefixes are searched once."),
+      Q("Max XOR of two numbers in an array in O(n·32) uses…", ["Sorting the numbers and comparing the neighbours", "*Binary trie, choosing the opposite bit greedily", "DP", "A segment tree that stores the XOR of each range"], "Higher bits dominate, so greedy from MSB is optimal."),
     ],
   }),
   T("dsa", "heap", "Heaps & priority queues", 1, 35, "Top-k, k-way merge, two heaps, scheduling and lazy deletion.", {
@@ -107,7 +107,7 @@ return pq.top();                                       // k-th largest`,
     quiz: [
       Q("K-th largest in a stream: which heap and size?", ["Max-heap of size n", "*Min-heap of size k", "Max-heap of size k", "Two heaps"], "The top of a size-k min-heap is the k-th largest so far."),
       Q("Cost of building a heap from n elements (heapify)?", ["O(n log n)", "*O(n)", "O(log n)", "O(n²)"], "Most nodes are near the leaves and sift down a short distance."),
-      Q("You need to delete arbitrary elements from a priority queue in Python.", ["Not possible", "*Lazy deletion: mark and skip when popped", "Rebuild the heap each time", "Sort every time"], "Mark deletions and clean the top lazily."),
+      Q("You need to delete arbitrary elements from a priority queue in Python.", ["Not possible", "*Lazy deletion", "Rebuild the heap each time", "Sort every time"], "Lazy deletion: mark and skip when popped. Mark deletions and clean the top lazily."),
     ],
   }),
   T("dsa", "backtracking", "Backtracking", 1, 35, "Systematic search: choose, explore, un-choose, and prune early.", {
@@ -141,7 +141,7 @@ If sub-states repeat, add memoisation and you have top-down DP (Word Break, Pali
 }`,
     pitfalls: ["Forgetting to undo the choice", "Appending a reference to the mutable path instead of a copy", "Duplicate results without the same-depth skip", "No pruning: correct but times out"],
     quiz: [
-      Q("Subsets II (with duplicates): which skip rule is correct after sorting?", ["Skip if a[i] == a[i−1]", "*Skip if i > start and a[i] == a[i−1]", "Use a set of results only", "No skip needed"], "Only skip equal values among siblings, not along a path."),
+      Q("Subsets II (with duplicates): which skip rule is correct after sorting?", ["Skip if a[i] == a[i−1], for every i", "*Skip if i > start and a[i] == a[i−1]", "Use a set of results only", "No skip needed"], "Only skip equal values among siblings, not along a path."),
       Q("Time complexity of generating all permutations of n distinct items?", ["O(2ⁿ)", "O(n²)", "*O(n · n!)", "O(n!)"], "n! leaves, each copied in O(n)."),
     ],
   }),
@@ -174,8 +174,8 @@ while (!q.empty()) {
 }`,
     pitfalls: ["Marking visited on dequeue → duplicates and TLE", "Visited keyed by position only when state has more dimensions", "DFS for shortest path in unweighted graphs", "Recursion depth overflow on large grids", "Starting searches from every cell when a reverse search from targets is linear"],
     quiz: [
-      Q("Shortest path in a grid where you may remove up to k obstacles. What is a BFS node?", ["(row, col)", "*(row, col, removals left)", "(row, col, steps)", "(steps)"], "Remaining eliminations change future options, so they belong in the state."),
-      Q("Pacific Atlantic Water Flow: the efficient approach starts DFS/BFS from…", ["Every cell", "*The ocean borders, moving uphill", "The highest cell", "Random cells"], "Reverse the flow: two traversals instead of one per cell."),
+      Q("Shortest path in a grid where you may remove up to k obstacles. What is a BFS node?", ["(row, col) with one shared visited grid", "*(row, col, removals left)", "(row, col, steps taken so far)", "(steps)"], "Remaining eliminations change future options, so they belong in the state."),
+      Q("Pacific Atlantic Water Flow: the efficient approach starts DFS/BFS from…", ["Every cell, moving downhill", "*The ocean borders, moving uphill", "The highest cell on the whole island", "Random cells"], "Reverse the flow: two traversals instead of one per cell."),
       Q("When should a node be marked visited in BFS?", ["When popped", "*When pushed", "At the end", "Never"], "Marking on push prevents the same node being enqueued many times."),
     ],
   }),
@@ -205,7 +205,7 @@ bool hasCycle = (int)order.size() < n;`,
     quiz: [
       Q("Kahn's algorithm outputs fewer than n nodes. Meaning?", ["Graph is disconnected", "*Graph has a cycle", "Graph is a tree", "Nothing"], "Nodes on a cycle never reach in-degree 0."),
       Q("Lexicographically smallest topological order?", ["DFS with sorting", "*Kahn with a min-heap", "Reverse the order", "Impossible"], "Always pick the smallest available node."),
-      Q("How do you know the topological order is unique?", ["Graph is connected", "*The queue size is exactly 1 at every step", "No node has in-degree 0", "It always is"], "Two available nodes can be ordered either way."),
+      Q("How do you know the topological order is unique?", ["The graph is connected and has no cycle in it", "*The queue size is exactly 1 at every step", "Exactly one node has an in-degree of 0 at the start", "It always is"], "Two available nodes can be ordered either way."),
     ],
   }),
   T("dsa", "union-find", "Union-Find (DSU)", 1, 30, "Dynamic connectivity in near-constant time; components that only merge.", {
@@ -237,8 +237,8 @@ DSU cannot split components. If edges are deleted online, think offline reversal
 };`,
     pitfalls: ["Comparing p[a] == p[b] instead of find(a) == find(b)", "Forgetting union by size or compression (degenerates to O(n))", "Adding the same neighbouring component twice when summing sizes", "Trying to support deletions directly"],
     quiz: [
-      Q("Edges are removed over time and you must report connectivity after each removal.", ["DSU directly", "*Process removals in reverse as additions with DSU", "BFS per query only", "Topological sort"], "DSU only merges; reversing time turns deletions into unions."),
-      Q("unite(a, b) returns false in Kruskal / Redundant Connection. Meaning?", ["Error", "*a and b were already connected: this edge closes a cycle", "The graph is directed", "Sizes are equal"], "Same root ⇒ adding the edge creates a cycle."),
+      Q("Edges are removed over time and you must report connectivity after each removal.", ["Use DSU directly and undo a union for each removal", "*Process removals in reverse as additions with DSU", "Run a full BFS after each one of the removals", "Topological sort"], "DSU only merges; reversing time turns deletions into unions."),
+      Q("unite(a, b) returns false in Kruskal / Redundant Connection. Meaning?", ["An error: at least one of the two nodes doesn't exist in the graph yet", "*a and b were already connected: this edge closes a cycle", "The graph is directed, so the edge can only be used in one direction", "Sizes are equal"], "Same root ⇒ adding the edge creates a cycle."),
     ],
   }),
   T("dsa", "shortest-paths", "Shortest paths", 1, 40, "Dijkstra, 0-1 BFS, Bellman-Ford, Floyd–Warshall, and choosing between them.", {
@@ -275,9 +275,9 @@ while (!pq.empty()) {
 }`,
     pitfalls: ["Dijkstra with negative edges", "No stale-entry check → O(E²) behaviour", "Using Dijkstra on node alone when there is a hop limit", "Bellman-Ford K-stops without copying the previous layer", "int overflow on INF + w"],
     quiz: [
-      Q("Cheapest flight with at most K stops. Which is safest?", ["Plain Dijkstra on nodes", "*Bellman-Ford for K+1 rounds (or Dijkstra on (node, stops))", "Floyd–Warshall", "DFS"], "The hop limit is a constraint on edges used; relax layer by layer."),
+      Q("Cheapest flight with at most K stops. Which is safest?", ["Plain Dijkstra on nodes", "*Bellman-Ford for K+1 rounds", "Floyd–Warshall", "DFS"], "Bellman-Ford for K+1 rounds (or Dijkstra on (node, stops)). The hop limit is a constraint on edges used; relax layer by layer."),
       Q("Edges cost 0 or 1 on a 10⁶-cell grid. Best algorithm?", ["Dijkstra with heap", "*0-1 BFS with a deque", "Bellman-Ford", "Floyd–Warshall"], "Deque gives O(V + E) without the log factor."),
-      Q("Why does Dijkstra fail with negative edges?", ["Heap cannot store negatives", "*A popped node's distance may later be improved", "It loops forever", "It does not fail"], "Finality on pop relies on non-negative extensions."),
+      Q("Why does Dijkstra fail with negative edges?", ["The heap can't store any negative keys", "*A popped node's distance may later be improved", "It loops forever around the first of the negative edges", "It does not fail"], "Finality on pop relies on non-negative extensions."),
     ],
   }),
   T("dsa", "advanced-graphs", "MST, bridges, SCC & Eulerian paths", 2, 40, "The graph algorithms that separate a strong L4/L5 from a pattern matcher.", {
@@ -305,7 +305,7 @@ void dfs(int u, int parentEdge) {
     pitfalls: ["Skipping the parent by node id breaks on multi-edges; skip by edge id", "Hierholzer: adding nodes pre-order instead of post-order", "Prim with a heap on a dense graph (O(V² log V)) when O(V²) is available", "Forgetting disconnected components"],
     quiz: [
       Q("An edge (u, v) with v a DFS child of u is a bridge iff…", ["low[v] ≥ disc[u]", "*low[v] > disc[u]", "low[u] > disc[v]", "disc[v] > disc[u]"], "Nothing in v's subtree reaches u or above without that edge."),
-      Q("Reconstruct Itinerary is an instance of…", ["Topological sort", "Shortest path", "*Eulerian path (Hierholzer)", "MST"], "Every ticket (edge) must be used exactly once."),
+      Q("Reconstruct Itinerary is an instance of…", ["Topological sort", "Shortest path", "*Eulerian path", "MST"], "Eulerian path (Hierholzer). Every ticket (edge) must be used exactly once."),
       Q("MST of n points with Manhattan distances, n = 1000 (complete graph).", ["Kruskal with all edges sorted", "*Prim with an O(n²) array", "Dijkstra", "BFS"], "E = n² edges; array Prim avoids the log factor and the edge list."),
     ],
   }),

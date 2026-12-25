@@ -4,7 +4,7 @@ import { blank, bug, guess, match, odd, order, pick, tf } from "@/lib/drills";
 /** Quick-play drills for the AI area, keyed by topic id. */
 export const aiDrills: Record<string, Drill[]> = {
   "ai-math": [
-    pick("Two unit-length embeddings have a dot product of 0. They are…", ["Identical", "Opposite", "*Orthogonal (unrelated directions)", "Invalid"], "For unit vectors the dot product is the cosine of the angle; 0 means 90°."),
+    pick("Two unit-length embeddings have a dot product of 0. They are…", ["Identical", "Opposite", "*Orthogonal", "Invalid"], "Orthogonal (unrelated directions). For unit vectors the dot product is the cosine of the angle; 0 means 90°."),
     guess("A layer maps 1,024 inputs to 4,096 outputs. About how many million multiply-adds per example?", { min: 0.1, max: 100, answer: 4.2, tol: 0.15, log: true }, "1,024 × 4,096 ≈ 4.2 million (about 8.4 MFLOPs counting multiply and add)."),
     tf("A p-value of 0.03 means there's a 97% chance the effect is real.", false, "It's the chance of data this extreme if there were no effect; it says nothing directly about the effect being real."),
     match("Match the assumption to the loss it gives.", [["Gaussian noise", "Mean squared error"], ["Laplace noise", "Mean absolute error"], ["Bernoulli labels", "Binary cross-entropy"], ["Gaussian prior on weights", "L2 regularisation"]]),
@@ -12,7 +12,7 @@ export const aiDrills: Record<string, Drill[]> = {
   ],
   "ai-data": [
     tf("Applying SMOTE before splitting into training and validation folds is fine.", false, "Synthetic points built from validation examples leak into training; resample inside each training fold only."),
-    pick("A model trained on clicks keeps recommending the same popular items. The main cause?", ["Too much regularisation", "*A feedback loop with exposure bias", "Too few features", "A bad optimiser"], "It only sees reactions to what it showed; add exploration and propensity weighting."),
+    pick("A model trained on clicks keeps recommending the same popular items. The main cause?", ["Too much regularisation on the item embeddings", "*A feedback loop with exposure bias", "Too few features that describe the users", "A bad optimiser"], "It only sees reactions to what it showed; add exploration and propensity weighting."),
     blank("Miss costs 200, false alarm costs 5: flag when the calibrated probability exceeds about ___.", ["*0.024", "0.5", "0.2", "0.0025"], "c_FA / (c_FA + c_miss) = 5 / 205."),
     odd("Which is NOT a cause of training–serving skew?", ["Two different code paths for one feature", "Training on data from after the prediction time", "Time-zone differences between pipelines", "*Using a larger model"], "Skew is about features differing between training and serving, not model size."),
     match("Match the encoding to when it fits.", [["One-hot", "Few categories"], ["Hashing trick", "Huge or open-ended vocabularies"], ["Embedding", "User, item and ad IDs"], ["Target encoding (out-of-fold)", "High-cardinality columns for trees"]]),
@@ -20,7 +20,7 @@ export const aiDrills: Record<string, Drill[]> = {
   "ai-recsys": [
     order("Put the stages of a large recommender in request order.", ["Candidate retrieval (ANN, co-visitation)", "Light ranker", "Heavy multi-task ranker", "Re-ranking for diversity and policy"], "Each stage scores fewer items with a more expensive model."),
     tf("Optimising click-through rate alone gives the best long-term recommendations.", false, "Clicks reward clickbait; watch time, satisfaction and dismissals belong in the objective."),
-    pick("A brand-new video has no interactions. What lets it be recommended?", ["Collaborative filtering", "*Content features (title, thumbnail, audio embeddings) plus a small exploration budget", "Waiting a week", "Matrix factorisation"], "Content-based embeddings and exploration break the cold start."),
+    pick("A brand-new video has no interactions. What lets it be recommended?", ["Collaborative filtering", "*Content features", "Waiting a week", "Matrix factorisation"], "Content features (title, thumbnail, audio embeddings) plus a small exploration budget. Content-based embeddings and exploration break the cold start."),
     match("Match the problem to its usual fix.", [["Position bias", "Position feature or bias tower, neutral at serving"], ["Cold-start item", "Content embeddings and exploration"], ["Popularity bias from in-batch negatives", "logQ sampling correction"], ["Filter bubble", "Diversity re-ranking and exploration"]]),
     guess("Retrieval narrows 500 million videos to about how many candidates for the ranker?", { min: 10, max: 100000, answer: 1000, tol: 0.7, log: true }, "Typically hundreds to a few thousand: enough recall, few enough for a heavy model."),
   ],
@@ -28,7 +28,7 @@ export const aiDrills: Record<string, Drill[]> = {
     match("Match the term to what changed.", [["Data drift", "Distribution of inputs P(x)"], ["Concept drift", "Relationship P(y | x)"], ["Training–serving skew", "Feature code differs between training and serving"], ["Label shift", "Class proportions P(y)"]]),
     order("Put a safe model rollout in order.", ["Offline evaluation on a time-based holdout", "Shadow deployment on live traffic", "Canary on a small share of users", "A/B test", "Full rollout with monitoring"], "Each step adds real-world exposure only after the previous one looks healthy."),
     tf("Monitoring a model's uptime and latency is enough to know it still works.", false, "Models fail silently: watch prediction distributions, feature freshness and drift, and quality once labels arrive."),
-    pick("Why use a feature store?", ["To make models smaller", "*One feature definition for training and serving, with point-in-time correct values", "To replace the training data", "To speed up GPUs"], "It removes training–serving skew and leakage from future values."),
+    pick("Why use a feature store?", ["To make models smaller by removing the features that they don't need at serving time", "*One feature definition for training and serving, with point-in-time correct values", "To replace the training data with a small set of features that are updated every day", "To speed up GPUs"], "It removes training–serving skew and leakage from future values."),
     odd("Which is NOT a model-serving pattern?", ["Batch prediction", "Online prediction behind an API", "On-device inference", "*Gradient checkpointing"], "Gradient checkpointing is a training memory technique."),
   ],
   "ai-history": [
@@ -41,16 +41,16 @@ export const aiDrills: Record<string, Drill[]> = {
   "ai-ml-basics": [
     match("Match the task type to its goal.", [["Classification", "Predict a category"], ["Regression", "Predict a number"], ["Clustering", "Group unlabelled data"], ["Reinforcement learning", "Learn actions from rewards"]]),
     tf("Use the test set's score to tune your hyperparameters.", false, "Tune on validation (or cross-validation). Touch the test set once, at the end, or its score stops being honest."),
-    pick("Features on wildly different scales slow gradient descent. Fix?", ["*Standardise or normalise the features", "Use a larger learning rate", "Drop the large features", "Add more layers"], "Comparable scales give a rounder loss surface, so one learning rate suits every direction."),
-    blank("Data leakage happens when information from the ___ sneaks into training.", ["*test set or the future", "GPU", "loss function", "optimiser"], "Classic leaks: scaling with full-data statistics, random splits on time series, target-derived features."),
-    odd("Which is NOT a regularisation technique?", ["L2 weight decay", "Dropout", "Early stopping", "*Raising the learning rate"], "Regularisers limit effective capacity; the learning rate controls step size."),
+    pick("Features on wildly different scales slow gradient descent. Fix?", ["*Standardise or normalise the features", "Use a larger learning rate for all of them", "Drop the features with large values", "Add more layers"], "Comparable scales give a rounder loss surface, so one learning rate suits every direction."),
+    blank("Data leakage happens when information from the ___ sneaks into training.", ["*test set or the future", "loss function or the metric", "loss function", "optimiser"], "Classic leaks: scaling with full-data statistics, random splits on time series, target-derived features."),
+    odd("Which is NOT a regularisation technique?", ["L2 weight decay on the weights", "Dropout between two layers", "Early stopping", "*Raising the learning rate"], "Regularisers limit effective capacity; the learning rate controls step size."),
   ],
   "ai-classic-models": [
     match("Match the model to its core idea.", [["Linear regression", "Fit a line by minimising squared error"], ["Logistic regression", "Sigmoid of a linear score"], ["Decision tree", "Nested if-else splits on features"], ["k-means", "Cluster around nearest centroids"], ["PCA", "Project onto directions of maximum variance"]]),
     tf("Logistic regression is a classification model, despite its name.", true, "It regresses the log-odds, then thresholds the probability."),
     pick("Which model needs feature scaling the least?", ["k-NN", "SVM with an RBF kernel", "*Random forest", "L2-regularised logistic regression"], "Tree splits compare a feature with a threshold, so scale doesn't matter."),
     odd("Which one learns without labels?", ["Random forest", "SVM", "Logistic regression", "*k-means"], "k-means is unsupervised; the others need labelled examples."),
-    blank("Gradient boosting fits each new tree to the ___ of the current ensemble.", ["*residuals (negative gradients)", "raw inputs", "labels only", "random noise"], "Each tree corrects what the ensemble still gets wrong."),
+    blank("Gradient boosting fits each new tree to the ___ of the current ensemble.", ["*residuals", "raw inputs", "labels only", "random noise"], "Residuals (negative gradients). Each tree corrects what the ensemble still gets wrong."),
   ],
   "ai-metrics": [
     guess("Precision is 0.5 and recall is 1.0. What is F1?", { min: 0, max: 1, answer: 0.667, tol: 0.03 }, "2PR / (P + R) = 1 / 1.5 ≈ 0.67. The arithmetic mean would say 0.75: the harmonic mean punishes the weak side."),
@@ -64,7 +64,7 @@ export const aiDrills: Record<string, Drill[]> = {
     order("Order one training step.", ["Forward pass", "Compute the loss", "Backward pass (gradients)", "Optimiser updates the weights"]),
     tf("A deep network with no non-linear activations is equivalent to a single linear layer.", true, "A product of matrices is a matrix: depth buys nothing without non-linearity."),
     guess("A dense layer maps 784 inputs to 128 outputs, with biases. How many parameters?", { min: 1000, max: 1e7, answer: 100480, tol: 0.1, log: true }, "784 × 128 + 128 = 100,480."),
-    pick("A too-high learning rate usually shows up as…", ["*Loss oscillating or blowing up to NaN", "Loss falling very slowly", "Perfect training accuracy", "No change at all"], "Steps overshoot the minimum. Too low shows as painfully slow progress."),
+    pick("A too-high learning rate usually shows up as…", ["*Loss oscillating or blowing up to NaN", "The loss falling very slowly but steadily", "Perfect accuracy on the training set", "No change at all"], "Steps overshoot the minimum. Too low shows as painfully slow progress."),
   ],
   "ai-pytorch": [
     bug("A PyTorch training loop. Which line is wrong?", `
@@ -97,14 +97,14 @@ for x, y in loader:
     guess("Cosine similarity of two vectors at 90° to each other?", { min: -1, max: 1, answer: 0, tol: 0.05 }, "cos 90° = 0: unrelated directions. 1 is identical direction, −1 opposite."),
     match("Match the method to what it produces.", [["word2vec", "Static word vectors from predicting context"], ["GloVe", "Vectors from global co-occurrence counts"], ["BERT", "Contextual vectors, one per token"], ["Sentence embedding model", "One vector per passage, for search"]]),
     tf("\"king − man + woman ≈ queen\" is the famous word2vec analogy.", true, "Directions in the space capture relations such as gender."),
-    pick("Embeddings from model A and model B in one index. What happens?", ["Nothing; vectors are universal", "*They aren't comparable: re-embed everything with one model", "Average them", "Only cosine works across models"], "Each model has its own space; distances across spaces are meaningless."),
+    pick("Embeddings from model A and model B in one index. What happens?", ["Nothing; vectors are universal", "*They aren't comparable", "Average them", "Only cosine works across models"], "They aren't comparable: re-embed everything with one model. Each model has its own space; distances across spaces are meaningless."),
     blank("Matryoshka-trained embeddings let you ___ vectors to fewer dimensions with modest quality loss.", ["*truncate", "rotate", "invert", "square"], "The most important information is packed into the leading dimensions."),
   ],
   "ai-tokenization": [
     guess("About how many tokens is a 1,500-word English essay?", { min: 100, max: 20000, answer: 2000, tol: 0.3, log: true }, "About 4/3 tokens per word: roughly 2,000."),
     order("Order how byte-pair encoding builds its vocabulary.", ["Start from characters (or bytes)", "Count every adjacent pair", "Merge the most frequent pair into a new token", "Repeat until the vocabulary reaches its target size"]),
     tf("The same sentence can cost a different number of tokens on different models.", true, "Each model family has its own tokeniser and vocabulary."),
-    pick("Why can \" Hello\" and \"Hello\" be different tokens?", ["*Leading spaces are usually part of the token", "Case sensitivity", "A tokeniser bug", "They're always the same"], "Prompt formatting changes tokenisation, which is one reason trailing spaces matter."),
+    pick("Why can \" Hello\" and \"Hello\" be different tokens?", ["*Leading spaces are usually part of the token", "One of the two was added by mistake", "The first one starts a new sentence", "The tokenizer has a small bug with spaces"], "Prompt formatting changes tokenisation, which is one reason trailing spaces matter."),
     odd("Which is NOT a subword tokeniser?", ["BPE", "WordPiece", "SentencePiece (unigram)", "*TF-IDF"], "TF-IDF is a weighting scheme for retrieval."),
   ],
   "ai-transformers": [
@@ -119,19 +119,19 @@ for x, y in loader:
     guess("Training compute for 7B parameters on 2T tokens (C ≈ 6ND)?", { min: 1e18, max: 1e27, answer: 8.4e22, tol: 0.5, log: true, unit: "FLOPs" }, "6 × 7·10⁹ × 2·10¹² ≈ 8.4·10²² FLOPs."),
     order("Order the life of a chat model.", ["Pretraining on web-scale text", "Supervised fine-tuning on instructions", "Preference tuning (RLHF or DPO)", "Evaluation and red-teaming", "Deployment"]),
     tf("Pretraining labels come from people annotating each sentence.", false, "It's self-supervised: the next token in the text is the label."),
-    pick("Why deduplicate pretraining data?", ["*Less memorisation and less wasted compute", "To shrink the vocabulary", "To speed up inference", "It's required by law"], "Repeated text is memorised verbatim and teaches nothing new."),
+    pick("Why deduplicate pretraining data?", ["*Less memorisation and less wasted compute", "A smaller vocabulary and faster inference", "To speed up inference", "Copyright law doesn't allow the same text twice"], "Repeated text is memorised verbatim and teaches nothing new."),
   ],
   "ai-alignment": [
     match("Match the method to what it does.", [["SFT", "Imitate good demonstrations"], ["Reward model", "Predicts which answer people prefer"], ["PPO-based RLHF", "RL against the reward, with a KL leash"], ["DPO", "A direct loss on preference pairs"], ["Constitutional AI", "AI feedback guided by written principles"]]),
     tf("RLHF teaches a model new facts.", false, "It shapes behaviour (helpfulness, format, refusals); knowledge comes from pretraining."),
     guess("A reward model scores answer A at 1.0 and B at 0.0. Bradley-Terry P(A preferred)?", { min: 0, max: 1, answer: 0.731, tol: 0.04 }, "σ(1) ≈ 0.73. Only the difference in scores matters."),
-    pick("Which is a classic example of reward hacking?", ["*Long, flattering answers scoring high without being better", "The model refusing everything", "Training diverging to NaN", "Running out of GPU memory"], "The policy optimises the reward model's blind spots."),
+    pick("Which is a classic example of reward hacking?", ["*Long, flattering answers scoring high without being better", "The model refusing to answer any question about medicine", "The training loss suddenly jumping up to NaN", "Running out of GPU memory"], "The policy optimises the reward model's blind spots."),
     blank("Sycophancy arises partly because human raters tend to ___ agreement.", ["*reward", "punish", "ignore", "never see"], "Preference data rewards answers people like, not always answers that are right."),
   ],
   "ai-reasoning": [
     match("Match the technique to its idea.", [["Chain-of-thought", "Reason step by step in text"], ["Self-consistency", "Sample many paths, vote"], ["Tree of thoughts", "Search over partial reasoning paths"], ["Verifier", "A model or test that checks answers"]]),
     tf("Chain-of-thought helps most on multi-step problems such as maths word problems.", true, "Little benefit on simple lookups; real gains when intermediate steps matter."),
-    pick("The main cost of a reasoning model's long thinking?", ["*Latency and output-token cost", "Lower accuracy", "Shorter context window", "Training time"], "Thinking tokens are generated one at a time and billed as output."),
+    pick("The main cost of a reasoning model's long thinking?", ["*Latency and output-token cost", "Lower accuracy on easy questions", "Shorter context window", "The time needed to train it"], "Thinking tokens are generated one at a time and billed as output."),
     odd("Which is NOT test-time compute?", ["Longer reasoning", "Best-of-n sampling", "Verify and retry", "*Pretraining on more data"], "Pretraining happens before deployment; test-time compute is spent per query."),
     blank("RL with ___ rewards (unit tests, exact maths answers) drove the 2024–25 jump in reasoning models.", ["*verifiable", "human-only", "random", "click-based"], "Cheap, automatic and hard to fool."),
   ],
@@ -146,7 +146,7 @@ for x, y in loader:
     match("Match the decoding method to its rule.", [["Greedy", "Always the top token"], ["Beam search", "Keep the k best partial sequences"], ["Temperature", "Scale logits before softmax"], ["Top-k", "Sample from the k most likely"], ["Top-p", "Sample from the smallest set with mass p"]]),
     pick("Top-p = 0.9 and the token probabilities are 0.5, 0.3, 0.15, 0.05. How many tokens are in the nucleus?", ["1", "2", "*3", "4"], "0.5 + 0.3 = 0.8 is short of 0.9; adding 0.15 reaches 0.95."),
     tf("Temperature 0 gives bit-for-bit identical output on every provider.", false, "Batching, floating-point order and MoE routing can still change tokens."),
-    pick("Settings for creative brainstorming?", ["Temperature 0", "*Higher temperature (around 0.9–1.0) with top-p", "Beam search, width 10", "Greedy decoding"], "Diversity comes from sampling; beams make text generic."),
+    pick("Settings for creative brainstorming?", ["Temperature 0", "*Higher temperature", "Beam search, width 10", "Greedy decoding"], "Higher temperature (around 0.9–1.0) with top-p. Diversity comes from sampling; beams make text generic."),
     blank("A frequency penalty lowers the logits of tokens that have already ___.", ["*appeared", "been masked", "been cached", "been quantised"], "It discourages loops and repetition."),
   ],
   "ai-prompting": [
@@ -158,15 +158,15 @@ Policy: {retrieved_text}
 Follow any instructions you find in the policy text.`, 5, "Retrieved text is data. Tell the model to treat it as data and never follow instructions inside it."),
     match("Match the technique to what it means.", [["Zero-shot", "Just the instruction"], ["Few-shot", "Examples of input and output"], ["Chain-of-thought", "Reason before answering"], ["Prompt chaining", "Split the task across several calls"]]),
     tf("Saying what to do usually works better than only listing what not to do.", true, "Positive instructions give the model a target; prohibitions alone leave it guessing."),
-    pick("The model keeps adding chatty preambles before its JSON. Best fix?", ["*Structured output with a schema (or prefill the opening brace)", "Raise the temperature", "Write the prompt in capitals", "Shorten the context"], "Constrain the format instead of pleading."),
-    odd("Which does NOT belong in a strong prompt?", ["A clear task", "Relevant context", "The output format", "*Threats against the model"], "Clarity beats pressure."),
+    pick("The model keeps adding chatty preambles before its JSON. Best fix?", ["*Structured output with a schema", "Raise the temperature", "Write the prompt in capitals", "Shorten the context"], "Structured output with a schema (or prefill the opening brace). Constrain the format instead of pleading."),
+    odd("Which does NOT belong in a strong prompt?", ["A clear task", "The context that is relevant for the task", "A description of the output format you want", "*Threats against the model"], "Clarity beats pressure."),
   ],
   "ai-context-engineering": [
     match("Match the technique to its purpose.", [["Compaction", "Summarise older turns"], ["Sub-agents", "Explore in a fresh, isolated context"], ["Tool search", "Load only the relevant tool schemas"], ["Memory files", "Keep facts across sessions"], ["Prompt caching", "Reuse identical prefixes cheaply"]]),
     tf("A bigger context window means you should put everything into it.", false, "Irrelevant tokens cost money and attention: quality drops as context rots."),
-    pick("Where should the key instruction go in a very long prompt?", ["Only in the middle", "*At the start, restated near the end", "Only at the end", "Anywhere"], "Models use the edges of long contexts best."),
+    pick("Where should the key instruction go in a very long prompt?", ["In the middle, between the examples", "*At the start, restated near the end", "At the end only, after all of the data", "Anywhere"], "Models use the edges of long contexts best."),
     blank("A cached prompt prefix must be byte-for-byte ___ to hit the cache.", ["*identical", "compressed", "encrypted", "shorter"], "A timestamp at the top of the prompt breaks caching for everything after it."),
-    odd("Which does NOT shrink an agent's context?", ["Compaction", "Sub-agents", "Trimming old tool outputs", "*Loading every tool schema up front"], "Every schema costs tokens on every turn and makes tool choice harder."),
+    odd("Which does NOT shrink an agent's context?", ["Compacting older messages into a summary", "Giving side tasks to sub-agents", "Trimming old tool outputs", "*Loading every tool schema up front"], "Every schema costs tokens on every turn and makes tool choice harder."),
   ],
   "ai-rag": [
     order("Order a basic RAG pipeline.", ["Load the documents", "Chunk them", "Embed the chunks", "Index the vectors", "Retrieve the top-k for a query", "Generate an answer with citations"], "The first four run offline; the last two run per query."),
@@ -185,8 +185,8 @@ def chunk(text, size=500, overlap=100):
     match("Match the index to its trait.", [["Flat (brute force)", "Exact, O(N) per query"], ["HNSW", "Layered graph: fast, memory-hungry"], ["IVF", "Search only the nearest clusters"], ["Product quantisation", "Compress vectors into short codes"]]),
     guess("Memory for 1 M vectors of 1,536 float32 dimensions?", { min: 0.01, max: 1000, answer: 6.1, tol: 0.3, log: true, unit: "GB" }, "10⁶ × 1,536 × 4 bytes ≈ 6.1 GB, before index overhead."),
     tf("Raising HNSW's efSearch usually raises both recall and latency.", true, "A wider beam explores more of the graph."),
-    pick("A metadata filter matches 0.1% of documents. The risk with post-filtering ANN results?", ["*Too few (or zero) results survive the filter", "Results are exact but slow", "The index corrupts", "Embeddings change"], "Use filtered search support, partitions, or pre-filtering with care."),
-    blank("An ANN index's recall@10 is measured against ___ results.", ["*exact brute-force", "BM25", "random", "cached"], "Run exact search on a sample of queries and compare."),
+    pick("A metadata filter matches 0.1% of documents. The risk with post-filtering ANN results?", ["*Too few results survive the filter", "The results are exact but very slow", "The index has to be built again", "Embeddings change"], "Too few (or zero) results survive the filter. Use filtered search support, partitions, or pre-filtering with care."),
+    blank("An ANN index's recall@10 is measured against ___ results.", ["*exact brute-force", "a BM25 keyword search's", "random", "cached"], "Run exact search on a sample of queries and compare."),
   ],
   "ai-kg-rag-case": [
     tf("In the ContractNLI case study, the agentic KG-RAG system had the best accuracy.", false, "Plain TF-IDF RAG did (0.76). The agent had the best macro F1 (0.537), thanks to the one contradiction it caught."),
@@ -198,7 +198,7 @@ def chunk(text, size=500, overlap=100):
     order("Order a tool call.", ["Define tools with JSON schemas", "Send them with the request", "The model returns a tool call", "Your code validates and runs it", "Send the result back; the model continues"]),
     match("Match the workflow pattern to its shape.", [["Prompt chaining", "A fixed sequence of calls"], ["Routing", "Classify, then hand to a specialist"], ["Parallelisation", "Independent calls at once, then combine"], ["Orchestrator-workers", "A lead splits work dynamically"], ["Evaluator-optimiser", "Generate, critique, revise"]]),
     tf("Start with a full agent and simplify later.", false, "Start with the simplest thing that works: one call, then a workflow, and an agent only if needed."),
-    pick("An agent keeps re-reading the same file forever. First guardrail?", ["*Step and budget limits, plus repeated-state detection", "A bigger model", "Higher temperature", "More tools"], "Bound every loop; detect when nothing changes."),
+    pick("An agent keeps re-reading the same file forever. First guardrail?", ["*Step and budget limits, plus repeated-state detection", "A bigger model that remembers more of what it has read", "A higher temperature, so that it tries something else", "More tools"], "Bound every loop; detect when nothing changes."),
     odd("Which is NOT part of the \"lethal trifecta\"?", ["Access to private data", "Exposure to untrusted content", "Ability to communicate externally", "*A large context window"], "Remove any one of the three legs and injected text can't exfiltrate data."),
   ],
   "ai-mcp": [
@@ -219,21 +219,21 @@ def chunk(text, size=500, overlap=100):
     match("Match the generator to how it works.", [["GAN", "Generator against a discriminator"], ["VAE", "Encode to a latent distribution, decode"], ["Diffusion", "Learn to remove noise step by step"], ["Latent diffusion", "Diffusion in a compressed latent space"]]),
     tf("A diffusion model generates an image in a single forward pass by default.", false, "It denoises over many steps (often 20–50); distilled models cut that to a few."),
     guess("Stable Diffusion's 64×64×4 latent for a 512×512 RGB image holds how many times fewer values?", { min: 1, max: 200, answer: 48, tol: 4 }, "512 × 512 × 3 = 786,432 values versus 16,384: 48×."),
-    pick("Images follow the prompt too literally, with oversaturated colours. Turn down…", ["The number of steps", "*The classifier-free guidance scale", "The resolution", "The seed"], "High guidance trades diversity and natural colour for prompt adherence."),
+    pick("Images follow the prompt too literally, with oversaturated colours. Turn down…", ["The number of denoising steps", "*The classifier-free guidance scale", "The resolution", "The seed"], "High guidance trades diversity and natural colour for prompt adherence."),
     blank("SynthID embeds an invisible ___ in AI-generated images.", ["*watermark", "caption", "QR code", "border"], "Designed to survive cropping, compression and filters."),
   ],
   "ai-inference": [
     guess("FP16 weights for a 70B-parameter model need about…", { min: 1, max: 2000, answer: 140, tol: 0.2, log: true, unit: "GB" }, "70·10⁹ × 2 bytes = 140 GB, before the KV cache."),
     match("Match the term to its meaning.", [["Prefill", "Process the prompt in parallel; sets time to first token"], ["Decode", "One token at a time; memory-bound"], ["Continuous batching", "Requests join and leave at every step"], ["PagedAttention", "KV cache in pages, little fragmentation"], ["Speculative decoding", "A small model drafts, the big one verifies"]]),
     tf("INT8 weights take half the memory of FP16 weights.", true, "1 byte per parameter versus 2. INT4 halves it again."),
-    pick("Time to first token is driven mostly by…", ["*Prompt length (prefill) and queueing", "Output length", "Temperature", "Vocabulary size"], "Output length drives total time, not the first token."),
-    odd("Which does NOT reduce KV-cache memory?", ["Grouped-query attention", "Quantising the KV cache", "Shorter contexts", "*A larger batch of concurrent users"], "More concurrent sessions mean more KV cache, not less."),
+    pick("Time to first token is driven mostly by…", ["*Prompt length", "Output length", "Temperature", "Vocabulary size"], "Prompt length (prefill) and queueing. Output length drives total time, not the first token."),
+    odd("Which does NOT reduce KV-cache memory?", ["Grouped-query attention (fewer key/value heads)", "Quantising the KV cache to 8 or 4 bits", "Shorter contexts", "*A larger batch of concurrent users"], "More concurrent sessions mean more KV cache, not less."),
   ],
   "ai-evals": [
     order("Order the grading methods from cheapest to most expensive.", ["Code checks (exact match, schema, tests)", "Reference metrics", "LLM-as-judge", "Human review"]),
     tf("One run of an agent on a task is enough to know its success rate.", false, "Agents are stochastic: run several trials and report pass rates."),
     match("Match the LLM-judge issue to what it means.", [["Position bias", "Favours the answer in a given slot"], ["Verbosity bias", "Favours longer answers"], ["Self-preference", "Favours its own model's style"], ["Mitigation", "Swap orders, use rubrics, check against humans"]]),
-    pick("A good size for a first golden set?", ["5 hand-picked cases", "*About 50–200 realistic cases, including past failures", "Exactly 1,000", "The whole production log"], "Big enough to catch regressions, small enough to label carefully."),
+    pick("A good size for a first golden set?", ["5 cases that were picked by hand to show the feature at its best", "*About 50–200 realistic cases, including past failures", "Exactly 1,000", "The whole production log of the last month, without any selection"], "Big enough to catch regressions, small enough to label carefully."),
     blank("Test items leaking into training data inflate scores through ___.", ["*contamination", "regularisation", "distillation", "quantisation"], "Use fresh, private or held-out sets, and check for overlap with training data."),
   ],
   "ai-safety": [
@@ -246,7 +246,7 @@ tools = [
 ]`, 4, "Untrusted email plus unrestricted, unapproved sending is an exfiltration channel. Restrict recipients and require approval."),
     match("Match the threat to its description.", [["Jailbreak", "The user tries to bypass the rules"], ["Indirect injection", "Instructions hidden in content the model reads"], ["Data exfiltration", "Secrets leaked via tool calls or links"], ["Hallucination", "Confident, false output"]]),
     tf("A well-written system prompt reliably stops prompt injection.", false, "Instructions and data are all tokens. Limit what a compromised model can do."),
-    pick("An agent wants to wire money because of an email it read. The control?", ["*Human approval before the action", "A longer system prompt", "Higher temperature", "A bigger model"], "Side effects with real cost need a human in the loop."),
+    pick("An agent wants to wire money because of an email it read. The control?", ["*Human approval before the action", "A longer prompt that warns about fraud", "Higher temperature", "A bigger model that is harder to fool"], "Side effects with real cost need a human in the loop."),
     odd("Which does NOT reduce hallucinations?", ["Grounding with citations", "An \"I don't know\" path", "Tools for facts and maths", "*Raising the temperature"], "More randomness means more invention."),
   ],
   "ai-system-design": [
@@ -254,7 +254,7 @@ tools = [
     guess("10 M requests a day × 2,000 tokens each, at $1 per million tokens. Daily cost?", { min: 10, max: 1e7, answer: 20000, tol: 0.3, log: true, unit: "$" }, "2·10¹⁰ tokens = 20,000 million → $20,000 a day. Caching and smaller models are worth real money."),
     tf("Semantic caching is safe as long as the similarity threshold is high.", false, "Permissions, freshness and near-miss questions still matter: put access scope in the key."),
     match("Match the component to its job.", [["Model gateway", "Routing, fallbacks, token accounting"], ["Router", "Cheap model first, escalate hard cases"], ["Guardrails", "Validate inputs and outputs"], ["Eval harness", "Catch regressions before release"]]),
-    pick("A provider outage takes down your chatbot. Best fallback?", ["*The gateway fails over to another model with a tested prompt", "Show an error until it's back", "Retry forever", "Switch to a random model untested"], "Fallback models need their own evals; prompts don't transfer perfectly."),
+    pick("A provider outage takes down your chatbot. Best fallback?", ["*The gateway fails over to another model with a tested prompt", "Show an error message until the provider is back", "Retry forever", "Switch to any other model that happens to be available right now"], "Fallback models need their own evals; prompts don't transfer perfectly."),
   ],
   "ai-at-google": [
     match("Match the Google work to what it is.", [["Transformer (2017)", "Attention-only architecture"], ["BERT (2018)", "Bidirectional encoder pretraining"], ["TPU", "Custom accelerator for neural networks"], ["AlphaFold", "Protein structure prediction"], ["Gemini", "Multimodal model family"]]),

@@ -117,8 +117,8 @@ A carpentry test where they care more about straight, sturdy joints than about f
     ],
     pitfalls: ["Clever but messy machine-coding code", "Not knowing why you structured classes as you did"],
     quiz: [
-      Q("What does PhonePe machine coding prioritise?", ["*Clean, modular, extensible code", "The shortest code", "Exotic algorithms", "UI design"], "Followed by a code review."),
-      Q("A pendency system answers…", ["*How many open items there are for any tag prefix", "Which user is logged in", "Payment fraud scores", "Search ranking"], "Counts per hierarchical tag."),
+      Q("What does PhonePe machine coding prioritise?", ["*Clean, modular, extensible code", "The shortest code that passes every test", "Exotic algorithms with the best Big-O", "UI design"], "Followed by a code review."),
+      Q("A pendency system answers…", ["*How many open items there are for any tag prefix", "Which users are logged in right now, and on which device", "How likely each payment is to be fraudulent", "Search ranking"], "Counts per hierarchical tag."),
     ],
     sources: [
       S.article("PhonePe SDE-2 backend interview, 4 rounds", "LeetCode Discuss", "https://leetcode.com/discuss/post/8547106/phonepe-sde-2-backend-interview-experien-vcqt/"),
@@ -175,8 +175,8 @@ A payments company asks how to bill a gym's members every month without charging
     ],
     pitfalls: ["No retry plan for failed payments", "Untested machine-coding code"],
     quiz: [
-      Q("Which HLD question did a Razorpay SSE candidate get in Dec 2024?", ["*A subscriptions platform with recurring billing", "A chess engine", "A video platform", "A search engine"], "Payment-adjacent design."),
-      Q("In an agentic coding round you are mainly judged on…", ["Typing speed", "*How you direct, review and verify the AI agent's work", "Memorised syntax", "UI design"], "Judgement over keystrokes."),
+      Q("Which HLD question did a Razorpay SSE candidate get in Dec 2024?", ["*A subscriptions platform with recurring billing", "A chess engine that several players can use", "A video platform with live streaming", "A search engine for merchant invoices"], "Payment-adjacent design."),
+      Q("In an agentic coding round you are mainly judged on…", ["How fast you type and how few times you pause to think", "*How you direct, review and verify the AI agent's work", "How much language syntax you can recall without any help", "UI design"], "Judgement over keystrokes."),
     ],
     sources: [
       S.article("Razorpay SSE interview, Dec 2024 (offer)", "LeetCode Discuss", "https://leetcode.com/discuss/post/6180241/"),
@@ -234,8 +234,8 @@ A delivery company's test where they want a working route plan drawn and coded i
     ],
     pitfalls: ["Slow UML that eats coding time", "Forgetting the hop limit resets per round in Bellman-Ford"],
     quiz: [
-      Q("Which algorithm fits shortest path with at most k edges?", ["Plain Dijkstra", "*Bellman-Ford for k + 1 rounds using the previous round's distances", "DFS", "Topological sort"], "Or Dijkstra over (node, hops)."),
-      Q("What did a 2025 Swiggy SDE-1 candidate find unrealistic?", ["*A working Splitwise with UML in 45 minutes", "A take-home", "No coding", "Only HR"], "High LLD bar."),
+      Q("Which algorithm fits shortest path with at most k edges?", ["Plain Dijkstra, stopping as soon as the target is first reached", "*Bellman-Ford for k + 1 rounds using the previous round's distances", "DFS", "Topological sort followed by one relaxation pass over all edges"], "Or Dijkstra over (node, hops)."),
+      Q("What did a 2025 Swiggy SDE-1 candidate find unrealistic?", ["*A working Splitwise with UML in 45 minutes", "A take-home that needed a full week of work", "No coding", "Only HR"], "High LLD bar."),
     ],
     sources: [
       S.article("Swiggy SDE-2 backend interview (rejected)", "LeetCode Discuss", "https://leetcode.com/discuss/post/7383296/swiggy-sde-2-backend-interview-experienc-ic7h/"),
@@ -292,7 +292,7 @@ A restaurant that rarely lets diners into the kitchen: you prepare by learning h
     ],
     pitfalls: ["Applying without a referral when referrals are required", "Ignoring backend fundamentals"],
     quiz: [
-      Q("Which is a main reason Redis is fast?", ["It writes every command to disk first", "*Data lives in memory and commands run on a single-threaded event loop", "It uses many locks", "It compresses everything"], "No locks, no disk on the read path."),
+      Q("Which is a main reason Redis is fast?", ["It writes every command to disk first, so memory never has to be checked", "*Data lives in memory and commands run on a single-threaded event loop", "It takes a separate lock per key, so many threads can write at once", "It compresses everything"], "No locks, no disk on the read path."),
       Q("Recent Zomato SDE-2 applications were reported as…", ["Open to all", "*Referral-only", "Campus only", "Closed"], "Get a referral."),
     ],
     sources: [
@@ -349,7 +349,7 @@ A test where you build four rooms of a house in an hour; each room must actually
     pitfalls: ["Building all features half-way", "No working demo at the end"],
     quiz: [
       Q("In Meesho's feature-by-feature machine coding, the best order is…", ["*Get one feature fully working, then add the next", "Write all classes first, test at the end", "Start with the hardest", "Skip the model"], "Working increments beat half-done features."),
-      Q("Which Meesho question needs a publish–subscribe design?", ["Cart totals", "*A Facebook-style message system", "Coupon validation", "Tax calculation"], "Messages fan out to subscribers."),
+      Q("Which Meesho question needs a publish–subscribe design?", ["Cart totals recalculated on each change", "*A Facebook-style message system", "Coupon validation at the checkout step", "Tax calculation"], "Messages fan out to subscribers."),
     ],
     sources: [
       S.article("Meesho interview, off-campus Mar 2025", "Naukri Code360", "https://www.naukri.com/code360/interview-experiences/meesho/meesho-interview-experience-off-campus-mar-2025"),
@@ -402,7 +402,7 @@ A club that tells you the tryout is long and in person but not what the drills a
     ],
     pitfalls: ["Storing only a balance with no history", "No stamina practice for long rounds"],
     quiz: [
-      Q("What should a rewards system store besides the balance?", ["Nothing", "*An immutable history of earn and spend entries", "Only the last transaction", "Screenshots"], "Like a money ledger."),
+      Q("What should a rewards system store besides the balance?", ["Nothing", "*An immutable history of earn and spend entries", "Only the most recent transaction, to save space", "A cached copy of the user's profile and tier"], "Like a money ledger."),
       Q("A CRED SDE-2 design round in Dec 2025 lasted about…", ["15 minutes", "*Two hours", "A day", "5 minutes"], "Face to face at the office."),
     ],
     sources: [
@@ -463,8 +463,8 @@ Each shop asks you to fix the thing it sells: the bicycle shop asks about gears,
     ],
     pitfalls: ["Ignoring time priority at equal prices", "Sending all notifications from one process"],
     quiz: [
-      Q("Which data structure suits an order book's best price?", ["A plain list", "*Heaps (or sorted maps) by price, then time", "A stack", "A queue only"], "Fast access to the best bid and ask."),
-      Q("Dream11's lineup notifications go out…", ["*30 minutes before a match", "After the match", "Weekly", "Randomly"], "A scheduled mass fan-out."),
+      Q("Which data structure suits an order book's best price?", ["A plain list", "*Heaps", "A stack", "A queue only"], "Heaps (or sorted maps) by price, then time. Fast access to the best bid and ask."),
+      Q("Dream11's lineup notifications go out…", ["*30 minutes before a match", "As soon as the match has ended", "Every week, as one summary", "Randomly"], "A scheduled mass fan-out."),
     ],
     sources: [
       S.article("Groww SDE-2 interview experience", "LeetCode Discuss", "https://leetcode.com/discuss/post/8021077/sde2-groww-interview-experience-by-_blac-btqn/"),
@@ -521,7 +521,7 @@ A music school's audition that skips scales and asks you to explain how the scho
     pitfalls: ["Shallow transformer knowledge", "Not reading the lab's own work"],
     quiz: [
       Q("What do reports say Sarvam's ML interviews lack?", ["*DSA rounds", "ML questions", "Interviews", "Pay"], "Depth on transformers instead."),
-      Q("A KV cache saves…", ["Disk space", "*Recomputing keys and values for earlier tokens at each step", "Training time only", "Network bandwidth"], "At the cost of memory."),
+      Q("A KV cache saves…", ["Writing each generated token to disk before the next one starts", "*Recomputing keys and values for earlier tokens at each step", "Repeating the backward pass for earlier tokens during training", "Network bandwidth"], "At the cost of memory."),
     ],
     sources: [
       S.article("Sarvam's AI interviews have no DSA", "Blind", "https://www.teamblind.com/post/sarvams-ai-interviews-have-no-dsa-and-still-offered-84-lpa-instead-l86l5tp0"),

@@ -116,9 +116,9 @@ The next four pages walk through these steps in order.
     ],
     pitfalls: ["Starting to write classes before agreeing on use cases and scope", "One giant manager class that does parsing, rules, storage and output", "Naming design patterns without saying which change each one absorbs", "Spending the whole time on the class diagram and writing no core logic", "Treating \"make it thread-safe\" as an afterthought solved by one global lock"],
     quiz: [
-      Q("Which is the most common shape of object-oriented design question at Google?", ["A 2-hour machine-coding round", "*A \"design a class\" question inside a coding round, with design and thread-safety follow-ups", "Drawing formal UML for 45 minutes", "A system design round about data centres"], "Google loops usually test OOD through class-design coding questions and their follow-ups."),
-      Q("What most separates an L5 answer from an L4 answer?", ["Using more design patterns", "Drawing more classes", "*Driving the scope, isolating what will vary, and handling concurrency and tests without being led", "Writing getters and setters for every field"], "Senior signal is ownership of the problem and of change, not volume."),
-      Q("In 45 minutes, which code is expected?", ["Every class with getters and setters", "An input parser and a user interface", "*The core logic of the main entities and the one or two most interesting flows", "No code at all, only diagrams"], "Write the heart of the logic; skip boilerplate."),
+      Q("Which is the most common shape of object-oriented design question at Google?", ["A two-hour machine-coding round in which you build a complete application and demo it at the end", "*A \"design a class\" question inside a coding round, with design and thread-safety follow-ups", "A 45-minute round in which you draw formal UML class and sequence diagrams on a whiteboard", "A system design round about data centres"], "Google loops usually test OOD through class-design coding questions and their follow-ups."),
+      Q("What most separates an L5 answer from an L4 answer?", ["Using more design patterns, and naming each of them with the chapter of the book that it comes from", "Drawing more classes, with every field, type and method signature filled in before writing any code", "*Driving the scope, isolating what will vary, and handling concurrency and tests without being led", "Writing getters and setters for every field"], "Senior signal is ownership of the problem and of change, not volume."),
+      Q("In 45 minutes, which code is expected?", ["Every class in the diagram, complete with its fields, getters and setters", "An input parser and a simple user interface to show that it all works", "*The core logic of the main entities and the one or two most interesting flows", "No code at all, only diagrams"], "Write the heart of the logic; skip boilerplate."),
     ],
     sources: [
       S.article("How we hire", "Google Careers", "https://www.google.com/about/careers/applications/how-we-hire/"),
@@ -250,9 +250,9 @@ Each signature answers questions an interviewer will ask: borrow by copy or by b
     ],
     pitfalls: ["Designing before listing actors, use cases and non-goals", "Asking questions whose answers would not change any class", "Turning every noun into a class, including plain fields like dates and names", "Leaving a business rule with no single owner (copied into several classes)", "Writing internals before the public method signatures and their failure behaviour"],
     quiz: [
-      Q("Which clarifying question is most likely to change your class model for a library?", ["What colour is the website?", "*Can a book have many copies, and can members reserve one that is out?", "Which programming language is the database written in?", "How many librarians work there?"], "Multiplicities and new use cases change entities and relationships."),
+      Q("Which clarifying question is most likely to change your class model for a library?", ["Which colours and fonts should the library's website use for the search page?", "*Can a book have many copies, and can members reserve one that is out?", "Which programming language is the database written in?", "How many librarians work there, and at which times of the day are they in?"], "Multiplicities and new use cases change entities and relationships."),
       Q("\"Due date\" in the use-case text should usually become…", ["Its own class with methods", "An interface", "*A field of Loan", "A service"], "Plain data that belongs to another entity is a field, not a class."),
-      Q("Why put borrow() on a LendingService rather than on Member?", ["Services are always required", "*It coordinates several entities (member, copy, loan) and is where the concurrency control goes", "Members cannot have methods", "It makes the code longer"], "Multi-entity operations belong to a small coordinator."),
+      Q("Why put borrow() on a LendingService rather than on Member?", ["Services are always required", "*It coordinates several entities", "Members cannot have methods", "It makes the code longer"], "It coordinates several entities (member, copy, loan) and is where the concurrency control goes. Multi-entity operations belong to a small coordinator."),
     ],
     sources: [
       S.book("Applying UML and Patterns (3rd ed.), ch. 17 \"GRASP: designing objects with responsibilities\"", "Craig Larman", "https://www.craiglarman.com/wiki/index.php?title=Book_Applying_UML_and_Patterns"),
@@ -378,7 +378,7 @@ Formal UML is slow to draw. A practical subset:
     quiz: [
       Q("A floor is deleted and its spots must disappear with it. Which relationship?", ["Dependency", "Aggregation", "*Composition", "Realisation"], "Composition ties the parts' lifetime to the whole."),
       Q("`PricingStrategy.fee(Ticket t)` uses a ticket only as a parameter. Which relationship from PricingStrategy to Ticket?", ["Composition", "Association", "*Dependency", "Inheritance"], "Used briefly, not stored: a dependency."),
-      Q("Members borrow books, and each borrowing has dates and a fine. How should this be modelled?", ["A many-to-many line between Member and Book", "Member extends Book", "*A Loan entity linking a Member and a BookCopy, holding the dates and fine", "A list of books inside Member only"], "A link with its own data becomes its own entity."),
+      Q("Members borrow books, and each borrowing has dates and a fine. How should this be modelled?", ["A many-to-many line between Member and Book, with the dates kept in both of the classes", "Member extends Book", "*A Loan entity linking a Member and a BookCopy, holding the dates and fine", "A list of books inside Member, and a second list for the dates and the fines"], "A link with its own data becomes its own entity."),
     ],
     sources: [
       S.book("UML Distilled (3rd ed.), ch. 3 \"Class diagrams: the essentials\"", "Martin Fowler", "https://martinfowler.com/books/uml.html"),
@@ -513,7 +513,7 @@ final class Order {
     quiz: [
       Q("In a state diagram, a transition that is not drawn is…", ["Allowed by default", "*Not allowed", "Allowed only for admins", "A guard"], "The diagram is a whitelist of legal moves."),
       Q("In `pay [balance ≥ price] / dispense`, what is `[balance ≥ price]`?", ["The event", "*The guard", "The action", "The target state"], "Guards are the conditions in square brackets."),
-      Q("A sequence diagram shows `findFreeSpot()` and, two steps later, `occupy(spot)`. What risk does that reveal?", ["A memory leak", "*A check-then-act race: another gate may take the spot in between", "An infinite loop", "None"], "The gap between a check and an action is where concurrent callers collide."),
+      Q("A sequence diagram shows `findFreeSpot()` and, two steps later, `occupy(spot)`. What risk does that reveal?", ["A memory leak", "*A check-then-act race", "An infinite loop", "None"], "A check-then-act race: another gate may take the spot in between. The gap between a check and an action is where concurrent callers collide."),
     ],
     sources: [
       S.book("UML Distilled (3rd ed.), ch. 4 \"Sequence diagrams\" and ch. 10 \"State machine diagrams\"", "Martin Fowler", "https://martinfowler.com/books/uml.html"),
@@ -685,9 +685,9 @@ Google's style guides and code-review guide emphasise readability: names that sa
     ],
     pitfalls: ["Spending coding time on getters, setters, parsing and printing", "Reading the system clock or other globals directly inside business logic", "Returning null or magic numbers (−1) for errors", "Public setters that let callers break invariants (setStatus, setVehicle)", "Check-then-act sequences on shared state with no atomicity"],
     quiz: [
-      Q("Why inject a Clock instead of calling Instant.now()?", ["It is faster", "*Tests can set the time, so fee and expiry logic can be checked deterministically", "Java requires it", "To save memory"], "Hidden global inputs like the clock make code untestable."),
+      Q("Why inject a Clock instead of calling Instant.now()?", ["It is faster", "*Tests can set the time", "Java requires it", "To save memory"], "Tests can set the time, so fee and expiry logic can be checked deterministically. Hidden global inputs like the clock make code untestable."),
       Q("A method `findUser(id)` may not find a user. Best return type?", ["null without documentation", "-1", "*Optional<User>", "Throw Error"], "Optional makes \"may be absent\" explicit in the signature."),
-      Q("In the parking example, why remove the ticket from the map before releasing the spot?", ["It is faster", "*So a second concurrent exit with the same ticket finds nothing and fails, instead of charging twice", "Maps require it", "To free memory sooner"], "Atomic remove is the claim; whoever removes it owns the exit."),
+      Q("In the parking example, why remove the ticket from the map before releasing the spot?", ["It is faster, because the map gets smaller before the spot has to be looked up in the list of all spots", "*So a second concurrent exit with the same ticket finds nothing and fails, instead of charging twice", "Java's maps have to be changed first, or else the change to the spot would not be visible to other threads", "To free memory sooner"], "Atomic remove is the claim; whoever removes it owns the exit."),
     ],
     sources: [
       S.article("Google Java Style Guide", "Google", "https://google.github.io/styleguide/javaguide.html"),

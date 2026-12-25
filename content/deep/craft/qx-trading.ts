@@ -55,7 +55,7 @@ A Formula 1 team asks mechanics how the engine works inside, not just how to dri
     ],
     pitfalls: ["Practising only in Python", "No idea of cache behaviour"],
     quiz: [
-      Q("Deleting a derived object through a base pointer without a virtual destructor…", ["Is always fine", "*Is undefined behaviour: only the base part is destroyed", "Throws an exception", "Calls both destructors"], "Make base destructors virtual."),
+      Q("Deleting a derived object through a base pointer without a virtual destructor…", ["Is always fine", "*Is undefined behaviour", "Throws an exception", "Calls both destructors"], "Is undefined behaviour: only the base part is destroyed. Make base destructors virtual."),
       Q("How do exchanges usually send market data?", ["Email", "*UDP multicast", "HTTP polling", "FTP"], "One packet to many subscribers."),
     ],
     sources: [
@@ -113,7 +113,7 @@ A watch company asks how each gear turns, not just what time it shows.
     pitfalls: ["Raw new/delete everywhere", "Weak OS fundamentals"],
     quiz: [
       Q("Which smart pointer has no reference-counting overhead?", ["shared_ptr", "*unique_ptr", "weak_ptr", "auto_ptr"], "A single owner."),
-      Q("RAII frees a resource when…", ["The program exits", "*The owning object goes out of scope", "You call a GC", "Never"], "Destructors run on every exit path."),
+      Q("RAII frees a resource when…", ["The whole program exits or crashes", "*The owning object goes out of scope", "You call the garbage collector yourself", "Never"], "Destructors run on every exit path."),
     ],
     sources: [
       S.article("Graviton interview review, Nov 2025", "Glassdoor", "https://www.glassdoor.ie/Interview/Graviton-Research-Capital-Interview-E1494670-RVW86056848.htm"),
@@ -164,8 +164,8 @@ No dated 2025–26 candidate account with questions surfaced in this pass. Glass
     ],
     pitfalls: ["Assuming FAANG-style prep is enough"],
     quiz: [
-      Q("Why prepare for Quadeye like Tower or Graviton?", ["*Little public data exists, and HFT firms test similar skills", "Quadeye said so", "They are the same company", "No reason"], "Similar C++, OS and algorithm depth."),
-      Q("Which topic matters most for HFT engineering interviews?", ["CSS", "*C++ and systems depth", "Product sense", "Marketing"], "Plus algorithms."),
+      Q("Why prepare for Quadeye like Tower or Graviton?", ["*Little public data exists, and HFT firms test similar skills", "Quadeye has said publicly that it copies their question bank", "They are the same company under different names in India", "No reason"], "Similar C++, OS and algorithm depth."),
+      Q("Which topic matters most for HFT engineering interviews?", ["CSS and page layout", "*C++ and systems depth", "Product sense and metrics", "Marketing"], "Plus algorithms."),
     ],
     sources: [
       S.article("Quadeye interview reviews", "Glassdoor", "https://www.glassdoor.com/Interview/Quadeye-Interview-Questions-E1911352.htm"),
@@ -220,8 +220,8 @@ A racing team asks you to design the pit stop: every millisecond and every failu
     ],
     pitfalls: ["Non-deterministic matching logic", "Ignoring stale-data handling"],
     quiz: [
-      Q("A matching engine recovers after a crash by…", ["Guessing", "*Replaying its sequenced input journal deterministically", "Asking users to resend", "Restarting empty"], "Determinism makes replay safe."),
-      Q("What should a pricing engine do when market data goes stale?", ["Keep quoting", "*Pull or widen quotes until data is fresh", "Crash", "Double the size"], "Stale prices lose money."),
+      Q("A matching engine recovers after a crash by…", ["Asking every user to resend the orders they had open", "*Replaying its sequenced input journal deterministically", "Asking users to resend", "Restarting with empty books and matching new orders only"], "Determinism makes replay safe."),
+      Q("What should a pricing engine do when market data goes stale?", ["Keep quoting the last known price", "*Pull or widen quotes until data is fresh", "Crash", "Double the size to win back flow"], "Stale prices lose money."),
     ],
     sources: [
       S.article("Engineering interview process for experienced professionals", "Citadel Securities", "https://www.citadelsecurities.com/careers/career-perspectives/our-engineering-interview-process/"),
@@ -276,8 +276,8 @@ A trading firm asks you to build the pipes and check the pressure, not to guess 
     ],
     pitfalls: ["Synchronous cross-region calls on the trading path", "Not implementing basics from scratch"],
     quiz: [
-      Q("For order entry to an exchange you'd use…", ["*TCP (reliable, ordered)", "UDP multicast", "Email", "HTTP polling"], "Market data uses multicast; orders need reliability."),
-      Q("Lazy deletion in a heap means…", ["*Mark items deleted and drop them when they reach the top", "Delete immediately by scanning", "Never delete", "Rebuild each time"], "Amortised O(log n)."),
+      Q("For order entry to an exchange you'd use…", ["*TCP", "UDP multicast", "Email", "HTTP polling"], "TCP (reliable, ordered). Market data uses multicast; orders need reliability."),
+      Q("Lazy deletion in a heap means…", ["*Mark items deleted and drop them when they reach the top", "Search the whole heap for the item and remove it straight away", "Never delete", "Rebuild the heap from scratch after every single deletion"], "Amortised O(log n)."),
     ],
     sources: [
       S.article("Optiver new grad software engineer interview questions", "Glassdoor", "https://www.glassdoor.co.in/Interview/Optiver-New-Grad-Software-Engineer-Interview-Questions-EI_IE243355.0,7_KO8,34.htm"),
@@ -329,8 +329,8 @@ Specifics are scarce by design. Jane Street's own pages ("Preparing for a softwa
     ],
     pitfalls: ["Over-engineering part 1", "Silent coding"],
     quiz: [
-      Q("Which language should you use at Jane Street?", ["Only OCaml", "*The one you know best", "Only Python", "Only C++"], "They say so on their prep page."),
-      Q("Jane Street coding problems typically…", ["Are trick puzzles", "*Grow step by step in collaboration with the interviewer", "Are take-homes", "Are multiple choice"], "Structure early code for later parts."),
+      Q("Which language should you use at Jane Street?", ["Only OCaml, their main language", "*The one you know best", "Only Python", "Only C++"], "They say so on their prep page."),
+      Q("Jane Street coding problems typically…", ["Are trick puzzles that hinge on spotting one clever idea", "*Grow step by step in collaboration with the interviewer", "Are take-homes", "Are multiple-choice questions on language details"], "Structure early code for later parts."),
     ],
     sources: [
       S.article("Preparing for a software engineering interview", "Jane Street", "https://www.janestreet.com/preparing-for-a-software-engineering-interview/"),
@@ -382,8 +382,8 @@ HRT's 2025 "Engineering and interviewing at HRT" post is the most current first-
     ],
     pitfalls: ["No timed algorithm practice", "Vague performance stories"],
     quiz: [
-      Q("HRT's algorithm rounds are closest to…", ["*Competitive programming problems", "SQL tests", "Product cases", "Trivia"], "Timed and tricky."),
-      Q("What should a performance story include?", ["Only the fix", "*Measurements before and after, hypothesis and trade-offs", "Feelings", "Tool names only"], "Numbers make it credible."),
+      Q("HRT's algorithm rounds are closest to…", ["*Competitive programming problems", "SQL tests on large joined tables", "Product cases with estimation", "Trivia"], "Timed and tricky."),
+      Q("What should a performance story include?", ["The fix alone, described in as much technical detail as possible", "*Measurements before and after, hypothesis and trade-offs", "Feelings", "The names of the profiling tools you used and why you like them"], "Numbers make it credible."),
     ],
     sources: [
       S.article("Engineering and interviewing at HRT (2025)", "Hudson River Trading", "https://www.hudsonrivertrading.com/hrtbeat/engineering-and-interviewing-at-hrt/"),
@@ -439,8 +439,8 @@ A research lab's test that checks your coding, your building, and whether you kn
     ],
     pitfalls: ["Ignoring cancel–fill races", "Weak ML basics for ML roles"],
     quiz: [
-      Q("Which design was reported at Two Sigma?", ["*An order management trading system", "A photo app", "A social feed", "A chess engine"], "Trading infrastructure."),
-      Q("High variance in a model means…", ["*It fits noise and generalises poorly", "It's too simple", "It's perfect", "It ignores data"], "Regularise or get more data."),
+      Q("Which design was reported at Two Sigma?", ["*An order management trading system", "A photo-sharing app for mobile phones", "A social feed", "A chess engine"], "Trading infrastructure."),
+      Q("High variance in a model means…", ["*It fits noise and generalises poorly", "It's too simple to capture the real pattern", "It scores the same on training and new data", "It ignores data"], "Regularise or get more data."),
     ],
     sources: [
       S.article("Interviewing for software engineering", "Two Sigma", "https://www.twosigma.com/careers/interviewing-at-two-sigma/interviewing-for-software-engineering/"),
@@ -494,7 +494,7 @@ No dated 2025–26 candidate accounts with named questions surfaced for these fi
     ],
     pitfalls: ["Treating no data as no preparation"],
     quiz: [
-      Q("For firms with no public question data, you should…", ["Skip preparation", "*Prepare like similar firms and ask the recruiter for the round list", "Only do behavioural", "Guess"], "General trading-firm preparation works."),
+      Q("For firms with no public question data, you should…", ["Skip specific preparation, since nothing useful can be known in advance", "*Prepare like similar firms and ask the recruiter for the round list", "Prepare behavioural stories only and hope coding is light", "Guess"], "General trading-firm preparation works."),
       Q("Low-latency trading roles usually want…", ["*C++", "PHP", "Excel macros", "No coding"], "Research platforms may use Python."),
     ],
     sources: [

@@ -771,8 +771,8 @@ BFS generalises to 0-1 BFS (deque), Dijkstra (heap) and A* (heap with a heuristi
 `,
     pitfalls: ["Marking visited on pop", "Using BFS on weighted graphs", "list.pop(0) in Python (use deque)", "Running a BFS per source instead of multi-source"],
     quiz: [
-      Q("Rotting Oranges: start the BFS from…", ["one rotten orange", "*all rotten oranges at once", "each fresh orange", "the top-left cell"], "Multi-source BFS gives the simultaneous spread."),
-      Q("BFS finds shortest paths when…", ["weights are positive", "*all edges have the same weight", "the graph is a DAG", "always"], "Otherwise use Dijkstra or 0-1 BFS."),
+      Q("Rotting Oranges: start the BFS from…", ["one rotten orange, then the next one", "*all rotten oranges at once", "each fresh orange, one at a time", "the top-left cell"], "Multi-source BFS gives the simultaneous spread."),
+      Q("BFS finds shortest paths when…", ["all of the weights are positive", "*all edges have the same weight", "the graph has no directed cycles", "always"], "Otherwise use Dijkstra or 0-1 BFS."),
     ],
     sources: [S.book("Algorithms, 4th ed. §4.1 (breadth-first search)", "Sedgewick & Wayne", "https://algs4.cs.princeton.edu/41graph/"), S.article("Breadth-first search", "cp-algorithms", "https://cp-algorithms.com/graph/breadth-first-search.html"), S.book("Introduction to Algorithms (CLRS), ch. 20.2: Breadth-first search", "Cormen, Leiserson, Rivest, Stein", "https://mitpressbookstore.mit.edu/book/9780262046305")],
     problems: [127, 126, 752, 433, 994, 542, 286, 1091, 133],
@@ -1022,7 +1022,7 @@ Topological sort fails exactly when a cycle exists; SCCs group the vertices of a
 ? Unsafe vertex memo in LC 802? :: Leave it grey so later searches also fail on it.
 `,
     pitfalls: ["Undirected logic on directed graphs", "Forgetting the parent exception in undirected DFS", "Recursion depth on large dependency graphs"],
-    quiz: [Q("Kahn's algorithm processes 8 of 10 vertices. Conclusion?", ["The graph is a DAG", "*There is a cycle among the remaining vertices (or they depend on one)", "Two components", "The order is unique"], "Vertices on a cycle never reach in-degree 0.")],
+    quiz: [Q("Kahn's algorithm processes 8 of 10 vertices. Conclusion?", ["The graph is a DAG, and the last 2 vertices have no edges at all", "*There is a cycle among the remaining vertices (or they depend on one)", "The graph has two separate components, of 8 and 2 vertices", "The order is unique"], "Vertices on a cycle never reach in-degree 0.")],
     sources: [S.book("Algorithms, 4th ed. §4.2 Directed Graphs (cycle detection)", "Sedgewick & Wayne", "https://algs4.cs.princeton.edu/42digraph/"), S.article("Finding a negative cycle", "cp-algorithms", "https://cp-algorithms.com/graph/finding-negative-cycle-in-graph.html"), S.article("Checking a graph for acyclicity and finding a cycle", "cp-algorithms", "https://cp-algorithms.com/graph/finding-cycle.html")],
     problems: [207, 684, 685, 802, 2360, 261],
   },
@@ -1126,7 +1126,7 @@ Grids are the most common implicit graph. When the state needs more than the cel
 ? Regions Cut By Slashes? :: Four triangles per cell + union-find.
 `,
     pitfalls: ["Recursive DFS on 10⁶-cell regions", "Bounds checked after indexing", "One BFS per source"],
-    quiz: [Q("Distance from every cell to the nearest 0 in a 1000 × 1000 grid:", ["BFS from each cell", "*One multi-source BFS from all zeros", "Floyd–Warshall", "DFS"], "O(R·C) total.")],
+    quiz: [Q("Distance from every cell to the nearest 0 in a 1000 × 1000 grid:", ["One separate BFS from each of the cells", "*One multi-source BFS from all zeros", "Floyd–Warshall over all pairs of cells", "DFS"], "O(R·C) total.")],
     sources: [S.article("Flood fill", "Wikipedia", "https://en.wikipedia.org/wiki/Flood_fill"), S.article("Flood fill (graph traversal on grids)", "USACO Guide", "https://usaco.guide/silver/flood-fill")],
     problems: [200, 695, 733, 1254, 130, 694, 827, 542, 994, 1162, 286, 417],
   },
@@ -1843,7 +1843,7 @@ Kruskal's MST, cycle detection in undirected graphs, offline queries, weighted/p
 ? Dictionary DSU? :: parent.setdefault(x, x) inside find for sparse keys.
 `,
     pitfalls: ["Comparing x and y instead of find(x) and find(y)", "Recursive find on deep chains before compression", "Forgetting to update size at the new root"],
-    quiz: [Q("union returns False when…", ["sizes are equal", "*both elements already share a root", "the graph is a tree", "rank is zero"], "That is how cycles are detected.")],
+    quiz: [Q("union returns False when…", ["both sets have the same size", "*both elements already share a root", "the graph is already a tree", "rank is zero"], "That is how cycles are detected.")],
     template: `struct DSU {
   vector<int> p, sz; int comps;
   DSU(int n): p(n), sz(n, 1), comps(n) { iota(p.begin(), p.end(), 0); }
@@ -2032,7 +2032,7 @@ Parity DSU generalises the bipartite test; offset DSU handles difference constra
 ? Inverting a ratio link when attaching the other way? :: Use 1/k (or −d for differences).
 `,
     pitfalls: ["Updating weights in the wrong order during compression", "Division by zero / unknown variables in queries"],
-    quiz: [Q("Parity DSU: u and v share a root with parities 1 and 1. Adding edge u–v…", ["is fine", "*creates an odd cycle (not bipartite)", "creates an even cycle", "merges two components"], "Same parity means same side.")],
+    quiz: [Q("Parity DSU: u and v share a root with parities 1 and 1. Adding edge u–v…", ["is fine", "*creates an odd cycle", "creates an even cycle", "merges two components"], "Creates an odd cycle (not bipartite). Same parity means same side.")],
     sources: [S.article("Disjoint-set data structure", "Wikipedia", "https://en.wikipedia.org/wiki/Disjoint-set_data_structure"), S.article("Disjoint set union: supporting the parity / distance to the representative", "cp-algorithms", "https://cp-algorithms.com/data_structures/disjoint_set_union.html#support-the-parity-of-the-path-length-checking-bipartiteness-online")],
     problems: [399, 785, 886],
   },
@@ -2117,7 +2117,7 @@ Kruskal is the canonical sort-and-sweep. Minimax paths connect to Dijkstra with 
 ? Kruskal reconstruction tree minimax query? :: Value at LCA(u, v).
 `,
     pitfalls: ["Losing original query order (store indices)", "Path compression in a rollback DSU (breaks undo)"],
-    quiz: [Q("Queries 'connected using edges with weight < L' are answered offline by…", ["Dijkstra per query", "*sorting edges and queries, sweeping with DSU", "Floyd–Warshall", "BFS per query"], "Kruskal-style sweep.")],
+    quiz: [Q("Queries 'connected using edges with weight < L' are answered offline by…", ["running Dijkstra once per query, without the heavy edges", "*sorting edges and queries, sweeping with DSU", "computing all pairs once with Floyd–Warshall", "BFS per query"], "Kruskal-style sweep.")],
     sources: [S.article("Deleting from a data structure in O(T(n) log n) (offline dynamic connectivity)", "cp-algorithms", "https://cp-algorithms.com/data_structures/deleting_in_log_n.html"), S.article("Disjoint set union", "cp-algorithms", "https://cp-algorithms.com/data_structures/disjoint_set_union.html")],
     problems: [1697, 2421, 803, 1724],
   },
@@ -2330,7 +2330,7 @@ So the deque behaves exactly like Dijkstra's heap restricted to two keys, and th
 ? Weights 1 and 2? :: Split 2-edges with a dummy vertex and BFS, or Dial with 3 buckets.
 `,
     pitfalls: ["Using a plain queue (wrong with 0-edges)", "Using Dijkstra's heap (works but O(E log V))"],
-    quiz: [Q("Minimum reversals to connect 1 to n in a directed graph: model?", ["BFS on original edges", "*0-1 BFS with reversed edges costing 1", "Dijkstra with all weights 1", "Topological sort"], "Original direction is free, reversing costs one.")],
+    quiz: [Q("Minimum reversals to connect 1 to n in a directed graph: model?", ["BFS on the original edges, counting the dead ends", "*0-1 BFS with reversed edges costing 1", "Dijkstra where every edge has a weight of 1", "Topological sort"], "Original direction is free, reversing costs one.")],
     sources: [S.article("0-1 BFS", "cp-algorithms", "https://cp-algorithms.com/graph/01_bfs.html"), S.article("Dial's algorithm (bucket queue)", "Wikipedia", "https://en.wikipedia.org/wiki/Bucket_queue")],
     problems: [1368, 2290, 1466],
   },
@@ -2436,7 +2436,7 @@ Dijkstra is faster when weights are non-negative; Floyd–Warshall handles all p
 ? SPFA worst case? :: Still O(V·E).
 `,
     pitfalls: ["In-place relaxation for the K-stops limit", "Overflow when adding to infinity (check dist[u] != inf first)", "Calling Bellman–Ford on undirected graphs with negative edges"],
-    quiz: [Q("Bellman–Ford on V = 5 still updates in round 5. Conclusion?", ["Normal", "*A negative cycle is reachable", "Graph disconnected", "Needs 10 rounds"], "Distances are final after V − 1 rounds otherwise.")],
+    quiz: [Q("Bellman–Ford on V = 5 still updates in round 5. Conclusion?", ["Nothing special: it only ends after 2V rounds", "*A negative cycle is reachable", "Graph disconnected", "Needs 10 rounds"], "Distances are final after V − 1 rounds otherwise.")],
     sources: [S.article("Bellman–Ford algorithm", "cp-algorithms", "https://cp-algorithms.com/graph/bellman_ford.html"), S.article("Finding a negative cycle in the graph", "cp-algorithms", "https://cp-algorithms.com/graph/finding-negative-cycle-in-graph.html"), S.book("Algorithms, chapter 8: Shortest Paths (§8.7 Bellman–Ford)", "Jeff Erickson", "https://jeffe.cs.illinois.edu/teaching/algorithms/book/08-sssp.pdf")],
     problems: [787, 743, 1334],
   },

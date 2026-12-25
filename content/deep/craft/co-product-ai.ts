@@ -88,7 +88,7 @@ Optimising before the code works; skimming multi-part prompts; picking an API en
     ],
     pitfalls: ["Drilling only puzzles for a work-like loop", "Coding before reading the API docs", "Using AI outside the AI-enabled round", "A vague \"why Stripe\""],
     quiz: [
-      Q("What does Stripe's Bug Squash round reward most?", ["Typing speed", "*Hypothesis-driven debugging and a clear diagnosis", "Big-O analysis", "Memorised algorithms"], "A clear diagnosis can count for more than a finished fix."),
+      Q("What does Stripe's Bug Squash round reward most?", ["Typing the fix quickly, before the interviewer can hint", "*Hypothesis-driven debugging and a clear diagnosis", "Working out the Big-O of the code that contains the bug", "Memorised algorithms"], "A clear diagnosis can count for more than a finished fix."),
       Q("Which Stripe title doesn't exist?", ["Software Engineer", "Staff Software Engineer", "*Senior Software Engineer", "Principal"], "L1–L3 are all \"Software Engineer\"."),
     ],
     sources: [
@@ -178,7 +178,7 @@ A Bengaluru senior loop (June 2025): five rounds: two system design (single-box 
     pitfalls: ["Skipping System Programming prep", "Internal jargon in the Cross-Functional round", "Leaving references until the last minute"],
     quiz: [
       Q("Which Databricks round do candidates from Google-style loops most often under-prepare?", ["Coding", "*System Programming", "Recruiter screen", "Behavioural"], "It tests concurrency and I/O design in pseudocode."),
-      Q("What happens after the Databricks panel and committee?", ["Offer immediately", "*References, weighted heavily", "A take-home", "Another panel"], "The committee can still reject after references."),
+      Q("What happens after the Databricks panel and committee?", ["The offer, on the very same day", "*References, weighted heavily", "A take-home", "Another panel with new interviewers"], "The committee can still reject after references."),
     ],
     sources: [
       S.article("Engineering interview prep (PDF, April 2025)", "Databricks", "https://www.databricks.com/sites/default/files/2025-04/engineering-careers-site-interview-prep-april-2025-002.pdf"),
@@ -260,8 +260,8 @@ Pseudocode; writing a lot before running anything; no DP practice; nitpicking st
     ],
     pitfalls: ["Pseudocode or untested code", "Missing security bugs in code review", "Weak DP", "Treating values rounds as small talk"],
     quiz: [
-      Q("What should come first in your Airbnb code-review comments?", ["Style nits", "*Merge-blocking issues like security bugs", "Praise", "Formatting"], "Separate blockers from follow-ups."),
-      Q("Who often runs Airbnb's core-values interviews?", ["The CEO", "*People from outside the hiring team", "Recruiters only", "An AI"], "And they can veto."),
+      Q("What should come first in your Airbnb code-review comments?", ["Style nits such as naming and line length", "*Merge-blocking issues like security bugs", "Praise for the parts that are well written", "Formatting"], "Separate blockers from follow-ups."),
+      Q("Who often runs Airbnb's core-values interviews?", ["The CEO, for every candidate", "*People from outside the hiring team", "Recruiters only, in a short call", "An AI"], "And they can veto."),
     ],
     sources: [
       S.article("New Bengaluru tech hub (2022)", "Airbnb Newsroom", "https://news.airbnb.com/en-in/new-bengaluru-tech-hub-to-be-part-of-airbnbs-ongoing-investment-in-india%EF%BF%BC"),
@@ -342,8 +342,8 @@ Coinbase built an India tech hub in **Bengaluru and Hyderabad** in 2022–23 des
     ],
     pitfalls: ["Practising only unaided LeetCode for an AI-graded loop", "Accepting AI output without verifying it", "Pasting secrets or private data into an assistant", "No mission answer"],
     quiz: [
-      Q("What does Coinbase's AI Fluency rubric include?", ["Typing speed", "*Knowing when AI fits and its limits, including privacy and security", "Using the most expensive model", "Never using AI"], "Usage, application and understanding limits."),
-      Q("Since January 2026, Coinbase backend interviews use…", ["Puzzles", "*Debugging, code review and rollback scenarios in existing repositories", "Whiteboard trivia", "Only take-homes"], "Phase 2 of its rebuild."),
+      Q("What does Coinbase's AI Fluency rubric include?", ["Producing working code with as few prompts and as little checking as you can", "*Knowing when AI fits and its limits, including privacy and security", "Always picking the largest and most expensive model for every single task", "Never using AI"], "Usage, application and understanding limits."),
+      Q("Since January 2026, Coinbase backend interviews use…", ["Logic puzzles solved aloud with two interviewers and no computer", "*Debugging, code review and rollback scenarios in existing repositories", "Whiteboard trivia", "Only take-homes, which are then discussed in a short call"], "Phase 2 of its rebuild."),
     ],
     sources: [
       S.article("Interviewing engineers in the AI era (summary of Coinbase's blog)", "Coinbase, via summary", "https://scrapbox.io/ohbarye/Interviewing_Engineers_in_the_AI_Era:_Lessons_from_a_Year_of_Rebuilding"),
@@ -429,8 +429,8 @@ Weak C++ for engine roles; dismissing the database domain; **hand-waving on cost
     ],
     pitfalls: ["Ignoring compute cost in designs", "Weak C++ for engine roles", "Assuming India roles are core-engine roles"],
     quiz: [
-      Q("What does columnar storage help most with?", ["Single-row updates", "*Analytic queries that read a few columns of many rows", "Network latency", "Authentication"], "Queries read only needed columns, and columns compress well."),
-      Q("Has Snowflake confirmed an India R&D centre (as of late 2026)?", ["Yes, in Pune", "*No; it was \"actively considered\"", "Yes, in Hyderabad", "It closed it"], "Pune is a centre of excellence; Bengaluru an office."),
+      Q("What does columnar storage help most with?", ["Single-row updates that must finish within a few milliseconds", "*Analytic queries that read a few columns of many rows", "Reading every column of one row by its primary key", "Authentication"], "Queries read only needed columns, and columns compress well."),
+      Q("Has Snowflake confirmed an India R&D centre (as of late 2026)?", ["Yes, in Pune", "*No", "Yes, in Hyderabad", "It closed it"], "No; it was \"actively considered\". Pune is a centre of excellence; Bengaluru an office."),
     ],
     sources: [
       S.article("Snowflake interview guide", "techinterview.org", "https://www.techinterview.org/companies/snowflake/"),
@@ -504,8 +504,8 @@ Write each in your interview language with a small test that runs many threads. 
     ],
     pitfalls: ["Using if instead of while around waits", "Forgetting shutdown and rejection in a thread pool", "Ignoring writer starvation"],
     quiz: [
-      Q("Which is a reported Rubrik system-coding prompt?", ["A login page", "*A reader-writer lock", "A CSS layout", "A SQL report"], "Along with a bounded queue and a thread pool."),
-      Q("In a bounded blocking queue, what should a producer do when the queue is full?", ["Drop the item silently", "*Wait on a \"not full\" condition in a while-loop", "Spin forever", "Throw away the oldest item"], "And consumers signal \"not full\" after taking an item."),
+      Q("Which is a reported Rubrik system-coding prompt?", ["A login page with a captcha", "*A reader-writer lock", "A CSS layout", "A SQL report"], "Along with a bounded queue and a thread pool."),
+      Q("In a bounded blocking queue, what should a producer do when the queue is full?", ["Drop the item silently and return as if it had been stored", "*Wait on a \"not full\" condition in a while-loop", "Spin forever", "Throw away the oldest item to make room for the new one"], "And consumers signal \"not full\" after taking an item."),
     ],
     sources: [
       S.article("Rubrik software development engineer interview reviews (2026)", "Glassdoor", "https://www.glassdoor.ca/Interview/Rubrik-Software-Development-Engineer-Interview-Questions-EI_IE955861.0,6_KO7,36.htm"),
@@ -582,8 +582,8 @@ The only frontier lab with genuine **research-engineer** hiring in India rather 
     ],
     pitfalls: ["Reading a leaderboard median as your expected pay", "Skipping OOP prep for Rippling", "Assuming every DeepMind team allows AI in interviews"],
     quiz: [
-      Q("What most explains a company's high rank on a self-reported pay leaderboard?", ["Always higher pay at every level", "*Often the mix of levels that report, and small samples", "Government data", "Its stock price only"], "Compare at your level."),
-      Q("Rippling's L6 Bengaluru loop was described as…", ["Optional rounds", "*DSA and HM rounds eliminatory, extremely selective", "No coding", "A take-home only"], "Treat every round as final."),
+      Q("What most explains a company's high rank on a self-reported pay leaderboard?", ["Always that it pays more at every level than the companies below", "*Often the mix of levels that report, and small samples", "Government salary data that is updated every year", "Its stock price only"], "Compare at your level."),
+      Q("Rippling's L6 Bengaluru loop was described as…", ["Mostly optional rounds, chosen by the candidate in advance", "*DSA and HM rounds eliminatory, extremely selective", "No coding", "A take-home followed by one friendly chat with the CEO"], "Treat every round as final."),
     ],
     sources: [
       S.tool("India software engineer pay leaderboard", "levels.fyi", "https://www.levels.fyi/leaderboard/Software-Engineer/All-Levels/country/India/"),
@@ -672,7 +672,7 @@ OpenAI announced its first India office in **New Delhi in August 2025** (TechCru
     ],
     pitfalls: ["Assuming AI is allowed (or banned) everywhere: ask per round", "A project presentation without specifics or scale", "Designing scoped-out parts of the system", "A generic \"why OpenAI\""],
     quiz: [
-      Q("What does OpenAI's official guide say about AI tools in interviews?", ["Always banned", "Always allowed", "*Expectations vary by interview; the recruiter explains", "Not mentioned"], "Ask for each round."),
+      Q("What does OpenAI's official guide say about AI tools in interviews?", ["Always banned, in every round and for every role", "Always allowed, as long as you share your screen", "*Expectations vary by interview; the recruiter explains", "Not mentioned"], "Ask for each round."),
       Q("When does team matching happen at OpenAI (reported)?", ["Before the loop", "*After the offer", "Never", "During the screen"], "Level is also assigned after the loop."),
     ],
     sources: [
@@ -772,7 +772,7 @@ A Pragmatic Engineer survey found **81%** of big-tech interviewers suspected AI 
     ],
     pitfalls: ["Treating the culture round as small talk", "Uncritical enthusiasm or blanket criticism of AI", "Using AI in an interview without written permission", "Moving to the next tier without submitting working code"],
     quiz: [
-      Q("Anthropic's policy on AI during live interviews is…", ["Allowed for boilerplate", "*Not allowed unless Anthropic states otherwise", "Required", "Allowed only for Claude"], "Candidates should expect no AI assistance."),
+      Q("Anthropic's policy on AI during live interviews is…", ["Allowed for boilerplate, as long as you mention it", "*Not allowed unless Anthropic states otherwise", "Required", "Allowed only if the assistant you use is Claude"], "Candidates should expect no AI assistance."),
       Q("Which culture-round stance does Anthropic flag as a red flag?", ["A nuanced view with trade-offs", "*Blanket criticism of AI", "Asking clarifying questions", "Admitting uncertainty"], "Both uncritical enthusiasm and blanket criticism are red flags."),
     ],
     sources: [

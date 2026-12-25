@@ -1,19 +1,19 @@
+import { mix } from "./options.ts";
 import type { Drill, DrillKind } from "./types";
 
 /* ---------- authoring helpers (content/drills/*.ts) ---------- */
-const star = (xs: string[]) => ({ i: xs.findIndex((x) => x.startsWith("*")), xs: xs.map((x) => x.replace(/^\*/, "")) });
 /** True or false. */
 export const tf = (s: string, t: boolean, why: string): Drill => ({ kind: "tf", s, t, why });
-/** Quick pick: mark the right option with a leading "*". */
-export const pick = (q: string, options: string[], why: string): Drill => { const { i, xs } = star(options); return { kind: "pick", q, options: xs, answer: i, why }; };
+/** Quick pick: mark the right option with a leading "*". Options are shown in a fixed mixed order (`mix`). */
+export const pick = (q: string, options: string[], why: string): Drill => ({ kind: "pick", q, ...mix(q, options), why });
 /** Steps in the correct order; the player sees them shuffled. */
 export const order = (q: string, steps: string[], why?: string): Drill => ({ kind: "order", q, steps, why });
 /** 3–5 pairs; the right column is shuffled. */
 export const match = (q: string, pairs: [string, string][], why?: string): Drill => ({ kind: "match", q, pairs, why });
 /** Odd one out: mark the odd item with a leading "*". */
-export const odd = (q: string, items: string[], why: string): Drill => { const { i, xs } = star(items); return { kind: "odd", q, items: xs, odd: i, why }; };
+export const odd = (q: string, items: string[], why: string): Drill => { const m = mix(q, items); return { kind: "odd", q, items: m.options, odd: m.answer, why }; };
 /** Sentence with one ___ gap; mark the right filler with "*". */
-export const blank = (text: string, options: string[], why: string): Drill => { const { i, xs } = star(options); return { kind: "blank", text, options: xs, answer: i, why }; };
+export const blank = (text: string, options: string[], why: string): Drill => ({ kind: "blank", text, ...mix(text, options), why });
 /** Spot the bug: code as a template string, `line` is 1-based. */
 export const bug = (q: string, code: string, line: number, why: string): Drill => ({ kind: "bug", q, code: code.replace(/^\n/, "").replace(/\n\s*$/, "").split("\n"), line: line - 1, why });
 /** Estimate on a slider. `tol` is a fraction (0.25 = within 25%) when `log`, otherwise an absolute distance. */

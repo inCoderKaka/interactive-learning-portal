@@ -120,7 +120,7 @@ Lead with shipped models and measured outcomes (online metrics, latency, cost), 
     pitfalls: ["Listing duties instead of measured results", "Multi-page resumes at mid level", "Keyword stuffing for imaginary software filters", "Photo, date of birth or CTC on a product-company resume", "Dates that don't match provident-fund records", "Relying only on online applications with a low-brand resume"],
     quiz: [
       Q("In Enhancv's 2025 recruiter interviews, how many said their ATS auto-rejects resumes for formatting or content?", ["Most of them", "About half", "*Very few (2 of 25)", "All of them"], "Knockout questions and volume do most of the filtering."),
-      Q("Which bullet follows Google's X-Y-Z formula?", ["\"Responsible for the payments team\"", "*\"Cut payment failures 38% by adding idempotent retries\"", "\"Java, Kafka, Kubernetes\"", "\"Hard-working team player\""], "Achievement (X), measure (Y), method (Z)."),
+      Q("Which bullet follows Google's X-Y-Z formula?", ["\"Responsible for the payments team and all of its services\"", "*\"Cut payment failures 38% by adding idempotent retries\"", "\"Java, Kafka, Kubernetes\"", "\"Hard-working team player with a passion for payments\""], "Achievement (X), measure (Y), method (Z)."),
       Q("In interviewing.io's study, recruiters spent a median of about how long per resume?", ["3 minutes", "*31 seconds", "6 minutes", "2 seconds"], "Write for a 30-second skim."),
     ],
     sources: [
@@ -245,9 +245,9 @@ A referral gets you **read**, not hired. After the referral, the bar is the same
     ],
     pitfalls: ["Asking strangers for referrals en masse", "Sending a referrer only \"please refer me\" with no job link or blurb", "Asking someone who can't vouch for your work", "Long, generic outreach messages", "Treating a referral as a guarantee"],
     quiz: [
-      Q("In Ashby's data, referred applicants were interviewed about how often compared with inbound applicants?", ["About the same", "Twice as often", "*About 13 times as often (40% vs 3%)", "Less often"], "Referrals are a tiny share of applications but convert far better."),
+      Q("In Ashby's data, referred applicants were interviewed about how often compared with inbound applicants?", ["About the same: 4% of referrals against 3%", "About twice as often (6% vs 3%)", "*About 13 times as often (40% vs 3%)", "Less often"], "Referrals are a tiny share of applications but convert far better."),
       Q("Which channel ranked among the least effective in interviewing.io's survey?", ["Warm referrals", "*Cold referrals from strangers", "In-house recruiters contacting you", "Applying online"], "Often logged as mere leads."),
-      Q("The best thing to include in a referral request is…", ["A long cover letter", "*The exact job link, a one-page resume and a short blurb they can paste", "Your salary expectations", "A list of every job at the company"], "Make the referral easy and specific."),
+      Q("The best thing to include in a referral request is…", ["A long cover letter about your career and why you admire the company", "*The exact job link, a one-page resume and a short blurb they can paste", "Your salary expectations", "A list of every open job at the company that might suit you"], "Make the referral easy and specific."),
     ],
     sources: [
       S.article("Talent Trends Report: referrals (2025)", "Ashby", "https://www.ashbyhq.com/talent-trends-report/reports/referrals"),
@@ -358,9 +358,9 @@ Never invent offers.
     ],
     pitfalls: ["Naming a specific expected number before the level is known", "Anchoring expectations as a percentage hike on current CTC", "Being vague about notice period and buyout", "Naming or inventing other offers", "Not asking about rounds, level, decision process and AI rules"],
     quiz: [
-      Q("The recruiter call mainly sets…", ["Your final offer", "*The level, the timeline and the pay anchor", "Your coding score", "The team you'll join"], "All three are hard to change later."),
-      Q("Best way to answer \"expected CTC?\" in a first call, when you don't yet know the level?", ["Name your current CTC plus 30%", "*Defer until the level is clear, then anchor on market data for that level", "Refuse to answer anything", "Say \"whatever you think is fair\""], "Early specific numbers reveal your floor."),
-      Q("\"Which other companies are you interviewing with?\" A good answer…", ["Names every company and the stage", "Invents an offer to create urgency", "*Says you're in a few processes at a similar stage and asks their timeline", "Says none"], "Honest, specific about timing, no names, no bluffing."),
+      Q("The recruiter call mainly sets…", ["Your final offer and joining date", "*The level, the timeline and the pay anchor", "The team you'll join and its manager", "The exact team that you'll join"], "All three are hard to change later."),
+      Q("Best way to answer \"expected CTC?\" in a first call, when you don't yet know the level?", ["Name your current CTC plus 30%", "*Defer until the level is clear", "Refuse to answer anything", "Say \"whatever you think is fair\""], "Defer until the level is clear, then anchor on market data for that level. Early specific numbers reveal your floor."),
+      Q("\"Which other companies are you interviewing with?\" A good answer…", ["Names every company, the stage you have reached and the pay on offer", "Invents an offer with a deadline, to create some urgency on their side", "*Says you're in a few processes at a similar stage and asks their timeline", "Says none"], "Honest, specific about timing, no names, no bluffing."),
     ],
     sources: [
       S.article("Don't sabotage your salary negotiation before it even starts", "Aline Lerner, interviewing.io", "https://interviewing.io/blog/sabotage-salary-negotiation-before-even-start"),
@@ -608,9 +608,9 @@ Parallel processes are tiring. Protect sleep, avoid more than one onsite in two 
     ],
     pitfalls: ["Interviewing with your dream company first", "Letting fast processes finish before slow ones start", "Asking for vague or repeated extensions", "Inventing competing offers", "Resigning before a written offer and buyout agreement", "Too many onsites in too few days"],
     quiz: [
-      Q("Which company should usually start first in a parallel search?", ["The fastest-moving startup", "*The slowest process (for example one with a hiring committee) and lower-priority warm-ups", "Your dream company, alone", "It doesn't matter"], "Slow processes need a head start for offers to land together."),
-      Q("An offer arrives with a 48-hour deadline while you have two onsites next week. Best move?", ["Accept immediately", "Ignore the deadline", "*Ask once for a specific short extension and tell the other companies you have a deadline", "Invent a higher offer"], "Specific, polite extension requests are usually accepted."),
-      Q("About what share of Indian IT roles have a 90-day notice period (AIM 2022)?", ["5%", "*About one in three", "About 90%", "None"], "It's a major factor in Indian job-switch timing."),
+      Q("Which company should usually start first in a parallel search?", ["The fastest-moving startup", "*The slowest process", "Your dream company, alone", "It doesn't matter"], "The slowest process (for example one with a hiring committee) and lower-priority warm-ups. Slow processes need a head start for offers to land together."),
+      Q("An offer arrives with a 48-hour deadline while you have two onsites next week. Best move?", ["Accept straight away, then keep interviewing and withdraw later if a better one comes", "Ignore the deadline", "*Ask once for a specific short extension and tell the other companies you have a deadline", "Invent a higher offer from another company so that they give you more time and money"], "Specific, polite extension requests are usually accepted."),
+      Q("About what share of Indian IT roles have a 90-day notice period (AIM 2022)?", ["5%", "*About one in three", "Nearly all of them, about 90%", "None"], "It's a major factor in Indian job-switch timing."),
     ],
     sources: [
       S.article("How to deal with exploding offers", "Wellfound", "https://wellfound.com/blog/how-to-deal-with-exploding-offers"),

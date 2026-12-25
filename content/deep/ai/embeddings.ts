@@ -110,9 +110,9 @@ The trick generalises to any sequences or co-occurrences:
     pitfalls: ["Representing categories as one-hot vectors when there are millions of them", "Over-trusting analogy demos", "Ignoring social bias baked into text embeddings", "Forgetting cold start for items without training data", "Comparing embeddings from two separately trained models (their spaces aren't aligned)"],
     quiz: [
       Q("What does skip-gram predict?", ["The next sentence", "The centre word from its context", "*The context words from the centre word", "The part of speech"], "CBOW is the reverse."),
-      Q("Negative sampling replaces the full softmax with?", ["A hierarchical clustering", "*Binary classification of the real pair against a few random pairs", "A ranking loss over all words", "Exact matrix factorisation"], "k random \"noise\" words act as negatives."),
+      Q("Negative sampling replaces the full softmax with?", ["A tree of words, so that only the branches on the way down are scored", "*Binary classification of the real pair against a few random pairs", "A ranking loss that compares the pair with all other words", "Exact matrix factorisation"], "k random \"noise\" words act as negatives."),
       Q("Which handles a word never seen in training?", ["word2vec", "GloVe", "*fastText", "One-hot"], "It builds vectors from character n-grams."),
-      Q("Item2vec learns product embeddings from?", ["Product images", "*Sequences of items in user sessions, treated like sentences", "Prices only", "Manual labels"], "Co-occurrence in sessions plays the role of word context."),
+      Q("Item2vec learns product embeddings from?", ["The product images and the text of their titles", "*Sequences of items in user sessions, treated like sentences", "Prices and categories only, without any user data", "Manual labels"], "Co-occurrence in sessions plays the role of word context."),
     ],
     sources: [
       S.paper("Distributed Representations of Words and Phrases and their Compositionality", "Mikolov et al., Google (2013)", "https://arxiv.org/abs/1310.4546"),
@@ -226,9 +226,9 @@ Off-the-shelf embeddings often miss domain vocabulary (legal clauses, internal p
     pitfalls: ["Training with tiny batches and only random negatives", "Mining \"hard negatives\" that are actually relevant (false negatives)", "Mixing embeddings from different models in one index", "Trusting leaderboard scores over your own evaluation", "Embedding whole long documents as single vectors"],
     quiz: [
       Q("In-batch InfoNCE with batch size B gives each query how many negatives?", ["1", "*B − 1", "B", "B²"], "Every other example's positive document in the batch."),
-      Q("Lowering the contrastive temperature τ does what?", ["Treats all negatives equally", "*Focuses the loss on the hardest negatives", "Removes the need for negatives", "Increases embedding dimension"], "A sharper softmax concentrates gradient on the most similar wrong items."),
+      Q("Lowering the contrastive temperature τ does what?", ["Treats all the negatives equally, however similar they are", "*Focuses the loss on the hardest negatives", "Removes the need to sample any negatives", "Increases embedding dimension"], "A sharper softmax concentrates gradient on the most similar wrong items."),
       Q("Which model reads the query and document together?", ["Bi-encoder", "*Cross-encoder", "word2vec", "BM25"], "Joint encoding allows full attention across both texts."),
-      Q("What is a false negative in contrastive training?", ["A positive pair labelled wrongly", "*A sampled \"negative\" that is actually relevant to the anchor", "A negative similarity score", "A missing embedding"], "Mined hard negatives sometimes contain unlabelled correct answers."),
+      Q("What is a false negative in contrastive training?", ["A positive pair that was given the wrong label by a human rater", "*A sampled \"negative\" that is actually relevant to the anchor", "A pair whose similarity score comes out below zero", "A missing embedding"], "Mined hard negatives sometimes contain unlabelled correct answers."),
     ],
     sources: [
       S.paper("Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks", "Reimers, Gurevych (2019)", "https://arxiv.org/abs/1908.10084"),
@@ -340,10 +340,10 @@ A common pattern: search a compressed index for the top 1,000, then **rescore** 
     ],
     pitfalls: ["Using a different similarity than the model was trained with", "Fixed similarity thresholds carried across model versions", "Mixing embeddings from two models in one index", "Compressing without measuring recall", "Treating embeddings as non-sensitive data"],
     quiz: [
-      Q("For unit-length vectors, ranking by Euclidean distance is equivalent to ranking by?", ["Manhattan distance", "*Cosine similarity (descending)", "Vector length", "Random order"], "‖a − b‖² = 2 − 2 cos θ."),
+      Q("For unit-length vectors, ranking by Euclidean distance is equivalent to ranking by?", ["Manhattan distance", "*Cosine similarity", "Vector length", "Random order"], "Cosine similarity (descending). ‖a − b‖² = 2 − 2 cos θ."),
       Q("Binary quantisation of embeddings saves roughly how much memory versus float32?", ["2×", "4×", "*32×", "1,000×"], "One bit per dimension instead of 32."),
-      Q("What must you do when switching to a new embedding model?", ["Nothing", "Normalise the old vectors", "*Re-embed the corpus and rebuild the index", "Increase the threshold"], "Vectors from different models are not comparable."),
-      Q("What is anisotropy in embedding spaces?", ["Vectors of different lengths", "*Vectors concentrated in a narrow cone, inflating similarities", "Too many dimensions", "Missing embeddings"], "Even unrelated texts look fairly similar."),
+      Q("What must you do when switching to a new embedding model?", ["Nothing, as long as both have the same dimension", "Normalise the old vectors", "*Re-embed the corpus and rebuild the index", "Raise the similarity threshold a little"], "Vectors from different models are not comparable."),
+      Q("What is anisotropy in embedding spaces?", ["Vectors of very different lengths, so dot products can't be compared", "*Vectors concentrated in a narrow cone, inflating similarities", "More dimensions than the data really needs", "Missing embeddings"], "Even unrelated texts look fairly similar."),
     ],
     sources: [
       S.paper("Matryoshka Representation Learning", "Kusupati et al. (NeurIPS 2022)", "https://arxiv.org/abs/2205.13147"),

@@ -33,9 +33,9 @@ return tails.size();`,
     viz: "lis",
     pitfalls: ["Unclear state definition (prefix 'ending at i' vs 'up to i')", "Wrong iteration order for unbounded vs 0/1 choices", "Using INT_MAX then adding 1", "Greedy coin change on arbitrary denominations", "Reconstructing the LIS from tails directly (tails is not the sequence)"],
     quiz: [
-      Q("LIS in O(n log n): tails[k] stores…", ["The LIS itself", "*The smallest possible tail of an increasing subsequence of length k+1", "The k-th element", "Prefix maxima"], "Smaller tails keep more options open; the LIS length is the final size of tails (tails itself is not a valid subsequence)."),
-      Q("Max Profit in Job Scheduling: after sorting by end time, dp[i] =", ["dp[i−1] + profit", "*max(dp[i−1], profit[i] + dp[last job ending ≤ start[i]])", "max over all j < i always", "profit[i]"], "Skip the job or take it plus the best compatible prefix found via binary search."),
-      Q("House Robber on a circle is solved by…", ["A 2D DP", "*Two linear runs: houses [0, n−2] and [1, n−1]", "Greedy", "Sorting"], "First and last cannot both be robbed."),
+      Q("LIS in O(n log n): tails[k] stores…", ["The first k+1 elements of the longest subsequence that was found up to now", "*The smallest possible tail of an increasing subsequence of length k+1", "The k-th smallest element of the array that has been read up to this point", "Prefix maxima"], "Smaller tails keep more options open; the LIS length is the final size of tails (tails itself is not a valid subsequence)."),
+      Q("Max Profit in Job Scheduling: after sorting by end time, dp[i] =", ["dp[i−1] + profit[i] if the two jobs don't overlap, else the larger of the two profits", "*max(dp[i−1], profit[i] + dp[last job ending ≤ start[i]])", "max over all j < i of dp[j] + profit[i], without looking at the start times at all", "profit[i]"], "Skip the job or take it plus the best compatible prefix found via binary search."),
+      Q("House Robber on a circle is solved by…", ["A 2D DP over the first and the last house that were robbed", "*Two linear runs: houses [0, n−2] and [1, n−1]", "Taking the larger of the sums of odd and even houses", "Sorting"], "First and last cannot both be robbed."),
     ],
   }),
   T("dsa", "dp-2d", "DP II: grids, strings & two sequences", 1, 45, "LCS, edit distance, palindromes and grid paths.", {
@@ -65,7 +65,7 @@ for (int i = 1; i <= m; ++i)
     pitfalls: ["Mixing 0-based strings with 1-based dp indices", "Base row/column for empty prefixes (edit distance: dp[i][0] = i)", "Regex '*' applies to the preceding element, not standalone", "Attempting DP on a grid with 4-direction movement"],
     quiz: [
       Q("Longest palindromic subsequence of s equals…", ["Longest palindromic substring", "*LCS(s, reverse(s))", "Edit distance to reverse", "n − 1"], "A classic reduction."),
-      Q("Edit distance base case dp[i][0] is…", ["0", "*i (delete i characters)", "1", "∞"], "Transforming a length-i prefix to the empty string takes i deletions."),
+      Q("Edit distance base case dp[i][0] is…", ["0", "*i (delete i characters)", "1 (one empty string is left)", "∞"], "Transforming a length-i prefix to the empty string takes i deletions."),
       Q("Maximal Square transition when cell is 1:", ["max of three neighbours + 1", "*1 + min(top, left, top-left)", "top + left", "1"], "The square is limited by its weakest neighbour."),
     ],
   }),
@@ -96,7 +96,7 @@ for (int i = 0; i < n; ++i)
     dp[w] = max(dp[w], dp[w - wt[i]] + val[i]);`,
     pitfalls: ["Iterating capacity upward in 0/1 knapsack (reuses items)", "Loop order mix-up between combinations and permutations", "Odd total in partition problems", "Ignoring that W may be too large for a table"],
     quiz: [
-      Q("In 1D 0/1 knapsack, why iterate capacity downward?", ["Speed", "*So dp[w − wt] still refers to the previous item row", "To avoid overflow", "No reason"], "Upward iteration would let the same item be taken repeatedly."),
+      Q("In 1D 0/1 knapsack, why iterate capacity downward?", ["For speed: the inner loop can stop as soon as it reaches the item's weight", "*So dp[w − wt] still refers to the previous item row", "To avoid an overflow when the weights are added up from the small end", "No reason"], "Upward iteration would let the same item be taken repeatedly."),
       Q("Coin Change II (number of combinations): correct loop order?", ["Amount outer, coins inner", "*Coins outer, amount inner", "Either", "Neither"], "Coins outer fixes an order of coin types, so each multiset is counted once."),
       Q("n = 40 items, weights up to 10⁹, capacity 10⁹.", ["Standard DP table", "Greedy by ratio", "*Meet in the middle", "Bitset"], "2²⁰ subsets per half, then sort + binary search / two pointers."),
     ],
@@ -123,9 +123,9 @@ for (int mask = 1; mask < (1 << n); ++mask)
       dp[mask | 1 << nxt][nxt] = min(dp[mask | 1 << nxt][nxt], dp[mask][last] + d[last][nxt]);`,
     pitfalls: ["Interval DP choosing the first operation instead of the last", "Game DP storing absolute scores for both players instead of the difference", "Digit DP: forgetting leading zeros / the tight flag", "Memoising cyclic game states with plain DFS"],
     quiz: [
-      Q("Burst Balloons: what does k represent in dp[i][j] = max(dp[i][k] + dp[k][j] + a[i]·a[k]·a[j])?", ["First balloon burst", "*Last balloon burst in (i, j)", "The largest balloon", "The middle index"], "Choosing the last one keeps the two sides independent."),
-      Q("Stone-game DP usually stores…", ["Player 1's total", "*Score difference achievable by the player to move", "Number of stones left", "A boolean only"], "dp = max(gain − dp[next]) handles alternating turns uniformly."),
-      Q("Assigning n tasks to n people with minimum cost, n ≤ 20.", ["O(n!) backtracking", "*dp[mask], person index = popcount(mask): O(2ⁿ·n)", "Greedy", "Dijkstra"], "The mask of used tasks determines whose turn it is."),
+      Q("Burst Balloons: what does k represent in dp[i][j] = max(dp[i][k] + dp[k][j] + a[i]·a[k]·a[j])?", ["First balloon burst in (i, j)", "*Last balloon burst in (i, j)", "The largest balloon in (i, j)", "The middle index"], "Choosing the last one keeps the two sides independent."),
+      Q("Stone-game DP usually stores…", ["The total of player 1 for each range of stones", "*Score difference achievable by the player to move", "The number of stones that are left at the end", "A boolean only"], "dp = max(gain − dp[next]) handles alternating turns uniformly."),
+      Q("Assigning n tasks to n people with minimum cost, n ≤ 20.", ["Backtracking over all orders with pruning: O(n!) in the worst case", "*dp[mask], person index = popcount(mask): O(2ⁿ·n)", "Greedy: give each person the cheapest task that is still free", "Dijkstra"], "The mask of used tasks determines whose turn it is."),
     ],
   }),
   T("dsa", "greedy", "Greedy", 1, 35, "Local choices with a proof: exchange arguments and 'stays ahead'.", {
@@ -153,8 +153,8 @@ for (auto& v : iv) if (v[0] >= end) { ++cnt; end = v[1]; }`,
     pitfalls: ["Sorting by start when the proof needs end", "Greedy without a counter-example check (coin change!)", "Comparator that is not a strict weak ordering", "Ties handled inconsistently (touching intervals)"],
     quiz: [
       Q("Maximum number of non-overlapping intervals: sort by…", ["Start time", "*End time", "Length", "Random"], "Finishing earliest leaves the most room; exchange argument."),
-      Q("Gas Station: if total gas ≥ total cost, then…", ["There may be no solution", "*A valid start exists and one pass finds it", "Any start works", "You need O(n²)"], "When the tank goes negative at i, no start in the failed segment can work; restart at i + 1. (LeetCode also promises the answer is unique; in general several starts can tie.)"),
-      Q("Coins {1, 3, 4}, amount 6: greedy gives 4+1+1. What does this show?", ["Greedy is optimal", "*Greedy fails; DP gives 3+3", "No solution exists", "Sorting is wrong"], "A two-line counter-example beats any intuition."),
+      Q("Gas Station: if total gas ≥ total cost, then…", ["There may still be no solution, if a single gap is too large", "*A valid start exists and one pass finds it", "Any station works as a start, as the total is what counts", "You need O(n²)"], "When the tank goes negative at i, no start in the failed segment can work; restart at i + 1. (LeetCode also promises the answer is unique; in general several starts can tie.)"),
+      Q("Coins {1, 3, 4}, amount 6: greedy gives 4+1+1. What does this show?", ["Greedy is optimal", "*Greedy fails", "No solution exists", "Sorting is wrong"], "Greedy fails; DP gives 3+3. A two-line counter-example beats any intuition."),
     ],
   }),
   T("dsa", "intervals", "Intervals & sweep line", 1, 35, "Sort, merge, sweep events, and ordered maps for online booking.", {
@@ -186,7 +186,7 @@ for (auto& v : iv) {
     pitfalls: ["Closed vs half-open endpoints", "Event tie-breaking order", "Forgetting max() when extending the merged end", "Erasing from an ordered map while iterating incorrectly"],
     quiz: [
       Q("Events at the same timestamp for half-open intervals [s, e): which first?", ["Starts", "*Ends", "Order does not matter", "Sort by id"], "An interval ending at t does not overlap one starting at t."),
-      Q("My Calendar I (no double booking) with n bookings: best structure?", ["Array scan O(n) each", "*Ordered map: check neighbours in O(log n)", "Hash map", "Stack"], "Only the predecessor and successor can conflict."),
+      Q("My Calendar I (no double booking) with n bookings: best structure?", ["Array scan O(n) each", "*Ordered map", "Hash map", "Stack"], "Ordered map: check neighbours in O(log n). Only the predecessor and successor can conflict."),
     ],
   }),
   T("dsa", "bits", "Bit manipulation", 2, 25, "XOR tricks, masks as sets, and per-bit counting.", {
@@ -213,7 +213,7 @@ int pop = 0; for (unsigned y = x; y; y &= y - 1) ++pop; // popcount`,
     pitfalls: ["a & b == 0 parses as a & (b == 0)", "1 << 40 on a 32-bit int", "Right-shifting negative numbers", "Assuming Python ints wrap at 32 bits"],
     quiz: [
       Q("x & (x − 1) == 0 (x > 0) tests whether x is…", ["Odd", "*A power of two", "Zero", "Negative"], "Clearing the lowest set bit leaves nothing only if exactly one bit is set."),
-      Q("Every number appears three times except one. O(1)-space idea?", ["XOR everything", "*Count each bit modulo 3", "Sort", "Hash map"], "Bits of the unique number are the per-bit counts mod 3."),
+      Q("Every number appears three times except one. O(1)-space idea?", ["XOR all of the numbers together", "*Count each bit modulo 3", "Sort", "Hash map"], "Bits of the unique number are the per-bit counts mod 3."),
     ],
   }),
   T("dsa", "math", "Math, number theory & randomness", 2, 30, "GCD, modular arithmetic, fast power, sampling and geometry basics.", {
@@ -242,7 +242,7 @@ Be ready to **prove uniformity** by induction.
     pitfalls: ["Float slopes / equality on doubles", "Modulo of negatives", "Overflow before the mod is applied", "Biased shuffles (swapping with any index 0..n−1)", "Pow(x, n) with n = INT_MIN"],
     quiz: [
       Q("Reservoir sampling (k = 1): the i-th element replaces the current pick with probability…", ["1/2", "*1/i", "1/n", "i/n"], "Then each of the first i items is the pick with probability 1/i by induction."),
-      Q("Max Points on a Line: how should slopes be keyed?", ["double dy/dx", "*Reduced (dy/g, dx/g) with a sign convention", "atan2 value", "Strings of floats"], "Exact rational keys avoid precision errors."),
+      Q("Max Points on a Line: how should slopes be keyed?", ["The double value of dy / dx", "*The reduced pair (dy/g, dx/g)", "The angle from atan2(dy, dx)", "Strings of floats"], "Reduced (dy/g, dx/g) with a sign convention. Exact rational keys avoid precision errors."),
     ],
   }),
   T("dsa", "strings", "String algorithms", 2, 35, "KMP, rolling hash, Z-function, and palindromes: pattern matching beyond brute force.", {
@@ -270,8 +270,8 @@ Uses: strStr, shortest palindrome (\`s + '#' + reverse(s)\`), repeated substring
 }`,
     pitfalls: ["Repeated string concatenation in loops (O(n²))", "Hash collisions ignored", "Negative values in rolling hash subtraction", "Delimiter-based encoding when the delimiter can appear in data"],
     quiz: [
-      Q("Longest Duplicate Substring in O(n log n) uses…", ["KMP only", "*Binary search on length + rolling hash", "DP O(n²)", "Trie of all suffixes"], "If a duplicate of length L exists, one of length L−1 does too."),
-      Q("Encode a list of strings so any characters are allowed. Robust scheme?", ["Join with commas", "*Length prefix: len + '#' + string", "Escape nothing", "Base 10"], "A length prefix makes delimiters in data irrelevant."),
+      Q("Longest Duplicate Substring in O(n log n) uses…", ["KMP on each of the suffixes in turn", "*Binary search on length + rolling hash", "DP O(n²)", "A trie that holds all of the suffixes"], "If a duplicate of length L exists, one of length L−1 does too."),
+      Q("Encode a list of strings so any characters are allowed. Robust scheme?", ["Join with commas", "*Length prefix", "Escape nothing", "Base 10"], "Length prefix: len + '#' + string. A length prefix makes delimiters in data irrelevant."),
     ],
   }),
   T("dsa", "range-queries", "Range queries: Fenwick, segment tree, sparse table", 2, 40, "Point updates with range queries, and counting inversions-style problems.", {
@@ -300,8 +300,8 @@ Interview strategy: state the simple structure first (prefix sums, ordered map),
 };`,
     pitfalls: ["0-index vs 1-index in Fenwick", "Forgetting coordinate compression", "Lazy tags not pushed before descending", "Segment tree sized 2n instead of 4n in the recursive version"],
     quiz: [
-      Q("Count of smaller numbers after self, n = 10⁵.", ["O(n²) scan", "*Traverse right-to-left with a Fenwick tree over compressed values (or merge sort)", "Monotonic stack", "Two pointers"], "Query prefix count of values < x, then insert x."),
-      Q("Static array, 10⁶ range-minimum queries.", ["Segment tree", "*Sparse table: O(n log n) build, O(1) query", "Fenwick tree", "Prefix sums"], "Min is idempotent, so overlapping blocks are fine."),
+      Q("Count of smaller numbers after self, n = 10⁵.", ["For each element, scan the rest of the array and count: about 5·10⁹ steps in the worst case", "*Traverse right-to-left with a Fenwick tree over compressed values (or merge sort)", "A monotonic stack that pops the larger elements and counts how many of them were removed", "Two pointers"], "Query prefix count of values < x, then insert x."),
+      Q("Static array, 10⁶ range-minimum queries.", ["Segment tree", "*Sparse table", "Fenwick tree", "Prefix sums"], "Sparse table: O(n log n) build, O(1) query. Min is idempotent, so overlapping blocks are fine."),
     ],
   }),
   T("dsa", "design-ds", "Data structure design", 1, 40, "Compose hash maps, lists, heaps and trees to meet O(1)/O(log n) contracts.", {
@@ -337,8 +337,8 @@ public:
 };`,
     pitfalls: ["Updating a value without refreshing recency", "Capacity 0", "Invalidated iterators / stale map entries after eviction", "GetRandom with duplicates needs index sets"],
     quiz: [
-      Q("Why does an LRU cache need a doubly (not singly) linked list?", ["Faster iteration", "*To unlink an arbitrary node in O(1)", "Less memory", "Sorting"], "Removal needs the predecessor."),
-      Q("O(1) delete in RandomizedSet works by…", ["Shifting the array", "*Swapping the element with the last one and popping", "Marking tombstones", "Rehashing"], "Order does not matter, so fill the hole with the tail."),
+      Q("Why does an LRU cache need a doubly (not singly) linked list?", ["To go through the cache in both directions", "*To unlink an arbitrary node in O(1)", "Less memory", "To keep the keys sorted by their value"], "Removal needs the predecessor."),
+      Q("O(1) delete in RandomizedSet works by…", ["Shifting the array left by one to close the gap", "*Swapping the element with the last one and popping", "Marking the slot as deleted and skipping it later", "Rehashing"], "Order does not matter, so fill the hole with the tail."),
     ],
   }),
   T("dsa", "matrix", "Matrix manipulation", 3, 20, "In-place transforms, layer traversal and staircase search.", {
@@ -354,7 +354,7 @@ public:
 These problems test index discipline: name your boundaries, write the loop invariants, dry-run a 3×4 example.`,
     pitfalls: ["Non-square matrices in spiral/rotate", "Double-visiting the middle row/column in spiral", "Overwriting state you still need"],
     quiz: [
-      Q("Search in a row- and column-sorted matrix: where do you start for O(m + n)?", ["Top-left", "*Top-right (or bottom-left)", "Centre", "Anywhere"], "From the top-right, smaller means move left, larger means move down."),
+      Q("Search in a row- and column-sorted matrix: where do you start for O(m + n)?", ["Top-left", "*Top-right", "Centre", "Anywhere"], "Top-right (or bottom-left). From the top-right, smaller means move left, larger means move down."),
     ],
   }),
   T("dsa", "sorting", "Sorting & selection", 2, 30, "Know the algorithms well enough to adapt them: merge-count, quickselect, buckets.", {
@@ -388,8 +388,8 @@ These problems test index discipline: name your boundaries, write the loop invar
 }`,
     pitfalls: ["Non-random pivot on sorted input", "Invalid comparator (returns true for equal elements)", "Assuming sort stability", "Forgetting O(n) merge space"],
     quiz: [
-      Q("Count pairs i < j with a[i] > 2·a[j], n = 5·10⁴.", ["Two loops", "*Modified merge sort (or BIT)", "Quickselect", "Counting sort"], "Count cross pairs during the merge step when both halves are sorted."),
-      Q("Data is 100 GB, RAM is 8 GB. Sort it.", ["Quick sort in memory", "*External merge sort: sorted runs + k-way merge", "Heap sort", "Impossible"], "Classic external sorting."),
+      Q("Count pairs i < j with a[i] > 2·a[j], n = 5·10⁴.", ["Two loops", "*Modified merge sort", "Quickselect", "Counting sort"], "Modified merge sort (or BIT). Count cross pairs during the merge step when both halves are sorted."),
+      Q("Data is 100 GB, RAM is 8 GB. Sort it.", ["Quick sort in memory", "*External merge sort", "Heap sort", "Impossible"], "External merge sort: sorted runs + k-way merge. Classic external sorting."),
     ],
   }),
 ];

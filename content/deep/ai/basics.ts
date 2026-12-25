@@ -138,10 +138,10 @@ The ML system design framework page turns this into the full 45-minute structure
     ],
     pitfalls: ["Jumping to model architecture before stating the prediction target", "Optimising clicks or another easy proxy without guardrails", "Ignoring where labels come from and how they're biased", "Forgetting a non-ML baseline", "Not linking the offline metric to an online metric"],
     quiz: [
-      Q("Which framing best fits \"show each user a feed of posts\"?", ["Multi-class classification of users", "*Ranking candidate posts by predicted engagement for that user", "Clustering posts", "Regression of the number of posts"], "The decision is the order of items in a list."),
-      Q("An item can have several tags at once (outdoor, family, music). What output layer fits?", ["One softmax over tags", "*One sigmoid per tag (multi-label)", "A single regression output", "No output layer"], "Softmax forces exactly one class; independent sigmoids allow many."),
-      Q("What is the main problem with training a recommender only on clicks?", ["Clicks are too rare", "*It rewards clickbait that users don't actually value", "Clicks can't be logged", "Clicks are explicit feedback"], "Clicks are a weak proxy for satisfaction."),
-      Q("Which is self-supervised learning?", ["Raters label 10,000 images", "*Predicting masked words in unlabelled text", "Learning a policy from rewards", "Clustering customers"], "The labels (the hidden words) come from the data itself."),
+      Q("Which framing best fits \"show each user a feed of posts\"?", ["Sorting users into groups and showing each group the same feed", "*Ranking candidate posts by predicted engagement for that user", "Clustering posts", "Predicting how many posts a user will read today"], "The decision is the order of items in a list."),
+      Q("An item can have several tags at once (outdoor, family, music). What output layer fits?", ["One softmax over tags", "*One sigmoid per tag", "A single regression output", "No output layer"], "One sigmoid per tag (multi-label). Softmax forces exactly one class; independent sigmoids allow many."),
+      Q("What is the main problem with training a recommender only on clicks?", ["Clicks are too rare for a model to learn anything from them", "*It rewards clickbait that users don't actually value", "Clicks can't be logged reliably in most mobile apps", "Clicks are explicit feedback"], "Clicks are a weak proxy for satisfaction."),
+      Q("Which is self-supervised learning?", ["Raters label 10,000 images, then label them again", "*Predicting masked words in unlabelled text", "Learning a policy from rewards", "Clustering customers"], "The labels (the hidden words) come from the data itself."),
     ],
     sources: [
       S.article("Rules of Machine Learning: Best Practices for ML Engineering", "Martin Zinkevich, Google", "https://developers.google.com/machine-learning/guides/rules-of-ml"),
@@ -268,10 +268,10 @@ Averaging $k$ models with independent errors divides the variance part by $k$ wi
     ],
     pitfalls: ["Adding data to fix a high-bias model", "Making the model bigger to fix overfitting on small tabular data", "Ignoring the irreducible-noise floor when setting targets", "Diagnosing from a single train/test number instead of a learning curve", "Assuming more parameters always means more overfitting in deep learning"],
     quiz: [
-      Q("Training error 2%, validation error 25%. Most likely diagnosis?", ["High bias", "*High variance (overfitting)", "Irreducible noise", "A perfect fit"], "A large train–validation gap is the variance signature."),
+      Q("Training error 2%, validation error 25%. Most likely diagnosis?", ["High bias", "*High variance", "Irreducible noise", "A perfect fit"], "High variance (overfitting). A large train–validation gap is the variance signature."),
       Q("Which part of expected error can no model remove?", ["Bias", "Variance", "*Irreducible noise", "The cross term"], "Noise in the labels themselves sets a floor."),
       Q("Both training and validation error are high and close. What is least likely to help?", ["A bigger model", "Better features", "*More training data", "Less regularisation"], "More data reduces variance, which isn't the problem."),
-      Q("What does double descent describe?", ["Loss going down twice per epoch", "*Test error peaking near the interpolation threshold, then falling again as models grow larger", "Learning rate decaying twice", "Two validation sets"], "Over-parameterised models can generalise better than mid-sized ones."),
+      Q("What does double descent describe?", ["The training loss going down twice in each epoch, once for each half of the dataset", "*Test error peaking near the interpolation threshold, then falling again as models grow larger", "The learning rate being cut twice, with a second drop in the loss each time", "Two validation sets"], "Over-parameterised models can generalise better than mid-sized ones."),
       Q("Random forests mainly reduce which error component?", ["Bias", "*Variance", "Noise", "None"], "Averaging many decorrelated high-variance trees reduces variance."),
     ],
     sources: [
@@ -389,11 +389,11 @@ Red flags: offline results that look too good (AUC 0.99 on a hard problem), one 
     ],
     pitfalls: ["Random splits on time-ordered data", "Letting the same user, patient or near-duplicate item appear in train and test", "Fitting preprocessing (scalers, target encodings, vocabularies) before splitting", "Repeatedly tuning on the test set", "Trusting an offline score that is too good to be true"],
     quiz: [
-      Q("You're predicting next week's demand. Which split is right?", ["Random 80/20", "Stratified by product", "*Train on earlier weeks, validate and test on later weeks", "Leave-one-out"], "Random splits let the model learn from the future."),
-      Q("Which is target leakage when predicting customer churn?", ["Account age", "Plan type", "*Whether the customer requested a cancellation-fee refund", "Region"], "That only happens after (or because) they churned."),
-      Q("When should you fit a feature scaler?", ["On all data before splitting", "On the test set", "*On the training data only, then apply it to validation and test", "Never"], "Fitting on all data leaks test statistics."),
+      Q("You're predicting next week's demand. Which split is right?", ["A random 80/20 split, repeated five times and averaged", "A split that keeps the same share of each product", "*Train on earlier weeks, validate and test on later weeks", "Leave-one-out"], "Random splits let the model learn from the future."),
+      Q("Which is target leakage when predicting customer churn?", ["How many years ago the customer opened the account", "Which plan the customer had on the first day", "*Whether the customer requested a cancellation-fee refund", "Region"], "That only happens after (or because) they churned."),
+      Q("When should you fit a feature scaler?", ["On all data before splitting", "On the test set", "*On the training data only", "Never"], "On the training data only, then apply it to validation and test. Fitting on all data leaks test statistics."),
       Q("The same user's sessions appear in both training and validation. What split fixes it?", ["Stratified", "*Group split by user", "Larger validation set", "Shuffle twice"], "Group splits keep each user on one side."),
-      Q("Your offline AUC is 0.99 on a problem where the best published result is 0.80. Most likely?", ["A breakthrough", "*Leakage in the features or the split", "Underfitting", "Too much regularisation"], "Too-good-to-be-true scores are the first leakage red flag."),
+      Q("Your offline AUC is 0.99 on a problem where the best published result is 0.80. Most likely?", ["A breakthrough that should be written up", "*Leakage in the features or the split", "Underfitting on the harder examples", "Too much regularisation"], "Too-good-to-be-true scores are the first leakage red flag."),
     ],
     sources: [
       S.article("Leakage in data mining: formulation, detection, and avoidance", "Kaufman, Rosset, Perlich (KDD 2011)", "https://dl.acm.org/doi/10.1145/2020408.2020496"),
@@ -532,9 +532,9 @@ Metrics like NDCG depend on sorted order, which has no useful gradient, so we us
     quiz: [
       Q("Which loss makes the model predict the median?", ["Squared error", "*Absolute error", "Log-loss", "Hinge loss"], "The constant minimising the sum of absolute deviations is the median."),
       Q("What is the gradient of binary cross-entropy with respect to the logit?", ["y − p", "*p − y", "p(1 − p)", "log p"], "The sigmoid's derivative cancels with the log's."),
-      Q("You need the 95th-percentile latency prediction. Which loss?", ["MSE", "Huber", "*Quantile loss with τ = 0.95", "Hinge"], "Pinball loss at τ predicts the τ-quantile."),
-      Q("What problem does focal loss target?", ["Outliers in regression", "*Many easy negatives overwhelming the few hard examples", "Calibration", "Ranking order"], "The (1 − p_t)^γ factor shrinks the loss of easy examples."),
-      Q("Why do ad systems often keep pointwise log-loss instead of a pairwise ranking loss?", ["Pairwise losses can't be trained", "*Auctions and score combination need calibrated click probabilities", "Log-loss ignores clicks", "Pairwise is always worse"], "Bids are multiplied by P(click), so the probability must be real."),
+      Q("You need the 95th-percentile latency prediction. Which loss?", ["Mean squared error, then add a margin", "Huber", "*Quantile loss with τ = 0.95", "Hinge"], "Pinball loss at τ predicts the τ-quantile."),
+      Q("What problem does focal loss target?", ["Outliers in regression that pull the prediction far away", "*Many easy negatives overwhelming the few hard examples", "Probabilities that are not calibrated after training", "Ranking order"], "The (1 − p_t)^γ factor shrinks the loss of easy examples."),
+      Q("Why do ad systems often keep pointwise log-loss instead of a pairwise ranking loss?", ["Pairwise losses can't be trained with gradient descent on datasets of that size", "*Auctions and score combination need calibrated click probabilities", "Log-loss ignores the clicks and looks at impressions only", "Pairwise is always worse"], "Bids are multiplied by P(click), so the probability must be real."),
     ],
     sources: [
       S.book("Deep Learning (sections 5.5 and 6.2)", "Goodfellow, Bengio, Courville", "https://www.deeplearningbook.org/contents/mlp.html"),
@@ -651,8 +651,8 @@ Regularisation strength is a hyperparameter; tune it on validation data, on a **
     pitfalls: ["Applying penalties to unscaled features", "Penalising the bias term", "Using L2 inside Adam and expecting weight-decay behaviour (use AdamW)", "Augmentations that change the label", "Leaving dropout on at inference"],
     quiz: [
       Q("Which penalty tends to produce weights that are exactly zero?", ["L2", "*L1", "Dropout", "Label smoothing"], "L1's constant-size pull drives unhelpful weights to zero."),
-      Q("Why does AdamW exist?", ["Adam can't use L2", "*With Adam, adding L2 to the loss is not equivalent to weight decay; AdamW applies decay separately", "To remove momentum", "To make Adam faster"], "Adam rescales the L2 gradient per parameter; decoupling fixes it."),
-      Q("What does inverted dropout do at test time?", ["Drops the same units", "Scales outputs by p", "*Nothing: all units are used and no rescaling is needed", "Doubles the learning rate"], "Survivors were scaled by 1/(1 − p) during training."),
+      Q("Why does AdamW exist?", ["Adam can't use L2 at all, because its per-parameter learning rates would cancel the penalty completely", "*With Adam, adding L2 to the loss is not equivalent to weight decay; AdamW applies decay separately", "To remove the momentum term, which works against weight decay in large models with many layers", "To make Adam faster"], "Adam rescales the L2 gradient per parameter; decoupling fixes it."),
+      Q("What does inverted dropout do at test time?", ["Drops the same units", "Scales outputs by p", "*Nothing", "Doubles the learning rate"], "Nothing: all units are used and no rescaling is needed. Survivors were scaled by 1/(1 − p) during training."),
       Q("Which is NOT a valid augmentation for digit classification?", ["Small rotation", "Slight scaling", "*Vertical flip", "Small translation"], "Flipping can turn a 6 into a 9: the label changes."),
       Q("Two features are strongly correlated. Which regulariser keeps both with shared weight?", ["L1", "*L2 (or elastic net)", "No regularisation", "Early stopping only"], "L2 spreads weight across correlated features; L1 tends to pick one."),
     ],

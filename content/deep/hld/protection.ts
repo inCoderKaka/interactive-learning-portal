@@ -98,9 +98,9 @@ And try the token bucket on its own:
     pitfalls: ["Fixed windows where boundary bursts matter", "Sliding logs with high limits (memory explodes)", "No Retry-After, so clients retry immediately", "Failing closed on a general API when the limiter store is down", "Counting all requests equally when costs differ by 100×"],
     quiz: [
       Q("Which algorithm allows up to 2× the limit around a window boundary?", ["Token bucket", "Sliding window log", "*Fixed window counter", "Leaky bucket"], "Each window is counted independently."),
-      Q("A token bucket with capacity 10 and refill 1/s allows…", ["Exactly 1 request per second, never more", "*A burst of up to 10, then about 1 per second on average", "10 per second forever", "No bursts"], "Capacity sets the burst; refill sets the average."),
+      Q("A token bucket with capacity 10 and refill 1/s allows…", ["Exactly 1 request per second, never more", "*A burst of up to 10", "10 per second forever", "No bursts"], "A burst of up to 10, then about 1 per second on average. Capacity sets the burst; refill sets the average."),
       Q("Which algorithm smooths output to a steady rate by queueing?", ["Fixed window", "Token bucket", "*Leaky bucket", "Sliding window counter"], "Bursts wait instead of passing through."),
-      Q("The sliding window counter estimates the count using…", ["Every request's timestamp", "*The current window's count plus a weighted share of the previous window's", "A random sample", "Only the current window"], "Two counters per client, near-exact."),
+      Q("The sliding window counter estimates the count using…", ["The exact timestamp of every request made within the last full window, kept in a sorted list", "*The current window's count plus a weighted share of the previous window's", "A random sample of the requests, multiplied by one over the sampling rate", "Only the current window"], "Two counters per client, near-exact."),
     ],
     sources: [
       S.article("How we built rate limiting capable of scaling to millions of domains", "Cloudflare", "https://blog.cloudflare.com/counting-things-a-lot-of-different-things/"),
@@ -180,10 +180,10 @@ A global limit across regions faces cross-region latency on every check. Common 
     ],
     pitfalls: ["Per-server limits for per-user quotas", "Non-atomic read-then-write against the shared store", "No timeout on the limiter call (its slowness becomes yours)", "Failing closed on general traffic when the store is down", "Strict global limits across regions without accepting latency"],
     quiz: [
-      Q("Why must a central rate-limit update be atomic?", ["For encryption", "*Otherwise concurrent servers read the same count and all allow requests", "To save memory", "To support 429 responses"], "Races let clients exceed limits."),
-      Q("Local counters with periodic sync trade…", ["Memory for CPU", "*A bounded overshoot for zero added latency", "Accuracy for higher latency", "Nothing"], "Decisions are local; the global view lags."),
-      Q("When the limiter's store is down, a general API should usually…", ["Reject everything", "*Fail open, with a generous local fallback cap", "Wait for the store", "Restart"], "Don't turn a limiter outage into a product outage."),
-      Q("Sticky routing helps rate limiting because…", ["It encrypts keys", "*All of a client's requests reach one instance, which can count exactly", "It removes the need for limits", "It caches responses"], "Local counting becomes accurate."),
+      Q("Why must a central rate-limit update be atomic?", ["For encryption: the count and the key have to be written in one step so nobody can read them in between", "*Otherwise concurrent servers read the same count and all allow requests", "To save memory, because each server would otherwise have to keep a full copy of all the counters", "To support 429 responses"], "Races let clients exceed limits."),
+      Q("Local counters with periodic sync trade…", ["A little more memory on each server for less CPU time", "*A bounded overshoot for zero added latency", "Better accuracy for a higher latency on each request", "Nothing"], "Decisions are local; the global view lags."),
+      Q("When the limiter's store is down, a general API should usually…", ["Reject everything", "*Fail open", "Wait for the store", "Restart"], "Fail open, with a generous local fallback cap. Don't turn a limiter outage into a product outage."),
+      Q("Sticky routing helps rate limiting because…", ["It keeps the client's key secret, as only one server ever has to know what it is", "*All of a client's requests reach one instance, which can count exactly", "It removes the need for limits, because one instance can only serve so many clients", "It caches responses"], "Local counting becomes accurate."),
     ],
     sources: [
       S.article("Envoy global rate limiting", "Envoy Proxy", "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/other_features/global_rate_limiting"),
@@ -278,10 +278,10 @@ In pipelines and service chains, a slow downstream should push back on its upstr
     ],
     pitfalls: ["Unbounded queues in front of overloaded services", "Immediate retries without backoff or jitter", "Retries at every layer", "Treating all traffic as equally important", "Relying on autoscaling to absorb second-scale spikes"],
     quiz: [
-      Q("Under overload, why is serving everything slowly worse than rejecting some?", ["Rejections are free", "*Slow responses exceed client timeouts, wasting work and triggering retries", "Servers stop working", "It isn't worse"], "Goodput collapses when work finishes too late to matter."),
-      Q("A retry budget limits…", ["Requests per user", "*Retries to a small fraction (≈10%) of normal requests", "The number of servers", "Response size"], "It prevents retries from amplifying overload."),
-      Q("Jitter in retry delays prevents…", ["Duplicates", "*Synchronised waves of retries hitting at the same moments", "Timeouts", "Rate limiting"], "Randomness spreads retries out."),
-      Q("What should be shed first?", ["Checkout requests", "Login", "*Background and sheddable traffic like prefetches and analytics", "Health checks"], "Protect critical user paths by dropping low-priority work."),
+      Q("Under overload, why is serving everything slowly worse than rejecting some?", ["Rejections cost nothing at all, while slow responses take up storage for as long as they are open", "*Slow responses exceed client timeouts, wasting work and triggering retries", "The servers stop working as soon as they have more requests open than they have CPU cores", "It isn't worse"], "Goodput collapses when work finishes too late to matter."),
+      Q("A retry budget limits…", ["Requests per user", "*Retries to a small fraction", "The number of servers", "Response size"], "Retries to a small fraction (≈10%) of normal requests. It prevents retries from amplifying overload."),
+      Q("Jitter in retry delays prevents…", ["The same request being handled twice by two different servers", "*Synchronised waves of retries hitting at the same moments", "Requests from timing out before the server can answer them", "Rate limiting"], "Randomness spreads retries out."),
+      Q("What should be shed first?", ["Checkout requests, since they take the most time and use the most services", "Login", "*Background and sheddable traffic like prefetches and analytics", "Health checks, as they add load without helping any user"], "Protect critical user paths by dropping low-priority work."),
     ],
     sources: [
       S.book("Site Reliability Engineering, ch. 21 (Handling Overload) and ch. 22 (Addressing Cascading Failures)", "Google", "https://sre.google/sre-book/handling-overload/"),

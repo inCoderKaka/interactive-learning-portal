@@ -125,10 +125,10 @@ Why it fixes vanishing gradients: $\partial c_t / \partial c_{t-1} = f_t$ (eleme
     ],
     pitfalls: ["Training RNNs without gradient clipping", "Expecting vanilla RNNs to learn long-range dependencies", "Bidirectional models for generation", "Forgetting the forget-gate bias initialisation", "Comparing RNNs and transformers without considering inference memory"],
     quiz: [
-      Q("Why do vanilla RNN gradients vanish over long sequences?", ["Too few parameters", "*Repeated multiplication by the same Jacobian across time steps shrinks them exponentially", "The learning rate is too high", "Tokens are too long"], "It behaves like W_h raised to a large power."),
+      Q("Why do vanilla RNN gradients vanish over long sequences?", ["The network has too few parameters to store what happened at the start of the sequence", "*Repeated multiplication by the same Jacobian across time steps shrinks them exponentially", "The learning rate is too high, so early weights are overwritten by later updates", "Tokens are too long"], "It behaves like W_h raised to a large power."),
       Q("In an LSTM, which gate decides what to erase from the cell state?", ["Input gate", "Output gate", "*Forget gate", "Reset gate"], "c_t = f_t ⊙ c_{t−1} + …"),
-      Q("What gives the LSTM its gradient highway?", ["The output gate", "*The additive cell-state update controlled by the forget gate", "Bidirectional reading", "Dropout"], "∂c_t/∂c_{t−1} = f_t."),
-      Q("A key advantage transformers have over RNNs in training?", ["Fewer parameters", "*Parallel computation across all positions", "Constant memory", "No need for embeddings"], "RNNs must process steps in order."),
+      Q("What gives the LSTM its gradient highway?", ["The output gate, which decides how much of the state is shown", "*The additive cell-state update controlled by the forget gate", "Reading the sequence in both directions and joining the results", "Dropout"], "∂c_t/∂c_{t−1} = f_t."),
+      Q("A key advantage transformers have over RNNs in training?", ["Far fewer parameters for the same quality", "*Parallel computation across all positions", "Constant memory use at any sequence length", "No need for embeddings"], "RNNs must process steps in order."),
     ],
     sources: [
       S.paper("Long Short-Term Memory", "Hochreiter, Schmidhuber (1997)", "https://www.bioinf.jku.at/publications/older/2604.pdf"),
@@ -238,9 +238,9 @@ Decoding the single most likely output exactly is intractable; greedy decoding c
     pitfalls: ["Using the final encoder state alone for long inputs", "Confusing teacher-forced validation loss with generation quality", "Forgetting to mask padding in attention", "Relying on BLEU/ROUGE alone", "Greedy decoding for translation"],
     quiz: [
       Q("What problem does attention solve in seq2seq RNNs?", ["Slow tokenization", "*The fixed-size context-vector bottleneck", "Overfitting", "Vanishing gradients in the decoder only"], "Each output step gets its own weighted view of the input."),
-      Q("Exposure bias arises because?", ["The encoder is too small", "*Training feeds true previous tokens but inference feeds the model's own predictions", "Attention weights are wrong", "BLEU is imperfect"], "Errors at test time lead to unseen states."),
-      Q("In Bahdanau attention, the context vector at step t is?", ["The last encoder state", "*A weighted sum of all encoder states with softmax attention weights", "The decoder state", "The average of output tokens"], "c_t = Σ α_{t,j} h_j."),
-      Q("BLEU primarily measures?", ["Recall of reference n-grams", "*Precision of n-grams against reference translations, with a brevity penalty", "Human preference", "Perplexity"], "ROUGE is the recall-oriented cousin."),
+      Q("Exposure bias arises because?", ["The encoder is too small to keep the whole input, so later outputs lose their context", "*Training feeds true previous tokens but inference feeds the model's own predictions", "The attention weights are computed from the wrong encoder states during training", "BLEU is imperfect"], "Errors at test time lead to unseen states."),
+      Q("In Bahdanau attention, the context vector at step t is?", ["The last encoder state, copied unchanged into every decoder step", "*A weighted sum of all encoder states with softmax attention weights", "The decoder state", "The average of the embeddings of all output tokens so far"], "c_t = Σ α_{t,j} h_j."),
+      Q("BLEU primarily measures?", ["Recall of reference n-grams, with a bonus for longer translations than the reference", "*Precision of n-grams against reference translations, with a brevity penalty", "How often human raters prefer it to a reference translation", "Perplexity"], "ROUGE is the recall-oriented cousin."),
     ],
     sources: [
       S.paper("Sequence to Sequence Learning with Neural Networks", "Sutskever, Vinyals, Le, Google (2014)", "https://arxiv.org/abs/1409.3215"),

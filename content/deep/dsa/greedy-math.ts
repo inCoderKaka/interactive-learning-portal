@@ -803,7 +803,7 @@ Sweep line with a max structure, lazy deletion in heaps, merge-sort-style divide
 ? Falling Squares fast? :: Compressed segment tree with range max + range assign.
 `,
     pitfalls: ["Emitting duplicate points at equal x", "Removing the wrong copy of equal heights", "Forgetting ground level 0"],
-    quiz: [Q("In the heap version, when do you remove a building's height?", ["at its start", "immediately at its end event", "*lazily, when it reaches the top and its end ≤ x", "never"], "Heaps cannot delete arbitrary entries efficiently.")],
+    quiz: [Q("In the heap version, when do you remove a building's height?", ["at its start event, as soon as it was pushed", "immediately at its end event, by searching the heap for it", "*lazily, when it reaches the top and its end ≤ x", "never"], "Heaps cannot delete arbitrary entries efficiently.")],
     sources: [S.article("Segment tree", "cp-algorithms", "https://cp-algorithms.com/data_structures/segment_tree.html"), S.article("Sweep line algorithm", "Wikipedia", "https://en.wikipedia.org/wiki/Sweep_line_algorithm")],
     problems: [218, 699, 850],
   },
@@ -1635,7 +1635,7 @@ GCD for slope normalisation, sorting for hulls and angular sweeps, sliding windo
 ? Visible points angular sweep? :: Sort atan2 angles, append +360° copies, sliding window.
 `,
     pitfalls: ["Floating-point slopes", "Vertical lines (dx = 0) and duplicates", "Collinear points on hull boundaries"],
-    quiz: [Q("A=(0,0), B=(1,0), C=(0,1): orientation?", ["clockwise", "*counter-clockwise", "collinear", "undefined"], "Cross = 1·1 − 0·0 = 1 > 0.")],
+    quiz: [Q("A=(0,0), B=(1,0), C=(0,1): orientation?", ["clockwise", "*counter-clockwise", "collinear", "not defined for right angles"], "Cross = 1·1 − 0·0 = 1 > 0.")],
     sources: [S.article("Oriented area of a triangle", "cp-algorithms", "https://cp-algorithms.com/geometry/oriented-triangle-area.html"), S.article("Convex hull: monotone chain", "cp-algorithms", "https://cp-algorithms.com/geometry/convex-hull.html"), S.article("Check if two segments intersect", "cp-algorithms", "https://cp-algorithms.com/geometry/check-segments-intersection.html"), S.article("Shoelace formula", "Wikipedia", "https://en.wikipedia.org/wiki/Shoelace_formula")],
     problems: [149, 1037, 939, 836, 223, 1232, 587, 973],
   },

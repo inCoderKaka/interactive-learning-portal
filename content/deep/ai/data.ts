@@ -112,9 +112,9 @@ Training data about people needs a lawful basis and minimisation: collect only w
     ],
     pitfalls: ["Assuming labelled data exists without saying where it comes from", "Recomputing features after the fact instead of logging them at prediction time", "Ignoring rater disagreement and treating labels as ground truth", "Training only on what the current system showed (no exploration)", "Downsampling negatives and forgetting to recalibrate"],
     quiz: [
-      Q("Why log features at prediction time rather than recompute them later for training?", ["It's cheaper", "*Recomputed features can include later information and differ from what serving saw (leakage, skew)", "Models need more features", "Logs are smaller"], "Point-in-time features keep training identical to serving."),
+      Q("Why log features at prediction time rather than recompute them later for training?", ["It's cheaper, because each feature then has to be computed and stored only one time in total", "*Recomputed features can include later information and differ from what serving saw (leakage, skew)", "Models learn better when they get more features than they had at serving time", "Logs are smaller"], "Point-in-time features keep training identical to serving."),
       Q("Raters agree 90% of the time on a task where chance agreement is 50%. Cohen's kappa?", ["0.9", "*0.8", "0.5", "0.4"], "(0.9 − 0.5)/(1 − 0.5) = 0.8."),
-      Q("What does inverse propensity scoring correct?", ["Label noise", "*Exposure bias: items shown more often being over-represented in logged outcomes", "Overfitting", "Slow training"], "Each example is weighted by the inverse probability that it was shown."),
+      Q("What does inverse propensity scoring correct?", ["Label noise", "*Exposure bias", "Overfitting", "Slow training"], "Exposure bias: items shown more often being over-represented in logged outcomes. Each example is weighted by the inverse probability that it was shown."),
       Q("Which strategy labels the examples the model is least sure about first?", ["Weak supervision", "Stratified sampling", "*Active learning", "Distillation"], "Uncertainty sampling is the classic active-learning strategy."),
     ],
     sources: [
@@ -237,8 +237,8 @@ Weights, resampling and focal loss all distort predicted probabilities: the mode
     quiz: [
       Q("A model flags nothing as fraud. Positive rate 0.5%. Its accuracy?", ["0.5%", "50%", "*99.5%", "0%"], "Every legitimate transaction is \"correct\"."),
       Q("A false alarm costs 1 and a miss costs 99. With calibrated probabilities, the cost-optimal threshold is?", ["0.5", "0.99", "*0.01", "0.1"], "p > 1/(1 + 99) = 0.01."),
-      Q("Which metric's baseline equals the positive rate?", ["ROC-AUC", "*PR-AUC (average precision)", "Accuracy", "Log-loss"], "A random classifier's precision equals the positive rate."),
-      Q("After training with class weights, the model's probabilities are typically?", ["Perfectly calibrated", "*Too high for the weighted class, so they need recalibration", "Too low for all classes", "Unchanged"], "Weighting is like seeing more positives, inflating P(positive)."),
+      Q("Which metric's baseline equals the positive rate?", ["ROC-AUC", "*PR-AUC", "Accuracy", "Log-loss"], "PR-AUC (average precision). A random classifier's precision equals the positive rate."),
+      Q("After training with class weights, the model's probabilities are typically?", ["Perfectly calibrated, because the weights balance the classes", "*Too high for the weighted class, so they need recalibration", "Too low for all of the classes, so they no longer add up to 1", "Unchanged"], "Weighting is like seeing more positives, inflating P(positive)."),
     ],
     sources: [
       S.paper("SMOTE: Synthetic Minority Over-sampling Technique", "Chawla et al. (2002)", "https://arxiv.org/abs/1106.1813"),
@@ -387,8 +387,8 @@ More features aren't free: each costs computation, storage, latency, monitoring,
     pitfalls: ["Two separate implementations of the same feature for training and serving", "Target encoding without out-of-fold computation", "Raw counts instead of smoothed rates", "Imputing with statistics from the whole dataset", "Adding features without measuring their value and cost"],
     quiz: [
       Q("Which encoding handles categories never seen in training without extra work?", ["One-hot with a fixed vocabulary", "*The hashing trick", "Label encoding", "Target encoding"], "Any string hashes to some bucket."),
-      Q("Why encode hour of day with sine and cosine?", ["It's faster", "*So 23:00 and 00:00 are close together", "Trees require it", "To remove outliers"], "A plain number puts midnight hours 23 apart."),
-      Q("What is the most reliable defence against training–serving skew?", ["Bigger models", "More regularisation", "*Logging features at serving time and training on those logs (or a shared feature store)", "Higher learning rate"], "Training then sees exactly what serving computed."),
+      Q("Why encode hour of day with sine and cosine?", ["It's faster, since two small numbers replace 24 columns", "*So 23:00 and 00:00 are close together", "Decision trees can only split on values from −1 to 1", "To remove outliers"], "A plain number puts midnight hours 23 apart."),
+      Q("What is the most reliable defence against training–serving skew?", ["Training a bigger model that can cope with features that differ a little between the two", "Adding more regularisation, so that small differences in the features matter less", "*Logging features at serving time and training on those logs (or a shared feature store)", "Higher learning rate"], "Training then sees exactly what serving computed."),
       Q("An item has 2 clicks from 2 impressions. With smoothing α = 100 and a global CTR of 3%, its smoothed CTR?", ["100%", "*About 4.9%", "3%", "2%"], "(2 + 100 × 0.03)/(2 + 100) = 5/102 ≈ 4.9%."),
     ],
     sources: [

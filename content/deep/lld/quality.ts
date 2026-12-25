@@ -120,7 +120,7 @@ Practical techniques:
     quiz: [
       Q("Which change is safe for existing callers and implementers of a public interface?", ["Adding an abstract method", "*Adding a default method", "Renaming a method", "Changing a parameter type"], "Default methods don't break existing implementations."),
       Q("A cache's `get(key)` misses. Best return?", ["null without documentation", "Throw an exception", "*Optional.empty()", "An empty string"], "A miss is a normal outcome; make it explicit."),
-      Q("Hyrum's law says…", ["APIs should be versioned", "*Every observable behaviour of a widely used API will be depended on by someone", "Exceptions should be unchecked", "Interfaces should be small"], "Even unspecified behaviour becomes a de-facto contract."),
+      Q("Hyrum's law says…", ["A widely used API should get a new version number each time any of its behaviour changes", "*Every observable behaviour of a widely used API will be depended on by someone", "Exceptions should be unchecked", "An interface should be so small that nobody needs to depend on all of its methods"], "Even unspecified behaviour becomes a de-facto contract."),
     ],
     sources: [
       S.article("Hyrum's Law", "Hyrum Wright", "https://www.hyrumslaw.com/"),
@@ -261,8 +261,8 @@ Now "refunded without a charge id" cannot be constructed, and a \`switch\` over 
     pitfalls: ["double for money, or amounts with no currency", "Statuses as strings or as several booleans", "Raw long or String ids that can be swapped", "Mutable objects used as hash-map keys", "Timestamps stored as local date-times without a zone"],
     quiz: [
       Q("Which pair is a value object and an entity, in that order?", ["Order, Money", "*Money, Order", "User, Seat", "Address, Coordinates"], "Money is defined by its value; an order has a lasting identity."),
-      Q("Why does `0.1 + 0.2 == 0.3` fail with doubles?", ["Java bug", "*Binary floating point can't represent 0.1 and 0.2 exactly", "Doubles are 32-bit", "Integer overflow"], "Use integer minor units or BigDecimal for money."),
-      Q("What best replaces `isPaid`, `isShipped`, `isCancelled` flags?", ["More flags", "A status string", "*One status type (enum or sealed interface) with per-state data", "A comment"], "One status removes contradictory combinations."),
+      Q("Why does `0.1 + 0.2 == 0.3` fail with doubles?", ["It's a bug in Java that later versions have not been able to fix", "*Binary floating point can't represent 0.1 and 0.2 exactly", "Doubles have only 32 bits, which is too few for three digits", "Integer overflow"], "Use integer minor units or BigDecimal for money."),
+      Q("What best replaces `isPaid`, `isShipped`, `isCancelled` flags?", ["More flags", "A status string", "*One status type", "A comment"], "One status type (enum or sealed interface) with per-state data. One status removes contradictory combinations."),
     ],
     sources: [
       S.article("Value Object", "Martin Fowler", "https://martinfowler.com/bliki/ValueObject.html"),
@@ -392,8 +392,8 @@ Concurrency bugs hide from ordinary tests. Practical techniques:
     pitfalls: ["Dependencies created inside methods, leaving no seam for tests", "Mocking everything and verifying exact call sequences", "Thread.sleep in tests for time or concurrency", "Static or singleton state shared between tests", "Only testing happy paths, never boundaries or illegal states"],
     quiz: [
       Q("An in-memory repository that really stores and queries objects is a…", ["Dummy", "Stub", "*Fake", "Mock"], "Fakes are working, simplified implementations."),
-      Q("Why does Google's testing guidance discourage heavy mocking?", ["Mocks are slow", "*Interaction-heavy tests break on refactoring without behaviour changes and miss real bugs", "Mocks are deprecated", "Mocks can't return values"], "Test what the code achieves, not how."),
-      Q("Best way to test \"a ticket held 61 minutes costs 2 hours\"?", ["Sleep for 61 minutes", "*Inject a fake clock and advance it 61 minutes", "Mock Instant.now() statically", "Skip the test"], "Controlled time makes boundaries exact and tests instant."),
+      Q("Why does Google's testing guidance discourage heavy mocking?", ["Mocks are slow to create, so a large test suite with many of them takes too long to run at all", "*Interaction-heavy tests break on refactoring without behaviour changes and miss real bugs", "Mocks are deprecated", "Mocks can't return values, so the results of a call can never be checked in the test"], "Test what the code achieves, not how."),
+      Q("Best way to test \"a ticket held 61 minutes costs 2 hours\"?", ["Let the test sleep for 61 minutes in a nightly build", "*Inject a fake clock and advance it 61 minutes", "Mock Instant.now() statically", "Skip the test, since time can't be controlled in code"], "Controlled time makes boundaries exact and tests instant."),
     ],
     sources: [
       S.book("Software Engineering at Google, ch. 12–14 (unit testing, test doubles, larger testing)", "Winters, Manshreck, Wright", "https://abseil.io/resources/swe-book/html/ch13.html"),
@@ -528,9 +528,9 @@ Mid-interview, your code will get messy. Saying "this method is doing three thin
     ],
     pitfalls: ["Rewriting large areas at once instead of small, tested steps", "Refactoring code that has no tests without adding characterisation tests first", "Mixing structural changes and behaviour changes in one commit", "Naming smells vaguely (\"this is messy\") instead of precisely", "Continuing with code you know is tangled during an interview instead of fixing it"],
     quiz: [
-      Q("A method uses another object's fields far more than its own. Which smell, and the fix?", ["God class; split it", "*Feature envy; move the method to that object", "Data clump; parameter object", "Dead code; delete it"], "Put behaviour next to the data it uses."),
-      Q("What should come first when refactoring untested legacy code?", ["Rewrite it from scratch", "*Characterisation tests that pin down current behaviour", "Add more comments", "Change the behaviour you need"], "You need a safety net before moving anything."),
-      Q("`(street, city, zip)` passed together through many methods is…", ["Feature envy", "*A data clump: introduce an Address parameter object", "Shotgun surgery", "A message chain"], "Values that travel together want to be one type."),
+      Q("A method uses another object's fields far more than its own. Which smell, and the fix?", ["God class; split it", "*Feature envy", "Data clump; parameter object", "Dead code; delete it"], "Feature envy; move the method to that object. Put behaviour next to the data it uses."),
+      Q("What should come first when refactoring untested legacy code?", ["A rewrite from scratch, with a cleaner design from the start", "*Characterisation tests that pin down current behaviour", "More comments that explain what each part does", "Change the behaviour you need"], "You need a safety net before moving anything."),
+      Q("`(street, city, zip)` passed together through many methods is…", ["Feature envy", "*A data clump", "Shotgun surgery", "A message chain"], "A data clump: introduce an Address parameter object. Values that travel together want to be one type."),
     ],
     sources: [
       S.book("Refactoring: Improving the Design of Existing Code (2nd ed.)", "Martin Fowler", "https://martinfowler.com/books/refactoring.html"),
@@ -658,7 +658,7 @@ Hexagonal architecture (Alistair Cockburn) generalises this: the application cor
     ],
     pitfalls: ["Business rules inside controllers or SQL queries", "Entities with no behaviour and all rules in services", "Domain classes depending on HTTP, ORM or vendor types", "Controllers calling repositories directly and growing rules", "Adding layers and interfaces to tiny programs that don't need them"],
     quiz: [
-      Q("Which way do source-code dependencies point in a layered/hexagonal design?", ["Outward, from domain to database", "*Inward, toward the domain; infrastructure implements ports owned by inner layers", "Every layer depends on every other", "Only downward to the database"], "That's the dependency rule."),
+      Q("Which way do source-code dependencies point in a layered/hexagonal design?", ["Outward, from domain to database", "*Inward, toward the domain", "Every layer depends on every other", "Only downward to the database"], "Inward, toward the domain; infrastructure implements ports owned by inner layers. That's the dependency rule."),
       Q("Where does \"orders over ₹5,000 ship free\" belong?", ["Controller", "SQL query", "*Domain model", "Email template"], "It's a business rule."),
       Q("In hexagonal architecture, an HTTP controller is…", ["A port", "*A driving adapter", "A driven adapter", "A domain service"], "It drives the application through a use-case port."),
     ],

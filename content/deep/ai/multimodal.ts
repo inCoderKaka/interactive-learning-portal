@@ -95,10 +95,10 @@ To classify an image into {cat, dog, car}: embed text prompts "a photo of a cat"
     ],
     pitfalls: ["Using zero-shot CLIP for fine-grained or high-stakes decisions without evaluation", "Single-word prompts instead of caption-like templates", "Ignoring biases in web-trained embeddings", "Global indexes when queries are always within one user's data", "Expecting reliable counting or negation"],
     quiz: [
-      Q("CLIP is trained to?", ["Generate captions", "*Match images with their captions in a shared embedding space", "Classify 1,000 ImageNet classes", "Detect objects"], "Contrastive learning over image–text pairs."),
-      Q("Zero-shot classification with CLIP compares the image embedding with?", ["Other images", "*Text embeddings of label prompts", "Pixel histograms", "A trained classifier head"], "The closest label description wins."),
-      Q("SigLIP differs from CLIP by using?", ["A CNN encoder", "*A sigmoid loss per image–text pair", "No text encoder", "Captions only"], "No softmax across the batch."),
-      Q("A known weakness of CLIP-style models?", ["Recognising common objects", "*Counting objects and understanding negation", "Matching captions", "Producing embeddings"], "They behave like bags of concepts."),
+      Q("CLIP is trained to?", ["Write a caption for each image, one word at a time, from its pixels", "*Match images with their captions in a shared embedding space", "Sort images into the 1,000 classes of ImageNet", "Detect objects"], "Contrastive learning over image–text pairs."),
+      Q("Zero-shot classification with CLIP compares the image embedding with?", ["The embeddings of similar images", "*Text embeddings of label prompts", "Pixel histograms", "The weights of a classifier head trained on labels"], "The closest label description wins."),
+      Q("SigLIP differs from CLIP by using?", ["A CNN encoder instead of a transformer", "*A sigmoid loss per image–text pair", "No text encoder", "Captions only"], "No softmax across the batch."),
+      Q("A known weakness of CLIP-style models?", ["Recognising common objects in ordinary photos", "*Counting objects and understanding negation", "Matching captions", "Producing embeddings"], "They behave like bags of concepts."),
     ],
     sources: [
       S.paper("Learning Transferable Visual Models From Natural Language Supervision (CLIP)", "Radford et al., OpenAI (2021)", "https://arxiv.org/abs/2103.00020"),
@@ -205,10 +205,10 @@ Modern pipelines: text normalisation ("Dr." → "doctor", numbers) → an acoust
     ],
     pitfalls: ["Ignoring endpointing in latency budgets", "Reporting a single WER without slices", "No voice-activity detection (hallucinated transcripts on silence)", "Voice cloning without consent or watermarking", "Sending sensitive audio to servers when on-device would do"],
     quiz: [
-      Q("What does a log-mel spectrogram represent?", ["Raw waveform samples", "*Frequency content over time on a perceptual scale", "Phonemes", "Text tokens"], "The standard ASR input."),
-      Q("CTC is useful because?", ["It needs frame-level labels", "*It trains without knowing which audio frames align to which characters", "It generates audio", "It removes noise"], "The loss sums over all valid alignments."),
-      Q("WER counts?", ["Only substitutions", "*Substitutions, deletions and insertions relative to the reference length", "Characters only", "Speaking speed"], "(S + D + I)/N."),
-      Q("A major advantage of native speech-to-speech models over cascades?", ["Easier debugging", "*Lower latency and preserved tone and emotion", "Cheaper text filtering", "Simpler evaluation"], "No text bottleneck between components."),
+      Q("What does a log-mel spectrogram represent?", ["Raw waveform samples, sped up so that there are fewer of them", "*Frequency content over time on a perceptual scale", "The phonemes spoken in each short slice of audio", "Text tokens"], "The standard ASR input."),
+      Q("CTC is useful because?", ["It needs a label for every audio frame, which makes the alignment exact", "*It trains without knowing which audio frames align to which characters", "It generates audio", "It removes background noise before the characters are read"], "The loss sums over all valid alignments."),
+      Q("WER counts?", ["Only the words that were replaced by a different word in the output", "*Substitutions, deletions and insertions relative to the reference length", "Wrong characters, without looking at where one word ends", "Speaking speed"], "(S + D + I)/N."),
+      Q("A major advantage of native speech-to-speech models over cascades?", ["Easier debugging, since you can read the text at each step", "*Lower latency and preserved tone and emotion", "Cheaper text filtering", "Simpler evaluation"], "No text bottleneck between components."),
     ],
     sources: [
       S.paper("Robust Speech Recognition via Large-Scale Weak Supervision (Whisper)", "Radford et al., OpenAI (2022)", "https://arxiv.org/abs/2212.04356"),
@@ -315,10 +315,10 @@ Benchmarks: MMMU (multi-discipline reasoning), DocVQA, ChartQA, TextVQA, MathVis
     ],
     pitfalls: ["Feeding low-resolution images for text-heavy tasks", "Ignoring the token cost of images and video", "Trusting counts and fine details without verification", "Treating text in images as trusted instructions", "Evaluating only on public benchmarks instead of product data"],
     quiz: [
-      Q("In a LLaVA-style VLM, image features reach the LLM through?", ["Cross-attention only", "*A projector that maps patch features to token embeddings inserted into the sequence", "OCR text", "The tokenizer"], "Image tokens sit alongside text tokens."),
-      Q("Why does higher image resolution cost more?", ["Bigger vocabulary", "*More patches, so more image tokens in the context", "Slower tokenizer", "More training needed"], "Tokens scale with the number of patches or tiles."),
-      Q("A common VLM weakness?", ["Describing scenes", "Reading large printed text", "*Counting many small objects precisely", "Answering simple questions"], "Counting and spatial relations are hard."),
-      Q("Natively multimodal models differ because?", ["They have no vision encoder", "*They're trained jointly on multiple modalities from early in pretraining", "They only output images", "They can't read text"], "Rather than attaching vision to a finished text model."),
+      Q("In a LLaVA-style VLM, image features reach the LLM through?", ["Cross-attention layers added inside every block of the language model, which stays frozen", "*A projector that maps patch features to token embeddings inserted into the sequence", "OCR text that is pasted into the prompt before the question", "The tokenizer"], "Image tokens sit alongside text tokens."),
+      Q("Why does higher image resolution cost more?", ["Bigger vocabulary", "*More patches", "Slower tokenizer", "More training needed"], "More patches, so more image tokens in the context. Tokens scale with the number of patches or tiles."),
+      Q("A common VLM weakness?", ["Describing what is going on in a scene", "Reading large printed text", "*Counting many small objects precisely", "Answering simple questions"], "Counting and spatial relations are hard."),
+      Q("Natively multimodal models differ because?", ["They have no vision encoder, so images are first turned into text descriptions", "*They're trained jointly on multiple modalities from early in pretraining", "They can only output images, and text is drawn onto the picture", "They can't read text"], "Rather than attaching vision to a finished text model."),
     ],
     sources: [
       S.paper("Visual Instruction Tuning (LLaVA)", "Liu et al. (2023)", "https://arxiv.org/abs/2304.08485"),
@@ -429,10 +429,10 @@ GANs produced the first photorealistic faces (StyleGAN, with a mapping network a
     ],
     pitfalls: ["Sampling from a plain autoencoder's latent space", "Forgetting the reparameterisation trick (no gradient through sampling)", "Saturating GAN generator loss early in training", "Ignoring mode collapse because individual samples look good", "Treating VAE blur as a training bug rather than an objective property"],
     quiz: [
-      Q("The KL term in a VAE's loss encourages?", ["Sharper images", "*Code distributions close to the standard normal prior, making sampling work", "Bigger latent spaces", "Mode collapse"], "It fills the latent space without gaps."),
-      Q("The reparameterisation trick writes z as?", ["A fixed vector", "*μ + σ ⊙ ε with ε from a standard normal", "The decoder output", "A discrete code"], "Randomness moves into ε so gradients flow through μ, σ."),
-      Q("Mode collapse in GANs means?", ["The discriminator always wins", "*The generator covers only a few modes of the data", "Training is too slow", "Images are blurry"], "Variety is lost."),
-      Q("Stable Diffusion uses a VAE to?", ["Generate final images directly", "*Compress images into a smaller latent space where diffusion runs", "Classify images", "Tokenise text"], "Latent diffusion is much cheaper than pixel diffusion."),
+      Q("The KL term in a VAE's loss encourages?", ["Sharper images, because the decoder is punished for every blurred edge in its output", "*Code distributions close to the standard normal prior, making sampling work", "Bigger latent spaces with more dimensions than the input", "Mode collapse"], "It fills the latent space without gaps."),
+      Q("The reparameterisation trick writes z as?", ["A fixed vector that is learned once per image", "*μ + σ ⊙ ε with ε from a standard normal", "The decoder's output with some noise added", "A discrete code"], "Randomness moves into ε so gradients flow through μ, σ."),
+      Q("Mode collapse in GANs means?", ["The discriminator always wins, so its loss goes to zero", "*The generator covers only a few modes of the data", "Training is too slow", "The images come out blurry, whatever the input is"], "Variety is lost."),
+      Q("Stable Diffusion uses a VAE to?", ["Generate the final images directly from the text prompt in one pass", "*Compress images into a smaller latent space where diffusion runs", "Sort images into classes before the prompt is applied to them", "Tokenise text"], "Latent diffusion is much cheaper than pixel diffusion."),
     ],
     sources: [
       S.paper("Auto-Encoding Variational Bayes", "Kingma, Welling (2013)", "https://arxiv.org/abs/1312.6114"),
@@ -567,10 +567,10 @@ Training-data provenance and copyright, generating real people's likenesses, har
     ],
     pitfalls: ["1,000-step sampling in production", "Extremely high guidance scales", "Pixel-space diffusion at high resolution when latents would do", "No safety filtering or provenance marking", "Over-fine-tuning on a handful of images"],
     quiz: [
-      Q("What does a DDPM network learn to predict during training?", ["The class label", "*The noise added to the image at step t", "The next pixel", "The text prompt"], "A simple MSE regression."),
-      Q("Classifier-free guidance combines?", ["Two different models", "*Conditional and unconditional noise predictions from the same model", "A classifier and a GAN", "Two images"], "ε_∅ + w(ε_c − ε_∅)."),
-      Q("Why run diffusion in a VAE latent space?", ["Higher resolution", "*Far fewer values to denoise, so much cheaper training and sampling", "Better text understanding", "No need for noise"], "512×512×3 → 64×64×4."),
-      Q("Which reduces diffusion sampling steps the most?", ["Higher guidance", "*Distillation / consistency models", "Bigger batches", "More noise"], "They generate in 1–4 steps."),
+      Q("What does a DDPM network learn to predict during training?", ["The class label of the original image", "*The noise added to the image at step t", "The next pixel, from left to right", "The text prompt"], "A simple MSE regression."),
+      Q("Classifier-free guidance combines?", ["The outputs of two different models trained on separate datasets", "*Conditional and unconditional noise predictions from the same model", "The scores of an image classifier and a GAN's discriminator", "Two images"], "ε_∅ + w(ε_c − ε_∅)."),
+      Q("Why run diffusion in a VAE latent space?", ["Higher resolution", "*Far fewer values to denoise", "Better text understanding", "No need for noise"], "Far fewer values to denoise, so much cheaper training and sampling. 512×512×3 → 64×64×4."),
+      Q("Which reduces diffusion sampling steps the most?", ["A higher guidance scale at each step", "*Distillation / consistency models", "Bigger batches", "More noise"], "They generate in 1–4 steps."),
     ],
     sources: [
       S.paper("Denoising Diffusion Probabilistic Models", "Ho, Jain, Abbeel (2020)", "https://arxiv.org/abs/2006.11239"),

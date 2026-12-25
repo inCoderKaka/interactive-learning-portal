@@ -93,10 +93,10 @@ MapReduce writes intermediate results to disk between every stage, which is slow
     ],
     pitfalls: ["Huge shuffles without combiners", "Skewed keys landing on one reducer", "Non-deterministic map or reduce functions", "Many tiny input files (task overhead dominates)", "Shuffling a big table to join with a small one instead of broadcasting"],
     quiz: [
-      Q("In MapReduce, what happens between map and reduce?", ["Nothing", "*Pairs are partitioned by key, sent to reducers and sorted (shuffle)", "Data is written to a database", "Reducers call mappers"], "All values for a key must meet at one reducer."),
-      Q("Failed tasks are handled by…", ["Restarting the whole job", "*Re-running just that task elsewhere", "Skipping its input", "Manual repair"], "Deterministic tasks on immutable inputs make this safe."),
-      Q("A combiner reduces…", ["CPU on reducers only", "*The amount of data shuffled across the network", "The number of mappers", "Disk usage on inputs"], "Local pre-aggregation of map output."),
-      Q("Spark improved on MapReduce mainly by…", ["Removing the shuffle", "*Keeping intermediate data in memory across a DAG of steps", "Using SQL only", "Avoiding fault tolerance"], "Iterative and multi-stage jobs no longer hit disk between steps."),
+      Q("In MapReduce, what happens between map and reduce?", ["Nothing: each mapper hands its output straight to the reducer on the same machine", "*Pairs are partitioned by key, sent to reducers and sorted (shuffle)", "The pairs are written to a database that all of the reducers then query by key", "Reducers call mappers"], "All values for a key must meet at one reducer."),
+      Q("Failed tasks are handled by…", ["Restarting the whole job from the beginning", "*Re-running just that task elsewhere", "Skipping its input", "Manual repair"], "Deterministic tasks on immutable inputs make this safe."),
+      Q("A combiner reduces…", ["The CPU time that the reducers spend on sorting their input", "*The amount of data shuffled across the network", "The number of mappers that are needed to read the input", "Disk usage on inputs"], "Local pre-aggregation of map output."),
+      Q("Spark improved on MapReduce mainly by…", ["Removing the shuffle, so that no data has to cross the network at all", "*Keeping intermediate data in memory across a DAG of steps", "Using SQL only", "Leaving out fault tolerance, which makes each of the steps faster"], "Iterative and multi-stage jobs no longer hit disk between steps."),
     ],
     sources: [
       S.paper("MapReduce: Simplified Data Processing on Large Clusters (OSDI 2004)", "Jeffrey Dean, Sanjay Ghemawat", "https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/"),
@@ -193,9 +193,9 @@ Watch events arrive out of order and see when each window fires:
     pitfalls: ["Processing-time windows for business metrics", "Tumbling windows for \"any 5-minute period\" alerts", "Watermarks with no slack, or slack never measured", "Append-only sinks that can't take corrections", "Dropping late data silently"],
     quiz: [
       Q("Which window type closes after a gap of user inactivity?", ["Tumbling", "Sliding", "*Session", "Global"], "Session windows are per key and gap-based."),
-      Q("A watermark at 9:05 means…", ["It's 9:05 in processing time", "*The system believes all events with event time before 9:05 have arrived", "Windows after 9:05 are closed", "Events after 9:05 are dropped"], "It is a completeness estimate in event time."),
-      Q("Allowed lateness lets the system…", ["Ignore late data", "*Update a window's result when late events arrive after it fired", "Delay all results", "Reorder events"], "Corrections instead of loss."),
-      Q("Why prefer event time for \"orders per minute\"?", ["It's simpler", "*Delays and outages would otherwise put events in the wrong minutes", "Processing time is unavailable", "Event time needs no watermarks"], "Results should reflect when things happened."),
+      Q("A watermark at 9:05 means…", ["The clock of the machine that processes the events shows 9:05, whatever the events' own times are", "*The system believes all events with event time before 9:05 have arrived", "Windows after 9:05 are closed", "All events with an event time after 9:05 will be dropped, because their window is already closed"], "It is a completeness estimate in event time."),
+      Q("Allowed lateness lets the system…", ["Ignore late data, so that a result never changes once it was shown", "*Update a window's result when late events arrive after it fired", "Delay all results by a fixed time, so that no event can be late", "Reorder events"], "Corrections instead of loss."),
+      Q("Why prefer event time for \"orders per minute\"?", ["It's simpler, because each event already carries the number of the minute that it belongs to", "*Delays and outages would otherwise put events in the wrong minutes", "The processing time isn't known until the whole window has been closed and written", "Event time needs no watermarks"], "Results should reflect when things happened."),
     ],
     sources: [
       S.paper("The Dataflow Model: A Practical Approach to Balancing Correctness, Latency, and Cost (VLDB 2015)", "Akidau et al., Google", "https://research.google/pubs/the-dataflow-model-a-practical-approach-to-balancing-correctness-latency-and-cost-in-massive-scale-unbounded-out-of-order-data-processing/"),
@@ -295,10 +295,10 @@ Google Cloud Dataflow achieves exactly-once differently: it records which record
     ],
     pitfalls: ["In-memory state without checkpoints", "Committing source offsets separately from state", "Unbounded keyed state (no TTL)", "Assuming internal exactly-once covers external sinks", "Huge per-task state with long checkpoint intervals (slow recovery)"],
     quiz: [
-      Q("A consistent checkpoint records…", ["Only operator state", "Only source offsets", "*All operator state together with the source offsets it corresponds to", "The output written so far"], "State and input position must match."),
-      Q("After a failure, a Flink job…", ["Restarts only the failed task from scratch", "*Restores all tasks from the last complete checkpoint and rewinds sources", "Skips the lost events", "Waits for manual repair"], "Everything returns to one consistent point."),
-      Q("Barriers are used to…", ["Block slow consumers", "*Mark a consistent cut across parallel streams for snapshotting", "Encrypt state", "Drop late events"], "Each operator snapshots when the barrier passes."),
-      Q("End-to-end exactly-once requires sinks that are…", ["Fast", "*Idempotent or transactional with checkpoints", "In memory", "Append-only"], "Replayed output must not duplicate."),
+      Q("A consistent checkpoint records…", ["Only operator state", "Only the source offsets, from which all of the operator state can be computed again", "*All operator state together with the source offsets it corresponds to", "The output that was written so far, with the time at which each of the results was sent"], "State and input position must match."),
+      Q("After a failure, a Flink job…", ["Restarts only the failed task from scratch, while all of the others go on as they were before", "*Restores all tasks from the last complete checkpoint and rewinds sources", "Skips the events that were lost and marks the results of that window as incomplete for later", "Waits for manual repair"], "Everything returns to one consistent point."),
+      Q("Barriers are used to…", ["Block slow consumers until all of the others have caught up with them again", "*Mark a consistent cut across parallel streams for snapshotting", "Encrypt state", "Drop late events before they can change a result that was already sent"], "Each operator snapshots when the barrier passes."),
+      Q("End-to-end exactly-once requires sinks that are…", ["Fast enough to write each result before the next one", "*Idempotent or transactional with checkpoints", "In memory", "Append-only, so nothing is ever changed"], "Replayed output must not duplicate."),
     ],
     sources: [
       S.paper("Lightweight Asynchronous Snapshots for Distributed Dataflows (2015)", "Carbone et al.", "https://arxiv.org/abs/1506.08603"),
@@ -371,10 +371,10 @@ Unified models (Google's Dataflow model, Apache Beam, Flink, Spark Structured St
     ],
     pitfalls: ["Two divergent implementations of the same business logic", "Kappa without long enough log retention to replay", "Overwriting the live output table during reprocessing instead of switching", "Assuming streaming can't be exact (modern processors can be)"],
     quiz: [
-      Q("Lambda architecture combines…", ["Two stream processors", "*A batch layer for complete results and a speed layer for fresh ones", "A cache and a database", "Kafka and ZooKeeper"], "Merged at a serving layer."),
-      Q("In Kappa, reprocessing after a bug fix means…", ["Editing old results by hand", "*Replaying the retained log through the fixed job into a new output", "Running a batch job", "Ignoring old data"], "One pipeline, replayed."),
-      Q("Kappa's main requirement is…", ["Two codebases", "*A retained log and a stream processor with exactly-once state and event time", "No state at all", "A data warehouse"], "Correct streaming plus replayable input."),
-      Q("Lambda's biggest operational cost is…", ["Too little storage", "*Maintaining the same logic twice in different systems", "Slow queries", "No fault tolerance"], "The implementations drift."),
+      Q("Lambda architecture combines…", ["Two stream processors that check each other's results as the events come in", "*A batch layer for complete results and a speed layer for fresh ones", "A cache for fast reads and a database that holds all of the results", "Kafka and ZooKeeper"], "Merged at a serving layer."),
+      Q("In Kappa, reprocessing after a bug fix means…", ["Correcting the old results by hand with a script, one table at a time", "*Replaying the retained log through the fixed job into a new output", "Running a nightly batch job that has its own copy of the logic", "Ignoring old data"], "One pipeline, replayed."),
+      Q("Kappa's main requirement is…", ["Two codebases, one for the live results and another one for the history, which are compared each night", "*A retained log and a stream processor with exactly-once state and event time", "No state at all", "A data warehouse in which all of the raw events are stored and from which every query is answered"], "Correct streaming plus replayable input."),
+      Q("Lambda's biggest operational cost is…", ["The storage that is needed to keep all of the raw events for years", "*Maintaining the same logic twice in different systems", "Slow queries, since each has to read from three different places", "No fault tolerance"], "The implementations drift."),
     ],
     sources: [
       S.article("Questioning the Lambda Architecture", "Jay Kreps (O'Reilly Radar)", "https://www.oreilly.com/radar/questioning-the-lambda-architecture/"),
@@ -462,10 +462,10 @@ Search indexing (Elasticsearch fed from MySQL), cache invalidation (Facebook's M
     ],
     pitfalls: ["Dual writes to database and search index/cache", "Non-idempotent consumers of CDC events", "Forgotten replication slots filling disks", "Exposing raw table CDC as a public API to other teams", "Ignoring schema evolution in change events"],
     quiz: [
-      Q("CDC reads changes from…", ["Application logs", "*The database's commit/replication log", "Periodic full-table scans", "The cache"], "Binlog or WAL, in commit order."),
-      Q("A key advantage of CDC over dual writes is…", ["Lower latency than the database", "*Every write path is captured, in commit order", "Exactly-once delivery by default", "No schema changes ever"], "The database log sees everything that committed."),
-      Q("CDC consumers should be…", ["Stateless only", "*Idempotent (upserts, version checks), since delivery is at-least-once", "Run inside the database", "Synchronous with the writer"], "Connectors may republish after restarts."),
-      Q("For events consumed by other teams, prefer…", ["Raw table CDC", "*An outbox table with versioned business events", "Dual writes", "Polling their database"], "A stable contract instead of exposing your schema."),
+      Q("CDC reads changes from…", ["The logs that the application writes itself", "*The database's commit/replication log", "Periodic full-table scans", "The cache"], "Binlog or WAL, in commit order."),
+      Q("A key advantage of CDC over dual writes is…", ["It has a lower latency than writing to the database itself", "*Every write path is captured, in commit order", "Each event is delivered exactly once without any extra work", "No schema changes ever"], "The database log sees everything that committed."),
+      Q("CDC consumers should be…", ["Stateless only", "*Idempotent", "Run inside the database", "Synchronous with the writer"], "Idempotent (upserts, version checks), since delivery is at-least-once. Connectors may republish after restarts."),
+      Q("For events consumed by other teams, prefer…", ["Change events straight from your tables, with every column included", "*An outbox table with versioned business events", "Writing to your database and to their queue in the same request", "Polling their database"], "A stable contract instead of exposing your schema."),
     ],
     sources: [
       S.article("Debezium documentation: architecture and connectors", "Debezium (Red Hat)", "https://debezium.io/documentation/reference/stable/architecture.html"),

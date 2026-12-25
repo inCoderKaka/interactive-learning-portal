@@ -106,7 +106,7 @@ Say which pattern you chose and why the simpler ones don't fit; draw the graph w
     pitfalls: ["Reaching for a free-roaming agent when a workflow would do", "No step or token caps", "Side effects without idempotency on resume", "Evaluating with the same prompt that generated the output"],
     quiz: [
       Q("Which pattern fits \"check five documents independently, then summarise\"?", ["Autonomous agent", "*Parallel fan-out, then combine", "Single call", "Evaluator–optimizer only"], "Independent subtasks run in parallel."),
-      Q("Why checkpoint after each node?", ["To speed up the model", "*To resume after crashes and pause for human approval", "To reduce tokens", "To train the model"], "Also for replay and debugging."),
+      Q("Why checkpoint after each node?", ["To speed up the model by reusing earlier answers", "*To resume after crashes and pause for human approval", "To reduce tokens by dropping the older messages", "To train the model"], "Also for replay and debugging."),
     ],
     sources: [
       S.article("Building effective agents", "Anthropic", "https://www.anthropic.com/engineering/building-effective-agents"),

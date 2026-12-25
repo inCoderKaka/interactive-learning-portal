@@ -82,9 +82,9 @@ The whole process typically takes **2–3 months** from recruiter screen to offe
     ],
     pitfalls: ["Practising one problem per 45 minutes for a two-problem screen", "Not asking which onsite coding round is AI-enabled", "Choosing the wrong design track", "Treating the loop as the end: team matching adds weeks", "Expecting many India product roles"],
     quiz: [
-      Q("Meta's technical screen usually contains…", ["One hard problem", "*Two coding questions in about 45 minutes", "A system design", "A take-home"], "Pace and narration matter."),
-      Q("Since October 2025, Meta's onsite coding rounds are…", ["Both AI-enabled", "Both without AI", "*One AI-enabled, one traditional", "Replaced by take-homes"], "Recruiters say which is which."),
-      Q("Meta's Bengaluru hub (2025) focuses on…", ["Facebook feed ranking only", "*Enterprise Engineering, ML and data-centre chip design", "Sales", "Content moderation only"], "Small and new."),
+      Q("Meta's technical screen usually contains…", ["One hard problem and a short quiz on systems", "*Two coding questions in about 45 minutes", "A system design round for a product", "A take-home"], "Pace and narration matter."),
+      Q("Since October 2025, Meta's onsite coding rounds are…", ["Both AI-enabled", "Both without AI, as in earlier years", "*One AI-enabled, one traditional", "Replaced by take-homes with AI allowed"], "Recruiters say which is which."),
+      Q("Meta's Bengaluru hub (2025) focuses on…", ["Facebook feed ranking and the ads that appear in it", "*Enterprise Engineering, ML and data-centre chip design", "Sales", "Content moderation and support for Indian languages"], "Small and new."),
     ],
     sources: [
       S.article("Despite recent layoffs, Meta is expanding in India (2025)", "TechCrunch", "https://techcrunch.com/2025/02/21/despite-recent-layoffs-meta-is-expanding-in-india"),
@@ -169,8 +169,8 @@ Typically **two coding rounds** (one standard, one AI-assisted), **one or two ML
     pitfalls: ["Prompting for whole solutions in the AI round", "Pasting AI code without reading or explaining it", "Skipping verification", "Generic textbook designs at E5", "Waiting for the interviewer to give scale numbers"],
     quiz: [
       Q("Which is one of Meta's four coding competencies?", ["Typing speed", "*Verification", "Knowledge of React", "Use of design patterns"], "Running often, checking edge cases and AI output."),
-      Q("In Meta's AI-enabled round, the AI assistant…", ["Edits files directly", "*Sees the files but answers only in chat; you write or paste the code", "Is not provided", "Writes the tests automatically"], "Understanding AI-generated code is part of Code Quality."),
-      Q("Meta's MLE loop typically includes…", ["No coding rounds", "*Two coding rounds, one or two ML system design rounds and a behavioural round", "Only ML theory", "A take-home only"], "The focus is the whole ML pipeline."),
+      Q("In Meta's AI-enabled round, the AI assistant…", ["Edits the files directly while you review each change that it makes", "*Sees the files but answers only in chat; you write or paste the code", "Is not provided", "Writes the tests automatically and runs them after each change"], "Understanding AI-generated code is part of Code Quality."),
+      Q("Meta's MLE loop typically includes…", ["No coding rounds, since the technical screen has already covered that part fully", "*Two coding rounds, one or two ML system design rounds and a behavioural round", "Only ML theory: statistics, optimisation and questions on recent papers", "A take-home only"], "The focus is the whole ML pipeline."),
     ],
     sources: [
       S.article("Meta's AI-enabled coding interview", "Hello Interview", "https://www.hellointerview.com/blog/meta-ai-enabled-coding"),
@@ -260,8 +260,8 @@ From aced.io and Hello Interview (reporting):
     pitfalls: ["Polite disagreements presented as conflict", "Side projects as the proudest project", "Feature-scope stories at E5", "Assuming the loop result is the offer before team matching", "Ignoring the two-problem pace"],
     quiz: [
       Q("Which story is most likely to fail Meta's conflict prompt?", ["A disagreement with a lead about launch risk, resolved with data", "*A small naming disagreement that was quickly agreed", "A cross-team priority clash you resolved", "A design debate you lost and committed to"], "Little tension may not count as conflict."),
-      Q("Meta's behavioural values include…", ["Avoiding disagreement with leaders", "*Raising better approaches even to senior leaders", "Long approval chains", "Side-project passion"], "Along with speed, ownership and outcomes."),
-      Q("When does Meta team matching happen?", ["Before the onsite", "*After the loop, before the offer", "After joining", "Never"], "It can add weeks."),
+      Q("Meta's behavioural values include…", ["Avoiding open disagreement with leaders in meetings", "*Raising better approaches even to senior leaders", "Long approval chains before a change can ship", "Side-project passion"], "Along with speed, ownership and outcomes."),
+      Q("When does Meta team matching happen?", ["Before the onsite, with the recruiter", "*After the loop, before the offer", "After joining, in your first weeks", "Never"], "It can add weeks."),
     ],
     sources: [
       S.article("Meta software engineer interview guide", "aced.io", "https://www.aced.io/guides/meta-software-engineer-interview"),

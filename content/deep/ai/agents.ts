@@ -114,10 +114,10 @@ Each step is a model call whose context grows with the trajectory. A 15-step tas
     ],
     pitfalls: ["Vague tool descriptions and untyped parameters", "No step, cost or time budget", "Side-effecting tools without confirmation or idempotency", "Dumping raw tool outputs into the context", "Using an autonomous agent where a workflow suffices"],
     quiz: [
-      Q("In function calling, what does the model produce?", ["The tool's result", "*A structured request naming a tool and its arguments", "Executable machine code", "A database schema"], "The application executes it."),
-      Q("ReAct interleaves?", ["Training and inference", "*Reasoning, actions and observations", "Retrieval and reranking", "Encoding and decoding"], "Thought → action → observation loops."),
-      Q("When should you prefer a workflow over an autonomous agent?", ["When the task is open-ended", "*When the steps are known in advance", "Never", "When tools are unreliable"], "Predictable paths should be code."),
-      Q("A tool that sends payments should have?", ["No description", "*Confirmation, limits, idempotency keys and audit logs", "Unlimited retries", "Access to all accounts"], "Side effects need safeguards."),
+      Q("In function calling, what does the model produce?", ["The tool's result, already formatted as an answer for the user", "*A structured request naming a tool and its arguments", "Machine code that the server runs for it", "A database schema"], "The application executes it."),
+      Q("ReAct interleaves?", ["Training steps and inference steps", "*Reasoning, actions and observations", "Retrieval and reranking", "Encoding and decoding"], "Thought → action → observation loops."),
+      Q("When should you prefer a workflow over an autonomous agent?", ["When the task is open-ended and every case is different", "*When the steps are known in advance", "Never", "When tools are unreliable"], "Predictable paths should be code."),
+      Q("A tool that sends payments should have?", ["No description, so the model rarely picks it by mistake", "*Confirmation, limits, idempotency keys and audit logs", "Unlimited retries, so no payment is ever lost", "Access to all accounts"], "Side effects need safeguards."),
     ],
     sources: [
       S.paper("ReAct: Synergizing Reasoning and Acting in Language Models", "Yao et al., Google (2022)", "https://arxiv.org/abs/2210.03629"),
@@ -216,10 +216,10 @@ Watch a plan get executed, hit a failure and get revised below:
     ],
     pitfalls: ["Rigid plans that are never revised", "No explicit state, so long tasks lose track", "Self-critique without external feedback", "Planning overhead on short tasks", "Keeping every observation verbatim in context"],
     quiz: [
-      Q("In plan-and-execute, the replanner?", ["Writes the first plan only", "*Updates the plan using results of executed steps", "Executes tools", "Evaluates the final answer only"], "Plans adapt to new information."),
-      Q("Reflexion improves agents by?", ["Fine-tuning after every task", "*Writing lessons from failures into memory and retrying with them", "Using more tools", "Lowering temperature"], "Verbal feedback in context guides the next attempt."),
-      Q("The most reliable signal for an agent to critique its code is?", ["Its own opinion", "*Test results and compiler errors", "The prompt length", "The number of steps"], "External feedback grounds reflection."),
-      Q("Explicit planning is least useful for?", ["Long multi-file migrations", "*Short, predictable three-step tasks", "Research reports", "Parallelisable sub-tasks"], "Overhead without benefit."),
+      Q("In plan-and-execute, the replanner?", ["Writes the first plan and then hands it over unchanged", "*Updates the plan using results of executed steps", "Runs the tools that the first plan has listed", "Evaluates the final answer only"], "Plans adapt to new information."),
+      Q("Reflexion improves agents by?", ["Fine-tuning the model's weights after every task that it gets wrong", "*Writing lessons from failures into memory and retrying with them", "Giving the agent more tools each time that it fails", "Lowering temperature"], "Verbal feedback in context guides the next attempt."),
+      Q("The most reliable signal for an agent to critique its code is?", ["Its own opinion of whether the code looks right", "*Test results and compiler errors", "The prompt length", "The number of steps"], "External feedback grounds reflection."),
+      Q("Explicit planning is least useful for?", ["Long migrations that touch many files and services", "*Short, predictable three-step tasks", "Research reports", "Parallelisable sub-tasks"], "Overhead without benefit."),
     ],
     sources: [
       S.paper("Reflexion: Language Agents with Verbal Reinforcement Learning", "Shinn et al. (2023)", "https://arxiv.org/abs/2303.11366"),
@@ -318,10 +318,10 @@ Watch an orchestrator split a research task across parallel workers and merge th
     ],
     pitfalls: ["Multi-agent by default for simple tasks", "Vague sub-task descriptions", "Workers returning claims without sources", "Several agents replying to the user", "No tracing across agents"],
     quiz: [
-      Q("A key benefit of sub-agents in deep research?", ["Fewer tokens", "*Each works in a clean context and returns a compact summary, often in parallel", "No need for tools", "Guaranteed correctness"], "Context isolation plus parallelism."),
-      Q("A typical cost of multi-agent systems?", ["Lower latency always", "*Several times more tokens than a single agent", "No model calls", "Smaller contexts everywhere"], "Every agent consumes its own tokens."),
-      Q("To limit error propagation from workers, you should?", ["Trust worker outputs fully", "*Ask workers for sources and confidence and verify key claims", "Use more workers", "Remove the orchestrator"], "Unsupported claims can be checked or dropped."),
-      Q("Which protocol is for agents talking to other agents?", ["MCP", "*A2A-style agent-to-agent protocols", "HTTP only", "SQL"], "MCP connects agents to tools and data."),
+      Q("A key benefit of sub-agents in deep research?", ["Fewer tokens in total, because the work is split up and nothing has to be read twice", "*Each works in a clean context and returns a compact summary, often in parallel", "No need for tools", "Guaranteed correctness, since the agents check one another's work"], "Context isolation plus parallelism."),
+      Q("A typical cost of multi-agent systems?", ["Lower latency always, since the agents share the work", "*Several times more tokens than a single agent", "No model calls", "Smaller contexts everywhere, and so less detail in answers"], "Every agent consumes its own tokens."),
+      Q("To limit error propagation from workers, you should?", ["Trust the worker outputs fully, since each has a clean context of its own", "*Ask workers for sources and confidence and verify key claims", "Use more workers and keep the answer that most of them gave", "Remove the orchestrator"], "Unsupported claims can be checked or dropped."),
+      Q("Which protocol is for agents talking to other agents?", ["MCP, the Model Context Protocol", "*A2A-style agent-to-agent protocols", "HTTP only", "SQL"], "MCP connects agents to tools and data."),
     ],
     sources: [
       S.article("How we built our multi-agent research system", "Anthropic Engineering", "https://www.anthropic.com/engineering/built-multi-agent-research-system"),
@@ -441,10 +441,10 @@ Trace every run (model calls with prompts and outputs, tool calls with arguments
     ],
     pitfalls: ["Agents using a shared super-account instead of user-scoped credentials", "Constraints only in prompts, not enforced in tool code", "Vague approval prompts", "Ignoring injection from tool outputs and documents", "Evaluating agents on a single run per task"],
     quiz: [
-      Q("The most reliable defence against prompt injection in agents is?", ["A stronger system prompt", "*Limiting what the agent can do (permissions, approvals, allow-lists)", "Higher temperature", "Bigger models"], "Assume some injections succeed; bound their impact."),
-      Q("Which action should require explicit human approval?", ["Searching documents", "Creating a draft", "*Transferring money above a limit", "Reading a calendar"], "Irreversible, high-impact actions."),
-      Q("pass^k measures?", ["Average tokens per task", "*Whether the agent succeeds on all of k repeated attempts", "Number of tools used", "Latency percentiles"], "A reliability measure for stochastic agents."),
-      Q("Why put business rules in tool code?", ["It's faster", "*The rule holds even if the model is confused or manipulated", "Models can't read rules", "To reduce tokens"], "Code enforces; prompts only suggest."),
+      Q("The most reliable defence against prompt injection in agents is?", ["A stronger system prompt", "*Limiting what the agent can do", "Higher temperature", "Bigger models"], "Limiting what the agent can do (permissions, approvals, allow-lists). Assume some injections succeed; bound their impact."),
+      Q("Which action should require explicit human approval?", ["Searching the company's internal documents", "Creating a draft", "*Transferring money above a limit", "Reading a calendar"], "Irreversible, high-impact actions."),
+      Q("pass^k measures?", ["The average number of tokens spent over k different tasks", "*Whether the agent succeeds on all of k repeated attempts", "Number of tools used", "Whether at least one of k repeated attempts is right"], "A reliability measure for stochastic agents."),
+      Q("Why put business rules in tool code?", ["Code runs faster than a prompt, so the user waits less for the answer", "*The rule holds even if the model is confused or manipulated", "Models can't read rules that are written in plain English", "To reduce tokens"], "Code enforces; prompts only suggest."),
     ],
     sources: [
       S.paper("Not what you've signed up for: Indirect Prompt Injection in LLM-Integrated Applications", "Greshake et al. (2023)", "https://arxiv.org/abs/2302.12173"),

@@ -68,7 +68,7 @@ The four hand-written problems above are not on LeetCode; each has its own page 
     pitfalls: ["Memorising Google-tagged problems instead of the patterns behind them", "Stopping after the first solution, with no follow-up ready", "Practising only in an IDE with autocomplete", "Spending weeks on system design for an L4 loop"],
     quiz: [
       Q("Which topic is reported most often in Google coding rounds?", ["Bit manipulation", "*Graph traversal (BFS/DFS)", "Segment trees", "String parsing only"], "Graph traversal and shortest paths lead the 2025–26 reports."),
-      Q("At Google L4, a design round, when it appears, is usually…", ["A 45-minute distributed system design", "*An implementation-heavy round, such as designing and coding an LRU cache", "A product sense interview", "A take-home project"], "Candidates report no mandatory L4 system design round."),
+      Q("At Google L4, a design round, when it appears, is usually…", ["A 45-minute distributed system design with full capacity estimates and a diagram", "*An implementation-heavy round, such as designing and coding an LRU cache", "A product sense interview on how you would improve a Google product", "A take-home project"], "Candidates report no mandatory L4 system design round."),
     ],
     sources: [
       S.article("Google L4, L5 and L6 interview guides (most commonly asked questions)", "Hello Interview", "https://www.hellointerview.com/guides/google/l5"),
@@ -164,8 +164,8 @@ Before a long trek you read recent trip reports from people who did it last mont
     ],
     pitfalls: ["Treating one candidate's story as the rule", "Not asking the recruiter about the GHA and round format", "Reading a committee hold as a rejection", "Ignoring readability because the algorithm was right"],
     quiz: [
-      Q("A Google packet goes to \"HC hold\". What usually happens next?", ["Automatic rejection", "*The committee may ask for extra rounds, and several such candidates got offers", "You must reapply after a year", "The recruiter picks the result"], "Extra rounds after a hold are a reported second chance."),
-      Q("Which reason appeared in a 2025 Google screen rejection despite an optimal solution?", ["Wrong language", "*Marginal code readability and talking too much", "Using recursion", "Not asking for hints"], "Communication and code quality are scored, not just correctness."),
+      Q("A Google packet goes to \"HC hold\". What usually happens next?", ["Automatic rejection, with a note that you can apply again after twelve months", "*The committee may ask for extra rounds, and several such candidates got offers", "You must reapply after a year", "The recruiter picks the result alone, based on how the calls with you went"], "Extra rounds after a hold are a reported second chance."),
+      Q("Which reason appeared in a 2025 Google screen rejection despite an optimal solution?", ["Choosing a language the interviewer did not know", "*Marginal code readability and talking too much", "Using recursion where a loop would have worked", "Not asking for hints"], "Communication and code quality are scored, not just correctness."),
     ],
     sources: [
       S.article("Google L4 Bengaluru, offer after a committee hold and two extra rounds", "interviewexperiences.in", "https://interviewexperiences.in/experience/google/google-l4-bengaluru-jan-2025-offer"),
@@ -231,7 +231,7 @@ Some exams reuse the same chapter list every year even if the questions change. 
     ],
     pitfalls: ["Skipping Leadership Principle stories in technical rounds", "Designing classes without the extension the interviewer will add", "Drawing boxes for OOD instead of writing code", "Ignoring Amazon-specific questions like Lockers"],
     quiz: [
-      Q("The Amazon \"Linux find\" question mainly tests…", ["Regular expressions", "*Extensible, combinable filters (specification / composite pattern)", "File system internals", "Concurrency"], "New search criteria should be new classes, not edits."),
+      Q("The Amazon \"Linux find\" question mainly tests…", ["Regular expressions that match file names and paths of any length", "*Extensible, combinable filters (specification / composite pattern)", "How a file system stores blocks and directories on the disk", "Concurrency"], "New search criteria should be new classes, not edits."),
       Q("Which design pattern fits pizza billing with toppings?", ["Singleton", "*Decorator", "Iterator", "Visitor"], "Each topping wraps the pizza and adds to its price and description."),
     ],
     sources: [
@@ -301,8 +301,8 @@ Every exam paper has two halves: a maths problem and a short essay about a time 
     ],
     pitfalls: ["Preparing only code and design, no stories", "Thin stories with \"we\" instead of \"I\"", "Losing time in the bar-raiser design by not scoping early"],
     quiz: [
-      Q("What do recent Amazon SDE II reports say about each round's content?", ["Pure coding", "*Roughly half technical, half Leadership Principles", "Only behavioural", "Only system design"], "Stories matter in every round."),
-      Q("A 2026 Amazon applied scientist design prompt asked for…", ["A sorting algorithm", "*An agentic recommendation system with evaluation and safety", "A load balancer", "A database index"], "GenAI and agents now appear in applied scientist loops."),
+      Q("What do recent Amazon SDE II reports say about each round's content?", ["Pure coding, with values checked only in the written form", "*Roughly half technical, half Leadership Principles", "Only behavioural", "Only system design, with coding moved to the online test"], "Stories matter in every round."),
+      Q("A 2026 Amazon applied scientist design prompt asked for…", ["A sorting algorithm for product listings that do not fit in memory", "*An agentic recommendation system with evaluation and safety", "A load balancer for model servers in three regions", "A database index"], "GenAI and agents now appear in applied scientist loops."),
     ],
     sources: [
       S.article("Amazon SDE-2 interview experience", "LeetCode Discuss", "https://leetcode.com/discuss/post/6403370/amazon-sde-2-interview-experience-by-ano-d6hk/"),
@@ -428,7 +428,7 @@ Two runners finish a race; the time decides who passes, but how they ran the hil
     ],
     pitfalls: ["Shallow design with no deep dive", "E5 behavioural stories limited to your own tasks", "Ignoring business metrics in ML design"],
     quiz: [
-      Q("In recent reports, what most often decides Meta's E4 vs E5 level?", ["Coding speed alone", "*Design depth and behavioural signal", "The recruiter", "Years of experience"], "Level comes from the loop's signal."),
+      Q("In recent reports, what most often decides Meta's E4 vs E5 level?", ["Coding speed alone, across both rounds", "*Design depth and behavioural signal", "The recruiter", "Years of experience on your resume"], "Level comes from the loop's signal."),
       Q("Which round do Meta ML engineer candidates call the toughest?", ["Recruiter screen", "*ML system design", "Behavioural", "Online assessment"], "It covers data, training, deployment and metrics end to end."),
     ],
     sources: [
@@ -486,7 +486,7 @@ A chef's tryout where the head chef decides on the day whether you make a sauce 
     ],
     pitfalls: ["Preparing only HLD and getting LLD (or the reverse)", "No named design patterns in LLD", "Skipping numbers in HLD"],
     quiz: [
-      Q("In Microsoft India SDE II reports, the design slot is…", ["Always HLD", "Always LLD", "*Either, depending on the interviewer, often LLD first and HLD if time allows", "Removed"], "Ask which one at the start."),
+      Q("In Microsoft India SDE II reports, the design slot is…", ["Always HLD, with a full capacity estimate and a deep dive on one component", "Always LLD, with class diagrams and working code for the main flow", "*Either, depending on the interviewer, often LLD first and HLD if time allows", "Removed"], "Ask which one at the start."),
       Q("The vending machine LLD question usually probes which pattern?", ["Observer", "*State", "Builder", "Adapter"], "Each machine state handles inputs differently."),
     ],
     sources: [
@@ -552,8 +552,8 @@ A school where every teacher sets their own test format: you know the subjects, 
     ],
     pitfalls: ["Assuming a fixed format", "A generic \"Why Microsoft?\"", "Leaving no time for the second half of a design question"],
     quiz: [
-      Q("What usually comes last in a Microsoft India loop?", ["An online assessment", "*The AA round with a senior manager", "A take-home", "A coding test"], "The AA interviewer often makes the final call."),
-      Q("A Microsoft interviewer says \"LLD first, HLD if time allows\". What do you do?", ["Skip to HLD", "*Finish a clean class design efficiently so there is time for scale", "Refuse", "Draw boxes only"], "Leave room for the second half."),
+      Q("What usually comes last in a Microsoft India loop?", ["An online assessment you take from home", "*The AA round with a senior manager", "A take-home", "A coding test in a shared editor"], "The AA interviewer often makes the final call."),
+      Q("A Microsoft interviewer says \"LLD first, HLD if time allows\". What do you do?", ["Skip straight to the HLD, since scale is what gets scored", "*Finish a clean class design efficiently so there is time for scale", "Refuse", "Draw boxes for both and leave the details for the end"], "Leave room for the second half."),
     ],
     sources: [
       S.article("Microsoft SDE 2 (L61) interview experience", "LeetCode Discuss", "https://leetcode.com/discuss/post/7541629/interview-experience-microsoft-sde-2l61-qvanx/"),

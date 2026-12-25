@@ -80,8 +80,8 @@ export function explainCode(code: string, lang: string, context: string): Promis
 
 export function explainTable(headers: string[], rows: string[][], context: string): Promise<TableExplain | null> {
   const body = [headers.join(" | "), ...rows.map((r, i) => `${i + 1}. ${r.join(" | ")}`)].join("\n");
-  return ask<TableExplain>("table", body,
-    `Shape: {"intro":"one or two sentences: what the table compares and how to read it","rows":[{"row":1,"say":"the point of this row, 1 or 2 sentences"}],"outro":"the pattern or takeaway to notice"}. Use row numbers from 1 to ${rows.length}; talk about at most 8 rows, choosing the ones that teach something.`,
+  return ask<TableExplain>("table, every row", body,
+    `Shape: {"intro":"one or two sentences: what the table compares and how to read it","rows":[{"row":1,"say":"the point of this row, 1 or 2 sentences"}],"outro":"the pattern or takeaway to notice"}. Give exactly one entry for EVERY row, in order, from row 1 to row ${rows.length}: never skip or merge rows. ${rows.length > 8 ? "One short sentence each. " : ""}Name the thing the row is about, so a listener can follow without looking.`,
     context, (v) => typeof v?.intro === "string" && Array.isArray(v.rows) && v.rows.every((x) => typeof x.say === "string" && x.row >= 1 && x.row <= rows.length));
 }
 

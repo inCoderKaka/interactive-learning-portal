@@ -11,7 +11,7 @@ export const dsaDrills: Record<string, Drill[]> = {
     guess("Roughly how many simple operations does compiled C++ run in one second on a judge?", { min: 1e5, max: 1e11, answer: 1e8, tol: 2, log: true }, "About 10⁸. Python is roughly 50–100× slower, so ~10⁶–10⁷."),
     tf("Amortised O(1) means every single call is O(1).", false, "It means the average over any sequence is O(1). A dynamic array's push occasionally copies everything: that call is O(n)."),
     pick("for i in range(n): j = 1; while j < n: j *= 2. Total time?", ["O(n)", "*O(n log n)", "O(n²)", "O(log n)"], "The inner loop doubles j, so it runs log n times for each of the n outer iterations."),
-    odd("Which of these is NOT O(n log n)?", ["Merge sort", "Heap sort", "*Building a heap from an array", "Sorting with Timsort"], "Bottom-up heapify is O(n): most nodes sit near the leaves and sift down only a little."),
+    odd("Which of these is NOT O(n log n)?", ["Merge sort", "Heapsort on an array of n numbers", "*Building a heap from an array", "Sorting with Timsort"], "Bottom-up heapify is O(n): most nodes sit near the leaves and sift down only a little."),
   ],
   "arrays-hashing": [
     bug("Count subarrays summing to k. Which line is wrong?", `
@@ -26,7 +26,7 @@ def count_k(nums, k):
     tf("A hash map lookup is O(1) in the worst case.", false, "Expected O(1). Adversarial collisions can make it O(n); Java 8+ HashMap degrades to O(log n) per bucket via trees."),
     match("Match the problem to its hashing trick.", [["Group anagrams", "Key = sorted word or 26 letter counts"], ["Two Sum", "Map value → index while scanning"], ["Longest consecutive sequence", "Set; only start counting where x − 1 is absent"], ["Subarray sum equals K", "Map prefix sum → count"]]),
     blank("Many range-add updates followed by one final read: use a ___ array.", ["*difference", "sparse", "suffix-max", "circular"], "Add v at l and subtract at r + 1, then take one prefix sum at the end: O(n + q)."),
-    pick("Product of Array Except Self without division, O(1) extra space (output excluded). How?", ["Sort first", "*Left prefix products into the output, then multiply by a running right product", "A hash map of products", "Divide the total by each element"], "Two passes: the output holds products to the left, a single variable carries products to the right."),
+    pick("Product of Array Except Self without division, O(1) extra space (output excluded). How?", ["Sort first", "*Left prefix products into the output", "A hash map of products", "Divide the total by each element"], "Left prefix products into the output, then multiply by a running right product. Two passes: the output holds products to the left, a single variable carries products to the right."),
   ],
   "two-pointers": [
     order("Put the steps of 3Sum (no duplicate triplets) in order.", ["Sort the array", "Fix index i, skipping a value equal to the previous i", "Set l = i + 1 and r = n − 1", "Move l up if the sum is too small, r down if too large", "On a hit, record it and skip duplicates at l and r"], "Sorting enables both the pointer moves and the duplicate skipping."),
@@ -68,7 +68,7 @@ class MinStack:
     def getMin(self): return self.m[-1]`, 5, "Use <=. Push 1, 1 then pop: the min stack loses its only 1 while a 1 is still on the stack."),
     order("Evaluate the RPN expression 3 4 + 2 * step by step.", ["Push 3", "Push 4", "'+': pop 4 and 3, push 7", "Push 2", "'*': pop 2 and 7, push 14"], "Operators pop their operands; the final stack holds the answer, 14."),
     tf("With three bracket types, Valid Parentheses can be solved with one counter.", false, "A counter can't tell that \"([)]\" is invalid. You need a stack of expected closers."),
-    pick("Next Greater Element for every item: what does the stack hold?", ["*Indices still waiting for a greater value (their values decreasing)", "All values seen so far, sorted", "Only the current maximum", "Indices of answers already found"], "When a bigger value arrives it resolves every smaller waiting index on top."),
+    pick("Next Greater Element for every item: what does the stack hold?", ["*Indices still waiting for a greater value (their values decreasing)", "All of the values seen so far, sorted from the smallest to the largest", "Only the current maximum", "The indices whose answers have been found, in the order they were found"], "When a bigger value arrives it resolves every smaller waiting index on top."),
     odd("Which is NOT a monotonic-stack problem?", ["Daily Temperatures", "Largest Rectangle in Histogram", "Online Stock Span", "*Kth Largest Element in an Array"], "Kth largest is a heap or quickselect problem."),
   ],
   "mono-deque": [
@@ -126,7 +126,7 @@ def depth(node):
     best = max(best, l + r)
     return l + r + 1`, 7, "A path to the parent can use only one child: return 1 + max(l, r)."),
     tf("A balanced binary tree with n nodes has height O(log n).", true, "That's the point of balancing; a degenerate tree (a list) has height n."),
-    pick("To serialise a binary tree with pre-order and rebuild it exactly, you must also write…", ["*Null markers for missing children", "The tree's height", "In-order as well, always", "Node depths"], "With null markers, pre-order alone is unambiguous."),
+    pick("To serialise a binary tree with pre-order and rebuild it exactly, you must also write…", ["*Null markers for missing children", "The height of the tree on the first line", "In-order as well, always", "The depth of every node"], "With null markers, pre-order alone is unambiguous."),
     guess("How many nodes does a perfect binary tree with 20 levels have?", { min: 100, max: 1e9, answer: 1048575, tol: 0.5, log: true }, "2²⁰ − 1 ≈ 1 million. Each level doubles; the last level holds about half of all nodes."),
   ],
   bst: [
@@ -136,7 +136,7 @@ def valid(node, lo=float("-inf"), hi=float("inf")):
     if not (lo < node.val < hi): return False
     return valid(node.left, lo, node.val) and valid(node.right, lo, hi)`, 4, "The right subtree's lower bound is node.val: valid(node.right, node.val, hi)."),
     tf("In-order traversal of a BST visits keys in sorted order.", true, "That's why \"k-th smallest\" and \"recover swapped nodes\" use in-order."),
-    pick("Deleting a node with two children: replace its value with…", ["*Its in-order successor (or predecessor), then delete that node", "Its left child", "The root", "Any leaf"], "The successor is the leftmost node of the right subtree and has at most one child."),
+    pick("Deleting a node with two children: replace its value with…", ["*Its in-order successor (or predecessor), then delete that node", "Its left child, and then attach the right subtree to that child", "The root", "Any leaf of the tree, as the values can be sorted again afterwards"], "The successor is the leftmost node of the right subtree and has at most one child."),
     odd("Which is NOT a self-balancing search tree?", ["AVL tree", "Red-black tree", "B-tree", "*Binary heap"], "A heap is ordered parent-to-child, not left-to-right; you can't search it in O(log n)."),
     match("Match the BST query to its answer.", [["floor(x)", "Largest key ≤ x"], ["ceiling(x)", "Smallest key ≥ x"], ["Successor of a node with a right child", "Leftmost node of its right subtree"], ["LCA of p and q", "First node whose value lies between p and q"]]),
   ],
@@ -151,11 +151,11 @@ def search(root, word):
     tf("Inserting a word of length L into a trie costs O(L), however many words it holds.", true, "One step per character; the dictionary size affects memory, not per-word time."),
     blank("startsWith(prefix) differs from search(word) only by not checking the ___ flag.", ["*end-of-word", "visited", "parent", "depth"], "Both walk the characters; only search requires the final node to end a word."),
     match("Match the problem to its trie twist.", [["Word Search II", "Trie of words, pruned during grid DFS"], ["Maximum XOR of two numbers", "Binary trie, take the opposite bit when possible"], ["Replace words with their roots", "Walk until the first end-of-word marker"], ["Search with '.' wildcards", "DFS over all children at a dot"]]),
-    pick("Autocomplete must return the top 3 suggestions for any prefix instantly. What do you store at each node?", ["*The top suggestions for that prefix, precomputed", "Nothing extra; DFS each time", "The whole dictionary", "Only a count"], "Precomputing top-k per node trades memory for O(prefix length) queries."),
+    pick("Autocomplete must return the top 3 suggestions for any prefix instantly. What do you store at each node?", ["*The top suggestions for that prefix, precomputed", "Nothing extra: a DFS below the node finds the words each time", "The whole dictionary", "The number of words that are stored below that node"], "Precomputing top-k per node trades memory for O(prefix length) queries."),
   ],
   heap: [
     tf("Python's heapq is a max-heap by default.", false, "It's a min-heap. Push negated values (or tuples with negated keys) for max-heap behaviour."),
-    pick("Median of a data stream. Which structure?", ["One sorted list", "*A max-heap for the low half and a min-heap for the high half", "A single min-heap", "A hash map"], "Keep the heaps balanced within one element; the median is at one or both tops."),
+    pick("Median of a data stream. Which structure?", ["One sorted list, where the middle element can be read directly at any time", "*A max-heap for the low half and a min-heap for the high half", "A single min-heap with all of the numbers, popping half of them each time", "A hash map"], "Keep the heaps balanced within one element; the median is at one or both tops."),
     guess("About how many sift-up steps does a push into a heap of one million items take, at most?", { min: 1, max: 100, answer: 20, tol: 3 }, "The heap's height: log₂(10⁶) ≈ 20."),
     order("Merge k sorted lists with a min-heap. Order the loop.", ["Push the head of every list", "Pop the smallest node", "Append it to the output", "Push that node's next, if any"], "The heap never holds more than k nodes, so it's O(N log k)."),
     odd("Which is NOT naturally a heap problem?", ["Top K Frequent Elements", "Task Scheduler", "Merge k Sorted Lists", "*Valid Parentheses"], "Valid Parentheses needs a stack."),
@@ -175,7 +175,7 @@ def permute(nums):
     go(); return out`, 4, "Append a copy (path[:]). Otherwise every entry is the same list, emptied by the end."),
     guess("How many subsets does a 20-element set have?", { min: 100, max: 1e9, answer: 1048576, tol: 0.3, log: true }, "2²⁰ ≈ 10⁶: each element is in or out."),
     tf("N-Queens can check diagonals in O(1) with sets keyed by r − c and r + c.", true, "Cells on one \"\\\" diagonal share r − c; cells on one \"/\" diagonal share r + c."),
-    pick("Combination Sum where a candidate may be reused. The recursive call passes start =", ["*i (the same index)", "i + 1", "0", "start + 1"], "Staying at i allows reuse; never going back below i avoids duplicate orderings."),
+    pick("Combination Sum where a candidate may be reused. The recursive call passes start =", ["*i (the same index)", "i + 1 (the next index)", "0", "start + 1"], "Staying at i allows reuse; never going back below i avoids duplicate orderings."),
   ],
   "graph-traversal": [
     bug("BFS distances. Which line is wrong?", `
@@ -190,7 +190,7 @@ def bfs(g, s):
     return dist`, 8, "v is never added to seen, so nodes are enqueued repeatedly (and cycles never end). Add seen.add(v) when pushing."),
     tf("DFS finds shortest paths in an unweighted graph.", false, "BFS does: it explores in order of distance. DFS can reach a node by a long path first."),
     match("Match the task to the traversal.", [["Shortest path, unweighted", "BFS"], ["Cycle in a directed graph", "DFS with three colours"], ["Count islands", "Flood fill (DFS/BFS) or union-find"], ["Rotting oranges", "BFS seeded with every source at once"]]),
-    pick("Clone Graph: what stops infinite recursion on cycles?", ["*A map from each original node to its clone", "A depth limit", "Sorting the neighbours", "Deleting visited edges"], "Check the map before cloning; it doubles as the visited set."),
+    pick("Clone Graph: what stops infinite recursion on cycles?", ["*A map from each original node to its clone", "A limit on the depth of the recursion", "Sorting the neighbours", "Deleting each edge after it was visited"], "Check the map before cloning; it doubles as the visited set."),
     blank("Bipartite check: colour the start node, then give every neighbour the ___ colour.", ["*opposite", "same", "next unused", "random"], "A neighbour already holding the same colour means an odd cycle: not bipartite."),
   ],
   "topo-sort": [
@@ -210,7 +210,7 @@ def union(a, b):
     size[ra] += size[rb]
     return True`, 5, "After the swap ra is the bigger root: attach the smaller one, parent[rb] = ra."),
     tf("With path compression and union by rank, DSU operations are nearly O(1) amortised.", true, "O(α(n)), the inverse Ackermann function, which is at most 4 for any practical n."),
-    pick("Components after processing all edges with a DSU on n nodes =", ["Number of edges", "*n minus the number of successful unions", "n / 2", "Number of roots squared"], "Each successful union merges two components into one."),
+    pick("Components after processing all edges with a DSU on n nodes =", ["n minus the total number of edges", "*n minus the number of successful unions", "n / 2", "Number of roots squared"], "Each successful union merges two components into one."),
     match("Match the problem to how DSU solves it.", [["Redundant Connection", "The first union that returns false"], ["Accounts Merge", "Union emails, group by root"], ["Kruskal's MST", "Sorted edges, union when roots differ"], ["Number of Provinces", "Count distinct roots"]]),
     odd("Which operation can a plain DSU NOT do efficiently?", ["Merge two sets", "Check if two items share a set", "Count the components", "*Delete an edge"], "DSU only merges. Handle deletions offline by reversing time."),
   ],
@@ -230,13 +230,13 @@ def dijkstra(g, s):
                 done.add(v)
     return dist`, 11, "A node is final only when popped. Marking it done on push freezes a distance a later, shorter path could improve."),
     tf("Dijkstra with a binary heap runs in O((V + E) log V).", true, "Each edge may push once; each push or pop is O(log V)."),
-    pick("Network Delay Time (signal from k to all nodes). The answer is…", ["The sum of all shortest distances", "*The largest shortest distance, or −1 if a node is unreachable", "The smallest edge weight", "The number of edges"], "The signal reaches everyone when the farthest node hears it."),
+    pick("Network Delay Time (signal from k to all nodes). The answer is…", ["The sum of the shortest distances to all of the nodes that can be reached from k", "*The largest shortest distance, or −1 if a node is unreachable", "The smallest shortest distance, or −1 if the graph has a cycle somewhere in it", "The number of edges"], "The signal reaches everyone when the farthest node hears it."),
     blank("Cheapest flight within K stops: Bellman-Ford copies the distance array each round so a round adds at most ___ edge.", ["*one", "two", "K", "zero"], "Relaxing from the previous round's copy keeps the hop count honest."),
   ],
   "advanced-graphs": [
     match("Match the task to the algorithm.", [["Bridges and articulation points", "Tarjan's low-link values"], ["Strongly connected components", "Tarjan or Kosaraju"], ["Use every edge exactly once", "Hierholzer (Euler path)"], ["Cheapest way to connect all nodes", "Kruskal or Prim (MST)"]]),
     tf("A connected undirected graph has an Euler circuit if and only if every vertex has even degree.", true, "You must leave every vertex as often as you enter it. Exactly two odd vertices give an Euler path instead."),
-    pick("Kosaraju's second DFS runs on…", ["*The reversed graph, in decreasing finish time", "The same graph, in index order", "The MST", "A BFS tree"], "Reversing edges traps each DFS inside one strongly connected component."),
+    pick("Kosaraju's second DFS runs on…", ["*The reversed graph, in decreasing finish time", "The same graph again, in the order of the indices", "The MST", "The BFS tree of the first pass, from the leaves up"], "Reversing edges traps each DFS inside one strongly connected component."),
     pick("How many edges does a spanning tree of 1,000 vertices have?", ["*999", "1,000", "500", "1,998"], "A tree on V vertices always has V − 1 edges."),
     odd("Which algorithm does NOT produce a minimum spanning tree?", ["Kruskal", "Prim", "Borůvka", "*Dijkstra"], "Dijkstra builds a shortest-path tree from one source, which can differ from the MST."),
   ],
@@ -310,8 +310,8 @@ def merge(iv):
         else: out.append([s, e])
     return out`, 5, "Use max(out[-1][1], e). A short interval inside a long one would otherwise shrink it."),
     tf("Closed intervals [1, 3] and [3, 5] overlap.", true, "They share the point 3. Half-open [1, 3) and [3, 5) don't."),
-    pick("Minimum meeting rooms. Which structure?", ["*A min-heap of end times (or a sorted start/end sweep)", "A stack", "A trie", "Union-find"], "The heap size is the number of meetings running at once."),
-    blank("Insert Interval runs in O(n) without sorting because the input is already ___.", ["*sorted and non-overlapping", "hashed", "balanced", "reversed"], "Copy the ones before, merge the overlapping run, copy the rest."),
+    pick("Minimum meeting rooms. Which structure?", ["*A min-heap of end times (or a sorted start/end sweep)", "A stack of the meetings that are running at the moment", "A trie", "Union-find over all of the meetings that overlap"], "The heap size is the number of meetings running at once."),
+    blank("Insert Interval runs in O(n) without sorting because the input is already ___.", ["*sorted and non-overlapping", "stored in a hash map", "balanced", "reversed"], "Copy the ones before, merge the overlapping run, copy the rest."),
   ],
   bits: [
     match("Match the expression to what it does.", [["x & (x − 1)", "Clears the lowest set bit"], ["x & −x", "Isolates the lowest set bit"], ["x ^ x", "Always 0"], ["1 << k", "2 to the power k"]]),
@@ -323,7 +323,7 @@ def popcount(x):
         c += 1
     return c`, 4, "x &= x − 1 clears the lowest set bit. x + 1 does something else entirely."),
     tf("a ^ b ^ a == b for any integers a and b.", true, "XOR is its own inverse: that's why XOR-ing everything finds the single number."),
-    pick("Counting Bits for 0..n in O(n): bits[i] =", ["*bits[i >> 1] + (i & 1)", "bits[i − 1] + 1", "i % 2", "log₂(i)"], "Shifting right drops the last bit; add it back."),
+    pick("Counting Bits for 0..n in O(n): bits[i] =", ["*bits[i >> 1] + (i & 1)", "bits[i − 1] + 1 − (i & 1)", "i % 2", "log₂(i)"], "Shifting right drops the last bit; add it back."),
     guess("What is the largest 32-bit signed integer?", { min: 1e6, max: 1e12, answer: 2147483647, tol: 0.2, log: true }, "2³¹ − 1 = 2,147,483,647, about 2.1 billion. Watch for overflow in sums and products."),
   ],
   math: [
@@ -381,8 +381,8 @@ def put(self, key, val):
         self.unlink(lru)
         del self.map[key]`, 8, "Delete the evicted node's key, lru.key. This deletes the key you just inserted."),
     tf("Python's OrderedDict with move_to_end and popitem(last=False) can implement an LRU cache.", true, "Fine to mention in an interview, but expect to build the linked list yourself too."),
-    pick("Hit counter for the last 300 seconds with bursts of hits per second. Best memory use?", ["A list of every timestamp", "*A circular buffer of 300 (second, count) buckets", "A heap", "A trie of timestamps"], "Memory stays constant however many hits arrive."),
-    odd("In a hash map + doubly linked list LRU, which is NOT O(1)?", ["get", "put", "evict", "*Listing keys alphabetically"], "Sorting needs O(n log n); the structure only tracks recency."),
+    pick("Hit counter for the last 300 seconds with bursts of hits per second. Best memory use?", ["A list with every single timestamp", "*A circular buffer of 300 buckets", "A heap", "A min-heap of the latest timestamps"], "A circular buffer of 300 (second, count) buckets. Memory stays constant however many hits arrive."),
+    odd("In a hash map + doubly linked list LRU, which is NOT O(1)?", ["Reading a value with get(key)", "Adding a new key with put(key, value)", "evict", "*Listing keys alphabetically"], "Sorting needs O(n log n); the structure only tracks recency."),
   ],
   matrix: [
     order("Order one lap of a spiral traversal.", ["Top row, left → right, then move top down", "Right column, top → bottom, then move right in", "Bottom row, right → left, then move bottom up", "Left column, bottom → top, then move left in"], "Check the bounds after each side so single rows or columns aren't printed twice."),
@@ -394,7 +394,7 @@ def transpose(a):
             a[i][j], a[j][i] = a[j][i], a[i][j]
     return a`, 4, "Each pair is swapped twice, undoing the transpose. Loop j from i + 1."),
     tf("Rotating a square matrix 90° clockwise = transpose, then reverse each row.", true, "Reverse each column instead (or reverse rows first, then transpose) for counter-clockwise."),
-    pick("Set Matrix Zeroes with O(1) extra space uses…", ["*The first row and first column as markers", "A copy of the matrix", "A hash set of cells", "Recursion"], "Remember separately whether the first row and column themselves need zeroing."),
+    pick("Set Matrix Zeroes with O(1) extra space uses…", ["*The first row and first column as markers", "A second copy of the matrix as markers", "A hash set of all the cells that are zero", "Recursion"], "Remember separately whether the first row and column themselves need zeroing."),
     match("Match the grid problem to its technique.", [["Number of Islands", "Flood fill"], ["Search a row- and column-sorted matrix", "Start top-right, move left or down"], ["Game of Life in place", "Encode old and new state in spare bits"], ["Word Search", "DFS with backtracking"]]),
   ],
   sorting: [
@@ -416,6 +416,6 @@ def partition(a, lo, hi):
     tf("Mo's algorithm answers offline range queries in about O((n + q)·√n).", true, "Sorting queries by block keeps the total pointer movement near that bound."),
     pick("Binary lifting with k up to 10⁹ needs how many jump levels?", ["10", "*30", "1,000", "10⁹"], "2³⁰ > 10⁹, so 30 powers of two cover any k."),
     guess("2⁴⁰ is roughly…", { min: 1e6, max: 1e15, answer: 1.0995e12, tol: 0.5, log: true }, "About 1.1 × 10¹²: why n = 40 forces meet in the middle (2 × 2²⁰ ≈ 2·10⁶)."),
-    odd("Which technique works online, answering each query before seeing the next?", ["Mo's algorithm", "Sort queries + DSU", "Reverse-time deletions", "*Fenwick tree with point updates"], "The other three need all the queries up front."),
+    odd("Which technique works online, answering each query before seeing the next?", ["Mo's algorithm with sorted blocks", "Sort queries + DSU", "Reverse-time deletions", "*Fenwick tree with point updates"], "The other three need all the queries up front."),
   ],
 };

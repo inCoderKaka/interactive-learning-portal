@@ -100,9 +100,9 @@ What can go wrong:
     pitfalls: ["Assuming replicas are backups", "Asynchronous replication for data that must never lose an acknowledged write", "Failover without fencing the old leader (split brain)", "Failure-detection timeouts so tight that load spikes trigger failovers", "Reading from followers without considering lag"],
     quiz: [
       Q("What scales when you add read replicas?", ["Write throughput", "*Read throughput", "Both reads and writes", "Neither"], "Every write still goes through the single leader."),
-      Q("With asynchronous replication, a leader crash can…", ["Never lose data", "*Lose writes it acknowledged but had not yet sent to followers", "Corrupt all followers", "Stop reads permanently"], "The client was told \"done\" before any follower had the write."),
-      Q("Split brain means…", ["A replica falls behind", "*Two nodes both act as leader and accept conflicting writes", "The log is corrupted", "Reads and writes go to different nodes"], "Fencing and majority-based election prevent it."),
-      Q("Waiting for a majority of replicas before acknowledging a write…", ["Stalls whenever any replica is slow", "*Loses no acknowledged writes while tolerating a slow or failed minority", "Is the same as asynchronous replication", "Only works with two replicas"], "The basis of consensus-replicated databases."),
+      Q("With asynchronous replication, a leader crash can…", ["Never lose data, because each write is on the leader's disk first", "*Lose writes it acknowledged but had not yet sent to followers", "Corrupt the logs of all of its followers at the same moment", "Stop reads permanently"], "The client was told \"done\" before any follower had the write."),
+      Q("Split brain means…", ["A replica falls so far behind that its reads are hours old", "*Two nodes both act as leader and accept conflicting writes", "The log is corrupted", "Reads go to one node and all of the writes go to another"], "Fencing and majority-based election prevent it."),
+      Q("Waiting for a majority of replicas before acknowledging a write…", ["Stalls all writes as soon as any one of the replicas is slow or can't be reached", "*Loses no acknowledged writes while tolerating a slow or failed minority", "Is the same as asynchronous replication, but with a somewhat longer delay for clients", "Only works with two replicas"], "The basis of consensus-replicated databases."),
     ],
     sources: [
       S.book("Designing Data-Intensive Applications, ch. 5 (Replication)", "Martin Kleppmann", "https://dataintensive.net/"),
@@ -212,10 +212,10 @@ Used by Amazon's Dynamo (2007), Cassandra, Riak and ScyllaDB. Strengths: very hi
     ],
     pitfalls: ["Multi-leader without a stated conflict policy", "Last-writer-wins for data where losing a concurrent update matters", "Trusting machine clocks to order concurrent writes", "Assuming leaderless quorums make everything strongly consistent", "Forgetting anti-entropy for data that is rarely read (read repair never fixes it)"],
     quiz: [
-      Q("The main new problem multi-leader replication introduces is…", ["Slow reads", "*Write conflicts between leaders", "No way to scale reads", "Single points of failure"], "Two leaders can accept different changes to the same data."),
-      Q("Last-writer-wins…", ["Merges both writes", "*Keeps the latest-timestamped write and silently drops the other", "Asks the user", "Prevents conflicts"], "Convergent but lossy, and clock-dependent."),
-      Q("In leaderless replication with N=3, W=2, R=2…", ["Reads may never see the latest write", "*Every read overlaps every successful write on at least one replica", "Only one replica stores each write", "Writes need all 3 replicas"], "R + W = 4 > 3."),
-      Q("Hinted handoff…", ["Elects a leader", "*Has another node hold writes for a down replica and deliver them later", "Compares Merkle trees", "Repairs data during reads"], "It keeps writes flowing while a replica is unavailable."),
+      Q("The main new problem multi-leader replication introduces is…", ["Slow reads from the leader that is closest", "*Write conflicts between leaders", "No way to scale reads", "Single points of failure"], "Two leaders can accept different changes to the same data."),
+      Q("Last-writer-wins…", ["Merges both of the writes, field by field, into one", "*Keeps the latest-timestamped write and silently drops the other", "Asks the user which of the two should be kept", "Prevents conflicts by letting only one replica accept writes"], "Convergent but lossy, and clock-dependent."),
+      Q("In leaderless replication with N=3, W=2, R=2…", ["Reads may never see the latest write, as they ask fewer replicas than there are in total", "*Every read overlaps every successful write on at least one replica", "Only one replica stores each write", "Writes need all three replicas to answer before the client gets its confirmation"], "R + W = 4 > 3."),
+      Q("Hinted handoff…", ["Makes the replicas elect a new leader as soon as one of them can't be reached", "*Has another node hold writes for a down replica and deliver them later", "Compares the Merkle trees of two replicas each night to find the differences", "Repairs data during reads"], "It keeps writes flowing while a replica is unavailable."),
     ],
     sources: [
       S.paper("Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007)", "DeCandia et al.", "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"),
@@ -327,7 +327,7 @@ Waiting for W of N replies means latency is set by the **W-th fastest** replica,
     quiz: [
       Q("With N = 3, which setting guarantees read–write overlap?", ["W=1, R=1", "W=1, R=2", "*W=2, R=2", "W=2, R=1"], "2 + 2 = 4 > 3."),
       Q("A quorum write's latency is determined by…", ["The slowest replica", "*The W-th fastest replica", "The leader", "The client's clock"], "Stragglers beyond the W-th reply are not waited for."),
-      Q("A sloppy quorum…", ["Requires all replicas", "*Writes to stand-in nodes when home replicas are down, weakening overlap until handoff", "Always gives linearisability", "Is used for reads only"], "Availability during failures at the cost of guaranteed overlap."),
+      Q("A sloppy quorum…", ["Requires all of the replicas to answer, but allows them to do it one after the other", "*Writes to stand-in nodes when home replicas are down, weakening overlap until handoff", "Always gives linearisable reads, because the number of nodes that answer is the same", "Is used for reads only"], "Availability during failures at the cost of guaranteed overlap."),
       Q("How many failures can a majority quorum of 5 replicas tolerate?", ["1", "*2", "3", "4"], "3 of 5 must respond."),
     ],
     sources: [
@@ -437,7 +437,7 @@ Related but different: **serialisability** is about *transactions* (multi-object
       Q("Which model guarantees that a read after a completed write (by anyone) sees it?", ["Eventual", "Causal", "*Linearisable", "Read-your-writes"], "Linearisability respects real-time order across all clients."),
       Q("The strongest model that stays available during a network partition is…", ["Linearisable", "Sequential", "*Causal", "Strict serialisable"], "Stronger models require one side to refuse requests."),
       Q("Seeing a reply before the post it answers violates…", ["Only linearisability", "*Causal consistency", "Eventual consistency", "Durability"], "Cause must come before effect for everyone."),
-      Q("Serialisability is about…", ["Single-object real-time order", "*Multi-object transactions appearing to run one at a time", "Replication lag", "Clock synchronisation"], "Linearisability is the single-object, real-time guarantee."),
+      Q("Serialisability is about…", ["The real-time order of the operations on one single object", "*Multi-object transactions appearing to run one at a time", "How far the replicas may be behind the leader", "Clock synchronisation"], "Linearisability is the single-object, real-time guarantee."),
     ],
     sources: [
       S.paper("Linearizability: A Correctness Condition for Concurrent Objects (TOPLAS 1990)", "Herlihy, Wing", "https://cs.brown.edu/~mph/HerlihyW90/p463-herlihy.pdf"),
@@ -528,8 +528,8 @@ Session guarantees are per session; a user switching from phone to laptop is a d
     quiz: [
       Q("A user posts a comment, refreshes, and it's gone. Which guarantee is missing?", ["Monotonic writes", "*Read-your-writes", "Consistent prefix", "Linearisability for everyone"], "The user's own write is missing from their next read."),
       Q("Sticky routing of each user to one replica mainly provides…", ["Read-your-writes", "*Monotonic reads", "Linearisability", "Monotonic writes"], "Reads never go backwards for that user."),
-      Q("Seeing an answer before its question is a violation of…", ["Monotonic reads", "*Consistent prefix reads", "Read-your-writes", "Durability"], "Writes must be seen in an order that makes causal sense."),
-      Q("Why are session guarantees cheaper than linearisability?", ["They avoid replication", "*They only constrain the acting user's reads, not global coordination", "They skip durability", "They use bigger servers"], "Others still read from any nearby replica."),
+      Q("Seeing an answer before its question is a violation of…", ["Monotonic reads by a user", "*Consistent prefix reads", "Read-your-writes", "Durability"], "Writes must be seen in an order that makes causal sense."),
+      Q("Why are session guarantees cheaper than linearisability?", ["They avoid replication, so there is only one copy that a user could ever read from", "*They only constrain the acting user's reads, not global coordination", "They skip durability, because a session's data can be lost when the user has left", "They use bigger servers"], "Others still read from any nearby replica."),
     ],
     sources: [
       S.paper("Session Guarantees for Weakly Consistent Replicated Data (PDIS 1994)", "Terry et al.", "https://www.cs.cornell.edu/courses/cs734/2000FA/cached%20papers/SessionGuaranteesPDIS_1.html"),
@@ -629,10 +629,10 @@ Google's Spanner is a nuanced example: technically CP, but Google's private netw
     ],
     pitfalls: ["\"Pick two of three\" framing", "Using CAP's C to mean ACID consistency", "Labelling a whole product CP or AP instead of each operation", "Ignoring latency in normal operation (PACELC)", "Not describing what users experience during a partition"],
     quiz: [
-      Q("CAP forces a choice between consistency and availability…", ["At all times", "*Only during a network partition", "Only during writes", "Only on a single machine"], "With a healthy network, both are possible."),
+      Q("CAP forces a choice between consistency and availability…", ["At all times, even when the network works perfectly", "*Only during a network partition", "Only during writes", "Only on a single machine"], "With a healthy network, both are possible."),
       Q("In CAP, \"C\" means…", ["ACID consistency", "*Linearisability", "Eventual consistency", "Data never lost"], "Every read sees the latest completed write."),
-      Q("PACELC adds which everyday trade-off?", ["Cost vs durability", "*Latency vs consistency when there is no partition", "Throughput vs cost", "Reads vs writes"], "Coordination costs time even when nothing is broken."),
-      Q("Which part of a CP system keeps serving writes during a partition?", ["Both sides", "Neither side", "*The side with a majority of replicas", "The side with the most users"], "Only a quorum can safely elect a leader and commit."),
+      Q("PACELC adds which everyday trade-off?", ["Cost vs durability when data is stored in several regions", "*Latency vs consistency when there is no partition", "Throughput vs cost while the network is split in two", "Reads vs writes"], "Coordination costs time even when nothing is broken."),
+      Q("Which part of a CP system keeps serving writes during a partition?", ["Both sides, and they compare notes later", "Neither side", "*The side with a majority of replicas", "The side that currently has the most users"], "Only a quorum can safely elect a leader and commit."),
     ],
     sources: [
       S.paper("Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services (SIGACT News 2002)", "Gilbert, Lynch", "https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf"),

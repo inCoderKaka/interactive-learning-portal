@@ -129,10 +129,10 @@ Tokenizers reserve IDs for structural markers: beginning/end of sequence, paddin
     ],
     pitfalls: ["Applying BPE merges in frequency order instead of the learned rank order when encoding", "Letting user text produce special tokens", "Forgetting pre-tokenisation (merges spanning words and punctuation)", "Changing the tokenizer without retraining embeddings", "Ignoring how vocabulary size affects output-layer cost"],
     quiz: [
-      Q("What does each BPE training step merge?", ["The rarest pair", "*The most frequent adjacent pair of symbols", "Random characters", "Whole sentences"], "Frequency-weighted pair counts decide the merge."),
-      Q("Why is byte-level BPE never \"unknown\"?", ["It has a huge vocabulary", "*Any text is a sequence of the 256 base bytes", "It ignores rare characters", "It lowercases everything"], "Unknown characters fall back to bytes."),
-      Q("How does a Unigram tokenizer build its vocabulary?", ["Merging frequent pairs", "*Starting large and pruning pieces that least reduce corpus likelihood", "Using whole words only", "Random sampling"], "It's a top-down approach, unlike BPE's bottom-up merges."),
-      Q("A larger vocabulary mainly gives?", ["Longer sequences", "*Shorter sequences but larger embedding and output layers", "No change", "Fewer special tokens"], "More text per token, more parameters per token type."),
+      Q("What does each BPE training step merge?", ["The rarest adjacent pair, to shorten the vocabulary", "*The most frequent adjacent pair of symbols", "Random characters", "Whole sentences"], "Frequency-weighted pair counts decide the merge."),
+      Q("Why is byte-level BPE never \"unknown\"?", ["It has a vocabulary of several million words", "*Any text is a sequence of the 256 base bytes", "It ignores characters that it has rarely seen", "It lowercases everything"], "Unknown characters fall back to bytes."),
+      Q("How does a Unigram tokenizer build its vocabulary?", ["Starting from single characters and merging the most frequent pair each time", "*Starting large and pruning pieces that least reduce corpus likelihood", "Taking the most frequent whole words from the corpus", "Random sampling"], "It's a top-down approach, unlike BPE's bottom-up merges."),
+      Q("A larger vocabulary mainly gives?", ["Longer sequences but smaller embedding and output layers", "*Shorter sequences but larger embedding and output layers", "No change", "Fewer special tokens"], "More text per token, more parameters per token type."),
     ],
     sources: [
       S.paper("Neural Machine Translation of Rare Words with Subword Units (BPE)", "Sennrich, Haddow, Birch (2016)", "https://arxiv.org/abs/1508.07909"),
@@ -229,9 +229,9 @@ A request's tokens are shared by: system instructions + tool definitions + retri
     pitfalls: ["Estimating LLM cost in words or characters instead of tokens", "Ignoring output tokens' higher price and latency", "Assuming the same token counts across languages", "Expecting reliable character-level or long arithmetic without tools", "Prompt templates that differ in whitespace between evaluation and production"],
     quiz: [
       Q("Roughly how many English words fit in 1,000 tokens?", ["250", "*750", "1,500", "4,000"], "About 0.75 words per token."),
-      Q("Why is generating 1,000 tokens slower than reading 1,000 tokens of input?", ["Output tokens are bigger", "*Generation is sequential, one token per step; input is processed in parallel", "The model is smaller for output", "Input is cached"], "Each output token needs its own forward pass."),
-      Q("Why can an LLM fail to count the letters in a word?", ["It has no memory", "*It sees subword tokens rather than individual characters", "Letters aren't in its vocabulary", "It was trained only on numbers"], "Spelling must be recalled per token."),
-      Q("A user in a language with 2.5× token fertility pays?", ["The same per sentence", "*About 2.5× more per sentence and gets less effective context", "Less, because words are shorter", "Nothing extra"], "Cost and context are measured in tokens."),
+      Q("Why is generating 1,000 tokens slower than reading 1,000 tokens of input?", ["Output tokens are larger, so each one takes more memory and time than an input token", "*Generation is sequential, one token per step; input is processed in parallel", "The model is smaller for output", "Input tokens were cached when the model was trained, so they cost nothing"], "Each output token needs its own forward pass."),
+      Q("Why can an LLM fail to count the letters in a word?", ["It has no memory of the letters it has already counted", "*It sees subword tokens rather than individual characters", "Single letters aren't part of its vocabulary", "It was trained only on numbers"], "Spelling must be recalled per token."),
+      Q("A user in a language with 2.5× token fertility pays?", ["The same per sentence, because providers charge for meaning and not for length", "*About 2.5× more per sentence and gets less effective context", "Less per sentence, because words in that language are shorter", "Nothing extra"], "Cost and context are measured in tokens."),
     ],
     sources: [
       S.article("What are tokens and how to count them?", "OpenAI Help Center", "https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them"),

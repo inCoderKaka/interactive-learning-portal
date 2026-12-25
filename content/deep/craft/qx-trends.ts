@@ -104,8 +104,8 @@ Referrals already convert far better than cold applications (see [referrals](/le
     ],
     pitfalls: ["Assuming last year's format", "Relying on AI tools you won't be allowed", "Skipping machine coding for India loops"],
     quiz: [
-      Q("Which is a real 2025–26 shift reported across companies?", ["Interviews got shorter than 20 minutes", "*Practical, work-like rounds replacing puzzles at several companies", "Coding rounds disappeared", "Behavioural rounds ended"], "Stripe, Intuit, OpenAI, Anthropic, Jane Street."),
-      Q("The safest way to prepare for mixed AI-tool rules is…", ["Only use AI tools", "*Practise both plain-editor coding and directing and reviewing an AI tool", "Ignore the topic", "Memorise prompts"], "Ask the recruiter which applies."),
+      Q("Which is a real 2025–26 shift reported across companies?", ["Coding rounds shrank to under twenty minutes at most big companies", "*Practical, work-like rounds replacing puzzles at several companies", "Coding rounds disappeared", "Behavioural rounds were dropped by nearly all of the large companies"], "Stripe, Intuit, OpenAI, Anthropic, Jane Street."),
+      Q("The safest way to prepare for mixed AI-tool rules is…", ["Only practise with AI tools, since every company now allows them in rounds", "*Practise both plain-editor coding and directing and reviewing an AI tool", "Ignore the topic", "Memorise a set of prompts that work for the most common questions"], "Ask the recruiter which applies."),
     ],
     sources: [
       S.article("Google is testing a new interview rule (AI in interviews)", "Entrepreneur", "https://www.entrepreneur.com/business-news/google-is-testing-a-new-rule-transform-job-interviews"),

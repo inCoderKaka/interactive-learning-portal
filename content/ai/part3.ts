@@ -86,9 +86,9 @@ Human labelling is slow and expensive. **RLAIF** uses a strong model to produce 
       "Ignoring sycophancy and reward hacking as consequences of the objective",
     ],
     quiz: [
-      Q("Why are human preferences collected as pairwise comparisons?", ["They are cheaper to store", "*It is easier and more consistent to judge which of two answers is better than to score one absolutely", "RL requires pairs", "To double the data"], "Relative judgements are more reliable; Bradley-Terry turns them into a reward model."),
-      Q("What does the KL term in the RLHF objective prevent?", ["Overfitting the reward model's training data", "*The policy drifting far from the reference model to exploit the reward model", "Long answers", "Slow training"], "It keeps outputs fluent and stops reward hacking with strange text."),
-      Q("What distinguishes DPO from PPO-based RLHF?", ["DPO uses more humans", "*DPO optimises directly on preference pairs without a separate reward model or RL loop", "DPO only works for images", "DPO needs no data"], "Its loss uses the policy's and reference model's log-probabilities as an implicit reward."),
+      Q("Why are human preferences collected as pairwise comparisons?", ["They are cheaper to store and to send than two separate scores, as only a single bit is needed for each pair", "*It is easier and more consistent to judge which of two answers is better than to score one absolutely", "Reinforcement learning only works with pairs, because the reward has to be either plus one or minus one", "To double the data"], "Relative judgements are more reliable; Bradley-Terry turns them into a reward model."),
+      Q("What does the KL term in the RLHF objective prevent?", ["The reward model from overfitting to the pairs that it has been trained on by the human raters", "*The policy drifting far from the reference model to exploit the reward model", "The answers from getting longer and longer, because longer text collects more reward in total", "Slow training"], "It keeps outputs fluent and stops reward hacking with strange text."),
+      Q("What distinguishes DPO from PPO-based RLHF?", ["DPO uses many more human raters, who write the better answer themselves instead of only choosing it", "*DPO optimises directly on preference pairs without a separate reward model or RL loop", "DPO trains two reward models in turn, one for helpful answers and another one for harmless answers", "DPO needs no data"], "Its loss uses the policy's and reference model's log-probabilities as an implicit reward."),
       Q("A reward model scores A at 2.0 and B at 0.0. What is P(A ≻ B)?", ["50%", "*About 88%", "100%", "2%"], "σ(2) ≈ 0.88."),
     ],
   }),
@@ -149,8 +149,8 @@ When a question involves "make the model more accurate on hard problems", mentio
       "Forgetting that self-consistency needs non-zero temperature to produce diverse samples",
     ],
     quiz: [
-      Q("What does self-consistency do?", ["Uses temperature 0 for consistency", "*Samples several reasoning paths and takes a majority vote on the answer", "Asks the model if it is consistent", "Fine-tunes on its own outputs"], "Diverse paths that agree are more likely right."),
-      Q("What reward signal made DeepSeek-R1-style RL scalable?", ["Human ratings of every answer", "*Automatically verifiable rewards such as correct maths answers and passing tests", "Click-through rates", "Perplexity"], "Verifiable rewards are cheap and hard to game."),
+      Q("What does self-consistency do?", ["Uses temperature 0, so that the same question always gets the same answer", "*Samples several reasoning paths and takes a majority vote on the answer", "Asks the model whether its answer is consistent and lets it correct itself", "Fine-tunes on its own outputs"], "Diverse paths that agree are more likely right."),
+      Q("What reward signal made DeepSeek-R1-style RL scalable?", ["Ratings from human experts for every single step of each answer", "*Automatically checkable rewards, such as correct maths answers", "Click-through rates and thumbs-up signals from millions of users", "How low the perplexity of the written reasoning is"], "Automatically verifiable rewards such as correct maths answers and passing tests. Verifiable rewards are cheap and hard to game."),
       Q("Your feature classifies 10M support tickets a day. Which model choice is sensible?", ["The largest reasoning model with a high thinking budget", "*A fast, cheap model, escalating only uncertain cases", "Always use chain-of-thought", "Self-consistency with 20 samples"], "Thinking costs latency and money; save it for hard cases."),
     ],
   }),
@@ -234,9 +234,9 @@ Train a small **student** model to imitate a large **teacher**: on the teacher's
     ],
     quiz: [
       Q("Your support bot must answer from policy docs that change weekly. Best approach?", ["Fine-tune every week", "*RAG over the current docs", "Bigger base model", "Higher temperature"], "Knowledge that changes belongs in retrieval, not weights."),
-      Q("In LoRA, what is trained?", ["All weights", "*Two low-rank matrices B and A whose product is the weight update", "Only the embeddings", "Only the output layer"], "W₀ stays frozen; ΔW = (α/r)·BA."),
+      Q("In LoRA, what is trained?", ["All of the model's weights, but with a much lower learning rate", "*Two low-rank matrices B and A whose product is the weight update", "Only the embeddings", "Only the output layer and the last block of the model"], "W₀ stays frozen; ΔW = (α/r)·BA."),
       Q("A 4096×4096 weight with LoRA rank 8 trains roughly how many parameters?", ["16.8M", "*About 65K", "4096", "8"], "r(m + n) = 8 × 8192 = 65,536."),
-      Q("What does QLoRA add on top of LoRA?", ["More ranks", "*A 4-bit quantised frozen base model, so big models fit on small GPUs", "Reinforcement learning", "Larger adapters"], "Memory drops dramatically while adapters train in higher precision."),
+      Q("What does QLoRA add on top of LoRA?", ["More ranks per layer, so that the adapter can store a lot more knowledge", "*A 4-bit quantised frozen base model, so big models fit on small GPUs", "A reinforcement learning step after the supervised fine-tuning is done", "Larger adapters"], "Memory drops dramatically while adapters train in higher precision."),
     ],
   }),
 
@@ -310,9 +310,9 @@ The degenerate repetition of greedy decoding ("I don't know. I don't know. I don
       "Parsing free-form JSON without schema constraints or validation",
     ],
     quiz: [
-      Q("What does lowering the temperature do?", ["Flattens the distribution", "*Sharpens it, making likely tokens even more likely", "Removes the tail entirely", "Speeds up generation"], "Logits are divided by T; small T exaggerates differences."),
-      Q("How does top-p differ from top-k?", ["It is always slower", "*It keeps a variable number of tokens: the smallest set reaching cumulative probability p", "It only works with beam search", "It ignores probabilities"], "The nucleus adapts to the model's confidence."),
-      Q("You need the model to always return valid JSON matching a schema. Best option?", ["Higher temperature", "*Structured outputs / constrained decoding with a schema, plus validation", "Beam search", "Ask politely"], "Constraining tokens during decoding guarantees parseable output."),
+      Q("What does lowering the temperature do?", ["Flattens it, so that unlikely tokens get chosen more often", "*Sharpens it, making likely tokens even more likely", "Removes the tail entirely, whatever its probabilities", "Speeds up generation"], "Logits are divided by T; small T exaggerates differences."),
+      Q("How does top-p differ from top-k?", ["It is always slower", "*It keeps a variable number of tokens", "It only works with beam search", "It ignores probabilities"], "It keeps a variable number of tokens: the smallest set reaching cumulative probability p. The nucleus adapts to the model's confidence."),
+      Q("You need the model to always return valid JSON matching a schema. Best option?", ["A lower temperature and the words \"return only valid JSON\" at the end of the prompt", "*Structured outputs / constrained decoding with a schema, plus validation", "Beam search with several beams, and then using the first one that can be parsed", "Ask politely"], "Constraining tokens during decoding guarantees parseable output."),
     ],
   }),
 
@@ -392,9 +392,9 @@ When asked to design an LLM feature, write the prompt skeleton on the board: rol
       "Assuming a prompt tuned for one model works identically on another",
     ],
     quiz: [
-      Q("Which addition most improves output-format consistency?", ["Asking nicely", "*A few-shot example in exactly the desired format, or an explicit schema", "Higher temperature", "A longer system prompt"], "Models imitate examples very reliably."),
-      Q("For a RAG answer, what does faithfulness measure?", ["Whether it is polite", "*Whether every claim is supported by the retrieved context", "Whether it answers quickly", "Whether it uses all documents"], "Relevancy (answers the question) and faithfulness (supported by context) are separate."),
-      Q("Why put retrieved documents inside clear delimiters like <docs> tags?", ["It's required by the API", "*It separates untrusted data from instructions and makes injected instructions easier to ignore", "It saves tokens", "It improves speed"], "Delimiters plus an explicit 'treat as data' rule are a basic injection defence."),
+      Q("Which addition most improves output-format consistency?", ["Asking politely, and saying twice how important the format is to you", "*A few-shot example in exactly the desired format, or an explicit schema", "Higher temperature", "A longer system prompt that explains why the format was chosen"], "Models imitate examples very reliably."),
+      Q("For a RAG answer, what does faithfulness measure?", ["Whether the answer is polite and easy to understand", "*Whether every claim is supported by the retrieved context", "Whether it answers quickly", "Whether it uses all of the documents that were retrieved"], "Relevancy (answers the question) and faithfulness (supported by context) are separate."),
+      Q("Why put retrieved documents inside clear delimiters like <docs> tags?", ["The API requires it: text without any tags isn't accepted as part of a prompt with documents", "*It separates untrusted data from instructions and makes injected instructions easier to ignore", "It saves tokens, because the model skips everything that is inside of a tag it doesn't need", "It improves speed"], "Delimiters plus an explicit 'treat as data' rule are a basic injection defence."),
     ],
   }),
 
@@ -469,9 +469,9 @@ For any agent or chat design, discuss the context budget explicitly: what's in t
       "Re-injecting stored memories without provenance or expiry",
     ],
     quiz: [
-      Q("What does the “lost in the middle” finding say?", ["Models forget the system prompt", "*Information in the middle of long contexts is used worse than information at the start or end", "Middle layers of the network are unused", "Context windows are always too small"], "Placement matters; retrieval and ordering help."),
-      Q("An agent has 80 tools and keeps calling the wrong one. Best fix?", ["Raise temperature", "*Retrieve or load only the tools relevant to the request (tool search, grouping)", "Add more tools", "Longer descriptions for every tool"], "Fewer, relevant tool schemas improve selection and save tokens."),
-      Q("Why put stable instructions before variable user content?", ["Models read backwards", "*It maximises prompt-cache reuse of the shared prefix", "It is required by JSON", "It reduces output length"], "Caching works on identical prefixes."),
+      Q("What does the “lost in the middle” finding say?", ["Models forget the system prompt once the conversation has become longer than a few thousand tokens", "*Information in the middle of long contexts is used worse than information at the start or end", "The middle layers of the network add nothing, so they can be removed without losing any quality", "Context windows are always too small"], "Placement matters; retrieval and ordering help."),
+      Q("An agent has 80 tools and keeps calling the wrong one. Best fix?", ["Lower the temperature to zero, so that it always picks the most likely of the 80 tools", "*Retrieve or load only the tools relevant to the request (tool search, grouping)", "Add more tools", "Write a much longer description for each of the 80 tools, with several examples"], "Fewer, relevant tool schemas improve selection and save tokens."),
+      Q("Why put stable instructions before variable user content?", ["Models give more weight to what they read first and ignore the end", "*It maximises prompt-cache reuse of the shared prefix", "It is required by JSON", "It makes answers shorter, because the rules are read first"], "Caching works on identical prefixes."),
     ],
   }),
 ];

@@ -1,7 +1,7 @@
 // Run with: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { align, codeLineToSpeech, describeCode, describeTable, guessLang, listenMinutes, speakable, splitSentences, texToSpeech, toSource, wordAt } from "./speech.ts";
+import { align, codeLineToSpeech, describeCode, describeTable, everyRow, guessLang, listenMinutes, speakable, splitSentences, texToSpeech, toSource, wordAt } from "./speech.ts";
 
 test("sentences: split on terminators, keep decimals, abbreviations and ellipses together", () => {
   const t = "Attention costs O(n²). E.g. a 3.5x jump is big... Really? Yes! Dr. Hinton agreed.";
@@ -84,13 +84,12 @@ test("code: short snippets go line by line, long ones by definitions and comment
   assert.match(long.intro, /defines Net and train/);
 });
 
-test("table: rows read with their headers; long tables are cut short", () => {
+test("table: rows read with their headers, all of them", () => {
   const t = describeTable(["Method", "Idea"], [["PPO", "RL with a reward model"], ["DPO", "no reward model"]]);
   assert.equal(t.intro, "A table with 2 rows, comparing Idea across each Method.");
   assert.deepEqual(t.rows, ["PPO. Idea: RL with a reward model.", "DPO. Idea: no reward model."]);
-  const big = describeTable(["a"], Array.from({ length: 12 }, (_, i) => [String(i)]), 8);
-  assert.equal(big.rows.length, 8);
-  assert.match(big.outro, /4 more rows/);
+  assert.equal(describeTable(["a"], Array.from({ length: 12 }, (_, i) => [String(i)])).rows.length, 12);
+  assert.deepEqual(everyRow(["one", "two", "three"], [{ row: 3, say: "third" }, { row: 1, say: "first" }]), ["first", "two", "third"], "a row the AI left out is still read");
 });
 
 test("listen time", () => {

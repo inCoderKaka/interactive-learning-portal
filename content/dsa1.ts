@@ -28,7 +28,7 @@ export const topics1: Topic[] = [
       "Sorting inside a loop and still claiming O(n log n)",
     ],
     quiz: [
-      Q("n ≤ 20 and you must pick an optimal subset. What does the constraint suggest?", ["Greedy", "*Bitmask / exponential search", "Binary search", "Segment tree"], "2²⁰ ≈ 10⁶ states is affordable; a tiny n is a deliberate hint toward exponential state."),
+      Q("n ≤ 20 and you must pick an optimal subset. What does the constraint suggest?", ["Greedy after sorting by value", "*Bitmask / exponential search", "Binary search on the answer", "Segment tree"], "2²⁰ ≈ 10⁶ states is affordable; a tiny n is a deliberate hint toward exponential state."),
       Q("A loop pushes each element onto a stack once and may pop many times per iteration. Total cost?", ["O(n²)", "O(n log n)", "*O(n)", "O(1)"], "Each element is pushed once and popped at most once, so total work is bounded by 2n."),
       Q("Memoised recursion with states (i, j), i, j < n, and an inner loop over k < n. Time?", ["O(n²)", "*O(n³)", "O(2ⁿ)", "O(n² log n)"], "States × work per state = n² × n."),
     ],
@@ -73,7 +73,7 @@ int subarraySum(vector<int>& a, int k) {
     quiz: [
       Q("Count subarrays with sum K where values may be negative. Best tool?", ["Sliding window", "*Prefix sum + hash map", "Two pointers on sorted copy", "Binary search"], "A window needs monotonic sums; negatives break that. Prefix + map is O(n) regardless of sign."),
       Q("10⁵ range-add updates, then print the array once.", ["Segment tree with lazy propagation", "*Difference array", "Re-apply each update", "Fenwick tree"], "All reads come after all writes, so a difference array is O(n + q) and far simpler."),
-      Q("Why seed the prefix map with {0: 1}?", ["To avoid overflow", "*So subarrays starting at index 0 are counted", "To handle negative numbers", "It is optional"], "A subarray from index 0 corresponds to subtracting the empty prefix."),
+      Q("Why seed the prefix map with {0: 1}?", ["To avoid an overflow when the first number is very large", "*So subarrays starting at index 0 are counted", "So that negative numbers don't produce a key that is missing", "It is optional"], "A subarray from index 0 corresponds to subtracting the empty prefix."),
     ],
   }),
   T("dsa", "two-pointers", "Two pointers", 1, 30, "Shrink the search space from both ends using sortedness or monotonic structure.", {
@@ -105,9 +105,9 @@ for (int i = 0; i + 2 < n; ++i) {
 }`,
     pitfalls: ["Sorting when original indices are required", "Duplicate triples: dedupe anchors and both pointers", "Integer overflow when summing three ints", "Advancing mid after swapping with hi in Dutch flag"],
     quiz: [
-      Q("In Container With Most Water, why move the shorter line?", ["It is arbitrary", "*Any container using the shorter line with a narrower width is no better", "The taller line is always part of the answer", "To keep the array sorted"], "Area is capped by the shorter line; narrowing while keeping it can only reduce area."),
+      Q("In Container With Most Water, why move the shorter line?", ["It's arbitrary: moving either of the two lines leads to the same result in the end", "*Any container using the shorter line with a narrower width is no better", "The taller line is always part of the best answer, so it has to stay where it is", "To keep the array sorted"], "Area is capped by the shorter line; narrowing while keeping it can only reduce area."),
       Q("Two-sum on an unsorted array where you must return indices. Best?", ["Sort + two pointers", "*Hash map", "Binary search", "Brute force"], "Sorting loses indices (unless you carry them) and costs O(n log n); hashing is O(n)."),
-      Q("Counting triangles (a+b>c) in a sorted array: fix which element?", ["Smallest", "*Largest, then two pointers on the rest", "Median", "Any"], "With c fixed as the largest, if a[l]+a[r] > c then every index in [l, r) pairs with r: count r−l at once."),
+      Q("Counting triangles (a+b>c) in a sorted array: fix which element?", ["Smallest", "*Largest", "Median", "Any"], "Largest, then two pointers on the rest. With c fixed as the largest, if a[l]+a[r] > c then every index in [l, r) pairs with r: count r−l at once."),
     ],
   }),
   T("dsa", "sliding-window", "Sliding window", 1, 35, "Maintain a window whose validity is monotonic in its size.", {
@@ -134,7 +134,7 @@ for (int r = 0; r < n; ++r) {
     quiz: [
       Q("Shortest subarray with sum ≥ K where values can be negative.", ["Plain sliding window", "*Prefix sums + monotonic deque", "Two pointers after sorting", "Kadane"], "Negatives destroy monotonicity. Keep increasing prefix sums in a deque (LC 862)."),
       Q("Count subarrays with exactly K distinct values.", ["One window with a while loop", "*atMost(K) − atMost(K−1)", "DP", "Sort then scan"], "'Exactly' is not monotonic; 'at most' is."),
-      Q("Why is the variable-size window O(n)?", ["The inner loop runs once", "*l and r each only move forward, ≤ 2n moves total", "The map is O(1)", "It is O(n log n)"], "Amortised argument: both pointers are monotone."),
+      Q("Why is the variable-size window O(n)?", ["The inner loop runs at most once for each step of the outer loop", "*l and r each only move forward, ≤ 2n moves total", "The map answers each lookup in O(1), which removes the inner loop", "It is O(n log n)"], "Amortised argument: both pointers are monotone."),
     ],
   }),
   T("dsa", "stack", "Stacks & monotonic stack", 1, 35, "Nearest greater/smaller in O(n), expression parsing and nested structure.", {
@@ -158,8 +158,8 @@ for (int i = 0; i < n; ++i) {
     pitfalls: ["Storing values instead of indices (you usually need distances)", "Duplicates: decide strict vs non-strict comparison deliberately", "Forgetting to flush the stack at the end (use a sentinel)", "Unary minus and whitespace in calculator problems"],
     quiz: [
       Q("Largest Rectangle in Histogram: when a bar is popped, its width is…", ["i − top", "*i − newTop − 1", "top − newTop", "i"], "The popped bar extends from just after the new top to just before i."),
-      Q("To find the previous smaller element, the stack should be…", ["Decreasing", "*Increasing (pop while top ≥ current)", "Unordered", "A queue"], "After popping everything ≥ current, the top is the nearest smaller to the left."),
-      Q("Sum of subarray minimums with duplicates: how do you avoid double counting?", ["Use a set", "*Strict comparison on one side, non-strict on the other", "Sort first", "It cannot happen"], "Asymmetric comparisons assign each subarray's minimum to exactly one index."),
+      Q("To find the previous smaller element, the stack should be…", ["Decreasing", "*Increasing", "Unordered", "A queue"], "Increasing (pop while top ≥ current). After popping everything ≥ current, the top is the nearest smaller to the left."),
+      Q("Sum of subarray minimums with duplicates: how do you avoid double counting?", ["Put the values in a set first, so that each is counted only once", "*Strict comparison on one side, non-strict on the other", "Sort the array first, so that equal values are next to each other", "It cannot happen"], "Asymmetric comparisons assign each subarray's minimum to exactly one index."),
     ],
   }),
   T("dsa", "mono-deque", "Queues & monotonic deque", 2, 30, "Window max/min in O(1) amortised and DP transitions over a sliding range.", {
@@ -185,7 +185,7 @@ for (int i = 0; i < n; ++i) {
 }`,
     pitfalls: ["Storing values so you cannot tell when the front expires", "Expiring the front before pushing in DP variants (window bounds shift by one)", "Using < vs ≤ inconsistently with duplicates"],
     quiz: [
-      Q("Why can smaller elements behind a new larger element be discarded?", ["They are duplicates", "*They leave the window no later and are never the max while it is present", "To save memory only", "They cannot"], "Dominance: older and smaller means useless."),
+      Q("Why can smaller elements behind a new larger element be discarded?", ["They are duplicates of the new element, so the answer stays the same without them", "*They leave the window no later and are never the max while it is present", "Only to save memory: keeping them would give the same result and take the same time", "They cannot"], "Dominance: older and smaller means useless."),
       Q("dp[i] = a[i] + max(dp[i−k..i−1]) for n = 10⁵, k = 10⁴. Best?", ["Plain loops", "Segment tree only", "*Monotonic deque, O(n)", "Binary search"], "Sliding-window maximum over dp values."),
     ],
   }),
@@ -244,7 +244,7 @@ Draw boxes and arrows before coding. Interviewers watch for null dereferences mo
 }`,
     pitfalls: ["Losing the next pointer before rewiring", "Null dereference on fast->next->next", "Forgetting to terminate the tail (cycles in output)", "Leaking nodes in C++ when deleting"],
     quiz: [
-      Q("After fast and slow meet inside a cycle, how do you find the cycle's entry?", ["Count nodes", "*Move one pointer to head; advance both by 1 until they meet", "Reverse the list", "Use a stack"], "a = kc − b, so both arrive at the entry together."),
+      Q("After fast and slow meet inside a cycle, how do you find the cycle's entry?", ["Count the nodes in the cycle, then step back by that number from the meeting point", "*Move one pointer to head; advance both by 1 until they meet", "Reverse the list from the meeting point and walk until the head is reached again", "Use a stack"], "a = kc − b, so both arrive at the entry together."),
       Q("Merging k sorted lists of total N nodes with a heap costs…", ["O(Nk)", "*O(N log k)", "O(N log N)", "O(k log N)"], "Each node passes through a heap of size ≤ k."),
     ],
   }),

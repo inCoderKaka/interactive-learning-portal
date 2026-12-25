@@ -107,10 +107,10 @@ The framework itself is the angle: announce the plan, timebox, show numbers, pri
     ],
     pitfalls: ["Jumping to model architecture", "No numbers for scale and latency", "Offline metrics only", "Forgetting data biases, cold start and feedback loops", "Running out of time before serving and monitoring"],
     quiz: [
-      Q("What should come first in an ML system design interview?", ["Model architecture", "*Clarifying the goal, users, scale and framing the ML task", "Hyperparameters", "Serving hardware"], "Everything depends on the framing."),
-      Q("Which split is correct for most production ML data?", ["Random shuffle", "*Time-based (train on past, evaluate on later data)", "By user ID only", "No split"], "Avoids training on the future."),
-      Q("An L5-level evaluation plan includes?", ["Only AUC", "*Offline metrics by slice plus an online A/B test with guardrails", "Only user interviews", "Benchmark rank"], "Offline guides, online decides."),
-      Q("For billions of candidate items, the model design should be?", ["One large model scoring everything", "*A multi-stage funnel: retrieval, ranking, re-ranking", "A rule-based system only", "Random sampling"], "Cheap stages narrow candidates for expensive ones."),
+      Q("What should come first in an ML system design interview?", ["The model architecture and why it beats the obvious alternatives", "*Clarifying the goal, users, scale and framing the ML task", "Hyperparameters", "The serving hardware and how many replicas it will need"], "Everything depends on the framing."),
+      Q("Which split is correct for most production ML data?", ["Random shuffle", "*Time-based", "By user ID only", "No split"], "Time-based (train on past, evaluate on later data). Avoids training on the future."),
+      Q("An L5-level evaluation plan includes?", ["AUC on a random test split, reported to three decimal places", "*Offline metrics by slice plus an online A/B test with guardrails", "Only user interviews", "The model's rank on a well-known public benchmark"], "Offline guides, online decides."),
+      Q("For billions of candidate items, the model design should be?", ["One large model scoring everything", "*A multi-stage funnel", "A rule-based system only", "Random sampling"], "A multi-stage funnel: retrieval, ranking, re-ranking. Cheap stages narrow candidates for expensive ones."),
     ],
     sources: [
       S.book("Machine Learning System Design Interview", "Ali Aminian, Alex Xu (ByteByteGo, 2023)", "https://bytebytego.com/intro/machine-learning-system-design-interview"),
@@ -208,10 +208,10 @@ The framework is the angle: requirements and numbers first, deliberate model and
     ],
     pitfalls: ["No token or cost estimates", "Treating the LLM as always correct", "Skipping evaluation and security sections", "Agents where a workflow suffices", "No plan for model upgrades or prompt versioning"],
     quiz: [
-      Q("Which belongs in the estimates section of a GenAI design?", ["The model's layer count", "*Requests per day, tokens in/out and cost per day", "The tokenizer's vocabulary", "The training data size"], "Cost and capacity follow from tokens."),
-      Q("Model routing helps by?", ["Using one model for everything", "*Sending easy requests to cheaper models and hard ones to stronger models", "Removing the need for evaluation", "Increasing latency"], "Big cost savings at similar quality."),
-      Q("A GenAI design that reads external emails and can send emails must address?", ["Only latency", "*Indirect prompt injection and exfiltration, with approvals and permissions", "Only token cost", "Only tokenization"], "Classic attack path."),
-      Q("What usually distinguishes an L5 GenAI design answer?", ["Naming the newest model", "*Quantified estimates plus first-class evaluation, security and cost design", "Longer prompts", "More agents"], "Production rigour is the senior signal."),
+      Q("Which belongs in the estimates section of a GenAI design?", ["The model's layer count and its number of heads", "*Requests per day, tokens in/out and cost per day", "The tokenizer's vocabulary", "How much data the model was trained on"], "Cost and capacity follow from tokens."),
+      Q("Model routing helps by?", ["Using one strong model for everything, so quality never varies between requests", "*Sending easy requests to cheaper models and hard ones to stronger models", "Removing the need to evaluate the individual models at all", "Increasing latency"], "Big cost savings at similar quality."),
+      Q("A GenAI design that reads external emails and can send emails must address?", ["Latency above all, because reading and sending emails takes several calls", "*Indirect prompt injection and exfiltration, with approvals and permissions", "Token cost, since emails with long threads can fill the whole context", "Only tokenization"], "Classic attack path."),
+      Q("What usually distinguishes an L5 GenAI design answer?", ["Naming the newest model and explaining how its architecture differs from others", "*Quantified estimates plus first-class evaluation, security and cost design", "Longer prompts", "Using more agents, each with its own role and system prompt"], "Production rigour is the senior signal."),
     ],
     sources: [
       S.book("Generative AI System Design Interview", "Ali Aminian, Hao Sheng (ByteByteGo, 2024)", "https://bytebytego.com/intro/generative-ai-system-design-interview"),
@@ -311,10 +311,10 @@ The portal's ML-coding mock interviews cover each family; the explainer below sh
     ],
     pitfalls: ["Coding before clarifying shapes and constraints", "Python loops where vectorisation is expected", "Unstable softmax and log computations", "Not testing (letting the interviewer find bugs)", "Calling the library function the question asks you to implement"],
     quiz: [
-      Q("The first thing to do in an ML coding question is?", ["Start typing", "*Clarify inputs, shapes, constraints and edge cases", "Optimise for speed", "Import sklearn"], "Ambiguity causes most mistakes."),
-      Q("A quick way to verify a hand-written gradient?", ["Run it on the full dataset", "*Compare it with finite differences on a tiny example", "Increase the learning rate", "Print the loss"], "Centred differences in float64."),
-      Q("Why subtract the max before exponentiating in softmax?", ["It's faster", "*To avoid overflow; softmax is unchanged by the shift", "To normalise", "To add randomness"], "Shift invariance makes it free."),
-      Q("Which is a property test for a softmax implementation?", ["Outputs are integers", "*Each row is non-negative and sums to 1", "Outputs equal inputs", "Outputs are sorted"], "Probabilities must form a distribution."),
+      Q("The first thing to do in an ML coding question is?", ["Start typing the main formula while it is fresh in your mind", "*Clarify inputs, shapes, constraints and edge cases", "Decide how to make it run fast on a GPU", "Import sklearn"], "Ambiguity causes most mistakes."),
+      Q("A quick way to verify a hand-written gradient?", ["Run it on the full dataset and see if the loss goes down", "*Compare it with finite differences on a tiny example", "Raise the learning rate and look for a larger effect", "Print the loss"], "Centred differences in float64."),
+      Q("Why subtract the max before exponentiating in softmax?", ["It's faster", "*To avoid overflow", "To normalise", "To add randomness"], "To avoid overflow; softmax is unchanged by the shift. Shift invariance makes it free."),
+      Q("Which is a property test for a softmax implementation?", ["All outputs are integers that sum to the number of classes", "*Each row is non-negative and sums to 1", "Outputs equal inputs", "Outputs are sorted from largest to smallest"], "Probabilities must form a distribution."),
     ],
     sources: [
       S.article("ML coding interview overview", "Exponent", "https://www.tryexponent.com/courses/ml-engineer/ml-coding/ml-coding-intro"),

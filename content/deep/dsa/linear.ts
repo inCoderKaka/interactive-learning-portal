@@ -597,7 +597,7 @@ Fixed windows (length given), counting windows (exactly k = atMost(k) − atMost
     pitfalls: ["Using a window with negative numbers", "Updating 'longest' inside the invalid loop", "Moving l backwards in LC 3 (forgetting the max)", "Comparing full count maps each step"],
     quiz: [
       Q("Longest substring with at most 2 distinct characters in 'eceba'?", ["2", "*3", "4", "5"], "'ece'."),
-      Q("Shortest subarray with sum ≥ k, negatives allowed:", ["Sliding window", "*Monotonic deque on prefix sums", "Two pointers on sorted", "Kadane"], "Negatives break window monotonicity."),
+      Q("Shortest subarray with sum ≥ k, negatives allowed:", ["A sliding window that shrinks while sum ≥ k", "*Monotonic deque on prefix sums", "Two pointers on the sorted array", "Kadane"], "Negatives break window monotonicity."),
     ],
     sources: [S.article("Two pointers", "USACO Guide", "https://usaco.guide/silver/two-pointers"), S.article("Sliding window technique", "USACO Guide", "https://usaco.guide/gold/sliding-window")],
     problems: [3, 340, 424, 1004, 209, 76, 904, 1838, 2024],
@@ -1202,7 +1202,7 @@ Monotonic stacks keep a different invariant (sortedness) for "next greater" ques
 ? FreqStack: why can an element be in several groups? :: Each push at count c adds it to group[c]; pops peel the highest.
 `,
     pitfalls: ["Using < for the min stack with duplicates", "Transferring from in to out when out is not empty (breaks order)"],
-    quiz: [Q("Queue via two stacks: when do you move elements to the out-stack?", ["Every push", "Every pop", "*Only when the out-stack is empty", "Never"], "Moving earlier would scramble the order.")],
+    quiz: [Q("Queue via two stacks: when do you move elements to the out-stack?", ["On every push, to keep the order right", "On every pop, before returning the element", "*Only when the out-stack is empty", "Never"], "Moving earlier would scramble the order.")],
     sources: [S.article("Minimum stack / minimum queue", "cp-algorithms", "https://cp-algorithms.com/data_structures/stack_queue_modification.html"), S.book("Purely Functional Data Structures", "Chris Okasaki", "https://www.cs.cmu.edu/~rwh/students/okasaki.pdf")],
     problems: [155, 716, 232, 225, 895, 1381],
   },
@@ -1500,7 +1500,7 @@ Monotonic deques, sliding window maximum, DP optimisations, and bounded knapsack
 ? Heap alternative cost? :: O(n log n) with lazy expiry.
 `,
     pitfalls: ["Pushing dp[i] into the deque before using the window for i", "Forgetting the 'start fresh' option (max with 0)"],
-    quiz: [Q("Jump Game VI with n = 10⁵, k = 10⁵. Naive DP is…", ["fine", "*O(nk) = 10¹⁰, too slow", "O(n log n)", "O(n)"], "Use the monotonic deque.")],
+    quiz: [Q("Jump Game VI with n = 10⁵, k = 10⁵. Naive DP is…", ["O(n + k) = 2·10⁵, so it is fast enough", "*O(nk) = 10¹⁰, too slow", "O(n log k) ≈ 2·10⁶, fine", "O(n)"], "Use the monotonic deque.")],
     sources: [S.article("Double-ended queue", "Wikipedia", "https://en.wikipedia.org/wiki/Double-ended_queue"), S.article("Monotonic queue optimization", "USACO Guide", "https://usaco.guide/gold/sliding-window")],
     problems: [1696, 1425, 1499, 1687, 2944],
   },

@@ -56,8 +56,8 @@ A racing team hires mechanics who know engines, not just drivers who know the tr
     ],
     pitfalls: ["Skipping hardware and OS fundamentals", "Generic system design for a hardware-heavy team"],
     quiz: [
-      Q("Which Nvidia design question was asked in a 2025 final round?", ["A URL shortener", "*A real-time predictor for GPU server failures", "A chat app", "A calendar"], "Team-flavoured design."),
-      Q("Which fundamentals topic did a 2025 Nvidia candidate report?", ["*The 5-stage CPU pipeline", "CSS layout", "SQL joins only", "Kubernetes YAML"], "Architecture depth recurs."),
+      Q("Which Nvidia design question was asked in a 2025 final round?", ["A URL shortener with analytics on every click", "*A real-time predictor for GPU server failures", "A chat app for several million users", "A calendar"], "Team-flavoured design."),
+      Q("Which fundamentals topic did a 2025 Nvidia candidate report?", ["*The 5-stage CPU pipeline", "CSS grid and flexbox layout", "SQL joins only", "Kubernetes YAML"], "Architecture depth recurs."),
     ],
     sources: [
       S.article("Nvidia interview review, Taipei 2025", "Glassdoor", "https://www.glassdoor.com/Interview/NVIDIA-Interview-E7633-RVW95747873.htm"),
@@ -181,8 +181,8 @@ A school where some classes have a surprise quiz and others don't; you prepare f
     ],
     pitfalls: ["Trusting \"no LLD\" and not preparing", "Not knowing the saga pattern for HLD questions"],
     quiz: [
-      Q("A Salesforce MTS candidate was told there'd be no LLD. What happened?", ["No design was asked", "*They were asked a Ludo class design anyway", "They got only HR questions", "The loop was cancelled"], "Prepare LLD regardless."),
-      Q("The saga pattern handles a failed step by…", ["Rolling back a global lock", "*Running compensating actions for the steps already done", "Ignoring the failure", "Retrying forever"], "Each step has an undo."),
+      Q("A Salesforce MTS candidate was told there'd be no LLD. What happened?", ["No design was asked, and the loop was all coding", "*They were asked a Ludo class design anyway", "They got a distributed system design instead", "The loop was cancelled"], "Prepare LLD regardless."),
+      Q("The saga pattern handles a failed step by…", ["Rolling back everything through one global database lock", "*Running compensating actions for the steps already done", "Ignoring the failure", "Retrying that step forever until it finally succeeds"], "Each step has an undo."),
     ],
     sources: [
       S.article("Salesforce LMTS interview, April 2025", "LeetCode Discuss", "https://leetcode.com/discuss/post/6857467/salesforce-interview-experience-lmts-apr-a9rw/"),
@@ -307,7 +307,7 @@ A sports trial where everyone gets the same three drills; you'd be silly not to 
     pitfalls: ["Knowing only one rate-limiter algorithm", "Long-winded answers in the rapid Karat round"],
     quiz: [
       Q("Which question is most reported at Atlassian?", ["*Rate limiter", "Chess", "Video streaming", "Compiler"], "In code and in design."),
-      Q("A token bucket allows…", ["No bursts", "*Bursts up to the bucket capacity, then a steady rate", "Unlimited requests", "One request per day"], "Tokens refill at a fixed rate."),
+      Q("A token bucket allows…", ["No bursts at all: requests are spaced out exactly evenly", "*Bursts up to the bucket capacity, then a steady rate", "Unlimited requests as long as the daily total is not reached", "One request per day"], "Tokens refill at a fixed rate."),
     ],
     sources: [
       S.article("Atlassian P50 interview, July–August 2025", "LeetCode Discuss", "https://leetcode.com/discuss/post/7099587/atlassian-p50-interview-experience-july-skb49/"),
@@ -366,8 +366,8 @@ A big retailer's tech tryout: some puzzles, a "how would you run our shop online
     ],
     pitfalls: ["No Java concurrency practice", "Ignoring multi-region in read-heavy designs"],
     quiz: [
-      Q("Which LLD question appeared in a Walmart SDE-3 report?", ["*Validate a tic-tac-toe board", "Elevator", "Chess engine", "Compiler"], "Counting and win-consistency checks."),
-      Q("LFU eviction removes…", ["The newest item", "*The least frequently used item", "A random item", "The largest item"], "Ties are usually broken by recency."),
+      Q("Which LLD question appeared in a Walmart SDE-3 report?", ["*Validate a tic-tac-toe board", "Schedule three elevators", "Chess engine", "Compiler"], "Counting and win-consistency checks."),
+      Q("LFU eviction removes…", ["The most recently added item", "*The least frequently used item", "A random item", "The item that takes most memory"], "Ties are usually broken by recency."),
     ],
     sources: [
       S.article("Walmart SDE-3 interview, Bengaluru 2025", "Glassdoor", "https://www.glassdoor.co.in/Interview/Walmart-Global-Tech-Interview-E3293060-RVW89830168.htm"),
@@ -428,7 +428,7 @@ Jointaro reports a pass rate around 23% for Bengaluru software engineers across 
     ],
     pitfalls: ["Preparing web-scale design for an embedded loop", "Weak pointer and memory basics"],
     quiz: [
-      Q("A Qualcomm design question reported in India?", ["A URL shortener", "*A task scheduler on bare metal", "A social feed", "A payment gateway"], "Systems-flavoured design."),
+      Q("A Qualcomm design question reported in India?", ["A URL shortener for the web", "*A task scheduler on bare metal", "A social feed", "A payment gateway"], "Systems-flavoured design."),
       Q("In C, a union's fields…", ["Each get their own memory", "*Share the same memory", "Are always integers", "Cannot be pointers"], "The union is as large as its largest field."),
     ],
     sources: [
@@ -483,8 +483,8 @@ No dated 2025–26 candidate report with specific questions surfaced for these f
     ],
     pitfalls: ["Treating thin lists as complete", "Not asking the recruiter"],
     quiz: [
-      Q("For companies with thin public evidence, what should you weight most?", ["A random blog", "*Your recruiter's description of the rounds", "Another company's loop", "Nothing"], "Then coding tags, then general prep."),
-      Q("Which is a fitting practice design for CrowdStrike?", ["A recipe app", "*An endpoint telemetry ingestion pipeline", "A dating app", "A game leaderboard"], "Security-flavoured data pipelines."),
+      Q("For companies with thin public evidence, what should you weight most?", ["A random blog post about the company's process", "*Your recruiter's description of the rounds", "The loop of another company of a similar size", "Nothing"], "Then coding tags, then general prep."),
+      Q("Which is a fitting practice design for CrowdStrike?", ["A recipe app with search and saved lists", "*An endpoint telemetry ingestion pipeline", "A dating app", "A leaderboard for a mobile game"], "Security-flavoured data pipelines."),
     ],
     sources: [
       S.article("Company-wise LeetCode interview questions dataset", "snehasishroy (GitHub)", "https://github.com/snehasishroy/leetcode-companywise-interview-questions"),

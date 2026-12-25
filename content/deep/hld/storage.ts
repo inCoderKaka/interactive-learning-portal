@@ -91,10 +91,10 @@ Hot (Standard) for frequently accessed data; Nearline/Coldline (accessed monthly
     ],
     pitfalls: ["Storing large files in the database", "Proxying uploads through application servers", "Treating object storage like a file system (renames, partial updates, locking)", "Confusing durability with availability", "No lifecycle rules (cold data on expensive classes forever)"],
     quiz: [
-      Q("What happens to an object when you \"update\" it?", ["Bytes are modified in place", "*It is replaced as a whole by a new version", "Only metadata changes", "It is appended"], "Objects are immutable."),
+      Q("What happens to an object when you \"update\" it?", ["The changed bytes are modified in place on the disk", "*It is replaced as a whole by a new version", "Only metadata changes", "The change is appended to the end of the object"], "Objects are immutable."),
       Q("A 6+3 erasure code tolerates how many lost pieces per object?", ["1", "2", "*3", "6"], "Any 6 of the 9 pieces rebuild the data."),
-      Q("The best way for clients to upload large files is…", ["Through your API servers", "*Directly to object storage using a signed URL", "By email", "Into the database"], "Your servers never carry the bytes."),
-      Q("Erasure coding's main cost compared with replication is…", ["More storage", "*More expensive reads and repairs (reading several pieces)", "Lower durability", "No checksums"], "Rebuilding a piece reads k others."),
+      Q("The best way for clients to upload large files is…", ["Through your API servers, which check and forward the bytes", "*Directly to object storage using a signed URL", "By email", "Into the database, in the same transaction as the metadata"], "Your servers never carry the bytes."),
+      Q("Erasure coding's main cost compared with replication is…", ["More storage, because several extra copies of the data must be kept", "*More expensive reads and repairs (reading several pieces)", "Lower durability", "No checksums, so that damaged pieces are only noticed when read"], "Rebuilding a piece reads k others."),
     ],
     sources: [
       S.paper("The Google File System (SOSP 2003)", "Ghemawat, Gobioff, Leung", "https://research.google/pubs/the-google-file-system/"),
@@ -184,10 +184,10 @@ Quality metrics platforms track: **startup time**, **rebuffering ratio**, **aver
     ],
     pitfalls: ["One rendition for everyone", "Serial transcoding of long videos", "Players that ignore buffer level", "Keeping every rendition of every long-tail video on hot storage", "Ignoring CDN/egress as the dominant cost"],
     quiz: [
-      Q("Adaptive bitrate streaming means…", ["The server compresses on the fly per user", "*The player picks a rendition for each segment based on bandwidth and buffer", "Video is sent at the highest bitrate always", "The CDN changes codecs"], "Decisions are per segment, on the client."),
-      Q("Why are videos cut into 2–6 second segments?", ["To save storage", "*So players can switch renditions often and CDNs can cache small files", "For DRM only", "Because codecs require it"], "Segments are the unit of adaptation and caching."),
-      Q("The dominant cost of a video platform is usually…", ["Transcoding CPUs", "Metadata databases", "*Delivery bandwidth (egress/CDN)", "Thumbnails"], "Video is most of the bytes on the internet."),
-      Q("To make a new video live quickly, a platform…", ["Encodes AV1 4K first", "*Publishes a low-resolution rendition first, adding higher ones later", "Waits for all renditions", "Streams the original file"], "A fast path gets it watchable within minutes."),
+      Q("Adaptive bitrate streaming means…", ["The server compresses the video on the fly for each user, at the quality that their screen can show best", "*The player picks a rendition for each segment based on bandwidth and buffer", "Video is always sent at the highest bitrate, and the player drops the frames that it has no time to show", "The CDN changes codecs"], "Decisions are per segment, on the client."),
+      Q("Why are videos cut into 2–6 second segments?", ["To save storage, since many small files compress better than one large file does", "*So players can switch renditions often and CDNs can cache small files", "For DRM only", "Because all codecs need a new file to begin after six seconds of video at most"], "Segments are the unit of adaptation and caching."),
+      Q("The dominant cost of a video platform is usually…", ["Transcoding CPUs", "Metadata databases", "*Delivery bandwidth", "Thumbnails"], "Delivery bandwidth (egress/CDN). Video is most of the bytes on the internet."),
+      Q("To make a new video live quickly, a platform…", ["Encodes the best quality first, so that later versions can be made from it quickly", "*Publishes a low-resolution rendition first, adding higher ones later", "Waits until all renditions are ready, so that nobody sees a poor version of it", "Streams the original file"], "A fast path gets it watchable within minutes."),
     ],
     sources: [
       S.article("HTTP Live Streaming (RFC 8216)", "IETF", "https://www.rfc-editor.org/rfc/rfc8216"),
@@ -288,10 +288,10 @@ Indexes are built from the source of truth (a database, crawled pages) and updat
     ],
     pitfalls: ["Scanning documents instead of indexing", "Using the search index as the source of truth", "Intersecting posting lists starting from the longest", "Too many tiny shards (fan-out and tail latency)", "Ranking only by text match, ignoring popularity and freshness"],
     quiz: [
-      Q("A posting list holds…", ["The words of one document", "*The sorted IDs of documents containing one term", "Ranking scores only", "Query logs"], "It's the inverted direction: term → documents."),
+      Q("A posting list holds…", ["All of the words in one document, in the order they appear", "*The sorted IDs of documents containing one term", "The ranking score of each document, from best to worst", "Query logs"], "It's the inverted direction: term → documents."),
       Q("To answer \"cat AND dog\" efficiently, intersect starting with…", ["The longer posting list", "*The shorter posting list", "A random list", "The document with most terms"], "The rarest term bounds the candidates."),
-      Q("In a document-partitioned index, a query is sent to…", ["One shard", "*Every shard, whose top results are merged", "Only shards holding its terms", "The coordinator only"], "Each shard holds whole documents."),
-      Q("BM25 is…", ["A storage engine", "*A text relevance scoring function refining TF-IDF", "A sharding scheme", "A compression codec"], "Elasticsearch's default ranking formula."),
+      Q("In a document-partitioned index, a query is sent to…", ["One shard, picked by a hash of the words in the query", "*Every shard, whose top results are merged", "Only the shards that hold documents with all of the query's terms", "The coordinator only"], "Each shard holds whole documents."),
+      Q("BM25 is…", ["A storage engine for inverted indexes that keeps them small on disk", "*A text relevance scoring function refining TF-IDF", "A way to split an index over several machines by document", "A compression codec"], "Elasticsearch's default ranking formula."),
     ],
     sources: [
       S.book("Introduction to Information Retrieval, ch. 1–2 and 6 (Manning, Raghavan, Schütze)", "Cambridge University Press", "https://nlp.stanford.edu/IR-book/"),
@@ -389,10 +389,10 @@ S2 projects the sphere onto the six faces of a cube and subdivides each face int
     ],
     pitfalls: ["Querying only the user's own cell", "A composite (lat, lng) B-tree for proximity search", "Storing high-rate moving positions in the main database", "No TTL for stale positions", "Ignoring hot cells in dense cities"],
     quiz: [
-      Q("Two points whose geohashes share a 6-character prefix are…", ["Always within 100 m", "*In the same ~1.2 km × 0.6 km cell", "On the same latitude", "Unrelated"], "Shared prefix = same containing cell."),
-      Q("Why must a proximity search check neighbouring cells?", ["To speed it up", "*Close points across a cell border have different prefixes", "Cells overlap", "Geohashes are random"], "Borders split nearby points."),
-      Q("A quadtree's advantage over a fixed grid is…", ["Simpler updates", "*It adapts cell size to point density", "It needs no memory", "Exact distances"], "Dense areas get finer cells."),
-      Q("S2 orders cells along…", ["A Z-order curve only", "*A Hilbert curve, keeping nearby cells close in ID order", "Latitude only", "Random order"], "Better locality than geohash's interleaving."),
+      Q("Two points whose geohashes share a 6-character prefix are…", ["Always within 100 m of each other", "*In the same ~1.2 km × 0.6 km cell", "On the same latitude", "Unrelated"], "Shared prefix = same containing cell."),
+      Q("Why must a proximity search check neighbouring cells?", ["To speed it up, since neighbouring cells are stored next to each other", "*Close points across a cell border have different prefixes", "Cells overlap a little, so some of the points are counted twice", "Geohashes are random"], "Borders split nearby points."),
+      Q("A quadtree's advantage over a fixed grid is…", ["Simpler updates, since no cell ever has to be split", "*It adapts cell size to point density", "It needs no memory", "Exact distances without a second check"], "Dense areas get finer cells."),
+      Q("S2 orders cells along…", ["A plain Z-order curve, which jumps far between neighbouring cells", "*A Hilbert curve, keeping nearby cells close in ID order", "Latitude first, and then longitude within each row", "Random order"], "Better locality than geohash's interleaving."),
     ],
     sources: [
       S.article("S2 Geometry library: overview and cell hierarchy", "Google", "https://s2geometry.io/devguide/s2cell_hierarchy"),
@@ -492,9 +492,9 @@ A small table of d rows × w counters, each row with its own hash function. Addi
     pitfalls: ["Using a Bloom filter where false positives can't be tolerated without a follow-up check", "Trying to delete from a plain Bloom filter", "Exact distinct counting over huge streams", "Forgetting sketches must use the same parameters/hashes to merge", "Reporting sketch estimates as exact numbers"],
     quiz: [
       Q("A Bloom filter can return…", ["False negatives", "*False positives", "Exact counts", "The list of members"], "\"Definitely not\" is always right; \"probably yes\" may be wrong."),
-      Q("HyperLogLog estimates…", ["Membership", "*The number of distinct items", "Item frequencies", "Sort order"], "Cardinality from leading-zero statistics."),
+      Q("HyperLogLog estimates…", ["Membership", "*The number of distinct items", "How often each item occurs in the stream", "Sort order"], "Cardinality from leading-zero statistics."),
       Q("A Count-Min sketch's estimate for an item is…", ["The sum of its counters", "The maximum of its counters", "*The minimum of its counters", "The average"], "Collisions only add, so the minimum is closest."),
-      Q("Two servers' HyperLogLogs are merged by…", ["Adding buckets", "*Taking the bucket-wise maximum", "Averaging", "They can't be merged"], "Union of sets = max per bucket."),
+      Q("Two servers' HyperLogLogs are merged by…", ["Adding the two values in each bucket together", "*Taking the bucket-wise maximum", "Taking the average of the two estimates", "They can't be merged"], "Union of sets = max per bucket."),
     ],
     sources: [
       S.paper("Space/Time Trade-offs in Hash Coding with Allowable Errors (1970)", "Burton H. Bloom", "https://dl.acm.org/doi/10.1145/362686.362692"),
@@ -580,8 +580,8 @@ Every distinct label combination is a separate series with its own index entry a
     ],
     pitfalls: ["Unbounded label values (cardinality explosions)", "Keeping all data at full resolution forever", "Rollups that keep only averages", "Using a general-purpose OLTP table for millions of points per second", "Treating metrics as a place for per-request details"],
     quiz: [
-      Q("Delta-of-delta encoding works well because…", ["Values never change", "*Timestamps usually arrive at regular intervals", "It's lossy", "It sorts data"], "The second difference of regular timestamps is zero."),
-      Q("Cardinality in a metrics system is…", ["The number of data points", "*The number of distinct series (label combinations)", "Retention length", "Compression ratio"], "Each unique label set is a series."),
+      Q("Delta-of-delta encoding works well because…", ["The measured values almost never change over time", "*Timestamps usually arrive at regular intervals", "It drops the digits that nobody needs to see", "It sorts data"], "The second difference of regular timestamps is zero."),
+      Q("Cardinality in a metrics system is…", ["The number of data points", "*The number of distinct series", "Retention length", "Compression ratio"], "The number of distinct series (label combinations). Each unique label set is a series."),
       Q("Which label is dangerous on a metric?", ["region", "status_code", "*user_id", "service"], "Unbounded values create millions of series."),
       Q("When downsampling, keep…", ["Only the average", "*Min, max, sum and count", "Only the last value", "Nothing"], "Peaks and averages both survive."),
     ],

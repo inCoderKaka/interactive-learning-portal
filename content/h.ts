@@ -1,3 +1,4 @@
+import { mix } from "@/lib/options";
 import type { Problem, Topic, Tier, Quiz, Area } from "@/lib/types";
 
 /** Compact problem builder. Approaches are "name|idea|time|space". */
@@ -33,10 +34,9 @@ export function P(
   };
 }
 
-/** Quiz builder: correct option is prefixed with "*". */
+/** Quiz builder: correct option is prefixed with "*"; options are shown in a fixed mixed order. */
 export function Q(q: string, options: string[], why: string): Quiz {
-  const answer = options.findIndex((o) => o.startsWith("*"));
-  return { q, options: options.map((o) => o.replace(/^\*/, "")), answer, why };
+  return { q, ...mix(q, options), why };
 }
 
 export function T(

@@ -108,7 +108,7 @@ Nvidia's five core values (official Code of Conduct): **Innovation** ("Dream big
     pitfalls: ["Only LeetCode prep for a domain-heavy role", "Bluffing instead of saying \"I don't know, here's how I'd find out\"", "Ignoring the hiring-manager call", "Mapping levels by Nvidia's inflated pay"],
     quiz: [
       Q("Which Nvidia value matches \"admit what you don't know and learn from mistakes\"?", ["Speed and Agility", "*Intellectual Honesty", "One Team", "Innovation"], "Intellectual Honesty: seek truth, learn from mistakes, share learnings."),
-      Q("What's distinctive about Nvidia's loop compared with Google's?", ["A hiring committee decides", "*Each hiring manager designs it, so it varies by team", "It is fully standardised", "It has no coding"], "The process is decentralised and HM-driven."),
+      Q("What's distinctive about Nvidia's loop compared with Google's?", ["A hiring committee decides", "*Each hiring manager designs it", "It is fully standardised", "It has no coding"], "Each hiring manager designs it, so it varies by team. The process is decentralised and HM-driven."),
     ],
     sources: [
       S.article("Nvidia interview questions and process", "interviewing.io", "https://interviewing.io/nvidia-interview-questions"),
@@ -204,8 +204,8 @@ In **May 2026** LinkedIn cut about 5% of staff (over 600 in a WARN filing, about
     ],
     pitfalls: ["Letting the AI pick the algorithm", "Pasting AI output without reading and testing it", "Using AI in a round that didn't allow it", "Treating craftsmanship as small talk"],
     quiz: [
-      Q("In LinkedIn's AI-enabled round, what earns the most credit?", ["Pasting the AI's solution quickly", "*Owning the algorithm and verifying the AI's output", "Using the biggest model", "Avoiding the AI entirely"], "Interviewers stressed you can't rely on the AI for the algorithm."),
-      Q("LinkedIn's official stance on AI in live interviews is…", ["Always allowed", "*Not allowed unless the recruiting team explicitly said so in advance", "Allowed for design only", "Not mentioned"], "From its Responsible AI usage page."),
+      Q("In LinkedIn's AI-enabled round, what earns the most credit?", ["Pasting the AI's solution quickly and moving on to the next part", "*Owning the algorithm and verifying the AI's output", "Using the biggest model", "Avoiding the AI entirely to prove that you don't need its help"], "Interviewers stressed you can't rely on the AI for the algorithm."),
+      Q("LinkedIn's official stance on AI in live interviews is…", ["Always allowed, as long as you share your screen and explain each prompt", "*Not allowed unless the recruiting team explicitly said so in advance", "Allowed for the design rounds only, where there is no code to run", "Not mentioned"], "From its Responsible AI usage page."),
     ],
     sources: [
       S.article("LinkedIn's AI-enabled coding interview", "Hello Interview", "https://www.hellointerview.com/blog/linkedin-ai-enabled-coding"),
@@ -302,8 +302,8 @@ In February 2025 Marc Benioff said "we're not going to hire any new engineers th
     ],
     pitfalls: ["No testing story for a loop where testing is a competency", "Using STAR for technical questions", "Not planning for the in-person final", "No GenAI vocabulary at all"],
     quiz: [
-      Q("Which competency is explicit at Salesforce but rare elsewhere?", ["Puzzles", "*Quality mindset and test automation", "Finance knowledge", "Frontend design"], "It's one of Salesforce's five official competencies."),
-      Q("Who has an in-person final at Salesforce?", ["Only senior candidates", "*Every candidate, including remote roles", "Only US candidates", "Nobody"], "The official roadmap says so, and Salesforce pays for travel."),
+      Q("Which competency is explicit at Salesforce but rare elsewhere?", ["Speed at logic puzzles and riddles", "*Quality mindset and test automation", "Knowledge of finance and accounting", "Frontend design"], "It's one of Salesforce's five official competencies."),
+      Q("Who has an in-person final at Salesforce?", ["Only senior candidates and managers", "*Every candidate, including remote roles", "Only candidates who live in the US", "Nobody"], "The official roadmap says so, and Salesforce pays for travel."),
     ],
     sources: [
       S.article("Explore your interview roadmap (software engineers)", "Salesforce Trailhead", "https://trailhead.salesforce.com/content/learn/modules/strategies-for-successful-software-engineer-interviews-26/explore-your-interview-roadmap"),
@@ -384,7 +384,7 @@ Oracle's 2026 cuts began around March, with India estimates of **10,000–12,000
     ],
     pitfalls: ["Underestimating the final bar-raiser round", "Vague project deep dives without numbers", "Ignoring SQL and OS for database and infrastructure teams", "Resigning before a written offer in a layoff year"],
     quiz: [
-      Q("Which Oracle round reportedly carries outsized weight?", ["The online test", "*The final Bartender (bar-raiser) round", "The recruiter call", "The SQL round"], "It keeps the bar consistent across teams."),
+      Q("Which Oracle round reportedly carries outsized weight?", ["The online test with two problems", "*The final Bartender round", "The recruiter call", "The SQL round"], "The final Bartender (bar-raiser) round. It keeps the bar consistent across teams."),
       Q("OCI's IC3 level is also called…", ["PMTS", "*SMTS", "Architect", "MTS-1"], "IC3 = Senior Member of Technical Staff."),
     ],
     sources: [
@@ -480,8 +480,8 @@ On 11 March 2026 Atlassian cut about **1,600 jobs (~10%)** to fund AI work: abou
     ],
     pitfalls: ["Jargon-heavy values stories for a non-technical interviewer", "Ignoring the Code Design half of coding", "Assuming the AI rules from someone else's loop apply to yours", "Being surprised by a downlevel offer"],
     quiz: [
-      Q("What is unusual about Atlassian's values interviewer?", ["They are the CTO", "*They are usually from outside the team, such as Sales or HR", "They are an AI", "There isn't one"], "The official guide says so."),
-      Q("Atlassian's hiring committee decides from…", ["Meeting you", "*Interview feedback and your CV only", "Your references", "A take-home"], "It works independently."),
+      Q("What is unusual about Atlassian's values interviewer?", ["They are the CTO, who joins every loop for five minutes", "*They are usually from outside the team, such as Sales or HR", "They are an AI that scores your recorded answers", "There isn't one"], "The official guide says so."),
+      Q("Atlassian's hiring committee decides from…", ["A final call in which they meet you", "*Interview feedback and your CV only", "Your references and past managers", "A take-home"], "It works independently."),
     ],
     sources: [
       S.article("Engineering interview guide", "Atlassian", "https://www.atlassian.com/company/careers/resources/interviewing/engineering"),
@@ -631,8 +631,8 @@ India layoffs began around **9 November 2026** in Bengaluru and Hyderabad after 
     ],
     pitfalls: ["Product-company DSA prep only for an embedded role", "Confusing `volatile` with thread safety", "Not knowing your own project's low-level details"],
     quiz: [
-      Q("Which topic is most typical of Qualcomm India technical rounds?", ["React state management", "*C pointers, memory and bit manipulation", "Product sense", "Finance"], "Most roles sit close to the hardware."),
-      Q("What does `volatile` guarantee in C?", ["Atomic access", "Thread safety", "*Every access reads memory, no caching in registers", "Faster code"], "It doesn't make access atomic."),
+      Q("Which topic is most typical of Qualcomm India technical rounds?", ["React state management and hooks", "*C pointers, memory and bit manipulation", "Product sense and user research", "Finance"], "Most roles sit close to the hardware."),
+      Q("What does `volatile` guarantee in C?", ["Reads and writes are atomic, so no lock is needed", "Two threads can never see the variable out of order", "*Every access reads memory, no caching in registers", "Faster code"], "It doesn't make access atomic."),
     ],
     sources: [
       S.article("Qualcomm interview reviews", "Glassdoor", "https://www.glassdoor.com/Interview/Qualcomm-Interview-E640-RVW104281209.htm"),
@@ -715,7 +715,7 @@ Bengaluru is India's highest-paying city for software engineers (levels.fyi 2025
     pitfalls: ["Treating a single report as the loop", "Choosing targets only by leaderboard rank", "Ignoring current layoff and hiring news"],
     quiz: [
       Q("Which company led levels.fyi's Bengaluru senior page in November 2026?", ["Google", "*Broadcom", "Infosys", "Walmart"], "A median of about ₹1.22 Cr."),
-      Q("Why did Cisco bring back in-person interviews?", ["Cost savings", "*Candidates lied about location or credentials", "Government rules", "Better video"], "Reported by Axios in 2025."),
+      Q("Why did Cisco bring back in-person interviews?", ["To save money on video tools and scheduling", "*Candidates lied about location or credentials", "New government rules on hiring", "Better video"], "Reported by Axios in 2025."),
     ],
     sources: [
       S.tool("India software engineer pay leaderboard", "levels.fyi", "https://www.levels.fyi/leaderboard/Software-Engineer/All-Levels/country/India/"),

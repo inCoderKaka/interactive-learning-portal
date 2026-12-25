@@ -57,8 +57,8 @@ Evidence is mostly prep sites and guides; Stripe asks candidates not to share sp
     ],
     pitfalls: ["Only practising LeetCode for Stripe", "Forgetting idempotency in any payment design", "Not reading the docs carefully in the integration round"],
     quiz: [
-      Q("What does Stripe's integration round let you do?", ["Nothing but whiteboard", "*Use API docs and Google, as at work", "Skip coding", "Bring a teammate"], "It tests real-work skills."),
-      Q("Which design is most Stripe-shaped?", ["A photo filter app", "*Webhook delivery with retries and deduplication", "A chess engine", "A compiler"], "Reliable delivery of payment events."),
+      Q("What does Stripe's integration round let you do?", ["Work on a whiteboard, with no docs", "*Use API docs and Google, as at work", "Skip coding", "Bring a teammate to pair with"], "It tests real-work skills."),
+      Q("Which design is most Stripe-shaped?", ["A photo filter app with user-made presets", "*Webhook delivery with retries and deduplication", "A chess engine that plays at several levels", "A compiler"], "Reliable delivery of payment events."),
     ],
     sources: [
       S.article("Stripe software engineer interview", "IGotAnOffer", "https://igotanoffer.com/en/advice/stripe-software-engineer-interview"),
@@ -113,7 +113,7 @@ Public first-hand reports with specific questions are few; the list above comes 
     pitfalls: ["Social-media designs for an infrastructure company", "Ignoring fsync and crash points"],
     quiz: [
       Q("Which pattern reliably writes an order and publishes its event?", ["Two-phase commit across DB and queue", "*Transactional outbox", "Publish first, then write", "Write and hope"], "One transaction, then a relay."),
-      Q("A durable KV store survives a crash mainly because of…", ["A cache", "*A write-ahead log replayed on restart", "More RAM", "Load balancing"], "Log first, apply second."),
+      Q("A durable KV store survives a crash mainly because of…", ["A cache that keeps the most recent keys", "*A write-ahead log replayed on restart", "More RAM", "A load balancer that restarts the node"], "Log first, apply second."),
     ],
     sources: [
       S.article("Databricks system design interview", "Aced", "https://www.aced.io/blog/databricks-system-design-interview"),
@@ -167,7 +167,7 @@ Hello Interview's G8 and G9 lists (built from candidate reports) are the most sp
     pitfalls: ["Treating Airbnb coding as pure LeetCode", "Check-then-write reservations", "Thin values stories"],
     quiz: [
       Q("Which is an Airbnb-reported coding question?", ["*URL query-string parser", "N-Queens only", "Compiler design", "Matrix exponentiation"], "Practical parsing problems."),
-      Q("The surest way to stop double bookings is…", ["A cache", "*A per-night unique constraint or conditional write in one transaction", "A cron job", "Asking users nicely"], "Make the database enforce it."),
+      Q("The surest way to stop double bookings is…", ["A cache of free rooms that every booking request checks first", "*A per-night unique constraint or conditional write in one transaction", "A cron job that finds and cancels duplicate bookings each night", "Asking users nicely"], "Make the database enforce it."),
     ],
     sources: [
       S.article("Airbnb G8 interview guide", "Hello Interview", "https://www.hellointerview.com/guides/airbnb/g8"),
@@ -224,7 +224,7 @@ A bank's IT test that asks you to design a busy noticeboard; the bank part is ju
     pitfalls: ["Panicking about crypto details", "Loading everything into the UI"],
     quiz: [
       Q("What example does Coinbase give for its design round?", ["*A Twitter feed", "A blockchain", "A compiler", "A game engine"], "A real-world service."),
-      Q("Best way to page through millions of records?", ["Offset pagination from page 1 every time", "*Cursor pagination with server-side filters and indexes", "Load all in memory", "Email a CSV for each page"], "Stable and fast at depth."),
+      Q("Best way to page through millions of records?", ["Offset pagination, always counting from the very first row", "*Cursor pagination with server-side filters and indexes", "Loading all the rows in memory and slicing them per page", "Email a CSV for each page"], "Stable and fast at depth."),
     ],
     sources: [
       S.article("How Coinbase interviews for engineering roles", "Coinbase", "https://www.coinbase.com/blog/how-coinbase-interviews-for-engineering-roles"),
@@ -280,7 +280,7 @@ A maths olympiad round: two problems, full working shown, and the examiner asks 
     ],
     pitfalls: ["Solving without testing", "No answer to \"why not the other approach?\""],
     quiz: [
-      Q("A typical Snowflake coding round has…", ["One easy problem", "*Two problems in about 60 minutes", "A take-home", "No coding"], "Write, test and explain both."),
+      Q("A typical Snowflake coding round has…", ["One easy problem in about 30 minutes", "*Two problems in about 60 minutes", "A take-home that runs over two days", "No coding"], "Write, test and explain both."),
       Q("Which topics recur in Snowflake coding reports?", ["*Graphs and trees", "CSS", "SQL syntax only", "Regex"], "Practise traversals."),
     ],
     sources: [
@@ -339,8 +339,8 @@ A bank vault company asks how two guards can check the same ledger without one e
     ],
     pitfalls: ["Single-threaded LLD at a concurrency-heavy company", "Plain BFS over a billion-edge graph"],
     quiz: [
-      Q("Fastest exact way to find degrees of connection between two users?", ["DFS from one user", "*Bidirectional BFS from both, meeting in the middle", "Sort all users", "Random walks"], "Explores far fewer nodes."),
-      Q("A Rubrik G5 LLD question asked about…", ["A chess game", "*A paging memory unit with concurrency", "A to-do list", "A calculator"], "Systems-flavoured LLD."),
+      Q("Fastest exact way to find degrees of connection between two users?", ["Plain DFS from one user until the other one turns up", "*Bidirectional BFS from both, meeting in the middle", "Sorting all users by the number of friends they have", "Random walks"], "Explores far fewer nodes."),
+      Q("A Rubrik G5 LLD question asked about…", ["A chess game with move validation", "*A paging memory unit with concurrency", "A to-do list with shared folders", "A calculator"], "Systems-flavoured LLD."),
     ],
     sources: [
       S.article("Rubrik L4 interview 2025", "LeetCode Discuss", "https://leetcode.com/discuss/post/6730864/"),
@@ -399,8 +399,8 @@ An accounting company asks how you'd total up thousands of receipts every minute
     ],
     pitfalls: ["Recomputing totals from raw events on every query", "No plan for late events"],
     quiz: [
-      Q("Which design was reported in a Rippling HLD round?", ["*A roll-up aggregation system for events", "A chess engine", "A ride-hailing app", "A compiler"], "Data-shaped design."),
-      Q("GROUP BY in code is best done with…", ["Nested loops over all pairs", "*A hash map from the group key to accumulators", "Sorting strings", "Recursion only"], "One pass, then project."),
+      Q("Which design was reported in a Rippling HLD round?", ["*A roll-up aggregation system for events", "A chess engine that plays online", "A ride-hailing app with surge pricing", "A compiler"], "Data-shaped design."),
+      Q("GROUP BY in code is best done with…", ["Nested loops that compare every row with every other row", "*A hash map from the group key to accumulators", "Sorting the rows as strings, then scanning for repeats", "Recursion only"], "One pass, then project."),
     ],
     sources: [
       S.article("Rippling SDE interview", "Roundz", "https://roundz.substack.com/p/interview-experience-154-rippling-sde"),
@@ -453,7 +453,7 @@ The question list comes from Hello Interview's aggregates of candidate reports; 
     ],
     pitfalls: ["Rewriting from scratch at each new part", "Ignoring tests in practical rounds"],
     quiz: [
-      Q("OpenAI coding rounds are best described as…", ["Puzzle sprints", "*Multi-part practical problems that grow requirements", "Pure SQL", "Take-home only"], "Design for extension."),
+      Q("OpenAI coding rounds are best described as…", ["Short puzzle sprints with one clever trick per question", "*Multi-part practical problems that grow requirements", "Pure SQL questions on a large product database", "Take-home only"], "Design for extension."),
       Q("Which is an OpenAI-reported system design question?", ["*Design GitHub Actions", "Design a parking lot", "Design an elevator", "Design a vending machine"], "Plus payments, chess, Slack and ChatGPT."),
     ],
     sources: [
@@ -507,8 +507,8 @@ As with OpenAI, the list is from Hello Interview's aggregates; dated first-hand 
     ],
     pitfalls: ["No concurrency practice", "Generic designs that ignore model size and GPU cost"],
     quiz: [
-      Q("Which is an Anthropic-reported senior design question?", ["*Distributing large model files", "A parking lot", "A vending machine", "A calculator"], "AI-infrastructure flavoured."),
-      Q("Fastest way to copy a huge file to many machines?", ["One server sends to each in turn", "*Peer-to-peer or tree fan-out of verified chunks", "Email", "Copy by hand"], "Every machine becomes a source."),
+      Q("Which is an Anthropic-reported senior design question?", ["*Distributing large model files", "A parking lot with several floors", "A vending machine", "A calculator"], "AI-infrastructure flavoured."),
+      Q("Fastest way to copy a huge file to many machines?", ["One server sending the whole file to each machine in turn", "*Peer-to-peer or tree fan-out of verified chunks", "Email", "Every machine downloading it from shared storage at once"], "Every machine becomes a source."),
     ],
     sources: [
       S.article("Anthropic SWE interview guide", "Hello Interview", "https://www.hellointerview.com/guides/anthropic/swe"),

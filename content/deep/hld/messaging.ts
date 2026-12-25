@@ -109,9 +109,9 @@ Costs: **eventual consistency** (the effect happens later), **duplicates** (at-l
     pitfalls: ["Using a log for independent jobs and expecting unlimited consumer parallelism", "Using a queue when several systems need the same events or replay", "Non-idempotent consumers on at-least-once delivery", "Adding a queue where the caller needs the result synchronously", "Not monitoring consumer lag"],
     quiz: [
       Q("After a consumer acks a message in a classic queue…", ["Other consumers can still read it", "*It is deleted", "It is replayed later", "It moves to another partition"], "Queues hand each task to one worker and drop it once done."),
-      Q("In Kafka, two different consumer groups reading the same topic…", ["Split the messages between them", "*Each receive every message, tracking their own offsets", "Block each other", "Must share offsets"], "Groups are independent readers of the log."),
+      Q("In Kafka, two different consumer groups reading the same topic…", ["Split the messages between them, so that each message is handled once", "*Each receive every message, tracking their own offsets", "Block each other", "Must share their offsets, or else some messages would be lost"], "Groups are independent readers of the log."),
       Q("Kafka preserves order…", ["Across the whole topic", "*Within each partition", "Never", "Only for one consumer"], "Same key → same partition → ordered."),
-      Q("The main reason to put a queue in front of slow work is…", ["Strong consistency", "*Keep it off the request path and absorb bursts", "Lower storage cost", "Avoid duplicates"], "Producers return fast; consumers drain at their pace."),
+      Q("The main reason to put a queue in front of slow work is…", ["Strong consistency between the services on both sides of it", "*Keep it off the request path and absorb bursts", "Lower storage cost", "Making sure that no message is ever processed twice"], "Producers return fast; consumers drain at their pace."),
     ],
     sources: [
       S.paper("Kafka: a Distributed Messaging System for Log Processing (NetDB 2011)", "Kreps, Narkhede, Rao", "https://notes.stephenholiday.com/Kafka.pdf"),
@@ -220,10 +220,10 @@ Add and remove consumers and watch the assignment and lag:
     ],
     pitfalls: ["Too few partitions to scale consumers later", "acks=1 (or unclean elections) for data that must not be lost", "Keys with skew (one key → one hot partition)", "Long processing per message causing missed heartbeats and rebalances", "Infinite retention without tiered storage or compaction plans"],
     quiz: [
-      Q("Messages with the same key in Kafka are…", ["Spread across partitions", "*Sent to the same partition, preserving their order", "Deduplicated", "Compacted immediately"], "Key hashing keeps related events ordered."),
-      Q("Which settings give durable writes that survive a broker loss?", ["acks=0", "acks=1", "*acks=all with min.insync.replicas=2 and replication factor 3", "More partitions"], "Writes are acknowledged only when at least two replicas have them."),
+      Q("Messages with the same key in Kafka are…", ["Spread evenly across all partitions, to balance the load", "*Sent to the same partition, preserving their order", "Deduplicated, so that only the last one of them is kept", "Compacted immediately"], "Key hashing keeps related events ordered."),
+      Q("Which settings give durable writes that survive a broker loss?", ["acks=0", "acks=1 with replication factor 3 and unclean leader election switched on", "*acks=all with min.insync.replicas=2 and replication factor 3", "More partitions"], "Writes are acknowledged only when at least two replicas have them."),
       Q("A consumer group with 8 consumers reads a 6-partition topic. How many consumers are idle?", ["0", "*2", "6", "8"], "Each partition goes to one consumer in the group."),
-      Q("Log compaction keeps…", ["Everything forever", "*At least the latest message per key", "Only the last 7 days", "Only tombstones"], "The topic becomes a table of current values."),
+      Q("Log compaction keeps…", ["Every message for ever, but compressed", "*At least the latest message per key", "Only the last 7 days", "Only tombstones"], "The topic becomes a table of current values."),
     ],
     sources: [
       S.article("Apache Kafka documentation: design (persistence, replication, consumer groups)", "Apache Software Foundation", "https://kafka.apache.org/documentation/#design"),
@@ -310,9 +310,9 @@ Say: "Delivery is at-least-once; every consumer is idempotent." Then show how fo
     pitfalls: ["Assuming a broker's \"exactly-once\" covers external side effects", "Auto-committing offsets independently of processing", "Non-idempotent increments on at-least-once delivery", "Dedup IDs stored outside the transaction that performs the effect", "Forgetting producer retries can duplicate messages"],
     quiz: [
       Q("Committing the offset before processing gives…", ["At-least-once", "*At-most-once", "Exactly-once", "No delivery"], "A crash after the commit skips the message."),
-      Q("Exactly-once effects are usually built from…", ["At-most-once delivery", "*At-least-once delivery plus idempotent or transactional processing", "Bigger brokers", "Longer retention"], "Duplicates are made harmless."),
+      Q("Exactly-once effects are usually built from…", ["At-most-once delivery with a longer timeout for the acknowledgement of each message", "*At-least-once delivery plus idempotent or transactional processing", "Bigger brokers that keep every message in memory until it was read", "Longer retention"], "Duplicates are made harmless."),
       Q("Which operation is naturally idempotent?", ["Add 10 points", "Send an email", "*Set order 42's status to SHIPPED", "Append a row without an ID"], "Repeating it leaves the same state."),
-      Q("Kafka transactions give exactly-once for…", ["Emails sent by consumers", "*Read-process-write pipelines whose outputs and offsets stay in Kafka", "Any external API", "At-most-once consumers"], "Output messages and input offsets commit atomically."),
+      Q("Kafka transactions give exactly-once for…", ["Emails that are sent out by a consumer as soon as it has read a message", "*Read-process-write pipelines whose outputs and offsets stay in Kafka", "Calls to any external API, as long as it answers before the timeout", "At-most-once consumers"], "Output messages and input offsets commit atomically."),
     ],
     sources: [
       S.article("Exactly-once semantics are possible: here's how Kafka does it", "Neha Narkhede (Confluent)", "https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/"),
@@ -414,10 +414,10 @@ CQRS pairs naturally with event sourcing but doesn't require it (a normal databa
     ],
     pitfalls: ["Event sourcing for simple CRUD", "Editing or deleting past events instead of compensating", "No snapshots for long-lived aggregates", "Unversioned event schemas", "Thin events that cause callback storms"],
     quiz: [
-      Q("In event sourcing, the current state is…", ["Stored and overwritten", "*Derived by replaying the entity's events (possibly from a snapshot)", "Kept only in a cache", "In the message broker"], "Events are the source of truth."),
-      Q("CQRS means…", ["One model for reads and writes", "*Separate models (and often stores) for writes and for each kind of read", "Writing to a cache first", "Commands are replayed"], "Read models are projections tuned per query."),
-      Q("Event-carried state transfer helps because…", ["Events get smaller", "*Subscribers have the data they need without calling the source", "It guarantees exactly-once", "It removes schemas"], "Fewer callbacks, more autonomy."),
-      Q("A wrong event was recorded. In event sourcing you…", ["Delete it", "Edit it", "*Append a compensating event", "Rebuild from backups"], "History is immutable."),
+      Q("In event sourcing, the current state is…", ["Stored in one row and overwritten each time that a new event comes in", "*Derived by replaying the entity's events (possibly from a snapshot)", "Kept only in a cache", "Kept in the message broker, next to the last event for the entity"], "Events are the source of truth."),
+      Q("CQRS means…", ["One model for reads and writes", "*Separate models", "Writing to a cache first", "Commands are replayed"], "Separate models (and often stores) for writes and for each kind of read. Read models are projections tuned per query."),
+      Q("Event-carried state transfer helps because…", ["Events get smaller, since they carry only the ID of what changed", "*Subscribers have the data they need without calling the source", "It guarantees that each event is handled exactly once", "It removes schemas"], "Fewer callbacks, more autonomy."),
+      Q("A wrong event was recorded. In event sourcing you…", ["Delete it", "Edit it in place and replay the log", "*Append a compensating event", "Rebuild from backups"], "History is immutable."),
     ],
     sources: [
       S.article("What do you mean by \"Event-Driven\"?", "Martin Fowler", "https://martinfowler.com/articles/201701-event-driven.html"),
@@ -518,10 +518,10 @@ When producers outpace consumers:
     ],
     pitfalls: ["Infinite in-place retries (blocked partitions)", "Immediate retries without backoff or jitter against a failing dependency", "DLQs without alerts, context or replay tooling", "Assuming global ordering across partitions", "Unbounded backlogs with no backpressure"],
     quiz: [
-      Q("A message fails every time it's processed. Best handling?", ["Retry forever", "*Bounded retries with backoff, then a dead-letter queue with alerting", "Delete it silently", "Restart the consumer"], "Don't block others; don't lose it silently."),
-      Q("In Kafka, retrying a message in place for minutes…", ["Has no effect on others", "*Blocks all later messages in that partition", "Blocks the whole topic", "Reorders the partition"], "Partitions are processed in order."),
+      Q("A message fails every time it's processed. Best handling?", ["Retry it forever, since most failures go away on their own after a while", "*Bounded retries with backoff, then a dead-letter queue with alerting", "Delete it silently", "Restart the consumer so that it begins again with a clean state"], "Don't block others; don't lose it silently."),
+      Q("In Kafka, retrying a message in place for minutes…", ["Has no effect on other messages, wherever they are stored", "*Blocks all later messages in that partition", "Blocks every partition of the whole topic until it's done", "Reorders the partition"], "Partitions are processed in order."),
       Q("Retry topics trade away…", ["Durability", "*Strict per-key ordering", "At-least-once delivery", "Partitioning"], "A retried message is processed after later ones."),
-      Q("The most useful lag metric is…", ["Total messages in the topic", "*How far behind real time consumers are (seconds)", "Number of partitions", "Producer count"], "Time-behind maps directly to user-visible staleness."),
+      Q("The most useful lag metric is…", ["The total number of messages stored in the topic so far", "*How far behind real time consumers are (seconds)", "Number of partitions", "Producer count"], "Time-behind maps directly to user-visible staleness."),
     ],
     sources: [
       S.article("Building reliable reprocessing and dead letter queues with Apache Kafka", "Uber Engineering", "https://www.uber.com/blog/reliable-reprocessing/"),

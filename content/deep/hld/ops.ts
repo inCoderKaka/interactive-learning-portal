@@ -90,9 +90,9 @@ Watch a month's budget burn under different incidents:
     pitfalls: ["\"Five nines\" without counting dependencies or cost", "Averages instead of percentile-based latency SLIs", "Measuring SLIs inside servers rather than near users", "Alerting on causes (CPU) instead of symptoms (SLO burn)", "No agreed error-budget policy"],
     quiz: [
       Q("The error budget of a 99.9% monthly SLO is about…", ["4 minutes", "*43 minutes", "8.8 hours", "7 hours"], "0.1% of ~43,200 minutes."),
-      Q("Which is a good availability SLI?", ["Average CPU usage", "*Successful requests / valid requests at the load balancer", "Number of servers up", "Deploys per day"], "Ratios of good events to total, measured near users."),
-      Q("A burn rate of 1 means…", ["The service is down", "*The budget will be used exactly by the end of the window", "No errors", "The SLO is broken"], "Faster than 1 means you'll run out early."),
-      Q("When the error budget is exhausted, the usual policy is…", ["Lower the SLO", "*Pause risky launches and prioritise reliability work", "Ignore it until next month", "Add more alerts"], "The budget makes the trade-off explicit."),
+      Q("Which is a good availability SLI?", ["The average CPU usage of all servers over the last five minutes", "*Successful requests / valid requests at the load balancer", "The number of servers that answer a ping within one second", "Deploys per day"], "Ratios of good events to total, measured near users."),
+      Q("A burn rate of 1 means…", ["The service has been completely down since the start of the window", "*The budget will be used exactly by the end of the window", "No errors", "The SLO is already broken and can't be met any more this month"], "Faster than 1 means you'll run out early."),
+      Q("When the error budget is exhausted, the usual policy is…", ["Lower the SLO until the service meets it again without any more changes", "*Pause risky launches and prioritise reliability work", "Ignore it until the next month begins and a new budget is available", "Add more alerts"], "The budget makes the trade-off explicit."),
     ],
     sources: [
       S.book("Site Reliability Engineering, ch. 3 (Embracing Risk) and ch. 4 (Service Level Objectives)", "Google", "https://sre.google/sre-book/service-level-objectives/"),
@@ -190,9 +190,9 @@ Client request with a 500 ms deadline → page service → for each dependency: 
     ],
     pitfalls: ["Default (infinite) timeouts on client libraries", "Timeouts longer than the caller's own deadline", "Retries without backoff, jitter or budgets", "One shared pool for all dependencies", "Fallbacks that call other remote services (and can fail the same way)", "Fallbacks that fake correctness-critical data"],
     quiz: [
-      Q("A circuit breaker in the open state…", ["Retries every call", "*Fails calls immediately without contacting the dependency, until a cool-down ends", "Sends half the calls", "Restarts the dependency"], "Fast failure protects the caller and the dependency."),
-      Q("Bulkheads prevent…", ["Data loss", "*One slow dependency from exhausting resources needed by everything else", "Network partitions", "Duplicate messages"], "Separate pools contain the damage."),
-      Q("Why propagate deadlines downstream?", ["To speed up networks", "*So downstream services stop work the caller can no longer use", "To encrypt requests", "For logging"], "No one works past the user's patience."),
+      Q("A circuit breaker in the open state…", ["Retries each call a few more times than usual, with a longer wait after each failed attempt", "*Fails calls immediately without contacting the dependency, until a cool-down ends", "Sends half of the calls to the dependency and the other half to a copy in a different region", "Restarts the dependency"], "Fast failure protects the caller and the dependency."),
+      Q("Bulkheads prevent…", ["Data loss when a server fails before it has written its latest changes to the disk", "*One slow dependency from exhausting resources needed by everything else", "Network partitions between two data centres from stopping writes on both sides", "Duplicate messages"], "Separate pools contain the damage."),
+      Q("Why propagate deadlines downstream?", ["To speed up the network, because requests with an early deadline are sent out first", "*So downstream services stop work the caller can no longer use", "So that the logs of all services show the same time for one and the same request", "For logging"], "No one works past the user's patience."),
       Q("Which dependency should NOT have a \"fake\" fallback?", ["Recommendations", "Weather widget", "*Pricing at checkout", "Trending topics"], "A wrong price is worse than an error."),
     ],
     sources: [
@@ -289,7 +289,7 @@ Step through a traced request:
     quiz: [
       Q("Which signal best answers \"where did this one slow request spend its time?\"", ["A metric", "A log line", "*A distributed trace", "A health check"], "Traces show the call tree with timings."),
       Q("The four golden signals are…", ["CPU, memory, disk, network", "*Latency, traffic, errors, saturation", "Logs, metrics, traces, alerts", "Requests, users, revenue, cost"], "From Google's SRE book."),
-      Q("Tail-based sampling keeps…", ["A random 1% of traces", "*Traces of slow or failed requests, decided after they finish", "Only the first span", "Every trace"], "It preserves the interesting ones."),
+      Q("Tail-based sampling keeps…", ["A random 1% of all traces, decided when the request starts", "*Traces of slow or failed requests, decided after they finish", "Only the first span of each trace, to save space in storage", "Every trace"], "It preserves the interesting ones."),
       Q("What should NOT be a metric label?", ["HTTP status class", "Region", "*Request ID", "Service name"], "Unbounded values explode cardinality."),
     ],
     sources: [
@@ -380,9 +380,9 @@ During any rollout, old and new versions coexist, so changes must work with both
     ],
     pitfalls: ["Global, all-at-once rollouts (code or config)", "Breaking schema or API changes deployed while old versions still run", "Debugging in production instead of rolling back", "Feature flags never removed", "Canary decisions by eyeballing dashboards instead of automated comparison"],
     quiz: [
-      Q("A canary deployment…", ["Replaces all servers at once", "*Sends a small slice of traffic to the new version and compares its health before widening", "Runs only in staging", "Disables monitoring"], "Problems affect few users and are detected early."),
-      Q("Feature flags let you…", ["Deploy faster servers", "*Release and roll back changes without deploying", "Avoid testing", "Skip code review"], "Deploy and release become separate steps."),
-      Q("The safe way to rename a column on a live system is…", ["One ALTER TABLE RENAME", "*Expand/contract: add, dual-write, backfill, switch reads, then drop the old one", "Drop and recreate the table", "Stop the service for an hour"], "Every intermediate state works for old and new code."),
+      Q("A canary deployment…", ["Replaces all servers at once and goes back to the old version if anyone reports a problem", "*Sends a small slice of traffic to the new version and compares its health before widening", "Runs the new version in the staging environment only, on a copy of last week's real traffic", "Disables monitoring"], "Problems affect few users and are detected early."),
+      Q("Feature flags let you…", ["Deploy to production several times faster than before", "*Release and roll back changes without deploying", "Avoid testing", "Skip code review for changes that are switched off"], "Deploy and release become separate steps."),
+      Q("The safe way to rename a column on a live system is…", ["One ALTER TABLE RENAME", "*Expand/contract", "Drop and recreate the table", "Stop the service for an hour"], "Expand/contract: add, dual-write, backfill, switch reads, then drop the old one. Every intermediate state works for old and new code."),
       Q("When a rollout correlates with rising errors, first…", ["Debug in production", "*Roll back", "Add more logging", "Scale up"], "Restore service, then investigate."),
     ],
     sources: [
@@ -468,9 +468,9 @@ Used (with extensions) by HashiCorp's Serf/Consul (memberlist), and gossip-style
     ],
     pitfalls: ["Very short timeouts that turn GC pauses into failovers", "All-to-all heartbeats in large clusters", "Expensive automatic reactions (re-replication) without delay or rate limits", "Assuming \"no reply\" means \"dead\"", "Failover without fencing the suspected node"],
     quiz: [
-      Q("A missing heartbeat proves…", ["The node crashed", "*Nothing certain: the node could be slow, paused or cut off", "The network is down", "The node is overloaded"], "Detectors can only suspect."),
-      Q("SWIM uses indirect pings to…", ["Save bandwidth", "*Rule out a problem on the pinging node's own link before suspecting the target", "Elect a leader", "Encrypt membership"], "Other nodes check the target too."),
-      Q("The phi-accrual detector improves on fixed timeouts by…", ["Never making mistakes", "*Adapting to each peer's observed heartbeat timing", "Using GPS clocks", "Removing heartbeats"], "Suspicion is relative to normal behaviour."),
+      Q("A missing heartbeat proves…", ["The node crashed", "*Nothing certain", "The network is down", "The node is overloaded"], "Nothing certain: the node could be slow, paused or cut off. Detectors can only suspect."),
+      Q("SWIM uses indirect pings to…", ["Save bandwidth by asking one node for the state of all the others in the cluster", "*Rule out a problem on the pinging node's own link before suspecting the target", "Choose a new leader among the nodes that can reach the target the fastest", "Encrypt membership"], "Other nodes check the target too."),
+      Q("The phi-accrual detector improves on fixed timeouts by…", ["Never making a mistake, since it waits for all of the peers to agree", "*Adapting to each peer's observed heartbeat timing", "Using GPS clocks, so that all nodes measure the same time", "Removing heartbeats"], "Suspicion is relative to normal behaviour."),
       Q("Gossip spreads membership updates to N nodes in about…", ["N rounds", "*log N rounds", "1 round", "N² rounds"], "Epidemic spread multiplies informed nodes each round."),
     ],
     sources: [

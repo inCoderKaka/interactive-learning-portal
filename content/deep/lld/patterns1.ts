@@ -150,7 +150,7 @@ A related, everyday technique: a static method instead of a public constructor. 
     pitfalls: ["A factory that only wraps `new` for a class that never varies", "The same type switch repeated in several factories or services", "One factory that creates every object in the program", "Configuration and secrets hard-coded at creation sites inside business code", "Confusing \"which object\" (factory) with \"assemble a complex object\" (builder)"],
     quiz: [
       Q("Which pattern guarantees that a blob store, queue and secret store all come from the same cloud provider?", ["Simple factory", "Builder", "*Abstract factory", "Singleton"], "Abstract factories create families of products that must match."),
-      Q("What does a registry of suppliers add over a simple factory switch?", ["Faster object creation", "*New types can be added by registering, without editing the factory", "It removes the need for interfaces", "Thread safety"], "Registration replaces editing the switch."),
+      Q("What does a registry of suppliers add over a simple factory switch?", ["It creates objects faster, because each supplier is looked up only once", "*New types can be added by registering, without editing the factory", "It removes the need for a common interface or type", "Thread safety"], "Registration replaces editing the switch."),
       Q("`Collection.iterator()` is an example of…", ["Abstract factory", "*Factory method", "Prototype", "Singleton"], "Each collection subclass decides which iterator to create."),
     ],
     sources: [
@@ -292,9 +292,9 @@ Java's \`Object.clone()\` is widely considered broken (it is shallow by default,
     ],
     pitfalls: ["Empty constructors followed by setters for required fields", "Builders that never validate combinations", "Builders for small, obvious objects", "Products that keep references to the builder's mutable collections", "Shallow copies of objects that contain mutable sub-objects"],
     quiz: [
-      Q("Where should a builder check that a GET request has no body?", ["In each setter", "In the caller", "*In build(), once, before creating the immutable object", "Nowhere"], "Cross-field rules are checked once at the end."),
-      Q("A shallow copy of an Order with a List<OrderLine>…", ["Copies every line", "*Shares the same list and line objects with the original", "Cannot be made in Java", "Is always correct"], "Shallow copies share referenced objects."),
-      Q("Which is a good reason to choose a builder?", ["Two required int parameters", "*Many optional, distinct settings with defaults and cross-field validation, ending in an immutable object", "To make objects mutable", "To avoid constructors altogether"], "That combination is exactly what builders handle well."),
+      Q("Where should a builder check that a GET request has no body?", ["In each setter, as soon as the body or the method is set", "In the caller, before the builder is used at all", "*In build(), once, before creating the immutable object", "Nowhere"], "Cross-field rules are checked once at the end."),
+      Q("A shallow copy of an Order with a List<OrderLine>…", ["Copies every line, so that the two orders are independent", "*Shares the same list and line objects with the original", "Can't be made in Java without implementing Cloneable", "Is always correct"], "Shallow copies share referenced objects."),
+      Q("Which is a good reason to choose a builder?", ["A class with two required int parameters that must always be passed in the same order by every caller", "*Many optional, distinct settings with defaults and cross-field validation, ending in an immutable object", "To make objects mutable, so that callers can go on changing the settings after the object was built", "To avoid constructors altogether"], "That combination is exactly what builders handle well."),
     ],
     sources: [
       S.book("Effective Java (3rd ed.), item 2 \"Consider a builder when faced with many constructor parameters\" and item 13 \"Override clone judiciously\"", "Joshua Bloch", "https://www.oreilly.com/library/view/effective-java-3rd/9780134686097/"),
@@ -458,9 +458,9 @@ Design points interviewers probe: a **bound** (so overload waits or fails fast r
     ],
     pitfalls: ["A lazy singleton with no synchronisation", "Double-checked locking without volatile", "Calling getInstance() deep inside business logic instead of injecting", "Mutable global state shared across tests", "Object pools with no bound, no timeout or no guaranteed return"],
     quiz: [
-      Q("What can go wrong with double-checked locking if the field is not volatile?", ["Deadlock", "*Another thread can see a non-null reference to a partially constructed object", "Two locks are taken", "Nothing"], "Publication without volatile may expose the reference before the constructor's writes."),
-      Q("Which Java singleton is lazy and thread-safe without explicit locking?", ["The naive lazy version", "*The initialisation-on-demand holder idiom", "A public static mutable field", "A synchronized setter"], "The JVM initialises the holder class once, on first use."),
-      Q("What is the main design problem with singletons?", ["They use too much memory", "*Global access hides dependencies and makes code hard to test and change", "They cannot have methods", "They are slow"], "One instance is fine; global access is the problem."),
+      Q("What can go wrong with double-checked locking if the field is not volatile?", ["A deadlock, because two threads can wait for each other inside the same lock", "*Another thread can see a non-null reference to a partially constructed object", "Two locks are taken instead of one, which makes each call twice as slow", "Nothing"], "Publication without volatile may expose the reference before the constructor's writes."),
+      Q("Which Java singleton is lazy and thread-safe without explicit locking?", ["The naive lazy version with a null check", "*The initialisation-on-demand holder idiom", "A public static field that is set on first use", "A synchronized setter"], "The JVM initialises the holder class once, on first use."),
+      Q("What is the main design problem with singletons?", ["They use too much memory, because the object lives as long as the program does", "*Global access hides dependencies and makes code hard to test and change", "They cannot have methods", "They are slow, since every call has to wait for the same lock"], "One instance is fine; global access is the problem."),
     ],
     sources: [
       S.book("Effective Java (3rd ed.), item 3 \"Enforce the singleton property with a private constructor or an enum type\" and item 83 \"Use lazy initialization judiciously\"", "Joshua Bloch", "https://www.oreilly.com/library/view/effective-java-3rd/9780134686097/"),
@@ -612,8 +612,8 @@ At the scale of whole systems, the adapter idea becomes an **anti-corruption lay
     ],
     pitfalls: ["Vendor SDK types appearing in domain service signatures", "Passing vendor exceptions and status strings through unchanged", "Facades that accumulate business rules of their own", "Duplicating multi-step sequences (with their compensations) in every client", "Putting retries, logging and translation all in one adapter class"],
     quiz: [
-      Q("What is the main purpose of an adapter?", ["Add logging to a class", "*Make an existing class fit the interface your code expects", "Ensure only one instance", "Simplify a whole subsystem"], "Adapters translate between interfaces."),
-      Q("A facade…", ["Must hide all subsystem classes", "*Offers one simple entry point to a complicated subsystem, while the subsystem remains usable directly", "Changes the interface of one class", "Is the same as a proxy"], "It is a convenience and one home for a sequence."),
+      Q("What is the main purpose of an adapter?", ["Add logging or caching to a class without changing it", "*Make an existing class fit the interface your code expects", "Ensure only one instance", "Offer one simple entry point to a whole subsystem"], "Adapters translate between interfaces."),
+      Q("A facade…", ["Must hide all of the subsystem's classes, so that no other code can use them directly any more", "*Offers one simple entry point to a complicated subsystem, while the subsystem remains usable directly", "Changes the interface of one single class, so that it fits what the calling code already expects", "Is the same as a proxy"], "It is a convenience and one home for a sequence."),
       Q("Which wrapper keeps the same interface and adds behaviour?", ["Adapter", "Facade", "*Decorator", "Builder"], "Decorators add behaviour behind the same interface."),
     ],
     sources: [
@@ -770,7 +770,7 @@ Structurally identical (same interface, holds the real thing, forwards). The dif
     quiz: [
       Q("In `new BufferedInputStream(new FileInputStream(f))`, BufferedInputStream is a…", ["Adapter", "*Decorator", "Facade", "Singleton"], "Same InputStream interface, adds buffering."),
       Q("Which proxy delays creating an expensive object until first use?", ["Remote proxy", "Protection proxy", "*Virtual proxy", "Caching proxy"], "Virtual proxies create the real object on demand."),
-      Q("Why might `@Transactional` on `save()` have no effect when called as `this.save()` inside the same bean?", ["Transactions are disabled by default", "*The call doesn't go through the framework-generated proxy", "save() must be static", "Java doesn't support annotations"], "Proxies only intercept calls that come through the proxy reference."),
+      Q("Why might `@Transactional` on `save()` have no effect when called as `this.save()` inside the same bean?", ["Transactions are switched off by default for calls within one class", "*The call doesn't go through the framework-generated proxy", "save() has to be static before the framework can wrap it", "Java doesn't support annotations"], "Proxies only intercept calls that come through the proxy reference."),
     ],
     sources: [
       S.book("Design Patterns: Elements of Reusable Object-Oriented Software (Decorator, Proxy)", "Gamma, Helm, Johnson, Vlissides", "https://www.oreilly.com/library/view/design-patterns-elements/0201633612/"),
@@ -915,7 +915,7 @@ A million characters using 80 distinct (character, font) combinations need 80 \`
     quiz: [
       Q("A folder's `size()` returns the sum of its children's `size()`. Which pattern?", ["Bridge", "*Composite", "Flyweight", "Adapter"], "Leaves and groups share one operation; groups delegate to children."),
       Q("3 shapes × 4 renderers with bridge need how many classes (ignoring interfaces)?", ["12", "*7", "4", "3"], "Each dimension grows independently: 3 + 4."),
-      Q("What must be true of a flyweight's shared state?", ["It must be mutable", "*It must be immutable, so sharing is safe", "It must be stored per occurrence", "It must be a singleton"], "Shared mutable state would change every use at once."),
+      Q("What must be true of a flyweight's shared state?", ["It must be mutable", "*It must be immutable", "It must be stored per occurrence", "It must be a singleton"], "It must be immutable, so sharing is safe. Shared mutable state would change every use at once."),
     ],
     sources: [
       S.book("Design Patterns: Elements of Reusable Object-Oriented Software (Composite, Bridge, Flyweight)", "Gamma, Helm, Johnson, Vlissides", "https://www.oreilly.com/library/view/design-patterns-elements/0201633612/"),

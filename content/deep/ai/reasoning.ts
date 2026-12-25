@@ -112,10 +112,10 @@ Use reasoning when tasks are multi-step and correctness matters (code changes, d
     ],
     pitfalls: ["Using chain of thought for simple lookups where it only adds latency", "Majority voting on answers that can't be compared exactly", "Best-of-N with a weak, gameable verifier", "Treating visible reasoning as a faithful explanation", "Reasoning models everywhere without routing or budgets"],
     quiz: [
-      Q("Self-consistency selects the final answer by?", ["The longest chain", "*Majority vote over answers from several sampled chains", "A reward model's score", "The first sample"], "It needs no extra scorer."),
-      Q("Why does writing intermediate steps help a transformer?", ["It reduces tokens", "*Each step adds computation and stores intermediate results in the context", "It changes the weights", "It lowers temperature"], "Computation per token is fixed; more tokens means more computation."),
-      Q("What does best-of-N require that self-consistency doesn't?", ["Sampling", "*A verifier or scorer to rank candidates", "A reasoning model", "Temperature 0"], "Self-consistency uses voting instead."),
-      Q("A good use of a reasoning model is?", ["Autocompleting search queries at 50 ms", "*Solving multi-step coding problems whose output can be tested", "Classifying spam at high volume", "Translating short phrases"], "Hard, verifiable, multi-step tasks benefit most."),
+      Q("Self-consistency selects the final answer by?", ["Keeping the longest chain, as it contains the most reasoning", "*Majority vote over answers from several sampled chains", "Asking a reward model to score each chain by itself", "The first sample"], "It needs no extra scorer."),
+      Q("Why does writing intermediate steps help a transformer?", ["It uses fewer tokens overall, which leaves more room for the final answer", "*Each step adds computation and stores intermediate results in the context", "It changes the model's weights a little while the answer is being written", "It lowers temperature"], "Computation per token is fixed; more tokens means more computation."),
+      Q("What does best-of-N require that self-consistency doesn't?", ["Sampling several answers at a temperature above zero", "*A verifier or scorer to rank candidates", "A model that was trained to reason in long chains", "Temperature 0"], "Self-consistency uses voting instead."),
+      Q("A good use of a reasoning model is?", ["Autocompleting search queries within 50 ms while the user types", "*Solving multi-step coding problems whose output can be tested", "Classifying millions of messages a day as spam or not", "Translating short phrases"], "Hard, verifiable, multi-step tasks benefit most."),
     ],
     sources: [
       S.paper("Chain-of-Thought Prompting Elicits Reasoning in Large Language Models", "Wei et al., Google (2022)", "https://arxiv.org/abs/2201.11903"),
@@ -231,9 +231,9 @@ Every token in response $i$ gets advantage $A_i$, inside a PPO-style clipped obj
     ],
     pitfalls: ["Weak verifiers that can be gamed", "Using too-easy or too-hard prompts (no gradient signal in GRPO)", "No KL or entropy control (collapse)", "Ignoring regressions on non-reasoning tasks", "Using PRM scores as RL rewards without guarding against hacking"],
     quiz: [
-      Q("In GRPO, the baseline for a response is?", ["A learned value model", "*The mean reward of the group of responses sampled for the same prompt", "Zero", "The reference model's reward"], "Advantages are normalised within each group."),
-      Q("What does a process reward model score?", ["Only the final answer", "*Each intermediate reasoning step", "The prompt's difficulty", "Response length"], "Dense, step-level feedback."),
-      Q("DeepSeek-R1-Zero was trained with?", ["Only SFT", "*Pure RL from a base model with rule-based rewards", "DPO on human preferences", "Distillation from GPT-4"], "Reasoning behaviours emerged from RL alone."),
+      Q("In GRPO, the baseline for a response is?", ["The output of a separately learned value model for each token of the prompt", "*The mean reward of the group of responses sampled for the same prompt", "Zero", "The reward of the reference model's answer to the same prompt"], "Advantages are normalised within each group."),
+      Q("What does a process reward model score?", ["Only the final answer, as right or wrong", "*Each intermediate reasoning step", "How difficult the prompt is for a human", "Response length"], "Dense, step-level feedback."),
+      Q("DeepSeek-R1-Zero was trained with?", ["Only supervised fine-tuning on long reasoning written by experts", "*Pure RL from a base model with rule-based rewards", "DPO on pairs of answers that were ranked by human raters", "Distillation from GPT-4"], "Reasoning behaviours emerged from RL alone."),
       Q("A common RL failure where the policy exploits checker weaknesses is?", ["Entropy collapse", "*Reward hacking", "Catastrophic forgetting", "Underfitting"], "Harden verifiers and inspect high-reward samples."),
     ],
     sources: [

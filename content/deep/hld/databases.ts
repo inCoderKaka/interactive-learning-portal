@@ -102,10 +102,10 @@ A typical large design ends up with: a relational (or distributed SQL) database 
     ],
     pitfalls: ["\"NoSQL because it scales\" without access patterns", "One database choice for every kind of data, or a different exotic store for each without need", "Ignoring transactional needs for money or inventory", "Using a search index as the source of truth", "Unbounded arrays inside documents"],
     quiz: [
-      Q("The strongest reason to choose a relational database for payments is…", ["It is the fastest", "*Multi-record ACID transactions and constraints", "It scales writes automatically", "It is schemaless"], "Money moves need all-or-nothing updates across records."),
-      Q("Messages read as \"newest 50 of one chat\" at 200k writes/s fit best in…", ["A graph database", "*A wide-column store keyed by (chat_id, message_id)", "A search index", "Object storage"], "Range reads per key and horizontal write scaling."),
-      Q("\"NoSQL databases are schemaless\" is misleading because…", ["They require SQL", "*The schema still exists, enforced by application code instead of the database", "They cannot store JSON", "They have stricter schemas"], "Every reader must handle every shape ever written."),
-      Q("Distributed SQL (like Spanner) mainly costs you…", ["SQL support", "Transactions", "*Higher write latency from replica consensus (and cost)", "Secondary indexes"], "Writes must be agreed by a quorum of replicas."),
+      Q("The strongest reason to choose a relational database for payments is…", ["It is the fastest kind for simple key lookups", "*Multi-record ACID transactions and constraints", "It scales writes over many machines by itself", "It is schemaless"], "Money moves need all-or-nothing updates across records."),
+      Q("Messages read as \"newest 50 of one chat\" at 200k writes/s fit best in…", ["A graph database with chats and messages as nodes", "*A wide-column store keyed by (chat_id, message_id)", "A search index sorted by the time of the message", "Object storage"], "Range reads per key and horizontal write scaling."),
+      Q("\"NoSQL databases are schemaless\" is misleading because…", ["They need the same SQL schemas as other databases as soon as two tables have to be joined", "*The schema still exists, enforced by application code instead of the database", "They cannot store JSON", "They have stricter schemas, which are checked each time that a document is read"], "Every reader must handle every shape ever written."),
+      Q("Distributed SQL (like Spanner) mainly costs you…", ["Full SQL support, since most queries can't be split up", "Transactions", "*Higher write latency from replica consensus (and cost)", "Secondary indexes, which need one leader for all data"], "Writes must be agreed by a quorum of replicas."),
     ],
     sources: [
       S.book("Designing Data-Intensive Applications, ch. 2 (Data models and query languages)", "Martin Kleppmann", "https://dataintensive.net/"),
@@ -215,10 +215,10 @@ The writes are more work (several tables updated per event, often asynchronously
     ],
     pitfalls: ["Denormalising without a plan to keep copies in sync", "Natural keys (email, username) as primary keys", "Unbounded lists inside a single row or document", "Floating point for money", "Partition keys that create hot spots or split data that is read together"],
     quiz: [
-      Q("Why store price_at_purchase on each order item?", ["To speed up reads", "*The order must keep the price paid even if the product's price later changes", "To avoid an index", "Because joins are slow"], "It records history; it should not follow the source."),
-      Q("Many-to-many users ↔ groups is best modelled as…", ["An array of group IDs on each user", "*A join table with indexes in both directions", "A single wide row per group", "A search index"], "Each membership is its own row."),
-      Q("In a wide-column store, how do you support \"newest messages first in a chat\"?", ["A secondary index on time", "*A row key of (chat_id, reversed or descending message_id) and a range scan", "A full scan with sorting", "A join"], "The key encodes the access path."),
-      Q("Optimistic locking uses…", ["A table lock", "*A version column checked in the UPDATE's WHERE clause", "Two-phase commit", "A cache"], "A mismatch means someone else changed the row first."),
+      Q("Why store price_at_purchase on each order item?", ["To speed up reads of the product page, where the price is shown most often", "*The order must keep the price paid even if the product's price later changes", "To avoid an index", "Because joining two tables is always slower than storing a number twice"], "It records history; it should not follow the source."),
+      Q("Many-to-many users ↔ groups is best modelled as…", ["An array of group IDs stored on each user's row", "*A join table with indexes in both directions", "A single wide row per group", "A search index"], "Each membership is its own row."),
+      Q("In a wide-column store, how do you support \"newest messages first in a chat\"?", ["A secondary index on the time of each of the messages", "*A row key of (chat_id, descending message_id)", "A full scan of the table, followed by a sort on the client", "A join"], "A row key of (chat_id, reversed or descending message_id) and a range scan. The key encodes the access path."),
+      Q("Optimistic locking uses…", ["A lock on the whole table until the update was written", "*A version column checked in the UPDATE's WHERE clause", "Two-phase commit", "A cache"], "A mismatch means someone else changed the row first."),
     ],
     sources: [
       S.book("Designing Data-Intensive Applications, ch. 2 and 3", "Martin Kleppmann", "https://dataintensive.net/"),
@@ -335,10 +335,10 @@ In a partitioned database, an index on a non-key column must be either **local**
     ],
     pitfalls: ["Composite indexes with the range column first", "Indexing every column \"just in case\"", "Applying functions to indexed columns in WHERE clauses", "Expecting an index to help low-selectivity conditions", "Guessing instead of reading the query plan"],
     quiz: [
-      Q("An index on (customer_id, created_at) helps which query?", ["WHERE created_at > X", "*WHERE customer_id = 42 AND created_at > X", "WHERE total > 100", "WHERE LOWER(customer_id) = 42"], "Equality on the first column, then a range on the second."),
-      Q("Why can a B-tree find one row among billions with ~4 page reads?", ["It uses hashing", "*Each page holds hundreds of keys, so the tree is only a few levels deep", "It keeps every row in memory", "It reads pages in parallel"], "Fan-out of hundreds per level."),
-      Q("A covering index means…", ["It covers every table", "*The index holds all columns the query needs, so the table is not read", "It is unique", "It is stored in memory only"], "Index-only scans skip the table entirely."),
-      Q("The main cost of adding indexes is…", ["Slower reads", "*Slower writes, more space and memory pressure", "Losing transactions", "Lower selectivity"], "Every write must update every index."),
+      Q("An index on (customer_id, created_at) helps which query?", ["WHERE created_at > X", "*WHERE customer_id = 42 AND created_at > X", "WHERE total > 100 ORDER BY created_at LIMIT 20", "WHERE LOWER(customer_id) = 42"], "Equality on the first column, then a range on the second."),
+      Q("Why can a B-tree find one row among billions with ~4 page reads?", ["It uses hashing", "*Each page holds hundreds of keys", "It keeps every row in memory", "It reads pages in parallel"], "Each page holds hundreds of keys, so the tree is only a few levels deep. Fan-out of hundreds per level."),
+      Q("A covering index means…", ["It covers all the tables in a query, so that no join has to be carried out", "*The index holds all columns the query needs, so the table is not read", "It is unique", "It's stored in memory only, so that no disk has to be read at all"], "Index-only scans skip the table entirely."),
+      Q("The main cost of adding indexes is…", ["Slower reads, since the planner has more choices to compare", "*Slower writes, more space and memory pressure", "Losing transactions", "Lower selectivity"], "Every write must update every index."),
     ],
     sources: [
       S.book("Database Internals, ch. 2–4 (B-tree basics, file formats, implementing B-trees)", "Alex Petrov", "https://www.databass.dev/"),
@@ -450,10 +450,10 @@ You cannot minimise all three at once (the "RUM conjecture": read, update, memor
     ],
     pitfalls: ["Assuming LSM stores are faster for everything", "Delete-heavy workloads on LSM stores (tombstone build-up)", "Ignoring compaction backlog as a source of latency spikes", "Forgetting the WAL when explaining B-tree durability", "Choosing an engine without stating the read/write mix"],
     quiz: [
-      Q("In an LSM tree, a new write first goes to…", ["A random page on disk", "*The commit log and the in-memory memtable", "A compacted SSTable", "A B-tree leaf"], "Disk writes happen later, as large sequential flushes."),
-      Q("What does compaction do?", ["Compresses network traffic", "*Merges SSTables, keeping the newest versions and dropping deleted data", "Splits B-tree pages", "Rebuilds indexes nightly"], "It bounds the number of files a read must check."),
+      Q("In an LSM tree, a new write first goes to…", ["A random page on the disk, where the old value is", "*The commit log and the in-memory memtable", "The newest SSTable, which is then sorted again", "A B-tree leaf"], "Disk writes happen later, as large sequential flushes."),
+      Q("What does compaction do?", ["Compresses the data that is sent between two nodes over the network", "*Merges SSTables, keeping the newest versions and dropping deleted data", "Splits B-tree pages", "Rebuilds the indexes each night, so that they stay small and sorted"], "It bounds the number of files a read must check."),
       Q("Which workload most favours an LSM engine?", ["Complex joins over small tables", "*Very high-rate appends of events or metrics", "Read-mostly product catalogue", "Frequent small updates to the same rows read constantly"], "Sequential, batched writes are LSM's strength."),
-      Q("How do LSM point reads avoid checking every SSTable?", ["They don't", "*Bloom filters say which files definitely don't contain the key", "They read only the oldest file", "They use B-tree pages"], "Most files are skipped without a disk read."),
+      Q("How do LSM point reads avoid checking every SSTable?", ["They don't: every file has to be opened and read from its start", "*Bloom filters say which files definitely don't contain the key", "They read only the oldest file, which holds the most data of all", "They use B-tree pages"], "Most files are skipped without a disk read."),
     ],
     sources: [
       S.paper("The Log-Structured Merge-Tree (LSM-Tree) (Acta Informatica 1996)", "O'Neil, Cheng, Gawlick, O'Neil", "https://www.cs.umb.edu/~poneil/lsmtree.pdf"),
@@ -564,8 +564,8 @@ Google's **Dremel** (2010 paper) introduced the columnar nested-data storage and
     ],
     pitfalls: ["Running analytics on the production primary", "SELECT * on columnar warehouses", "Expecting a column store to handle frequent single-row updates", "Nightly batch only when the business needs minute-level freshness", "No date partitioning on huge fact tables"],
     quiz: [
-      Q("Why does a column store read less data for \"SUM(total) GROUP BY country\"?", ["It caches every query", "*It reads only the total and country columns, which also compress well", "It uses B-tree indexes", "It stores fewer rows"], "Untouched columns are never read."),
-      Q("Which is an OLTP workload?", ["Revenue by month for five years", "*Placing an order and updating inventory", "Training data export", "A quarterly report"], "Small transactional reads and writes for users."),
+      Q("Why does a column store read less data for \"SUM(total) GROUP BY country\"?", ["It caches the results of all queries, so most of them don't have to read anything", "*It reads only the total and country columns, which also compress well", "It uses a B-tree index on every column, so it can jump straight to each country", "It stores fewer rows"], "Untouched columns are never read."),
+      Q("Which is an OLTP workload?", ["Computing the revenue per month for five years", "*Placing an order and updating inventory", "Training data export", "A quarterly report"], "Small transactional reads and writes for users."),
       Q("The safest way to feed a warehouse continuously from production is…", ["Hourly SELECT * on the primary", "*Change data capture from the database's log", "Querying production from the dashboard", "Copying disk files nightly"], "CDC reads the log, not the tables, so production is barely affected."),
       Q("Dremel is the technology behind…", ["Spanner", "Bigtable", "*BigQuery", "Colossus"], "Columnar nested storage with tree-structured execution."),
     ],
@@ -685,10 +685,10 @@ Use them for deep, variable-depth relationship queries (fraud rings, recommendat
     ],
     pitfalls: ["Designing NoSQL tables before listing access patterns", "Low-cardinality or monotonically increasing partition/row keys", "Scans with filters as the main query path", "Embedding unbounded or shared data in documents", "A graph database for simple one-hop lookups"],
     quiz: [
-      Q("In DynamoDB, what decides which partition stores an item?", ["The sort key", "*The hash of the partition key", "The item size", "Insertion order"], "The sort key orders items within the partition."),
-      Q("Why is a timestamp-first row key bad in Bigtable?", ["Timestamps are too long", "*All new writes land in the last tablet, creating a hot spot", "Bigtable cannot sort timestamps", "It breaks consistency"], "Monotonically increasing keys concentrate writes."),
-      Q("When should a document embed related data?", ["Always", "*When it is bounded, owned by the parent and read together", "When it is shared by many documents", "When it grows without limit"], "Shared or unbounded data should be referenced."),
-      Q("Cassandra's QUORUM consistency means a read waits for…", ["One replica", "*A majority of replicas", "All replicas", "The leader"], "Combined with QUORUM writes, reads see the latest write."),
+      Q("In DynamoDB, what decides which partition stores an item?", ["The sort key's position in the table", "*The hash of the partition key", "The item size", "Insertion order"], "The sort key orders items within the partition."),
+      Q("Why is a timestamp-first row key bad in Bigtable?", ["Timestamps are too long, so that the row keys take more space than the data", "*All new writes land in the last tablet, creating a hot spot", "Bigtable can't sort timestamps, so that range scans return rows in random order", "It breaks consistency"], "Monotonically increasing keys concentrate writes."),
+      Q("When should a document embed related data?", ["Always, because a join is slower than one larger document", "*When it is bounded, owned by the parent and read together", "When the same data is shared by many different documents", "When it grows without limit"], "Shared or unbounded data should be referenced."),
+      Q("Cassandra's QUORUM consistency means a read waits for…", ["The one replica that is the closest", "*A majority of replicas", "All replicas", "The leader"], "Combined with QUORUM writes, reads see the latest write."),
     ],
     sources: [
       S.paper("Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007)", "DeCandia et al., Amazon", "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"),

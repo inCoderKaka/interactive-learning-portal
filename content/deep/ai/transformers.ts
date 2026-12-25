@@ -124,8 +124,8 @@ Batched PyTorch version: \`S = Q @ K.transpose(-2, -1) / math.sqrt(d_k)\`, \`S =
     ],
     pitfalls: ["Forgetting the √d_k scaling", "Masking with 0 instead of −∞ (or a large negative) before softmax", "Softmax over the wrong axis (columns instead of rows)", "Materialising n × n matrices for long sequences", "Forgetting that attention alone ignores order"],
     quiz: [
-      Q("In self-attention, each output token is?", ["The token's own value only", "*A weighted average of all (allowed) value vectors, weighted by softmaxed query–key scores", "The sum of all keys", "The query vector"], "Out = softmax(QKᵀ/√d_k)V."),
-      Q("Why divide scores by √d_k?", ["To save memory", "*Dot products' variance grows with d_k, which would saturate the softmax", "To make attention causal", "To normalise the values"], "Scaling restores roughly unit variance."),
+      Q("In self-attention, each output token is?", ["The token's own value only", "*A weighted average of all", "The sum of all keys", "The query vector"], "A weighted average of all (allowed) value vectors, weighted by softmaxed query–key scores. Out = softmax(QKᵀ/√d_k)V."),
+      Q("Why divide scores by √d_k?", ["To save memory, because smaller scores can be stored with fewer bits per number", "*Dot products' variance grows with d_k, which would saturate the softmax", "To make attention causal, so that later tokens can't be seen", "To normalise the values"], "Scaling restores roughly unit variance."),
       Q("What does the causal mask prevent?", ["Attending to padding", "*Attending to later positions", "Attending to itself", "Attending to the first token"], "Generation must not see the future."),
       Q("Time complexity of self-attention in sequence length n?", ["O(n)", "O(n log n)", "*O(n²)", "O(n³)"], "Every token scores every other token."),
     ],
@@ -362,10 +362,10 @@ Practical note: a long context window doesn't guarantee the model *uses* the mid
     ],
     pitfalls: ["Assuming attention knows order without positional information", "Applying RoPE to values", "Expecting a model to work beyond its trained context without scaling or fine-tuning", "Confusing a long context window with effective use of long context", "Ignoring KV-cache cost when extending context"],
     quiz: [
-      Q("RoPE makes the attention score depend on?", ["Absolute positions only", "*Content and the relative offset between positions", "Only the distance", "Nothing positional"], "Rotations compose so only n − m remains."),
+      Q("RoPE makes the attention score depend on?", ["Only the absolute position of the query token in the text", "*Content and the relative offset between positions", "Only the distance between tokens, never their content", "Nothing positional"], "Rotations compose so only n − m remains."),
       Q("Which method adds a distance penalty directly to attention scores?", ["Sinusoidal", "RoPE", "*ALiBi", "Learned absolute"], "−slope × |i − j| per head."),
-      Q("Position interpolation extends context by?", ["Training a new model", "*Scaling positions down so new lengths map into the trained range", "Removing positional encodings", "Adding more heads"], "Then a short fine-tune adapts the model."),
-      Q("Learned absolute position embeddings fail beyond the training length because?", ["They are too large", "*There are no learned vectors for unseen positions", "They rotate too fast", "They use too much compute"], "Each position has its own trained vector."),
+      Q("Position interpolation extends context by?", ["Training a new model from scratch on much longer documents", "*Scaling positions down so new lengths map into the trained range", "Removing the positional encodings from the last few layers", "Adding more heads"], "Then a short fine-tune adapts the model."),
+      Q("Learned absolute position embeddings fail beyond the training length because?", ["The vectors are too large to be added to the token embeddings", "*There are no learned vectors for unseen positions", "They rotate too fast once the positions become large", "They use too much compute"], "Each position has its own trained vector."),
     ],
     sources: [
       S.paper("RoFormer: Enhanced Transformer with Rotary Position Embedding", "Su et al. (2021)", "https://arxiv.org/abs/2104.09864"),
@@ -481,8 +481,8 @@ Compare how information flows in each family, including the attention masks:
     quiz: [
       Q("BERT is pretrained with?", ["Next-token prediction", "*Masked language modelling", "Span corruption", "Contrastive image–text pairs"], "Predict masked tokens using context from both sides."),
       Q("Which family uses cross-attention from decoder to encoder?", ["Encoder-only", "Decoder-only", "*Encoder–decoder", "None"], "The decoder's queries attend to the encoder's outputs."),
-      Q("For millisecond-latency text classification with labelled data, the usual choice is?", ["A 70B decoder LLM", "*A fine-tuned encoder like BERT", "An image model", "A diffusion model"], "Small encoders are fast and accurate when fine-tuned."),
-      Q("Why does BERT replace 10% of chosen tokens with random words?", ["To add noise to gradients", "*So the model must model every token, not just rely on [MASK], which never appears in fine-tuning", "To speed up training", "To reduce vocabulary"], "It reduces the mismatch between pretraining and fine-tuning."),
+      Q("For millisecond-latency text classification with labelled data, the usual choice is?", ["A 70B decoder LLM with a short prompt", "*A fine-tuned encoder like BERT", "An image model", "A diffusion model"], "Small encoders are fast and accurate when fine-tuned."),
+      Q("Why does BERT replace 10% of chosen tokens with random words?", ["To add noise to the gradients, which works like a stronger form of dropout during pretraining", "*So the model must model every token, not just rely on [MASK], which never appears in fine-tuning", "To make the vocabulary smaller by dropping the words that are rarely ever used", "To reduce vocabulary"], "It reduces the mismatch between pretraining and fine-tuning."),
     ],
     sources: [
       S.paper("BERT: Pre-training of Deep Bidirectional Transformers", "Devlin et al., Google (2018)", "https://arxiv.org/abs/1810.04805"),
@@ -590,10 +590,10 @@ Efficient kernels (FlashAttention), GQA/MLA for cache size, RoPE scaling and a l
     ],
     pitfalls: ["Believing FlashAttention reduces attention's FLOPs (it reduces memory traffic)", "Ignoring the KV cache when sizing long-context serving", "MQA without checking quality on your tasks", "Pure sliding-window attention for tasks needing long-range recall", "Assuming a long context window means good long-context performance"],
     quiz: [
-      Q("FlashAttention gets its speed-up mainly from?", ["Fewer FLOPs", "An approximate softmax", "*Avoiding reads and writes of the n×n matrix to main GPU memory", "Using CPUs"], "It's exact and IO-aware."),
+      Q("FlashAttention gets its speed-up mainly from?", ["Doing far fewer floating-point operations for the same attention scores", "Replacing the softmax with a cheaper approximation of it", "*Avoiding reads and writes of the n×n matrix to main GPU memory", "Using CPUs"], "It's exact and IO-aware."),
       Q("A model has 32 query heads and 8 KV heads. How much smaller is its KV cache than full MHA?", ["2×", "*4×", "8×", "32×"], "32 / 8."),
       Q("Sliding-window attention with window w has cost?", ["O(n²)", "*O(n·w)", "O(w²)", "O(log n)"], "Each token attends to w others."),
-      Q("Mamba is an example of?", ["Sparse attention", "*A selective state-space model with linear-time sequence processing", "A tokenizer", "A KV-cache compressor"], "It replaces attention with a learned recurrence."),
+      Q("Mamba is an example of?", ["A sparse attention pattern that skips most of the tokens", "*A selective state-space model with linear-time sequence processing", "A tokenizer", "A compressor that shrinks the KV cache"], "It replaces attention with a learned recurrence."),
     ],
     sources: [
       S.paper("FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness", "Dao et al. (2022)", "https://arxiv.org/abs/2205.14135"),
@@ -699,9 +699,9 @@ Experts are spread across GPUs. Each MoE layer needs an **all-to-all** exchange:
     pitfalls: ["Confusing active parameters with memory requirements", "Training without load balancing (router collapse)", "Capacity factors so low that many tokens are dropped", "Ignoring all-to-all communication costs", "Fine-tuning MoE models on tiny datasets without regularisation"],
     quiz: [
       Q("In a top-2 MoE layer, how many experts process each token?", ["All of them", "*Two", "One", "Half"], "Only the router's top-2 choices."),
-      Q("What does the Switch Transformer auxiliary loss encourage?", ["Larger experts", "*Uniform distribution of tokens across experts", "Fewer experts", "Higher learning rates"], "It's minimised when routing fractions and probabilities are uniform."),
+      Q("What does the Switch Transformer auxiliary loss encourage?", ["Larger experts with more hidden units", "*Uniform distribution of tokens across experts", "Fewer experts", "Higher learning rates"], "It's minimised when routing fractions and probabilities are uniform."),
       Q("An MoE has 200B total and 20B active parameters. Its weight memory in bf16 is about?", ["40 GB", "*400 GB", "20 GB", "4 TB"], "All experts must be stored: 200B × 2 bytes."),
-      Q("What communication pattern does expert parallelism require?", ["None", "All-reduce only", "*All-to-all exchanges to route tokens to experts and back", "Broadcast of weights"], "Tokens travel to the devices holding their experts."),
+      Q("What communication pattern does expert parallelism require?", ["None", "All-reduce only, to average the gradients of the experts", "*All-to-all exchanges to route tokens to experts and back", "A broadcast of all expert weights to every GPU"], "Tokens travel to the devices holding their experts."),
     ],
     sources: [
       S.paper("Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer", "Shazeer et al., Google (2017)", "https://arxiv.org/abs/1701.06538"),

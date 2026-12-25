@@ -105,9 +105,9 @@ Every model family has its own markers; the template used at inference must matc
     ],
     pitfalls: ["Mismatched chat templates between training and serving", "Computing loss on prompt tokens", "Many epochs on narrow data (forgetting, overfitting)", "Using SFT to inject facts instead of retrieval", "Safety data that only teaches refusals (over-refusal)"],
     quiz: [
-      Q("What does loss masking in SFT do?", ["Hides user data from logs", "*Restricts the loss to the assistant's tokens", "Masks future tokens in attention", "Removes stop words"], "The model learns to respond, not to imitate prompts."),
-      Q("LIMA's main finding?", ["SFT needs millions of examples", "*A strong base model can become a good assistant with ~1,000 high-quality examples", "RLHF is unnecessary for safety", "Chat templates don't matter"], "Supporting the superficial alignment hypothesis."),
-      Q("Why can fine-tuning on facts the model doesn't know increase hallucination?", ["It deletes weights", "*The model learns to produce confident fact-like answers without grounding", "It changes the tokenizer", "It lowers the learning rate"], "Retrieval is the better way to add changing knowledge."),
+      Q("What does loss masking in SFT do?", ["Hides private user data in the training logs", "*Restricts the loss to the assistant's tokens", "Hides future tokens inside the attention layers", "Removes stop words"], "The model learns to respond, not to imitate prompts."),
+      Q("LIMA's main finding?", ["SFT needs millions of examples before a base model can follow even simple instructions", "*A strong base model can become a good assistant with ~1,000 high-quality examples", "RLHF is not needed for safety as long as the dataset is large enough", "Chat templates don't matter"], "Supporting the superficial alignment hypothesis."),
+      Q("Why can fine-tuning on facts the model doesn't know increase hallucination?", ["It deletes older facts from the weights to make room for the new ones that it learns", "*The model learns to produce confident fact-like answers without grounding", "It changes the tokenizer, so that rare names are split differently", "It lowers the learning rate"], "Retrieval is the better way to add changing knowledge."),
       Q("What should a chat model's inference template be?", ["Any readable format", "*Exactly the template used in fine-tuning", "Plain text without special tokens", "JSON only"], "Mismatches push the model out of distribution."),
     ],
     sources: [
@@ -220,10 +220,10 @@ That means four models in memory: policy, reference, reward model and value mode
     ],
     pitfalls: ["RL without a KL penalty or reference model", "Trusting reward-model scores far from its training distribution", "Ignoring length and sycophancy biases in preference data", "Treating reward increases as quality increases without human evaluation", "Underestimating the memory and stability costs of PPO"],
     quiz: [
-      Q("The reward model in RLHF is trained on?", ["Next-token prediction", "*Pairwise human preference comparisons with a Bradley–Terry loss", "Expert-written answers only", "Code execution results only"], "It learns to score preferred responses higher."),
-      Q("What does the KL penalty do?", ["Speeds up training", "*Keeps the policy close to the reference model, limiting reward hacking and preserving fluency", "Increases response length", "Trains the reward model"], "The RM is only reliable near its training distribution."),
-      Q("PPO's clipping prevents?", ["Overfitting the RM", "*Excessively large policy updates in one step", "The KL term", "Long responses"], "The probability ratio is clipped to [1 − ε, 1 + ε]."),
-      Q("In RLAIF, preference labels come from?", ["Users' clicks", "*An AI model following given principles", "Random sampling", "The tokenizer"], "It replaces most human labelling with model judgements."),
+      Q("The reward model in RLHF is trained on?", ["Predicting the next token on a large set of high-quality web documents", "*Pairwise human preference comparisons with a Bradley–Terry loss", "Answers written by experts only, each with a score of one", "Code execution results only"], "It learns to score preferred responses higher."),
+      Q("What does the KL penalty do?", ["Speeds up training by skipping the prompts that the reference model already answers well", "*Keeps the policy close to the reference model, limiting reward hacking and preserving fluency", "Makes responses longer and more detailed, since short ones score lower", "Trains the reward model"], "The RM is only reliable near its training distribution."),
+      Q("PPO's clipping prevents?", ["The reward model from overfitting to the preference data", "*Excessively large policy updates in one step", "The KL term", "Responses from getting longer than the prompt"], "The probability ratio is clipped to [1 − ε, 1 + ε]."),
+      Q("In RLAIF, preference labels come from?", ["The clicks and ratings of real users", "*An AI model following given principles", "Random sampling", "The tokenizer"], "It replaces most human labelling with model judgements."),
     ],
     sources: [
       S.paper("Training language models to follow instructions with human feedback", "Ouyang et al., OpenAI (2022)", "https://arxiv.org/abs/2203.02155"),
@@ -352,8 +352,8 @@ Memory: two models (policy + reference), no sampling loop: about SFT's cost.
     ],
     pitfalls: ["Using off-policy pairs from very different models and expecting RL-level gains", "Too many epochs on a small preference set", "Ignoring the chosen response's falling likelihood", "No capability regression checks after preference tuning", "Treating held-out preference accuracy as the final quality measure"],
     quiz: [
-      Q("What replaces the reward model in DPO?", ["A value model", "*The policy's log-probability ratio against the reference model", "Human labels at inference", "PPO"], "The implicit reward is β log(π/π_ref)."),
-      Q("Why does the partition function Z(x) cancel in DPO?", ["It's always 1", "*It depends only on the prompt, and both responses share the prompt", "β removes it", "The reference model absorbs it"], "The preference model uses a difference of rewards."),
+      Q("What replaces the reward model in DPO?", ["A value model that is trained at the same time as the policy", "*The policy's log-probability ratio against the reference model", "Human labels that are collected while the model is in use", "PPO"], "The implicit reward is β log(π/π_ref)."),
+      Q("Why does the partition function Z(x) cancel in DPO?", ["It's always equal to 1, because the probabilities of all possible responses sum to 1", "*It depends only on the prompt, and both responses share the prompt", "The β parameter removes it when β is set to a small enough value", "The reference model absorbs it"], "The preference model uses a difference of rewards."),
       Q("Which method suits unpaired thumbs-up/down data?", ["DPO", "IPO", "*KTO", "PPO"], "KTO doesn't need pairs."),
       Q("Increasing β in DPO tends to?", ["Let the policy move further from the reference", "*Keep the policy closer to the reference", "Remove the reference model", "Increase response length"], "β plays the role of the KL strength."),
     ],

@@ -26,7 +26,7 @@ export const lldTopics: Topic[] = [
 **Testing talk track:** unit tests around pure logic (fee calculation), fakes for clocks and repositories, concurrency tests for shared state.`,
     pitfalls: ["Starting to code before agreeing on use cases", "One giant class named System/Manager", "Patterns for their own sake", "Ignoring concurrency until asked and then bolting on a global lock without discussion"],
     quiz: [
-      Q("First step when asked to 'design an elevator system'?", ["Draw classes", "*Clarify actors, use cases and scope (one car or many? scheduling goals?)", "Pick patterns", "Write the scheduler"], "Scope drives the model."),
+      Q("First step when asked to 'design an elevator system'?", ["Draw the classes for the car, the door, the button and the controller on the whiteboard", "*Clarify actors, use cases and scope (one car or many? scheduling goals?)", "Pick the patterns that fit, such as State for the car and Strategy for the scheduler", "Write the scheduler"], "Scope drives the model."),
       Q("ParkingFloor and ParkingSpot: which relationship?", ["Inheritance", "*Composition", "Dependency", "None"], "Spots do not exist without their floor."),
     ],
   }),
@@ -56,8 +56,8 @@ export const lldTopics: Topic[] = [
     pitfalls: ["Deep inheritance trees for code reuse", "Anemic models: classes with only getters/setters and a giant service", "Applying patterns before there is variation to justify them", "Public mutable fields"],
     quiz: [
       Q("A `Bird` base class has `fly()`; `Penguin` throws an exception in it. Which principle is violated?", ["SRP", "OCP", "*LSP", "DIP"], "A subtype must be usable wherever the base type is expected."),
-      Q("Adding a new payment method requires editing a switch in `PaymentProcessor`. Remedy?", ["More comments", "*Strategy interface per method (open/closed)", "Singleton", "Inheritance from PaymentProcessor"], "New behaviour becomes a new class, not an edit."),
-      Q("Business logic constructs its own database client. What does this hurt most?", ["Performance", "*Testability and flexibility (dependency inversion)", "Security", "Memory"], "Inject an interface so tests and alternative stores can plug in."),
+      Q("Adding a new payment method requires editing a switch in `PaymentProcessor`. Remedy?", ["More comments", "*Strategy interface per method", "Singleton", "Inheritance from PaymentProcessor"], "Strategy interface per method (open/closed). New behaviour becomes a new class, not an edit."),
+      Q("Business logic constructs its own database client. What does this hurt most?", ["Performance, since each object opens a new connection to the database", "*Testability and flexibility (dependency inversion)", "Security, as the password ends up in more than one place in memory", "Memory"], "Inject an interface so tests and alternative stores can plug in."),
     ],
   }),
   T("lld", "patterns-creational-structural", "Design patterns I: creational & structural", 1, 35, "Factory, Builder, Singleton, Adapter, Decorator, Facade, Proxy, Composite.", {
@@ -83,7 +83,7 @@ export const lldTopics: Topic[] = [
     quiz: [
       Q("File and Directory should both support size() and be nested arbitrarily. Pattern?", ["Decorator", "*Composite", "Adapter", "Bridge"], "Uniform treatment of part and whole."),
       Q("Add compression, then encryption, to any stream without subclassing each combination.", ["Factory", "*Decorator", "Singleton", "Observer"], "Stackable wrappers with the same interface."),
-      Q("Main risk of the Singleton pattern?", ["Slow", "*Hidden global state, hard to test, concurrency pitfalls", "Too many objects", "None"], "It couples callers to a global."),
+      Q("Main risk of the Singleton pattern?", ["It is slow, because each call has to take the same lock first", "*Hidden global state, hard to test, concurrency pitfalls", "Too many objects are created when several threads start at once", "None"], "It couples callers to a global."),
     ],
   }),
   T("lld", "patterns-behavioral", "Design patterns II: behavioural", 1, 35, "Strategy, Observer, State, Command, Chain of Responsibility, Template Method, Iterator.", {
@@ -104,9 +104,9 @@ export const lldTopics: Topic[] = [
 **Typical combos:** Parking lot = Strategy (pricing, spot assignment) + Factory (vehicles/tickets). Vending machine = State. Text editor = Command + Memento. Logger = Chain of responsibility + Singleton + Observer (appenders).`,
     pitfalls: ["State machine as nested if/else on enums scattered across methods", "Observers invoked while holding locks (deadlocks)", "Command objects without enough information to undo"],
     quiz: [
-      Q("Undo/redo in a text editor is most naturally modelled with…", ["Observer", "*Command (with undo) + two stacks", "Singleton", "Adapter"], "Each edit is an object that knows how to reverse itself."),
+      Q("Undo/redo in a text editor is most naturally modelled with…", ["Observer", "*Command", "Singleton", "Adapter"], "Command (with undo) + two stacks. Each edit is an object that knows how to reverse itself."),
       Q("A vending machine behaves differently when idle, has-money, dispensing. Pattern?", ["Strategy", "*State", "Decorator", "Facade"], "Behaviour and transitions depend on the current state object."),
-      Q("HTTP middleware (auth → rate limit → logging → handler) is an example of…", ["Composite", "*Chain of responsibility", "Builder", "Flyweight"], "Each handler processes or passes along."),
+      Q("HTTP middleware (auth → rate limit → logging → handler) is an example of…", ["Composite, as handlers are nested", "*Chain of responsibility", "Builder", "Flyweight"], "Each handler processes or passes along."),
     ],
   }),
   T("lld", "concurrency", "Concurrency & thread safety", 1, 40, "Races, locks, deadlocks, producer–consumer, thread pools and lock-free basics.", {
@@ -150,9 +150,9 @@ public:
 };`,
     pitfalls: ["Check-then-act without atomicity", "if instead of while around wait()", "Inconsistent lock ordering", "Holding a lock during I/O or callbacks", "Double-checked locking without volatile/atomic"],
     quiz: [
-      Q("Two threads transfer money A→B and B→A, each locking source then destination. Risk and fix?", ["Race; add volatile", "*Deadlock; always lock accounts in a global order (e.g. by id)", "Starvation; use sleep", "None"], "Circular wait is broken by consistent ordering."),
-      Q("Why must condition waits be in a loop?", ["Performance", "*Spurious wakeups and stolen conditions", "Compiler requirement", "To avoid deadlock"], "The predicate may be false again when the thread actually runs."),
-      Q("`if (!map.containsKey(k)) map.put(k, v)` on a ConcurrentHashMap is…", ["Thread-safe", "*A check-then-act race; use putIfAbsent/computeIfAbsent", "A deadlock", "A compile error"], "Each call is atomic; the pair is not."),
+      Q("Two threads transfer money A→B and B→A, each locking source then destination. Risk and fix?", ["Race; add volatile", "*Deadlock", "Starvation; use sleep", "None"], "Deadlock; always lock accounts in a global order (e.g. by id). Circular wait is broken by consistent ordering."),
+      Q("Why must condition waits be in a loop?", ["Checking again is faster than sleeping", "*Spurious wakeups and stolen conditions", "Compiler requirement", "To avoid a deadlock between two waiters"], "The predicate may be false again when the thread actually runs."),
+      Q("`if (!map.containsKey(k)) map.put(k, v)` on a ConcurrentHashMap is…", ["Thread-safe", "*A check-then-act race", "A deadlock", "A compile error"], "A check-then-act race; use putIfAbsent/computeIfAbsent. Each call is atomic; the pair is not."),
     ],
   }),
   T("lld", "concurrency-practice", "Concurrency in practice", 2, 40, "The tools you build thread-safe components from: blocking queues, semaphores, thread pools, futures, concurrent maps, timers, and the classic puzzles.", {
@@ -160,10 +160,10 @@ public:
     lesson: "Building thread-safe components from standard tools: blocking queues for producer–consumer hand-offs, semaphores, latches and barriers for coordination, thread pools and futures for running work, concurrent maps for shared state, timers for scheduled work, and the classic interview puzzles that combine them.",
     pitfalls: ["Unbounded queues and pools that hide overload until memory runs out", "Blocking a pool thread on a task submitted to the same pool", "Using check-then-act on a ConcurrentHashMap instead of its atomic compute methods"],
     quiz: [
-      Q("A bounded BlockingQueue is full. Which call waits up to a time limit and then gives up?", ["put(x)", "add(x)", "*offer(x, timeout, unit)", "take()"], "put blocks forever, add throws, offer(x) returns false at once; offer with a timeout waits, then returns false."),
+      Q("A bounded BlockingQueue is full. Which call waits up to a time limit and then gives up?", ["put(x) with a timed interrupt", "add(x)", "*offer(x, timeout, unit)", "take()"], "put blocks forever, add throws, offer(x) returns false at once; offer with a timeout waits, then returns false."),
       Q("Ten workers must all finish before a report runs, once. Which tool fits?", ["Semaphore(10)", "*CountDownLatch(10)", "CyclicBarrier(10)", "ReentrantLock"], "A latch opens after N countDown() calls and is one-shot; a barrier is for threads meeting repeatedly."),
       Q("Two threads run `if (!map.containsKey(k)) map.put(k, load(k))` on a ConcurrentHashMap. What goes wrong, and the fix?", ["Nothing: ConcurrentHashMap is thread-safe", "Deadlock; lock the map first", "*Both may load and put: use computeIfAbsent(k, this::load)", "A ConcurrentModificationException; copy the map"], "Each call is atomic, but the check-then-act pair is not; computeIfAbsent does it in one atomic step."),
-      Q("Why can a task deadlock when it waits on a future submitted to the same fixed-size pool?", ["Futures can't be waited on", "*Every pool thread may be busy waiting, so the inner task never gets a thread", "The pool rejects nested tasks", "Futures always time out"], "Use a separate pool, or compose asynchronously (thenCompose) instead of blocking on get()."),
+      Q("Why can a task deadlock when it waits on a future submitted to the same fixed-size pool?", ["Futures can't be waited on from inside a pool thread, so the call throws an exception", "*Every pool thread may be busy waiting, so the inner task never gets a thread", "The pool rejects tasks that were submitted by another task, so the future never completes", "Futures always time out"], "Use a separate pool, or compose asynchronously (thenCompose) instead of blocking on get()."),
     ],
     prereq: ["concurrency"],
   }),

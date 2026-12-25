@@ -153,8 +153,8 @@ Default to the **narrowest** access that works: \`private\` fields, \`private\` 
     ],
     pitfalls: ["Public fields, or private fields with unconditional setters", "Returning internal mutable collections from getters", "Checking an object's rules in the callers instead of inside the object", "Using double for money", "Constructors that leave required fields unset \"to be filled in later\""],
     quiz: [
-      Q("Why does replacing `setStatus()` with `ship()` improve a class?", ["It is shorter", "*The object can check the transition is legal (the order was paid) in one place", "Setters are slower", "It makes the field public"], "Domain operations carry rules; raw setters carry none."),
-      Q("A `private final List<Item> items` field means…", ["The list can never change", "*The field always refers to the same list, but the list's contents can still change", "The class is immutable", "Items are copied on every read"], "final fixes the reference, not the contents."),
+      Q("Why does replacing `setStatus()` with `ship()` improve a class?", ["It is shorter and reads more like English, which is what reviewers look for first", "*The object can check the transition is legal (the order was paid) in one place", "Setters are slower, because each of them needs a separate call to the object", "It makes the field public"], "Domain operations carry rules; raw setters carry none."),
+      Q("A `private final List<Item> items` field means…", ["The list can never change after the constructor has run, so it is safe to share it", "*The field always refers to the same list, but the list's contents can still change", "The class is immutable", "The items are copied each time they are read, so callers can't change the originals"], "final fixes the reference, not the contents."),
       Q("Which is the safest way to expose an internal list?", ["return items;", "*return List.copyOf(items);", "make the field public", "return null"], "An unmodifiable copy cannot be used to change your state."),
     ],
     sources: [
@@ -275,8 +275,8 @@ Most of what people want from inheritance is "treat different things the same wa
     pitfalls: ["Extending a class to reuse one of its helper methods", "Building a class per combination of features", "Overriding methods to throw UnsupportedOperationException", "Protected mutable fields that subclasses write directly", "Leaving classes open for extension by default without documenting hooks"],
     quiz: [
       Q("With 5 independent optional features, how many classes does a pure-inheritance design need to cover every combination?", ["5", "10", "*32", "25"], "Every subset is a class: 2⁵ = 32."),
-      Q("What is the fragile base class problem?", ["Base classes are slow", "*Subclasses break when the parent's internal implementation changes, even though its interface did not", "Base classes cannot have constructors", "Subclasses cannot be final"], "Subclasses often depend on how the parent's methods call each other."),
-      Q("`class Stack extends ArrayList` is a problem mainly because…", ["It is slower", "*The whole List API (insert anywhere, get(i)) leaks into Stack and breaks its LIFO rule", "ArrayList is final", "Stacks cannot hold integers"], "Inheriting exposes every parent method as part of your API."),
+      Q("What is the fragile base class problem?", ["Base classes are slow, because each call has to look up the right method through several levels", "*Subclasses break when the parent's internal implementation changes, even though its interface did not", "A base class can't have a constructor with parameters if some of its subclasses need none", "Subclasses cannot be final"], "Subclasses often depend on how the parent's methods call each other."),
+      Q("`class Stack extends ArrayList` is a problem mainly because…", ["It is slower", "*The whole List API", "ArrayList is final", "Stacks cannot hold integers"], "The whole List API (insert anywhere, get(i)) leaks into Stack and breaks its LIFO rule. Inheriting exposes every parent method as part of your API."),
     ],
     sources: [
       S.book("Effective Java (3rd ed.), items 18–19 (favour composition over inheritance; design and document for inheritance or else prohibit it)", "Joshua Bloch", "https://www.oreilly.com/library/view/effective-java-3rd/9780134686097/"),
@@ -555,9 +555,9 @@ SRP decides **how to split** (by reason to change). OCP decides **how the pieces
     ],
     pitfalls: ["A coordinator class that also formats, stores and notifies", "One switch edited for every new case of something you already support", "Interfaces with one implementation and no testing or variation need", "Splitting a cohesive concept across many tiny classes", "Extending behaviour by subclassing concrete classes and overriding internals"],
     quiz: [
-      Q("In Robert Martin's sharper wording, a class should have one…", ["method", "field", "*reason to change, i.e. one actor whose requests change it", "file"], "Responsibilities map to the people who request changes."),
+      Q("In Robert Martin's sharper wording, a class should have one…", ["public method, so that callers can't use it in the wrong way", "field", "*reason to change, i.e. one actor whose requests change it", "file"], "Responsibilities map to the people who request changes."),
       Q("Adding a new discount type requires editing the Checkout class's switch. Which principle is violated?", ["SRP", "*OCP", "LSP", "ISP"], "New cases should be new classes behind an interface."),
-      Q("Where should extension points go?", ["Everywhere, to be safe", "Nowhere; YAGNI", "*Where change is likely: what the prompt says will vary, or after the third similar case", "Only in database code"], "Each extension point has a cost; spend it where change will come."),
+      Q("Where should extension points go?", ["Everywhere, to be safe", "Nowhere; YAGNI", "*Where change is likely", "Only in database code"], "Where change is likely: what the prompt says will vary, or after the third similar case. Each extension point has a cost; spend it where change will come."),
     ],
     sources: [
       S.article("The Single Responsibility Principle", "Robert C. Martin", "https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html"),
@@ -701,7 +701,7 @@ In a parking lot, the entry gate needs \`issueTicket\`, the exit kiosk needs \`p
     pitfalls: ["Subclasses that throw or silently do nothing for inherited methods", "instanceof checks to avoid calling a method on some subtype", "Subtypes that demand more (stronger preconditions) than the parent", "One fat interface that every client and implementer depends on", "Mirroring every class with an identical \"I\"-prefixed interface and calling it ISP"],
     quiz: [
       Q("A `Penguin extends Bird` overrides `fly()` to throw. Which principle is violated?", ["SRP", "OCP", "*LSP", "DIP"], "A Penguin cannot be used everywhere a Bird is expected."),
-      Q("A subtype may…", ["Require more from callers than the parent", "Guarantee less than the parent", "*Accept more inputs and guarantee more than the parent", "Throw new undocumented exceptions"], "Weaker preconditions, stronger postconditions."),
+      Q("A subtype may…", ["Require more from its callers than the parent does", "Guarantee less than the parent", "*Accept more inputs and guarantee more than the parent", "Throw new exceptions that the parent doesn't document"], "Weaker preconditions, stronger postconditions."),
       Q("A `CheapPrinter` must implement `scan()` and `fax()` because they are on one `Machine` interface. Which principle fixes this?", ["LSP", "*ISP", "OCP", "DRY"], "Split the interface by what clients need."),
     ],
     sources: [
@@ -850,9 +850,9 @@ Inject things that are **slow, non-deterministic, external or likely to vary**: 
     ],
     pitfalls: ["Creating repositories, clients or connections with new inside business methods", "Reading the clock, environment or random numbers directly in business rules", "Static singletons and service locators that hide what a class needs", "Interfaces shaped by the database or HTTP library instead of by the business need", "Field injection that lets objects exist without their required dependencies"],
     quiz: [
-      Q("In dependency inversion, which direction does the source-code dependency between OrderService and the MySQL adapter point?", ["OrderService → MySqlOrderRepository", "*MySqlOrderRepository → the OrderRepository interface owned by the business layer", "Both point at JDBC", "There is no dependency"], "Both sides depend on the abstraction the business layer owns."),
-      Q("Why is constructor injection the default?", ["It is faster at run time", "*Objects are complete when built, fields can be final, and dependencies are visible in one place", "Frameworks require it", "It hides dependencies"], "Visible, required, immutable wiring."),
-      Q("Which of these is a hidden dependency?", ["A constructor parameter of type Clock", "*A call to Instant.now() inside a pricing method", "A local StringBuilder", "A record field"], "Reading global time makes behaviour depend on something the caller cannot control."),
+      Q("In dependency inversion, which direction does the source-code dependency between OrderService and the MySQL adapter point?", ["OrderService → MySqlOrderRepository, because the service calls it at run time to save orders", "*MySqlOrderRepository → the OrderRepository interface owned by the business layer", "Both point at the JDBC driver, which neither the service nor the adapter can do without", "There is no dependency"], "Both sides depend on the abstraction the business layer owns."),
+      Q("Why is constructor injection the default?", ["It is faster at run time, because the framework can create all of the objects in parallel at start-up", "*Objects are complete when built, fields can be final, and dependencies are visible in one place", "Frameworks require it", "It hides the dependencies from callers, so that they can be changed at any time without notice"], "Visible, required, immutable wiring."),
+      Q("Which of these is a hidden dependency?", ["A constructor parameter of type Clock with no default", "*A call to Instant.now() inside a pricing method", "A local StringBuilder", "A record field"], "Reading global time makes behaviour depend on something the caller cannot control."),
     ],
     sources: [
       S.article("The Dependency Inversion Principle", "Robert C. Martin", "https://web.archive.org/web/20110714224327/http://www.objectmentor.com/resources/articles/dip.pdf"),
@@ -961,9 +961,9 @@ A name is a tiny design document. If you cannot name a class or method clearly, 
     ],
     pitfalls: ["Merging code that looks alike but encodes different rules, then adding flags", "Copy-pasting business rules into several services", "Long getter chains through objects that have behaviour", "Building options, plugins and abstractions nobody has asked for", "Catching exceptions and carrying on with default values"],
     quiz: [
-      Q("DRY is about…", ["Never having two similar lines of code", "*Each piece of knowledge having one authoritative representation", "Using inheritance for reuse", "Fewer files"], "The original definition is about knowledge, not text."),
+      Q("DRY is about…", ["Never having two lines of code that look alike in one project", "*Each piece of knowledge having one authoritative representation", "Using inheritance wherever two classes share some code", "Fewer files"], "The original definition is about knowledge, not text."),
       Q("Which call violates the Law of Demeter?", ["this.items.size()", "param.total()", "*order.getCustomer().getAddress().getCity()", "List.of(1, 2).stream().map(x -> x * 2)"], "It reaches through objects returned by other calls."),
-      Q("YAGNI tells you to…", ["Never use interfaces", "*Not build features or flexibility before there is a real need", "Avoid tests", "Merge all similar code"], "Build what is needed; keep code easy to change later."),
+      Q("YAGNI tells you to…", ["Never write an interface until a class has at least three callers", "*Not build features or flexibility before there is a real need", "Avoid tests", "Merge all code that looks similar into one shared helper"], "Build what is needed; keep code easy to change later."),
     ],
     sources: [
       S.book("The Pragmatic Programmer (20th anniversary ed.), topic 9 \"DRY: the evils of duplication\"", "David Thomas, Andrew Hunt", "https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/"),

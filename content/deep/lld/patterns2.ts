@@ -147,7 +147,7 @@ The modern preference leans to strategy: a template method can usually be rewrit
     pitfalls: ["Pricing or ranking rules written as if-chains inside the coordinating class", "The same strategy-selection switch copied into several places", "Strategies that require large parts of the context's private state", "Template base classes whose subclasses override the sequence itself", "Shared strategy instances holding mutable per-call state"],
     quiz: [
       Q("Which pattern uses composition to swap a whole algorithm at run time?", ["Template method", "*Strategy", "Singleton", "Composite"], "The context holds a strategy interface."),
-      Q("Why is a template method usually declared final?", ["For speed", "*So subclasses can't change the order of the fixed steps", "Java requires it", "To allow lambdas"], "The base class protects the invariant sequence."),
+      Q("Why is a template method usually declared final?", ["For speed, because final methods are never looked up at run time", "*So subclasses can't change the order of the fixed steps", "Java requires it", "So that lambdas can be passed in place of the abstract steps"], "The base class protects the invariant sequence."),
       Q("A Java interface with exactly one abstract method can be implemented by…", ["Only an anonymous class", "*A lambda", "An enum only", "Nothing else"], "That's a functional interface."),
     ],
     sources: [
@@ -288,8 +288,8 @@ Publishers and subscribers now know only the bus and the event types. Guava's \`
     ],
     pitfalls: ["Domain objects calling concrete screens or services directly instead of notifying", "Letting one listener's exception fail the business operation", "Slow listeners running inline on the critical path", "Subscribing without ever unsubscribing", "Notifying listeners while holding the subject's lock"],
     quiz: [
-      Q("What is the lapsed listener problem?", ["Listeners run too fast", "*Observers that were never unsubscribed stay referenced, leaking memory and receiving events", "Events arrive out of order", "The subject forgets its state"], "Subjects hold strong references to their observers."),
-      Q("Why use CopyOnWriteArrayList for the listener list?", ["It's the fastest list for writes", "*Notification iterates a snapshot, so subscribe/unsubscribe during notification is safe", "It sorts listeners", "It removes duplicates"], "Copy-on-write suits rare writes and frequent iteration."),
+      Q("What is the lapsed listener problem?", ["Listeners that run too fast and finish their work before the subject has completed its own update", "*Observers that were never unsubscribed stay referenced, leaking memory and receiving events", "Events that reach the listeners in a different order from the one in which they were sent out", "The subject forgets its state"], "Subjects hold strong references to their observers."),
+      Q("Why use CopyOnWriteArrayList for the listener list?", ["It's the fastest list for writes", "*Notification iterates a snapshot", "It sorts listeners", "It removes duplicates"], "Notification iterates a snapshot, so subscribe/unsubscribe during notification is safe. Copy-on-write suits rare writes and frequent iteration."),
       Q("Which side effect should not rely on an in-memory observer?", ["Updating a display counter", "Refreshing a UI label", "*Recording a billing event", "Logging a debug line"], "Must-not-lose effects need durable delivery."),
     ],
     sources: [
@@ -437,9 +437,9 @@ In each, interviewers ask "what happens if X arrives in state Y?". A state class
     ],
     pitfalls: ["Representing state with several booleans that can contradict each other", "A public setState that lets any code jump to any state", "Leaving some events unhandled in some states", "Handling events on a shared object without making each one atomic", "Using the full state pattern for two trivial states"],
     quiz: [
-      Q("In the state pattern, adding a new state usually means…", ["Editing every method of the context", "*Adding one new state class (and the transitions into it)", "Changing the interface for all events", "Nothing"], "Each state's behaviour lives in its own class."),
-      Q("Why make the vending machine's event methods synchronized?", ["To make them faster", "*So each event's read-act-transition completes before another event runs, preventing double dispensing", "Because states are mutable", "Java requires it"], "Concurrent events must not both act on the same state."),
-      Q("A seat hold expires after 10 minutes. How does that fit a state machine?", ["It can't", "*The timeout is an event, a no-op in every state except Held", "Poll the clock in every method", "Delete the booking directly"], "Timers become events; late timeouts are harmless."),
+      Q("In the state pattern, adding a new state usually means…", ["Editing every method of the context", "*Adding one new state class", "Changing the interface for all events", "Nothing"], "Adding one new state class (and the transitions into it). Each state's behaviour lives in its own class."),
+      Q("Why make the vending machine's event methods synchronized?", ["To make them faster, since the lock keeps the machine's state in the cache of one single core", "*So each event's read-act-transition completes before another event runs, preventing double dispensing", "Because states are mutable", "Java requires it for every method that changes the value of a field in an enum"], "Concurrent events must not both act on the same state."),
+      Q("A seat hold expires after 10 minutes. How does that fit a state machine?", ["It can't: time isn't an event, so expiry needs a separate system", "*The timeout is an event, a no-op in every state except Held", "Poll the clock in every method", "Delete the booking directly from a timer, whatever state it is in"], "Timers become events; late timeouts are harmless."),
     ],
     sources: [
       S.book("Design Patterns: Elements of Reusable Object-Oriented Software (State)", "Gamma, Helm, Johnson, Vlissides", "https://www.oreilly.com/library/view/design-patterns-elements/0201633612/"),
@@ -592,7 +592,7 @@ Many real editors combine them: commands for ordinary edits, periodic snapshots 
     pitfalls: ["Forgetting to clear the redo stack when a new action is performed", "Commands that discard the data needed to undo them", "Unbounded undo history", "Mementos that share mutable objects with the live state", "Promising undo for actions with external effects (emails, payments)"],
     quiz: [
       Q("After undoing two edits, the user types a new character. What happens to the redo stack?", ["It keeps both edits", "It keeps one edit", "*It is cleared", "It is merged"], "A new action makes the old future invalid."),
-      Q("Which is the better fit for undoing a complex image filter?", ["Command with an exact inverse", "*Memento: snapshot before, restore to undo", "Singleton", "Observer"], "Hard-to-reverse operations are undone by restoring state."),
+      Q("Which is the better fit for undoing a complex image filter?", ["Command with an exact inverse", "*Memento", "Singleton", "Observer"], "Memento: snapshot before, restore to undo. Hard-to-reverse operations are undone by restoring state."),
       Q("A `Runnable` submitted to an executor is an example of…", ["Memento", "*Command", "Facade", "Composite"], "Work captured as an object and run later by an invoker."),
     ],
     sources: [
@@ -729,9 +729,9 @@ Servlet filters and Spring interceptors, Express/Koa middleware, gRPC intercepto
     ],
     pitfalls: ["Handlers that call other specific handlers directly", "Order of handlers implied by registration side effects instead of defined in one place", "Escalation chains with no terminal handler", "Handlers that catch errors and pass a half-processed request on", "Expensive handlers placed before cheap rejections"],
     quiz: [
-      Q("Why put rate limiting before an expensive validation that queries the database?", ["Rate limiters must be first by rule", "*Cheap rejections first protect expensive later steps from floods", "Validation needs the rate limit's result", "Order doesn't matter"], "Short-circuit as early and cheaply as possible."),
-      Q("A timing middleware records the latency of everything after it by…", ["Running last", "*Calling next.proceed() inside try/finally and measuring around it", "Reading logs", "Using a global variable"], "Handlers that call next can act before and after."),
-      Q("In an escalation chain, what must be guaranteed?", ["That every handler runs", "*A final decision (a terminal handler or explicit rejection)", "That handlers know each other", "Parallel execution"], "Otherwise requests fall off the end."),
+      Q("Why put rate limiting before an expensive validation that queries the database?", ["A rate limiter has to come first by definition, or else its counters would be wrong", "*Cheap rejections first protect expensive later steps from floods", "The validation needs the result of the rate limiter to pick its database", "Order doesn't matter"], "Short-circuit as early and cheaply as possible."),
+      Q("A timing middleware records the latency of everything after it by…", ["Running last in the chain and reading the start time from the logs", "*Calling next.proceed() inside try/finally and measuring around it", "Reading logs", "Writing the start time to a global variable that all requests share"], "Handlers that call next can act before and after."),
+      Q("In an escalation chain, what must be guaranteed?", ["That every handler runs", "*A final decision", "That handlers know each other", "Parallel execution"], "A final decision (a terminal handler or explicit rejection). Otherwise requests fall off the end."),
     ],
     sources: [
       S.book("Design Patterns: Elements of Reusable Object-Oriented Software (Chain of Responsibility)", "Gamma, Helm, Johnson, Vlissides", "https://www.oreilly.com/library/view/design-patterns-elements/0201633612/"),
@@ -880,8 +880,8 @@ static String toHtml(Node n) {
     pitfalls: ["hasNext() that doesn't skip empty sub-collections", "hasNext() that changes state", "Materialising the whole sequence in the iterator's constructor", "Removing from a collection inside a for-each over it", "Using visitor when node types change more often than operations"],
     quiz: [
       Q("What should `next()` do when no elements remain?", ["Return null", "Return -1", "*Throw NoSuchElementException", "Restart from the beginning"], "That's the Iterator contract."),
-      Q("Why does `for (x : list) if (bad(x)) list.remove(x);` often throw?", ["Lists can't remove", "*The fail-fast iterator detects the outside modification and throws ConcurrentModificationException", "for-each is read-only by syntax", "Because of generics"], "Use iterator.remove() or removeIf."),
-      Q("Visitor makes which kind of change cheap?", ["Adding node types", "*Adding operations over a stable set of node types", "Changing node fields", "Parallel iteration"], "Each new operation is one visitor class."),
+      Q("Why does `for (x : list) if (bad(x)) list.remove(x);` often throw?", ["A list created with new ArrayList can't have items removed once it has been filled with values", "*The fail-fast iterator detects the outside modification and throws ConcurrentModificationException", "The for-each syntax makes the list read-only until the loop has come to its end", "Because of generics"], "Use iterator.remove() or removeIf."),
+      Q("Visitor makes which kind of change cheap?", ["Adding node types while the operations stay the same", "*Adding operations over a stable set of node types", "Changing node fields", "Parallel iteration"], "Each new operation is one visitor class."),
     ],
     sources: [
       S.book("Design Patterns: Elements of Reusable Object-Oriented Software (Iterator, Visitor)", "Gamma, Helm, Johnson, Vlissides", "https://www.oreilly.com/library/view/design-patterns-elements/0201633612/"),
@@ -1016,9 +1016,9 @@ For anything bigger than a small expression language, use a real parser generato
     ],
     pitfalls: ["A mediator that coordinates unrelated interactions and becomes a god object", "Colleagues bypassing the mediator to call each other", "Null objects used where absence is an error the caller must see", "Evaluating user-written rules with no depth or time limits", "Spreadsheet-style formulas without cycle detection"],
     quiz: [
-      Q("In a chat room with a mediator, users hold references to…", ["Every other user", "*Only the room (the mediator)", "The database", "Nothing"], "Colleagues talk through the mediator."),
-      Q("When should you return Optional instead of a null object?", ["Never", "*When the caller must handle absence differently, e.g. show an error", "When performance matters", "When using lambdas"], "Null objects hide absence; Optional makes the caller decide."),
-      Q("A user-defined filter \"price > 100 AND in_stock\" is best represented as…", ["A long if-chain", "*A tree of expression objects (interpreter) built by a parser", "A singleton", "A global variable"], "Each node evaluates itself; the tree is a composite."),
+      Q("In a chat room with a mediator, users hold references to…", ["Every other user", "*Only the room", "The database", "Nothing"], "Only the room (the mediator). Colleagues talk through the mediator."),
+      Q("When should you return Optional instead of a null object?", ["Never, because null objects are always the safer choice for callers", "*When the caller must handle absence differently, e.g. show an error", "When performance matters and the method is called very often", "When using lambdas"], "Null objects hide absence; Optional makes the caller decide."),
+      Q("A user-defined filter \"price > 100 AND in_stock\" is best represented as…", ["A long if-chain with one branch for each filter that users have asked for", "*A tree of expression objects (interpreter) built by a parser", "A singleton", "A string that is passed on to the database unchanged"], "Each node evaluates itself; the tree is a composite."),
     ],
     sources: [
       S.book("Design Patterns: Elements of Reusable Object-Oriented Software (Mediator, Interpreter)", "Gamma, Helm, Johnson, Vlissides", "https://www.oreilly.com/library/view/design-patterns-elements/0201633612/"),

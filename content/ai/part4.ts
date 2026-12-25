@@ -116,9 +116,9 @@ Ingestion and parsing → chunking strategy → embedding model choice → hybri
       "Forgetting re-embedding cost and versioning when changing the embedding model",
     ],
     quiz: [
-      Q("Which step comes first in a typical RAG query?", ["Generation", "*Retrieval of relevant chunks", "Fine-tuning", "Reranking the answer"], "Retrieve, (rerank), then generate with the retrieved context."),
-      Q("Why use a cross-encoder reranker after vector search?", ["It is faster than vector search", "*It reads the query and document together for more precise relevance, on a small candidate set", "It replaces the LLM", "It compresses embeddings"], "Bi-encoders are fast; cross-encoders are accurate; combine them."),
-      Q("A query for “invoice INV-20931” returns unrelated invoices. Best fix?", ["Larger chunks", "*Hybrid search with BM25 for exact identifiers", "Higher temperature", "A bigger LLM"], "Lexical search excels at exact tokens."),
+      Q("Which step comes first in a typical RAG query?", ["Generating a first draft of the answer", "*Retrieval of relevant chunks", "Fine-tuning", "Reranking the answers by their quality"], "Retrieve, (rerank), then generate with the retrieved context."),
+      Q("Why use a cross-encoder reranker after vector search?", ["It's faster than the vector search, so it can go through the whole collection a second time", "*It reads the query and document together for more precise relevance, on a small candidate set", "It replaces the LLM: the best document's text is returned directly as the answer to the user", "It compresses embeddings"], "Bi-encoders are fast; cross-encoders are accurate; combine them."),
+      Q("A query for “invoice INV-20931” returns unrelated invoices. Best fix?", ["Larger chunks, so that each invoice fits into one of them", "*Hybrid search with BM25 for exact identifiers", "Higher temperature", "A bigger LLM that can tell invoice numbers apart"], "Lexical search excels at exact tokens."),
       Q("MRR for two queries whose first relevant results are at ranks 1 and 4?", ["0.5", "*0.625", "0.25", "2.5"], "(1/1 + 1/4) / 2 = 0.625."),
       Q("A query has 4 relevant chunks in the corpus; 2 of them appear in your top 5. What are precision@5 and recall@5?", ["2/5 and 2/5", "*2/5 and 2/4", "2/4 and 2/5", "4/5 and 2/4"], "Precision@5 = relevant in the top 5 / 5 = 0.4; recall@5 = relevant in the top 5 / all relevant = 0.5."),
     ],
@@ -183,10 +183,10 @@ Corpus size and dimension → memory estimate → index type (HNSW for low laten
       "Forgetting that a new embedding model requires rebuilding the whole index",
     ],
     quiz: [
-      Q("In HNSW, what do the upper layers provide?", ["Exact search", "*Long-range links for fast coarse navigation", "Compression", "Metadata filtering"], "Like motorways, they get you close quickly; lower layers refine."),
+      Q("In HNSW, what do the upper layers provide?", ["An exact search over a small part of the data", "*Long-range links for fast coarse navigation", "Compression", "Metadata filtering"], "Like motorways, they get you close quickly; lower layers refine."),
       Q("Which parameter is the main recall/latency dial at query time in HNSW?", ["M", "*efSearch", "Vector dimension", "Number of shards"], "A wider search beam finds better neighbours but takes longer."),
       Q("10M vectors × 768 dims × float32 is roughly how much raw memory?", ["3 GB", "*About 31 GB", "300 GB", "768 MB"], "10⁷ × 768 × 4 bytes ≈ 3.1 × 10¹⁰ bytes."),
-      Q("What does product quantisation do?", ["Speeds up training", "*Compresses vectors into short codes using small codebooks per sub-vector", "Adds metadata", "Removes duplicates"], "It cuts memory dramatically at some cost in accuracy."),
+      Q("What does product quantisation do?", ["Speeds up training by splitting the weight matrix into several smaller parts", "*Compresses vectors into short codes using small codebooks per sub-vector", "Adds metadata to each vector, so that results can be filtered by product", "Removes duplicates"], "It cuts memory dramatically at some cost in accuracy."),
     ],
   }),
 
@@ -279,8 +279,8 @@ The codebase is a good template: separate modules for builders (document and cas
     ],
     quiz: [
       Q("Which system had the best accuracy?", ["Zero-shot", "Zero-shot CoT", "*TF-IDF RAG", "Agentic KG-RAG"], "B3 reached 0.76 accuracy at 4.7 s per example."),
-      Q("Why did only the KG agent catch a contradiction?", ["It used a bigger model", "*Its graph linked a duty to an exception clause six paragraphs away that keyword retrieval missed", "It used higher temperature", "It had more training data"], "Multi-hop links are exactly what knowledge graphs add."),
-      Q("What is the best production lesson from the latency table?", ["Always use agents", "*Cache per-document work, parallelise independent calls, and route to the expensive loop only when needed", "Never use RAG", "Use CoT everywhere"], "Up to ~25 sequential calls is the latency driver."),
+      Q("Why did only the KG agent catch a contradiction?", ["It used a bigger model with a longer context window, so the whole contract fitted into one single prompt", "*Its graph linked a duty to an exception clause six paragraphs away that keyword retrieval missed", "It ran at a higher temperature, which made it look at unusual readings of each clause in the contract", "It had more training data"], "Multi-hop links are exactly what knowledge graphs add."),
+      Q("What is the best production lesson from the latency table?", ["Always use an agent, because its answers were the best and users are willing to wait a few seconds more for them", "*Cache per-document work, parallelise independent calls, and route to the expensive loop only when needed", "Never use RAG in production, since a single retrieval step already takes longer than the whole answer should take", "Use CoT everywhere"], "Up to ~25 sequential calls is the latency driver."),
     ],
   }),
 
@@ -403,11 +403,11 @@ Start with the simplest thing: can a workflow (chain or router) do it? If not, d
       "Evaluating agents on single-turn quality instead of task success",
     ],
     quiz: [
-      Q("In tool calling, who actually executes the tool?", ["The LLM", "*Your application code, after the model returns a structured tool call", "The user", "The tokenizer"], "The model only proposes calls; your code validates and executes."),
+      Q("In tool calling, who actually executes the tool?", ["The LLM itself, inside its own secure environment on the provider's servers", "*Your application code, after the model returns a structured tool call", "The user, who gets the call as text and has to run it by hand", "The tokenizer"], "The model only proposes calls; your code validates and executes."),
       Q("Which pattern fits “generate a translation, critique it, revise until good”?", ["Routing", "Parallelisation", "*Evaluator-optimiser", "Prompt chaining only"], "One call generates, another evaluates, in a loop."),
       Q("“Last time I ran this migration, step 3 failed” is an example of which memory?", ["Working", "Semantic", "*Episodic", "Procedural"], "Episodic memory records specific past episodes."),
-      Q("An email-reading agent can also send emails and read your files. What's the main risk?", ["High latency", "*Prompt injection in an incoming email causing data exfiltration", "Overfitting", "Tokenisation errors"], "Private data + untrusted input + external communication is the dangerous combination."),
-      Q("Why might a single agent stop scaling as tasks grow?", ["LLMs can't call tools", "*Too much context, too many tools and responsibilities in one loop degrade accuracy", "Agents can't use memory", "It is always cheaper to use more agents"], "Decomposing into bounded agents isolates context and failures."),
+      Q("An email-reading agent can also send emails and read your files. What's the main risk?", ["High latency, as each email has to be read before the next one can be answered", "*Prompt injection in an incoming email causing data exfiltration", "Overfitting", "Tokenisation errors in names and addresses, so that emails reach the wrong person"], "Private data + untrusted input + external communication is the dangerous combination."),
+      Q("Why might a single agent stop scaling as tasks grow?", ["LLMs can only make one tool call per conversation, so that longer tasks need a new agent for every step", "*Too much context, too many tools and responsibilities in one loop degrade accuracy", "Agents can't use any memory, so that everything they have learned is lost after each of the tool calls", "It is always cheaper to use more agents"], "Decomposing into bounded agents isolates context and failures."),
     ],
   }),
 
@@ -487,10 +487,10 @@ If a design connects an LLM to internal systems, propose exposing each system as
       "Confusing MCP (agent ↔ tools) with A2A (agent ↔ agent)",
     ],
     quiz: [
-      Q("What problem does MCP primarily solve?", ["Model training cost", "*The N×M integration problem between AI apps and tools/data", "Tokenisation", "GPU memory"], "One protocol: each app and each tool integrates once."),
+      Q("What problem does MCP primarily solve?", ["The high cost of training a separate model for every single app", "*The N×M integration problem between AI apps and tools/data", "Tokenisation", "The GPU memory that is needed when several apps share one model"], "One protocol: each app and each tool integrates once."),
       Q("Which MCP primitive is controlled by the model?", ["Resources", "Prompts", "*Tools", "Roots"], "Tools are model-invoked; resources are app-attached; prompts are user-chosen."),
       Q("Which wire format does MCP use?", ["gRPC", "GraphQL", "*JSON-RPC 2.0", "SOAP"], "Requests, responses and notifications in JSON-RPC 2.0."),
-      Q("What is “tool poisoning”?", ["A tool that crashes", "*Malicious instructions hidden in a server's tool descriptions", "Too many tools", "Slow tools"], "Descriptions enter the model's context, so they can carry injections."),
+      Q("What is “tool poisoning”?", ["A tool that crashes each time and blocks the agent's loop", "*Malicious instructions hidden in a server's tool descriptions", "So many tools that the model can't choose between them", "Slow tools"], "Descriptions enter the model's context, so they can carry injections."),
     ],
   }),
 
@@ -561,8 +561,8 @@ For "design photo search" or "moderate uploaded images": CLIP-style embeddings f
       "Evaluating on clean stock images instead of real user uploads",
     ],
     quiz: [
-      Q("What does CLIP's contrastive loss do within a batch?", ["Reconstructs images from text", "*Pulls each image toward its own caption and pushes it away from the other captions", "Classifies 1,000 ImageNet classes", "Generates captions"], "The diagonal of the similarity matrix is maximised."),
-      Q("How does CLIP do zero-shot classification?", ["It is fine-tuned per class", "*It compares the image embedding with embeddings of prompts like “a photo of a {label}”", "It uses a decision tree", "It counts pixels"], "The label whose text embedding is closest wins."),
+      Q("What does CLIP's contrastive loss do within a batch?", ["Reconstructs each image from its caption and compares the result with the original, pixel by pixel", "*Pulls each image toward its own caption and pushes it away from the other captions", "Sorts each image into one of the 1,000 ImageNet classes and compares the class with its caption", "Generates captions"], "The diagonal of the similarity matrix is maximised."),
+      Q("How does CLIP do zero-shot classification?", ["It's fine-tuned on a few labelled examples of each class before the first prediction", "*It compares the image embedding with embeddings of prompts like “a photo of a {label}”", "It generates a caption for the image and searches the caption for the class's name", "It counts pixels"], "The label whose text embedding is closest wins."),
       Q("A 224×224 image with 16×16 patches becomes how many ViT tokens?", ["16", "*196", "224", "50,176"], "(224/16)² = 14² = 196."),
     ],
   }),
