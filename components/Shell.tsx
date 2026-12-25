@@ -9,7 +9,7 @@ import { Flame, House, MessageSquarePlus, NotebookPen, Palette as Paint, Search,
 import { useStore } from "@/lib/store";
 import { BookingBanner } from "@/components/interview/BookingBanner";
 import { streakOf } from "@/lib/gamify";
-import { useItems } from "@/lib/hooks";
+import { useItems, useSolvedRepair, useTrailLog } from "@/lib/hooks";
 import { areaOf } from "@/content";
 import { Breather, FocusChip } from "./Focus";
 import { ReaderRoot } from "./reader/Reader";
@@ -116,6 +116,9 @@ function PageTabs({ path }: { path: string }) {
   return <nav aria-label={nav!.page.label} className="pointer-events-auto flex min-w-0 gap-0.5 overflow-x-auto [scrollbar-width:none]">{tabs.map((t) => <Link key={t.href} href={t.href} aria-current={on === t ? "page" : undefined} className={cn("whitespace-nowrap rounded-xl px-3 py-2 text-[14.5px] font-medium transition-colors", on === t ? "bg-text/10 text-text" : "text-mute hover:text-text")}>{t.label}</Link>)}</nav>;
 }
 
+/** keeps the record of what was left over from each day, and of what is solved; renders nothing */
+function TrailLog() { useTrailLog(); useSolvedRepair(); return null; }
+
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname(), init = useStore((s) => s.init), ready = useStore((s) => s.ready), syncError = useStore((s) => s.syncError), activity = useStore((s) => s.activity);
   const [palette, setPalette] = useState(false), [light, setLight] = useState(false), streak = useMemo(() => streakOf(activity), [activity]), place = usePlace(path);
@@ -159,10 +162,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
         {syncError && (
           <div role="alert" className="card mx-4 mt-3 border-bad/40 px-4 py-2 text-[14px] text-bad sm:mx-6">
-            Cloud sync problem: {syncError}. Your progress is safe on this device and will retry on the next change.
+            Can&apos;t reach your account right now ({syncError}). Your progress is safe on this device and is sent as soon as the connection is back.
             <button className="ml-3 underline" onClick={() => useStore.setState({ syncError: null })}>Dismiss</button>
           </div>
         )}
+        {ready && <TrailLog />}
         {ready && <BookingBanner />}
         {tabs && <div data-sky className="px-3 pt-3 md:hidden"><div className="glass rounded-[18px] p-1"><PageTabs path={path} /></div></div>}
         <main className={cn("relative w-full flex-1 px-4 pb-40 pt-8 sm:px-6 lg:pb-20", !wide && "max-w-[1290px]")}>

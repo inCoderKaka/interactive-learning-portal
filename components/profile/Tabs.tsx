@@ -121,7 +121,7 @@ export function CareerTab() {
   const settings = useStore((s) => s.settings);
   const jobs = useApplications((s) => s.rows);
   const c = useMemo(() => careerSummary(facts), [facts]);
-  const g = useMemo(() => goalsOf(facts, { targets: Object.values(jobs).filter((j) => isTargetRole(j, todayISO())).map((j) => jobTitle(j)), companies: settings.companies, startDate: settings.startDate, weeks: settings.weeks, hoursPerDay: settings.hoursPerDay, daysPerWeek: settings.daysPerWeek }), [facts, jobs, settings]);
+  const g = useMemo(() => goalsOf(facts, { targets: Object.values(jobs).filter((j) => isTargetRole(j, todayISO())).map((j) => jobTitle(j)), companies: settings.companies, startDate: settings.startDate, weeks: settings.weeks, hoursPerDay: settings.hoursPerDay, weekendHours: settings.weekendHours, daysPerWeek: settings.daysPerWeek }), [facts, jobs, settings]);
   const [showEdit, setShowEdit] = useState(false);
   return (
     <div className="grid gap-5">

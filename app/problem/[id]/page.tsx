@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { BookOpen, Check, ExternalLink, Eye, EyeOff, HelpCircle, Lightbulb, MessageSquareText, Mic, NotebookPen, Shuffle, Sparkles, TimerReset } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -17,7 +17,10 @@ import { areaOf, lcLink, problemItem, topicById } from "@/content";
 import { CodeEditor, ConfidencePick, FeedbackView, LANGS, NeedAI, RatingBar, Spinner } from "@/components/Work";
 import { Button, DIFF, Empty, Pill, Tabs, cn, fmtClock, btnClass } from "@/components/ui";
 import { Opening } from "@/components/landscape/Opening";
-import type { Feedback, Settings } from "@/lib/types";
+import { NextInChapter, PastSolutions } from "@/components/practice";
+import { codeOf, isSolved, packCode, ratingFor } from "@/lib/solve";
+import { nextReview } from "@/lib/srs";
+import type { Feedback, Progress, Rating, Settings } from "@/lib/types";
 
 const STARTER: Record<Settings["lang"], string> = {
   cpp: "// Write your solution as you would on a shared doc: no compiler, no autocomplete.\nclass Solution {\npublic:\n    \n};\n",
@@ -69,7 +72,13 @@ export default function ProblemPage() {
   const note = useStore((s) => s.notes[id]?.body ?? "");
   const extra = useStore((s) => s.notes[`${id}:gen`]?.body);
   const { setNote, patch, complete, addAttempt } = useStore.getState();
-  const lastAttempt = useStore((s) => s.attempts.find((a) => a.item === id && a.kind === "code"));
+  const attempts = useStore((s) => s.attempts);
+  const lastAttempt = attempts.find((a) => a.item === id && a.kind === "code");
+  const solved = isSolved(id, prog, attempts);
+  // blind is about recognising the pattern of a question you haven't solved; the button changes it for this question only
+  const [blindHere, setBlindHere] = useState<boolean | null>(null), blind = blindHere ?? (settings.blind && !solved);
+  const before = useRef<{ p: Progress | undefined; rating: Rating } | null>(null); // as it was before a correct review finished it
+  const [autoRated, setAutoRated] = useState<Rating | undefined>();
 
   const [tab, setTab] = useState<"clarify" | "hints" | "approaches" | "twists" | "notes">("clarify");
   const [code, setCode] = useState("");
@@ -85,7 +94,8 @@ export default function ProblemPage() {
   useTrackTime();
 
   useEffect(() => {
-    setCode(lastAttempt?.input?.split("\n/* EXPLANATION */\n")[0] ?? STARTER[settings.lang]);
+    setCode(lastAttempt ? codeOf(lastAttempt.input).code : STARTER[settings.lang]);
+    setBlindHere(null); setAutoRated(undefined); before.current = null;
     setFb(null); setConf(undefined); setAiHints([]); setShowApproaches(false); setSec(0); setErr(""); setNoteDraft(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
@@ -103,8 +113,14 @@ export default function ProblemPage() {
       if (kind === "review") {
         const f = await reviewCode(settings, p, code, settings.lang, explain);
         setFb(f);
-        addAttempt(id, "code", `${code}\n/* EXPLANATION */\n${explain}`, f);
-        patch(id, { score: f.score, conf, time: (prog?.time ?? 0) + sec, status: prog?.status === "done" ? "done" : "doing" });
+        addAttempt(id, "code", packCode(code, explain), f);
+        const extra = { score: f.score, conf, time: (prog?.time ?? 0) + sec };
+        if (f.verdict === "correct" && prog?.status !== "done") {
+          const rating = ratingFor(f);
+          before.current = { p: prog, rating };
+          setAutoRated(rating);
+          complete(item, rating, extra);
+        } else patch(id, { ...extra, status: prog?.status === "done" ? "done" : "doing" });
       } else if (kind === "hint") {
         const h = await aiHint(settings, p, untouched ? "" : code, [...p.hints, ...aiHints]);
         setAiHints((x) => [...x, h.trim()]);
@@ -124,14 +140,14 @@ export default function ProblemPage() {
   const hasVideos = !!p.lc || !!p.video;
   return (
     <TreeLayout current={pageOfProblem(p.id) ?? p.topic} wide opening={
-      <Opening tall={56} title={p.title} trail={settings.blind ? [{ href: "/practice", label: "Practice" }, { href: "/practice/questions", label: "Questions" }] : [{ href: "/learn", label: "Journey" }, { href: `/learn/${p.topic}`, label: topic?.title ?? "Chapter" }, ...(sub ? [{ href: `/learn/${sub.id}`, label: sub.title }] : [])]}
+      <Opening tall={56} title={p.title} trail={blind ? [{ href: "/practice", label: "Practice" }, { href: "/practice/questions", label: "Questions" }] : [{ href: "/learn", label: "Journey" }, { href: `/learn/${p.topic}`, label: topic?.title ?? "Chapter" }, ...(sub ? [{ href: `/learn/${sub.id}`, label: sub.title }] : [])]}
         meta={<><Pill color={DIFF[p.diff].color}>{DIFF[p.diff].label}</Pill>{p.tier === 1 && <Pill className="border-line text-mute">Core</Pill>}{prog?.status === "done" && <Pill color="var(--color-ok)"><Check size={13} />Done</Pill>}</>}
-        actions={<>{!p.custom && <Link href={`/mock?kind=coding&q=${p.id}&from=/problem/${p.id}`} className={btnClass("primary")}><Mic size={16} />Mock interview on this</Link>}{!settings.blind && <Link href={`/learn/${sub?.id ?? p.topic}`} className={btnClass()}><BookOpen size={16} />Read the lesson</Link>}<Link href="/practice/questions" className={btnClass()}>All questions</Link></>} />}>
+        actions={<>{!p.custom && <Link href={`/mock?kind=coding&q=${p.id}&from=/problem/${p.id}`} className={btnClass("primary")}><Mic size={16} />Mock interview on this</Link>}{!blind && <Link href={`/learn/${sub?.id ?? p.topic}`} className={btnClass()}><BookOpen size={16} />Read the lesson</Link>}<Link href="/practice/questions" className={btnClass()}>All questions</Link></>} />}>
     <div className="space-y-5">
       <TrailBar current={item.id} />
       <div className="flex flex-wrap items-center justify-end gap-3">
         <div data-sky className="flex items-center gap-2">
-          <button onClick={() => setSettings({ blind: !settings.blind })} aria-pressed={settings.blind} title="Blind mode hides the topic so you must recognise the pattern yourself" className={cn("flex h-9 items-center gap-1.5 rounded-xl border px-3 text-[13px] font-medium", settings.blind ? "border-craft/50 bg-craft/10 text-craft" : "border-line text-mute hover:text-text")}>{settings.blind ? <EyeOff size={14} /> : <Eye size={14} />}Blind mode</button>
+          <button onClick={() => setBlindHere(!blind)} aria-pressed={blind} title={`Blind mode hides the topic so you must recognise the pattern yourself. This changes it for this question only.${solved && !blind && settings.blind ? " It is off here because you have solved it." : ""}`} className={cn("flex h-9 items-center gap-1.5 rounded-xl border px-3 text-[13px] font-medium", blind ? "border-craft/50 bg-craft/10 text-craft" : "border-line text-mute hover:text-text")}>{blind ? <EyeOff size={14} /> : <Eye size={14} />}Blind mode</button>
           <div className={cn("num flex h-9 items-center gap-2 rounded-xl border px-3 font-mono text-[13px]", over ? "border-bad/50 bg-bad/10 text-bad" : sec > LIMIT * 0.75 ? "border-warn/50 text-warn" : "border-line text-mute")} title="A real round is 45 minutes">
             <TimerReset size={14} />{fmtClock(sec)}<span className="text-faint">/ 45:00</span>
             <button onClick={() => setSec(0)} className="text-faint hover:text-text" aria-label="Reset timer">↺</button>
@@ -145,7 +161,7 @@ export default function ProblemPage() {
           <section className="card p-6">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Pill color={DIFF[p.diff].color}>{DIFF[p.diff].label}</Pill>
-              {!settings.blind && topic && <Pill color={areaOf("dsa").color}>{topic.title}</Pill>}
+              {!blind && topic && <Pill color={areaOf("dsa").color}>{topic.title}</Pill>}
               {p.tier === 1 && <Pill className="border-line text-mute">Core</Pill>}
               {p.custom && <Pill className="border-line text-mute">From your notes</Pill>}
               {p.extra && <Pill className="border-line text-mute">Extra practice</Pill>}
@@ -153,7 +169,7 @@ export default function ProblemPage() {
               {prog?.status === "done" && <Pill color="var(--color-ok)"><Check size={12} />Done</Pill>}
               {p.lc && <LcLink lc={p.lc} href={p.extra || p.company ? p.url : undefined} prem={p.extra || p.company ? p.premium : undefined} />}
             </div>
-            {!settings.blind && <AskedAt refId={p.company && !p.lc ? p.id : p.lc ? `lc${p.lc}` : p.id} lc={p.lc} className="mt-2" />}
+            {!blind && <AskedAt refId={p.company && !p.lc ? p.id : p.lc ? `lc${p.lc}` : p.id} lc={p.lc} className="mt-2" />}
             {p.extra ? (
               <>
                 <p className="mt-3 text-[14.5px] leading-relaxed text-mute">{p.prep ? "Extra practice from the Google practice notes: read the statement on LeetCode, solve it here, and review the technique page it sits on." : "Extra practice: this page exists because one of your channels has a walkthrough of it. Read the statement on LeetCode, solve it here, then unlock the walkthroughs under Approaches."}</p>
@@ -186,7 +202,7 @@ export default function ProblemPage() {
                 p.approaches.length === 0 && !hasVideos ? <p className="text-[13.5px] text-faint">No reference approaches for imported problems. Your own notes are under Notes; the AI reviewer can still check your code.</p> :
                 !showApproaches ? (
                   <div className="rounded-xl border border-dashed border-line p-5 text-center">
-                    <p className="text-[13.5px] text-mute">{p.approaches.length ? `${p.approaches.length} approach${p.approaches.length > 1 ? "es" : ""}${hasVideos && !settings.blind ? " and the video walkthroughs" : ""} hidden.` : "The video walkthroughs are hidden."} Seeing them before you try turns recall into recognition, and recognition does not survive an interview.</p>
+                    <p className="text-[13.5px] text-mute">{p.approaches.length ? `${p.approaches.length} approach${p.approaches.length > 1 ? "es" : ""}${hasVideos && !blind ? " and the video walkthroughs" : ""} hidden.` : "The video walkthroughs are hidden."} Seeing them before you try turns recall into recognition, and recognition does not survive an interview.</p>
                     <Button size="sm" className="mt-3" onClick={() => setShowApproaches(true)}><Eye size={14} />I have tried: show {p.approaches.length ? "approaches" : "walkthroughs"}</Button>
                   </div>
                 ) : (
@@ -197,7 +213,7 @@ export default function ProblemPage() {
                         <p className="mt-1.5 text-[13.5px] leading-relaxed text-text">{a.idea}</p>
                       </motion.div>
                     ))}
-                    {settings.blind ? (hasVideos && <p className="rounded-xl border border-line bg-bg/60 p-3 text-[12.5px] text-mute">Walkthrough videos are hidden in blind mode: their titles name the pattern. Turn blind mode off to watch them.</p>)
+                    {blind ? (hasVideos && <p className="rounded-xl border border-line bg-bg/60 p-3 text-[12.5px] text-mute">Walkthrough videos are hidden in blind mode: their titles name the pattern. Turn it off above to watch them.</p>)
                       : p.lc ? <div className="pt-1"><ProblemVideos lc={p.lc} /></div>
                       : p.video && <div className="pt-1"><div className="mb-2 text-[11px] font-semibold text-faint">Walkthrough</div><VideoEmbed r={p.video} compact /></div>}
                     {p.approaches.length > 1 && <p className="text-[12.5px] text-mute">Bias check: can you say when each alternative is the <i>better</i> choice? Interviewers ask “why not the other one?”</p>}
@@ -232,7 +248,7 @@ export default function ProblemPage() {
                 {LANGS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
               </select>
             </div>
-            <CodeEditor value={code} onChange={setCode} lang={settings.lang} minHeight="380px" />
+            <div id="your-code"><CodeEditor value={code} onChange={setCode} lang={settings.lang} minHeight="380px" /></div>
             <label className="block">
               <span className="mb-1.5 block text-[13px] text-mute">Explain your approach and complexity, as you would say it aloud (it is part of the score)</span>
               <textarea value={explain} onChange={(e) => setExplain(e.target.value)} rows={3} placeholder="I keep a window [l, r] with at most k distinct… Time O(n) because each pointer only moves forward; space O(k)." className="w-full resize-y rounded-xl border border-line bg-bg p-3 text-[13.5px] leading-relaxed outline-none focus:border-accent/60" />
@@ -247,10 +263,15 @@ export default function ProblemPage() {
           </section>
 
           {fb && <FeedbackView f={fb} predicted={conf} />}
-          {!fb && lastAttempt?.feedback && <details className="card p-4 text-[13px] text-mute"><summary className="cursor-pointer font-medium text-text">Previous review · score {lastAttempt.feedback.score} · {new Date(lastAttempt.at).toLocaleDateString()}</summary><div className="mt-3"><FeedbackView f={lastAttempt.feedback} /></div></details>}
+          <PastSolutions key={id} id={id} load={(c) => { setCode(c); document.getElementById("your-code")?.scrollIntoView({ block: "center", behavior: "smooth" }); }} />
 
-          <RatingBar done={prog?.status === "done"} suggested={fb ? (fb.score >= 90 ? 3 : fb.score >= 70 ? 2 : fb.score >= 45 ? 1 : 0) : undefined}
-            onRate={(r) => complete(item, r, { conf, time: (prog?.time ?? 0) + sec, ...(fb ? { score: fb.score } : {}) })} />
+          <RatingBar done={prog?.status === "done"} suggested={fb ? ratingFor(fb) : undefined} solved={autoRated}
+            onRate={(r) => {
+              // a different answer to the same try: schedule it from where it was, not as a second review
+              if (before.current) { patch(id, nextReview(before.current.p, r)); setAutoRated(r); return; }
+              complete(item, r, { conf, time: (prog?.time ?? 0) + sec, ...(fb ? { score: fb.score } : {}) });
+            }} />
+          <NextInChapter id={id} blind={blind} />
           <TrailNext current={item.id} />
         </div>
       </div>

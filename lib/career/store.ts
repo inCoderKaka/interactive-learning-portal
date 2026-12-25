@@ -6,6 +6,7 @@
 import { create } from "zustand";
 import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
+import { saveCloud } from "@/lib/cloud-retry";
 import type { Fact, FactSection } from "./types";
 
 // ---- IndexedDB (own database, so the notes database version is untouched) ----
@@ -38,7 +39,8 @@ const idbClear = () => idb("readwrite", (s) => { s.clear(); });
 // ---- cloud ----
 const queue = new Map<string, Fact>();
 let timer: ReturnType<typeof setTimeout> | undefined;
-function schedulePush(fs: Fact[]) { for (const f of fs) queue.set(f.id, f); clearTimeout(timer); timer = setTimeout(flush, 900); }
+function schedulePush(fs: Fact[]) { for (const f of fs) queue.set(f.id, f); clearTimeout(timer); timer = setTimeout(later, 900); }
+const later = () => saveCloud("facts", flush);
 const missing = (m: string) => /profile_facts|relation|schema cache/i.test(m);
 
 async function flush() {
@@ -49,7 +51,7 @@ async function flush() {
   for (let i = 0; i < batch.length; i += 200) {
     const rows = batch.slice(i, i + 200).map((f) => ({ user_id: u, id: f.id, section: f.section, status: f.status, data: f, updated_at: new Date(f.updated).toISOString() }));
     const { error } = await sb.from("profile_facts").upsert(rows);
-    if (error) { if (missing(error.message)) useFacts.setState({ cloudMissing: true }); else useStore.setState({ syncError: error.message }); return; }
+    if (error) { if (missing(error.message)) useFacts.setState({ cloudMissing: true }); else { for (const f of batch) if (!queue.has(f.id)) queue.set(f.id, f); return { error }; } return; }
   }
 }
 
@@ -91,7 +93,7 @@ export const useFacts = create<FactsState>()((set) => ({
       const cur = s.user?.id;
       if (cur === prev) return;
       if (cur) setTimeout(pull, 0);
-      else if (prev) { set({ facts: {} }); void idbClear(); }
+      else if (prev) { queue.clear(); set({ facts: {} }); void idbClear(); }
       prev = cur;
     });
   },

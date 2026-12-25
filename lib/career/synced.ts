@@ -5,6 +5,7 @@
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
+import { saveCloud } from "@/lib/cloud-retry";
 
 export interface Row { id: string; updated: number }
 
@@ -50,7 +51,8 @@ export function createSynced<T extends Row>(o: Opts<T>): UseBoundStore<StoreApi<
 
   const queue = new Map<string, T>();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const schedule = (rs: T[]) => { for (const r of rs) queue.set(r.id, r); clearTimeout(timer); timer = setTimeout(flush, 900); };
+  const later = () => saveCloud(o.table, flush);
+  const schedule = (rs: T[]) => { for (const r of rs) queue.set(r.id, r); clearTimeout(timer); timer = setTimeout(later, 900); };
 
   async function flush() {
     const sb = supabase(), u = useStore.getState().user?.id;
@@ -59,7 +61,7 @@ export function createSynced<T extends Row>(o: Opts<T>): UseBoundStore<StoreApi<
     queue.clear();
     for (let i = 0; i < batch.length; i += 100) {
       const { error } = await sb.from(o.table).upsert(batch.slice(i, i + 100).map((r) => ({ ...o.toRow(r, u), user_id: u, id: r.id, data: r, updated_at: new Date(r.updated).toISOString() })));
-      if (error) { if (missing(error.message)) useS.setState({ cloudMissing: true }); else useStore.setState({ syncError: error.message }); return; }
+      if (error) { if (missing(error.message)) useS.setState({ cloudMissing: true }); else { for (const r of batch) if (!queue.has(r.id)) queue.set(r.id, r); return { error }; } return; }
     }
   }
 
@@ -85,7 +87,7 @@ export function createSynced<T extends Row>(o: Opts<T>): UseBoundStore<StoreApi<
   }
 
   // flush pending writes when the tab is hidden, so a quick close doesn't lose the last edit's sync
-  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden && queue.size) { clearTimeout(timer); void flush(); } });
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden && queue.size) { clearTimeout(timer); void later(); } });
 
   let started = false;
   const useS = create<SyncedState<T>>()((set) => ({
@@ -101,7 +103,7 @@ export function createSynced<T extends Row>(o: Opts<T>): UseBoundStore<StoreApi<
         const cur = s.user?.id;
         if (cur === prev) return;
         if (cur) setTimeout(pull, 0);
-        else if (prev) { set({ rows: {} }); void clear(); }
+        else if (prev) { queue.clear(); set({ rows: {} }); void clear(); }
         prev = cur;
       });
     },
@@ -113,8 +115,8 @@ export function createSynced<T extends Row>(o: Opts<T>): UseBoundStore<StoreApi<
       const sb = supabase(), u = useStore.getState().user?.id;
       if (!sb || !u) return;
       for (let i = 0; i < ids.length; i += 200) {
-        const { error } = await sb.from(o.table).delete().eq("user_id", u).in("id", ids.slice(i, i + 200));
-        if (error && !missing(error.message)) useStore.setState({ syncError: error.message });
+        const some = ids.slice(i, i + 200);
+        await saveCloud(`${o.table}:gone:${some[0]}`, async () => { const { error } = await sb.from(o.table).delete().eq("user_id", u).in("id", some); return { error: error && !missing(error.message) ? error : null }; });
       }
     },
     write(rs) {

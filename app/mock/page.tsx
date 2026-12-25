@@ -1,6 +1,8 @@
 "use client";
 import { problemById } from "@/content";
 import { AfterMock } from "@/components/interview/AfterMock";
+import { WhatYouWrote } from "@/components/interview/WhatYouWrote";
+import { stateAt } from "@/lib/interview/core/replay";
 import { MockWays } from "@/components/interview/MockWays";
 import { useEffect, useRef, useState } from "react";
 import { CalendarClock, Cloud, Download, History, Repeat2, Trash2 } from "lucide-react";
@@ -226,6 +228,9 @@ export default function Mock() {
       if (s.cfg.record?.cloud && audio && !s.cfg.privacy) void uploadMedia(m);
     }
     setRecord(r);
+    // the code joins the problem's own solutions, so it can be read there too
+    const wrote = stateAt(s.log, Infinity).code;
+    if (!s.cfg.privacy && wrote.trim() && problemById.has(r.question.id)) addAttempt(r.question.id, "mock-code", wrote, null);
     const candidateTurns = s.log.filter((x) => x.e.type === "turn.candidate").length;
     const eff = s.cfg.privacy ? privateSettings(settings) : settings;
     const canScore = candidateTurns >= 2 && providerReady(eff, eff.provider);
@@ -501,6 +506,7 @@ export default function Mock() {
           : <div className="card p-5 text-[13.5px] text-mute">{record.log.filter((x) => x.e.type === "turn.candidate").length < 2 ? "Too short to score: the interviewer needs at least two of your replies." : providerReady(settings, settings.provider) ? <>This round has no scorecard yet (scoring failed or no AI was connected). <Button size="sm" className="ml-1 align-middle" onClick={() => rescore(record)}>Score this round</Button></> : "No AI provider is connected, so there is no scorecard."} Rate yourself below, at least as strictly as an interviewer would.</div>)}
         {stage === "review" && interviewById.get(record.question.id) && (tagging ? <div className="card p-5 text-[14px] text-mute"><Spinner label="Working out which interview paths this round covered" /></div>
           : <PathsMap d={interviewById.get(record.question.id)!} progress={progress} attempted recent={new Set((record.extra?.paths as string[] | undefined) ?? [])} />)}
+        {stage === "review" && <WhatYouWrote record={record} />}
         {stage === "review" && <AfterMock id={record.question.id} from={ret.from} />}
         {stage === "review" && record.log.length > 0 && <Replay record={record} media={media} onRedo={record.cfg.redo || rev || record.cfg.format === "peer" ? undefined : (seq) => redo(record, seq)} />}
         {stage === "review" && !scoring && !viewing && !rev && <RatingBar suggested={card ? (d >= 5 ? 3 : d >= 4 ? 2 : d >= 3 ? 1 : 0) : undefined} onRate={rate} />}

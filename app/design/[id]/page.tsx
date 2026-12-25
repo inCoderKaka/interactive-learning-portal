@@ -23,6 +23,7 @@ import { ConfidencePick, FeedbackView, NeedAI, RatingBar, Spinner } from "@/comp
 import { Button, Empty, Md, Pill, btnClass, cn, fmtClock, fmtMin } from "@/components/ui";
 import { Levels } from "@/components/learn/Levels";
 import { Opening } from "@/components/landscape/Opening";
+import { NextInChapter } from "@/components/practice";
 import type { Feedback } from "@/lib/types";
 
 const Loading = () => <div className="grid h-[420px] place-items-center text-sm text-faint animate-pulse-soft">Drawing the diagram…</div>;
@@ -261,6 +262,7 @@ export default function DesignPage() {
 
       <RatingBar done={prog?.status === "done"} suggested={avg === null ? undefined : avg >= 90 ? 3 : avg >= 70 ? 2 : avg >= 45 ? 1 : 0}
         onRate={(r) => { save(); complete(item, r, { conf, time: (prog?.time ?? 0) + sec, ...(avg !== null ? { score: avg } : {}) }); }} />
+      <NextInChapter id={item.id} />
       <TrailNext current={item.id} />
     </div>
     </div>

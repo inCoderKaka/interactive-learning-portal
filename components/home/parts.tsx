@@ -13,7 +13,8 @@ import { useLandscape } from "@/lib/landscape/store";
 import { useStore } from "@/lib/store";
 import type { Quiz } from "@/lib/types";
 import { aiReady } from "@/lib/ai";
-import { kindLabel } from "@/components/TodayTrail";
+import { kindLabel, leftFrom } from "@/components/TodayTrail";
+import { paceWords } from "@/lib/schedule";
 import { cn, fmtMin } from "@/components/ui";
 import type { HomeData } from "./useHome";
 
@@ -39,8 +40,8 @@ export function Trail({ h }: { h: HomeData }) {
   const { stops, day, plan, left } = h, when = h.hour >= 5 && h.hour < 12 ? "this morning" : h.hour < 18 ? "today" : "tonight", word = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"][stops.length] ?? String(stops.length);
   return (
     <Panel id="trail" title={stops.length ? `${word} stop${s(stops.length)} ${when}` : "Today’s trail"} aside={<Link href="/roadmap">See the plan</Link>}>
-      <ol>{stops.map((x) => <li key={x.item.id}><Link href={x.href} title={x.why} className={cn("hm-row", x.done && "is-done")}><span className={cn("hm-tick", x.done ? "is-done" : x === h.next && "is-next")}>{x.done && <Check size={15} strokeWidth={3} aria-label="Done" />}</span><span className="t"><b>{x.title}</b><small>{areaOf(x.item.area).short}, {kindLabel(x.item.kind)}, {fmtMin(x.item.est)}</small></span></Link></li>)}</ol>
-      <p className="border-t border-line px-6 py-4 text-[14.5px] leading-[21px] text-mute">{!stops.length ? (day?.rest ? "A rest day. " : "Nothing is planned for today. ") : `${h.finishedToday ? `${h.finishedToday} done, about` : "About"} ${fmtMin(day!.minutes)} in all. `}{left > 0 && (plan.coverage >= 0.995 ? `${left} days to go, and everything fits.` : <>{left} days to go. At {h.settings.hoursPerDay}h a day you’ll cover {Math.round(plan.coverage * 100)}% of what’s left, the most important first. <Link href="/roadmap" className="font-medium text-accent hover:underline">Change the pace</Link></>)}</p>
+      <ol>{stops.map((x) => <li key={x.item.id}><Link href={x.href} title={x.why} className={cn("hm-row", x.done && "is-done")}><span className={cn("hm-tick", x.done ? "is-done" : x === h.next && "is-next")}>{x.done && <Check size={15} strokeWidth={3} aria-label="Done" />}</span><span className="t"><b>{x.title}</b><small>{areaOf(x.item.area).short}, {kindLabel(x.item.kind)}, {fmtMin(x.item.est)}{x.since && !x.done && <span className="text-accent">, left from {leftFrom(x.since)}</span>}</small></span></Link></li>)}</ol>
+      <p className="border-t border-line px-6 py-4 text-[14.5px] leading-[21px] text-mute">{!stops.length ? (day?.rest ? "A rest day. " : "Nothing is planned for today. ") : `${h.finishedToday ? `${h.finishedToday} done, about` : "About"} ${fmtMin(day!.minutes)} in all. `}{left > 0 && (plan.coverage >= 0.995 ? `${left} days to go, and everything fits.` : <>{left} days to go. At {paceWords(h.settings)} you’ll cover {Math.round(plan.coverage * 100)}% of what’s left, the most important first. <Link href="/roadmap" className="font-medium text-accent hover:underline">Change the pace</Link></>)}</p>
     </Panel>
   );
 }
@@ -107,7 +108,7 @@ export function Ask({ turn = 0, title = "One question", fresh }: { turn?: number
 /** the few things that make Ascent yours. Shown until there is enough done for the numbers to mean something */
 export function Setup({ h }: { h: HomeData }) {
   const set = useStore((x) => x.prefStamps), reached = useLandscape((x) => x.reached), steps = [
-    { id: "plan", ok: !!(set.weeks || set.hoursPerDay || set.startDate), t: "Set your dates", d: `The plan runs ${h.settings.weeks} weeks at ${h.settings.hoursPerDay}h a day until you change it`, href: "/roadmap" },
+    { id: "plan", ok: !!(set.weeks || set.hoursPerDay || set.startDate), t: "Set your dates", d: `The plan runs ${h.settings.weeks} weeks at ${paceWords(h.settings)} until you change it`, href: "/roadmap" },
     { id: "first", ok: h.finished > 0, t: "Finish your first lesson", d: h.next ? `${h.next.title}, ${fmtMin(h.next.item.est)}` : "Pick any lesson you like", href: h.next?.href ?? "/learn" },
     { id: "me", ok: !!reached && SIDES.some((x) => x === "resumes" ? reached[x][0] : x === "details" && (reached[x][1] || reached[x][3])), t: "Bring in your resume", d: "Your resumes, applications and site are filled in from it", href: "/career" },
     { id: "ai", ok: aiReady(h.settings), t: "Connect an AI", d: "For mock interviews and reviews of your answers, with a key of your own. Everything else works without it", href: "/settings#ai" },

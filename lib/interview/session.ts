@@ -5,7 +5,8 @@ import type { Settings } from "@/lib/types";
 import { initBrain, reduce } from "./core/brain";
 import { constraintFlags, diagramRules, type ConstraintFlags } from "./core/digest";
 import { END_OF_SPEECH_MS } from "./core/policy";
-import { SILENCE, buildTurn, contextNote, judgePrompt, realtimeNote, systemPrompt } from "./core/prompts";
+import { buildTurn, contextNote, judgePrompt, realtimeNote, systemPrompt } from "./core/prompts";
+import { speakable, withoutSilence } from "./core/silence";
 import type { Action, BrainState, DiagramSnapshot, Digest, EngineId, InterviewQuestion, LoggedEvent, SessionConfig, SessionEvent } from "./core/types";
 import { ENGINE_INFO, engineFor, fallbackFor } from "./engines/registry";
 import type { EngineCallbacks, EngineHandle } from "./engines/types";
@@ -108,8 +109,13 @@ export class InterviewSession {
       candidateSpeaking: (on) => { this.emit({ candidateSpeaking: on }); this.dispatch({ type: "candidate.speaking", on }); if (on && this.gen && this.engineId !== "realtime") this.gen.abort(); },
       candidatePartial: (text) => this.emit({ candidatePartial: text }),
       candidateTurn: (text, interruptedAgent) => { this.emit({ candidatePartial: "" }); this.dispatch({ type: "turn.candidate", text, interruptedAgent }); },
-      interviewerPartial: (text) => this.emit({ interviewerPartial: text }),
-      interviewerTurn: (text, interrupted) => { this.emit({ interviewerPartial: "" }); this.dispatch({ type: "turn.interviewer", text, origin: "reply", interrupted }); },
+      interviewerPartial: (text) => this.emit({ interviewerPartial: /^\s*\[/.test(text) ? "" : withoutSilence(text) }),
+      interviewerTurn: (text, interrupted) => {
+        this.emit({ interviewerPartial: "" });
+        const said = withoutSilence(text);
+        if (said) this.dispatch({ type: "turn.interviewer", text: said, origin: "reply", interrupted });
+        else this.record({ type: "intervention.declined", trigger: "reply", reason: "model chose silence" });
+      },
       agentSpeaking: (on) => { this.emit({ agentSpeaking: on }); if (!on && this.pendingEnd) this.finishSoon(); },
       latency: (metric, ms) => { this.record({ type: "latency", metric, ms: Math.round(ms) }); this.emit({ debug: { ...this.view.debug, latencies: [...this.view.debug.latencies.slice(-19), { metric, ms: Math.round(ms) }] } }); },
       status: (text) => this.emit({ status: text }),
@@ -123,7 +129,7 @@ export class InterviewSession {
     if (why) throw new Error(why);
     this.engine = await eng.start({
       settings: this.settings,
-      instructions: systemPrompt(this.cfg, this.s, id !== "text"),
+      instructions: systemPrompt(this.cfg, this.s, id !== "text", eng.speaksByItself),
       endOfSpeechMs: getAi(this.settings).speech.endOfSpeechMs || END_OF_SPEECH_MS[this.cfg.pressure],
       keyterms: keyterms(this.s.question),
       voice: this.cfg.voice,
@@ -258,23 +264,15 @@ export class InterviewSession {
     let firstToken = true;
     try {
       const src = streamTask(this.settings, "interviewer.turn", system, msgs, ctl.signal, { cheap: this.cheap });
-      // hold back output until we know it is not the silence token
-      const gated = (async function* (self: InterviewSession) {
-        let head = "";
-        let open = false;
+      const timed = (async function* (self: InterviewSession) {
         for await (const c of src) {
           if (firstToken) { firstToken = false; self.record({ type: "latency", metric: "first_token", ms: Math.round(performance.now() - t0) }); }
-          if (open) { yield c; continue; }
-          head += c;
-          const h = head.trimStart();
-          if (SILENCE.startsWith(h.slice(0, SILENCE.length)) && h.length < SILENCE.length) continue;
-          if (h.startsWith(SILENCE)) return;
-          open = true;
-          yield head;
+          yield c;
         }
       })(this);
-      const { text, interrupted } = await this.engine.speak!(gated, ctl.signal);
-      const clean = text.replace(SILENCE, "").trim();
+      // "say nothing" never reaches the screen or the voice, in whatever form the model writes it
+      const { text, interrupted } = await this.engine.speak!(speakable(timed), ctl.signal);
+      const clean = withoutSilence(text);
       if (clean) this.dispatch({ type: "turn.interviewer", text: clean, origin: a.origin, interrupted });
       else if (a.allowSilence) { this.record({ type: "intervention.declined", trigger: a.origin, reason: "model chose silence" }); this.emit({ debug: { ...this.view.debug, declined: this.view.debug.declined + 1 } }); }
     } catch (e) {
@@ -319,6 +317,10 @@ export class InterviewSession {
     if (this.s.phase === "questions_for_me") return `Good question. I like that ${p.likes}. Anything else?`;
     return "";
   }
+
+  private flushers = new Set<() => void>();
+  /** Called just before the round ends: whoever holds edits that are still waiting to be recorded hands them in. */
+  onBeforeEnd(fn: () => void) { this.flushers.add(fn); return () => { this.flushers.delete(fn); }; }
 
   private finishTimer: ReturnType<typeof setTimeout> | undefined;
   private onEnd?: () => void;
@@ -388,6 +390,7 @@ export class InterviewSession {
 
   async stop(reason: "candidate" | "timeout" | "error" = "candidate") {
     if (this.view.ended) return;
+    for (const f of this.flushers) { try { f(); } catch { /* the round still ends */ } }
     clearInterval(this.tick);
     clearTimeout(this.finishTimer);
     this.gen?.abort();

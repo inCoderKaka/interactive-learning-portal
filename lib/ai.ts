@@ -46,6 +46,8 @@ const normalise = (f: Feedback): Feedback => ({
   improvements: f.improvements ?? [],
   rubric: f.rubric,
   followUp: f.followUp,
+  ...(f.level && ["brute", "better", "optimal"].includes(f.level) ? { level: f.level } : {}),
+  ...(f.nextStep ? { nextStep: f.nextStep } : {}),
 });
 
 export async function reviewCode(s: Settings, p: Problem, code: string, lang: string, explanation: string): Promise<Feedback> {
@@ -64,7 +66,13 @@ ${code}
 \`\`\`
 
 Tasks: 1) Trace the code on at least two inputs including an edge case. 2) Decide correctness. 3) State the actual time and space complexity of THIS code. 4) List unhandled edge cases. 5) Score.
-${FEEDBACK_SHAPE}`;
+How to judge:
+- "verdict" is about CORRECTNESS ONLY. "correct" = right answer on every valid input, however slow it is. "partial" = the idea is right but some valid input gives a wrong answer or a crash: name that input in "bugs". "incorrect" = the idea does not work. Never lower the verdict for speed, memory, style or a missing explanation.
+- "level" says how good a correct approach is: "brute" = it works but clearly faster ways are known; "better" = improved, but not the best known; "optimal" = matches the best known time and space.
+- If the level is not "optimal", "nextStep" is one or two encouraging sentences: say what they got right, then the question to think about to find the faster way. Do not give the solution away. Otherwise leave it empty.
+- Put in "bugs" and "edgeCases" only things that give a wrong result. A slower approach is not a bug.
+- A correct brute force scores 60-75, a correct better one 75-89, a correct optimal one 85-100.
+${FEEDBACK_SHAPE.replace('"followUp":', '"level":"brute"|"better"|"optimal","nextStep":"...","followUp":')}`;
   return normalise(parseJson<Feedback>(await runTask(s, "code.review", REVIEWER, [{ role: "user", content: prompt }])));
 }
 

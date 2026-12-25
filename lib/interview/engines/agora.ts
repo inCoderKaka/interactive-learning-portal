@@ -21,6 +21,7 @@ async function call(action: string, body: object): Promise<Record<string, unknow
 export const agoraEngine: Engine = {
   id: "agora",
   label: "Agora",
+  speaksByItself: true,
   unavailable: () => (typeof window === "undefined" ? "Needs a browser." : agoraReady() ? null : "Needs your Agora App ID and App Certificate (Learn settings → Mock interview voice)."),
   async start(opts: StartOptions, cb: EngineCallbacks) {
     const creds = getAgora();

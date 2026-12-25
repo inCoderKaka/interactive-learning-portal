@@ -2,6 +2,7 @@
 // Pure functions over facts, so the Profile page, the portfolio and AI prompts read the same answers.
 import type { Fact, FieldData, SectionData } from "../career/types.ts";
 import { normDate, normText } from "../career/identity.ts";
+import { weekHours } from "../schedule.ts";
 import type { Origin } from "./types.ts";
 
 const active = (fs: Fact[]) => fs.filter((f) => f.status === "active");
@@ -146,13 +147,13 @@ export interface Goals {
   hoursPerWeek: number;
 }
 
-export function goalsOf(facts: Fact[], o: { targets: string[]; companies?: string[]; startDate: string; weeks: number; hoursPerDay: number; daysPerWeek: number }): Goals {
+export function goalsOf(facts: Fact[], o: { targets: string[]; companies?: string[]; startDate: string; weeks: number; hoursPerDay: number; weekendHours?: number; daysPerWeek: number }): Goals {
   const start = new Date(`${o.startDate}T12:00:00`);
   const end = Number.isNaN(start.getTime()) ? null : new Date(start.getTime() + o.weeks * 7 * 86_400_000).toISOString().slice(0, 10);
   return {
     targets: o.targets, companies: o.companies ?? [],
     locations: field(facts, "apply", "locations"), relocate: field(facts, "apply", "relocate"),
     notice: field(facts, "apply", "notice"), expectedCtc: field(facts, "apply", "expectedCtc"), workAuth: field(facts, "apply", "workAuth"),
-    planEnd: end, hoursPerWeek: Math.round(o.hoursPerDay * o.daysPerWeek * 10) / 10,
+    planEnd: end, hoursPerWeek: Math.round(weekHours(o) * 10) / 10,
   };
 }

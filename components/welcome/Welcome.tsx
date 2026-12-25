@@ -42,7 +42,7 @@ export default function Welcome() {
 
   const go = useCallback((href: string) => { goIn(); if (path === href) scrollTo(0, 0); else router.push(href); }, [path, router]);
   /** into the app, with the plan made here. Someone who already has a plan keeps theirs */
-  const start = (use = planned) => { if (use && !known) setSettings({ weeks: pace.weeks, hoursPerDay: pace.hours, startDate: todayISO() }); go("/"); };
+  const start = (use = planned) => { if (use && !known) setSettings({ weeks: pace.weeks, hoursPerDay: pace.hours, weekendHours: undefined, startDate: todayISO() }); go("/"); };
   const answer = (id: string, i: number, right: boolean) => { setPicks((p) => ({ ...p, [id]: i })); if (right && ready) addXp(XP.quiz); };
 
   const [flags, scene] = useMemo<[Flag[], Scene]>(() => {

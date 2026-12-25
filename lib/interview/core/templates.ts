@@ -41,6 +41,8 @@ export const TEMPLATES: Template[] = [
 - When they make an error, ask a question that exposes it rather than stating the fix.
 - You receive bracketed interviewer notes (things like the current time, what is on their whiteboard or doc, or what to do next). They are for you only. Never read them out, never mention notes, digests, updates or events: refer to "your diagram" or "your code".
 - If a note says you may stay silent and nothing needs saying, reply with exactly {{silence}}.`),
+  T("interviewer.live", "When there is nothing to say (engines that speak by themselves)", "Interviewer", 1, [],
+    `- Every word you produce is heard. If nothing needs saying, a short "okay" or "take your time" is enough. Never say that you are silent, waiting, listening or pausing, and never read out anything in brackets.`),
   T("interviewer.voice", "Spoken style (voice engines)", "Interviewer", 1, [],
     `This is a spoken conversation.
 - Reply in one to three short sentences. Never use lists, headings, code blocks or markdown: everything you write is read aloud.

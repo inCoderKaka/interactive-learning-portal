@@ -5,6 +5,7 @@
 import { create } from "zustand";
 import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
+import { saveCloud } from "@/lib/cloud-retry";
 import { idbAll, idbClear, idbPut, idbPutMany } from "./idb";
 import { uploadMedia } from "./media";
 import { normalizeNote } from "./hierarchy";
@@ -32,7 +33,7 @@ let pushTimer: ReturnType<typeof setTimeout> | undefined;
 function schedulePush(ns: PortalNote[]) {
   for (const n of ns) pushQueue.set(n.id, n);
   clearTimeout(pushTimer);
-  pushTimer = setTimeout(flushPush, 900);
+  pushTimer = setTimeout(() => saveCloud("portal-notes", flushPush), 900);
 }
 
 async function flushPush() {
@@ -45,7 +46,7 @@ async function flushPush() {
     const { error } = await sb.from("portal_notes").upsert(rows);
     if (error) {
       if (/portal_notes|relation|schema cache/i.test(error.message)) useNotes.setState({ cloudMissing: true });
-      else useStore.setState({ syncError: error.message });
+      else { for (const n of batch) if (!pushQueue.has(n.id)) pushQueue.set(n.id, n); return { error }; }
       return;
     }
   }
@@ -97,7 +98,7 @@ export const useNotes = create<NotesState>()((set, get) => ({
       const cur = s.user?.id;
       if (cur === prev) return;
       if (cur) setTimeout(syncNotes, 0);
-      else if (prev) { set({ notes: {} }); void idbClear("notes"); } // signed out: the next person must not see these
+      else if (prev) { pushQueue.clear(); set({ notes: {} }); void idbClear("notes"); } // signed out: the next person must not see these
       prev = cur;
     });
   },

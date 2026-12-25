@@ -9,6 +9,7 @@ import { PREFS, type PrefKey } from "./prefs/registry";
 import { mergePrefs, stampChanged, toRow, type PrefRow, type Stamps } from "./prefs/sync";
 import { adoptLegacyPrefs } from "./prefs/legacy";
 import { goOut, settleVisit } from "./visit";
+import { dropCloudSaves, saveCloud } from "./cloud-retry";
 import { bindCareerPrefs } from "./career/config";
 import { bindProfilePrefs } from "./profile/config";
 
@@ -45,6 +46,8 @@ interface State extends Core {
   user: { id: string; email: string } | null;
   ready: boolean;
   syncing: boolean;
+  /** what is shown is the whole truth: no account, or the account has been read since this page opened */
+  settled: boolean;
   syncError: string | null;
   celebrate: { xp: number; title: string; key: number } | null;
 
@@ -56,6 +59,8 @@ interface State extends Core {
   uncomplete: (id: string) => void;
   setNote: (id: string, body: string) => void;
   addAttempt: (item: string, kind: string, input: string, feedback: Feedback | null) => void;
+  /** Older attempts on one item than the ones kept here. */
+  fetchAttempts: (item: string) => Promise<void>;
   logMinutes: (min: number) => void;
   addXp: (xp: number, title?: string) => void;
   importPractice: (notes: Record<string, string>, custom: Problem[], known: string[]) => void;
@@ -86,51 +91,30 @@ function save(key: string, value: unknown) {
   }
 }
 
-// ---- cloud helpers (fire-and-forget; local state is always written first) ----
+// ---- cloud helpers (local state is always written first; a failed write is retried, see lib/cloud-retry.ts) ----
 const cloud = {
-  err(e: { message: string } | null) {
-    if (e) useStore.setState({ syncError: e.message });
-  },
   uid: () => useStore.getState().user?.id,
-  async progress(id: string, data: Progress) {
+  /** `write` gets the client and the account; nothing happens when signed out. The key names the row it writes. */
+  save(key: string, write: (sb: NonNullable<ReturnType<typeof supabase>>, uid: string) => PromiseLike<{ error: { message: string } | null }>) {
     const sb = supabase(), uid = cloud.uid();
-    if (!sb || !uid) return;
-    const { error } = await sb.from("progress").upsert({ user_id: uid, item_id: id, data, updated_at: new Date(data.updated).toISOString() });
-    cloud.err(error);
+    return sb && uid ? saveCloud(key, () => write(sb, uid)) : Promise.resolve();
   },
-  async delProgress(id: string) {
-    const sb = supabase(), uid = cloud.uid();
-    if (!sb || !uid) return;
-    cloud.err((await sb.from("progress").delete().eq("user_id", uid).eq("item_id", id)).error);
-  },
-  async note(id: string, n: Note) {
-    const sb = supabase(), uid = cloud.uid();
-    if (!sb || !uid) return;
-    cloud.err((await sb.from("notes").upsert({ user_id: uid, item_id: id, body: n.body, updated_at: new Date(n.updated).toISOString() })).error);
-  },
-  async activity(day: string, data: DayLog) {
-    const sb = supabase(), uid = cloud.uid();
-    if (!sb || !uid) return;
-    cloud.err((await sb.from("activity").upsert({ user_id: uid, day, data })).error);
-  },
+  progress: (id: string, data: Progress) => cloud.save(`progress:${id}`, (sb, uid) => sb.from("progress").upsert({ user_id: uid, item_id: id, data, updated_at: new Date(data.updated).toISOString() })),
+  delProgress: (id: string) => cloud.save(`progress:${id}`, (sb, uid) => sb.from("progress").delete().eq("user_id", uid).eq("item_id", id)),
+  note: (id: string, n: Note) => cloud.save(`note:${id}`, (sb, uid) => sb.from("notes").upsert({ user_id: uid, item_id: id, body: n.body, updated_at: new Date(n.updated).toISOString() })),
+  activity: (day: string, data: DayLog) => cloud.save(`activity:${day}`, (sb, uid) => sb.from("activity").upsert({ user_id: uid, day, data })),
   /** Custom problems. Preferences live in user_prefs; profiles.settings is legacy and no longer written. */
-  async profile() {
-    const sb = supabase(), uid = cloud.uid();
-    if (!sb || !uid) return;
+  profile: () => cloud.save("profile", (sb, uid) => {
     const { custom, customUpdated } = useStore.getState();
-    cloud.err((await sb.from("profiles").upsert({ id: uid, custom, updated_at: new Date(customUpdated || Date.now()).toISOString() })).error);
-  },
-  async prefs(keys: PrefKey[]) {
-    const sb = supabase(), uid = cloud.uid();
-    if (!sb || !uid || !keys.length) return;
+    return sb.from("profiles").upsert({ id: uid, custom, updated_at: new Date(customUpdated || Date.now()).toISOString() });
+  }),
+  /** One entry per preference, so a later edit of one replaces only its own waiting write. */
+  prefs: (keys: PrefKey[]) => Promise.all(keys.map((k) => cloud.save(`pref:${k}`, (sb, uid) => {
     const { settings, prefStamps } = useStore.getState();
-    cloud.err((await sb.from("user_prefs").upsert(keys.map((k) => toRow(uid, k, settings[k], PREFS[k], prefStamps[k])))).error);
-  },
-  async attempt(a: Attempt) {
-    const sb = supabase(), uid = cloud.uid();
-    if (!sb || !uid) return;
-    cloud.err((await sb.from("attempts").insert({ id: a.id, user_id: uid, item_id: a.item, kind: a.kind, input: a.input, feedback: a.feedback, score: a.score, created_at: new Date(a.at).toISOString() })).error);
-  },
+    return sb.from("user_prefs").upsert(toRow(uid, k, settings[k], PREFS[k], prefStamps[k]));
+  }))),
+  // an insert whose answer got lost is sent again: the same id means it is already there
+  attempt: (a: Attempt) => cloud.save(`attempt:${a.id}`, (sb, uid) => sb.from("attempts").upsert({ id: a.id, user_id: uid, item_id: a.item, kind: a.kind, input: a.input, feedback: a.feedback, score: a.score, created_at: new Date(a.at).toISOString() }, { onConflict: "id", ignoreDuplicates: true })),
 };
 
 // preference edits are batched: a slider drag becomes one upsert of the keys it touched
@@ -148,15 +132,17 @@ const pushPrefsSoon = (keys: PrefKey[]) => {
   prefTimer = setTimeout(flushPrefs, 800);
 };
 
+const ATTEMPT_COLS = "id, item_id, kind, input, feedback, score, created_at";
+const toAttempt = (r: { id: string; item_id: string; kind: string; input: string; feedback: unknown; score: number | null; created_at: string }): Attempt => ({ id: r.id, item: r.item_id, kind: r.kind, input: r.input, feedback: r.feedback as Feedback | null, score: r.score, at: new Date(r.created_at).getTime() });
+
 /** Settings as stored locally, with nested defaults filled and retired model ids replaced. */
 const fillSettings = (s: Partial<Settings> | undefined): Settings =>
   withCurrentModels({ ...defaultSettings(), ...s, areas: { ...defaultSettings().areas, ...s?.areas } });
 
 /** Pull everything for the signed-in user, merge with local (newest wins), push what the cloud lacks. */
-async function syncDown() {
-  const sb = supabase(), uid = cloud.uid();
-  if (!sb || !uid) return;
-  useStore.setState({ syncing: true, syncError: null });
+const syncDown = () => cloud.save("sync", pullAll);
+async function pullAll(sb: NonNullable<ReturnType<typeof supabase>>, uid: string): Promise<{ error: { message: string } | null }> {
+  useStore.setState({ syncing: true });
   try {
     const [prefs, prof, prog, notes, act, att] = await Promise.all([
       sb.from("user_prefs").select("key, value, version, updated_at").eq("user_id", uid),
@@ -164,7 +150,7 @@ async function syncDown() {
       sb.from("progress").select("item_id, data").eq("user_id", uid),
       sb.from("notes").select("item_id, body, updated_at").eq("user_id", uid),
       sb.from("activity").select("day, data").eq("user_id", uid),
-      sb.from("attempts").select("id, item_id, kind, input, feedback, score, created_at").eq("user_id", uid).order("created_at", { ascending: false }).limit(200),
+      sb.from("attempts").select(ATTEMPT_COLS).eq("user_id", uid).order("created_at", { ascending: false }).limit(200),
     ]);
     const firstError = [prefs, prof, prog, notes, act, att].find((r) => r.error)?.error;
     if (firstError) throw new Error(firstError.message);
@@ -209,18 +195,19 @@ async function syncDown() {
         pushProfile = custom.length !== rc.length;
       }
     }
-    const attempts: Attempt[] = (att.data ?? []).map((r) => ({ id: r.id, item: r.item_id, kind: r.kind, input: r.input, feedback: r.feedback, score: r.score, at: new Date(r.created_at).getTime() }));
+    const attempts: Attempt[] = (att.data ?? []).map(toAttempt);
     const seen = new Set(attempts.map((a) => a.id));
     const localOnly = st.attempts.filter((a) => !seen.has(a.id));
 
-    useStore.setState({ progress, notes: noteMap, activity, settings, prefStamps, custom, customUpdated, attempts: [...localOnly, ...attempts].sort((a, b) => b.at - a.at).slice(0, 200) });
+    useStore.setState({ progress, notes: noteMap, activity, settings, prefStamps, custom, customUpdated, attempts: [...localOnly, ...attempts].sort((a, b) => b.at - a.at).slice(0, 200), settled: true });
 
     const chunk = <T,>(a: T[], n = 200) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
+    const sent: { error: { message: string } | null }[] = [];
     for (const ids of chunk(pushP))
-      cloud.err((await sb.from("progress").upsert(ids.map((id) => ({ user_id: uid, item_id: id, data: progress[id], updated_at: new Date(progress[id].updated).toISOString() })))).error);
+      sent.push((await sb.from("progress").upsert(ids.map((id) => ({ user_id: uid, item_id: id, data: progress[id], updated_at: new Date(progress[id].updated).toISOString() })))));
     for (const ids of chunk(pushN, 25))
-      cloud.err((await sb.from("notes").upsert(ids.map((id) => ({ user_id: uid, item_id: id, body: noteMap[id].body, updated_at: new Date(noteMap[id].updated).toISOString() })))).error);
-    for (const ds of chunk(pushA)) cloud.err((await sb.from("activity").upsert(ds.map((day) => ({ user_id: uid, day, data: activity[day] })))).error);
+      sent.push((await sb.from("notes").upsert(ids.map((id) => ({ user_id: uid, item_id: id, body: noteMap[id].body, updated_at: new Date(noteMap[id].updated).toISOString() })))));
+    for (const ds of chunk(pushA)) sent.push((await sb.from("activity").upsert(ds.map((day) => ({ user_id: uid, day, data: activity[day] })))));
     for (const a of localOnly) await cloud.attempt(a);
     if (pushProfile) await cloud.profile();
     await cloud.prefs(merged.push);
@@ -228,8 +215,9 @@ async function syncDown() {
     // first sign-in: greet by the account's first name, only once the saved name (if any) has arrived
     const fullName = (await sb.auth.getSession()).data.session?.user.user_metadata?.full_name;
     if (!useStore.getState().settings.name && fullName) useStore.getState().setSettings({ name: String(fullName).split(" ")[0] });
+    return sent.find((r) => r.error) ?? { error: null };
   } catch (e) {
-    useStore.setState({ syncError: e instanceof Error ? e.message : String(e) });
+    return { error: { message: e instanceof Error ? e.message : String(e) } };
   } finally {
     useStore.setState({ syncing: false });
   }
@@ -243,6 +231,7 @@ export const useStore = create<State>()((set, get) => ({
   user: null,
   ready: false,
   syncing: false,
+  settled: false,
   syncError: null,
   celebrate: null,
 
@@ -268,14 +257,14 @@ export const useStore = create<State>()((set, get) => ({
     });
 
     const sb = supabase();
-    if (!sb) return;
+    if (!sb) return set({ settled: true });
     sb.auth.onAuthStateChange((_event, session) => {
       const u = session?.user;
       const prev = get().user?.id;
       if (u && u.id !== prev) {
-        set({ user: { id: u.id, email: u.email ?? "" } });
+        set({ user: { id: u.id, email: u.email ?? "" }, settled: false });
         setTimeout(syncDown, 0); // never await Supabase calls inside the auth callback
-      } else if (!u && prev) set({ user: null });
+      } else if (!u) set({ user: null, settled: true });
       settleVisit(!!u);
     });
   },
@@ -290,7 +279,7 @@ export const useStore = create<State>()((set, get) => ({
   patch(id, p) {
     const cur = get().progress[id] ?? { status: "todo" as const, updated: 0 };
     const next = { ...cur, ...p, updated: Date.now() };
-    if (next.status === "done" && cur.status !== "done" && !cur.doneOn) next.doneOn = todayISO();
+    if (next.status === "done" && cur.status !== "done" && !cur.doneOn && !p.doneOn) next.doneOn = todayISO();
     set((s) => ({ progress: { ...s.progress, [id]: next } }));
     cloud.progress(id, next);
   },
@@ -332,6 +321,15 @@ export const useStore = create<State>()((set, get) => ({
     cloud.attempt(a);
   },
 
+  async fetchAttempts(item) {
+    const sb = supabase(), uid = cloud.uid();
+    if (!sb || !uid) return;
+    const { data } = await sb.from("attempts").select(ATTEMPT_COLS).eq("user_id", uid).eq("item_id", item).order("created_at", { ascending: false }).limit(50);
+    if (!data?.length || cloud.uid() !== uid) return;
+    const have = new Set(get().attempts.map((a) => a.id)), more = data.map(toAttempt).filter((a) => !have.has(a.id));
+    if (more.length) set((s) => ({ attempts: [...s.attempts, ...more].sort((a, b) => b.at - a.at) }));
+  },
+
   logMinutes(min) {
     const day = todayISO();
     const log = get().activity[day] ?? { min: 0, xp: 0, done: 0 };
@@ -366,6 +364,7 @@ export const useStore = create<State>()((set, get) => ({
 
   async signOut() {
     await flushPrefs(); // a change made just before signing out must still reach the account
+    dropCloudSaves();
     await supabase()?.auth.signOut();
     // the next person on this browser must not inherit this account's data
     set({ ...emptyCore(), notes: {}, user: null });

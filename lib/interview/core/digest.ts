@@ -130,7 +130,8 @@ export function digestText(surface: "code" | "notes", prev: string, next: string
   const removed = a.length - i - j, added = b.slice(i, b.length - j);
   const shown = added.slice(0, maxLines).join("\n");
   const diff = `${added.length ? `lines ${i + 1}-${i + added.length} now read:\n${shown}${added.length > maxLines ? "\n…" : ""}` : ""}${removed > 0 && !added.length ? `deleted ${removed} line(s) after line ${i}` : ""}`;
-  const full = next.length > 6000 ? `${next.slice(0, 6000)}\n… (truncated)` : next;
+  // the whole doc: this is also the learner's own copy after the round (prompts shorten it themselves)
+  const full = next.length > 60000 ? `${next.slice(0, 60000)}\n… (truncated)` : next;
   return { surface, diff: diff || "small edit", full };
 }
 

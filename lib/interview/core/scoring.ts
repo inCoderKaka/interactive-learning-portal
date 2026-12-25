@@ -90,7 +90,7 @@ export function scorecardPrompt(cfg: SessionConfig, s: BrainState, log: LoggedEv
   const dims = dimsFor(cfg.kind, cfg.company);
   const co = companyById(cfg.company);
   const fired = s.curveballs.filter((c) => c.fired).map((c) => curveballById.get(c.id)?.scoreNote).filter(Boolean);
-  const final = Object.entries(s.digests).map(([k, v]) => `FINAL ${k.toUpperCase()}:\n${v}`).join("\n\n");
+  const final = Object.entries(s.digests).map(([k, v]) => `FINAL ${k.toUpperCase()}:\n${v.slice(0, 16000)}`).join("\n\n");
   return {
     system: fragment("scorecard.system", cfg.prompts, { level: cfg.level, company: co.name, decider: co.decider }) + (cfg.format === "peer" ? `\n${fragment("peer.observer", cfg.prompts)}` : ""),
     user: `Interview: ${cfg.kind}${cfg.kind === "behavioral" ? ` (${co.name}: ${co.round})` : ""}, ${cfg.minutes} min, interviewer tone ${s.tone}.
