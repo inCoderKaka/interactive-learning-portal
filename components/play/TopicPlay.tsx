@@ -44,7 +44,7 @@ export function TopicPlay({ topicId, color }: { topicId: string; color: string }
               <div className="eyebrow" style={{ color }}>Quick play</div>
               <div className="display text-[17px] font-semibold">A 10-question round · about 4 min</div>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {kinds.map((k) => { const I = KIND_ICON[k]; return <span key={k} className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-[11px] text-mute"><I size={11} />{KIND_LABEL[k]}</span>; })}
+                {kinds.map((k) => { const I = KIND_ICON[k]; return <span key={k} className="badge inline-flex items-center gap-1 px-2 py-0.5 text-[11px] text-mute"><I size={11} />{KIND_LABEL[k]}</span>; })}
               </div>
               <Link href={`/play/${topicId}`} className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-medium hover:underline" style={{ color }}>
                 <Medal level={m.level} boss={!!play.boss[topicId]} size={14} />{m.level ? `${LEVELS[m.level].name} · ` : ""}All {total} questions, your mistakes and the boss fight<ArrowRight size={13} />

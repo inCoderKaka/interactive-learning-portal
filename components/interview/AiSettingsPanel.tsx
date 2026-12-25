@@ -28,7 +28,7 @@ function OptionalEngines({ dev }: { dev: boolean }) {
   if (!dev && !agoraReady(ag) && !turn.urls) return null;
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <div className="space-y-3 rounded-xl border border-line bg-panel2 p-4">
+      <div className="plate space-y-3 p-4">
         <div className="flex items-center justify-between"><div className="text-[13px] font-semibold">Agora engine (optional)</div>{agoraReady(ag) && <span className="text-[11.5px] text-ok">ready</span>}</div>
         <p className="text-[12px] leading-relaxed text-mute">Uses your own Agora project and Agora&apos;s managed speech and LLM pipeline. Your App ID and certificate stay in this browser and are sent, per request, to Ascent&apos;s server only to start and stop the agent; nothing is stored there. Billing is on your Agora project.</p>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -37,7 +37,7 @@ function OptionalEngines({ dev }: { dev: boolean }) {
           <label className={label}>Region<select className={cn(field, "mt-1")} value={ag.area} onChange={(e) => saveAg({ area: e.target.value as AgoraCreds["area"] })}><option value="US">North America</option><option value="EU">Europe</option><option value="AP">Asia-Pacific</option></select></label>
         </div>
       </div>
-      <div className="space-y-3 rounded-xl border border-line bg-panel2 p-4">
+      <div className="plate space-y-3 p-4">
         <div className="text-[13px] font-semibold">Peer mode relay (optional)</div>
         <p className="text-[12px] leading-relaxed text-mute">Peer calls connect directly between browsers. On strict corporate or campus networks that fails; a TURN relay you run or rent (for example coturn, or a hosted TURN service) fixes it. Leave empty to use direct connections only.</p>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -58,7 +58,7 @@ function BudgetPanel({ ai, save }: { ai: AiSettings; save: (p: Partial<AiSetting
   const setB = (k: keyof Budgets, v: number) => save({ budgets: { ...ai.budgets, [k]: v }, ...(k === "total" ? { budgetUsd: v } : {}) });
   const rows: (keyof Budgets)[] = ["total", "realtime", "ascent-voice", "text", ...(agoraReady(getAgora()) || ai.budgets.agora || spent.agora ? ["agora" as const] : [])];
   return (
-    <div className="space-y-3 rounded-xl border border-line bg-panel2 p-4">
+    <div className="plate space-y-3 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="text-[13px] font-semibold">Cost guard</div>
         <span className="text-[12px] text-mute">This month, estimated: <b className="num text-text">${totalOf(spent).toFixed(2)}</b> <button className="ml-2 text-faint underline-offset-2 hover:underline" onClick={() => { resetMonth(); setSpent({}); }}>reset</button></span>
@@ -71,15 +71,15 @@ function BudgetPanel({ ai, save }: { ai: AiSettings; save: (p: Partial<AiSetting
         </label>
       ))}</div>
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-mute">
-        <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={ai.costGuard.enforce} onChange={(e) => save({ costGuard: { ...ai.costGuard, enforce: e.target.checked } })} className="accent-accent" />When a budget is used up, switch to a cheaper engine (realtime → Ascent Voice → text), even mid-round</label>
-        <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={ai.costGuard.cheapNearLimit} onChange={(e) => save({ costGuard: { ...ai.costGuard, cheapNearLimit: e.target.checked } })} className="accent-accent" />From 80% of a budget, run rounds on the small model (the scorecard keeps its strong model)</label>
+        <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={ai.costGuard.enforce} onChange={(e) => save({ costGuard: { ...ai.costGuard, enforce: e.target.checked } })} />When a budget is used up, switch to a cheaper engine (realtime → Ascent Voice → text), even mid-round</label>
+        <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={ai.costGuard.cheapNearLimit} onChange={(e) => save({ costGuard: { ...ai.costGuard, cheapNearLimit: e.target.checked } })} />From 80% of a budget, run rounds on the small model (the scorecard keeps its strong model)</label>
       </div>
       {spent.other ? <p className="text-[11.5px] text-faint">{BUCKETS.filter((b) => spent[b]).map((b) => `${BUCKET_LABEL[b]} $${(spent[b] ?? 0).toFixed(2)}`).join(" · ")}</p> : null}
     </div>
   );
 }
 
-const field = "h-9 w-full rounded-lg border border-line bg-bg px-2.5 text-[13px] outline-none focus:border-accent/60 disabled:opacity-40";
+const field = "field h-9 w-full px-2.5 text-[13px]";
 const label = "block text-[12px] text-mute";
 
 function Num({ name, value, onChange, step = 0.05, min, max, disabled, why }: { name: string; value?: number; onChange: (v?: number) => void; step?: number; min?: number; max?: number; disabled?: boolean; why?: string }) {
@@ -99,7 +99,7 @@ export function AiBasics() {
         <div className="eyebrow">Overall preset</div>
         <p className="mb-2 mt-1 text-[12.5px] text-mute">How every AI action on the site balances cost and quality, unless you pick something else for one part in <Link href="/learn/settings#ai-parts" className="text-accent hover:underline">Learn settings</Link> or <Link href="/career/settings#ai-parts" className="text-accent hover:underline">Career settings</Link>.</p>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{PRESETS.map((p) => (
-          <button key={p.id} onClick={() => save({ preset: p.id as PresetId })} aria-pressed={ai.preset === p.id} className={cn("rounded-xl border p-3 text-left transition", ai.preset === p.id ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-line2")}>
+          <button key={p.id} onClick={() => save({ preset: p.id as PresetId })} aria-pressed={ai.preset === p.id} className={cn("tile flex flex-col p-3 text-left", ai.preset === p.id ? "is-on" : "")}>
             <div className="text-[13px] font-semibold">{p.label}</div><div className="mt-0.5 text-[11.5px] leading-snug text-mute">{p.what}</div>
           </button>
         ))}</div>
@@ -107,9 +107,9 @@ export function AiBasics() {
 
       <BudgetPanel ai={ai} save={save} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-panel2 p-4">
+      <div className="plate flex flex-wrap items-center justify-between gap-3 p-4">
         <label className="flex cursor-pointer items-start gap-3">
-          <input type="checkbox" checked={ai.devMode} onChange={(e) => save({ devMode: e.target.checked })} className="mt-1 accent-accent" />
+          <input type="checkbox" checked={ai.devMode} onChange={(e) => save({ devMode: e.target.checked })} className="mt-1" />
           <span><span className="block text-sm font-semibold">Developer mode</span><span className="block text-[12.5px] leading-relaxed text-mute">Adds the model and parameters of every AI task to Learn and Career settings, turn-taking for mock interviews, and a live overlay during rounds (assembled prompt, latency, interruptions considered and declined).</span></span>
         </label>
       </div>
@@ -136,7 +136,7 @@ export function VoiceSettings() {
   return (
     <div className="space-y-5">
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="space-y-3 rounded-xl border border-line bg-panel2 p-4">
+        <div className="plate space-y-3 p-4">
           <div className="text-[13px] font-semibold">Realtime voice</div>
           <p className="text-[12px] leading-relaxed text-mute">Uses the AI key from Settings, so you do not need another account. Gemini Live or OpenAI Realtime run directly between this browser and the provider.</p>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -163,7 +163,7 @@ export function VoiceSettings() {
           </div>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-line bg-panel2 p-4">
+        <div className="plate space-y-3 p-4">
           <div className="text-[13px] font-semibold">Ascent Voice (browser pipeline)</div>
           <p className="text-[12px] leading-relaxed text-mute">Works with any provider, including Claude and local models. Chrome&apos;s built-in recognition sends audio to Google unless on-device recognition is available. OpenAI speech needs an OpenAI key and handles technical terms better.</p>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -187,7 +187,7 @@ export function VoiceSettings() {
                 ? <select className={cn(field, "mt-1")} value={ai.speech.ttsVoice} onChange={(e) => save({ speech: { ...ai.speech, ttsVoice: e.target.value } })}><option value="">Best available</option>{voices.map((v) => <option key={v}>{v}</option>)}</select>
                 : <input className={cn(field, "mt-1 font-mono")} value={ai.speech.ttsVoice} placeholder="cedar" onChange={(e) => save({ speech: { ...ai.speech, ttsVoice: e.target.value.trim() } })} />}
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-[12.5px] text-mute sm:col-span-2"><input type="checkbox" checked={ai.speech.bargeIn} onChange={(e) => save({ speech: { ...ai.speech, bargeIn: e.target.checked } })} className="accent-accent" />Let me talk over the interviewer (best with headphones)</label>
+            <label className="flex cursor-pointer items-center gap-2 text-[12.5px] text-mute sm:col-span-2"><input type="checkbox" checked={ai.speech.bargeIn} onChange={(e) => save({ speech: { ...ai.speech, bargeIn: e.target.checked } })} />Let me talk over the interviewer (best with headphones)</label>
           </div>
         </div>
       </div>
@@ -195,7 +195,7 @@ export function VoiceSettings() {
       <OptionalEngines dev={ai.devMode} />
 
       {ai.devMode && (
-          <div className="grid gap-3 rounded-xl border border-line bg-panel2 p-4 sm:grid-cols-3">
+          <div className="plate grid gap-3 p-4 sm:grid-cols-3">
             <Num name="End-of-speech silence (ms, 0 = from pressure)" value={ai.speech.endOfSpeechMs || undefined} step={50} min={0} onChange={(v) => save({ speech: { ...ai.speech, endOfSpeechMs: v ?? 0 } })} />
             <Num name="Barge-in after (ms of speech)" value={ai.speech.bargeInMs} step={10} min={80} onChange={(v) => save({ speech: { ...ai.speech, bargeInMs: v ?? 250 } })} />
             <label className={label}>Recognition language
@@ -223,7 +223,7 @@ export function AiParts({ place }: { place: Place }) {
       <SectionPresets place={place} settings={settings} ai={ai} save={save} />
       {ai.devMode && (
         <div className="space-y-4">
-          <div className="overflow-hidden rounded-xl border border-line">
+          <div className="plate overflow-hidden">
             {partsOf(place).map((sec) => (
               <div key={sec.id}>
                 <div className="flex items-baseline justify-between gap-3 border-b border-line bg-panel px-4 py-2">
@@ -242,7 +242,7 @@ export function AiParts({ place }: { place: Place }) {
                   <button onClick={() => setOpen(isOpen ? null : t.id)} aria-expanded={isOpen} className="flex w-full items-center gap-3 bg-panel2 px-4 py-3 text-left">
                     <span className="min-w-0 flex-1"><span className="text-[13px] font-semibold">{t.label}</span><span className="ml-2 text-[12px] text-faint">{t.what}</span></span>
                     <span className="font-mono text-[11.5px] text-mute">{r.provider} · {r.model || "?"}</span>
-                    {o && <span className="rounded-full border border-warn/40 px-2 text-[10.5px] text-warn">custom</span>}
+                    {o && <span className="badge px-2 text-[10.5px] text-warn">custom</span>}
                   </button>
                   {isOpen && (
                     <div className="grid gap-3 p-4 sm:grid-cols-4">
@@ -274,8 +274,8 @@ export function AiParts({ place }: { place: Place }) {
                         <input className={cn(field, "mt-1 font-mono")} disabled={!cap.stop} value={(p.stop ?? []).join(", ")} onChange={(e) => setTask(t.id, { params: { stop: e.target.value ? e.target.value.split(",").map((x) => x.trim()).filter(Boolean) : undefined } })} />
                       </label>
                       <div className="flex flex-wrap items-end gap-4 sm:col-span-2">
-                        <label className="flex items-center gap-2 text-[12.5px] text-mute" title={!cap.json ? CAPABILITY_WHY.json : undefined}><input type="checkbox" disabled={!cap.json} checked={!!p.json} onChange={(e) => setTask(t.id, { params: { json: e.target.checked } })} className="accent-accent" />JSON mode</label>
-                        <label className="flex items-center gap-2 text-[12.5px] text-mute" title={!cap.promptCaching ? CAPABILITY_WHY.promptCaching : undefined}><input type="checkbox" disabled={!cap.promptCaching} checked={!!p.promptCaching} onChange={(e) => setTask(t.id, { params: { promptCaching: e.target.checked } })} className="accent-accent" />Prompt caching</label>
+                        <label className="flex items-center gap-2 text-[12.5px] text-mute" title={!cap.json ? CAPABILITY_WHY.json : undefined}><input type="checkbox" disabled={!cap.json} checked={!!p.json} onChange={(e) => setTask(t.id, { params: { json: e.target.checked } })} />JSON mode</label>
+                        <label className="flex items-center gap-2 text-[12.5px] text-mute" title={!cap.promptCaching ? CAPABILITY_WHY.promptCaching : undefined}><input type="checkbox" disabled={!cap.promptCaching} checked={!!p.promptCaching} onChange={(e) => setTask(t.id, { params: { promptCaching: e.target.checked } })} />Prompt caching</label>
                         {o && <Button size="sm" variant="ghost" onClick={() => resetTask(t.id)}><RotateCcw size={13} />Reset to {presetLabel(presetFor(settings, t.id))}</Button>}
                       </div>
                     </div>

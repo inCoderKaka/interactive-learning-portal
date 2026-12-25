@@ -52,7 +52,7 @@ export function CompanyPractice({ page, problems }: { page: string; problems: Pr
                     <li key={x.id} className="flex flex-wrap items-center gap-2 text-[13.5px]">
                       <span className={cn("grid h-4 w-4 shrink-0 place-items-center rounded-full border", done ? "border-ok bg-ok text-ink" : "border-line")}>{done && <Check size={9} />}</span>
                       <Link href={`/design/${x.id}`} className={cn("font-medium hover:text-accent", done && "text-mute")}>{x.title}</Link>
-                      {x.extra && <span className="rounded border border-line px-1.5 text-[10.5px] text-faint">company question</span>}
+                      {x.extra && <span className="badge px-1.5 text-[10.5px] text-faint">company question</span>}
                       <span className="text-[12px] text-faint">{cos.slice(0, 6).map(companyName).join(", ")}{cos.length > 6 ? ` +${cos.length - 6}` : ""}</span>
                     </li>
                   );

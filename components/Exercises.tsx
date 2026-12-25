@@ -38,24 +38,24 @@ export function Exercises({ list, color }: { list: Exercise[]; color: string }) 
         {list.map(([kind, prompt, answer], i) => {
           const K = KIND[kind], Icon = K.icon;
           return (
-            <li key={i} className="rounded-xl border border-line bg-panel2/60 p-4">
+            <li key={i} className="plate p-4">
               <div className="flex items-start gap-3">
                 <span className="num mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border border-line text-[12px] text-mute">{i + 1}</span>
                 <div className="min-w-0 flex-1">
-                  <span className="mb-1.5 inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-[11px] font-semibold" style={{ color: K.tone }}><Icon size={11} />{K.label}</span>
+                  <span className="badge mb-1.5 inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold" style={{ color: K.tone }}><Icon size={11} />{K.label}</span>
                   <Md className="text-[14.5px]">{prompt}</Md>
                   {!open[i] && (
                     <textarea value={draft[i] ?? ""} onChange={(e) => setDraft((d) => ({ ...d, [i]: e.target.value }))} rows={2} placeholder="Your answer (optional)…" aria-label={`Your answer to exercise ${i + 1}`}
-                      className="mt-3 w-full resize-y rounded-lg border border-line bg-bg px-3 py-2 text-[13.5px] outline-none focus:border-accent/50" />
+                      className="field mt-3 w-full resize-y px-3 py-2 text-[13.5px]" />
                   )}
-                  {open[i] && draft[i]?.trim() && <div className="mt-3 whitespace-pre-wrap rounded-lg border border-dashed border-line px-3 py-2 text-[13px] text-mute"><span className="text-faint">You wrote: </span>{draft[i]}</div>}
+                  {open[i] && draft[i]?.trim() && <div className="drop mt-3 whitespace-pre-wrap px-3 py-2 text-[13px] text-mute"><span className="text-faint">You wrote: </span>{draft[i]}</div>}
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     {!open[i] && <Button size="sm" onClick={() => setOpen((o) => ({ ...o, [i]: true }))}><Eye size={14} />Reveal the model answer</Button>}
                     {open[i] && (
                       <>
                         <span className="text-[12px] text-faint">Did you have it?</span>
-                        <button onClick={() => setMark((m) => ({ ...m, [i]: true }))} className={cn("inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[12px]", mark[i] === true ? "border-ok/60 text-ok" : "border-line text-mute hover:text-text")}><Check size={12} />Yes</button>
-                        <button onClick={() => setMark((m) => ({ ...m, [i]: false }))} className={cn("inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[12px]", mark[i] === false ? "border-bad/60 text-bad" : "border-line text-mute hover:text-text")}><X size={12} />Missed part</button>
+                        <button onClick={() => setMark((m) => ({ ...m, [i]: true }))} className={cn("chip inline-flex items-center gap-1 px-2 py-1 text-[12px]", mark[i] === true ? "is-ok text-ok" : "text-mute hover:text-text")}><Check size={12} />Yes</button>
+                        <button onClick={() => setMark((m) => ({ ...m, [i]: false }))} className={cn("chip inline-flex items-center gap-1 px-2 py-1 text-[12px]", mark[i] === false ? "is-bad text-bad" : "text-mute hover:text-text")}><X size={12} />Missed part</button>
                       </>
                     )}
                   </div>

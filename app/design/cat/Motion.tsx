@@ -38,18 +38,18 @@ export function MotionLab() {
     return () => { ro.disconnect(); clearInterval(id); };
   }, []);
   const bg = mode === "light" ? "#faf9f6" : "#151513", ink = mode === "light" ? "#2a2522" : "#ecebe8";
-  const btn = (on: boolean) => cn("rounded-md border px-2 py-0.5", on ? "border-accent/60 bg-accent/10 text-text" : "border-line text-mute hover:text-text");
+  const btn = (on: boolean) => cn("chip px-2 py-0.5", on ? "is-on text-text" : "text-mute hover:text-text");
   return (
     <section className="mb-14">
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
         <span className="flex items-center gap-1.5 text-mute">Page <button className={btn(mode === "light")} onClick={() => setMode("light")}>Light</button><button className={btn(mode === "dark")} onClick={() => setMode("dark")}>Dark</button></span>
         <span className="flex flex-wrap items-center gap-1.5 text-mute">Coat {CAT_COATS.map((k) => <button key={k} className={btn(coat === k)} onClick={() => setCoat(k)}>{k === "none" ? "Line only" : COAT[k].name}</button>)}</span>
-        <label className="flex items-center gap-2 text-mute"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} className="accent-[var(--color-accent)]" />Auto (equal-chance schedule)</label>
-        <label className="flex items-center gap-2 text-mute"><input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} className="accent-[var(--color-accent)]" />Slow motion (¼ speed)</label>
+        <label className="flex items-center gap-2 text-mute"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />Auto (equal-chance schedule)</label>
+        <label className="flex items-center gap-2 text-mute"><input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} />Slow motion (¼ speed)</label>
         <span className="flex items-center gap-1.5 text-mute">Size {(["s", "m", "l"] as const).map((k) => <button key={k} className={btn(size === k)} onClick={() => setSize(k)}>{k === "s" ? "Small" : k === "m" ? "Medium" : "Large"}</button>)}</span>
-        <label className="flex items-center gap-2 text-mute"><input type="checkbox" checked={reduced} onChange={(e) => setReduced(e.target.checked)} className="accent-[var(--color-accent)]" />Reduced motion</label>
+        <label className="flex items-center gap-2 text-mute"><input type="checkbox" checked={reduced} onChange={(e) => setReduced(e.target.checked)} />Reduced motion</label>
       </div>
-      <div ref={box} className="rounded-2xl border border-line" style={{ background: bg }}>
+      <div ref={box} className="plate" style={{ background: bg }}>
         <CatStage ref={stage} key={`${mode}-${coat}`} coat={coat} color={ink} paper={bg} dark={mode === "dark"} width={w} height={Math.round(54 * CAT_SIZE_PX[size])} behaviours={BEHAVIOURS} auto={auto} slow={slow} reduced={reduced}
           sound={sound} onBehaviour={setNow} onFrameMs={(x) => ms.current.push(x)} />
       </div>
@@ -65,7 +65,7 @@ export function MotionLab() {
       <h3 className="display mb-1 mt-8 text-lg font-semibold">Sounds</h3>
       <p className="mb-3 max-w-2xl text-[13px] text-mute">Your recordings, trimmed and levelled to the same loudness (the originals are kept in <code>assets/cat-sounds</code>). A meow plays when the cat runs and after the swats, never the same one twice running; a purr loops while the cursor stays.</p>
       <div className="flex flex-wrap gap-2 text-[13px]">
-        {CLIPS.map((c) => <figure key={c.file} className="rounded-lg border border-line px-3 py-2"><figcaption className="mb-1 text-mute">{c.name}</figcaption><audio controls preload="none" src={`/sounds/cat/${c.file}.mp3`} className="h-8" /></figure>)}
+        {CLIPS.map((c) => <figure key={c.file} className="plate px-3 py-2"><figcaption className="mb-1 text-mute">{c.name}</figcaption><audio controls preload="none" src={`/sounds/cat/${c.file}.mp3`} className="h-8" /></figure>)}
       </div>
     </section>
   );

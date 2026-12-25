@@ -46,7 +46,7 @@ export function PromptOverrides({ ai, save }: { ai: AiSettings; save: (p: Partia
 
   const count = Object.keys(ai.prompts).length;
   return (
-    <div className="overflow-hidden rounded-xl border border-line">
+    <div className="plate overflow-hidden">
       <div className="flex flex-wrap items-center gap-3 border-b border-line bg-panel2 px-4 py-3">
         <div className="min-w-0 flex-1">
           <div className="text-[13px] font-semibold">Prompt templates</div>
@@ -71,13 +71,13 @@ export function PromptOverrides({ ai, save }: { ai: AiSettings; save: (p: Partia
                 <button onClick={() => setOpen(isOpen ? null : t.id)} aria-expanded={isOpen} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-text/[0.03]">
                   <span className="min-w-0 flex-1 text-[13px]">{t.label} <span className="ml-1 font-mono text-[11px] text-faint">{t.id}</span></span>
                   <span className="font-mono text-[11px] text-faint">default v{t.version}</span>
-                  {o && <span className="rounded-full border border-warn/40 px-2 text-[10.5px] text-warn">override v{o.version}</span>}
+                  {o && <span className="badge px-2 text-[10.5px] text-warn">override v{o.version}</span>}
                 </button>
                 {isOpen && (
                   <div className="space-y-2.5 px-4 pb-4">
                     {t.vars.length > 0 && <p className="text-[11.5px] text-faint">Placeholders: {t.vars.map((v) => <code key={v} className="mr-1.5 rounded bg-panel2 px-1">{`{{${v}}}`}</code>)}</p>}
                     <textarea value={text} onChange={(e) => setDraft((d) => ({ ...d, [t.id]: e.target.value }))} rows={Math.min(14, Math.max(4, text.split("\n").length + 1))} spellCheck={false}
-                      className={cn("w-full resize-y rounded-lg border bg-bg p-3 font-mono text-[12px] leading-relaxed outline-none focus:border-accent/60", o ? "border-warn/40" : "border-line")} aria-label={`Prompt for ${t.label}`} />
+                      className={cn("field w-full resize-y p-3 font-mono text-[12px] leading-relaxed", o ? "border-warn/40" : "border-line")} aria-label={`Prompt for ${t.label}`} />
                     {(chk.unknown.length > 0 || chk.missing.length > 0) && (
                       <p className="text-[12px] text-warn">{chk.unknown.length > 0 && `Unknown placeholders (left as typed): ${chk.unknown.join(", ")}. `}{chk.missing.length > 0 && `Not used: ${chk.missing.join(", ")}; that information will not reach the model.`}</p>
                     )}
@@ -90,7 +90,7 @@ export function PromptOverrides({ ai, save }: { ai: AiSettings; save: (p: Partia
                       <details className="text-[12px] text-mute">
                         <summary className="flex cursor-pointer items-center gap-1.5"><History size={12} />Earlier versions ({hist.length})</summary>
                         <ul className="mt-2 space-y-2">{hist.map((h) => (
-                          <li key={`${h.version}-${h.at}`} className="rounded-lg border border-line p-2">
+                          <li key={`${h.version}-${h.at}`} className="plate p-2">
                             <div className="mb-1 flex items-center justify-between"><span className="font-mono text-[11px]">v{h.version} · {new Date(h.at).toLocaleString()}</span><button className="text-accent hover:underline" onClick={() => setDraft((d) => ({ ...d, [t.id]: h.text }))}>Load into editor</button></div>
                             <pre className="max-h-24 overflow-auto whitespace-pre-wrap font-mono text-[11px] text-faint">{h.text}</pre>
                           </li>

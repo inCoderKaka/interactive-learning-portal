@@ -40,7 +40,7 @@ export default function FeedbackPage() {
       <PageHead eyebrow="Help us improve" title="Feedback"
         sub="Bugs, content problems and ideas you've sent, and what happened to them. Ratings of AI answers live in the chat panel, not here."
         right={<Button variant="primary" onClick={() => openFeedback()}><MessageSquarePlus size={16} />New report</Button>} />
-      {queued > 0 && <div className="mb-4 rounded-xl border border-warn/30 bg-warn/10 px-4 py-2 text-[13px] text-warn">{queued} report{queued === 1 ? "" : "s"} saved on this device will be sent when the connection is back.</div>}
+      {queued > 0 && <div className="notice is-warn mb-4 px-4 py-2 text-[13px] text-warn">{queued} report{queued === 1 ? "" : "s"} saved on this device will be sent when the connection is back.</div>}
       {!cloudEnabled || !user ? (
         <Empty title={cloudEnabled ? "Sign in to follow your reports" : "Local mode"}>
           You can send feedback without signing in. {cloudEnabled && <>To see your reports and their status here, <Link href="/login" className="text-accent hover:underline">sign in</Link>.</>}
@@ -72,7 +72,7 @@ function MyRow({ r }: { r: FeedbackRow }) {
         <StatusPill s={r.status} />
       </button>
       {open && <Body r={r} />}
-      {r.resolution && <div className="ml-7 mt-3 rounded-lg border border-line bg-bg/50 px-3 py-2 text-[13px]"><span className="text-faint">Reply: </span>{r.resolution}</div>}
+      {r.resolution && <div className="well ml-7 mt-3 px-3 py-2 text-[13px]"><span className="text-faint">Reply: </span>{r.resolution}</div>}
     </div>
   );
 }
@@ -108,19 +108,19 @@ function Triage({ rows, reload }: { rows: FeedbackRow[]; reload: () => void }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
-        <select value={filter} onChange={(e) => setFilter(e.target.value as Filter)} className="h-9 rounded-lg border border-line bg-panel px-2">
+        <select value={filter} onChange={(e) => setFilter(e.target.value as Filter)} className="field h-9 px-2">
           <option value="open">Open ({rows.filter((r) => statusOf(r.status).open).length})</option>
           <option value="closed">Closed</option>
           <option value="all">All ({rows.length})</option>
           {STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label} ({counts[s.id]})</option>)}
         </select>
-        <select value={kind} onChange={(e) => setKind(e.target.value)} className="h-9 rounded-lg border border-line bg-panel px-2">
+        <select value={kind} onChange={(e) => setKind(e.target.value)} className="field h-9 px-2">
           <option value="">Any type</option>{KINDS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
         </select>
-        <select value={comp} onChange={(e) => setComp(e.target.value)} className="h-9 rounded-lg border border-line bg-panel px-2">
+        <select value={comp} onChange={(e) => setComp(e.target.value)} className="field h-9 px-2">
           <option value="">Any part</option>{COMPONENTS.map((c) => <option key={c}>{c}</option>)}
         </select>
-        <label className="flex h-9 min-w-[180px] flex-1 items-center gap-2 rounded-lg border border-line bg-panel px-2">
+        <label className="field flex h-9 min-w-[180px] flex-1 items-center gap-2 px-2">
           <Search size={14} className="text-faint" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="w-full bg-transparent outline-none" />
         </label>
         <Button size="sm" onClick={reload}>Refresh</Button>
@@ -150,7 +150,7 @@ function TriagePanel({ r, onSaved }: { r: FeedbackRow; onSaved: () => void }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => { void feedbackEvents(r.id).then(setEvents); }, [r.id, r.status]);
-  const field = "w-full rounded-lg border border-line bg-bg px-2 py-1.5 outline-none focus:border-accent/60";
+  const field = "field w-full px-2.5 py-1.5";
   const save = async () => {
     setBusy(true); setErr(null);
     const clean: TriagePatch = { ...p, resolution: p.resolution?.trim() || null, admin_note: p.admin_note?.trim() || null, fixed_in: p.fixed_in?.trim() || null, duplicate_of: p.duplicate_of?.trim() || null };
@@ -161,7 +161,7 @@ function TriagePanel({ r, onSaved }: { r: FeedbackRow; onSaved: () => void }) {
   return (
     <div className="ml-7 mt-3 space-y-4">
       <Body r={r} />
-      <div className="grid gap-x-6 gap-y-1 rounded-lg border border-line bg-bg/40 p-3 text-[12px] text-faint sm:grid-cols-2">
+      <div className="well grid gap-x-6 gap-y-1 p-3 text-[12px] text-faint sm:grid-cols-2">
         <div>Reporter: {r.reporter_name ?? "—"} {r.reporter_email && <>· {r.reporter_email}</>} {r.contact_ok ? "· OK to contact" : "· no contact"}</div>
         <div>Build: {r.app_build ?? "—"} · Viewport: {r.viewport ?? "—"}</div>
         <div className="truncate sm:col-span-2" title={r.user_agent ?? ""}>Browser: {r.user_agent ?? "—"}</div>

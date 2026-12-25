@@ -6,7 +6,7 @@ import { AtSign, Check, Copy, Eye, GitBranch, KeyRound, Link2, Loader2, Lock, Po
 import { useDocs, useVersions } from "@/lib/career/docs";
 import { applyBaseChanges, baseChanges, countItems, diffContent, type PortfolioContent, type SectionDiff } from "@/lib/portfolio/model";
 import { asP, createLink, deleteLink, deleteVersion, handleTaken, isLive, labelVersion, makeVariant, portfoliosOf, pVersionsOf, restoreVersion, setLinkHandle, setLinkPassword, setLinksOff, shareUrl, updateLink, type PDoc, type PVersion, type ShareLink } from "@/lib/portfolio/store";
-import { toast } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 import { Button, cn } from "@/components/ui";
 import { closeDrawer, openDrawer } from "@/components/career/Drawer";
 import { PortfolioView } from "./View";
@@ -38,7 +38,7 @@ function Compare({ v, current }: { v: PVersion; current: PortfolioContent }) {
           <ul className="grid flex-1 gap-1">{diff.map((d) => <li key={d.id + d.status}><button onClick={() => pick(d)} className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[13px] hover:bg-panel2"><span className="h-2 w-2 rounded-full" style={{ background: STATUS_COLOR[d.status] }} /><span className="flex-1">{d.title}</span><span className="text-[11.5px] text-faint">{d.status === "added" ? "added since" : d.status === "removed" ? "removed since" : "changed since"}</span></button></li>)}</ul>
         </div>
       ) : <p className="text-[13px] text-ok">Identical to what you are editing.</p>}
-      <div className="overflow-y-auto rounded-xl border border-line" style={{ zoom: 0.6, height: `${420 / 0.6}px` }}><PortfolioView content={v.content} embedded motion={false} /></div>
+      <div className="plate overflow-y-auto" style={{ zoom: 0.6, height: `${420 / 0.6}px` }}><PortfolioView content={v.content} embedded motion={false} /></div>
     </div>
   );
 }
@@ -58,7 +58,7 @@ export function VersionsPanel({ docId, onRestore }: { docId: string; onRestore: 
         {vs.map((v) => {
           const pub = doc.activeVersion ? v.id === doc.activeVersion : v === vs[0];
           return (
-            <li key={v.id} className={cn("rounded-xl border px-3 py-2", pub ? "border-accent/50" : "border-line")}>
+            <li key={v.id} className={cn("plate px-3 py-2", pub ? "is-on" : "")}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="num text-[13px] font-semibold">v{v.n}</span>
                 <input aria-label={`Name version ${v.n}`} placeholder={CAUSE[v.cause] ?? v.cause} value={name[v.id] ?? v.label ?? ""} onChange={(e) => setName({ ...name, [v.id]: e.target.value })} onBlur={() => name[v.id] !== undefined && labelVersion(v, name[v.id])}
@@ -71,7 +71,7 @@ export function VersionsPanel({ docId, onRestore }: { docId: string; onRestore: 
                 <span className="ml-auto flex gap-1">
                   <button onClick={() => setOpen(open === v.id ? null : v.id)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-panel2 hover:text-text"><Eye size={12} />{open === v.id ? "Close" : "View and compare"}</button>
                   {!pub && <button onClick={() => { const d = restoreVersion(doc, v); onRestore(d.draft); }} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-panel2 hover:text-text"><RotateCcw size={12} />Restore</button>}
-                  {!pub && !v.frozen && <SureButton icon={<Trash2 size={12} />} sure={`Delete v${v.n} for good?`} onClick={() => void deleteVersion(doc, v)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-panel2 hover:text-bad">Delete</SureButton>}
+                  {!pub && !v.frozen && <SureButton icon={<Trash2 size={12} />} sure={{ title: `Delete v${v.n}?`, body: "It can’t be brought back.", yes: "Delete", danger: true }} onClick={() => void deleteVersion(doc, v)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-panel2 hover:text-bad">Delete</SureButton>}
                 </span>
               </div>
               {open === v.id && current && <div className="mt-2"><Compare v={v} current={current} /></div>}
@@ -111,13 +111,13 @@ function HandleRow({ l, reload }: { l: ShareLink; reload: () => void }) {
     try { await setLinkHandle(l.id, v); setEdit(null); reload(); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
   };
   if (edit === null) {
-    if (!l.handle) return <button onClick={() => { setEdit(""); setErr(null); }} className="inline-flex w-fit items-center gap-1 rounded-md border border-line px-2 py-0.5 text-[12px] text-mute hover:text-text"><AtSign size={12} />Add a custom address</button>;
+    if (!l.handle) return <button onClick={() => { setEdit(""); setErr(null); }} className="chip inline-flex w-fit items-center gap-1 px-2 py-0.5 text-[12px] text-mute hover:text-text"><AtSign size={12} />Add a custom address</button>;
     return (
       <div className="flex items-center gap-1.5">
         <code className="min-w-0 flex-1 truncate rounded-md bg-panel2 px-2 py-1 text-[12px] text-mute" title="Custom address">{handleUrl(l.handle)}</code>
         <CopyButton text={handleUrl(l.handle)} />
         <button onClick={() => { setEdit(l.handle ?? ""); setErr(null); }} className="rounded-md px-1.5 py-0.5 text-[12px] text-mute hover:text-text">Change</button>
-        <SureButton sure="Stop this address?" onClick={() => void save(null)} className="rounded-md px-1.5 py-0.5 text-[12px] text-mute hover:text-bad">Remove</SureButton>
+        <SureButton sure={{ title: "Stop this address?", body: "Anyone who opens it sees that nothing is there.", yes: "Stop it", danger: true }} onClick={() => void save(null)} className="rounded-md px-1.5 py-0.5 text-[12px] text-mute hover:text-bad">Remove</SureButton>
       </div>
     );
   }
@@ -127,7 +127,7 @@ function HandleRow({ l, reload }: { l: ShareLink; reload: () => void }) {
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (ok) void save(h); }} className="grid gap-1">
       <div className="flex items-center gap-1.5">
-        <label className="flex min-w-0 flex-1 items-center rounded-md border border-line bg-panel2 px-2 py-0.5 text-[12.5px] focus-within:border-accent">
+        <label className="field flex min-w-0 flex-1 items-center px-2 py-0.5 text-[12.5px]">
           <span className="shrink-0 text-faint">{handleUrl("").replace(/^https?:\/\//, "")}</span>
           <input autoFocus aria-label="Custom address" value={edit} maxLength={40} onChange={(e) => setEdit(e.target.value)} spellCheck={false} autoCapitalize="none" style={{ outline: "none" }} className="min-w-0 flex-1 bg-transparent" />
         </label>
@@ -146,7 +146,7 @@ function LinkRow({ l, doc, others, reload }: { l: ShareLink; doc: PDoc; others: 
   const run = async (f: () => Promise<unknown>) => { setBusy(true); try { await f(); reload(); } catch (e) { toast(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
   const live = isLive(l, doc);
   return (
-    <li className="grid gap-2 rounded-xl border border-line p-3">
+    <li className="plate grid gap-2 p-3">
       <div className="flex items-center gap-2">
         <span className={cn("h-2 w-2 shrink-0 rounded-full", live ? "bg-ok" : "bg-faint")} title={live ? "Live" : "Not live"} />
         <input aria-label="Link label" defaultValue={l.label ?? ""} placeholder="Label (e.g. Sent to Razorpay)" onBlur={(e) => e.target.value !== (l.label ?? "") && run(() => updateLink(l.id, { label: e.target.value || null }))} className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-faint" />
@@ -158,17 +158,17 @@ function LinkRow({ l, doc, others, reload }: { l: ShareLink; doc: PDoc; others: 
       </div>
       <HandleRow l={l} reload={reload} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-mute">
-        <select aria-label="Visibility" value={l.visibility} onChange={(e) => run(() => updateLink(l.id, { visibility: e.target.value as ShareLink["visibility"] }))} className="rounded-md border border-line bg-panel2 px-1.5 py-0.5"><option value="unlisted">Unlisted (hidden from search engines)</option><option value="public">Public (search engines may list it)</option></select>
-        <label className="inline-flex items-center gap-1">Expires <input type="date" aria-label="Expiry date" value={isoDate(l.expires_at)} onChange={(e) => run(() => updateLink(l.id, { expires_at: e.target.value ? new Date(`${e.target.value}T23:59:59`).toISOString() : null }))} className="rounded-md border border-line bg-panel2 px-1.5 py-0.5" /></label>
-        {others.length > 1 && <label className="inline-flex items-center gap-1">Shows <select aria-label="Portfolio this link shows" value={l.document_id} onChange={(e) => run(() => updateLink(l.id, { document_id: e.target.value }))} className="max-w-40 rounded-md border border-line bg-panel2 px-1.5 py-0.5">{others.map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}</select></label>}
+        <select aria-label="Visibility" value={l.visibility} onChange={(e) => run(() => updateLink(l.id, { visibility: e.target.value as ShareLink["visibility"] }))} className="field px-1.5 py-0.5"><option value="unlisted">Unlisted (hidden from search engines)</option><option value="public">Public (search engines may list it)</option></select>
+        <label className="inline-flex items-center gap-1">Expires <input type="date" aria-label="Expiry date" value={isoDate(l.expires_at)} onChange={(e) => run(() => updateLink(l.id, { expires_at: e.target.value ? new Date(`${e.target.value}T23:59:59`).toISOString() : null }))} className="field px-1.5 py-0.5" /></label>
+        {others.length > 1 && <label className="inline-flex items-center gap-1">Shows <select aria-label="Portfolio this link shows" value={l.document_id} onChange={(e) => run(() => updateLink(l.id, { document_id: e.target.value }))} className="field max-w-40 px-1.5 py-0.5">{others.map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}</select></label>}
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
-        {pw === null ? <button onClick={() => setPw("")} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-mute hover:text-text"><KeyRound size={12} />{l.has_password ? "Change password" : "Add a password"}</button>
-          : <span className="inline-flex items-center gap-1"><input type="password" autoFocus aria-label="New password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password (empty removes it)" className="w-44 rounded-md border border-line bg-panel2 px-2 py-0.5" /><Button size="sm" disabled={busy} onClick={() => run(async () => { await setLinkPassword(l.id, pw); setPw(null); })}>Set</Button><button onClick={() => setPw(null)} className="text-faint"><X size={12} /></button></span>}
+        {pw === null ? <button onClick={() => setPw("")} className="chip inline-flex items-center gap-1 px-2 py-0.5 text-mute hover:text-text"><KeyRound size={12} />{l.has_password ? "Change password" : "Add a password"}</button>
+          : <span className="inline-flex items-center gap-1"><input type="password" autoFocus aria-label="New password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password (empty removes it)" className="field w-44 px-2 py-0.5" /><Button size="sm" disabled={busy} onClick={() => run(async () => { await setLinkPassword(l.id, pw); setPw(null); })}>Set</Button><button onClick={() => setPw(null)} className="text-faint"><X size={12} /></button></span>}
         {l.has_password && <span className="inline-flex items-center gap-1 text-faint"><Lock size={11} />password set</span>}
-        <button onClick={() => run(() => updateLink(l.id, { disabled: !l.disabled }))} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-mute hover:text-text"><Power size={12} />{l.disabled ? "Turn on" : "Turn off"}</button>
-        <SureButton icon={<RefreshCw size={12} />} sure="The old one stops working. Change it?" onClick={() => run(() => updateLink(l.id, { newToken: true }))} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-mute hover:text-text">New address</SureButton>
-        <SureButton icon={<Trash2 size={12} />} sure="Everyone with it loses access. Delete?" onClick={() => run(() => deleteLink(l.id))} className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-mute hover:text-bad">Delete</SureButton>
+        <button onClick={() => run(() => updateLink(l.id, { disabled: !l.disabled }))} className="chip inline-flex items-center gap-1 px-2 py-0.5 text-mute hover:text-text"><Power size={12} />{l.disabled ? "Turn on" : "Turn off"}</button>
+        <SureButton icon={<RefreshCw size={12} />} sure={{ title: "Give this link a new address?", body: "The old one stops working at once.", yes: "Change it", danger: true }} onClick={() => run(() => updateLink(l.id, { newToken: true }))} className="chip inline-flex items-center gap-1 px-2 py-0.5 text-mute hover:text-text">New address</SureButton>
+        <SureButton icon={<Trash2 size={12} />} sure={{ title: "Delete this link?", body: "Everyone who has it loses access.", yes: "Delete", danger: true }} onClick={() => run(() => deleteLink(l.id))} className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-mute hover:text-bad">Delete</SureButton>
         {busy && <Loader2 size={13} className="animate-spin text-faint" />}
       </div>
     </li>
@@ -191,21 +191,21 @@ export function SharePanel({ docId, dirty }: { docId: string; dirty: boolean }) 
   const create = async () => { setBusy(true); try { await createLink(docId, { label, visibility: vis, password: pw || undefined }); setLabel(""); setPw(""); reload(); } catch (e) { toast(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
   return (
     <div className="grid gap-4">
-      {dirty && <p className="rounded-lg border border-warn/30 bg-warn/5 px-3 py-2 text-[12.5px] text-warn">You have unsaved changes. Links show the last saved version until you press Save.</p>}
-      {empty && <p className="rounded-lg border border-warn/30 bg-warn/5 px-3 py-2 text-[12.5px] text-warn">This portfolio is empty: visitors will see a “still being written” page.</p>}
+      {dirty && <p className="notice is-warn px-3 py-2 text-[12.5px] text-warn">You have unsaved changes. Links show the last saved version until you press Save.</p>}
+      {empty && <p className="notice is-warn px-3 py-2 text-[12.5px] text-warn">This portfolio is empty: visitors will see a “still being written” page.</p>}
       {err && <p className="text-[12.5px] text-bad">{err}</p>}
-      <div className="grid gap-2 rounded-xl border border-line p-3">
+      <div className="plate grid gap-2 p-3">
         <div className="text-[13px] font-semibold">New link</div>
-        <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label, e.g. “Razorpay application”" className="rounded-lg border border-line bg-panel2 px-2.5 py-1.5 text-[13px]" />
+        <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label, e.g. “Razorpay application”" className="field px-2.5 py-1.5 text-[13px]" />
         <div className="flex flex-wrap gap-2">
-          <select aria-label="New link visibility" value={vis} onChange={(e) => setVis(e.target.value as ShareLink["visibility"])} className="rounded-lg border border-line bg-panel2 px-2 py-1.5 text-[13px]"><option value="unlisted">Unlisted</option><option value="public">Public</option></select>
-          <input type="password" aria-label="Optional password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password (optional)" className="min-w-0 flex-1 rounded-lg border border-line bg-panel2 px-2.5 py-1.5 text-[13px]" />
+          <select aria-label="New link visibility" value={vis} onChange={(e) => setVis(e.target.value as ShareLink["visibility"])} className="field px-2 py-1.5 text-[13px]"><option value="unlisted">Unlisted</option><option value="public">Public</option></select>
+          <input type="password" aria-label="Optional password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password (optional)" className="field min-w-0 flex-1 px-2.5 py-1.5 text-[13px]" />
           <Button variant="primary" disabled={busy} onClick={create}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Link2 size={14} />}Create link</Button>
         </div>
       </div>
       {links === null ? <p className="text-[13px] text-faint">Loading links…</p> : mine.length ? <ul className="grid gap-2">{mine.map((l) => <LinkRow key={l.id} l={l} doc={doc} others={others} reload={reload} />)}</ul> : <p className="text-[13px] text-faint">No links yet.</p>}
       <label className="flex items-start gap-2.5 rounded-xl border border-line p-3 text-[13px]">
-        <input type="checkbox" checked={!!doc.linksOff} onChange={(e) => setLinksOff(doc, e.target.checked)} className="mt-1 accent-[var(--color-bad)]" />
+        <input type="checkbox" checked={!!doc.linksOff} onChange={(e) => setLinksOff(doc, e.target.checked)} className="mt-1" />
         <span><span className="font-semibold">Switch off every link to this portfolio</span><span className="block text-[12px] text-mute">A kill switch: all links stop working at once, and come back when you untick it.</span></span>
       </label>
     </div>
@@ -224,10 +224,10 @@ export function VariantsPanel({ docId, onCreated }: { docId: string; onCreated: 
   return (
     <div className="grid gap-4">
       <p className="text-[12.5px] text-mute">A variant is a copy of this portfolio, adjusted for one purpose (“Backend”, “ML infra”, “For Razorpay”). It remembers where it came from, so when you change the original you can bring those changes in, section by section.</p>
-      {base && <div className="grid gap-2 rounded-xl border border-line p-3">
+      {base && <div className="plate grid gap-2 p-3">
         <div className="text-[13px] font-semibold">New variant of “{base.title}”</div>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Name, e.g. Backend" className="rounded-lg border border-line bg-panel2 px-2.5 py-1.5 text-[13px]" />
-        <input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="For (optional), e.g. Razorpay · Backend SDE 2" className="rounded-lg border border-line bg-panel2 px-2.5 py-1.5 text-[13px]" />
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Name, e.g. Backend" className="field px-2.5 py-1.5 text-[13px]" />
+        <input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="For (optional), e.g. Razorpay · Backend SDE 2" className="field px-2.5 py-1.5 text-[13px]" />
         <div><Button variant="primary" disabled={!title.trim()} onClick={() => { const v = makeVariant(base, title.trim(), target.trim() || undefined); closeDrawer(); onCreated(v.id); }}><GitBranch size={14} />Make variant</Button></div>
       </div>}
       {variants.length > 0 && <div><div className="eyebrow mb-1.5">Variants</div><ul className="grid gap-1">{variants.map((v) => <li key={v.id}><a href={`/career/portfolio/${v.id}`} className="text-[13px] hover:text-accent">{v.title}{v.target && <span className="text-faint"> · {v.target}</span>}</a></li>)}</ul></div>}
@@ -260,16 +260,16 @@ export function BaseUpdatesPanel({ docId, onApply }: { docId: string; onApply: (
       <p className="text-[12.5px] text-mute">“{r.base?.title}” changed since this variant was made (now v{r.now.n}). Sections you haven&apos;t touched here are ticked. Where you edited the same section, pick which one to keep.</p>
       <ul className="grid gap-1.5">
         {r.changes.map((c) => (
-          <li key={c.id} className="rounded-xl border border-line px-3 py-2 text-[13px]">
+          <li key={c.id} className="plate px-3 py-2 text-[13px]">
             {c.conflict ? (
               <div className="grid gap-1.5">
                 <div className="font-medium">{c.title} <span className="text-[11.5px] text-warn">edited in both</span></div>
                 <div className="flex gap-2">
-                  {([[false, "Keep mine"], [true, c.status === "removed" ? "Remove it (as in the base)" : "Use the base's"]] as const).map(([v, t]) => <button key={t} onClick={() => setTake({ ...take, [c.id]: v })} className={cn("rounded-md border px-2 py-1 text-[12px]", (take[c.id] ?? false) === v ? "border-accent/60 bg-accent/10" : "border-line text-mute")}>{t}</button>)}
+                  {([[false, "Keep mine"], [true, c.status === "removed" ? "Remove it (as in the base)" : "Use the base's"]] as const).map(([v, t]) => <button key={t} onClick={() => setTake({ ...take, [c.id]: v })} className={cn("chip px-2 py-1 text-[12px]", (take[c.id] ?? false) === v ? "is-on" : "text-mute")}>{t}</button>)}
                 </div>
               </div>
             ) : (
-              <label className="flex items-center gap-2"><input type="checkbox" checked={take[c.id] ?? true} onChange={(e) => setTake({ ...take, [c.id]: e.target.checked })} className="accent-[var(--color-accent)]" /><span className="flex-1">{c.title}</span><span className="text-[11.5px] text-faint">{c.status} in the base</span></label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={take[c.id] ?? true} onChange={(e) => setTake({ ...take, [c.id]: e.target.checked })} /><span className="flex-1">{c.title}</span><span className="text-[11.5px] text-faint">{c.status} in the base</span></label>
             )}
           </li>
         ))}

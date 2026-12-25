@@ -12,7 +12,6 @@ import { watchTargetMigration } from "@/lib/career/apply/migrate";
 import { PageHead } from "@/components/ui";
 import { useLandscape } from "@/lib/landscape/store";
 import { CareerDrawer } from "./Drawer";
-import { UndoToast } from "./UndoToast";
 import { useRuleRunner } from "@/lib/career/apply/actions";
 
 const TABS: { id: CareerTab; href: string; label: string }[] = [
@@ -36,7 +35,7 @@ export function CareerShell({ children }: { children: ReactNode }) {
   useEffect(() => { init(); initDocs(); return watchTargetMigration(); }, [init]);
   useRuleRunner();
   // the portfolio editor takes the whole width, and settings and the journey bring their own opening
-  if (/^\/career\/(portfolio\/.|settings$|journey$)/.test(path)) return <>{children}<CareerDrawer /><UndoToast /></>;
+  if (/^\/career\/(portfolio\/.|settings$|journey$)/.test(path)) return <>{children}<CareerDrawer /></>;
   const tabs = TABS.filter((t) => careerConfig().visibleTabs.includes(t.id));
   const active = tabs.find((t) => (t.href === "/career" ? path === "/career" : path.startsWith(t.href)))?.id;
   return (
@@ -44,7 +43,6 @@ export function CareerShell({ children }: { children: ReactNode }) {
       <PageHead tall={path.startsWith("/career/applications") && !own ? 64 : 44} title={own?.title ?? HEAD[active ?? "details"][0]} sub={own ? own.sub : HEAD[active ?? "details"][1]} />
       {children}
       <CareerDrawer />
-      <UndoToast />
     </div>
   );
 }

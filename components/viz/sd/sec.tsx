@@ -77,14 +77,14 @@ export function JwtLab() {
           <input type="range" min={1000} max={1045} value={now} onChange={(e) => { const v = +e.target.value; setNow(v % 100 >= 60 ? v - (v % 100) + 59 : v); }} className="w-full" />
         </label>
         {out && (
-          <div className="rounded-xl border border-line bg-bg p-3">
+          <div className="well p-3">
             <div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">The token (header . payload . signature)</div>
             <div className="break-all font-mono text-[11.5px] leading-relaxed">
               {out.token.map((p, i) => <span key={i}><span style={{ color: colors[i] }}>{p || "(empty)"}</span>{i < 2 && <span className="text-faint">.</span>}</span>)}
             </div>
             <div className="mt-2 grid gap-1.5 text-[12px] sm:grid-cols-2">
-              <div className="rounded-lg border border-line px-2 py-1.5"><span className="text-faint">Anyone can decode the payload: </span><span className="font-mono">{JSON.stringify({ sub, role, exp: hhmm(ISSUED.exp) })}</span></div>
-              <div className="rounded-lg border border-line px-2 py-1.5"><span className="text-faint">Signature the server expects: </span><span className="font-mono" style={{ color: colors[2] }}>{out.expected.slice(0, 22)}…</span></div>
+              <div className="plate px-2 py-1.5"><span className="text-faint">Anyone can decode the payload: </span><span className="font-mono">{JSON.stringify({ sub, role, exp: hhmm(ISSUED.exp) })}</span></div>
+              <div className="plate px-2 py-1.5"><span className="text-faint">Signature the server expects: </span><span className="font-mono" style={{ color: colors[2] }}>{out.expected.slice(0, 22)}…</span></div>
             </div>
           </div>
         )}
@@ -96,7 +96,7 @@ export function JwtLab() {
             </div>
           ))}
         </div>
-        <div className={cn("rounded-xl border px-3 py-2 text-[13.5px]", verdict.ok && sig === "none" ? "border-bad/50 bg-bad/10" : verdict.ok ? "border-ok/40 bg-ok/5" : "border-bad/40 bg-bad/5")}>{verdict.why}</div>
+        <div className={cn("notice px-3 py-2 text-[13.5px]", verdict.ok && sig === "none" ? "is-bad" : verdict.ok ? "is-ok" : "is-bad")}>{verdict.why}</div>
       </div>
     </Frame>
   );
@@ -168,7 +168,7 @@ export function Zanzibar() {
           <Chips label="Who" value={user} options={[["user:alice", "Alice"], ["user:bob", "Bob"], ["user:carol", "Carol"], ["user:dan", "Dan"], ["user:eve", "Eve"]]} onChange={setUser} />
           <Chips label="Wants to" value={rel} options={[["viewer", "view"], ["editor", "edit"]]} onChange={setRel} />
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-code p-2">
+        <div className="well overflow-x-auto bg-code p-2">
           <svg viewBox="0 0 600 330" style={{ width: "100%", minWidth: 520 }} role="img" aria-label="Relation tuples drawn as a graph">
             {TUPLES.map((t) => {
               const a = NODES[t.user.split("#")[0]], b = NODES[t.obj];
@@ -196,7 +196,7 @@ export function Zanzibar() {
             <div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Stored tuples (click to remove or restore)</div>
             <div className="space-y-1">
               {TUPLES.map((t) => (
-                <button key={t.id} onClick={() => toggle(t.id)} className={cn("block w-full rounded-lg border px-2 py-1 text-left font-mono text-[11.5px] transition", off.has(t.id) ? "border-line text-faint line-through" : onPath.has(t.id) ? "border-accent/50 text-accent" : "border-line text-mute hover:text-text")}>{t.obj}#{t.rel}@{t.user}</button>
+                <button key={t.id} onClick={() => toggle(t.id)} className={cn("tile block w-full px-2 py-1 text-left font-mono text-[11.5px]", off.has(t.id) ? "text-faint line-through" : onPath.has(t.id) ? "is-on text-accent" : "text-mute hover:text-text")}>{t.obj}#{t.rel}@{t.user}</button>
               ))}
             </div>
           </div>
@@ -253,7 +253,7 @@ export function TenantQueue() {
           <Chips label="Scheduling" value={mode} options={[["fifo", "Shared FIFO"], ["fair", "Fair queueing"], ["cap", "Cap A at 2 workers"]]} onChange={setMode} />
           <SimControls sim={sim} stepLabel="+1 s" stepN={10} />
         </div>
-        <div className="rounded-xl border border-line bg-bg p-3">
+        <div className="well p-3">
           <div className="mb-1.5 text-[10.5px] uppercase tracking-wider text-faint">Workers</div>
           <div className="flex gap-1.5">{s.workers.map((w, i) => <motion.div key={i} className="flex h-9 flex-1 items-center justify-center rounded-lg text-[11px] font-semibold" animate={{ backgroundColor: w ? TCOL[w.tenant] : "var(--color-track)", color: w ? "var(--color-code)" : "var(--color-faint)" }}>{w ? ["A", "B", "C"][w.tenant] : "idle"}</motion.div>)}</div>
           <div className="mb-1 mt-3 text-[10.5px] uppercase tracking-wider text-faint">Waiting jobs, in queue order (first 80)</div>
@@ -341,13 +341,13 @@ export function DefenceLayers() {
       <div className="space-y-3">
         <Chips label="Attack" value={atk} options={[["udp", "Network flood (1.2 Tbit/s)"], ["http", "HTTP flood from a botnet"], ["stuff", "Credential stuffing"]]} onChange={setAtk} />
         <div className="flex flex-wrap gap-1.5">{LAYERS.map(([k, name, what]) => <Btn key={k} on={on.has(k)} onClick={() => tog(k)} title={what}>{on.has(k) ? "✓ " : ""}{name}</Btn>)}</div>
-        <div className="space-y-2 rounded-xl border border-line bg-bg p-3">
+        <div className="well space-y-2 p-3">
           {r.stages.map((s, i) => (
             <div key={i}>
               <div className="flex justify-between gap-2 text-[12px]"><span className="font-semibold">{s.layer}</span><span className="num text-faint">attack {fmt(s.attack)} · real {fmt(s.legit)} {r.unit}</span></div>
               <div className="mt-1 space-y-0.5">
-                <div className="h-1.5 overflow-hidden rounded-full bg-track"><motion.div className="h-full rounded-full bg-bad/80" animate={{ width: w(s.attack) }} /></div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-track"><motion.div className="h-full rounded-full bg-ok/80" animate={{ width: w(s.legit) }} /></div>
+                <div className="bar h-1.5"><motion.div className="h-full rounded-full bg-bad/80" animate={{ width: w(s.attack) }} /></div>
+                <div className="bar h-1.5"><motion.div className="h-full rounded-full bg-ok/80" animate={{ width: w(s.legit) }} /></div>
               </div>
               <div className="mt-0.5 text-[11.5px] text-mute">{s.note}</div>
             </div>

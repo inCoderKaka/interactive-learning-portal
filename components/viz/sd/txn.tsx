@@ -10,7 +10,7 @@ export function IsolationLab() {
   const [a, setA] = useState<keyof typeof ISOLATION>("lost");
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-panel2/50 px-3 py-2">
+      <div className="plate flex flex-wrap items-center gap-2 px-3 py-2">
         <span className="text-[12px] text-faint">Anomaly</span>
         <Chips value={a} options={[["lost", "Lost update"], ["dirty", "Dirty read"], ["skew", "Write skew"]]} onChange={setA} />
       </div>
@@ -142,7 +142,7 @@ export function Raft() {
           <span className="num text-[12px] text-faint">t = {(s.t / 1000).toFixed(2)} s</span>
         </div>
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_260px]">
-          <div className="rounded-xl border border-line bg-code">
+          <div className="well bg-code">
             <svg viewBox="0 0 420 345" className="w-full" role="img" aria-label="Raft cluster">
               {s.split && <line x1={60} y1={250} x2={360} y2={70} stroke="var(--color-bad)" strokeDasharray="6 6" strokeOpacity={0.6} />}
               {s.msgs.map((m) => {
@@ -165,7 +165,7 @@ export function Raft() {
               })}
             </svg>
           </div>
-          <div className="space-y-1 rounded-xl border border-line bg-bg p-2.5">
+          <div className="well space-y-1 p-2.5">
             <div className="text-[10.5px] uppercase tracking-wider text-faint">What just happened</div>
             {s.events.map((e, i) => <div key={i} className={cn("text-[12px] leading-snug", i ? "text-mute" : "text-text")}>{e}</div>)}
           </div>

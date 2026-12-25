@@ -54,18 +54,18 @@ export default function Roadmap() {
             <p className="!mt-3 text-[13px] text-mute">About <span className="num font-semibold text-text">{Math.round(weekHours(settings) * 10) / 10} h</span> a week</p>
             <div>
               <div className="mb-1.5 text-[13px] text-mute">Study days per week</div>
-              <div className="grid grid-cols-4 gap-1.5">{[4, 5, 6, 7].map((n) => <button key={n} onClick={() => setSettings({ daysPerWeek: n })} className={cn("num rounded-lg border py-1.5 text-[13px] font-semibold", settings.daysPerWeek === n ? "border-accent/60 bg-accent/10 text-accent" : "border-line text-mute hover:text-text")}>{n}</button>)}</div>
+              <div className="grid grid-cols-4 gap-1.5">{[4, 5, 6, 7].map((n) => <button key={n} onClick={() => setSettings({ daysPerWeek: n })} className={cn("chip num py-1.5 text-[13px] font-semibold", settings.daysPerWeek === n ? "is-on text-accent" : "text-mute hover:text-text")}>{n}</button>)}</div>
             </div>
             <label className="block">
               <div className="mb-1.5 text-[13px] text-mute">Start date</div>
-              <input type="date" value={settings.startDate} onChange={(e) => e.target.value && setSettings({ startDate: e.target.value })} className="h-10 w-full rounded-xl border border-line bg-bg px-3 text-sm outline-none focus:border-accent/60" />
+              <input type="date" value={settings.startDate} onChange={(e) => e.target.value && setSettings({ startDate: e.target.value })} className="field h-10 w-full px-3 text-sm" />
             </label>
             <div>
               <div className="mb-1.5 text-[13px] text-mute">Tracks</div>
               <div className="flex flex-wrap gap-1.5">
                 {AREAS.map((a) => {
                   const on = settings.areas[a.id];
-                  return <button key={a.id} aria-pressed={on} onClick={() => setSettings({ areas: { ...settings.areas, [a.id]: !on } as Record<Area, boolean> })} className={cn("rounded-full border px-3 py-1 text-[12.5px] font-medium transition", on ? "" : "border-line text-faint")} style={on ? { color: a.color, borderColor: `color-mix(in srgb, ${a.color} 45%, transparent)`, background: `color-mix(in srgb, ${a.color} 10%, transparent)` } : undefined}>{a.short}</button>;
+                  return <button key={a.id} aria-pressed={on} onClick={() => setSettings({ areas: { ...settings.areas, [a.id]: !on } as Record<Area, boolean> })} className={cn("chip px-3 py-1 text-[12.5px] font-medium", on ? "" : "text-faint")} style={on ? { color: a.color, borderColor: `color-mix(in srgb, ${a.color} 45%, transparent)`, background: `color-mix(in srgb, ${a.color} 10%, transparent)` } : undefined}>{a.short}</button>;
                 })}
               </div>
             </div>
@@ -78,7 +78,7 @@ export default function Roadmap() {
               {fmtMin(plan.totalMin)} of material left; {fmtMin(plan.capacityMin)} available before {new Date(plan.endDate + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}. One fifth of each day is kept free for spaced reviews.{settings.areas.craft && " Craft (behavioural rounds, negotiation) waits for the last part of the plan."}{waiting > 0 && ` ${waiting} unfinished from earlier ${waiting === 1 ? "is" : "are"} first in line today.`}
             </p>
             {!fits && (
-              <p className="mt-3 flex gap-2 rounded-xl border border-warn/30 bg-warn/5 p-3 text-[13px] leading-relaxed"><AlertTriangle size={15} className="mt-0.5 shrink-0 text-warn" />
+              <p className="notice is-warn mt-3 flex gap-2 p-3 text-[13px] leading-relaxed"><AlertTriangle size={15} className="mt-0.5 shrink-0 text-warn" />
                 <span>{plan.overflow.length} lower-priority items do not fit. Must-know items are scheduled first, so nothing essential is dropped. To fit everything:</span></p>
             )}
             {!fits && <div className="mt-3"><PlanChanges /></div>}
@@ -97,7 +97,7 @@ export default function Roadmap() {
                   <span className={cn("display grid h-11 w-11 shrink-0 place-items-center rounded-xl text-lg font-semibold num", hasToday ? "bg-fill text-onfill" : "bg-panel2 text-mute")}>{w}</span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">Week {w}</span>{hasToday && <Pill color="var(--color-accent)">this week</Pill>}{w === plan.weeks && <Pill color="var(--color-craft)"><Flag size={11} />final</Pill>}</div>
-                    <div className="mt-1.5 flex h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-track">{mix.map(({ a, m }) => <div key={a.id} style={{ width: `${(m / totalM) * 100}%`, background: a.color }} />)}</div>
+                    <div className="bar mt-1.5 flex h-1.5 w-full max-w-xs">{mix.map(({ a, m }) => <div key={a.id} style={{ width: `${(m / totalM) * 100}%`, background: a.color }} />)}</div>
                   </div>
                   <span className="num text-[13px] text-mute">{its.length} items · {fmtMin(its.reduce((x, i) => x + i.est, 0))}{done ? ` · ${done} done` : ""}</span>
                   <ChevronDown size={18} className={cn("shrink-0 text-faint transition", isOpen && "rotate-180")} />
@@ -112,7 +112,7 @@ export default function Roadmap() {
                           {d.items.map((it) => {
                             const dn = progress[it.id]?.status === "done";
                             const ml = it.kind === "mock" && !dn ? mockLabels.get(it.id) : undefined, left = dn ? undefined : plan.since[it.id];
-                            return <Link key={it.id} href={ml?.href ?? it.href} title={ml?.reason ?? (left ? `Left from ${leftFrom(left)}` : undefined)} className={cn("flex max-w-full items-center gap-1.5 rounded-lg border border-line bg-panel2 px-2.5 py-1 text-[12.5px] transition hover:border-line2", dn && "opacity-55", left && "border-accent/50")}>
+                            return <Link key={it.id} href={ml?.href ?? it.href} title={ml?.reason ?? (left ? `Left from ${leftFrom(left)}` : undefined)} className={cn("chip flex max-w-full items-center gap-1.5 px-2.5 py-1 text-[12.5px]", dn && "opacity-55", left && "is-on")}>
                               {dn ? <Check size={12} className="text-ok" /> : <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: areaOf(it.area).color }} />}<span className="truncate">{ml?.title ?? it.title}</span>{left && <span className="shrink-0 text-[11.5px] text-accent">from {leftFrom(left)}</span>}</Link>;
                           })}
                           {!d.rest && !d.items.length && <span className="text-[13px] text-faint">Buffer: reviews and catch-up</span>}
@@ -128,7 +128,7 @@ export default function Roadmap() {
           {plan.overflow.length > 0 && (
             <details className="card p-5">
               <summary className="cursor-pointer text-sm font-semibold">Stretch list: {plan.overflow.length} items beyond the current timeline</summary>
-              <div className="mt-3 flex flex-wrap gap-1.5">{plan.overflow.map((it) => <Link key={it.id} href={it.href} className="rounded-lg border border-line px-2.5 py-1 text-[12.5px] text-mute hover:text-text">{it.title}</Link>)}</div>
+              <div className="mt-3 flex flex-wrap gap-1.5">{plan.overflow.map((it) => <Link key={it.id} href={it.href} className="chip px-2.5 py-1 text-[12.5px] text-mute hover:text-text">{it.title}</Link>)}</div>
             </details>
           )}
         </div>

@@ -13,7 +13,7 @@ export function NoteImage({ media, alt, className, onRemove }: { media: string; 
   const [zoom, setZoom] = useState(false);
   return (
     <>
-      <div className={cn("group relative overflow-hidden rounded-xl border border-line bg-bg", className)}>
+      <div className={cn("well group relative overflow-hidden", className)}>
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={url} alt={alt ?? "Note image"} onClick={() => setZoom(true)} className="block max-h-72 w-full cursor-zoom-in object-contain" />

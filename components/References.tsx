@@ -18,7 +18,7 @@ const KIND: Record<Ref["kind"], { label: string; icon: LucideIcon }> = {
 export function VideoEmbed({ r, autoplay = false, compact = false }: { r: Ref; autoplay?: boolean; compact?: boolean }) {
   const [play, setPlay] = useState(autoplay);
   return (
-    <div className="relative aspect-video overflow-hidden rounded-2xl border border-line bg-black">
+    <div className="plate relative aspect-video overflow-hidden bg-black">
       {play ? (
         <iframe className="absolute inset-0 h-full w-full" src={`https://www.youtube-nocookie.com/embed/${r.yt}?autoplay=1&rel=0`} title={r.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
       ) : (
@@ -26,7 +26,7 @@ export function VideoEmbed({ r, autoplay = false, compact = false }: { r: Ref; a
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`https://i.ytimg.com/vi/${r.yt}/hqdefault.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-90" />
           <span className="absolute inset-0 bg-gradient-to-t from-code via-code/30 to-transparent" />
-          <span className={cn("absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-fill text-onfill shadow-[0_0_40px_-6px_var(--color-fill)] transition group-hover:scale-110", compact ? "h-11 w-11" : "h-14 w-14")}><Play size={compact ? 18 : 22} className="translate-x-0.5" fill="currentColor" /></span>
+          <span className={cn("absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full btn-main transition group-hover:scale-110", compact ? "h-11 w-11" : "h-14 w-14")}><Play size={compact ? 18 : 22} className="translate-x-0.5" fill="currentColor" /></span>
           <span className="absolute inset-x-0 bottom-0 p-4">
             <span className={cn("block font-semibold leading-snug text-text", compact ? "text-[13.5px]" : "text-[15px]")}>{r.title}</span>
             <span className="mt-0.5 block text-[12px] text-mute">{r.by} · plays here</span>
@@ -48,7 +48,7 @@ function VideoGallery({ videos }: { videos: Ref[] }) {
         <div className="flex snap-x gap-2 overflow-x-auto pb-1" role="tablist" aria-label="More videos">
           {videos.map((v, i) => (
             <button key={v.yt} role="tab" aria-selected={i === cur} onClick={() => { setCur(i); setPicked(true); }} title={`${v.title} · ${v.by}`}
-              className={cn("group relative w-40 shrink-0 snap-start overflow-hidden rounded-xl border text-left transition", i === cur ? "border-accent/70 shadow-[0_0_20px_-8px_var(--color-accent)]" : "border-line opacity-75 hover:opacity-100")}>
+              className={cn("tile group relative w-40 shrink-0 snap-start overflow-hidden text-left", i === cur ? "is-on" : "opacity-75 hover:opacity-100")}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`https://i.ytimg.com/vi/${v.yt}/mqdefault.jpg`} alt="" loading="lazy" className="aspect-video w-full object-cover transition duration-300 group-hover:scale-105" />
               <span className="absolute inset-0 bg-gradient-to-t from-code via-code/40 to-transparent" />
@@ -65,7 +65,7 @@ function VideoGallery({ videos }: { videos: Ref[] }) {
 export function RefLink({ r, className }: { r: Ref; className?: string }) {
   const k = KIND[r.kind], Icon = k.icon;
   return (
-    <a href={r.url} target="_blank" rel="noopener noreferrer" className={cn("group flex items-center gap-3 rounded-xl border border-line bg-panel2 px-3.5 py-2.5 transition hover:border-line2", className)}>
+    <a href={r.url} target="_blank" rel="noopener noreferrer" className={cn("chip group flex items-center gap-3 px-3.5 py-2.5", className)}>
       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line text-mute transition group-hover:text-accent"><Icon size={15} /></span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13.5px] font-medium leading-snug">{r.title}</span>

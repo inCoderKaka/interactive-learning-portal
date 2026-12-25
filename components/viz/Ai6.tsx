@@ -65,7 +65,7 @@ function ContrastiveBatch() {
         <Button size="sm" onClick={() => { setRun(false); setSt({ q: init.q, d: init.d, step: 0 }); }}><RotateCcw size={14} />Reset</Button>
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-[220px_1fr]">
-        <svg viewBox="0 0 220 220" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Embedding circle">
+        <svg viewBox="0 0 220 220" className="well w-full" role="img" aria-label="Embedding circle">
           <circle cx={110} cy={110} r={90} fill="none" stroke={GRID} />
           {st.q.map((a, i) => { const [x, y] = P(a, 90), [dx, dy] = P(st.d[i], 78); return <g key={i}><line x1={110} y1={110} x2={x} y2={y} stroke={AI} strokeWidth={2} /><line x1={110} y1={110} x2={dx} y2={dy} stroke={LIME} strokeWidth={1.5} strokeDasharray="3 2" /><text x={x} y={y} className="text-[8.5px]" fill={AI}>{i + 1}</text></g>; })}
         </svg>
@@ -120,7 +120,7 @@ function MatrixFactorisation() {
           <thead><tr><th />{MOVIES.map((m) => <th key={m} className="font-normal text-faint">{m}</th>)}</tr></thead>
           <tbody>{USERS.map((u, ui) => <tr key={u}><td className="pr-1 text-right text-faint">{u}</td>{MOVIES.map((_, mi) => { const known = R0[ui][mi], v = known ?? pred(ui, mi); return <td key={mi} className={cn("num h-8 rounded font-mono", known !== null && "ring-1 ring-white/60")} style={{ background: heat((v - 1) / 4) }}>{v.toFixed(1)}</td>; })}</tr>)}</tbody>
         </table>
-        <svg viewBox="0 0 220 200" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Latent space">
+        <svg viewBox="0 0 220 200" className="well w-full" role="img" aria-label="Latent space">
           <line x1={110} x2={110} y1={0} y2={200} stroke={GRID} /><line x1={0} x2={220} y1={100} y2={100} stroke={GRID} />
           {st.Q.map((q, i) => <g key={i}><circle cx={110 + q[0] * 60} cy={100 - q[1] * 60} r={5} fill={i < 3 ? RED : BLUE} /><text x={110 + q[0] * 60 + (q[0] > 0.55 ? -8 : 8)} y={103 - q[1] * 60 + spread[i]} textAnchor={q[0] > 0.55 ? "end" : "start"} className="fill-mute text-[9.5px]">{MOVIES[i]}</text></g>)}
         </svg>
@@ -194,7 +194,7 @@ function MultitaskScore() {
         <Slider label="Weight on pShare" value={ws} min={0} max={80} onChange={setWs} />
         <Slider label="Penalty on pHide" value={wh} min={0} max={80} onChange={setWh} />
       </div>
-      <ol className="mt-3 space-y-1.5">{order.map((x, i) => <motion.li layout key={x.t} className="grid grid-cols-[24px_1fr_repeat(5,64px)_70px] items-center gap-1 rounded-xl border border-line px-3 py-1.5 text-[12px]"><span className="text-faint">{i + 1}</span><span>{x.t}</span><span className="num font-mono text-mute">{pct(x.c)}</span><span className="num font-mono text-mute">{x.w}m</span><span className="num font-mono text-mute">{pct(x.l)}</span><span className="num font-mono text-mute">{pct(x.s, 1)}</span><span className="num font-mono text-mute">{pct(x.h)}</span><span className="num text-right font-mono" style={{ color: AI }}>{score(x).toFixed(2)}</span></motion.li>)}</ol>
+      <ol className="mt-3 space-y-1.5">{order.map((x, i) => <motion.li layout key={x.t} className="plate grid grid-cols-[24px_1fr_repeat(5,64px)_70px] items-center gap-1 px-3 py-1.5 text-[12px]"><span className="text-faint">{i + 1}</span><span>{x.t}</span><span className="num font-mono text-mute">{pct(x.c)}</span><span className="num font-mono text-mute">{x.w}m</span><span className="num font-mono text-mute">{pct(x.l)}</span><span className="num font-mono text-mute">{pct(x.s, 1)}</span><span className="num font-mono text-mute">{pct(x.h)}</span><span className="num text-right font-mono" style={{ color: AI }}>{score(x).toFixed(2)}</span></motion.li>)}</ol>
       <p className="mt-1 text-[11.5px] text-faint">Columns: pClick, expected watch minutes, pLike, pShare, pHide, final score.</p>
     </Frame>
   );
@@ -236,7 +236,7 @@ function ExploreExploit() {
   return (
     <Frame title="Exploration vs exploitation: bandits" about="Three strategies pick among five items with hidden click rates for 3,000 impressions. Regret is the clicks lost versus always showing the best item. Lower is better." drive={drive}>
       <div className="flex flex-wrap items-end gap-3"><div className="min-w-[200px] flex-1"><Slider label="ε (exploration rate)" value={eps} min={0.01} max={0.5} step={0.01} onChange={setEps} fmt={(v) => v.toFixed(2)} /></div><Button size="sm" onClick={() => setSeed((s) => s + 1)}><RotateCcw size={14} />New run</Button></div>
-      <svg viewBox="0 0 600 180" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Cumulative regret">
+      <svg viewBox="0 0 600 180" className="well mt-3 w-full" role="img" aria-label="Cumulative regret">
         {(Object.keys(runs) as (keyof typeof runs)[]).map((k) => <path key={k} d={runs[k].regret.map((v, i) => `${i ? "L" : "M"}${10 + (i / runs[k].regret.length) * 580},${170 - (v / max) * 160}`).join("")} fill="none" stroke={cols[k]} strokeWidth={2} />)}
       </svg>
       <div className="mt-2 grid grid-cols-3 gap-2">{(Object.keys(runs) as (keyof typeof runs)[]).map((k) => <Stat key={k} k={k === "egreedy" ? `ε-greedy (${eps.toFixed(2)})` : k === "thompson" ? "Thompson sampling" : "Greedy"} v={`${runs[k].reg.toFixed(0)} clicks`} tone={cols[k]} sub={`best arm shown ${pct(runs[k].pulls[3] / 3000)}`} />)}</div>
@@ -341,7 +341,7 @@ function TransformerFlow() {
         <Slider label="Vocabulary V" value={V} min={8000} max={256000} step={8000} onChange={setV} fmt={(v) => fmtBig(v)} />
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-[1.2fr_1fr]">
-        <ol className="space-y-1">{FLOW.map((f, i) => <li key={i} onClick={() => setStep(i)} className={cn("cursor-pointer rounded-lg border px-3 py-1.5 text-[12.5px]", i === step ? "border-ai/60 bg-ai/10" : i < step ? "border-line text-mute" : "border-line text-faint")}><span className="font-medium">{f.k}</span>{i === step && <div className="mt-0.5 text-mute">{f.d}</div>}</li>)}</ol>
+        <ol className="space-y-1">{FLOW.map((f, i) => <li key={i} onClick={() => setStep(i)} className={cn("plate cursor-pointer px-3 py-1.5 text-[12.5px]", i === step ? "is-on [--tone:var(--color-ai)]" : i < step ? "text-mute" : "text-faint")}><span className="font-medium">{f.k}</span>{i === step && <div className="mt-0.5 text-mute">{f.d}</div>}</li>)}</ol>
         <div className="space-y-2">
           <div className="flex gap-2"><Button size="sm" onClick={() => setStep((s) => Math.max(0, s - 1))}><StepBack size={14} />Back</Button><Button size="sm" onClick={() => setStep((s) => Math.min(FLOW.length - 1, s + 1))}><StepForward size={14} />Next</Button></div>
           <Stat k="Attention per layer (4d²)" v={fmtBig(attn)} tone={AI} />
@@ -376,7 +376,7 @@ function Rope() {
         <Slider label="Frequency pair i" value={fi} min={0} max={7} onChange={setFi} fmt={(v) => `${v} (θ=${(Math.pow(10000, (-2 * v) / 16) * 0.6).toFixed(3)})`} />
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-[220px_1fr]">
-        <svg viewBox="0 0 220 220" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Rotated vectors">
+        <svg viewBox="0 0 220 220" className="well w-full" role="img" aria-label="Rotated vectors">
           <circle cx={110} cy={110} r={80} fill="none" stroke={GRID} />
           <line x1={110} y1={110} x2={P(q)[0]} y2={P(q)[1]} stroke={AI} opacity={0.3} strokeDasharray="3 3" /><line x1={110} y1={110} x2={P(k)[0]} y2={P(k)[1]} stroke={LIME} opacity={0.3} strokeDasharray="3 3" />
           <motion.line x1={110} y1={110} animate={{ x2: P(qr)[0], y2: P(qr)[1] }} stroke={AI} strokeWidth={3} />
@@ -445,7 +445,7 @@ function GqaHeads() {
         <Slider label="Context per user" value={Math.log2(ctx)} min={10} max={17} onChange={(v) => setCtx(2 ** v)} fmt={() => fmtBig(ctx)} />
         <Slider label="Concurrent users" value={users} min={1} max={128} onChange={setUsers} />
       </div>
-      <svg viewBox="0 0 600 110" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Head grouping">
+      <svg viewBox="0 0 600 110" className="well mt-3 w-full" role="img" aria-label="Head grouping">
         {Array.from({ length: hq }, (_, i) => { const x = 10 + (i + 0.5) * (580 / hq), g = Math.floor(i / (hq / hkv)), kx = 10 + (g + 0.5) * (580 / hkv); return <g key={i}><line x1={x} y1={26} x2={kx} y2={84} stroke={AI} opacity={0.35} /><rect x={x - Math.min(7, 270 / hq)} y={12} width={Math.min(14, 540 / hq)} height={14} rx={3} fill={AI} /></g>; })}
         {Array.from({ length: hkv }, (_, g) => { const kx = 10 + (g + 0.5) * (580 / hkv); return <rect key={g} x={kx - Math.min(9, 270 / hkv)} y={84} width={Math.min(18, 540 / hkv)} height={16} rx={3} fill={LIME} />; })}
       </svg>
@@ -485,7 +485,7 @@ function MoeRouter() {
         <div className="min-w-[180px] flex-1"><Slider label="Capacity factor" value={cap} min={0.75} max={2} step={0.05} onChange={setCap} fmt={(v) => v.toFixed(2)} /></div>
         <Button size="sm" onClick={() => setSeed((s) => s + 1)}><RotateCcw size={14} />New batch</Button>
       </div>
-      <svg viewBox="0 0 600 170" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Expert load">
+      <svg viewBox="0 0 600 170" className="well mt-3 w-full" role="img" aria-label="Expert load">
         <line x1={10} x2={590} y1={150 - (res.capacity / max) * 140} y2={150 - (res.capacity / max) * 140} stroke="var(--color-text)" strokeDasharray="5 4" opacity={0.5} />
         {res.load.map((l, e) => { const x = 20 + e * 72; const hOk = (Math.min(l, res.capacity) / max) * 140, hOver = (Math.max(0, l - res.capacity) / max) * 140; return <g key={e}><motion.rect x={x} width={50} animate={{ y: 150 - hOk, height: hOk }} fill={AI} /><motion.rect x={x} width={50} animate={{ y: 150 - hOk - hOver, height: hOver }} fill="var(--color-bad)" /><text x={x + 25} y={164} textAnchor="middle" className="fill-faint text-[10px]">E{e + 1}: {l}</text></g>; })}
       </svg>
@@ -513,7 +513,7 @@ function DataPipeline() {
       <div className="mt-2 space-y-1.5">
         {rows.map((s, i) => <div key={s.k} className="grid grid-cols-[1fr_140px_80px] items-center gap-3 text-[12.5px]"><div><div>{s.k}</div><motion.div className="mt-1 h-2 rounded" style={{ background: AI }} animate={{ width: `${(s.left / raw) * 100}%` }} /></div><Slider label="keep" value={keeps[i]} min={0.05} max={1} step={0.05} onChange={(v) => setKeeps((ks) => ks.map((x, j) => (j === i ? v : x)))} fmt={(v) => pct(v)} /><span className="num text-right font-mono">{s.left.toFixed(1)}T</span></div>)}
       </div>
-      <div className="mt-3 grid gap-1.5 sm:grid-cols-2">{DOCS.map((d) => <div key={d.t} className={cn("rounded-lg border px-3 py-1.5 text-[12px]", d.out < 0 ? "border-ok/40 text-text" : "border-line text-mute")}>{d.t} <span className="text-faint">→ {d.out < 0 ? "kept" : `removed at “${STAGES0[d.out].k}”`}</span></div>)}</div>
+      <div className="mt-3 grid gap-1.5 sm:grid-cols-2">{DOCS.map((d) => <div key={d.t} className={cn("plate px-3 py-1.5 text-[12px]", d.out < 0 ? "is-ok text-text" : "text-mute")}>{d.t} <span className="text-faint">→ {d.out < 0 ? "kept" : `removed at “${STAGES0[d.out].k}”`}</span></div>)}</div>
       <div className="mt-3 grid grid-cols-2 gap-2"><Stat k="Tokens left" v={`${cur.toFixed(1)}T`} tone={LIME} /><Stat k="Survival rate" v={pct(cur / raw, 1)} tone={AI} /></div>
     </Frame>
   );
@@ -543,7 +543,7 @@ function Parallelism() {
         <Slider label="Micro-batches per step" value={m} min={1} max={64} onChange={setM} />
         <Chips label="ZeRO-1 (shard optimiser over DP)" value={zero ? 1 : 0} onChange={(v) => setZero(!!v)} options={[{ id: 0, label: "off" }, { id: 1, label: "on" }]} />
       </div>
-      <svg viewBox="0 0 600 120" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Pipeline timeline">
+      <svg viewBox="0 0 600 120" className="well mt-3 w-full" role="img" aria-label="Pipeline timeline">
         {Array.from({ length: Math.min(pp, 8) }, (_, s) => Array.from({ length: Math.min(m, 24) }, (_, j) => { const w = 560 / (Math.min(m, 24) + Math.min(pp, 8) - 1) / 2; return <g key={`${s}-${j}`}><rect x={20 + (s + j) * w} y={8 + s * 13} width={w - 1} height={11} fill={AI} opacity={0.75} /><rect x={20 + (Math.min(m, 24) + Math.min(pp, 8) - 1) * w + (Math.min(pp, 8) - 1 - s + j) * w} y={8 + s * 13} width={w - 1} height={11} fill={LIME} opacity={0.6} /></g>; }))}
       </svg>
       <p className="text-[11px] text-faint">Rows are pipeline stages; purple = forward passes of micro-batches, lime = backward. Empty corners are the bubble (first 8 stages / 24 micro-batches drawn).</p>
@@ -586,7 +586,7 @@ function TrainingMemory() {
         <Chips label="Checkpointing" value={ckpt ? 1 : 0} onChange={(v) => setCkpt(!!v)} options={[{ id: 0, label: "off" }, { id: 1, label: "on" }]} />
       </div>
       <div className="mt-2 grid gap-x-4 sm:grid-cols-2"><Slider label="Sequence length" value={Math.log2(seq)} min={9} max={15} onChange={(v) => setSeq(2 ** v)} fmt={() => `${seq}`} /><Slider label="Micro-batch" value={mb} min={1} max={16} onChange={setMb} /></div>
-      <div className="mt-3 flex h-10 w-full overflow-hidden rounded-xl border border-line bg-bg">{parts.map((p) => <motion.div key={p.k} animate={{ width: `${(p.v / 1e9 / scale) * 100}%` }} style={{ background: p.c }} title={`${p.k}: ${(p.v / 1e9).toFixed(1)} GB`} />)}</div>
+      <div className="well mt-3 flex h-10 w-full overflow-hidden">{parts.map((p) => <motion.div key={p.k} animate={{ width: `${(p.v / 1e9 / scale) * 100}%` }} style={{ background: p.c }} title={`${p.k}: ${(p.v / 1e9).toFixed(1)} GB`} />)}</div>
       <div className="relative h-4 text-[10px] text-faint">{[24, 80].map((g) => g < scale && <span key={g} className="absolute -translate-x-1/2" style={{ left: `${(g / scale) * 100}%` }}>│ {g} GB</span>)}</div>
       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-6">{parts.map((p) => <Stat key={p.k} k={p.k} v={`${(p.v / 1e9).toFixed(1)} GB`} tone={p.c} />)}<Stat k="Total" v={`${total.toFixed(0)} GB`} tone={total > 80 ? "var(--color-bad)" : LIME} sub={total > 80 ? "needs sharding / more GPUs" : "fits an 80 GB GPU"} /></div>
     </Frame>
@@ -610,7 +610,7 @@ function ChatTemplate() {
         <Chips label="Loss on" value={mask ? 1 : 0} onChange={(v) => setMask(!!v)} options={[{ id: 1, label: "assistant only" }, { id: 0, label: "everything" }]} />
         <Chips label="User input" value={attack ? 1 : 0} onChange={(v) => setAttack(!!v)} options={[{ id: 0, label: "normal" }, { id: 1, label: "contains marker text" }]} />
       </div>
-      <div className="mt-3 rounded-xl border border-line bg-bg p-3 font-mono text-[12.5px] leading-7">
+      <div className="well mt-3 p-3 font-mono text-[12.5px] leading-7">
         {turns.map((t, i) => <div key={i}><span className="rounded px-1.5 py-0.5 text-[11px]" style={{ background: "color-mix(in srgb, var(--color-ai) 30%, transparent)" }}>&lt;start_of_turn&gt;</span> <span className="text-faint">{t.role}</span>{" "}<span className={cn((!mask || t.role === "assistant") && "underline decoration-accent decoration-2 underline-offset-4")}>{t.text}</span> <span className="rounded px-1.5 py-0.5 text-[11px]" style={{ background: "color-mix(in srgb, var(--color-ai) 30%, transparent)" }}>&lt;end_of_turn&gt;</span></div>)}
       </div>
       <p className={cn("mt-2 text-[13px]", attack ? "text-warn" : "text-mute")}>{attack ? "Safe tokenizers encode the user's typed “<end_of_turn>” as plain characters, never as the real special token, so the fake system turn is just text inside the user message." : mask ? "Prompt tokens have labels set to the ignore index: the model learns to respond, not to write user messages." : "Training on everything also teaches the model to imitate users and system prompts, wasting capacity."}</p>
@@ -636,7 +636,7 @@ function DpoMargin() {
         <Slider label="Rejected: log π − log π_ref" value={dl} min={-30} max={30} onChange={setDl} />
         <Slider label="β" value={beta} min={0.02} max={0.5} step={0.01} onChange={setBeta} fmt={(v) => v.toFixed(2)} />
       </div>
-      <svg viewBox="0 0 600 170" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="DPO loss curve">
+      <svg viewBox="0 0 600 170" className="well mt-3 w-full" role="img" aria-label="DPO loss curve">
         <line x1={X(0)} x2={X(0)} y1={6} y2={160} stroke={GRID} />
         <path d={Array.from({ length: 121 }, (_, i) => -3 + i / 20).map((v, i) => `${i ? "L" : "M"}${X(v)},${Y(-Math.log(sig(v)))}`).join("")} fill="none" stroke={AI} strokeWidth={2} />
         <motion.circle animate={{ cx: X(Math.max(-3, Math.min(3, margin))), cy: Y(loss) }} r={6} fill={LIME} />
@@ -672,7 +672,7 @@ function SelfConsistency() {
         <Slider label="P(most common wrong answer)" value={q} min={0} max={1 - p} step={0.05} onChange={setQ} fmt={(v) => pct(v)} />
         <Slider label="Samples k" value={k} min={1} max={39} step={2} onChange={setK} />
       </div>
-      <svg viewBox="0 0 600 160" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Accuracy vs samples">
+      <svg viewBox="0 0 600 160" className="well mt-3 w-full" role="img" aria-label="Accuracy vs samples">
         <line x1={10} x2={590} y1={150 - p * 140} y2={150 - p * 140} stroke={MUTE} strokeDasharray="4 4" />
         <path d={curve.map((c, i) => `${i ? "L" : "M"}${10 + (i / 19) * 580},${150 - c.acc * 140}`).join("")} fill="none" stroke={AI} strokeWidth={2.5} />
         <circle cx={10 + ((k - 1) / 2 / 19) * 580} cy={150 - cur.acc * 140} r={5} fill={LIME} />
@@ -697,7 +697,7 @@ function GrpoGroup() {
   return (
     <Frame title="GRPO: advantages relative to the group" about="Click an answer to toggle it between correct (reward 1) and wrong (0). Each answer's tokens get the advantage shown: (reward − group mean) / group standard deviation." drive={drive}>
       <Slider label="Group size" value={g} min={2} max={16} onChange={setG} />
-      <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-8">{rs.map((r, i) => <button key={i} onClick={() => setRewards((xs) => { const n = Array.from({ length: Math.max(xs.length, g) }, (_, j) => xs[j] ?? 0); n[i] = 1 - n[i]; return n; })} className={cn("rounded-xl border px-2 py-2 text-center text-[12px]", r ? "border-ok/50 bg-ok/10" : "border-bad/40 bg-bad/10")}><div className="text-faint">answer {i + 1}</div><div className="font-semibold">{r ? "correct" : "wrong"}</div><div className="num font-mono" style={{ color: adv[i] > 0 ? LIME : adv[i] < 0 ? RED : MUTE }}>{adv[i] >= 0 ? "+" : ""}{adv[i].toFixed(2)}</div></button>)}</div>
+      <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-8">{rs.map((r, i) => <button key={i} onClick={() => setRewards((xs) => { const n = Array.from({ length: Math.max(xs.length, g) }, (_, j) => xs[j] ?? 0); n[i] = 1 - n[i]; return n; })} className={cn("chip px-2 py-2 text-center text-[12px]", r ? "is-ok" : "is-bad")}><div className="text-faint">answer {i + 1}</div><div className="font-semibold">{r ? "correct" : "wrong"}</div><div className="num font-mono" style={{ color: adv[i] > 0 ? LIME : adv[i] < 0 ? RED : MUTE }}>{adv[i] >= 0 ? "+" : ""}{adv[i].toFixed(2)}</div></button>)}</div>
       <div className="mt-3 grid grid-cols-3 gap-2"><Stat k="Group mean reward" v={mean.toFixed(2)} /><Stat k="Group std" v={std.toFixed(2)} /><Stat k="Learning signal" v={std > 1e-9 ? "yes" : "none (all equal)"} tone={std > 1e-9 ? LIME : "var(--color-bad)"} /></div>
     </Frame>
   );

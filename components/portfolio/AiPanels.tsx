@@ -13,7 +13,7 @@ import { addFacts, diffContent, itemFromFact, type PortfolioContent, type PSecti
 import { Button, cn } from "@/components/ui";
 import { closeDrawer } from "@/components/career/Drawer";
 
-const NEED_KEY = <p className="rounded-lg border border-warn/30 bg-warn/5 px-3 py-2 text-[12.5px] text-warn">This needs an AI key: add one in Settings → AI (your key, your cost).</p>;
+const NEED_KEY = <p className="notice is-warn px-3 py-2 text-[12.5px] text-warn">This needs an AI key: add one in Settings → AI (your key, your cost).</p>;
 
 // ---------------------------------------------------------------- chat edits (P10)
 export function ChatPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioContent) => void }) {
@@ -44,13 +44,13 @@ export function ChatPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioC
       <p className="text-[12px] text-faint">Ask for changes in plain words: “tighten the Razorpay bullets”, “move Projects above Experience”, “split skills into languages and systems”. The AI only edits the section involved, and nothing changes until you accept.</p>
       <div className="grid flex-1 content-start gap-2 overflow-y-auto">
         {turns.map((t, i) => (
-          <div key={i} className={cn("rounded-xl px-3 py-2 text-[13px]", t.role === "user" ? "ml-8 bg-accent/10" : "mr-4 border border-line")}>
+          <div key={i} className={cn("rounded-xl px-3 py-2 text-[13px]", t.role === "user" ? "ml-8 bg-accent/10" : "plate mr-4")}>
             <p>{t.text}</p>
             {t.proposal && (
               <div className="mt-2 grid gap-1.5 border-t border-line pt-2">
                 <ul className="grid gap-0.5 text-[12px] text-mute">{diffContent(c, t.proposal.next).map((d) => <li key={d.id + d.status}>· {d.title}: {d.status}</li>)}</ul>
                 {t.proposal.warnings.map((w) => <p key={w} className="text-[12px] text-warn">{w}</p>)}
-                {t.proposal.deletes.length > 0 && t.state === "open" && <label className="flex items-start gap-2 text-[12px] text-bad"><input type="checkbox" checked={!!ok[i]} onChange={(e) => setOk({ ...ok, [i]: e.target.checked })} className="mt-0.5 accent-[var(--color-bad)]" />Yes, delete {t.proposal.deletes.join(", ")}.</label>}
+                {t.proposal.deletes.length > 0 && t.state === "open" && <label className="flex items-start gap-2 text-[12px] text-bad"><input type="checkbox" checked={!!ok[i]} onChange={(e) => setOk({ ...ok, [i]: e.target.checked })} className="mt-0.5" />Yes, delete {t.proposal.deletes.join(", ")}.</label>}
                 {t.state === "open" ? (
                   <div className="flex flex-wrap gap-1.5">
                     <Button size="sm" variant="primary" disabled={t.proposal.deletes.length > 0 && !ok[i]} onClick={() => { set(t.proposal!.next); setTurns((x) => x.map((y, k) => (k === i ? { ...y, state: "accepted" } : y))); }}><Check size={13} />Accept</Button>
@@ -63,10 +63,10 @@ export function ChatPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioC
           </div>
         ))}
         {busy && <p className="inline-flex items-center gap-2 text-[12.5px] text-mute"><Loader2 size={13} className="animate-spin" />Working… <button onClick={() => abort.current?.abort()} className="text-faint underline">stop</button></p>}
-        {err && <p role="alert" className="text-[12.5px] text-bad">{err}</p>}
+        {err && <p role="alert" className="notice is-bad px-3 py-2 text-[12.5px] text-bad">{err}</p>}
       </div>
       <form className="sticky bottom-0 flex gap-1.5 bg-panel pt-1" onSubmit={(e) => { e.preventDefault(); if (text.trim() && !busy) { void ask(text.trim()); setText(""); } }}>
-        <textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} placeholder="What should change?" aria-label="Ask for a change" className="min-w-0 flex-1 resize-none rounded-lg border border-line bg-bg px-2.5 py-1.5 text-[13px] outline-none focus:border-accent/60" />
+        <textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} placeholder="What should change?" aria-label="Ask for a change" className="field min-w-0 flex-1 resize-none px-2.5 py-1.5 text-[13px]" />
         <Button type="submit" variant="primary" disabled={busy || !text.trim()} aria-label="Send"><Send size={14} /></Button>
       </form>
     </div>
@@ -108,13 +108,13 @@ export function AddSourcePanel({ current, onApply }: { current: PortfolioContent
       <p className="text-[12.5px] text-mute">Add from a resume (PDF or Word) or pasted text. Only things that aren&apos;t already in this portfolio are offered, and nothing existing is changed or removed. What your saved details could add is already under each section, as suggestions.</p>
       <input ref={file} type="file" accept=".pdf,.docx,.txt,.md" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void read({ kind: "resume", file: f }); e.target.value = ""; }} />
       <div className="flex gap-2"><Button disabled={busy} onClick={() => file.current?.click()}><FileUp size={14} />Upload a document</Button></div>
-      <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder="…or paste text (a resume, a LinkedIn About, a project write-up)" className="rounded-lg border border-line bg-panel2 px-2.5 py-1.5 text-[13px]" />
+      <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder="…or paste text (a resume, a LinkedIn About, a project write-up)" className="field px-2.5 py-1.5 text-[13px]" />
       <div><Button disabled={busy || text.trim().length < 20} onClick={() => read({ kind: "paste", text })}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}Read it</Button></div>
-      {err && <p role="alert" className="text-[12.5px] text-bad">{err}</p>}
+      {err && <p role="alert" className="notice is-bad px-3 py-2 text-[12.5px] text-bad">{err}</p>}
       {found && (
         <div className="grid gap-2">
           <p className="text-[12.5px] text-mute">Read {found.method}: {found.facts.length} new item{found.facts.length === 1 ? "" : "s"}{found.known ? `, ${found.known} already here` : ""}.</p>
-          <ul className="grid gap-1">{found.facts.map((f) => { const it = itemFromFact(f)!; return <li key={f.id}><label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={!!pick[f.id]} onChange={(e) => setPick({ ...pick, [f.id]: e.target.checked })} className="accent-[var(--color-accent)]" /><span className="flex-1">{it.title}{it.subtitle && <span className="text-faint"> · {it.subtitle}</span>}</span><span className="text-[11.5px] text-faint">{f.section}</span></label></li>; })}</ul>
+          <ul className="grid gap-1">{found.facts.map((f) => { const it = itemFromFact(f)!; return <li key={f.id}><label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={!!pick[f.id]} onChange={(e) => setPick({ ...pick, [f.id]: e.target.checked })} /><span className="flex-1">{it.title}{it.subtitle && <span className="text-faint"> · {it.subtitle}</span>}</span><span className="text-[11.5px] text-faint">{f.section}</span></label></li>; })}</ul>
           {found.facts.length > 0 && <div><Button variant="primary" onClick={() => { onApply(addFacts(current, found.facts.filter((f) => pick[f.id]).map((f) => ({ ...f, id: `x${Math.random().toString(36).slice(2)}` })))); closeDrawer(); }}><Check size={14} />Add {Object.values(pick).filter(Boolean).length}</Button></div>}
         </div>
       )}
@@ -136,8 +136,8 @@ export function StatsPanel({ current, onApply }: { current: PortfolioContent; on
     <div className="grid gap-3">
       <p className="text-[12.5px] text-mute">Three or four numbers near the top make your work concrete. These come from numbers already in your portfolio{aiReady(settings) ? "; the AI can group them into better ones" : ""}. Pick up to {4 - current.stats.length} more.</p>
       {aiReady(settings) && <div><Button disabled={busy} onClick={async () => { setBusy(true); setErr(null); try { setAi(await suggestStats(settings, current)); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } }}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}Suggest with AI</Button></div>}
-      {err && <p role="alert" className="text-[12.5px] text-bad">{err}</p>}
-      {all.length ? <ul className="grid gap-1">{all.map((x) => <li key={k(x)}><label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={!!pick[k(x)]} onChange={(e) => setPick({ ...pick, [k(x)]: e.target.checked })} className="accent-[var(--color-accent)]" /><b className="num">{x.value}</b><span className="flex-1">{x.label}</span><span className="truncate text-[11.5px] text-faint">{x.from}</span></label></li>)}</ul> : <p className="text-[13px] text-faint">No numbers found in your text yet.</p>}
+      {err && <p role="alert" className="notice is-bad px-3 py-2 text-[12.5px] text-bad">{err}</p>}
+      {all.length ? <ul className="grid gap-1">{all.map((x) => <li key={k(x)}><label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={!!pick[k(x)]} onChange={(e) => setPick({ ...pick, [k(x)]: e.target.checked })} /><b className="num">{x.value}</b><span className="flex-1">{x.label}</span><span className="truncate text-[11.5px] text-faint">{x.from}</span></label></li>)}</ul> : <p className="text-[13px] text-faint">No numbers found in your text yet.</p>}
       <div><Button variant="primary" disabled={!Object.values(pick).some(Boolean)} onClick={() => { const add = all.filter((x) => pick[k(x)]).map(({ value, label }) => ({ value, label })); onApply({ ...current, stats: [...current.stats, ...add].slice(0, 4) }); closeDrawer(); }}><Check size={14} />Add to the top</Button></div>
     </div>
   );
@@ -159,12 +159,12 @@ export function SummaryPanel({ current, onApply }: { current: PortfolioContent; 
     <div className="grid gap-3">
       <p className="text-[12.5px] text-mute">Three takes on your opening, written from what&apos;s already in your portfolio. Pick one, then edit it as you like.</p>
       <div><Button disabled={busy} onClick={async () => { setBusy(true); setErr(null); try { setRes(await suggestSummaries(settings, current)); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } }}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}{res ? "Write three more" : "Write three versions"}</Button></div>
-      {err && <p role="alert" className="text-[12.5px] text-bad">{err}</p>}
+      {err && <p role="alert" className="notice is-bad px-3 py-2 text-[12.5px] text-bad">{err}</p>}
       {res && <>
         <div className="eyebrow">One line</div>
-        <ul className="grid gap-1.5">{res.pitches.map((p) => <li key={p} className="flex items-start gap-2 rounded-lg border border-line px-3 py-2 text-[13px]"><span className="flex-1">{p}</span><Button size="sm" variant="ghost" onClick={() => onApply({ ...current, pitch: p })}>Use</Button></li>)}</ul>
+        <ul className="grid gap-1.5">{res.pitches.map((p) => <li key={p} className="plate flex items-start gap-2 px-3 py-2 text-[13px]"><span className="flex-1">{p}</span><Button size="sm" variant="ghost" onClick={() => onApply({ ...current, pitch: p })}>Use</Button></li>)}</ul>
         <div className="eyebrow">About</div>
-        <ul className="grid gap-1.5">{res.abouts.map((p) => <li key={p} className="flex items-start gap-2 rounded-lg border border-line px-3 py-2 text-[13px]"><span className="flex-1">{p}</span><Button size="sm" variant="ghost" onClick={() => applyAbout(p)}>Use</Button></li>)}</ul>
+        <ul className="grid gap-1.5">{res.abouts.map((p) => <li key={p} className="plate flex items-start gap-2 px-3 py-2 text-[13px]"><span className="flex-1">{p}</span><Button size="sm" variant="ghost" onClick={() => applyAbout(p)}>Use</Button></li>)}</ul>
       </>}
     </div>
   );

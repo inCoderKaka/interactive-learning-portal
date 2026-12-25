@@ -35,12 +35,8 @@ type BtnVariant = "primary" | "ghost" | "soft" | "danger";
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: "sm" | "md" };
 /** Button styling, also for links that should look like buttons. */
 export const btnClass = (variant: BtnVariant = "soft", size: "sm" | "md" = "md", className?: string) => cn(
-  "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition active:scale-[0.97] disabled:opacity-40 whitespace-nowrap",
-  size === "sm" ? "h-8 px-3 text-[13px]" : "h-10 px-4 text-sm",
-  variant === "primary" && "bg-fill text-onfill hover:brightness-110 shadow-[0_0_24px_-6px_var(--color-fill)]",
-  variant === "soft" && "bg-panel2 border border-line hover:border-line2 text-text",
-  variant === "ghost" && "text-mute hover:text-text hover:bg-text/5",
-  variant === "danger" && "bg-bad/10 text-bad border border-bad/30 hover:bg-bad/20",
+  "btn", size === "sm" ? "h-8 px-3.5 text-[13px]" : "h-10 px-[18px] text-sm",
+  variant === "primary" ? "btn-main" : variant === "ghost" ? "btn-ghost" : variant === "danger" ? "btn-bad" : "btn-soft",
   className,
 );
 export function Button({ variant = "soft", size = "md", className, ...p }: BtnProps) {
@@ -50,8 +46,8 @@ export function Button({ variant = "soft", size = "md", className, ...p }: BtnPr
 export function Pill({ children, color, className }: { children: ReactNode; color?: string; className?: string }) {
   return (
     <span
-      className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium", className)}
-      style={color ? { color, borderColor: `color-mix(in srgb, ${color} 35%, transparent)`, background: `color-mix(in srgb, ${color} 10%, transparent)` } : undefined}
+      className={cn("badge inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11.5px] font-medium", className)}
+      style={color ? { color, background: `color-mix(in srgb, ${color} 10%, transparent)` } : undefined}
     >
       {children}
     </span>
@@ -72,7 +68,7 @@ export function Ring({ value, size = 56, stroke = 5, color = "var(--color-accent
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-track)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--rail)" strokeWidth={stroke} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v)} style={{ transition: "stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)" }} />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-xs font-semibold num">{children}</div>
@@ -82,7 +78,7 @@ export function Ring({ value, size = 56, stroke = 5, color = "var(--color-accent
 
 export function Bar({ value, color = "var(--color-accent)", className }: { value: number; color?: string; className?: string }) {
   return (
-    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-track", className)}>
+    <div className={cn("bar h-1.5 w-full", className)}>
       <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${Math.max(0, Math.min(1, value || 0)) * 100}%`, background: color }} />
     </div>
   );
@@ -110,10 +106,10 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: ReactNode }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div className="flex gap-1 overflow-x-auto rounded-xl border border-line bg-panel p-1" role="tablist">
+    <div className="seg flex gap-1 overflow-x-auto p-1 [scrollbar-width:none]" role="tablist">
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
-          className={cn("whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-medium transition", value === t.id ? "bg-panel2 text-text shadow-inner" : "text-mute hover:text-text")}>
+          className="whitespace-nowrap px-3 py-1.5 text-[13px] font-medium">
           {t.label}
         </button>
       ))}

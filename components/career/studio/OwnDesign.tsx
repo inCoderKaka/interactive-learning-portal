@@ -51,7 +51,7 @@ export function SideBySide({ original, content }: { original: Uint8Array | null;
       <div className="flex items-center gap-2 text-[12.5px] text-mute">
         {busy ? <><Loader2 size={13} className="animate-spin" />Building…</> : score !== null && <span>Looks <b className={cn("num", score >= 90 ? "text-ok" : score >= 75 ? "text-warn" : "text-bad")}>{score}%</b> like your PDF (page 1)</span>}
       </div>
-      {err && <p role="alert" className="rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-[12.5px] text-bad">{err}</p>}
+      {err && <p role="alert" className="notice is-bad px-3 py-2 text-[12.5px] text-bad">{err}</p>}
       <div className="grid grid-cols-2 gap-3">
         <figure className="grid gap-1"><figcaption className="text-[11.5px] text-faint">Your PDF</figcaption><div ref={left} className="min-h-40 rounded-lg bg-panel2 p-2" /></figure>
         <figure className="grid gap-1"><figcaption className="text-[11.5px] text-faint">In Ascent</figcaption><div ref={right} className="min-h-40 rounded-lg bg-panel2 p-2" /></figure>
@@ -80,9 +80,9 @@ export function FontsList({ fonts, onChange }: { fonts: DesignFont[]; onChange: 
       }} />
       <ul className="grid gap-1">
         {fonts.map((f) => (
-          <li key={f.key} className="flex flex-wrap items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-[12.5px]">
+          <li key={f.key} className="plate flex flex-wrap items-center gap-2 px-3 py-1.5 text-[12.5px]">
             <span className="font-medium">{f.original}</span><span className="text-faint">→</span><span>{f.family}</span>
-            <span className={cn("rounded-full border px-2 py-px text-[10.5px]", SOURCE[f.source].cls)}>{SOURCE[f.source].label}</span>
+            <span className={cn("badge px-2 py-px text-[10.5px]", SOURCE[f.source].cls)}>{SOURCE[f.source].label}</span>
             {f.note && f.source !== "exact" && <span className="w-full text-[11.5px] text-faint">{f.note}</span>}
             {f.source !== "exact" && f.source !== "user" && (
               <button className="ml-auto inline-flex items-center gap-1 text-[12px] text-accent hover:underline" disabled={!!busy} onClick={() => { setKey(f.key); input.current?.click(); }}>
@@ -104,8 +104,8 @@ function Nudges({ c, set }: { c: ResumeContent; set: (c: ResumeContent) => void 
   const upd = (p: Partial<typeof n>) => set({ ...c, design: { ...c.design!, nudge: { ...n, ...p } } });
   return (
     <div className="grid gap-2 sm:grid-cols-2">
-      <label className="grid gap-1 text-[12px] text-mute">Text size · {Math.round(n.scale * 100)}%<input type="range" min={0.85} max={1.15} step={0.01} value={n.scale} onChange={(e) => upd({ scale: +e.target.value })} className="accent-accent" /></label>
-      <label className="grid gap-1 text-[12px] text-mute">Spacing · {Math.round(n.spacing * 100)}%<input type="range" min={0.8} max={1.25} step={0.01} value={n.spacing} onChange={(e) => upd({ spacing: +e.target.value })} className="accent-accent" /></label>
+      <label className="grid gap-1 text-[12px] text-mute">Text size · {Math.round(n.scale * 100)}%<input type="range" min={0.85} max={1.15} step={0.01} value={n.scale} onChange={(e) => upd({ scale: +e.target.value })} /></label>
+      <label className="grid gap-1 text-[12px] text-mute">Spacing · {Math.round(n.spacing * 100)}%<input type="range" min={0.8} max={1.25} step={0.01} value={n.spacing} onChange={(e) => upd({ spacing: +e.target.value })} /></label>
     </div>
   );
 }
@@ -131,7 +131,7 @@ export function ImportDesign({ doc, onDone, onCancel }: { doc: Doc; onDone: (id:
     return () => { live = false; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (err) return <div className="card grid gap-3 p-5"><p role="alert" className="text-sm text-bad">{err}</p><div><Button onClick={onCancel}>Back</Button></div></div>;
+  if (err) return <div className="card grid gap-3 p-5"><p role="alert" className="notice is-bad px-3 py-2 text-sm text-bad">{err}</p><div><Button onClick={onCancel}>Back</Button></div></div>;
   if (!opt || !base) return <div className="card grid h-60 place-items-center p-5 text-sm text-mute"><span className="inline-flex items-center gap-2"><Loader2 size={15} className="animate-spin" />{step}</span></div>;
   const current = mode === "pinned" ? pinned : mode === "flow" ? flow : base;
   const setFonts = (f: DesignFont[]) => { setPinned((p) => p && { ...p, fonts: f }); setFlow((p) => p && { ...p, fonts: f }); };
@@ -167,7 +167,7 @@ export function ImportDesign({ doc, onDone, onCancel }: { doc: Doc; onDone: (id:
             const ok = m.id === "pinned" ? !!pinned : m.id === "flow" ? !!flow : true;
             return (
               <button key={m.id} role="radio" aria-checked={mode === m.id} disabled={!ok} onClick={() => setMode(m.id)}
-                className={cn("rounded-xl border px-3 py-2.5 text-left transition disabled:opacity-40", mode === m.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-line2")}>
+                className={cn("tile flex flex-col px-3 py-2.5 text-left disabled:opacity-40", mode === m.id ? "is-on" : "")}>
                 <span className="block text-[13.5px] font-medium">{m.name}</span><span className="text-[11.5px] text-mute">{ok ? m.hint : "Not available for this file."}</span>
               </button>
             );
@@ -175,7 +175,7 @@ export function ImportDesign({ doc, onDone, onCancel }: { doc: Doc; onDone: (id:
         </div>
         {mode === "template" && (
           <div className="flex flex-wrap gap-1.5">
-            {TEMPLATES.map((t) => <button key={t.id} onClick={() => setBase({ ...base, template: t.id })} className={cn("rounded-lg border px-3 py-1 text-[12.5px]", base.template === t.id ? "border-accent/50 bg-accent/10" : "border-line text-mute")}>{t.name}</button>)}
+            {TEMPLATES.map((t) => <button key={t.id} onClick={() => setBase({ ...base, template: t.id })} className={cn("chip px-3 py-1 text-[12.5px]", base.template === t.id ? "is-on" : "text-mute")}>{t.name}</button>)}
           </div>
         )}
         {mode === "flow" && flow && (
@@ -194,7 +194,7 @@ export function ImportDesign({ doc, onDone, onCancel }: { doc: Doc; onDone: (id:
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
           <Button variant="primary" disabled={busy || !current} onClick={accept}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}Use this</Button>
           <Button variant="ghost" onClick={onCancel}>Cancel</Button>
-          <label className="ml-auto flex items-center gap-2 text-[12.5px] text-mute"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="accent-accent" />Keep the uploaded file as its own resume too</label>
+          <label className="ml-auto flex items-center gap-2 text-[12.5px] text-mute"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />Keep the uploaded file as its own resume too</label>
         </div>
       </div>
       {current && <SideBySide original={opt.original} content={current} />}
@@ -217,7 +217,7 @@ export function OwnDesignPanel({ doc, content, set }: { doc: Doc; content: Resum
           {MODES.filter((m) => m.id !== "template").map((m) => {
             const ok = m.id === "pinned" ? !!content.pinned : !!content.design;
             return (
-              <button key={m.id} disabled={!ok} onClick={() => pick(m.id)} className={cn("rounded-xl border px-3 py-2 text-left transition disabled:opacity-40", mode === m.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-line2")}>
+              <button key={m.id} disabled={!ok} onClick={() => pick(m.id)} className={cn("tile flex flex-col px-3 py-2 text-left disabled:opacity-40", mode === m.id ? "is-on" : "")}>
                 <span className="block text-[13px] font-medium">{m.name}</span><span className="text-[11.5px] text-mute">{m.hint}</span>
               </button>
             );
@@ -247,7 +247,7 @@ export function PinnedNotice({ content, set }: { content: ResumeContent; set: (c
   const r = useMemo(() => (content.render === "pinned" ? pinnedRuns(content) : null), [content]);
   if (!r || (!r.overflow.length && !r.extra.length)) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-warn/30 bg-warn/10 px-4 py-2.5 text-[13px] text-warn">
+    <div className="notice is-warn flex flex-wrap items-center gap-2 px-4 py-2.5 text-[13px] text-warn">
       <AlertTriangle size={14} />
       <span>{[r.overflow.length && `${r.overflow.length} edited line${r.overflow.length === 1 ? "" : "s"} may not fit ${r.overflow.length === 1 ? "its" : "their"} place (outlined in red)`, r.extra.length && `${r.extra.length} new piece${r.extra.length === 1 ? " has" : "s have"} no place on your pinned page: ${r.extra.slice(0, 2).map((x) => `“${x}”`).join(", ")}`].filter(Boolean).join(". ")}.</span>
       {content.design && <button className="ml-auto underline" onClick={() => set({ ...content, render: "flow" })}>Switch to your design, flowing</button>}

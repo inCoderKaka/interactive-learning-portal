@@ -67,7 +67,7 @@ function Chunking() {
         <Slider label="Chunk size (characters)" value={size} min={100} max={500} step={10} onChange={setSize} />
         <Slider label="Overlap" value={overlap} min={0} max={150} step={10} onChange={setOverlap} hint={strat === "fixed" ? undefined : "Overlap applies to fixed-size chunks here."} />
       </div>
-      <div className="mt-4 whitespace-pre-wrap rounded-xl border border-line bg-bg p-4 text-[13.5px] leading-[1.9]">
+      <div className="well mt-4 whitespace-pre-wrap p-4 text-[13.5px] leading-[1.9]">
         {spans.map((sp, i) => {
           const c = CH_COLORS[(sp.ks[0] ?? 0) % CH_COLORS.length];
           return <span key={i} className={cn("rounded-sm", sp.ans && "underline decoration-accent decoration-2 underline-offset-4")} style={{ background: sp.ks.length > 1 ? `repeating-linear-gradient(45deg, ${c}33, ${c}33 4px, ${CH_COLORS[sp.ks[1] % CH_COLORS.length]}33 4px, ${CH_COLORS[sp.ks[1] % CH_COLORS.length]}33 8px)` : `${c}26`, boxShadow: sp.ks.length ? `inset 0 -1px 0 ${c}66` : undefined }}>{sp.t}</span>;
@@ -134,11 +134,11 @@ function Retrieval() {
   const col = (title: string, r: { s: number; i: number }[], fmt: (v: number) => string, tone: string) => {
     const hits = r.slice(0, 3).filter((x) => Q.rel.includes(x.i) && x.s > 0).length;
     return (
-      <div className="min-w-0 rounded-xl border border-line bg-bg p-3">
+      <div className="well min-w-0 p-3">
         <div className="flex items-center justify-between"><div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: tone }}>{title}</div><span className="num text-[11px] text-faint">P@3 {hits}/3</span></div>
         <div className="mt-2 space-y-1.5">
           {r.slice(0, 4).map((x, k) => (
-            <motion.div layout key={x.i} className={cn("rounded-lg border px-2.5 py-1.5 text-[12px] leading-snug", x.s > 0 && Q.rel.includes(x.i) ? "border-ok/40 bg-ok/[0.07]" : "border-line", x.s <= 0 && "opacity-40")}>
+            <motion.div layout key={x.i} className={cn("plate px-2.5 py-1.5 text-[12px] leading-snug", x.s > 0 && Q.rel.includes(x.i) ? "is-ok" : "", x.s <= 0 && "opacity-40")}>
               <div className="flex items-center gap-1.5 text-[10.5px] text-faint"><span className="num">#{k + 1}</span><span className="num">{fmt(x.s)}</span>{x.s > 0 && Q.rel.includes(x.i) && <Check size={11} className="text-ok" />}</div>
               <div className="line-clamp-2">{DOCS[x.i]}</div>
             </motion.div>
@@ -206,7 +206,7 @@ function Hnsw() {
   const st = steps[Math.min(k, steps.length - 1)];
   const done = k >= steps.length - 1;
   const panel = (L: number) => (
-    <div key={L} className={cn("rounded-xl border bg-bg p-2 transition", st.L === L ? "border-ai/60" : "border-line opacity-70")}>
+    <div key={L} className={cn("well p-2", st.L === L ? "is-on [--tone:var(--color-ai)]" : "opacity-70")}>
       <div className="mb-1 flex justify-between px-1 text-[10.5px] uppercase tracking-wider"><span style={{ color: st.L === L ? AI : undefined }} className="text-faint">Layer {L}</span><span className="text-faint">{g.members(L).length} nodes</span></div>
       <svg viewBox="0 0 100 100" className="w-full cursor-crosshair" onClick={(e) => { const r = (e.target as SVGElement).closest("svg")!.getBoundingClientRect(); setQ({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }); }} role="img" aria-label={`HNSW layer ${L}`}>
         {g.edges[L].map(([a, b]) => <line key={`${a}-${b}`} x1={g.pts[a].x} y1={g.pts[a].y} x2={g.pts[b].x} y2={g.pts[b].y} stroke="var(--color-line2)" strokeWidth={0.6} />)}
@@ -287,7 +287,7 @@ function ReactAgent() {
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="primary" onClick={() => { if (n >= trace.length) setN(1); setPlay((p) => !p); }}>{play ? <Pause size={14} /> : <Play size={14} />}{play ? "Pause" : "Run agent"}</Button>
         <Button size="sm" variant="ghost" disabled={n >= trace.length} onClick={() => setN((x) => x + 1)}><StepForward size={14} />Step</Button>
-        <button onClick={() => setFail((f) => !f)} aria-pressed={fail} className={cn("rounded-full border px-2.5 py-1 text-[12px] font-medium", fail ? "border-bad/50 bg-bad/10 text-bad" : "border-line text-mute")}>Inject a tool failure</button>
+        <button onClick={() => setFail((f) => !f)} aria-pressed={fail} className={cn("chip px-2.5 py-1 text-[12px] font-medium", fail ? "is-bad text-bad" : "text-mute")}>Inject a tool failure</button>
         <span className="num ml-auto text-[12px] text-mute">tool calls {steps} / max 6</span>
       </div>
       <div className="mt-4 grid gap-4 md:grid-cols-[220px_1fr]">
@@ -302,10 +302,10 @@ function ReactAgent() {
           <text x={110} y={212} textAnchor="middle" className="fill-faint text-[9px]">observations flow back into context</text>
         </svg>
         <div ref={box} className="max-h-[260px] space-y-1.5 overflow-y-auto pr-1">
-          <div className="rounded-lg border border-line bg-panel2 px-3 py-2 text-[12.5px]"><span className="mr-2 text-[10.5px] font-semibold uppercase tracking-wider text-faint">User</span>What&apos;s the weather in °F in the city that hosted the 2024 Olympics?</div>
+          <div className="plate px-3 py-2 text-[12.5px]"><span className="mr-2 text-[10.5px] font-semibold uppercase tracking-wider text-faint">User</span>What&apos;s the weather in °F in the city that hosted the 2024 Olympics?</div>
           <AnimatePresence initial={false}>
             {trace.slice(0, n).map((l, i) => (
-              <motion.div key={`${fail}-${i}`} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="rounded-lg border px-3 py-2 text-[12.5px]" style={{ borderColor: `color-mix(in srgb, ${BADGE[l.k].c} 30%, transparent)`, background: `color-mix(in srgb, ${BADGE[l.k].c} 6%, transparent)` }}>
+              <motion.div key={`${fail}-${i}`} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="plate px-3 py-2 text-[12.5px]" style={{ borderColor: `color-mix(in srgb, ${BADGE[l.k].c} 30%, transparent)`, background: `color-mix(in srgb, ${BADGE[l.k].c} 6%, transparent)` }}>
                 <span className="mr-2 text-[10.5px] font-semibold uppercase tracking-wider" style={{ color: BADGE[l.k].c }}>{BADGE[l.k].label}</span>
                 <span className={cn(l.k === "action" || l.k === "obs" || l.k === "error" ? "font-mono text-[12px]" : "")}>{l.t}</span>
               </motion.div>
@@ -335,7 +335,7 @@ function McpHandshake() {
   return (
     <Frame title="An MCP session, message by message" about="Model Context Protocol speaks JSON-RPC 2.0. Step through a client connecting to a calendar server and calling a tool." drive={drive}>
       <div className="grid gap-4 md:grid-cols-[1fr_1.1fr]">
-        <div className="relative rounded-xl border border-line bg-bg p-3">
+        <div className="well relative p-3">
           <div className="mb-2 grid grid-cols-2 text-center text-[11px] font-semibold uppercase tracking-wider"><span className="text-hld">Host · MCP client</span><span style={{ color: AI }}>MCP server</span></div>
           <div className="absolute bottom-3 left-1/4 top-9 w-px bg-hld/30" /><div className="absolute bottom-3 right-1/4 top-9 w-px" style={{ background: "color-mix(in srgb, var(--color-ai) 30%, transparent)" }} />
           <div className="relative space-y-1.5">
@@ -391,12 +391,12 @@ function Clip() {
           <table className="mx-auto border-separate border-spacing-1.5">
             <thead><tr><th />{CAPS.map((c) => <th key={c} className="w-20 pb-1 align-bottom text-[10.5px] font-medium leading-tight text-faint">{c.replace("a photo of ", "")}</th>)}</tr></thead>
             <tbody>{IMGS.map((im, i) => (
-              <tr key={im.n}><th className="pr-1"><button onClick={() => setPickI(i)} className={cn("grid h-11 w-11 place-items-center rounded-xl border text-2xl", pickI === i ? "border-accent bg-accent/10" : "border-line bg-bg")} aria-label={im.n}>{im.e}</button></th>
-                {sim[i].map((v, j) => <td key={j}><motion.div animate={{ backgroundColor: `color-mix(in srgb, var(--color-ai) ${Math.round(Math.max(0, Math.min(1, v)) * 100)}%, var(--color-panel))` }} className={cn("num grid h-11 w-20 place-items-center rounded-lg border font-mono text-[12px]", i === j ? "border-ai/50" : "border-line")}>{v.toFixed(2)}</motion.div></td>)}</tr>
+              <tr key={im.n}><th className="pr-1"><button onClick={() => setPickI(i)} className={cn("chip grid h-11 w-11 place-items-center text-2xl", pickI === i ? "is-on" : "")} aria-label={im.n}>{im.e}</button></th>
+                {sim[i].map((v, j) => <td key={j}><motion.div animate={{ backgroundColor: `color-mix(in srgb, var(--color-ai) ${Math.round(Math.max(0, Math.min(1, v)) * 100)}%, var(--color-panel))` }} className={cn("plate num grid h-11 w-20 place-items-center font-mono text-[12px]", i === j ? "is-on [--tone:var(--color-ai)]" : "")}>{v.toFixed(2)}</motion.div></td>)}</tr>
             ))}</tbody>
           </table>
         </div>
-        <div className="rounded-xl border border-line bg-bg p-3">
+        <div className="well p-3">
           <div className="text-[11px] uppercase tracking-wider text-faint">Zero-shot: what is {IMGS[pickI].e}?</div>
           <div className="mt-2 space-y-1.5">{CAPS.map((c, j) => <div key={c} className="flex items-center gap-2 text-[12px]"><span className="w-12 truncate">{c.split(" ").at(-1)}</span><div className="h-1.5 flex-1 rounded-full bg-track"><motion.div className="h-full rounded-full" style={{ background: j === best ? "var(--color-lime)" : AI }} animate={{ width: pct(probs[j]) }} /></div><span className="num w-10 text-right text-mute">{pct(probs[j])}</span></div>)}</div>
           <div className="mt-2 text-[12px]">Prediction: <span className={cn("font-semibold", IMGS[pickI].n === CAPS[best].split(" ").at(-1) ? "text-ok" : "text-bad")}>{CAPS[best].split(" ").at(-1)}</span></div>
@@ -513,7 +513,7 @@ function Vram() {
         <Slider label="Concurrent sessions" value={users} min={1} max={100} onChange={setUsers} />
         <Slider label="Activations (GB)" value={act} min={1} max={20} onChange={setAct} />
       </div>
-      <div className="mt-4 h-8 overflow-hidden rounded-xl border border-line bg-bg"><div className="flex h-full">{parts.map((p) => <motion.div key={p.k} title={`${p.k}: ${p.v.toFixed(0)} GB`} animate={{ width: pct(p.v / total, 2) }} style={{ background: p.c }} className="h-full border-r border-bg opacity-85" />)}</div></div>
+      <div className="well mt-4 h-8 overflow-hidden"><div className="flex h-full">{parts.map((p) => <motion.div key={p.k} title={`${p.k}: ${p.v.toFixed(0)} GB`} animate={{ width: pct(p.v / total, 2) }} style={{ background: p.c }} className="h-full border-r border-bg opacity-85" />)}</div></div>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">{parts.map((p) => <span key={p.k} className="flex items-center gap-1.5 text-[11.5px] text-mute"><span className="h-2 w-2 rounded-sm" style={{ background: p.c }} />{p.k} <span className="num text-faint">{p.v.toFixed(1)} GB</span></span>)}</div>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat k="Weights" v={`${M.toFixed(1)} GB`} tone={AI} sub={`${m.p}B × ${bytes} bytes`} />
@@ -545,15 +545,15 @@ function Rlhf() {
     <Frame title="Teaching a reward model with preferences" about="Humans pick the better of two answers. The reward model learns scores so that P(preferred wins) = σ(r_w − r_l)." drive={drive}>
       <div className="grid gap-3 sm:grid-cols-2">
         {(["A", "B"] as const).map((k) => (
-          <div key={k} className={cn("rounded-xl border p-3 text-[12.5px] leading-relaxed", pref === k ? "border-ok/50 bg-ok/[0.06]" : "border-line bg-bg")}>
-            <div className="mb-1 flex items-center justify-between"><span className="text-[11px] font-semibold uppercase tracking-wider text-faint">Answer {k}</span><button onClick={() => setPref(k)} className={cn("rounded-full border px-2 py-0.5 text-[11px]", pref === k ? "border-ok/60 text-ok" : "border-line text-mute")}>{pref === k ? "labeller's pick" : "prefer this"}</button></div>
+          <div key={k} className={cn("well p-3 text-[12.5px] leading-relaxed", pref === k ? "is-ok" : "")}>
+            <div className="mb-1 flex items-center justify-between"><span className="text-[11px] font-semibold uppercase tracking-wider text-faint">Answer {k}</span><button onClick={() => setPref(k)} className={cn("chip px-2 py-0.5 text-[11px]", pref === k ? "is-ok text-ok" : "text-mute")}>{pref === k ? "labeller's pick" : "prefer this"}</button></div>
             {k === "A" ? "Recursion is when a function solves a problem by calling itself on a smaller piece, like opening nested gift boxes until you reach the last, smallest box." : "Recursion is a programming paradigm wherein a procedure invokes itself, subject to a base case that terminates the recurrence relation."}
           </div>
         ))}
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2"><Slider label="Reward r(A)" value={ra} min={-3} max={3} step={0.1} onChange={setRa} fmt={(v) => v.toFixed(1)} /><Slider label="Reward r(B)" value={rb} min={-3} max={3} step={0.1} onChange={setRb} fmt={(v) => v.toFixed(1)} /></div>
       <div className="mt-3 grid gap-3 md:grid-cols-[1fr_220px]">
-        <svg viewBox="0 0 320 140" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Sigmoid of reward difference">
+        <svg viewBox="0 0 320 140" className="well w-full" role="img" aria-label="Sigmoid of reward difference">
           <line x1={20} x2={300} y1={Y(0.5)} y2={Y(0.5)} stroke="var(--color-track)" /><line x1={X(0)} x2={X(0)} y1={15} y2={125} stroke="var(--color-track)" />
           <path d={curve} fill="none" stroke={AI} strokeWidth={2} />
           <motion.circle animate={{ cx: X(Math.max(-6, Math.min(6, ra - rb))), cy: Y(p) }} r={5} fill="var(--color-lime)" />
@@ -618,8 +618,8 @@ function PromptSurgery() {
         {cs.issues.map(([t, ok]) => {
           const on = !!picked[t];
           return (
-            <button key={t} onClick={() => !shown && setPicked((p) => ({ ...p, [t]: !p[t] }))} className={cn("flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-[12.5px] transition",
-              !shown && (on ? "border-ai/60 bg-ai/10" : "border-line hover:border-line2"), shown && ok && "border-ok/50 bg-ok/10", shown && !ok && on && "border-bad/50 bg-bad/10", shown && !ok && !on && "border-line opacity-50")}>
+            <button key={t} onClick={() => !shown && setPicked((p) => ({ ...p, [t]: !p[t] }))} className={cn("tile flex items-center gap-2 px-3 py-2 text-left text-[12.5px]",
+              !shown && (on ? "is-on [--tone:var(--color-ai)]" : ""), shown && ok && "is-ok", shown && !ok && on && "is-bad", shown && !ok && !on && "opacity-50")}>
               <span className={cn("grid h-4 w-4 shrink-0 place-items-center rounded border", on ? "border-ai bg-ai text-ink" : "border-line")}>{on && <Check size={11} />}</span>{t}
               {shown && (ok ? <Check size={13} className="ml-auto text-ok" /> : <X size={13} className="ml-auto text-faint" />)}
             </button>
@@ -656,7 +656,7 @@ function Scaling() {
     <Frame title="Chinchilla: how big, how long?" about="Pick a compute budget. Compute-optimal training splits it as N ≈ √(C / 120) parameters and D ≈ 20 N tokens." drive={drive}>
       <Slider label="Training compute C (FLOPs)" value={logC} min={20} max={26} step={0.05} onChange={setLogC} fmt={(v) => `10^${v.toFixed(1)}`} />
       <div className="mt-4 grid gap-4 md:grid-cols-[1fr_220px]">
-        <svg viewBox="0 0 330 200" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Parameters versus tokens">
+        <svg viewBox="0 0 330 200" className="well w-full" role="img" aria-label="Parameters versus tokens">
           <line x1={lx(1e8)} y1={ly(1e9 * 20)} x2={lx(1e13)} y2={ly(1e13 * 20)} stroke="var(--color-lime)" strokeDasharray="5 4" opacity={0.7} />
           {[1e8, 1e9, 1e10, 1e11, 1e12].map((v) => <text key={v} x={lx(v)} y={192} textAnchor="middle" className="fill-faint font-mono text-[9px]">{fmtBig(v)}</text>)}
           {[1e10, 1e11, 1e12, 1e13].map((v) => <text key={v} x={6} y={ly(v) + 3} className="fill-faint font-mono text-[9px]">{fmtBig(v)}</text>)}

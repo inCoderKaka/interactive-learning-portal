@@ -98,7 +98,7 @@ export function Ask({ turn = 0, title = "One question", fresh }: { turn?: number
     <Panel id="ask" title={title} aside={!blind && <span className="max-w-[45%] truncate">{t.title}</span>}>
       <div className="border-t border-line px-6 pb-6 pt-5">
         <p className="text-[17px] font-medium leading-[25px]"><Words of={q.q} /></p>
-        <div className="mt-4 grid gap-2">{q.options.map((o, k) => <button key={o} disabled={i !== null} onClick={() => { setPick({ q, i: k }); if (k === q.answer) addXp(XP.quiz); }} className={cn("min-h-[46px] rounded-[14px] border px-4 py-2.5 text-left text-[15.5px] leading-[22px] transition-colors", i === null ? "border-line bg-panel2 hover:border-accent" : k === q.answer ? "border-ok bg-ok/12" : k === i ? "border-bad bg-bad/10" : "border-line opacity-55")}><Words of={o} />{i !== null && k === q.answer && <span className="sr-only"> (the right answer)</span>}</button>)}</div>
+        <div className="mt-4 grid gap-2">{q.options.map((o, k) => <button key={o} disabled={i !== null} onClick={() => { setPick({ q, i: k }); if (k === q.answer) addXp(XP.quiz); }} className={cn("tile min-h-[46px] px-4 py-2.5 text-left text-[15.5px] leading-[22px]", i === null ? "" : k === q.answer ? "is-ok" : k === i ? "is-bad" : "opacity-55")}><Words of={o} />{i !== null && k === q.answer && <span className="sr-only"> (the right answer)</span>}</button>)}</div>
         <div aria-live="polite">{i !== null && <p className="animate-rise mt-4 text-[15.5px] leading-[24px] text-mute"><b className={right ? "text-ok" : "text-bad"}>{right ? "That’s right." : "Not this one."}</b> <Words of={q.why} /> <Link href={`/learn/${t.id}`} className="font-medium text-accent hover:underline">Open the lesson</Link></p>}</div>
       </div>
     </Panel>

@@ -1,0 +1,342 @@
+/* Every control in Ascent: buttons, chips, tiles, fields, dropdowns, switches, ticks, sliders, menus, panels, notices.
+   Two parts. First the finishes: a finish is nothing but values for the variables below, set by data-finish on <html> (or on any
+   box, which is how the pickers show them side by side). Then the controls, which only read those variables, so a new finish
+   never needs a new rule and a control can't look right in one place and wrong in another.
+   The colours stay with the palettes (palettes.css); the site looks (looks.css) may square the corners. Loaded into the
+   components layer: a utility class on an element always wins. See it all on /design/controls. */
+
+/* ---------------------------------------------------------------- the light a finish works with */
+html {
+  --sh: rgb(0 0 0 / .5); --sh2: rgb(0 0 0 / .3); --hl: rgb(255 255 255 / .055); --hl2: rgb(255 255 255 / .16); --gloss: rgb(255 255 255 / .3);
+  --up: color-mix(in srgb, var(--color-panel2) 93%, #fff); --flat: var(--color-panel2); --down: color-mix(in srgb, var(--color-panel) 74%, #000);
+  --hair: color-mix(in srgb, var(--color-text) 11%, transparent); --hair2: color-mix(in srgb, var(--color-text) 24%, transparent);
+}
+html[data-theme="light"] {
+  --sh: rgb(38 66 60 / .24); --sh2: rgb(38 66 60 / .13); --hl: rgb(255 255 255 / .85); --hl2: #fff; --gloss: rgb(255 255 255 / .2);
+  --up: color-mix(in srgb, var(--color-panel) 92%, var(--color-panel2)); --flat: color-mix(in srgb, var(--color-panel) 40%, var(--color-panel2)); --down: color-mix(in srgb, var(--color-panel2) 82%, var(--color-bg));
+}
+
+/* ---------------------------------------------------------------- what every finish starts from */
+[data-finish] {
+  --r-btn: 12px; --r-chip: 10px; --r-field: 12px; --r-tile: 16px; --r-plate: 14px; --r-card: 22px; --r-pop: 18px; --r-tick: 6px;
+  --press: scale(.97); --lift-tile: translateY(-2px); --sweep: none; --sheen: none; --rim: none;
+  --main: var(--color-fill); --main-img: none; --main-line: transparent; --main-sh: none; --main-sh-h: none; --main-sh-a: none;
+  --soft: var(--flat); --soft-h: var(--up); --soft-img: none; --soft-line: var(--color-line); --soft-line-h: var(--color-line2); --soft-sh: none; --soft-sh-h: none; --soft-sh-a: none;
+  --tile: var(--soft); --tile-h: var(--soft-h); --tile-img: var(--soft-img); --tile-line: var(--soft-line); --tile-line-h: var(--soft-line-h); --tile-sh: var(--soft-sh); --tile-sh-h: var(--soft-sh-h); --tile-sh-a: var(--soft-sh-a);
+  --on-mix: 13%; --on-line: 62%; --on-sh: 0 0 #0000;
+  --field: var(--color-bg); --field-line: var(--color-line); --field-line-h: var(--color-line2); --field-sh: 0 0 #0000;
+  --plate: var(--color-panel2); --plate-line: var(--color-line); --plate-sh: none; --well: var(--color-bg); --well-line: var(--color-line); --well-sh: none;
+  --card: color-mix(in srgb, var(--color-panel) 94%, transparent); --card-img: none; --card-line: var(--color-line); --card-blur: none; --card-sh: 0 18px 44px -26px var(--sh);
+  --bar: var(--glass); --bar-blur: blur(24px) saturate(1.35); --bar-sh: var(--lift), inset 0 1px 0 var(--hi);
+  --pop: var(--color-panel); --pop-line: var(--color-line); --pop-blur: none; --pop-sh: var(--lift);
+  --trough: var(--color-track); --trough-line: var(--color-line2); --trough-sh: 0 0 #0000; --trough-on: 0 0 #0000; --knob: var(--color-text); --knob-on: var(--color-onfill); --knob-sh: none;
+  --rail-h: 8px; --rail: var(--trough); --rail-sh: var(--trough-sh), inset 0 0 0 1px var(--hair); --rail-on: linear-gradient(var(--color-fill), var(--color-fill)); --th-w: 22px; --th-h: 22px; --th-r: 11px; --th: linear-gradient(180deg, #fff, #dde4e3); --th-sh: 0 0 0 1px rgb(0 0 0 / .1), 0 2px 7px var(--sh); --th-a: scale(1.12, 1.06);
+  --r-badge: 99px; --bar-gloss: none;
+  --seg: color-mix(in srgb, var(--color-text) 6%, transparent); --seg-sh: 0 0 #0000; --thumb: var(--color-panel2); --thumb-sh: 0 2px 8px var(--sh2);
+}
+
+/* ---- Soft: one matte material. What you can press stands up from it, what you type into is pressed down ---- */
+[data-finish="soft"] {
+  --r-btn: 99px; --r-chip: 99px; --r-field: 14px; --r-tile: 20px; --r-plate: 18px; --r-card: 28px; --r-pop: 22px; --r-tick: 6px; --press: scale(.985);
+  --main-img: linear-gradient(180deg, color-mix(in srgb, var(--color-fill) 84%, #fff), var(--color-fill) 62%); --main-sh: 0 8px 18px -8px color-mix(in srgb, var(--color-fill) 75%, transparent), 3px 4px 9px var(--sh2), inset 0 1px 0 var(--gloss);
+  --main-sh-h: 0 12px 26px -8px color-mix(in srgb, var(--color-fill) 85%, transparent), 3px 5px 12px var(--sh2), inset 0 1px 0 var(--gloss); --main-sh-a: inset 2px 3px 8px rgb(0 0 0 / .32), inset -1px -1px 3px var(--gloss);
+  --soft: var(--flat); --soft-img: linear-gradient(150deg, var(--up), transparent 72%); --soft-line: var(--hair); --soft-line-h: var(--hair2);
+  --soft-sh: 3px 4px 10px var(--sh2), -2px -2px 7px var(--hl), inset 1px 1px 0 var(--hl); --soft-sh-h: 5px 7px 16px var(--sh2), -3px -3px 9px var(--hl), inset 1px 1px 0 var(--hl); --soft-sh-a: inset 3px 3px 8px var(--sh2), inset -2px -2px 6px var(--hl);
+  --tile-sh: 5px 7px 18px -4px var(--sh2), -2px -2px 8px var(--hl), inset 1px 1px 0 var(--hl); --tile-sh-h: 9px 14px 28px -8px var(--sh), -3px -3px 10px var(--hl), inset 1px 1px 0 var(--hl); --lift-tile: translateY(-3px);
+  --on-sh: inset 2px 3px 8px var(--sh2), inset -1px -1px 4px var(--hl);
+  --field: var(--down); --field-line: var(--hair); --field-line-h: var(--hair2); --field-sh: inset 3px 3px 8px var(--sh2), inset -2px -2px 6px var(--hl);
+  --plate: color-mix(in srgb, var(--flat) 82%, transparent); --plate-line: var(--hair); --plate-sh: inset 1px 1px 0 var(--hl); --well: var(--down); --well-line: var(--hair); --well-sh: inset 2px 3px 9px var(--sh2), inset -1px -1px 4px var(--hl);
+  --card: color-mix(in srgb, var(--flat) 52%, var(--color-panel)); --card-img: linear-gradient(155deg, color-mix(in srgb, var(--up) 60%, transparent), transparent 46%); --card-line: var(--hair); --card-sh: 16px 22px 46px -24px var(--sh), inset 1px 1px 0 var(--hl);
+  --bar: color-mix(in srgb, var(--color-panel) 95%, transparent); --bar-sh: 8px 14px 34px -14px var(--sh), inset 1px 1px 0 var(--hl);
+  --pop: color-mix(in srgb, var(--flat) 60%, var(--color-panel)); --pop-line: var(--hair); --pop-sh: 14px 24px 56px -14px var(--sh), inset 1px 1px 0 var(--hl);
+  --trough: var(--down); --trough-line: var(--hair2); --trough-sh: inset 2px 2px 6px var(--sh2), inset -1px -1px 3px var(--hl); --trough-on: inset 2px 2px 6px rgb(0 0 0 / .22); --knob: linear-gradient(150deg, color-mix(in srgb, var(--color-mute) 55%, #fff), var(--color-mute)); --knob-on: linear-gradient(150deg, #fff, #dfe5e3); --knob-sh: 1px 2px 5px var(--sh);
+  --seg: var(--down); --seg-sh: inset 2px 2px 7px var(--sh2), inset -1px -1px 4px var(--hl); --thumb: linear-gradient(150deg, var(--up), var(--flat)); --thumb-sh: 2px 3px 8px var(--sh2), inset 1px 1px 0 var(--hl);
+  --rail-h: 12px; --rail-on: linear-gradient(180deg, color-mix(in srgb, var(--color-fill) 78%, #fff), var(--color-fill)); --th-w: 28px; --th-h: 28px; --th-r: 14px; --th: radial-gradient(circle, var(--color-fill) 0 4px, transparent 4.8px), linear-gradient(150deg, var(--up), var(--flat)); --th-sh: 3px 5px 11px var(--sh), -1px -1px 4px var(--hl), inset 1px 1px 0 var(--hl), 0 0 0 1px var(--hair);
+  --bar-gloss: linear-gradient(180deg, rgb(255 255 255 / .22), transparent 60%);
+}
+
+/* ---- Glass: clear, thick and lit from above. The scene behind shows through the cards ---- */
+[data-finish="glass"] {
+  --r-btn: 99px; --r-chip: 99px; --r-field: 16px; --r-tile: 20px; --r-plate: 18px; --r-card: 28px; --r-pop: 24px; --r-tick: 7px; --press: scale(.965);
+  --lens: inset 0 1px 0 var(--hl2), inset 0 -1px 0 var(--hl), inset 0 -10px 16px -12px var(--hl2);
+  --sweep: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .34) 50%, transparent 62%);
+  --main-img: linear-gradient(180deg, var(--gloss), transparent 48%, rgb(255 255 255 / .1)); --main-line: rgb(255 255 255 / .28); --main-sh: 0 10px 24px -10px color-mix(in srgb, var(--color-fill) 80%, transparent), inset 0 1px 0 rgb(255 255 255 / .5); --main-sh-h: 0 14px 32px -10px var(--color-fill), inset 0 1px 0 rgb(255 255 255 / .6); --main-sh-a: 0 4px 10px -6px var(--color-fill), inset 0 2px 8px rgb(0 0 0 / .2);
+  --soft: color-mix(in srgb, var(--color-text) 7%, transparent); --soft-h: color-mix(in srgb, var(--color-text) 12%, transparent); --soft-line: color-mix(in srgb, var(--color-text) 15%, transparent); --soft-line-h: color-mix(in srgb, var(--color-text) 30%, transparent); --soft-sh: var(--lens), 0 6px 16px -10px var(--sh); --soft-sh-h: var(--lens), 0 10px 22px -10px var(--sh); --soft-sh-a: inset 0 2px 8px var(--sh2);
+  --sheen: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, #fff 15%, transparent), transparent 70%);
+  --on-mix: 20%; --on-line: 70%; --on-sh: inset 0 1px 0 var(--hl2), inset 0 -8px 14px -10px var(--hl2);
+  --field: color-mix(in srgb, var(--color-bg) 46%, transparent); --field-line: color-mix(in srgb, var(--color-text) 17%, transparent); --field-line-h: color-mix(in srgb, var(--color-text) 32%, transparent); --field-sh: inset 0 2px 6px var(--sh2), inset 0 -1px 0 var(--hl);
+  --plate: color-mix(in srgb, var(--color-text) 5%, transparent); --plate-line: color-mix(in srgb, var(--color-text) 12%, transparent); --plate-sh: inset 0 1px 0 var(--hl); --well: color-mix(in srgb, var(--color-bg) 55%, transparent); --well-line: color-mix(in srgb, var(--color-text) 10%, transparent); --well-sh: inset 0 2px 8px var(--sh2);
+  --card: color-mix(in srgb, var(--color-panel) 78%, transparent); --card-img: linear-gradient(160deg, var(--hl), transparent 34%); --card-line: color-mix(in srgb, var(--color-text) 15%, transparent); --card-blur: blur(22px) saturate(1.5); --card-sh: inset 0 1px 0 var(--hl2), 0 26px 54px -30px var(--sh);
+  --bar: color-mix(in srgb, var(--color-panel) 62%, transparent); --bar-blur: blur(26px) saturate(1.7); --bar-sh: var(--lift), var(--lens);
+  --pop: color-mix(in srgb, var(--color-panel) 86%, transparent); --pop-line: color-mix(in srgb, var(--color-text) 18%, transparent); --pop-blur: blur(28px) saturate(1.6); --pop-sh: var(--lift), inset 0 1px 0 var(--hl2);
+  --trough: color-mix(in srgb, var(--color-text) 13%, transparent); --trough-line: color-mix(in srgb, var(--color-text) 34%, transparent); --trough-sh: inset 0 2px 5px var(--sh2); --trough-on: inset 0 1px 0 rgb(255 255 255 / .4), inset 0 -4px 8px -4px rgb(255 255 255 / .4); --knob: linear-gradient(180deg, #fff, #d9e2e4); --knob-on: linear-gradient(180deg, #fff, #eef3f4); --knob-sh: 0 2px 6px var(--sh), inset 0 -1px 1px rgb(0 0 0 / .1);
+  --seg-sh: inset 0 1px 4px var(--sh2); --thumb: color-mix(in srgb, var(--color-text) 14%, transparent); --thumb-sh: var(--lens), 0 4px 10px -5px var(--sh);
+  --rail-on: linear-gradient(180deg, color-mix(in srgb, var(--color-fill) 70%, #fff), var(--color-fill)); --th-w: 36px; --th-h: 24px; --th-r: 12px; --th: linear-gradient(180deg, #fff, #dfe6e8 52%, #f4f7f8); --th-sh: inset 0 1px 0 #fff, inset 0 -3px 5px rgb(0 0 0 / .12), 0 0 0 1px rgb(0 0 0 / .2), 0 5px 14px -3px var(--sh); --th-a: scale(1.16, 1.2);
+  --bar-gloss: linear-gradient(180deg, rgb(255 255 255 / .42), transparent 55%);
+}
+
+/* ---- Keys: solid and glossy, with an edge underneath. A press goes all the way down ---- */
+[data-finish="keys"] {
+  --r-btn: 13px; --r-chip: 11px; --r-field: 12px; --r-tile: 17px; --r-plate: 14px; --r-card: 22px; --r-pop: 18px; --r-tick: 7px; --press: translateY(3px); --lift-tile: translateY(-1px);
+  --under: color-mix(in srgb, var(--color-panel) 45%, #000); --cap: inset 0 1px 0 var(--hl2);
+  --main-img: linear-gradient(180deg, var(--gloss), rgb(255 255 255 / .04) 50%, rgb(0 0 0 / .1) 51%, transparent); --main-sh: 0 3px 0 color-mix(in srgb, var(--color-fill) 62%, #000), 0 8px 14px -5px var(--sh), inset 0 1px 0 rgb(255 255 255 / .42); --main-sh-h: 0 3px 0 color-mix(in srgb, var(--color-fill) 62%, #000), 0 11px 20px -5px color-mix(in srgb, var(--color-fill) 60%, transparent), inset 0 1px 0 rgb(255 255 255 / .55); --main-sh-a: 0 0 0 color-mix(in srgb, var(--color-fill) 62%, #000), inset 0 2px 6px rgb(0 0 0 / .28);
+  --soft: var(--flat); --soft-img: linear-gradient(180deg, color-mix(in srgb, var(--up) 88%, #fff), transparent 64%); --soft-line: var(--color-line); --soft-line-h: var(--color-line2); --soft-sh: 0 3px 0 var(--under), 0 7px 11px -5px var(--sh), var(--cap); --soft-sh-h: 0 3px 0 var(--under), 0 10px 16px -5px var(--sh), var(--cap); --soft-sh-a: 0 0 0 var(--under), inset 0 2px 6px var(--sh2);
+  --tile-sh: 0 3px 0 var(--under), 0 10px 18px -10px var(--sh), var(--cap); --tile-sh-h: 0 4px 0 var(--under), 0 16px 26px -12px var(--sh), var(--cap); --sheen: linear-gradient(180deg, var(--hl2), transparent 46%);
+  --on-mix: 18%; --on-line: 75%; --on-sh: inset 0 2px 5px var(--sh2);
+  --field: var(--down); --field-line: var(--color-line2); --field-line-h: var(--color-mute); --field-sh: inset 0 2px 4px var(--sh2), 0 1px 0 var(--hl);
+  --plate-sh: 0 1px 0 var(--under), var(--cap); --well: var(--down); --well-sh: inset 0 2px 5px var(--sh2), 0 1px 0 var(--hl);
+  --card: color-mix(in srgb, var(--color-panel) 98%, transparent); --card-img: linear-gradient(180deg, var(--hl), transparent 90px); --card-sh: 0 4px 0 var(--under), 0 26px 40px -26px var(--sh), var(--cap);
+  --bar: var(--color-panel); --bar-blur: none; --bar-sh: 0 3px 0 var(--under), var(--lift), var(--cap); --pop-sh: 0 4px 0 var(--under), var(--lift), var(--cap);
+  --trough: var(--down); --trough-sh: inset 0 2px 5px var(--sh2); --trough-on: inset 0 2px 5px rgb(0 0 0 / .3); --knob: linear-gradient(180deg, #fff, #c9d1cf); --knob-on: linear-gradient(180deg, #fff, #d8dedd); --knob-sh: 0 2px 0 rgb(0 0 0 / .32), 0 3px 6px var(--sh), inset 0 1px 0 #fff;
+  --seg: var(--down); --seg-sh: inset 0 2px 5px var(--sh2); --thumb: linear-gradient(180deg, color-mix(in srgb, var(--up) 88%, #fff), var(--flat)); --thumb-sh: 0 2px 0 var(--under), 0 4px 8px -2px var(--sh2), var(--cap);
+  --rail-h: 10px; --rail-on: linear-gradient(180deg, color-mix(in srgb, var(--color-fill) 72%, #fff), var(--color-fill) 45%, color-mix(in srgb, var(--color-fill) 82%, #000)); --th-w: 24px; --th-h: 30px; --th-r: 7px; --th: linear-gradient(90deg, transparent 7px, rgb(0 0 0 / .26) 7px 8px, transparent 8px 11.5px, rgb(0 0 0 / .26) 11.5px 12.5px, transparent 12.5px 16px, rgb(0 0 0 / .26) 16px 17px, transparent 17px) 0 9px / 100% 11px no-repeat, linear-gradient(180deg, #fff, #cdd5d3); --th-sh: 0 3px 0 #8b9795, 0 7px 10px -2px var(--sh), inset 0 1px 0 #fff; --th-a: translateY(2px);
+  --r-badge: 7px; --bar-gloss: linear-gradient(180deg, rgb(255 255 255 / .34), transparent 48%, rgb(0 0 0 / .12));
+}
+html[data-theme="light"][data-finish="keys"], html[data-theme="light"] [data-finish="keys"] { --sheen: none; --under: color-mix(in srgb, var(--color-panel2) 78%, var(--color-text)); }
+
+/* ---- Glow: dark and thin. The light follows the pointer along the edge of whatever it is over ---- */
+[data-finish="glow"] {
+  --r-btn: 11px; --r-chip: 9px; --r-field: 11px; --r-tile: 15px; --r-plate: 13px; --r-card: 20px; --r-pop: 16px; --lift-tile: none;
+  --sweep: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .42) 50%, transparent 62%);
+  --main-img: linear-gradient(180deg, color-mix(in srgb, var(--color-fill) 88%, #fff), var(--color-fill)); --main-line: color-mix(in srgb, var(--color-fill) 60%, #fff); --main-sh: 0 0 22px -6px var(--color-fill), 0 0 2px var(--color-fill); --main-sh-h: 0 0 34px -4px var(--color-fill), 0 0 3px var(--color-fill); --main-sh-a: 0 0 12px -4px var(--color-fill);
+  --soft: color-mix(in srgb, var(--color-panel) 86%, var(--color-bg)); --soft-h: color-mix(in srgb, var(--color-accent) 8%, var(--color-panel)); --soft-line: var(--color-line); --soft-line-h: color-mix(in srgb, var(--color-accent) 72%, var(--color-line)); --soft-sh-h: 0 0 18px -6px color-mix(in srgb, var(--color-accent) 70%, transparent); --soft-sh-a: inset 0 0 14px -4px color-mix(in srgb, var(--color-accent) 50%, transparent);
+  --tile-line-h: var(--color-line); --tile-sh-h: 0 14px 40px -22px var(--color-accent); --rim: radial-gradient(190px circle at var(--mx, 50%) var(--my, 0%), var(--color-accent), transparent 74%); --sheen: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--color-accent) 13%, transparent), transparent 72%);
+  --on-mix: 12%; --on-line: 90%; --on-sh: 0 0 18px -5px color-mix(in srgb, var(--color-accent) 80%, transparent), inset 0 0 14px -6px color-mix(in srgb, var(--color-accent) 60%, transparent);
+  --field-line-h: color-mix(in srgb, var(--color-accent) 50%, var(--color-line)); --plate: color-mix(in srgb, var(--color-panel2) 55%, var(--color-panel));
+  --card: color-mix(in srgb, var(--color-panel) 90%, var(--color-bg)); --card-sh: inset 0 1px 0 var(--hl), 0 0 60px -34px var(--color-accent);
+  --bar-sh: var(--lift), 0 0 34px -18px var(--color-accent); --pop-line: color-mix(in srgb, var(--color-accent) 34%, var(--color-line)); --pop-sh: var(--lift), 0 0 40px -16px var(--color-accent);
+  --trough: var(--color-bg); --trough-on: 0 0 16px -2px var(--color-accent); --knob: var(--color-mute); --knob-sh: 0 0 0 transparent; --thumb: color-mix(in srgb, var(--color-accent) 16%, var(--color-panel)); --thumb-sh: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 55%, transparent), 0 0 16px -6px var(--color-accent);
+  --rail-h: 4px; --rail-on: linear-gradient(90deg, color-mix(in srgb, var(--color-fill) 40%, transparent), var(--color-fill)); --th-w: 18px; --th-h: 18px; --th-r: 9px; --th: radial-gradient(circle, var(--color-bg) 0 4px, var(--color-fill) 4.8px); --th-sh: 0 0 16px -2px var(--color-fill); --th-a: scale(1.25);
+  --r-badge: 7px;
+}
+
+/* ---- Flat: no lines, no shadows. Grey fills that get a shade stronger, and one solid colour ---- */
+[data-finish="flat"] {
+  --r-btn: 10px; --r-chip: 9px; --r-field: 10px; --r-tile: 14px; --r-plate: 12px; --r-card: 18px; --r-pop: 16px; --r-tick: 5px; --press: scale(.97); --lift-tile: none;
+  --soft: color-mix(in srgb, var(--color-text) 9%, var(--color-panel)); --soft-h: color-mix(in srgb, var(--color-text) 15%, var(--color-panel)); --soft-line: transparent; --soft-line-h: transparent; --tile: color-mix(in srgb, var(--color-text) 6%, var(--color-panel)); --tile-h: color-mix(in srgb, var(--color-text) 11%, var(--color-panel));
+  --on-mix: 18%; --on-line: 100%;
+  --field: color-mix(in srgb, var(--color-text) 7%, transparent); --field-line: transparent; --field-line-h: color-mix(in srgb, var(--color-text) 20%, transparent);
+  --plate: color-mix(in srgb, var(--color-text) 5%, var(--color-panel)); --plate-line: transparent; --well: color-mix(in srgb, var(--color-bg) 80%, transparent); --well-line: transparent;
+  --card: color-mix(in srgb, var(--color-panel) 97%, transparent); --card-line: transparent; --card-sh: none; --bar: var(--color-panel); --bar-blur: none; --bar-sh: 0 10px 30px -16px var(--sh);
+  --pop: color-mix(in srgb, var(--color-panel) 92%, var(--color-text) 8%); --pop-line: transparent; --pop-sh: 0 16px 44px -10px var(--sh); --trough: color-mix(in srgb, var(--color-text) 30%, transparent); --trough-line: transparent; --knob: #fff; --knob-on: #fff; --knob-sh: 0 1px 4px rgb(0 0 0 / .3); --thumb: color-mix(in srgb, var(--color-text) 13%, transparent); --thumb-sh: none;
+  --rail-h: 16px; --rail: color-mix(in srgb, var(--color-text) 14%, transparent); --rail-sh: 0 0 #0000; --th-w: 6px; --th-h: 28px; --th-r: 3px; --th: linear-gradient(var(--color-text), var(--color-text)); --th-sh: 0 0 0 3px var(--color-panel); --th-a: scale(.7, 1.08);
+  --r-badge: 6px;
+}
+/* by day a halo is only a tint, and glass is lit rather than grey */
+html[data-theme="light"][data-finish="glow"], html[data-theme="light"] [data-finish="glow"] { --card-sh: 0 14px 40px -30px var(--sh); --bar-sh: var(--lift); --main-sh: 0 6px 18px -8px var(--color-fill); --main-sh-h: 0 8px 26px -8px var(--color-fill); --trough-on: 0 3px 12px -3px var(--color-accent); --on-sh: 0 0 0 3px color-mix(in srgb, var(--color-accent) 12%, transparent); --thumb-sh: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, transparent); }
+html[data-theme="light"][data-finish="glass"], html[data-theme="light"] [data-finish="glass"] { --soft: color-mix(in srgb, #fff 72%, transparent); --soft-h: #fff; --lens: inset 0 1px 0 #fff, inset 0 -7px 12px -9px rgb(38 66 60 / .22); --thumb: #fff; --plate: color-mix(in srgb, var(--color-panel2) 55%, transparent); --sheen: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 70%); }
+html[data-theme="light"][data-finish="soft"], html[data-theme="light"] [data-finish="soft"] { --knob: linear-gradient(150deg, #fff, #e6ebe9); --trough: color-mix(in srgb, var(--color-panel2) 80%, var(--color-text)); }
+html[data-theme="light"][data-finish="flat"], html[data-theme="light"] [data-finish="flat"] { --pop: #fff; --thumb: #fff; --thumb-sh: 0 1px 4px var(--sh2); --card-line: var(--color-line); }
+
+/* the site looks with corners of their own keep them, whatever the finish */
+html[data-look="blueprint"] { --r-btn: 3px; --r-chip: 3px; --r-field: 3px; --r-tile: 3px; --r-plate: 3px; --r-card: 2px; --r-pop: 3px; --r-tick: 2px; --th-r: 2px; --r-badge: 2px; }
+html[data-look="desk"] { --r-btn: 2px; --r-chip: 2px; --r-field: 2px; --r-tile: 2px; --r-plate: 2px; --r-card: 2px; --r-pop: 2px; --r-tick: 2px; --th-r: 2px; --r-badge: 2px; }
+html[data-look="train"] { --r-btn: 0px; --r-chip: 0px; --r-field: 0px; --r-tile: 0px; --r-plate: 0px; --r-card: 0px; --r-pop: 0px; --r-tick: 0px; --th-r: 0px; --r-badge: 0px; }
+
+/* ================================================================ the controls */
+
+/* ---- buttons. The paint is separate from the size, so a round play button and a wide one are the same thing ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+.btn, .btn-main, .btn-soft, .btn-ghost, .btn-bad, .chip { border-radius: var(--r-btn); border: 1px solid transparent; -webkit-tap-highlight-color: transparent; user-select: none; transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .2s ease, transform .16s cubic-bezier(.23,1,.32,1), background-position .7s cubic-bezier(.23,1,.32,1); }
+.btn-main { color: var(--color-onfill); border-color: var(--main-line); background: var(--sweep) 140% 0 / 260% 100% no-repeat, var(--main-img) 0 0 / 100% 100% no-repeat, var(--main); background-clip: padding-box, border-box, border-box; background-origin: border-box; box-shadow: var(--main-sh); }
+.btn-soft, .chip { color: var(--color-text); border-color: var(--soft-line); background: var(--soft-img) border-box, var(--soft); background-origin: border-box; box-shadow: var(--soft-sh); }
+.btn-ghost { color: var(--color-mute); }
+.btn-bad { box-shadow: var(--soft-sh); color: var(--color-bad); border-color: color-mix(in srgb, var(--color-bad) 36%, transparent); background: color-mix(in srgb, var(--color-bad) 11%, transparent); }
+.chip { border-radius: var(--r-chip); cursor: pointer; }
+@media (hover: hover) {
+  .btn-main:hover:not(:disabled) { box-shadow: var(--main-sh-h); background-position: -60% 0, 0 0, 0 0; filter: brightness(1.05); }
+  .btn-soft:hover:not(:disabled), .chip:hover:not(:disabled, .is-on, .is-ok, .is-bad, .is-warn) { background-color: var(--soft-h); border-color: var(--soft-line-h); box-shadow: var(--soft-sh-h); }
+  .btn-ghost:hover:not(:disabled) { color: var(--color-text); background: color-mix(in srgb, var(--color-text) 8%, transparent); }
+  .btn-bad:hover:not(:disabled) { background: color-mix(in srgb, var(--color-bad) 19%, transparent); border-color: color-mix(in srgb, var(--color-bad) 60%, transparent); }
+}
+:is(.btn, .btn-main, .btn-soft, .btn-ghost, .btn-bad, .chip):active:not(:disabled) { transform: var(--press); transition-duration: .06s; }
+.btn-main:active:not(:disabled) { box-shadow: var(--main-sh-a); }
+:is(.btn-soft, .btn-bad, .chip):active:not(:disabled) { box-shadow: var(--soft-sh-a); }
+:is(.btn, .btn-main, .btn-soft, .btn-ghost, .btn-bad, .chip, .tile, .field):disabled { opacity: .45; cursor: not-allowed; }
+.btn[aria-busy="true"] { cursor: progress; }
+
+/* ---- tiles: a choice or a way in, big enough to hold a few lines. Light answers the pointer (components/ui/Light) ---- */
+.tile, .card-hover { position: relative; transition: background-color .18s ease, border-color .18s ease, box-shadow .26s ease, transform .26s cubic-bezier(.23,1,.32,1), opacity .18s ease; }
+.tile { border-radius: var(--r-tile); border: 1px solid var(--tile-line); background: var(--tile-img) border-box, var(--tile); background-origin: border-box; box-shadow: var(--tile-sh); }
+.tile::after, .card-hover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: var(--sheen); transition: opacity .25s ease; }
+.tile::before, .card-hover::before { content: ""; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; pointer-events: none; opacity: 0; background: var(--rim); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; transition: opacity .25s ease; }
+@media (hover: hover) {
+  :is(button, a, label, summary).tile:hover:not(:disabled, .is-ok, .is-bad, .is-warn), .tile:has(> a:hover, > button:hover) { border-color: var(--tile-line-h); box-shadow: var(--tile-sh-h); transform: var(--lift-tile); }
+  :is(button, a, label, summary).tile:hover:not(:disabled, .is-on, .is-ok, .is-bad, .is-warn) { background-color: var(--tile-h); }
+  :is(.tile, .card-hover):hover:not(:disabled)::after, :is(.tile, .card-hover):hover:not(:disabled)::before { opacity: 1; }
+  .card-hover:hover { border-color: var(--tile-line-h); box-shadow: var(--tile-sh-h); transform: var(--lift-tile); }
+}
+:is(button, a, label).tile:active:not(:disabled) { transform: var(--press); box-shadow: var(--tile-sh-a); transition-duration: .06s; }
+
+/* ---- chosen, right, wrong, careful. --tone lends a choice another colour ---- */
+.is-on, :is(.chip, .tile):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) { --t: var(--tone, var(--color-accent)); }
+.is-ok { --t: var(--color-ok); } .is-bad { --t: var(--color-bad); } .is-warn { --t: var(--color-warn); }
+:is(.chip, .tile, .plate, .well, .notice, .pop):is(.is-ok, .is-bad, .is-warn), :is(.chip, .tile, .plate, .well, .notice):is(.is-on, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) { border-color: color-mix(in srgb, var(--t) var(--on-line), transparent); background: color-mix(in srgb, var(--t) var(--on-mix), var(--color-panel)); box-shadow: var(--on-sh); }
+:is(.plate, .well, .notice):is(.is-on, .is-ok, .is-bad, .is-warn) { border-color: color-mix(in srgb, var(--t) 34%, transparent); background: color-mix(in srgb, var(--t) 9%, var(--plate)); box-shadow: var(--plate-sh); }
+.pop.is-on { border-color: color-mix(in srgb, var(--t) 50%, transparent); }
+
+/* ---- surfaces: a plate lies on the card, a well is cut into it, a pop floats over the page ---- */
+.card { border-radius: var(--r-card); border: 1px solid var(--card-line); background: var(--card-img) border-box, var(--card); background-origin: border-box; box-shadow: var(--card-sh); -webkit-backdrop-filter: var(--card-blur); backdrop-filter: var(--card-blur); }
+.card .card { border-radius: var(--r-plate); border-color: var(--plate-line); background: var(--plate); box-shadow: var(--plate-sh); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.plate { border-radius: var(--r-plate); border: 1px solid var(--plate-line); background: var(--plate); box-shadow: var(--plate-sh); transition: border-color .18s ease, background-color .18s ease; }
+/* with nothing behind it but the scene, a plate is solid: the same paint over a base */
+main .plate:not(:is(.card, .pop, .sheet, .plate, .tile, .pf, dialog) *, .is-on, .is-ok, .is-bad, .is-warn, [class*="bg-"]) { background: linear-gradient(var(--plate), var(--plate)), color-mix(in srgb, var(--color-panel) 96%, transparent); }
+main .plate:is(.is-on, .is-ok, .is-bad, .is-warn):not(:is(.card, .pop, .sheet, .plate, .tile, .pf, dialog) *) { background-color: color-mix(in srgb, var(--tone, var(--color-accent)) 12%, var(--color-panel)); }
+.well { border-radius: var(--r-plate); border: 1px solid var(--well-line); background: var(--well); box-shadow: var(--well-sh); transition: border-color .18s ease, background-color .18s ease; }
+.pop { border-radius: var(--r-pop); border: 1px solid var(--pop-line); background: var(--pop); box-shadow: var(--pop-sh); -webkit-backdrop-filter: var(--pop-blur); backdrop-filter: var(--pop-blur); }
+.glass { border: 1px solid color-mix(in srgb, var(--color-text) 11%, transparent); background: var(--bar); box-shadow: var(--bar-sh); -webkit-backdrop-filter: var(--bar-blur); backdrop-filter: var(--bar-blur); }
+/* what sits in a floating menu */
+.pop:is([role="menu"], [role="listbox"]) { padding: 6px; transform-origin: top; animation: pop-in .16s cubic-bezier(.23,1,.32,1); }
+.pop :is([role="menuitem"], [role="option"]) { min-height: 36px; border-radius: calc(var(--r-pop) - 7px); transition: background-color .12s ease; }
+.pop :is([role="menuitem"], [role="option"]):is(:hover, :focus-visible) { background-color: color-mix(in srgb, var(--color-text) 9%, transparent); }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-5px) scale(.98); } }
+
+/* ---- notices: something the page has to say, where it matters ---- */
+.notice { border-radius: var(--r-plate); border: 1px solid var(--plate-line); background: var(--plate); line-height: 1.55; }
+
+/* ---- fields: boxes you type into, and boxes that hold one ---- */
+.field { border-radius: var(--r-field); border: 1px solid var(--field-line); background: var(--field); color: var(--color-text); box-shadow: var(--field-sh); outline: 0; transition: border-color .16s ease, box-shadow .18s ease, background-color .16s ease; }
+.field::placeholder { color: var(--color-faint); opacity: 1; }
+textarea.field { min-height: 2.6em; }
+@media (hover: hover) { .field:hover:not(:disabled, :focus, :focus-within) { border-color: var(--field-line-h); } }
+.field:is(:focus, :focus-within, :open) { border-color: var(--color-accent); box-shadow: var(--field-sh), 0 0 0 3px color-mix(in srgb, var(--color-accent) 24%, transparent); }
+.field:is(:user-invalid, [aria-invalid="true"]) { border-color: var(--color-bad); } .field:is(:user-invalid, [aria-invalid="true"]):focus { box-shadow: var(--field-sh), 0 0 0 3px color-mix(in srgb, var(--color-bad) 24%, transparent); }
+
+/* ---- one of a few, side by side. Where the browser can, the thumb slides from one to the next ---- */
+.seg { border-radius: var(--r-field); border: 1px solid var(--soft-line); background: var(--seg); box-shadow: var(--seg-sh); }
+.seg > :is(button, a, label) { position: relative; z-index: 1; border-radius: calc(var(--r-field) - 3px); color: var(--color-mute); transition: color .18s ease, background-color .18s ease; }
+@media (hover: hover) { .seg > :is(button, a, label):hover { color: var(--color-text); } }
+.seg > :is(.is-on, [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])) { color: var(--color-text); background: var(--thumb); box-shadow: var(--thumb-sh); }
+@supports (anchor-scope: --seg) {
+  .seg { position: relative; anchor-scope: --seg; }
+  .seg > :is(.is-on, [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])) { anchor-name: --seg; background: none; box-shadow: none; }
+  .seg:has(> :is(.is-on, [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])))::before { content: ""; position: absolute; position-anchor: --seg; left: anchor(left); right: anchor(right); top: anchor(top); bottom: anchor(bottom); border-radius: calc(var(--r-field) - 3px); background: var(--thumb); box-shadow: var(--thumb-sh); transition: left .32s cubic-bezier(.3,1.25,.45,1), right .32s cubic-bezier(.3,1.25,.45,1), top .2s ease, bottom .2s ease; }
+}
+
+/* ---- on and off. The knob stretches towards where it is going while it is held ---- */
+.switch { position: relative; flex: none; width: 46px; height: 28px; border-radius: 14px; background: var(--trough); border: 1px solid var(--trough-line); box-shadow: var(--trough-sh); transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.switch i { position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: var(--knob); box-shadow: var(--knob-sh); transition: left .28s cubic-bezier(.3,1.35,.5,1), width .16s ease; }
+.switch[aria-checked="true"] { background: var(--color-fill); border-color: var(--color-fill); box-shadow: var(--trough-on); } .switch[aria-checked="true"] i { left: 21px; background: var(--knob-on); }
+.switch:active:not(:disabled) i { width: 25px; } .switch[aria-checked="true"]:active:not(:disabled) i { left: 16px; } .switch:disabled { opacity: .5; }
+
+/* ---- ticks, dots and sliders: every plain input on the page, with nothing to add to the markup ----
+   Not inside a portfolio (.pf, .pv-dialog), which has a design of its own, or the whiteboard */
+:where(input[type="checkbox"], input[type="radio"]):not(:where(.sr-only, .pf *, .pv-dialog *, .excalidraw *)) { appearance: none; flex: none; display: inline-grid; place-content: center; width: 19px; height: 19px; border-radius: var(--r-tick); border: 1.5px solid var(--color-line2); background: var(--field); box-shadow: var(--trough-sh); cursor: pointer; vertical-align: -4px; transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .12s ease; }
+:where(input[type="radio"]):not(:where(.sr-only, .pf *, .pv-dialog *, .excalidraw *)) { border-radius: 50%; }
+:where(input[type="checkbox"], input[type="radio"]):not(:where(.sr-only, .pf *, .pv-dialog *, .excalidraw *))::before { content: ""; width: 11px; height: 11px; background: var(--color-onfill); clip-path: polygon(14% 47%, 4% 58%, 38% 92%, 97% 22%, 86% 12%, 37% 69%); transform: scale(.3) rotate(-14deg); opacity: 0; transition: transform .22s cubic-bezier(.3,1.5,.5,1), opacity .1s ease; }
+:where(input[type="radio"]):not(:where(.sr-only, .pf *, .pv-dialog *, .excalidraw *))::before { width: 8px; height: 8px; border-radius: 50%; clip-path: none; transform: scale(.2); }
+:where(input[type="checkbox"], input[type="radio"]):not(:where(.sr-only, .pf *, .pv-dialog *, .excalidraw *)):is(:checked, :indeterminate) { background: var(--color-fill); border-color: var(--color-fill); box-shadow: var(--trough-on); }
+:where(input[type="checkbox"], input[type="radio"]):not(:where(.sr-only, .pf *, .pv-dialog *, .excalidraw *)):checked::before { transform: none; opacity: 1; }
+:where(input[type="checkbox"]):not(:where(.sr-only, .pf *, .pv-dialog *, .excalidraw *)):indeterminate::before { clip-path: inset(41% 6%); transform: none; opacity: 1; }
+:where(input[type="checkbox"], input[type="radio"]):not(:where(.sr-only, .pf *, .pv-dialog *, .excalidraw *)):active { transform: scale(.9); }
+:where(input[type="checkbox"], input[type="radio"]):disabled { opacity: .45; cursor: not-allowed; }
+@media (hover: hover) { :where(input[type="checkbox"], input[type="radio"]):not(:where(.sr-only, .pf *, .pv-dialog *, .excalidraw *)):hover:not(:disabled, :checked) { border-color: var(--color-accent); } }
+
+/* one rail and one handle for every slider; a finish decides what they are made of. The part already covered ends under the
+   middle of the handle. Chrome and Edge read the position from the input's own value, Firefox has a part of its own for it,
+   and Safari draws its own slider in our colour */
+input[type="range"] { accent-color: var(--color-accent); cursor: pointer; }
+input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
+@supports (width: attr(x type(<number>), 0)) {
+  input[type="range"]:not(.pf *, .pv-dialog *) { --v: attr(value type(<number>), 50); --lo: attr(min type(<number>), 0); --top: attr(max type(<number>), 100); --p: calc((var(--v) - var(--lo)) / (var(--top) - var(--lo))); appearance: none; height: max(30px, var(--th-h)); background: none; touch-action: pan-y; }
+  input[type="range"]:not(.pf *, .pv-dialog *)::-webkit-slider-runnable-track { height: var(--rail-h); border-radius: min(var(--rail-h), var(--r-btn)); border: 0; background: var(--rail-on) 0 0 / calc(var(--th-w) / 2 + (100% - var(--th-w)) * var(--p)) 100% no-repeat, var(--rail); box-shadow: var(--rail-sh); }
+  input[type="range"]:not(.pf *, .pv-dialog *)::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: var(--th-w); height: var(--th-h); border-radius: var(--th-r); border: 0; background: var(--th); box-shadow: var(--th-sh); cursor: grab; transition: transform .22s cubic-bezier(.3,1.6,.5,1), box-shadow .18s ease; margin-top: calc((var(--rail-h) - var(--th-h)) / 2); }
+  @media (hover: hover) { input[type="range"]:not(.pf *, .pv-dialog *):hover:not(:disabled, :active)::-webkit-slider-thumb { box-shadow: var(--th-sh), 0 0 0 8px color-mix(in srgb, var(--color-accent) 13%, transparent); } }
+  input[type="range"]:not(.pf *, .pv-dialog *):focus-visible::-webkit-slider-thumb { box-shadow: var(--th-sh), 0 0 0 8px color-mix(in srgb, var(--color-accent) 30%, transparent); }
+  input[type="range"]:not(.pf *, .pv-dialog *):active:not(:disabled)::-webkit-slider-thumb { cursor: grabbing; transform: var(--th-a); box-shadow: var(--th-sh), 0 0 0 8px color-mix(in srgb, var(--color-accent) 24%, transparent); }
+}
+@supports selector(::-moz-range-progress) {
+  input[type="range"]:not(.pf *, .pv-dialog *) { appearance: none; height: max(30px, var(--th-h)); background: none; }
+  input[type="range"]:not(.pf *, .pv-dialog *)::-moz-range-track { height: var(--rail-h); border-radius: min(var(--rail-h), var(--r-btn)); border: 0; background: var(--rail); box-shadow: var(--rail-sh); } input[type="range"]:not(.pf *, .pv-dialog *)::-moz-range-progress { height: var(--rail-h); border-radius: min(var(--rail-h), var(--r-btn)); border: 0; background: var(--rail-on); }
+  input[type="range"]:not(.pf *, .pv-dialog *)::-moz-range-thumb { appearance: none; box-sizing: border-box; width: var(--th-w); height: var(--th-h); border-radius: var(--th-r); border: 0; background: var(--th); box-shadow: var(--th-sh); cursor: grab; transition: transform .22s cubic-bezier(.3,1.6,.5,1), box-shadow .18s ease; }
+  @media (hover: hover) { input[type="range"]:not(.pf *, .pv-dialog *):hover:not(:disabled, :active)::-moz-range-thumb { box-shadow: var(--th-sh), 0 0 0 8px color-mix(in srgb, var(--color-accent) 13%, transparent); } }
+  input[type="range"]:not(.pf *, .pv-dialog *):focus-visible::-moz-range-thumb { box-shadow: var(--th-sh), 0 0 0 8px color-mix(in srgb, var(--color-accent) 30%, transparent); }
+  input[type="range"]:not(.pf *, .pv-dialog *):active:not(:disabled)::-moz-range-thumb { cursor: grabbing; transform: var(--th-a); box-shadow: var(--th-sh), 0 0 0 8px color-mix(in srgb, var(--color-accent) 24%, transparent); }
+}
+
+/* ---- dropdowns: the browser's own select, so the keyboard, typing to find and phones all work, with our list on it ---- */
+select.field { appearance: none; cursor: pointer; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238b9c99' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; text-overflow: ellipsis; }
+@supports (appearance: base-select) {
+  select.field, select.field::picker(select) { appearance: base-select; }
+  select.field { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 0; padding-right: 10px; background-image: none; white-space: nowrap; overflow: hidden; }
+  select.field::picker-icon { content: ""; flex: none; width: 8px; height: 8px; margin: 0 3px 4px; border: solid var(--color-mute); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s cubic-bezier(.23,1,.32,1), margin .2s ease; }
+  select.field:open::picker-icon { transform: rotate(-135deg); margin-bottom: -3px; }
+  select.field::picker(select) { margin: 6px 0; padding: 6px; min-width: max(anchor-size(width), 150px); max-width: min(440px, 94vw); max-height: min(380px, 60vh); overflow-y: auto; border-radius: var(--r-pop); border: 1px solid var(--pop-line); background: var(--pop); color: var(--color-text); box-shadow: var(--pop-sh); -webkit-backdrop-filter: var(--pop-blur); backdrop-filter: var(--pop-blur); font-family: var(--font-sans); opacity: 0; transform: translateY(-6px) scale(.985); transform-origin: top; transition: opacity .15s ease, transform .15s cubic-bezier(.23,1,.32,1), overlay .15s allow-discrete, display .15s allow-discrete; }
+  select.field:open::picker(select) { opacity: 1; transform: none; }
+  @starting-style { select.field:open::picker(select) { opacity: 0; transform: translateY(-6px) scale(.985); } }
+  select.field option { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 7px 11px; border-radius: calc(var(--r-pop) - 7px); font-size: 14px; line-height: 20px; white-space: normal; cursor: pointer; }
+  select.field option:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--color-text) 9%, transparent); outline: 0; }
+  select.field option:checked { font-weight: 600; background: color-mix(in srgb, var(--color-accent) 15%, transparent); }
+  select.field option:disabled { opacity: .45; cursor: default; }
+  select.field option::checkmark { content: ""; order: 9; margin-left: auto; flex: none; width: 6px; height: 11px; margin-right: 3px; margin-top: -3px; border: solid var(--color-accent); border-width: 0 2px 2px 0; transform: rotate(42deg); }
+  select.field optgroup { font-size: 13px; color: var(--color-mute); padding-top: 6px; } select.field optgroup option { color: var(--color-text); }
+}
+
+/* ---- the question before something that can't be taken back, the short word after something was done, and the names of things ---- */
+.ask { position: fixed; inset: 0; margin: auto; width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 26px 24px 20px; border-radius: calc(var(--r-pop) + 6px); border: 1px solid var(--pop-line); background: var(--pop); color: var(--color-text); box-shadow: var(--pop-sh); -webkit-backdrop-filter: var(--pop-blur); backdrop-filter: var(--pop-blur); animation: ask-in .24s cubic-bezier(.23,1,.32,1); }
+.ask::backdrop { background: rgb(4 9 11 / .58); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); animation: ask-dim .2s ease; }
+@keyframes ask-in { from { opacity: 0; transform: translateY(10px) scale(.96); } } @keyframes ask-dim { from { opacity: 0; } }
+.toast-time { transform-origin: left; animation: toast-time var(--ms) linear forwards; } .toast:is(:hover, :focus-within) .toast-time { animation-play-state: paused; } @keyframes toast-time { to { transform: scaleX(0); } }
+.tip { position: fixed; z-index: 2147483000; inset: auto; margin: 0; width: max-content; max-width: 280px; padding: 6px 10px; border-radius: min(var(--r-chip), 11px); border: 1px solid var(--pop-line); background: var(--pop); color: var(--color-text); box-shadow: var(--pop-sh); font-size: 13px; line-height: 18px; font-weight: 500; pointer-events: none; animation: pop-in .14s ease; }
+
+/* a row of choices with no box of its own, inside a bar or a card that already is one */
+.seg.bare { --r-bare: min(13px, var(--r-field)); --thumb: color-mix(in srgb, var(--color-text) 9%, transparent); --thumb-sh: none; border: 0; border-radius: var(--r-bare); background: none; box-shadow: none; }
+/* a smaller switch, for dense lists of options */
+.switch.small { width: 36px; height: 22px; border-radius: 11px; } .switch.small i { left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 8px; } .switch.small[aria-checked="true"] i { left: 16px; } .switch.small:active:not(:disabled) i { width: 20px; } .switch.small[aria-checked="true"]:active:not(:disabled) i { left: 12px; }
+/* going ahead with something that takes things away */
+.btn-main.is-bad { --color-onfill: #fff; --main: var(--color-bad); --main-img: linear-gradient(180deg, var(--gloss), transparent 60%); --main-line: transparent; --main-sh: var(--soft-sh); --main-sh-h: var(--soft-sh-h); --main-sh-a: var(--soft-sh-a); } html[data-theme="dark"] .btn-main.is-bad { --color-onfill: #2a0707; }
+
+/* a grid with no columns named is one column as wide as its box, not as wide as its longest line: nothing runs off a phone screen */
+main .grid:not(.grid-flow-col) { grid-template-columns: minmax(0, 1fr); }
+
+/* a line of small text with no card behind it, over the scene */
+.aside { width: fit-content; max-width: 100%; border-radius: min(9px, var(--r-chip)); padding: 3px 9px; background: color-mix(in srgb, var(--color-panel) 92%, transparent); }
+
+/* ================================================================ everything else that turns up on every page */
+
+/* ---- how far along: bars and rings share the slider's rail. The colour of the filled part comes from the element ---- */
+.bar { position: relative; overflow: hidden; border-radius: 99px; background: var(--rail); box-shadow: var(--rail-sh); }
+.bar > * { background-image: var(--bar-gloss) !important; }
+
+/* ---- small labels, and the names of keys ---- */
+.badge { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: var(--r-badge); white-space: nowrap; }
+kbd { display: inline-grid; place-items: center; min-width: 20px; min-height: 20px; padding: 0 5px; border-radius: 6px; border: 1px solid var(--color-line); border-bottom-width: 2px; background: var(--plate); color: var(--color-mute); font: 500 11px/1 var(--font-mono); }
+
+/* ---- a button that is only an icon: easy to hit, quiet until pointed at ---- */
+.icn { position: relative; flex: none; border-radius: min(9px, var(--r-btn)); transition: color .15s ease, background-color .15s ease, transform .14s cubic-bezier(.23,1,.32,1), opacity .15s ease; }
+.icn::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 30px); height: max(100%, 30px); transform: translate(-50%, -50%); }
+@media (hover: hover) { .icn:hover:not(:disabled) { background-color: color-mix(in srgb, currentColor 13%, transparent); } }
+.icn:active:not(:disabled) { transform: scale(.9); }
+
+/* ---- a place to drop a file, or an empty place waiting for something ---- */
+.drop { border: 1.5px dashed var(--color-line2); border-radius: var(--r-tile); background: color-mix(in srgb, var(--color-text) 2%, transparent); transition: border-color .16s ease, background-color .16s ease; }
+@media (hover: hover) { :is(button, label, a).drop:hover:not(:disabled) { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 7%, transparent); } }
+
+/* ---- what slides over the page, and the shade behind it ---- */
+.scrim { background: rgb(4 9 11 / .52); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.sheet { border: 1px solid var(--pop-line); border-radius: var(--r-card); background: var(--pop); box-shadow: var(--pop-sh); -webkit-backdrop-filter: var(--pop-blur); backdrop-filter: var(--pop-blur); }
+.pop [cmdk-item] { border-radius: calc(var(--r-pop) - 7px); } .pop [cmdk-item][data-selected="true"] { background: color-mix(in srgb, var(--color-text) 11%, transparent); }
+
+/* ---- fold-outs: one arrow, and they open instead of jumping ---- */
+html { interpolate-size: allow-keywords; }
+main summary:not(.pf *, .pv-dialog *) { border-radius: 8px; }
+main summary:not(.pf *, .pv-dialog *):not(.list-none) { list-style: none; } main summary:not(.pf *, .pv-dialog *)::-webkit-details-marker { display: none; }
+main summary:not(.pf *, .pv-dialog *):not(.list-none)::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 10px 2px 3px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; opacity: .7; transform: rotate(-45deg); transition: transform .22s cubic-bezier(.23,1,.32,1); }
+main details:not(.pf *, .pv-dialog *)[open] > summary:not(.list-none)::before { transform: rotate(45deg); }
+@supports selector(::details-content) { main details:not(.pf *, .pv-dialog *)::details-content { height: 0; overflow: clip; overflow-clip-margin: 24px; transition: height .28s cubic-bezier(.23,1,.32,1), content-visibility .28s allow-discrete; } main details:not(.pf *, .pv-dialog *)[open]::details-content { height: auto; } }
+
+/* ---- the browser's own parts, in our clothes ---- */
+input, textarea { caret-color: var(--color-accent); }
+input:-webkit-autofill { -webkit-text-fill-color: var(--color-text); box-shadow: inset 0 0 0 99px var(--color-panel2); }
+input[type="file"] { padding: 2px 2px 8px; } input[type="file"]::file-selector-button { margin-right: 12px; padding: 7px 14px; border: 1px solid var(--soft-line); border-radius: var(--r-btn); background: var(--soft); color: var(--color-text); font: 600 13px/18px var(--font-sans); box-shadow: var(--soft-sh); cursor: pointer; }
+input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"])::-webkit-calendar-picker-indicator { padding: 4px; margin-right: -4px; border-radius: 7px; opacity: .65; cursor: pointer; transition: opacity .15s ease, background-color .15s ease; }
+input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"])::-webkit-calendar-picker-indicator:hover { opacity: 1; background-color: rgb(128 140 140 / .25); }
+input[type="number"]::-webkit-inner-spin-button { cursor: pointer; }
+input[type="color"]:not(.pf *, .pv-dialog *) { appearance: none; padding: 3px; border: 1px solid var(--field-line); border-radius: min(10px, var(--r-field)); background: var(--field); box-shadow: var(--field-sh); cursor: pointer; } input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; } input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 7px; } input[type="color"]::-moz-color-swatch { border: 0; border-radius: 7px; }
+main a { text-underline-offset: 3px; text-decoration-thickness: from-font; }
+main table:not(.pf *, .pv-dialog *) tbody tr { transition: background-color .14s ease; } @media (hover: hover) { main table:not(.pf *, .pv-dialog *) tbody tr:hover { background-color: color-mix(in srgb, var(--color-text) 4%, transparent); } }
+
+/* ---- waiting: a light passes over the empty shape ---- */
+@keyframes sweep { to { background-position: -100% 0; } }
+:is(.card, .bg-code).animate-pulse-soft { background-image: linear-gradient(100deg, transparent 40%, color-mix(in srgb, var(--color-text) 7%, transparent) 50%, transparent 60%); background-size: 220% 100%; background-position: 120% 0; animation: sweep 1.6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { :is(.card, .bg-code).animate-pulse-soft { animation: none; } main details::details-content { transition: none !important; } }

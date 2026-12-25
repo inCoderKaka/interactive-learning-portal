@@ -44,7 +44,7 @@ export function BigtableKeys() {
           <Chips label="Row key" value={k} options={KEYS} onChange={setK} />
           <SimControls sim={sim} stepLabel="+40 writes" stepN={10} />
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-code p-2">
+        <div className="well overflow-x-auto bg-code p-2">
           <svg viewBox={`0 0 ${W} 120`} style={{ width: "100%", minWidth: 500 }} role="img" aria-label="Sorted key space split into 8 tablets with new writes">
             <text x={10} y={14} className="text-[9px]" fill="var(--color-faint)">sorted row keys →</text>
             {Array.from({ length: SERVERS }, (_, i) => {
@@ -110,7 +110,7 @@ export function TrueTime() {
           <Chips label="Clock errors" value={off} options={[["worst", "Iowa fast, Belgium slow"], ["zero", "Both exact"], ["best", "Iowa slow, Belgium fast"]]} onChange={setOff} />
           <Btn on={wait} onClick={() => setWait(!wait)}>Commit wait {wait ? "on" : "off"}</Btn>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-code p-2">
+        <div className="well overflow-x-auto bg-code p-2">
           <svg viewBox={`0 0 ${W} 150`} style={{ width: "100%", minWidth: 520 }} role="img" aria-label="TrueTime intervals and commit timestamps">
             <line x1={30} x2={W - 20} y1={130} y2={130} stroke="var(--color-line2)" />
             <text x={W - 20} y={144} textAnchor="end" className="text-[9px]" fill="var(--color-faint)">true time (ms) →</text>
@@ -198,14 +198,14 @@ export function BorgSched() {
           <Btn onClick={() => act((s) => { s.tasks.filter((t) => t.kind === "batch" && t.m === null).forEach((t) => { s.tasks = s.tasks.filter((x) => x !== t); place(s, mode, "batch"); }); })}>Retry pending batch</Btn>
           <Btn onClick={() => setSt(initB(mode))}>Reset</Btn>
         </div>
-        <div className="flex gap-2 overflow-x-auto rounded-xl border border-line bg-code p-3">
+        <div className="well flex gap-2 overflow-x-auto bg-code p-3">
           {Array.from({ length: MACHINES }, (_, m) => {
             const ts = st.tasks.filter((t) => t.m === m).sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "prod" ? -1 : 1));
             return (
               <div key={m} className="flex flex-col items-center gap-1">
-                <div className="relative flex flex-col-reverse rounded-md border border-line bg-panel2" style={{ width: 54, height: CAP * UNIT + 4, padding: 2 }}>
+                <div className="plate relative flex flex-col-reverse" style={{ width: 54, height: CAP * UNIT + 4, padding: 2 }}>
                   {ts.map((t) => t.kind === "prod" ? (
-                    <motion.div layout key={t.id} className="relative mb-px rounded-sm border border-hld/70" style={{ height: (mode === "shared" ? PROD_USE : PROD_REQ) * UNIT - 1 }}>
+                    <motion.div layout key={t.id} className="plate is-on relative mb-px [--tone:var(--color-hld)]" style={{ height: (mode === "shared" ? PROD_USE : PROD_REQ) * UNIT - 1 }}>
                       <div className="absolute inset-x-0 bottom-0 rounded-sm bg-hld/80" style={{ height: PROD_USE * UNIT - 1 }} />
                     </motion.div>
                   ) : (

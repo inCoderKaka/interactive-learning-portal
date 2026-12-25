@@ -6,7 +6,7 @@ import { averageLook, clean, FEW, hashOf, letterValue, lockersFor, MANY, MAX_LOA
 import { Chips, Frame, Slider } from "../ai-kit";
 import { Code, skin } from "../parts";
 import type { S } from "../types";
-import { cn } from "../../ui";
+import { btnClass, cn } from "../../ui";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const CODE = `
@@ -38,10 +38,10 @@ function Lockers({ lockers, id, hot, tone = "cur", mark }: { lockers: string[][]
         {lockers.map((l, i) => {
           const on = hot === i, k = skin(on ? tone : undefined);
           return (
-            <motion.div key={i} layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1, borderColor: k.bd, backgroundColor: on ? k.bg : "var(--color-bg)" }} className="flex min-w-0 flex-col rounded-lg border-2">
+            <motion.div key={i} layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1, borderColor: k.bd, backgroundColor: on ? k.bg : "var(--color-bg)" }} className="plate flex min-w-0 flex-col">
               <div className={cn("flex items-center justify-between rounded-t-md px-1 py-1 font-mono text-[12px] @md:px-1.5 font-semibold", on ? "text-text" : "text-faint")} style={{ background: "color-mix(in srgb, var(--color-text) 7%, transparent)" }}>{i}<span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: l.length ? "var(--color-dsa)" : "var(--color-track)" }} /></div>
               <div className="flex flex-col gap-1 p-0.5 @md:p-1" style={{ minHeight: deep(Math.floor(i / 8)) * 28 + 6 }}>
-                {l.map((n) => { const c = skin(mark?.(n) ?? "done"); return <motion.div key={n} layoutId={`${id}-${n}`} transition={{ type: "spring", stiffness: 210, damping: 26 }} className="h-6 truncate rounded-md border text-center text-[11.5px] font-semibold leading-[22px] @md:text-[12px]" style={{ background: c.bg, borderColor: c.bd, color: c.fg }}>{cap(n)}</motion.div>; })}
+                {l.map((n) => { const c = skin(mark?.(n) ?? "done"); return <motion.div key={n} layoutId={`${id}-${n}`} transition={{ type: "spring", stiffness: 210, damping: 26 }} className="plate h-6 truncate text-center text-[11.5px] font-semibold leading-[22px] @md:text-[12px]" style={{ background: c.bg, borderColor: c.bd, color: c.fg }}>{cap(n)}</motion.div>; })}
               </div>
             </motion.div>
           );
@@ -68,9 +68,9 @@ function Sum({ name, m }: { name: string; m: number }) {
   );
 }
 const Go = ({ children, onClick, soft, disabled }: { children: ReactNode; onClick: () => void; soft?: boolean; disabled?: boolean }) => (
-  <button onClick={onClick} disabled={disabled} className={cn("rounded-xl px-4 py-2 text-[13.5px] font-semibold transition disabled:opacity-40", soft ? "border border-line text-mute hover:text-text" : "bg-fill text-onfill")}>{children}</button>
+  <button onClick={onClick} disabled={disabled} className={btnClass(soft ? "soft" : "primary")}>{children}</button>
 );
-const Num = ({ k, v, bad }: { k: string; v: ReactNode; bad?: boolean }) => <div className="rounded-xl border border-line bg-bg px-3 py-2"><div className="text-[12px] text-faint">{k}</div><div className="display text-lg font-semibold tabular-nums" style={{ color: bad ? "var(--color-bad)" : undefined }}>{v}</div></div>;
+const Num = ({ k, v, bad }: { k: string; v: ReactNode; bad?: boolean }) => <div className="well px-3 py-2"><div className="text-[12px] text-faint">{k}</div><div className="display text-lg font-semibold tabular-nums" style={{ color: bad ? "var(--color-bad)" : undefined }}>{v}</div></div>;
 
 export default function HashLab() {
   const id = useId();
@@ -96,7 +96,7 @@ export default function HashLab() {
     body = <>
       <div className="flex flex-wrap items-center justify-center gap-2">
         <Chips value={name} options={[...FEW, "rob"].map((x) => ({ id: x, label: cap(x) }))} onChange={setName} tone="var(--color-dsa)" label="Name" />
-        <input value={cap(name)} onChange={(e) => setName(clean(e.target.value))} aria-label="Your own name" placeholder="your name" className="w-28 rounded-full border border-line bg-bg px-3 py-1 text-[13px]" />
+        <input value={cap(name)} onChange={(e) => setName(clean(e.target.value))} aria-label="Your own name" placeholder="your name" className="field w-28 px-3 py-1 text-[13px]" />
       </div>
       {name && <Sum name={name} m={8} />}
       <Lockers id={id} lockers={lockersFor(stored, 8)} hot={slot} mark={(x) => (x === name ? "hit" : undefined)} />
@@ -171,7 +171,7 @@ export default function HashLab() {
       drive={(_, $) => STAGES.map((s, k) => ({ say: `Step ${k + 1}: ${s}. ${WORDS[k][0]}: ${WORDS[k][1]}`, act: () => open(k), focus: () => $("[data-stage]"), settle: 300 }))}>
       <div className="@container space-y-4">
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Steps">
-          {STAGES.map((s, k) => <button key={s} role="tab" aria-selected={stage === k} onClick={() => open(k)} className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition", stage === k ? "border-transparent bg-fill text-onfill" : "border-line text-mute hover:text-text")}><span className="text-[11.5px] opacity-70">{k + 1}</span>{s}</button>)}
+          {STAGES.map((s, k) => <button key={s} role="tab" aria-selected={stage === k} onClick={() => open(k)} className={cn("chip flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-semibold", stage === k ? "text-accent" : "text-mute hover:text-text")}><span className="text-[11.5px] opacity-70">{k + 1}</span>{s}</button>)}
         </div>
         <div data-stage className="space-y-4">
           <p className="min-h-[66px] text-[15px] leading-relaxed" aria-live="polite">{say}</p>

@@ -97,11 +97,11 @@ export function SendChallenge({ title, entries, r }: { title: string; entries: E
     else setState({ error: out.error });
   };
   return (
-    <div className="mx-auto mt-4 max-w-md rounded-2xl border border-line bg-panel2 p-4 text-left">
+    <div className="plate mx-auto mt-4 max-w-md p-4 text-left">
       {state.id ? (
         <>
           <div className="flex items-center gap-1.5 text-[13px] font-semibold text-ok"><Check size={15} />{state.copied ? "Link copied. Send it to a friend." : "Challenge ready. Copy the link:"}</div>
-          <div className="mt-2 flex gap-2"><input readOnly value={challengeUrl(state.id)} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 rounded-lg border border-line bg-panel px-2 py-1.5 font-mono text-[12px]" />
+          <div className="mt-2 flex gap-2"><input readOnly value={challengeUrl(state.id)} onFocus={(e) => e.currentTarget.select()} className="field min-w-0 flex-1 px-2 py-1.5 font-mono text-[12px]" />
             <Button size="sm" onClick={() => navigator.clipboard.writeText(challengeUrl(state.id!)).then(() => setState((s) => ({ ...s, copied: true })))}><Copy size={13} /></Button></div>
           <Link href={`/play/c/${state.id}`} className="mt-2 inline-block text-[12px] text-accent">Open the challenge page to watch the scores</Link>
         </>

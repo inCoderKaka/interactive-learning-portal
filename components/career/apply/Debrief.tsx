@@ -3,6 +3,7 @@
 // touched, how it went. Saving writes evidence to your profile (weak areas, roadmap, "learn it"), and every round can be
 // practised again in the mock interviewer. About two minutes; no AI key needed.
 
+import { ask } from "@/lib/ask";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Mic, Pencil, Plus, Trash2, X } from "lucide-react";
@@ -16,7 +17,7 @@ import { ROUND_LABEL } from "@/lib/career/apply/insights";
 import { normCompany } from "@/lib/career/apply/posting";
 import { dayOf } from "@/lib/career/apply/states";
 import type { RoundKind } from "@/lib/career/apply/types";
-import { toast } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 import { COMPANIES } from "@/content/career/sources";
 import { Button, cn } from "@/components/ui";
 import { closeDrawer, openDrawer } from "../Drawer";
@@ -61,18 +62,18 @@ export function Rounds({ j }: { j: Application }) {
       {!rounds.length ? <p className="text-[12.5px] text-mute">After each round, note what they asked and how it went (two minutes). Weak topics go to your profile and roadmap, and you can practise the same questions in a mock.</p> : (
         <ul className="grid gap-1.5">
           {rounds.map((r) => (
-            <li key={r.id} className="grid gap-1 rounded-lg border border-line px-3 py-2">
+            <li key={r.id} className="plate grid gap-1 px-3 py-2">
               <div className="flex flex-wrap items-center gap-2 text-[13px]">
                 <b className="font-medium">{ROUND_LABEL[r.kind]}</b><span className="text-[12px] text-faint">{r.at}</span>
                 <span className={cn("rounded-full px-2 py-px text-[11px]", r.outcome === "passed" ? "bg-ok/10 text-ok" : r.outcome === "rejected" ? "bg-bad/10 text-bad" : "bg-text/5 text-mute")}>{r.outcome === "pending" ? "Waiting" : r.outcome === "passed" ? "Passed" : "Didn't pass"}</span>
                 {r.selfRating && <span className="text-[12px] text-mute">went {RATING[r.selfRating].toLowerCase()}</span>}
                 <span className="ml-auto flex gap-0.5">
                   <Link href={practiceHref(j, r)} title="Practise this again in a mock" className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] text-mute hover:text-text"><Mic size={12} />Practise again</Link>
-                  <button aria-label="Edit this debrief" onClick={() => openDebrief(j, r)} className="rounded p-1 text-faint hover:text-text"><Pencil size={12} /></button>
+                  <button aria-label="Edit this debrief" onClick={() => openDebrief(j, r)} className="icn p-1 text-faint hover:text-text"><Pencil size={12} /></button>
                 </span>
               </div>
               {r.questions.length > 0 && <ul className="list-disc pl-5 text-[12.5px] text-mute">{r.questions.slice(0, 4).map((q) => <li key={q}>{q}</li>)}</ul>}
-              {r.topics.length > 0 && <div className="flex flex-wrap gap-1">{r.topics.map((t) => <span key={t} className="rounded-md border border-line px-1.5 py-px text-[11px] text-mute">{facetTitle(t)}</span>)}</div>}
+              {r.topics.length > 0 && <div className="flex flex-wrap gap-1">{r.topics.map((t) => <span key={t} className="badge px-1.5 py-px text-[11px] text-mute">{facetTitle(t)}</span>)}</div>}
             </li>
           ))}
         </ul>
@@ -113,12 +114,12 @@ function DebriefForm({ id, round }: { id: string; round?: Round }) {
     toast(picked.length && rating ? `Debrief saved: ${picked.length} topic${picked.length === 1 ? "" : "s"} added to your profile` : "Debrief saved");
   };
   const remove = async () => {
-    if (!round || !confirm("Delete this debrief?")) return;
+    if (!round || !(await ask({ title: "Delete this debrief?", body: "The topics it added to your profile go too.", yes: "Delete", danger: true }))) return;
     saveJob({ ...j, rounds: (j.rounds ?? []).filter((x) => x.id !== round.id) });
     await syncEvidence(j, round, null);
     closeDrawer();
   };
-  const chip = "rounded-md border px-2 py-1 text-[12.5px]";
+  const chip = "chip px-2 py-1 text-[12.5px]";
   return (
     <div className="grid gap-4">
       <div className="grid gap-3 sm:grid-cols-[1fr_160px]">

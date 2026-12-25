@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { aiReady } from "@/lib/ai";
-import { toast as showToast } from "@/lib/career/apply/actions";
+import { toast as showToast } from "@/lib/toast";
 import { tidyNow } from "@/lib/career/tidyNow";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui";

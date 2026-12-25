@@ -95,7 +95,7 @@ export function ImportFlow({ initial }: { initial?: ImportSource }) {
       </div>
       {HOW[source] && <p className="text-sm text-mute">{HOW[source]}</p>}
       {(source === "resume" || source === "linkedin-pdf" || source === "paste" || source === "portfolio") && (
-        <p className={cn("rounded-lg border px-3 py-2 text-[12.5px]", aiReady(settings) ? "border-line text-mute" : "border-warn/30 bg-warn/5 text-warn")}>
+        <p className={cn("plate px-3 py-2 text-[12.5px]", aiReady(settings) ? "text-mute" : "is-warn text-warn")}>
           {aiReady(settings) ? "Your AI key sorts the text into sections (it is sent to your AI provider only)." : "No AI key: simple heading rules will do a rough split. Add a key in Settings → AI for a cleaner read."}
           {aiReady(settings) && cfg.importNotes.trim() && <> Your own import instructions from Career settings are added.</>}
         </p>
@@ -105,7 +105,7 @@ export function ImportFlow({ initial }: { initial?: ImportSource }) {
           <input ref={fileRef} type="file" accept={ACCEPT[source]} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void go({ kind: source as "resume", file: f }); e.target.value = ""; }} />
           <button disabled={busy} onClick={() => fileRef.current?.click()}
             onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) void go({ kind: source as "resume", file: f }); }}
-            className="grid place-items-center gap-2 rounded-xl border border-dashed border-line px-4 py-10 text-sm text-mute transition hover:border-accent/40 hover:text-text">
+            className="drop grid place-items-center gap-2 px-4 py-10 text-sm text-mute hover:text-text">
             {busy ? <Loader2 className="animate-spin" size={22} /> : <FileUp size={22} />}
             {busy ? busyLabel : "Choose a file or drop it here"}
           </button>
@@ -124,7 +124,7 @@ export function ImportFlow({ initial }: { initial?: ImportSource }) {
         </form>
       )}
       {busy && <Button variant="ghost" size="sm" onClick={() => { abort.current?.abort(); setBusy(false); }}>Cancel</Button>}
-      {err && <p role="alert" className="rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-[13px] text-bad">{err}</p>}
+      {err && <p role="alert" className="notice is-bad px-3 py-2 text-[13px] text-bad">{err}</p>}
     </div>
   );
 }
@@ -150,8 +150,8 @@ function Review({ read, plan, setPlan, onDone, onBack }: { read: ImportRead; pla
         From <span className="text-text">{read.label}</span> · {read.method === "ai" ? "read by your AI" : read.method === "rules" ? "read by heading rules" : "read directly"}
         {same > 0 && <> · {same} already in your details</>}
       </div>
-      {read.notes.map((n) => <p key={n} className="rounded-lg border border-line px-3 py-2 text-[12.5px] text-mute">{n}</p>)}
-      {maybeDup > 0 && <p className="rounded-lg border border-warn/30 bg-warn/5 px-3 py-2 text-[12.5px] text-warn">{maybeDup === 1 ? "1 item reads like something you already have, so it starts unticked. Tick it if you want it too." : `${maybeDup} items read like something you already have, so they start unticked. Tick any you want too.`}</p>}
+      {read.notes.map((n) => <p key={n} className="plate px-3 py-2 text-[12.5px] text-mute">{n}</p>)}
+      {maybeDup > 0 && <p className="notice is-warn px-3 py-2 text-[12.5px] text-warn">{maybeDup === 1 ? "1 item reads like something you already have, so it starts unticked. Tick it if you want it too." : `${maybeDup} items read like something you already have, so they start unticked. Tick any you want too.`}</p>}
       {!shown.length && <p className="text-sm text-mute">Nothing new: everything here is already in your details.</p>}
       {shown.length > 1 && (
         <div className="flex gap-3 text-[12.5px]">
@@ -198,13 +198,13 @@ function Row({ i, upd }: { i: PlanItem; upd: (id: string, f: (i: PlanItem) => Pl
   const section = i.section;
   const lines = i.added.filter((g) => !g.scalar);
   return (
-    <div className={cn("rounded-xl border px-3 py-2.5 transition", i.accept ? "border-line bg-panel2" : "border-line/60 opacity-60")}>
+    <div className={cn("plate px-3 py-2.5", i.accept ? "" : "opacity-60")}>
       <label className="flex cursor-pointer items-start gap-3">
-        <input type="checkbox" className="mt-1 accent-accent" checked={i.accept} onChange={(e) => upd(i.id, (x) => ({ ...x, accept: e.target.checked }))} />
+        <input type="checkbox" className="mt-1" checked={i.accept} onChange={(e) => upd(i.id, (x) => ({ ...x, accept: e.target.checked }))} />
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
             <span className="text-sm [overflow-wrap:anywhere]">{titleOf(section, i.merged) || "(untitled)"}</span>
-            <span className={cn("rounded-full border px-2 py-px text-[10.5px] font-medium", KIND_LABEL[i.kind].cls)}>{i.unplaced ? "Kept as is" : KIND_LABEL[i.kind].label}</span>
+            <span className={cn("badge px-2 py-px text-[10.5px] font-medium", KIND_LABEL[i.kind].cls)}>{i.unplaced ? "Kept as is" : KIND_LABEL[i.kind].label}</span>
           </span>
           {i.similar && <span className="mt-1 block text-[12px] text-warn">Looks like: {i.similar}</span>}
           {i.added.length > 0 && i.kind !== "new" && <span className="mt-1 block text-[12px] text-mute">Adds {addedSummary(i)}</span>}
@@ -220,7 +220,7 @@ function Row({ i, upd }: { i: PlanItem; upd: (id: string, f: (i: PlanItem) => Pl
               <div className="text-[11.5px] text-faint">{fieldLabel(section, g.field)}</div>
               {g.items.map((l, k) => (
                 <label key={k} className="flex cursor-pointer items-start gap-2 text-[12.5px]">
-                  <input type="checkbox" className="mt-0.5 accent-accent" checked={l.accept} onChange={(e) => upd(i.id, (x) => toggleLine(x, g.field, k, e.target.checked))} />
+                  <input type="checkbox" className="mt-0.5" checked={l.accept} onChange={(e) => upd(i.id, (x) => toggleLine(x, g.field, k, e.target.checked))} />
                   <span className="min-w-0">
                     <span className={cn("[overflow-wrap:anywhere]", l.accept ? "text-text" : "text-mute")}>{l.text}</span>
                     {l.replaces && <span className="block text-faint">Replaces the shorter line: {l.replaces}</span>}
@@ -245,7 +245,7 @@ function Row({ i, upd }: { i: PlanItem; upd: (id: string, f: (i: PlanItem) => Pl
           <div className="mt-1 flex gap-1.5">
             {(["keep", "replace"] as const).map((r) => (
               <button key={r} onClick={() => upd(i.id, (x) => resolve(x, r))}
-                className={cn("rounded-lg border px-2.5 py-1 text-[12px]", i.resolution === r ? "border-accent/50 bg-accent/10 text-text" : "border-line text-mute hover:text-text")}>
+                className={cn("chip px-2.5 py-1 text-[12px]", i.resolution === r ? "is-on text-text" : "text-mute hover:text-text")}>
                 {r === "keep" ? "Keep mine" : "Use imported"}
               </button>
             ))}

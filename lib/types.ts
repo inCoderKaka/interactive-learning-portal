@@ -241,6 +241,7 @@ export interface UiPrefs {
   theme?: "dark" | "light" | "device" | "sun"; // night, day, what the device is set to, or day from sunrise to sunset (default night)
   home?: string; // which home page, an id from lib/looks/catalogue.ts (default: the one set on the admin page)
   look?: string; // the site look, an id from lib/looks/catalogue.ts (default: the one set on the admin page)
+  finish?: string; // how buttons, cards and fields are made, an id from lib/looks/catalogue.ts (default: the one set on the admin page)
   accent?: import("./looks/palettes").Accent; // the colour of the light, or a whole palette (lib/looks/palettes.ts)
   pane?: "open" | "auto"; // the menu: pinned open, or tucked away until you reach for it
 }

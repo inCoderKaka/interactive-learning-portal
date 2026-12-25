@@ -23,7 +23,7 @@ function LessonSettings() {
   const setSettings = useStore((s) => s.setSettings);
   const set = (p: Partial<typeof v>) => setSettings({ visuals: { ...v, ...p } });
   const glossary = useStore((s) => s.settings.glossary ?? true);
-  const opt = (on: boolean) => cn("rounded-xl border px-3.5 py-2.5 text-left text-[13px] transition", on ? "border-accent/60 bg-accent/10" : "border-line bg-panel2 hover:border-line2");
+  const opt = (on: boolean) => cn("tile px-3.5 py-2.5 text-left text-[13px]", on && "is-on");
   return (
     <Section id="lessons" title="Lessons" sub="Step-through animations, simulations and interactive diagrams. Hide one from its own Hide button, or set a level for all of them here.">
       <div className="grid gap-2 sm:grid-cols-3">
@@ -36,7 +36,7 @@ function LessonSettings() {
         <div className="mt-4">
           <div className="mb-2 text-[13px] text-mute">Hidden one by one ({v.hidden.length})</div>
           <div className="flex flex-wrap gap-1.5">
-            {v.hidden.map((id) => <button key={id} onClick={() => set({ hidden: v.hidden.filter((x) => x !== id) })} className="rounded-lg border border-line px-2.5 py-1 text-[12.5px] text-mute hover:border-accent/50 hover:text-text">{vizTitle(id)} · restore</button>)}
+            {v.hidden.map((id) => <button key={id} onClick={() => set({ hidden: v.hidden.filter((x) => x !== id) })} className="chip px-2.5 py-1 text-[12.5px] text-mute hover:text-text">{vizTitle(id)} · restore</button>)}
             <button onClick={() => set({ hidden: [] })} className="px-1 text-[12.5px] text-faint underline hover:text-mute">restore all</button>
           </div>
         </div>
@@ -62,11 +62,11 @@ function ImportPractice() {
     <>
         <input ref={file} type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
         <button onClick={() => file.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); onFile(e.dataTransfer.files?.[0]); }}
-          className="grid w-full place-items-center rounded-2xl border border-dashed border-line px-6 py-9 text-center transition hover:border-accent/50 hover:bg-accent/[0.03]">
+          className="drop grid w-full place-items-center px-6 py-9 text-center">
           <FileUp size={22} className="text-accent" /><span className="mt-2 text-sm font-medium">Choose a Markdown file or drop it here</span><span className="mt-1 text-[12px] text-faint">Parsed in your browser. Embedded images are skipped.</span>
         </button>
         {imp && (
-          <div className="mt-4 rounded-xl border border-accent/30 bg-accent/5 p-4">
+          <div className="plate is-on mt-4 p-4">
             <div className="text-sm font-semibold">{imp.name}</div>
             {imp.res.known.length || imp.res.custom.length ? (
               <>
@@ -76,7 +76,7 @@ function ImportPractice() {
             ) : <p className="mt-1 text-[13px] text-mute">No problem headings were found in this file. Each problem needs a heading that is a link, for example <code>## [200: Number of Islands](https://…)</code>.</p>}
           </div>
         )}
-        {impDone && <p role="status" className="mt-4 rounded-xl border border-ok/30 bg-ok/10 p-3 text-[13px] text-ok">{impDone}</p>}
+        {impDone && <p role="status" className="notice is-ok mt-4 p-3 text-[13px] text-ok">{impDone}</p>}
         {s.custom.length > 0 && <p className="mt-3 text-[12.5px] text-faint">{s.custom.length} of your own problems are in the curriculum.</p>}
     </>
   );

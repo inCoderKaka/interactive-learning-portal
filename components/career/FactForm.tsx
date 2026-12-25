@@ -9,7 +9,7 @@ import { Button, cn } from "@/components/ui";
 const toText = (f: FormField, v: unknown) => (Array.isArray(v) ? v.join(f.kind === "lines" ? "\n" : ", ") : String(v ?? ""));
 const fromText = (f: FormField, t: string) => (f.kind === "lines" ? t.split("\n").map((x) => x.trim()).filter(Boolean) : f.kind === "tags" ? t.split(",").map((x) => x.trim()).filter(Boolean) : t.trim());
 
-export const inputClass = "w-full rounded-lg border border-line bg-panel2 px-3 py-2 text-sm outline-none transition placeholder:text-faint focus:border-accent/50";
+export const inputClass = "field w-full px-3 py-2 text-sm";
 
 export function FactForm<S extends ListSection>({ section, initial, onSave, onCancel, saveLabel = "Save" }: {
   section: S; initial: SectionData[S]; onSave: (d: SectionData[S]) => void; onCancel: () => void; saveLabel?: string;

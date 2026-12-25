@@ -11,7 +11,7 @@ function Work({ title, text, mono }: { title: string; text: string; mono?: boole
   return (
     <div>
       <div className="mb-2 flex items-center justify-between gap-3"><h3 className="text-[14px] font-semibold">{title}</h3><Button size="sm" variant="ghost" onClick={() => { void navigator.clipboard?.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }}>{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? "Copied" : "Copy"}</Button></div>
-      <pre className={mono ? "code max-h-[480px] overflow-auto text-[12.5px]" : "max-h-[360px] overflow-auto whitespace-pre-wrap rounded-xl border border-line bg-bg/60 p-4 text-[14px] leading-relaxed"}>{text}</pre>
+      <pre className={mono ? "code max-h-[480px] overflow-auto text-[12.5px]" : "well max-h-[360px] overflow-auto whitespace-pre-wrap p-4 text-[14px] leading-relaxed"}>{text}</pre>
     </div>
   );
 }

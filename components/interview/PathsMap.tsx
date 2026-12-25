@@ -48,7 +48,7 @@ export function PathsMap({ d, progress, attempted, recent }: { d: Design; progre
       ) : (
         <>
           <p className="mt-1.5 text-[13px] text-mute">{cov.complete} of {cov.chains} paths explored end to end; {cov.done} of {cov.nodes} questions covered. {cov.complete < cov.chains ? "Your next mock on this question will steer into an unexplored one." : "Every path explored."} Open a branch to see its follow-ups; ticked ones show what a strong answer covers.</p>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-track"><div className="h-full rounded-full bg-ok/80" style={{ width: `${(cov.complete / Math.max(1, cov.chains)) * 100}%` }} /></div>
+          <div className="bar mt-2 h-1.5"><div className="h-full rounded-full bg-ok/80" style={{ width: `${(cov.complete / Math.max(1, cov.chains)) * 100}%` }} /></div>
           <ul className="mt-3 space-y-0.5">{d.paths.map((n) => <Branch key={n.id} n={n} depth={0} covered={cov.covered} recent={recent} open={open} toggle={toggle} />)}</ul>
         </>
       )}

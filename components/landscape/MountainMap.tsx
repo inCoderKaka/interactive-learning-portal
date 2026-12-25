@@ -72,7 +72,7 @@ export function MountainMap({ label, crumbs, onHome, away }: { label: string; /*
 
 /** the contents beside the map; on a phone, below it */
 export function Beside({ children }: { children: ReactNode }) {
-  return <section data-sky aria-label="Contents" className="beside relative z-[4] mt-[calc(62vh-118px)] flex flex-col overflow-hidden rounded-[26px] border border-line lg:fixed lg:bottom-4 lg:left-[var(--pl)] lg:top-4 lg:mt-0 lg:w-[392px] lg:rounded-[28px]">{children}</section>;
+  return <section data-sky aria-label="Contents" className="plate beside relative z-[4] mt-[calc(62vh-118px)] flex flex-col overflow-hidden lg:fixed lg:bottom-4 lg:left-[var(--pl)] lg:top-4 lg:mt-0 lg:w-[392px] lg:rounded-[28px]">{children}</section>;
 }
 /** the head of the contents: how far you are, and what comes next */
 export function JourneyTop({ done, of, what, next }: { done: number; of: number; what: string; next?: { href: string; label: string; sub: string } | null }) {

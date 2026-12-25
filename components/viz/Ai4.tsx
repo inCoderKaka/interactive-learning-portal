@@ -46,7 +46,7 @@ function FeatureHashing() {
         <Slider label="Buckets B" value={Math.log2(b)} min={2} max={10} onChange={(v) => setB(2 ** v)} fmt={() => `${b}`} />
         <Slider label="Distinct values n" value={n} min={5} max={CITIES.length} onChange={setN} />
       </div>
-      <svg viewBox={`0 0 560 ${Math.max(40, rows * Math.min(cell, 34) + 4)}`} className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Hash buckets">
+      <svg viewBox={`0 0 560 ${Math.max(40, rows * Math.min(cell, 34) + 4)}`} className="well mt-3 w-full" role="img" aria-label="Hash buckets">
         {Array.from({ length: b }, (_, k) => {
           const cnt = buckets.get(k)?.length ?? 0, x = (k % cols) * cell, y = Math.floor(k / cols) * Math.min(cell, 34);
           return <rect key={k} x={x + 1} y={y + 2} width={cell - 2} height={Math.min(cell, 34) - 2} rx={3} fill={cnt === 0 ? "var(--color-panel2)" : cnt === 1 ? AI : "var(--color-bad)"} opacity={cnt === 0 ? 1 : cnt === 1 ? 0.55 : 0.85} onMouseEnter={() => setHover(k)} onMouseLeave={() => setHover(null)} />;
@@ -101,7 +101,7 @@ function LeastSquares() {
         <Button size="sm" onClick={() => setPts(LS0)}><RotateCcw size={14} />Reset points</Button>
       </div>
       {manual && <div className="mt-2 grid gap-x-4 sm:grid-cols-2"><Slider label="Slope" value={m} min={-0.5} max={2} step={0.01} onChange={setM} fmt={(v) => v.toFixed(2)} /><Slider label="Intercept" value={c} min={-2} max={6} step={0.05} onChange={setC} fmt={(v) => v.toFixed(2)} /></div>}
-      <svg ref={svg} viewBox="0 0 480 250" className="mt-3 w-full touch-none rounded-xl border border-line bg-bg" onPointerMove={move} onPointerUp={() => setDrag(null)} onPointerLeave={() => setDrag(null)} role="img" aria-label="Points and fitted line">
+      <svg ref={svg} viewBox="0 0 480 250" className="well mt-3 w-full touch-none" onPointerMove={move} onPointerUp={() => setDrag(null)} onPointerLeave={() => setDrag(null)} role="img" aria-label="Points and fitted line">
         {pts.map(([x, y], i) => { const r = y - (line.m * x + line.c), s = Math.abs(r) * 22; return <rect key={`s${i}`} x={X(x)} y={r > 0 ? Y(y) : Y(y) - s} width={Math.min(s, 120)} height={s} fill={RED} opacity={0.18} stroke={RED} strokeOpacity={0.4} />; })}
         <line x1={X(0)} y1={Y(line.c)} x2={X(9.5)} y2={Y(line.m * 9.5 + line.c)} stroke={AI} strokeWidth={2.5} />
         {manual && <line x1={X(0)} y1={Y(fit.c)} x2={X(9.5)} y2={Y(fit.m * 9.5 + fit.c)} stroke={MUTE} strokeDasharray="5 4" />}
@@ -163,7 +163,7 @@ function LogisticBoundary() {
         <Chips value={kind} onChange={setKind} options={[{ id: "separable", label: "Separable" }, { id: "overlap", label: "Overlapping" }, { id: "xor", label: "XOR" }, { id: "xor-cross", label: "XOR + x·y feature" }]} />
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-[260px_1fr]">
-        <svg viewBox="0 0 260 260" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Decision boundary">
+        <svg viewBox="0 0 260 260" className="well w-full" role="img" aria-label="Decision boundary">
           {grid.map((g, i) => { const [x, y] = P(g.x, g.y); return <rect key={i} x={x - 4.6} y={y - 4.6} width={9.2} height={9.2} fill={g.p > 0.5 ? LIME : AI} opacity={Math.abs(g.p - 0.5) * 0.5} />; })}
           {data.map((p, i) => { const [x, y] = P(p.x, p.y); return <circle key={i} cx={x} cy={y} r={3.6} fill={p.c ? LIME : AI} stroke="var(--color-code)" strokeWidth={0.8} />; })}
         </svg>
@@ -174,7 +174,7 @@ function LogisticBoundary() {
             <Button size="sm" onClick={step}><StepForward size={14} />One step</Button>
             <Button size="sm" onClick={reset}><RotateCcw size={14} />Reset</Button>
           </div>
-          <svg viewBox="0 0 300 90" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Loss curve">
+          <svg viewBox="0 0 300 90" className="well w-full" role="img" aria-label="Loss curve">
             <line x1={0} x2={300} y1={90 - (0.693 / maxL) * 80} y2={90 - (0.693 / maxL) * 80} stroke={MUTE} strokeDasharray="3 3" />
             <path d={state.losses.map((l, i) => `${i ? "L" : "M"}${(i / 200) * 300},${90 - (l / maxL) * 80}`).join("")} fill="none" stroke={AI} strokeWidth={2} />
           </svg>
@@ -228,7 +228,7 @@ function TreeSplit() {
       </div>
       <Slider label="Threshold" value={t} min={0} max={10} step={0.1} onChange={setT} fmt={(v) => v.toFixed(1)} />
       <div className="mt-2 grid gap-3 md:grid-cols-[260px_1fr]">
-        <svg viewBox="0 0 260 260" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Data and split">
+        <svg viewBox="0 0 260 260" className="well w-full" role="img" aria-label="Data and split">
           {feat === "x" ? <rect x={P(t, 0)[0]} y={10} width={250 - P(t, 0)[0]} height={240} fill={LIME} opacity={0.06} /> : <rect x={10} y={10} width={240} height={P(0, t)[1] - 10} fill={LIME} opacity={0.06} />}
           {data.map((p, i) => { const [x, y] = P(p.x, p.y); return <circle key={i} cx={x} cy={y} r={4} fill={p.c ? LIME : AI} />; })}
           {feat === "x" ? <motion.line animate={{ x1: P(t, 0)[0], x2: P(t, 0)[0] }} y1={10} y2={250} stroke="var(--color-text)" strokeWidth={2} /> : <motion.line animate={{ y1: P(0, t)[1], y2: P(0, t)[1] }} x1={10} x2={250} stroke="var(--color-text)" strokeWidth={2} />}
@@ -240,7 +240,7 @@ function TreeSplit() {
             <Stat k="Parent impurity" v={cur.parent.toFixed(3)} />
             <Stat k="Gain" v={cur.gain.toFixed(3)} tone={Math.abs(cur.gain - best.g) < 1e-9 ? LIME : AI} sub={`best ${best.g.toFixed(3)} at ${best.th.toFixed(1)}`} />
           </div>
-          <svg viewBox="0 0 300 80" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Gain by threshold">
+          <svg viewBox="0 0 300 80" className="well w-full" role="img" aria-label="Gain by threshold">
             <path d={curve.map((c, i) => `${i ? "L" : "M"}${c.th * 30},${75 - (c.g / maxG) * 65}`).join("")} fill="none" stroke={AI} strokeWidth={2} />
             <line x1={t * 30} x2={t * 30} y1={0} y2={80} stroke="var(--color-text)" opacity={0.4} />
             <circle cx={best.th * 30} cy={75 - (best.g / maxG) * 65} r={3.5} fill={LIME} />
@@ -321,12 +321,12 @@ function BoostingResiduals() {
         <Button size="sm" onClick={() => { setM(0); setRun(false); }}><RotateCcw size={14} />Reset</Button>
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-[1.5fr_1fr]">
-        <svg viewBox="0 0 420 230" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Boosted fit">
+        <svg viewBox="0 0 420 230" className="well w-full" role="img" aria-label="Boosted fit">
           {tr.map((p, i) => { const y0 = Y(predict(p.x, m)); return <g key={i}><line x1={X(p.x)} x2={X(p.x)} y1={y0} y2={Y(p.y)} stroke={RED} opacity={0.35} /><circle cx={X(p.x)} cy={Y(p.y)} r={3.2} fill={LIME} /></g>; })}
           <path d={curve((x) => predict(x, m))} fill="none" stroke={AI} strokeWidth={2.5} />
           {last && <path d={curve((x) => predict(x, m - 1) + eta * evalTree(last, x))} fill="none" stroke="var(--color-text)" strokeOpacity={0.35} strokeDasharray="4 3" />}
         </svg>
-        <svg viewBox="0 0 260 230" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Error by number of trees">
+        <svg viewBox="0 0 260 230" className="well w-full" role="img" aria-label="Error by number of trees">
           {(["tr", "va"] as const).map((k) => <path key={k} d={model.errs.map((e, i) => `${i ? "L" : "M"}${10 + (i / 150) * 240},${210 - Math.min(1, e[k] / maxE) * 195}`).join("")} fill="none" stroke={k === "tr" ? LIME : AI} strokeWidth={2} />)}
           <line x1={10 + (m / 150) * 240} x2={10 + (m / 150) * 240} y1={10} y2={210} stroke="var(--color-text)" opacity={0.3} />
           <circle cx={10 + (bestVa / 150) * 240} cy={210 - (model.errs[bestVa].va / maxE) * 195} r={4} fill={AI} />
@@ -373,7 +373,7 @@ function KnnBoundary() {
   return (
     <Frame title="k-nearest neighbours: the effect of k" about="Background colour is the class a kNN vote would predict at each spot. Click anywhere to place a query point and see its k nearest neighbours." drive={drive}>
       <Slider label="k (neighbours voting)" value={k} min={1} max={75} step={2} onChange={setK} />
-      <svg ref={svg} viewBox="0 0 420 260" onClick={click} className="mt-2 w-full cursor-crosshair rounded-xl border border-line bg-bg" role="img" aria-label="kNN decision regions">
+      <svg ref={svg} viewBox="0 0 420 260" onClick={click} className="well mt-2 w-full cursor-crosshair" role="img" aria-label="kNN decision regions">
         {cells.map((c, i) => { const [x, y] = P(c.x, c.y); return <rect key={i} x={x - 4} y={y - 4} width={8.1} height={8.1} fill={c.v > 0.5 ? LIME : AI} opacity={0.12 + Math.abs(c.v - 0.5) * 0.25} />; })}
         {nn.map((n) => { const [x1, y1] = P(q.x, q.y), [x2, y2] = P(data[n.i].x, data[n.i].y); return <line key={n.i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--color-text)" opacity={0.35} />; })}
         {data.map((p, i) => { const [x, y] = P(p.x, p.y); return <circle key={i} cx={x} cy={y} r={3.4} fill={p.c ? LIME : AI} stroke="var(--color-code)" strokeWidth={0.8} />; })}
@@ -449,7 +449,7 @@ function KMeans() {
           <Button size="sm" onClick={() => { setRun(false); setSeed((s) => s + 1); }}><RotateCcw size={14} />Restart</Button>
         </div>
       </div>
-      <svg viewBox="0 0 360 260" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="k-means clustering">
+      <svg viewBox="0 0 360 260" className="well mt-3 w-full" role="img" aria-label="k-means clustering">
         {data.map((p, i) => { const [x, y] = P(p.x, p.y), l = st.labels[i]; return <motion.circle key={i} cx={x} cy={y} r={3.4} animate={{ fill: l < 0 ? MUTE : CLS[l % CLS.length] }} />; })}
         {st.C.map((c, j) => { const [x, y] = P(c.x, c.y); return <motion.g key={j} animate={{ x, y }} transition={{ duration: 0.35 }}><path d="M-7,-7L7,7M-7,7L7,-7" stroke={CLS[j % CLS.length]} strokeWidth={4} /><path d="M-7,-7L7,7M-7,7L7,-7" stroke="var(--color-code)" strokeWidth={1.2} /></motion.g>; })}
       </svg>
@@ -488,12 +488,12 @@ function PcaProjection() {
         <Button size="sm" onClick={() => setDeg(Math.round(pcDeg))}>Snap to first component</Button>
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-[300px_1fr]">
-        <svg viewBox="0 0 300 260" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Projection">
+        <svg viewBox="0 0 300 260" className="well w-full" role="img" aria-label="Projection">
           <line x1={P(-u[0] * 4, -u[1] * 4)[0]} y1={P(-u[0] * 4, -u[1] * 4)[1]} x2={P(u[0] * 4, u[1] * 4)[0]} y2={P(u[0] * 4, u[1] * 4)[1]} stroke="var(--color-text)" strokeWidth={2} />
           {data.map((p, i) => { const [x, y] = P(p.x, p.y), [px, py] = P(proj[i] * u[0], proj[i] * u[1]); return <g key={i}><line x1={x} y1={y} x2={px} y2={py} stroke={MUTE} opacity={0.5} /><circle cx={x} cy={y} r={3} fill={AI} /><circle cx={px} cy={py} r={2.4} fill={LIME} /></g>; })}
         </svg>
         <div className="space-y-2">
-          <svg viewBox="0 0 300 120" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Variance by angle">
+          <svg viewBox="0 0 300 120" className="well w-full" role="img" aria-label="Variance by angle">
             <path d={curve.map((v, d) => `${d ? "L" : "M"}${d * (300 / 180)},${112 - (v / Math.max(...curve)) * 100}`).join("")} fill="none" stroke={AI} strokeWidth={2} />
             <line x1={deg * (300 / 180)} x2={deg * (300 / 180)} y1={0} y2={120} stroke="var(--color-text)" opacity={0.4} />
             <circle cx={pcDeg * (300 / 180)} cy={12} r={4} fill={LIME} />

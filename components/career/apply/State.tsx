@@ -25,7 +25,7 @@ export function Menu({ button, children, label, align = "left" }: { button: (ope
   return (
     <div ref={ref} className="relative inline-block">
       <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => setOpen(!open)} className="inline-flex">{button(open)}</button>
-      {open && <div role="menu" className={cn("absolute z-40 mt-1 min-w-44 rounded-xl border border-line bg-panel p-1 shadow-2xl", align === "right" ? "right-0" : "left-0")}>{children(() => setOpen(false))}</div>}
+      {open && <div role="menu" className={cn("pop absolute z-40 mt-1 min-w-44 p-1", align === "right" ? "right-0" : "left-0")}>{children(() => setOpen(false))}</div>}
     </div>
   );
 }
@@ -33,7 +33,7 @@ export function Menu({ button, children, label, align = "left" }: { button: (ope
 export function StatePill({ s, className }: { s?: StateDef; className?: string }) {
   const color = s?.color ?? "var(--color-mute)";
   return (
-    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-[12px] font-medium", className)}
+    <span className={cn("badge inline-flex items-center gap-1.5 whitespace-nowrap px-2 py-0.5 text-[12px] font-medium", className)}
       style={{ color, borderColor: `color-mix(in srgb, ${color} 40%, transparent)`, background: `color-mix(in srgb, ${color} 10%, transparent)` }}>
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />{s?.group === "saved" ? "Not applied yet" : s?.label ?? "Unknown"}
     </span>
@@ -60,7 +60,7 @@ export function StateControl({ j, compact = false }: { j: Application; compact?:
       </Menu>
       {likely.map((s) => (
         <button key={s.id} onClick={() => moveJob(j, s.id)} title={`Move to ${s.label}`}
-          className="whitespace-nowrap rounded-md border border-line px-1.5 py-0.5 text-[11.5px] text-mute transition hover:border-[color:var(--c)] hover:text-text" style={{ ["--c" as string]: s.color }}>
+          className="chip whitespace-nowrap px-1.5 py-0.5 text-[11.5px] text-mute hover:text-text" style={{ ["--c" as string]: s.color }}>
           {s.group === "closed" ? <X size={10} className="mr-0.5 inline" /> : "→ "}{s.verb || s.label}
         </button>
       ))}
@@ -92,12 +92,12 @@ export function Timeline({ j }: { j: Application }) {
               <div className="flex flex-wrap items-center gap-x-2 text-[13px]">
                 <span className="font-medium" style={{ color: s?.color }}>{s ? (s.group === "saved" ? "Not applied yet" : s.label) : e.to}</span>
                 {edit === e.id ? (
-                  <input type="date" autoFocus defaultValue={dayOf(e.at)} aria-label="Date of this move" className="rounded-md border border-line bg-panel2 px-1.5 py-0.5 text-[12px]"
+                  <input type="date" autoFocus defaultValue={dayOf(e.at)} aria-label="Date of this move" className="field px-1.5 py-0.5 text-[12px]"
                     onBlur={() => setEdit(null)} onChange={(x) => { const v = x.target.value; if (v) { saveWithUndo(j, editEvent(j, e.id, { at: Date.parse(`${v}T06:30:00Z`) }, cfg.states), "Date changed"); setEdit(null); } }} />
                 ) : <span className="text-[12px] text-faint">{dayOf(e.at)}</span>}
                 <span className="ml-auto flex gap-0.5 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
-                  <button aria-label="Change the date" title="Change the date" onClick={() => setEdit(e.id)} className="rounded p-1 text-faint hover:text-text"><Pencil size={12} /></button>
-                  <button aria-label="Remove this move" title="Remove this move" onClick={() => saveWithUndo(j, editEvent(j, e.id, null, cfg.states), "Move removed")} className="rounded p-1 text-faint hover:text-bad"><Trash2 size={12} /></button>
+                  <button aria-label="Change the date" title="Change the date" onClick={() => setEdit(e.id)} className="icn p-1 text-faint hover:text-text"><Pencil size={12} /></button>
+                  <button aria-label="Remove this move" title="Remove this move" onClick={() => saveWithUndo(j, editEvent(j, e.id, null, cfg.states), "Move removed")} className="icn p-1 text-faint hover:text-bad"><Trash2 size={12} /></button>
                 </span>
               </div>
               <div className="flex items-center gap-1 text-[11.5px] text-mute"><Icon size={11} />{rule ? `Rule: ${rule}` : who.label}{e.evidence ? <span className="truncate">· “{e.evidence.subject}”</span> : e.note ? <span className="truncate">· {e.note}</span> : null}</div>

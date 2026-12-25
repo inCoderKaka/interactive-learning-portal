@@ -41,7 +41,7 @@ function Drop({ onDoc }: { onDoc: (d: ParsedDoc, warning?: string) => void }) {
       <motion.div onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); e.stopPropagation(); setOver(false); const f = e.dataTransfer.files[0]; if (f) void take(f); }}
         onClick={() => input.current?.click()} animate={{ scale: over ? 1.01 : 1 }}
-        className={cn("relative grid cursor-pointer place-items-center overflow-hidden rounded-3xl border-2 border-dashed px-6 py-14 text-center transition", over ? "border-accent bg-accent/[0.06]" : "border-line bg-panel/40 hover:border-accent/40")}>
+        className={cn("relative grid cursor-pointer place-items-center overflow-hidden rounded-3xl border-2 border-dashed px-6 py-14 text-center transition", over ? "is-on" : "")}>
         <div className="pointer-events-none absolute inset-0 opacity-70" style={{ background: "radial-gradient(420px 200px at 50% 0%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 70%), radial-gradient(380px 220px at 50% 110%, rgb(183 148 244 / 0.08), transparent 70%)" }} />
         <div className="relative">
           <div className="mx-auto mb-4 flex w-max items-end gap-1.5">
@@ -49,16 +49,16 @@ function Drop({ onDoc }: { onDoc: (d: ParsedDoc, warning?: string) => void }) {
           </div>
           <div className="display text-xl font-semibold">{busy ? "Reading your document…" : "Drop a document with your notes"}</div>
           <p className="mx-auto mt-1.5 max-w-md text-[13.5px] text-mute">Markdown, text, Word (.docx), PDF or HTML. Every section is filed under the right topic page; nothing is left out.</p>
-          <div className="mt-4 flex flex-wrap justify-center gap-1.5">{[".md", ".docx", ".pdf", ".txt", ".html", "Google Docs paste"].map((x) => <span key={x} className="rounded-full border border-line px-2.5 py-0.5 text-[11.5px] text-faint">{x}</span>)}</div>
-          <div className="mt-5 inline-flex items-center gap-2 rounded-xl bg-fill px-4 py-2 text-[13.5px] font-semibold text-onfill"><FileUp size={15} />Choose a file</div>
+          <div className="mt-4 flex flex-wrap justify-center gap-1.5">{[".md", ".docx", ".pdf", ".txt", ".html", "Google Docs paste"].map((x) => <span key={x} className="badge px-2.5 py-0.5 text-[11.5px] text-faint">{x}</span>)}</div>
+          <div className="btn-main mt-5 inline-flex items-center gap-2 px-4 py-2 text-[13.5px] font-semibold"><FileUp size={15} />Choose a file</div>
         </div>
         <input ref={input} type="file" accept={ACCEPT} hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void take(f); e.target.value = ""; }} />
       </motion.div>
-      {err && <div className="flex items-start gap-2 rounded-xl border border-bad/30 bg-bad/10 px-3 py-2 text-[13px] text-bad"><AlertTriangle size={14} className="mt-0.5 shrink-0" />{err}</div>}
-      <div className="rounded-2xl border border-line bg-panel/40 p-3">
+      {err && <div className="notice is-bad flex items-start gap-2 px-3 py-2 text-[13px] text-bad"><AlertTriangle size={14} className="mt-0.5 shrink-0" />{err}</div>}
+      <div className="plate p-3">
         <div className="mb-2 flex items-center gap-1.5 text-[12px] text-mute"><ClipboardPaste size={13} />Or paste. Copying from Google Docs, Notion or Word keeps headings and lists.</div>
         <textarea value={paste} onChange={(e) => setPaste(e.target.value)} onPaste={(e) => { const md = readPaste(e.clipboardData); if (md) { e.preventDefault(); setPaste(md); } }} rows={4} placeholder="# Heading&#10;Your notes…" aria-label="Paste notes"
-          className="w-full resize-y rounded-xl border border-line bg-bg px-3 py-2 font-mono text-[12.5px] outline-none focus:border-accent/60" />
+          className="field w-full resize-y px-3 py-2 font-mono text-[12.5px]" />
         {paste.trim() && <div className="mt-2 flex justify-end"><Button size="sm" variant="primary" onClick={() => onDoc(parseMarkdown(paste, paste.match(/^#\s+(.+)$/m)?.[1]?.slice(0, 60) ?? "Pasted notes"))}>Read structure<ArrowRight size={14} /></Button></div>}
       </div>
     </div>
@@ -90,8 +90,8 @@ function Prepare({ doc, warning, onBack, onStart }: { doc: ParsedDoc; warning?: 
             {[...kinds].filter(([k]) => k !== "heading" && k !== "rule").map(([k, n]) => { const I = KIND_ICON[k as keyof typeof KIND_ICON]; return <span key={k} className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-mute"><I size={11} />{n} {k === "para" ? "paragraphs" : k === "list" ? "list items" : `${k}${n > 1 ? "s" : ""}`}</span>; })}
           </div>
         </div>
-        {(warning || doc.weak) && <div className="flex items-start gap-2 rounded-xl border border-warn/30 bg-warn/10 px-3 py-2 text-[12.5px] text-warn"><AlertTriangle size={14} className="mt-0.5 shrink-0" />{warning ?? "No headings were found, so the document was cut into sections by length. Mapping still works per section."}</div>}
-        <div className="rounded-2xl border border-line bg-panel/50">
+        {(warning || doc.weak) && <div className="notice is-warn flex items-start gap-2 px-3 py-2 text-[12.5px] text-warn"><AlertTriangle size={14} className="mt-0.5 shrink-0" />{warning ?? "No headings were found, so the document was cut into sections by length. Mapping still works per section."}</div>}
+        <div className="plate">
           <ul className="max-h-[60vh] divide-y divide-line/60 overflow-y-auto">
             {doc.sections.map((s) => (
               <li key={s.id}>
@@ -99,20 +99,20 @@ function Prepare({ doc, warning, onBack, onStart }: { doc: ParsedDoc; warning?: 
                   <span className="min-w-0 flex-1 truncate text-[13.5px]">{s.title}</span>
                   <span className="flex shrink-0 gap-0.5">{s.blocks.slice(0, 14).map((b) => { const I = KIND_ICON[doc.blocks[b].kind]; return <I key={b} size={11} className="text-faint" />; })}{s.blocks.length > 14 && <span className="text-[10px] text-faint">+{s.blocks.length - 14}</span>}</span>
                 </button>
-                <AnimatePresence>{open === s.id && <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="overflow-hidden"><div className="mx-4 mb-3 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-xl border border-line bg-bg p-3 font-mono text-[11.5px] leading-relaxed text-mute">{s.blocks.map((b) => doc.blocks[b].kind === "image" ? `[image${doc.blocks[b].alt ? `: ${doc.blocks[b].alt}` : ""}]` : doc.blocks[b].md).join("\n\n")}</div></motion.div>}</AnimatePresence>
+                <AnimatePresence>{open === s.id && <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="overflow-hidden"><div className="well mx-4 mb-3 max-h-48 overflow-y-auto whitespace-pre-wrap p-3 font-mono text-[11.5px] leading-relaxed text-mute">{s.blocks.map((b) => doc.blocks[b].kind === "image" ? `[image${doc.blocks[b].alt ? `: ${doc.blocks[b].alt}` : ""}]` : doc.blocks[b].md).join("\n\n")}</div></motion.div>}</AnimatePresence>
               </li>
             ))}
           </ul>
         </div>
       </div>
       <aside className="space-y-4">
-        <div className="rounded-2xl border border-accent/30 bg-panel/80 p-4">
+        <div className="plate is-on p-4">
           <div className="flex items-baseline justify-between"><span className="text-[12px] text-faint">First estimate</span><span className="num text-[15px] font-semibold">{usd(est.usd[0])}–{usd(est.usd[1])}</span></div>
           <div className="mt-0.5 text-right text-[11.5px] text-faint">about {dur(est.sec[1])} · refined after mapping</div>
           {!ready && <p className="mt-3 text-[12.5px] text-warn">Add an AI key in <Link href="/settings" className="underline">Settings</Link> first. Imports run in your browser with your own key.</p>}
           <Button variant="primary" disabled={!ready} className="mt-3 w-full" onClick={() => onStart(config)}>{isBackground(config) ? <><Zap size={15} />Import in the background</> : <>Start: read and map<ArrowRight size={15} /></>}</Button>
         </div>
-        <div className="rounded-2xl border border-line bg-panel/60 p-3"><Options config={config} set={save} estimate={est} /></div>
+        <div className="plate p-3"><Options config={config} set={save} estimate={est} /></div>
       </aside>
     </div>
   );
@@ -124,19 +124,19 @@ function Live({ run }: { run: RunRecord }) {
   const calls = run.calls.slice(-4).reverse();
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-line bg-panel/50 p-4"><Ribbon state={s} live /></div>
+      <div className="plate p-4"><Ribbon state={s} live /></div>
       <div>
         <div className="mb-2 text-[11.5px] font-semibold text-faint">Latest notes</div>
         <div className="space-y-2">
           <AnimatePresence initial={false}>
             {recent.map((d) => { const tp = d.topic ? topicById.get(d.topic) : undefined; const c = tp ? areaOf(tp.area).color : "var(--color-mute)"; return (
-              <motion.div key={d.id} layout initial={{ opacity: 0, y: -8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} className="relative overflow-hidden rounded-xl border border-line bg-panel/70 py-2.5 pl-4 pr-3">
+              <motion.div key={d.id} layout initial={{ opacity: 0, y: -8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} className="plate relative overflow-hidden py-2.5 pl-4 pr-3">
                 <span className="absolute inset-y-0 left-0 w-[3px]" style={{ background: c }} />
                 <div className="flex items-center gap-2"><span className="truncate text-[13.5px] font-medium">{d.title}</span><span className="ml-auto shrink-0 text-[11px]" style={{ color: c }}>{tp?.title ?? "General"}</span></div>
                 <div className="line-clamp-1 text-[12px] text-faint">{d.md.replace(/\[\[b\d+\]\]/g, "▣").slice(0, 160)}</div>
               </motion.div>); })}
           </AnimatePresence>
-          {!recent.length && <div className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[13px] text-faint">{s.steps.map?.status === "running" ? "Filing sections under topic pages…" : "Notes will appear here as they are written."}</div>}
+          {!recent.length && <div className="drop px-4 py-6 text-center text-[13px] text-faint">{s.steps.map?.status === "running" ? "Filing sections under topic pages…" : "Notes will appear here as they are written."}</div>}
         </div>
       </div>
       {!!calls.length && (
@@ -161,7 +161,7 @@ function Done({ run }: { run: RunRecord }) {
         <h2 className="display mt-1 text-2xl font-semibold">{ids.size} notes added to {byTopic.size} page{byTopic.size === 1 ? "" : "s"}</h2>
         <p className="mt-1 text-[13.5px] text-mute">They sit in an Imported notes section on each topic page, and in your Notes library. Spent {usd(s.usage.usd)} over {s.usage.calls} calls.</p>
       </div>
-      {s.ledger && <div className="rounded-2xl border border-line bg-panel/50 p-4"><Ribbon state={s} /></div>}
+      {s.ledger && <div className="plate p-4"><Ribbon state={s} /></div>}
       <div className="grid gap-2 sm:grid-cols-2">
         {[...byTopic].sort((a, b) => b[1] - a[1]).map(([t, n]) => { const tp = topicById.get(t); const c = tp ? areaOf(tp.area).color : "var(--color-mute)"; return (
           <Link key={t} href={tp ? `/learn/${t}#imported-notes` : "/notes?scope=general"} className="card card-hover flex items-center gap-3 p-3">
@@ -187,7 +187,7 @@ function RunView({ run, onClose }: { run: RunRecord; onClose: () => void }) {
     <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
       <aside className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto">
         <button onClick={onClose} className="inline-flex items-center gap-1.5 text-[13px] text-mute hover:text-text"><ArrowLeft size={14} />All imports</button>
-        <div className="rounded-2xl border border-line bg-panel/60 p-4">
+        <div className="plate p-4">
           <div className="truncate text-[15px] font-semibold">{run.name}</div>
           <div className="mt-0.5 flex items-center gap-2 text-[12px]">
             <span className={cn("inline-flex items-center gap-1 font-medium", run.status === "running" ? "text-accent" : run.status === "waiting" ? "text-warn" : run.status === "done" ? "text-ok" : run.status === "failed" ? "text-bad" : "text-mute")}>
@@ -208,10 +208,10 @@ function RunView({ run, onClose }: { run: RunRecord; onClose: () => void }) {
           </div>
           {run.error && <p className="mt-3 rounded-lg bg-bad/10 p-2 text-[12px] text-bad">{run.error}</p>}
         </div>
-        <div className="rounded-2xl border border-line bg-panel/40 p-4"><Rail state={s} running={run.status === "running"} /></div>
+        <div className="plate p-4"><Rail state={s} running={run.status === "running"} /></div>
       </aside>
       <div className="min-w-0">
-        {dev && <div className="mb-4 flex gap-1.5">{(["run", "trace"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={cn("rounded-full border px-3 py-1 text-[12.5px]", tab === t ? "border-ai/50 bg-ai/10 text-text" : "border-line text-mute")}>{t === "run" ? "Run" : `Calls · ${run.calls.length}`}</button>)}</div>}
+        {dev && <div className="mb-4 flex gap-1.5">{(["run", "trace"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={cn("chip px-3 py-1 text-[12.5px]", tab === t ? "is-on text-text [--tone:var(--color-ai)]" : "text-mute")}>{t === "run" ? "Run" : `Calls · ${run.calls.length}`}</button>)}</div>}
         {tab === "trace" && dev ? <Trace runId={run.id} calls={run.calls} />
           : waiting && payload?.kind === "plan" ? <PlanReview key={run.updated} run={run} />
           : waiting && payload?.kind === "review" ? <DraftsReview key={`r${run.cp.step}`} run={run} phase={payload.phase ?? "extract"} />
@@ -228,7 +228,7 @@ function History({ runs, open }: { runs: RunRecord[]; open: (id: string) => void
   return (
     <div>
       <h3 className="mb-2 text-[12px] font-semibold text-faint">Your imports</h3>
-      <ul className="divide-y divide-line/60 rounded-2xl border border-line bg-panel/40">
+      <ul className="plate divide-y divide-line/60">
         {runs.map((r) => {
           const s = r.cp.state;
           const n = s.committed?.length ?? Object.values(s.drafts).filter((d) => d.accepted && !d.dupOf).length;
@@ -262,7 +262,7 @@ export function ImportStudio({ runId, setRunId }: { runId: string | null; setRun
       <Drop onDoc={(d, warning) => setDoc({ d, warning })} />
       <div className="grid gap-3 text-[12.5px] text-mute sm:grid-cols-3">
         {[["Faithful", "Your wording, facts and code, cleaned up. Nothing invented; web additions are separate and cited."], ["Complete", "Every block of the document is tracked to a note, a skip you chose, or kept as written."], ["In your control", "Approve the plan, check in at checkpoints, or let it run hands-off. Undo any import."]].map(([t, d]) => (
-          <div key={t} className="rounded-2xl border border-line bg-panel/40 p-4"><div className="text-[13.5px] font-semibold text-text">{t}</div><p className="mt-1 leading-relaxed">{d}</p></div>
+          <div key={t} className="plate p-4"><div className="text-[13.5px] font-semibold text-text">{t}</div><p className="mt-1 leading-relaxed">{d}</p></div>
         ))}
       </div>
       <History runs={list} open={setRunId} />

@@ -98,7 +98,7 @@ export default function Interviews() {
         <>
           <section>
             <H2>Ready for you · {view.ready.length}</H2>
-            {view.ready.length ? <Grid list={view.ready} /> : <p className="text-[13.5px] text-mute">None yet. A question becomes ready when you finish every page it needs; the locked ones below say which pages those are.</p>}
+            {view.ready.length ? <Grid list={view.ready} /> : <p className="aside text-[13.5px] text-mute">None yet. A question becomes ready when you finish every page it needs; the locked ones below say which pages those are.</p>}
           </section>
           {view.solved.length > 0 && <section><H2>Done · {view.solved.length}</H2><Grid list={view.solved} /></section>}
           {view.byChapter.length > 0 && (
@@ -106,7 +106,7 @@ export default function Interviews() {
               <H2>Locked · {view.byChapter.reduce((n, [, l]) => n + l.length, 0)}</H2>
               {view.byChapter.map(([c, list]) => (
                 <div key={c}>
-                  <div className="mb-2 flex items-baseline gap-2"><Link href={`/learn/${c}`} className="font-semibold hover:text-accent">{titleOf(c)}</Link><span className="text-[12px] text-faint">{list.length} question{list.length === 1 ? "" : "s"}</span></div>
+                  <div className="aside mb-2 flex items-baseline gap-2"><Link href={`/learn/${c}`} className="font-semibold hover:text-accent">{titleOf(c)}</Link><span className="text-[12px] text-faint">{list.length} question{list.length === 1 ? "" : "s"}</span></div>
                   <Grid list={list} />
                 </div>
               ))}

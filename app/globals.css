@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./palettes.css";
+@import "./controls.css" layer(components);
 
 @theme {
   --color-bg: #12191b;
@@ -84,24 +85,15 @@ body {
 }
 ::selection { background: color-mix(in srgb, var(--color-accent) 34%, transparent); }
 * { scrollbar-width: thin; scrollbar-color: var(--color-line2) transparent; }
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+/* these show it themselves: the box around the input lights up, or the handle of the slider */
+:is([cmdk-input], .field input, .field textarea, input[type="range"]:not(.pf *, .pv-dialog *)):focus-visible { outline: 0; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 
 .display { font-family: var(--font-display); font-stretch: 108%; letter-spacing: -0.022em; }
 .num { font-variant-numeric: tabular-nums; }
-.card {
-  background: color-mix(in srgb, var(--color-panel) 93%, transparent);
-  border: 1px solid var(--color-line);
-  border-radius: 22px;
-  box-shadow: inset 0 1px 0 var(--hi), 0 18px 44px -26px rgb(0 0 0 / .5);
-}
-html[data-theme="light"] .card { box-shadow: inset 0 1px 0 var(--hi), 0 18px 40px -26px rgb(30 60 60 / .28); }
-.card .card { border-radius: 16px; box-shadow: none; background: var(--color-panel2); }
-.card-hover { transition: border-color 0.18s ease, transform 0.22s cubic-bezier(.23,1,.32,1), background-color 0.18s ease; }
-@media (hover: hover) { .card-hover:hover { border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-line)); transform: translateY(-2px); } }
 .eyebrow { font-size: 13.5px; line-height: 18px; color: var(--color-mute); font-weight: 600; }
-.glass { background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(1.35); backdrop-filter: blur(24px) saturate(1.35); border: 1px solid color-mix(in srgb, var(--color-text) 11%, transparent); box-shadow: var(--lift), inset 0 1px 0 var(--hi); }
 
 /* "/" before the app has started: the landing page, or a loading line for someone who is signed in (lib/visit.ts) */
 html:not([data-visit="in"]) .visit-in, html[data-visit="in"] .visit-new { display: none; }
@@ -139,8 +131,8 @@ html:not([data-visit="in"]) .visit-in, html[data-visit="in"] .visit-new { displa
 .pane { position: fixed; z-index: 45; left: 16px; top: 16px; bottom: 16px; width: 248px; border-radius: 28px; display: flex; flex-direction: column; padding: 18px 18px 14px; }
 .pane-bg { position: absolute; inset: 0; z-index: -1; border-radius: 28px; transition: opacity .22s ease; }
 .pane-part { transition: opacity .2s ease, transform .26s cubic-bezier(.23,1,.32,1), visibility 0s; }
-.pane-sw { position: relative; display: flex; height: 42px; border-radius: 14px; background: color-mix(in srgb, var(--color-text) 6%, transparent); padding: 4px; } .pane-sw a { position: relative; flex: 1; display: grid; place-items: center; font-weight: 600; color: var(--color-mute); border-radius: 10px; transition: color .2s ease; } .pane-sw a[aria-current] { color: var(--color-text); }
-.pane-sw > span { position: absolute; left: 4px; top: 4px; bottom: 4px; width: calc(50% - 4px); border-radius: 10px; background: var(--color-panel); box-shadow: 0 2px 8px rgb(0 0 0 / .2), inset 0 1px 0 var(--hi); transition: transform .42s cubic-bezier(.77,0,.175,1); } .pane-sw[data-at="career"] > span { transform: translateX(100%); }
+.pane-sw { position: relative; display: flex; height: 42px; border-radius: var(--r-field); background: var(--seg); box-shadow: var(--seg-sh); padding: 4px; } .pane-sw a { position: relative; flex: 1; display: grid; place-items: center; font-weight: 600; color: var(--color-mute); border-radius: 10px; transition: color .2s ease; } .pane-sw a[aria-current] { color: var(--color-text); }
+.pane-sw > span { position: absolute; left: 4px; top: 4px; bottom: 4px; width: calc(50% - 4px); border-radius: calc(var(--r-field) - 3px); background: var(--thumb); box-shadow: var(--thumb-sh); transition: transform .42s cubic-bezier(.77,0,.175,1); } .pane-sw[data-at="career"] > span { transform: translateX(100%); }
 .pane { --row: clamp(42px, 6vh, 54px); } .pane-nav { position: relative; animation: pane-in .28s ease both; } @keyframes pane-in { from { opacity: 0; } } .pane-nav svg.tr { position: absolute; left: 0; top: 0; } .pane-disc { position: absolute; left: 4px; top: calc(var(--row) / 2 - 20px); width: 40px; height: 40px; border-radius: 20px; background: var(--color-fill); box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--color-fill) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / .35); transition: transform .46s cubic-bezier(.77,0,.175,1), opacity .2s ease; }
 .pane-nav a { position: relative; display: flex; align-items: center; height: var(--row); gap: 15px; padding-left: 4px; font-size: 16.5px; font-weight: 520; color: var(--color-mute); border-radius: 22px; transition: color .2s ease; } .pane-nav a > i { flex: none; width: 40px; height: 40px; display: grid; place-items: center; transition: color .25s ease; } .pane-nav a[aria-current] { color: var(--color-text); font-weight: 620; } .pane-nav a[aria-current] > i { color: var(--color-onfill); }
 @media (hover: hover) { .pane-nav a:hover { color: var(--color-text); } }
@@ -190,19 +182,19 @@ h1.sky { font-family: var(--font-display); font-weight: 520; font-stretch: 112%;
 .md ol { list-style: decimal; padding-left: 1.4em; }
 .md ol > li { margin-top: 0.35em; }
 .md code { font-family: var(--font-mono); font-size: 0.86em; background: var(--color-panel2); border: 1px solid var(--color-line); padding: 0.1em 0.38em; border-radius: 7px; color: var(--color-text); }
-.md pre { background: var(--color-code); border: 1px solid var(--color-line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+.md pre { background: var(--color-code); border: 1px solid var(--well-line); border-radius: var(--r-plate); box-shadow: var(--well-sh); padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
 .md pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
-.md table { width: 100%; border-collapse: collapse; font-size: 0.93em; display: block; overflow-x: auto; }
+.md table { width: fit-content; max-width: 100%; border-collapse: collapse; font-size: 0.93em; display: block; overflow-x: auto; border: 1px solid var(--plate-line); border-radius: var(--r-plate); box-shadow: var(--plate-sh); } .md thead { background: var(--plate); } .md tbody tr:last-child td { border-bottom: 0; }
 .md th { text-align: left; font-weight: 600; color: var(--color-mute); font-size: 0.92em; }
 .md th, .md td { padding: 8px 12px; border-bottom: 1px solid var(--color-line); vertical-align: top; }
 .md blockquote { border-left: 2px solid var(--color-accent); padding-left: 1em; color: var(--color-mute); }
 .md a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
 .md hr { border-color: var(--color-line); }
 
-pre.code { font-family: var(--font-mono); background: var(--color-code); border: 1px solid var(--color-line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.6; color: var(--color-text); }
+pre.code { font-family: var(--font-mono); background: var(--color-code); border: 1px solid var(--well-line); border-radius: var(--r-plate); box-shadow: var(--well-sh); padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.6; color: var(--color-text); }
 
 /* code editor */
-.cm-editor { font-size: 13.5px; border-radius: 12px; }
+.cm-editor { font-size: 13.5px; border-radius: var(--r-plate); }
 .cm-editor.cm-focused { outline: none; }
 .cm-scroller { font-family: var(--font-mono) !important; line-height: 1.65 !important; }
 
@@ -212,7 +204,6 @@ pre.code { font-family: var(--font-mono); background: var(--color-code); border:
 .react-flow__controls-button { background: var(--color-panel2); border-color: var(--color-line); fill: var(--color-mute); }
 .react-flow__controls-button:hover { background: var(--color-panel); }
 
-input[type="range"] { accent-color: var(--color-accent); }
 
 /* article reader: the spotlight follows what is being read; highlights never touch React's DOM */
 .reader-spotlight {
@@ -234,10 +225,6 @@ input[type="range"] { accent-color: var(--color-accent); }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-.switch { position: relative; width: 44px; height: 26px; flex: none; border-radius: 13px; background: var(--color-track); border: 1px solid var(--color-line2); transition: background-color .18s ease, border-color .18s ease; }
-.switch i { position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 9px; background: var(--color-text); transition: transform .18s cubic-bezier(.23,1,.32,1), background-color .18s ease; }
-.switch[aria-checked="true"] { background: var(--color-accent); border-color: var(--color-accent); } .switch[aria-checked="true"] i { transform: translateX(18px); background: var(--color-ink); } .switch:disabled { opacity: .55; }
-@media (prefers-reduced-motion: reduce) { .switch i { transition: none; } }
 /* changing the light. The colours themselves fade, once, at the top of the page; fading every element on its own cost over 10 ms a frame and made the
    sun and the moon stutter on their way down. Starts a little after the sky does (setLight in lib/landscape/scene.ts) */
 @property --color-accent { syntax: "<color>"; inherits: true; initial-value: transparent; }

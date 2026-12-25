@@ -30,7 +30,7 @@ export function Frame({ title, about, children, drive, className, tone = "var(--
 }
 
 export const Stat = ({ k, v, tone, sub }: { k: string; v: ReactNode; tone?: string; sub?: ReactNode }) => (
-  <div className="min-w-0 rounded-xl border border-line bg-bg px-3 py-2">
+  <div className="well min-w-0 px-3 py-2">
     <div className="text-[11px] leading-snug text-faint">{k}</div>
     <div className="num display break-words text-lg font-semibold leading-snug" style={{ color: tone }}>{v}</div>
     {sub && <div className="text-[11px] leading-snug text-faint">{sub}</div>}
@@ -52,7 +52,7 @@ export function Chips<T extends string | number>({ value, options, onChange, lab
       {options.map((o) => (
         <button key={String(o.id)} role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)}
           style={tone && value === o.id ? { borderColor: `color-mix(in srgb, ${tone} 60%, transparent)`, background: `color-mix(in srgb, ${tone} 15%, transparent)` } : undefined}
-          className={cn("rounded-full border px-2.5 py-1 text-[12px] font-medium transition", value === o.id ? (tone ? "text-text" : "border-ai/60 bg-ai/15 text-text") : "border-line text-mute hover:text-text")}>{o.label}</button>
+          className={cn("chip px-2.5 py-1 text-[12px] font-medium", value === o.id ? (tone ? "text-text" : "is-on text-text [--tone:var(--color-ai)]") : "text-mute hover:text-text")}>{o.label}</button>
       ))}
     </div>
   );

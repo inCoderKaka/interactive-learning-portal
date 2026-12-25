@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { aiReady } from "@/lib/ai";
 import { suggestBasic, type BasicAsk } from "@/lib/career/ai";
-import { toast } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 import { useStore } from "@/lib/store";
 import { BookUser, Clipboard, FileArchive, FileText, FolderGit2, Globe, IdCard, Loader2, Pencil, Plus, Sparkles, Trash2, Undo2, Upload, X } from "lucide-react";
 import { useCareerConfig } from "@/lib/career/useConfig";
@@ -32,7 +32,7 @@ export const openImport = (s?: ImportSource) => openDrawer(s ? `Import: ${SOURCE
 
 function Tag({ f }: { f: Fact }) {
   if (!careerConfig().sourceTags) return null;
-  return <span title={f.sourceLabel ? `From ${f.sourceLabel}` : undefined} className="shrink-0 rounded-full border border-line px-1.5 py-px text-[10.5px] text-faint">{SOURCE_LABEL[f.source]}</span>;
+  return <span title={f.sourceLabel ? `From ${f.sourceLabel}` : undefined} className="badge shrink-0 px-1.5 py-px text-[10.5px] text-faint">{SOURCE_LABEL[f.source]}</span>;
 }
 
 const ago = (t: number) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(t).toLocaleDateString(); };
@@ -52,7 +52,7 @@ export function Details() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="display text-lg font-semibold">Import</h2>
-            <p className="mt-1 w-fit rounded-lg bg-panel px-2 py-0.5 text-[13px] text-mute">Read your details from what you already have. You review every item before it is saved, and the same thing found in two places is kept once.</p>
+            <p className="aside mt-1 text-[13px] text-mute">Read your details from what you already have. You review every item before it is saved, and the same thing found in two places is kept once.</p>
           </div>
           {anything && <TidyButton />}
         </div>
@@ -72,11 +72,11 @@ export function Details() {
             {(allImports ? imports : imports.slice(0, 6)).map((g) => (
               <span key={g.ref} className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-[12px] text-mute">
                 <Upload size={12} />{g.label} · {g.active} item{g.active === 1 ? "" : "s"} · {ago(g.at)}
-                <SureButton icon={<Undo2 size={12} />} sure={g.ref.startsWith("tidy:") ? "Press again to split them back up" : `Press again to take out ${g.active} item${g.active === 1 ? "" : "s"}`} className="inline-flex items-center gap-1 rounded-md px-1 text-faint hover:text-text"
+                <SureButton icon={<Undo2 size={12} />} sure={g.ref.startsWith("tidy:") ? { title: "Split these back up?", body: "Each goes back to how it was before tidying.", yes: "Split up" } : { title: `Take out ${g.active} item${g.active === 1 ? "" : "s"}?`, body: `Everything that came from ${g.label} goes, except what you’ve changed since.`, yes: "Take out", danger: true }} className="inline-flex items-center gap-1 rounded-md px-1 text-faint hover:text-text"
                   onClick={() => write((g.ref.startsWith("tidy:") ? undoTidy : undoImport)(Object.values(facts), g.ref))}>Undo</SureButton>
               </span>
             ))}
-            {imports.length > 6 && <button onClick={() => setAllImports(!allImports)} className="rounded-full border border-line bg-panel px-3 py-1 text-[12px] text-mute hover:text-text">{allImports ? "Show fewer" : `Show ${imports.length - 6} more`}</button>}
+            {imports.length > 6 && <button onClick={() => setAllImports(!allImports)} className="chip px-3 py-1 text-[12px] text-mute hover:text-text">{allImports ? "Show fewer" : `Show ${imports.length - 6} more`}</button>}
           </div>
         )}
       </section>
@@ -112,7 +112,7 @@ function SectionHead({ title, sub, onAdd, count }: { title: string; sub?: string
     <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
       <div>
         <h2 className="display text-lg font-semibold">{title}{count ? <span className="num ml-2 text-sm font-normal text-faint">{count}</span> : null}</h2>
-        {sub && <p className="text-[13px] text-mute">{sub}</p>}
+        {sub && <p className="aside text-[13px] text-mute">{sub}</p>}
       </div>
       {onAdd && <Button size="sm" variant="ghost" onClick={onAdd}><Plus size={14} />Add</Button>}
     </div>
@@ -129,7 +129,7 @@ function Better({ field, current, onUse }: { field: BasicAsk; current: string; o
       <button type="button" onClick={() => void ask()} disabled={busy} className="ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-medium text-accent hover:bg-accent/10 disabled:opacity-70">{busy ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}{busy ? "Writing…" : list ? "Try again" : current ? `Suggest a better ${BETTER[field]}` : `Suggest a ${BETTER[field]}`}</button>
       {(list || err) && <div data-better="" className="order-last basis-full" role="status">
         {err && <p className="text-[12.5px] text-mute">{err === "no-key" ? <>This needs an AI key. <Link href="/settings#ai" className="font-medium text-accent hover:underline">Add one in Settings</Link></> : err}</p>}
-        {list && <ul className="mt-1 divide-y divide-line rounded-xl border border-line bg-panel2 px-3">{list.map((v) => <li key={v} className="flex items-start gap-3 py-2.5"><span className="min-w-0 flex-1 text-[13.5px] leading-relaxed text-text">{v}</span><Button size="sm" onClick={() => { setList(null); onUse(v); }}>Use</Button></li>)}<li className="py-1.5 text-right"><button type="button" onClick={() => setList(null)} className="text-[12px] text-mute hover:text-text">Keep mine</button></li></ul>}
+        {list && <ul className="plate mt-1 divide-y divide-line px-3">{list.map((v) => <li key={v} className="flex items-start gap-3 py-2.5"><span className="min-w-0 flex-1 text-[13.5px] leading-relaxed text-text">{v}</span><Button size="sm" onClick={() => { setList(null); onUse(v); }}>Use</Button></li>)}<li className="py-1.5 text-right"><button type="button" onClick={() => setList(null)} className="text-[12px] text-mute hover:text-text">Keep mine</button></li></ul>}
       </div>}
     </>
   );
@@ -228,8 +228,8 @@ function ListBlock({ section, sub, hideEmpty }: { section: ListSection; sub?: st
             <div className="min-w-0 flex-1"><Summary section={section} d={f.data as SectionData[ListSection]} /></div>
             <Tag f={f} />
             <div className="flex shrink-0 gap-0.5 opacity-60 transition group-hover:opacity-100 group-focus-within:opacity-100">
-              <button aria-label="Edit" className="rounded-md p-1.5 text-mute hover:bg-text/5 hover:text-text" onClick={() => setEditing(f.id)}><Pencil size={14} /></button>
-              <button aria-label="Remove" className="rounded-md p-1.5 text-mute hover:bg-bad/10 hover:text-bad" onClick={() => write([removeFact(f)])}><Trash2 size={14} /></button>
+              <button aria-label="Edit" className="icn p-1.5 text-mute hover:text-text" onClick={() => setEditing(f.id)}><Pencil size={14} /></button>
+              <button aria-label="Remove" className="icn p-1.5 text-mute hover:text-bad" onClick={() => write([removeFact(f)])}><Trash2 size={14} /></button>
             </div>
           </div>
         ))}
@@ -267,10 +267,10 @@ function SkillsBlock() {
             {groups.length > 1 && <div className="eyebrow mb-1.5">{cat}</div>}
             <div className="flex flex-wrap gap-1.5">
               {fs.map((f) => (
-                <span key={f.id} className="group inline-flex max-w-full items-center gap-1.5 rounded-lg border border-line bg-panel2 py-1 pl-2.5 pr-1 text-[13px]" title={`From ${f.sourceLabel ?? SOURCE_LABEL[f.source]}`}>
+                <span key={f.id} className="plate group inline-flex max-w-full items-center gap-1.5 py-1 pl-2.5 pr-1 text-[13px]" title={`From ${f.sourceLabel ?? SOURCE_LABEL[f.source]}`}>
                   <button className="min-w-0 text-left [overflow-wrap:anywhere] hover:text-accent" onClick={() => setEditing(f)}>{f.data.name}</button>
                   {f.data.level && <span className="text-[11px] text-faint">{f.data.level}</span>}
-                  <button aria-label={`Remove ${f.data.name}`} className="rounded p-0.5 text-faint opacity-0 transition hover:text-bad group-hover:opacity-100 focus:opacity-100" onClick={() => write([removeFact(f)])}><X size={12} /></button>
+                  <button aria-label={`Remove ${f.data.name}`} className="icn p-0.5 text-faint opacity-0 hover:text-bad group-hover:opacity-100 focus:opacity-100" onClick={() => write([removeFact(f)])}><X size={12} /></button>
                 </span>
               ))}
             </div>

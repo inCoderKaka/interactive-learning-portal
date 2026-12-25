@@ -55,7 +55,7 @@ function Callout({ type, title, body, math }: { type: string; title: string; bod
   const c = CALLOUT[type] ?? CALLOUT.tip;
   const Icon = c.icon;
   return (
-    <aside className="relative overflow-hidden rounded-2xl border p-4 pl-5 sm:p-5 sm:pl-6"
+    <aside className="plate relative overflow-hidden p-4 pl-5 sm:p-5 sm:pl-6"
       style={{ borderColor: `color-mix(in srgb, ${c.color} 28%, transparent)`, background: `linear-gradient(135deg, color-mix(in srgb, ${c.color} 9%, transparent), transparent 65%)` }}>
       <span className="absolute inset-y-0 left-0 w-[3px]" style={{ background: c.color }} />
       <div data-read-block data-read-text={c.say(title)} className="eyebrow flex flex-wrap items-center gap-x-1.5 gap-y-0.5" style={{ color: c.color }}>

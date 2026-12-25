@@ -39,7 +39,7 @@ function Reveal({ items, label, icon: Icon, color, oneByOne }: { items: string[]
       <ul className="space-y-2">
         <AnimatePresence initial={false}>
           {shown.map((x, i) => (
-            <motion.li key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex gap-2.5 rounded-xl border border-line bg-panel2 px-3.5 py-2.5 text-[14px] leading-relaxed">
+            <motion.li key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="plate flex gap-2.5 px-3.5 py-2.5 text-[14px] leading-relaxed">
               <Icon size={15} className="mt-1 shrink-0" style={{ color }} />{x}
             </motion.li>
           ))}
@@ -55,7 +55,7 @@ function LcLink({ lc, href, prem }: { lc: number; href?: string; prem?: boolean 
   const url = href ?? link.url, premium = prem ?? link.premium;
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" title={premium ? "Needs a LeetCode Premium subscription" : undefined} className="ml-auto flex items-center gap-1.5 text-[12px] text-faint hover:text-mute">
-      LeetCode {lc}{premium && <span className="rounded border border-warn/40 px-1 text-[10px] text-warn">Premium</span>}<ExternalLink size={11} />
+      LeetCode {lc}{premium && <span className="badge px-1 text-[10px] text-warn">Premium</span>}<ExternalLink size={11} />
     </a>
   );
 }
@@ -147,8 +147,8 @@ export default function ProblemPage() {
       <TrailBar current={item.id} />
       <div className="flex flex-wrap items-center justify-end gap-3">
         <div data-sky className="flex items-center gap-2">
-          <button onClick={() => setBlindHere(!blind)} aria-pressed={blind} title={`Blind mode hides the topic so you must recognise the pattern yourself. This changes it for this question only.${solved && !blind && settings.blind ? " It is off here because you have solved it." : ""}`} className={cn("flex h-9 items-center gap-1.5 rounded-xl border px-3 text-[13px] font-medium", blind ? "border-craft/50 bg-craft/10 text-craft" : "border-line text-mute hover:text-text")}>{blind ? <EyeOff size={14} /> : <Eye size={14} />}Blind mode</button>
-          <div className={cn("num flex h-9 items-center gap-2 rounded-xl border px-3 font-mono text-[13px]", over ? "border-bad/50 bg-bad/10 text-bad" : sec > LIMIT * 0.75 ? "border-warn/50 text-warn" : "border-line text-mute")} title="A real round is 45 minutes">
+          <button onClick={() => setBlindHere(!blind)} aria-pressed={blind} title={`Blind mode hides the topic so you must recognise the pattern yourself. This changes it for this question only.${solved && !blind && settings.blind ? " It is off here because you have solved it." : ""}`} className={cn("chip flex h-9 items-center gap-1.5 px-3 text-[13px] font-medium", blind ? "is-on text-craft [--tone:var(--color-craft)]" : "text-mute hover:text-text")}>{blind ? <EyeOff size={14} /> : <Eye size={14} />}Blind mode</button>
+          <div className={cn("plate num flex h-9 items-center gap-2 px-3 font-mono text-[13px]", over ? "is-bad text-bad" : sec > LIMIT * 0.75 ? "is-warn text-warn" : "text-mute")} title="A real round is 45 minutes">
             <TimerReset size={14} />{fmtClock(sec)}<span className="text-faint">/ 45:00</span>
             <button onClick={() => setSec(0)} className="text-faint hover:text-text" aria-label="Reset timer">↺</button>
           </div>
@@ -173,13 +173,13 @@ export default function ProblemPage() {
             {p.extra ? (
               <>
                 <p className="mt-3 text-[14.5px] leading-relaxed text-mute">{p.prep ? "Extra practice from the Google practice notes: read the statement on LeetCode, solve it here, and review the technique page it sits on." : "Extra practice: this page exists because one of your channels has a walkthrough of it. Read the statement on LeetCode, solve it here, then unlock the walkthroughs under Approaches."}</p>
-                <a href={p.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-line px-3.5 py-2 text-[13.5px] font-medium hover:border-accent/50 hover:text-accent">Open the statement on LeetCode<ExternalLink size={13} /></a>
+                <a href={p.url} target="_blank" rel="noopener noreferrer" className="chip mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 text-[13.5px] font-medium hover:text-accent">Open the statement on LeetCode<ExternalLink size={13} /></a>
                 <p className="mt-3 text-[12.5px] text-faint">It joins your review schedule once you rate it; until then it stays outside the plan.</p>
               </>
             ) : (
               <>
                 <p className="mt-3 text-[15.5px] leading-relaxed text-text">{p.statement}</p>
-                <p className="mt-4 rounded-xl border border-line bg-bg/60 p-3 text-[12.5px] leading-relaxed text-mute">This statement is underspecified on purpose, as it would be in the room. Start by asking the clarifying questions <i>you</i> think matter, then compare with the list below.</p>
+                <p className="well mt-4 p-3 text-[12.5px] leading-relaxed text-mute">This statement is underspecified on purpose, as it would be in the room. Start by asking the clarifying questions <i>you</i> think matter, then compare with the list below.</p>
               </>
             )}
           </section>
@@ -201,19 +201,19 @@ export default function ProblemPage() {
               {tab === "approaches" && (
                 p.approaches.length === 0 && !hasVideos ? <p className="text-[13.5px] text-faint">No reference approaches for imported problems. Your own notes are under Notes; the AI reviewer can still check your code.</p> :
                 !showApproaches ? (
-                  <div className="rounded-xl border border-dashed border-line p-5 text-center">
+                  <div className="drop p-5 text-center">
                     <p className="text-[13.5px] text-mute">{p.approaches.length ? `${p.approaches.length} approach${p.approaches.length > 1 ? "es" : ""}${hasVideos && !blind ? " and the video walkthroughs" : ""} hidden.` : "The video walkthroughs are hidden."} Seeing them before you try turns recall into recognition, and recognition does not survive an interview.</p>
                     <Button size="sm" className="mt-3" onClick={() => setShowApproaches(true)}><Eye size={14} />I have tried: show {p.approaches.length ? "approaches" : "walkthroughs"}</Button>
                   </div>
                 ) : (
                   <div className="space-y-2.5">
                     {p.approaches.map((a, i) => (
-                      <motion.div key={a.name} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="rounded-xl border border-line bg-panel2 p-4">
+                      <motion.div key={a.name} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="plate p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{a.name}</span><span className="flex gap-1.5 font-mono text-[11.5px]"><span className="rounded-md border border-line px-1.5 py-0.5 text-dsa">{a.time}</span><span className="rounded-md border border-line px-1.5 py-0.5 text-mute">{a.space} space</span></span></div>
                         <p className="mt-1.5 text-[13.5px] leading-relaxed text-text">{a.idea}</p>
                       </motion.div>
                     ))}
-                    {blind ? (hasVideos && <p className="rounded-xl border border-line bg-bg/60 p-3 text-[12.5px] text-mute">Walkthrough videos are hidden in blind mode: their titles name the pattern. Turn it off above to watch them.</p>)
+                    {blind ? (hasVideos && <p className="well p-3 text-[12.5px] text-mute">Walkthrough videos are hidden in blind mode: their titles name the pattern. Turn it off above to watch them.</p>)
                       : p.lc ? <div className="pt-1"><ProblemVideos lc={p.lc} /></div>
                       : p.video && <div className="pt-1"><div className="mb-2 text-[11px] font-semibold text-faint">Walkthrough</div><VideoEmbed r={p.video} compact /></div>}
                     {p.approaches.length > 1 && <p className="text-[12.5px] text-mute">Bias check: can you say when each alternative is the <i>better</i> choice? Interviewers ask “why not the other one?”</p>}
@@ -231,7 +231,7 @@ export default function ProblemPage() {
                 <div>
                   <p className="mb-2 flex items-center gap-1.5 text-[13px] text-mute"><NotebookPen size={14} />Private to your account. Imported practice notes appear here.</p>
                   <textarea value={noteDraft ?? note} onChange={(e) => setNoteDraft(e.target.value)} onBlur={() => noteDraft !== null && noteDraft !== note && setNote(id, noteDraft)} placeholder="Key insight, the bug you made, what you would say differently next time…" aria-label="Notes"
-                    className="h-72 w-full resize-y rounded-xl border border-line bg-bg p-3.5 font-mono text-[12.5px] leading-relaxed outline-none focus:border-accent/60" />
+                    className="field h-72 w-full resize-y p-3.5 font-mono text-[12.5px] leading-relaxed" />
                   <div className="mt-1 text-[11.5px] text-faint">Saved when you click away.</div>
                 </div>
               )}
@@ -244,14 +244,14 @@ export default function ProblemPage() {
           <section className="card space-y-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <ConfidencePick value={conf} onChange={setConf} />
-              <select value={settings.lang} aria-label="Language" onChange={(e) => { const l = e.target.value as Settings["lang"]; if (untouched) setCode(STARTER[l]); setSettings({ lang: l }); }} className="h-9 rounded-xl border border-line bg-panel2 px-2.5 text-[13px] outline-none">
+              <select value={settings.lang} aria-label="Language" onChange={(e) => { const l = e.target.value as Settings["lang"]; if (untouched) setCode(STARTER[l]); setSettings({ lang: l }); }} className="field h-9 px-2.5 text-[13px]">
                 {LANGS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
               </select>
             </div>
             <div id="your-code"><CodeEditor value={code} onChange={setCode} lang={settings.lang} minHeight="380px" /></div>
             <label className="block">
               <span className="mb-1.5 block text-[13px] text-mute">Explain your approach and complexity, as you would say it aloud (it is part of the score)</span>
-              <textarea value={explain} onChange={(e) => setExplain(e.target.value)} rows={3} placeholder="I keep a window [l, r] with at most k distinct… Time O(n) because each pointer only moves forward; space O(k)." className="w-full resize-y rounded-xl border border-line bg-bg p-3 text-[13.5px] leading-relaxed outline-none focus:border-accent/60" />
+              <textarea value={explain} onChange={(e) => setExplain(e.target.value)} rows={3} placeholder="I keep a window [l, r] with at most k distinct… Time O(n) because each pointer only moves forward; space O(k)." className="field w-full resize-y p-3 text-[13.5px] leading-relaxed" />
             </label>
             {ready ? (
               <div className="flex flex-wrap items-center gap-3">
@@ -259,7 +259,7 @@ export default function ProblemPage() {
                 <span className="text-[12px] text-faint">{untouched ? "Write a solution first." : `Reviewed by ${settings.provider === "local" ? "local-server" : settings.provider} · ${settings[`${settings.provider}Model` as "geminiModel"]}`}</span>
               </div>
             ) : <NeedAI />}
-            {err && <p role="alert" className="rounded-xl border border-bad/30 bg-bad/10 p-3 text-[13px] text-bad">The review did not complete: {err}</p>}
+            {err && <p role="alert" className="notice is-bad p-3 text-[13px] text-bad">The review did not complete: {err}</p>}
           </section>
 
           {fb && <FeedbackView f={fb} predicted={conf} />}

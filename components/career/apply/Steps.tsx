@@ -14,7 +14,8 @@ import { saveJob, useApplications, type Application } from "@/lib/career/apply/s
 import { dueLabel, dueSteps, icsFor, nextStep, setMyStep, stepDone, stepSkip, stepSnooze, STEP_LABEL, type Step } from "@/lib/career/apply/next";
 import { addDaysISO, currentState, dayOf, likelyMoves } from "@/lib/career/apply/states";
 import { followUpTemplate, thankYouTemplate } from "@/lib/career/apply/drafts";
-import { moveJob, toast } from "@/lib/career/apply/actions";
+import { moveJob } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 import type { StepKind } from "@/lib/career/apply/types";
 import { useFacts } from "@/lib/career/store";
 import type { FieldData } from "@/lib/career/types";
@@ -49,7 +50,7 @@ export function NextChip({ j, empty = "—" }: { j: Application; empty?: string 
   const late = st.due < today, now = st.due === today;
   return (
     <button onClick={() => openStep(j)} title="Open this step"
-      className={cn("inline-flex max-w-[210px] items-center gap-1 truncate rounded-md border px-1.5 py-0.5 text-[12px]", late ? "border-bad/40 bg-bad/10 text-bad" : now ? "border-warn/40 bg-warn/10 text-warn" : "border-line text-mute hover:text-text")}>
+      className={cn("chip inline-flex max-w-[210px] items-center gap-1 truncate px-1.5 py-0.5 text-[12px]", late ? "is-bad text-bad" : now ? "is-warn text-warn" : "text-mute hover:text-text")}>
       <Clock size={11} className="shrink-0" /><span className="truncate">{st.label}</span><span className="shrink-0 opacity-75">· {dueLabel(st.due, today)}</span>
     </button>
   );
@@ -111,10 +112,10 @@ function StepAction({ j, st }: { j: Application; st: Step }) {
   if (st.kind === "follow_up" || st.kind === "thank_you") return <Draft j={j} kind={st.kind} />;
   if (st.kind === "prep") return (
     <div className="flex flex-wrap gap-2 text-[12.5px]">
-      {co && <Link href={`/learn/${co.qpage}`} onClick={closeDrawer} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-mute hover:text-text"><BookOpen size={12} />{co.name} questions</Link>}
-      <Link href={`/mock?kind=coding${co ? `&company=${co.id}` : ""}`} onClick={closeDrawer} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-mute hover:text-text"><Mic size={12} />Practise in a mock</Link>
-      <Link href="/learn" onClick={closeDrawer} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-mute hover:text-text">Review topics</Link>
-      {j.interviewAt && <button onClick={() => calendarFile(j, "Interview", j.interviewAt!)} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-mute hover:text-text"><CalendarPlus size={12} />Interview to calendar</button>}
+      {co && <Link href={`/learn/${co.qpage}`} onClick={closeDrawer} className="chip inline-flex items-center gap-1 px-2 py-1 text-mute hover:text-text"><BookOpen size={12} />{co.name} questions</Link>}
+      <Link href={`/mock?kind=coding${co ? `&company=${co.id}` : ""}`} onClick={closeDrawer} className="chip inline-flex items-center gap-1 px-2 py-1 text-mute hover:text-text"><Mic size={12} />Practise in a mock</Link>
+      <Link href="/learn" onClick={closeDrawer} className="chip inline-flex items-center gap-1 px-2 py-1 text-mute hover:text-text">Review topics</Link>
+      {j.interviewAt && <button onClick={() => calendarFile(j, "Interview", j.interviewAt!)} className="chip inline-flex items-center gap-1 px-2 py-1 text-mute hover:text-text"><CalendarPlus size={12} />Interview to calendar</button>}
     </div>
   );
   if (st.kind === "referral") return <ReferralStep j={j} />;
@@ -144,7 +145,7 @@ function Draft({ j, kind }: { j: Application; kind: "follow_up" | "thank_you" })
         {ai && <Button size="sm" variant="ghost" disabled={busy} onClick={run}>{busy ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}Write it with AI</Button>}
         <span className="text-[12px] text-faint">Send it yourself from your email or LinkedIn.</span>
       </div>
-      {err && <p role="alert" className="text-[12px] text-bad">{err}</p>}
+      {err && <p role="alert" className="notice is-bad px-3 py-2 text-[12px] text-bad">{err}</p>}
     </div>
   );
 }
@@ -181,7 +182,7 @@ export function DueStrip({ jobs }: { jobs: Application[] }) {
   const today = dayOf(Date.now());
   const shown = all ? due : due.slice(0, 3);
   return (
-    <section aria-label="Due now" className="rounded-xl border border-warn/30 bg-warn/[0.04]">
+    <section aria-label="Due now" className="plate is-warn">
       <div className="flex items-center gap-2 px-3.5 pt-2.5 text-[12.5px] font-medium text-warn"><Clock size={13} />Due now <span className="num text-faint">{due.length}</span></div>
       <ul className="grid px-1.5 pb-1.5">
         {shown.map(({ job, step }) => (

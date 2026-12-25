@@ -22,7 +22,7 @@ export function Erasure() {
           {Array.from({ length: DISKS }, (_, d) => {
             const dead = down.includes(d);
             return (
-              <button key={d} onClick={() => setDown((x) => (dead ? x.filter((y) => y !== d) : [...x, d]))} className={cn("rounded-xl border p-2 text-left transition", dead ? "border-bad/50 bg-bad/10" : "border-line bg-bg hover:border-line2")}>
+              <button key={d} onClick={() => setDown((x) => (dead ? x.filter((y) => y !== d) : [...x, d]))} className={cn("tile p-2 text-left", dead ? "is-bad" : "")}>
                 <div className={cn("text-[11px] font-semibold", dead ? "text-bad line-through" : "text-mute")}>disk {d + 1} · rack {d + 1}</div>
                 <div className="mt-1.5 flex flex-wrap gap-1">
                   <span className={cn("rounded px-1.5 font-mono text-[11px]", dead ? "text-bad/60" : EC[d].startsWith("P") ? "bg-lld/20 text-lld" : "bg-hld/20 text-hld")}>{EC[d]}</span>
@@ -74,9 +74,9 @@ export function Abr() {
         <Chips label="Player" value={algo} options={[["tput", "Throughput only"], ["buffer", "Throughput + buffer"]]} onChange={setAlgo} />
         <SimControls sim={sim} stepLabel="+5 s" stepN={20} extra={<span className="num text-[12px] text-faint">t = {s.t.toFixed(0)} s · network {bwAt(s.t)} Mbit/s</span>} />
         <div className="grid gap-3 md:grid-cols-2">
-          <div className="rounded-xl border border-line bg-bg p-3"><div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Network (grey) vs chosen bitrate (blue), Mbit/s</div>
+          <div className="well p-3"><div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Network (grey) vs chosen bitrate (blue), Mbit/s</div>
             <div className="relative"><Spark data={s.hist.bw} max={9} color="var(--color-line2)" h={70} label="Network bandwidth" /><div className="absolute inset-0"><Spark data={s.hist.br} max={9} color="var(--color-hld)" h={70} label="Chosen bitrate" /></div></div></div>
-          <div className="rounded-xl border border-line bg-bg p-3"><div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Buffer (seconds of video ready)</div><Spark data={s.hist.buf} max={30} color="var(--color-ok)" h={70} label="Buffer level" /></div>
+          <div className="well p-3"><div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Buffer (seconds of video ready)</div><Spark data={s.hist.buf} max={30} color="var(--color-ok)" h={70} label="Buffer level" /></div>
         </div>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
           <Stat k="Current rendition" v={`${LADDER[s.rendition]} Mbit/s`} />
@@ -107,15 +107,15 @@ export function InvertedIndex() {
       foot={`${op} query: ${op === "AND" ? "intersect the posting lists (start with the shortest)" : "merge the posting lists"} → documents ${result.join(", ") || "none"}. The documents themselves were never scanned.`}>
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Query" className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-bg px-3 font-mono text-[13px] outline-none focus:border-accent/60" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Query" className="field h-9 min-w-0 flex-1 px-3 font-mono text-[13px]" />
           {["cat AND dog", "dog OR mat", "running AND trail", "trail AND cat"].map((x) => <Btn key={x} on={q === x} onClick={() => setQ(x)}>{x}</Btn>)}
         </div>
         <div className="grid gap-3 md:grid-cols-2">
-          <div className="space-y-1 rounded-xl border border-line bg-bg p-3">
+          <div className="well space-y-1 p-3">
             <div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Documents</div>
             {DOCS.map((d, i) => <div key={i} className={cn("rounded px-1.5 py-0.5 text-[12.5px]", result.includes(i + 1) ? "bg-accent/15 text-text" : "text-mute")}><span className="font-mono text-faint">{i + 1}</span> {d}</div>)}
           </div>
-          <div className="rounded-xl border border-line bg-bg p-3">
+          <div className="well p-3">
             <div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Index: term → posting list</div>
             <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 font-mono text-[12px]">
               {Object.keys(index).sort().map((t) => { const hit = qt.includes(t); return [<span key={t + "a"} className={hit ? "text-accent" : "text-faint"}>{t}</span>, <span key={t + "b"} className={hit ? "text-text" : "text-faint"}>[{index[t].join(", ")}]</span>]; })}
@@ -170,7 +170,7 @@ export function Geohash() {
           <div className="flex items-center gap-1"><Btn onClick={() => nudge(0, -1)}>←</Btn><Btn onClick={() => nudge(1, 0)}>↑</Btn><Btn onClick={() => nudge(-1, 0)}>↓</Btn><Btn onClick={() => nudge(0, 1)}>→</Btn></div>
         </div>
         <div className="grid gap-3 md:grid-cols-[320px_1fr]">
-          <svg viewBox={`0 0 ${S} ${S}`} className="w-full rounded-xl border border-line bg-code" role="img" aria-label="Geohash grid">
+          <svg viewBox={`0 0 ${S} ${S}`} className="well w-full bg-code" role="img" aria-label="Geohash grid">
             {cells.map((c) => (
               <g key={c.dx + "," + c.dy}>
                 <rect x={(c.dx + 1) * (S / 3)} y={(1 - c.dy) * (S / 3)} width={S / 3} height={S / 3} fill={c.dx === 0 && c.dy === 0 ? "color-mix(in srgb, var(--color-lime) 7%, transparent)" : "transparent"} stroke="var(--color-line2)" />
@@ -224,7 +224,7 @@ export function Hll() {
           <Slider label="Distinct items added" value={logN} min={2} max={5.3} step={0.1} onChange={setLogN} fmt={() => n.toLocaleString()} />
           <Slider label="Registers (m)" value={b} min={4} max={10} onChange={setB} fmt={(v) => `${2 ** v}`} />
         </div>
-        <div className="flex flex-wrap gap-[3px] rounded-xl border border-line bg-bg p-2">
+        <div className="well flex flex-wrap gap-[3px] p-2">
           {Array.from(reg).map((v, i) => <span key={i} title={`register ${i}: ${v}`} className="grid h-5 w-5 place-items-center rounded-sm font-mono text-[9px]" style={{ background: `rgb(122 167 255 / ${Math.min(0.5, v / 36)})`, color: "var(--color-text)" }}>{v}</span>)}
         </div>
         <div className="grid grid-cols-3 gap-1.5">

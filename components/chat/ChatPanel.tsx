@@ -56,7 +56,7 @@ export function ChatPanel() {
       <AnimatePresence>
         {visible && (
           <motion.aside key="chat" data-chat-panel data-select-skip initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 40, opacity: 0 }} transition={{ duration: 0.18 }}
-            className="fixed inset-x-0 bottom-0 z-[75] flex h-[72vh] flex-col rounded-t-2xl border border-line bg-panel shadow-2xl lg:inset-x-auto lg:bottom-3 lg:right-3 lg:top-[68px] lg:h-auto lg:w-[430px] lg:rounded-2xl">
+            className="fixed inset-x-0 bottom-0 z-[75] sheet flex h-[72vh] flex-col max-lg:rounded-b-none lg:inset-x-auto lg:bottom-3 lg:right-3 lg:top-[68px] lg:h-auto lg:w-[430px]">
             <header className="flex items-center gap-2 border-b border-line px-4 py-3">
               {shared || community ? <><Users size={15} className="text-hld" /><span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">Community{shared ? (shared.mode === "explain" ? " · Explain" : " · Doubt") : ""}</span><span className="block truncate text-[11.5px] text-faint">{shared ? shared.data.title : passage ? "Chats about this passage" : "Shared chats on this page"}</span></span>{shared && <button onClick={() => useCrowd.setState({ viewing: null, panel: true })} className="h-8 rounded-lg px-2 text-[12px] text-mute hover:bg-text/5 hover:text-text">All</button>}</>
                 : list || !chat ? <><History size={15} className="text-accent" /><span className="flex-1 text-[14px] font-semibold">My chats</span></>
@@ -127,13 +127,13 @@ function ChatView({ chat, draft }: { chat: AiChat; draft: boolean }) {
       {!streaming && !waiting && <ShareBar chat={chat} />}
       <div className="border-t border-line p-3">
         {!aiReady(settings) && <p className="mb-2 text-[12px] text-warn">Answers need an AI key. <Link href="/settings#ai" className="underline">Set one up in Settings</Link>.</p>}
-        <div className="flex items-end gap-2 rounded-xl border border-line bg-bg px-3 py-2 focus-within:border-accent/60">
+        <div className="field flex items-end gap-2 px-3 py-2">
           <textarea ref={input} value={q} onChange={(e) => setQ(e.target.value)} rows={Math.min(5, Math.max(1, q.split("\n").length))}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
             placeholder={chat.turns.length ? "Ask a follow-up…" : "What's your doubt about this passage?"} aria-label="Your question"
             className="max-h-32 flex-1 resize-none bg-transparent text-[13.5px] leading-relaxed outline-none placeholder:text-faint" />
           {streaming ? <button onClick={stopAnswer} aria-label="Stop" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-panel2 text-text"><Square size={12} fill="currentColor" /></button>
-            : <button onClick={send} disabled={!q.trim() || waiting} aria-label="Send" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-fill text-onfill disabled:opacity-40"><ArrowUp size={15} /></button>}
+            : <button onClick={send} disabled={!q.trim() || waiting} aria-label="Send" className="grid h-8 w-8 shrink-0 place-items-center btn-main disabled:opacity-40"><ArrowUp size={15} /></button>}
         </div>
       </div>
     </>
@@ -166,8 +166,8 @@ function Turn({ chat, t, first }: { chat: AiChat; t: ChatTurn; first: boolean })
       {t.comment && !commenting && <p className="text-[12px] italic text-mute">Your comment: {t.comment}</p>}
       {commenting && (
         <div className="flex gap-2">
-          <input autoFocus value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { set({ comment: note.trim() || undefined }); setCommenting(false); } }} placeholder="What was good or wrong about this answer?" className="h-8 flex-1 rounded-lg border border-line bg-bg px-2.5 text-[12.5px] outline-none focus:border-accent/60" />
-          <button onClick={() => { set({ comment: note.trim() || undefined }); setCommenting(false); }} className="h-8 rounded-lg bg-fill px-3 text-[12px] font-semibold text-onfill">Save</button>
+          <input autoFocus value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { set({ comment: note.trim() || undefined }); setCommenting(false); } }} placeholder="What was good or wrong about this answer?" className="field h-8 flex-1 px-2.5 text-[12.5px]" />
+          <button onClick={() => { set({ comment: note.trim() || undefined }); setCommenting(false); }} className="btn-main h-8 px-3 text-[12px] font-semibold">Save</button>
         </div>
       )}
     </div>

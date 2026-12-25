@@ -9,7 +9,7 @@ import { Btn, Chips, Frame, Stat } from "./kit";
 import { cn } from "../../ui";
 
 const Log = ({ lines }: { lines: { ok: boolean; t: string }[] }) => (
-  <div className="mt-2 min-h-[72px] rounded-xl border border-line bg-panel2/40 p-2 font-mono text-[11.5px] leading-relaxed">
+  <div className="plate mt-2 min-h-[72px] p-2 font-mono text-[11.5px] leading-relaxed">
     {lines.length ? lines.slice(-5).map((l, i) => <div key={i} className={l.ok ? "text-ok" : "text-bad"}>{l.t}</div>) : <span className="text-faint">Nothing yet.</span>}
   </div>
 );
@@ -18,7 +18,7 @@ const Log = ({ lines }: { lines: { ok: boolean; t: string }[] }) => (
 
 type Acct = { bal: number; log: { ok: boolean; t: string }[] };
 const Panel = ({ title, s, sub }: { title: string; s: Acct; sub: string }) => (
-  <div className="rounded-xl border border-line bg-bg p-3">
+  <div className="well p-3">
     <div className="text-[13px] font-semibold">{title}</div>
     <div className="text-[11.5px] text-faint">{sub}</div>
     <div className={cn("num display mt-2 text-[26px] font-semibold", s.bal < 0 ? "text-bad" : "text-text")}>{s.bal}¢</div>
@@ -84,11 +84,11 @@ export function ComboExplosion() {
         <Stat k="Adding one more" v={`+${2 ** n} vs +1`} />
       </div>
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
-        <div className="rounded-xl border border-line bg-bg p-2.5">
+        <div className="well p-2.5">
           <div className="text-[10.5px] uppercase tracking-wider text-bad">Inheritance: classes to write</div>
           <div className="mt-1 flex max-h-44 flex-wrap gap-1 overflow-y-auto font-mono text-[10.5px]">{subsets.map((s) => <span key={s} className="rounded border border-bad/30 px-1.5 py-0.5 text-mute">{s}</span>)}{2 ** n > subsets.length && <span className="text-faint">… {2 ** n - subsets.length} more</span>}</div>
         </div>
-        <div className="rounded-xl border border-line bg-bg p-2.5">
+        <div className="well p-2.5">
           <div className="text-[10.5px] uppercase tracking-wider text-ok">Composition: classes to write</div>
           <pre className="code mt-1 text-[11px] leading-relaxed">{`interface AddOn { Money price(); String name(); }\n${on.map((a) => `record ${a}() implements AddOn {…}`).join("\n")}\n\nfinal class Coffee {\n  private final List<AddOn> addOns;\n  Money price() { return base.plus(sum of addOns); }\n}\n\nnew Coffee(List.of(${on.map((a) => `new ${a}()`).join(", ")}))`}</pre>
         </div>
@@ -120,7 +120,7 @@ export function DispatchLab() {
       <Chips value={mode} onChange={(m) => { setMode(m); setStep(0); }} options={[["override", "Overriding (run time)"], ["overload", "Overloading (compile time)"]]} />
       {mode === "override" ? (
         <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_1.2fr]">
-          <div className="rounded-xl border border-line bg-bg p-3">
+          <div className="well p-3">
             <div className="text-[12px] text-faint">r points to:</div>
             <div className="mt-1"><Chips value={obj} onChange={(k) => { setObj(k); setStep(0); }} options={(Object.keys(RATES) as RK[]).map((k) => [k, `new ${k}Rate()`])} /></div>
             <pre className="code mt-3 text-[12px]">{`Rate r = new ${obj}Rate();\nlong fee = r.fee(3);`}</pre>
@@ -129,7 +129,7 @@ export function DispatchLab() {
           </div>
           <div className="space-y-2">
             {(Object.keys(RATES) as RK[]).map((k) => (
-              <div key={k} className={cn("rounded-xl border p-2.5 transition", step >= 3 && k === obj ? "border-accent bg-accent/10" : step >= 2 && k === obj ? "border-accent/50" : "border-line bg-bg")}>
+              <div key={k} className={cn("well p-2.5", step >= 3 && k === obj ? "is-on" : step >= 2 && k === obj ? "is-on" : "")}>
                 <div className="font-mono text-[12px] font-semibold">{k}Rate implements Rate</div>
                 <pre className="code mt-1 text-[11.5px]">{`public long fee(long h) { ${RATES[k]} }`}</pre>
               </div>
@@ -138,12 +138,12 @@ export function DispatchLab() {
         </div>
       ) : (
         <div className="mt-3 grid gap-3 lg:grid-cols-2">
-          <div className="rounded-xl border border-line bg-bg p-3">
+          <div className="well p-3">
             <div className="text-[12px] text-faint">Declared type of x (the object is always the String &quot;hi&quot;):</div>
             <div className="mt-1"><Chips value={decl} onChange={setDecl} options={[["Object", "Object x"], ["String", "String x"]]} /></div>
             <pre className="code mt-3 text-[12px]">{`void print(Object o) { System.out.println("object"); }\nvoid print(String s) { System.out.println("string"); }\n\n${decl} x = "hi";\nprint(x);`}</pre>
           </div>
-          <div className="rounded-xl border border-line bg-bg p-3">
+          <div className="well p-3">
             <div className="text-[12px] text-faint">Output</div>
             <div className="num display mt-1 text-[24px] font-semibold">{decl === "Object" ? "object" : "string"}</div>
             <p className="mt-2 text-[13px] text-mute">{decl === "Object" ? "The compiler only sees an Object, so it binds the call to print(Object). The object being a String at run time does not matter: overloads are not dynamic." : "Declared as String, so the compiler picks the more specific print(String)."}</p>
@@ -166,12 +166,12 @@ export function OcpLab() {
       foot="Both designs end up with the same behaviour. The difference is risk: every edit to Checkout can break the promotions that already worked, so all of them must be retested. With an interface, existing code and its tests are untouched; only the new class needs tests.">
       <div className="flex flex-wrap items-center gap-1.5"><Btn onClick={() => setN((x) => Math.min(PROMOS.length, x + 1))} disabled={n >= PROMOS.length}>Add a promotion</Btn><Btn onClick={() => setN(2)}>Reset</Btn><span className="text-[12px] text-faint">{n} promotions</span></div>
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
-        <div className="rounded-xl border border-line bg-bg p-3">
+        <div className="well p-3">
           <div className="text-[12.5px] font-semibold text-bad">switch inside Checkout</div>
           <pre className="code mt-1 text-[11px] leading-relaxed">{`Money total(Cart c) {\n  Money t = c.subtotal();\n  for (Promo p : c.promos()) switch (p.type()) {\n${added.map((a, i) => `${i === n - 1 && n > 2 ? "+" : " "}   case "${a}" -> t = …;`).join("\n")}\n  }\n  return t;\n}`}</pre>
           <div className="mt-2 grid grid-cols-2 gap-2"><Stat k="Existing file edited" v={n > 2 ? "Checkout.java" : "–"} tone="var(--color-bad)" /><Stat k="Promotions to retest" v={n > 2 ? n : 0} tone="var(--color-bad)" /></div>
         </div>
-        <div className="rounded-xl border border-line bg-bg p-3">
+        <div className="well p-3">
           <div className="text-[12.5px] font-semibold text-ok">interface Promotion (open/closed)</div>
           <pre className="code mt-1 text-[11px] leading-relaxed">{`Money total(Cart c) {            // never changes\n  Money t = c.subtotal();\n  for (Promotion p : promos) t = p.apply(c, t);\n  return t;\n}\n\n${added.map((a, i) => `${i === n - 1 && n > 2 ? "+ " : "  "}class ${a.replace(/[^A-Za-z0-9]/g, "")} implements Promotion`).join("\n")}`}</pre>
           <div className="mt-2 grid grid-cols-2 gap-2"><Stat k="Existing file edited" v="none" tone="var(--color-ok)" /><Stat k="Promotions to retest" v={n > 2 ? 1 : 0} tone="var(--color-ok)" sub="only the new one" /></div>
@@ -206,12 +206,12 @@ export function LspLab() {
       foot="Rectangle promises that setWidth leaves the height alone. A mutable Square must break that promise to stay square, so correct code written for Rectangle fails. That is a Liskov violation. Making shapes immutable removes the promise that could not be kept.">
       <Chips value={k} onChange={(x) => { setK(x); setStep(0); }} options={[["rect", "Rectangle"], ["square", "Square extends Rectangle"], ["imm", "Immutable shapes"]]} />
       <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_1fr]">
-        <div className="rounded-xl border border-line bg-bg p-3">
+        <div className="well p-3">
           <pre className="code text-[12px]">{code}</pre>
           <div className="mt-2 flex gap-1.5"><Btn onClick={() => setStep((s) => Math.min(2, s + 1))} disabled={done}>Next call</Btn><Btn onClick={() => setStep(0)}>Reset</Btn></div>
           {done && <div className={cn("mt-2 text-[13px] font-semibold", pass ? "text-ok" : "text-bad")}>{pass ? "✓ area 20: test passes" : `✗ area ${area}: test fails`}</div>}
         </div>
-        <div className="grid place-items-center rounded-xl border border-line bg-bg p-3">
+        <div className="well grid place-items-center p-3">
           <svg viewBox="0 0 220 150" className="w-full max-w-[320px]">
             <rect x={110 - dims.w * 13} y={70 - dims.h * 13} width={dims.w * 26} height={dims.h * 26} fill={done ? (pass ? "rgba(91,228,155,.15)" : "rgba(255,107,107,.15)") : "rgba(122,167,255,.15)"} stroke={done ? (pass ? "var(--color-ok)" : "var(--color-bad)") : "var(--color-hld)"} strokeWidth={2} style={{ transition: "all .4s" }} />
             <text x={110} y={145} textAnchor="middle" fontSize="12" fill="var(--color-mute)">{dims.w} × {dims.h} = {area}{dims.note ? ` (${dims.note})` : ""}</text>
@@ -259,7 +259,7 @@ export function DiSwap() {
       foot="Hard-wired code creates its own database, payment client and clock, so it can only be tested against the real things, if at all. Injected code receives them, so a test plugs in an in-memory repository, a gateway that declines on demand and a fixed clock, and runs in milliseconds.">
       <Chips value={wired} onChange={(w) => { setWired(w); setOut([]); }} options={[["hard", "Hard-wired (new inside)"], ["inj", "Injected (constructor)"]]} />
       <div className="mt-3 grid gap-3 lg:grid-cols-[1.1fr_1fr]">
-        <div className="rounded-xl border border-line bg-bg p-3">
+        <div className="well p-3">
           <pre className="code text-[11.5px] leading-relaxed">{wired === "hard"
             ? "Order place(Cart cart) {\n  var repo = new MySqlOrderRepository(\"jdbc:mysql://prod\");\n  if (Instant.now().isAfter(cart.expiry())) throw new CartExpired();\n  new StripeClient(System.getenv(\"STRIPE_KEY\")).charge(cart.total());\n  return repo.save(Order.from(cart));\n}"
             : "OrderService(OrderRepository orders,\n             PaymentGateway payments,\n             Clock clock) { … }\n\nOrder place(Cart cart) {\n  if (clock.instant().isAfter(cart.expiry())) throw new CartExpired();\n  payments.charge(cart.total());\n  return orders.save(Order.from(cart));\n}"}</pre>
@@ -323,14 +323,14 @@ export function DoublesLab() {
               <tr key={d}>
                 <td className="pr-2 font-mono text-[12px] font-semibold">{d}</td>
                 {CELL[d].map(([ok], j) => (
-                  <td key={j}><button onClick={() => setSel([d, j])} className={cn("w-full rounded-lg border px-2 py-1.5 text-center text-[13px] font-semibold transition", ok ? "border-ok/30 text-ok" : "border-bad/30 text-bad", sel?.[0] === d && sel[1] === j && "ring-2 ring-accent/50")}>{ok ? "✓" : "✗"}</button></td>
+                  <td key={j}><button onClick={() => setSel([d, j])} className={cn("chip w-full px-2 py-1.5 text-center text-[13px] font-semibold", ok ? "is-ok text-ok" : "is-bad text-bad", sel?.[0] === d && sel[1] === j && "ring-2 ring-accent/50")}>{ok ? "✓" : "✗"}</button></td>
                 ))}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <div className="mt-2 min-h-[48px] rounded-xl border border-line bg-panel2/40 p-2.5 text-[13px]">
+      <div className="plate mt-2 min-h-[48px] p-2.5 text-[13px]">
         {sel ? <><span className="font-semibold">{sel[0]} × {GOALS[sel[1]]}:</span> <span className="text-mute">{CELL[sel[0]][sel[1]][1]}</span></> : <span className="text-faint">Click a cell.</span>}
       </div>
     </Frame>

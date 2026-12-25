@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, LayoutTemplate } from "lucide-react";
 import { REVIEW_SESSION } from "@/lib/hooks";
-import { useChoices, useDefault, useOptions } from "@/lib/looks";
+import { useDefault, useOffered } from "@/lib/looks";
 import { CATALOGUE } from "@/lib/looks/catalogue";
 import { useStore } from "@/lib/store";
 import { PageHead, btnClass, cn, fmtMin } from "@/components/ui";
@@ -24,23 +24,22 @@ export function HomePicture({ id }: { id: string }) {
   return <svg viewBox="0 0 80 58" className="block w-full rounded-[11px] border border-line" style={{ background: "var(--color-panel2)" }} aria-hidden>{body}</svg>;
 }
 export function HomeChoices({ className }: { className?: string }) {
-  const ui = useStore((x) => x.settings.ui), set = useStore((x) => x.setSettings), at = useHomePage(), l = useChoices("home-page", at), admin = useOptions((x) => !!x.admin); if (l.length < 2) return null;
+  const ui = useStore((x) => x.settings.ui), set = useStore((x) => x.setSettings), at = useHomePage(), l = useOffered("home-page", at); if (l.length < 2) return null;
   return (
     <div role="group" aria-label="Home page" className={className}>
-      <div className="grid grid-cols-2 gap-2">{l.map((o) => <button key={o.id} aria-pressed={at === o.id} onClick={() => set({ ui: { ...ui, home: o.id } })} className={cn("rounded-2xl border-2 p-1.5 pb-2 text-left", at === o.id ? "border-accent bg-text/5" : "border-transparent hover:bg-text/5")}><HomePicture id={o.id} /><span className="mt-1.5 block px-1 text-[14.5px] font-medium leading-[19px]">{o.name}{admin && !o.on && <span className="text-mute" title="Not offered to others"> *</span>}</span><span className="mt-0.5 block px-1 text-[13.5px] leading-[18px] text-mute">{o.hint}</span></button>)}</div>
-      {admin && l.some((o) => !o.on) && <p className="mt-2 px-1 text-[13.5px] leading-[19px] text-mute">* Only admins see these. Offer them to everyone on the <Link href="/admin#home-page" className="font-medium text-accent underline underline-offset-2">admin page</Link>.</p>}
+      <div className="grid grid-cols-2 gap-2">{l.map((o) => <button key={o.id} aria-pressed={at === o.id} onClick={() => set({ ui: { ...ui, home: o.id } })} className={cn("tile p-1.5 pb-2 text-left", at === o.id ? "is-on" : "")}><HomePicture id={o.id} /><span className="mt-1.5 block px-1 text-[14.5px] font-medium leading-[19px]">{o.name}</span><span className="mt-0.5 block px-1 text-[13.5px] leading-[18px] text-mute">{o.hint}</span></button>)}</div>
     </div>
   );
 }
 /** the choice, on the page it changes. Gone when there is nothing to choose between */
 function Change() {
-  const at = useHomePage(), many = useChoices("home-page", at).length > 1, [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null);
+  const at = useHomePage(), many = useOffered("home-page", at).length > 1, [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (!open) return; const out = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); }, esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } }; addEventListener("pointerdown", out); addEventListener("keydown", esc); return () => { removeEventListener("pointerdown", out); removeEventListener("keydown", esc); }; }, [open]);
   if (!many) return null;
   return (
     <div ref={box} className="pointer-events-auto relative z-30">
       <button ref={btn} onClick={() => setOpen(!open)} aria-expanded={open} className={btnClass("ghost")}><LayoutTemplate size={17} />Change this page</button>
-      {open && <div role="dialog" aria-label="Change this page" className="animate-rise absolute left-0 top-full mt-2 max-h-[62vh] w-[min(400px,calc(100vw-32px))] overflow-y-auto rounded-[22px] border border-line bg-panel p-3 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[120px] max-sm:left-4 max-sm:top-auto max-sm:w-auto" style={{ boxShadow: "var(--lift)" }}><HomeChoices /></div>}
+      {open && <div role="dialog" aria-label="Change this page" className="pop animate-rise absolute left-0 top-full mt-2 max-h-[62vh] w-[min(400px,calc(100vw-32px))] overflow-y-auto p-3 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[120px] max-sm:left-4 max-sm:top-auto max-sm:w-auto"><HomeChoices /></div>}
     </div>
   );
 }

@@ -75,11 +75,11 @@ export function ReadScope({ children, className }: { children: ReactNode; classN
         {hover && !sel && (
           <motion.button key="gutter" initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.85 }} transition={{ duration: 0.14 }}
             onClick={() => go(hover.el)} aria-label="Read aloud from here" title="Read aloud from here"
-            className={cn("group absolute z-20 flex items-center gap-1.5 rounded-full border border-accent/40 bg-panel/95 text-accent shadow-[0_0_24px_-8px_var(--color-accent)] backdrop-blur transition hover:bg-accent hover:text-ink",
+            className={cn("chip is-on group absolute z-20 flex items-center gap-1.5 text-accent backdrop-blur hover:text-ink",
               hover.touch ? "h-7 px-2.5 text-[11.5px] font-semibold" : "h-7 w-7 justify-center")}
             style={hover.touch ? { top: Math.max(0, hover.top - 34), left: Math.max(0, hover.left) } : { top: hover.top + 1, left: Math.max(-36, hover.left - 38) }}>
             <Play size={12} fill="currentColor" className="translate-x-px" />{hover.touch && "Read from here"}
-            {!hover.touch && <span className="pointer-events-none absolute left-9 whitespace-nowrap rounded-lg border border-line bg-panel px-2 py-1 text-[11px] font-medium text-text opacity-0 shadow-lg transition group-hover:opacity-100">Read from here</span>}
+            {!hover.touch && <span className="pop pointer-events-none absolute left-9 whitespace-nowrap px-2 py-1 text-[11px] font-medium text-text opacity-0 group-hover:opacity-100">Read from here</span>}
           </motion.button>
         )}
       </AnimatePresence>
@@ -103,7 +103,7 @@ export function ListenButton({ className }: { className?: string }) {
   const reading = status === "playing" || status === "loading" || status === "waiting";
   return (
     <button onClick={() => (status === "idle" || status === "done" ? start() : toggle())} aria-label={reading ? "Pause reading" : "Listen to this lesson"}
-      className={cn("group inline-flex h-8 items-center gap-2 rounded-full border pl-2.5 pr-3 text-[12.5px] font-medium transition", reading ? "border-accent/50 bg-accent/10 text-accent" : "border-line bg-panel2 text-mute hover:border-accent/40 hover:text-text", className)}>
+      className={cn("chip group inline-flex h-8 items-center gap-2 pl-2.5 pr-3 text-[12.5px] font-medium", reading ? "is-on text-accent" : "text-mute hover:text-text", className)}>
       {reading ? <Equalizer on /> : status === "paused" ? <Play size={13} fill="currentColor" /> : <Headphones size={14} className="transition group-hover:text-accent" />}
       {reading ? "Pause" : status === "paused" ? "Resume" : "Listen"}
       {!active(status) && words > 0 && <span className="num text-faint">· {listenMinutes(words, rate)} min</span>}
@@ -155,8 +155,7 @@ function Toggle({ on, onChange, label, hint, disabled }: { on: boolean; onChange
   return (
     <label className={cn("flex cursor-pointer items-start justify-between gap-3 py-1.5", disabled && "cursor-not-allowed opacity-50")}>
       <span className="min-w-0"><span className="block text-[13px] text-text">{label}</span>{hint && <span className="block text-[11.5px] leading-snug text-faint">{hint}</span>}</span>
-      <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)} className={cn("relative mt-0.5 h-5 w-9 shrink-0 rounded-full border transition", on ? "border-accent/60 bg-accent/80" : "border-line bg-panel2")}>
-        <span className={cn("absolute top-0.5 h-3.5 w-3.5 rounded-full transition-all", on ? "left-[18px] bg-ink" : "left-0.5 bg-mute")} />
+      <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)} className="switch small mt-0.5"><i />
       </button>
     </label>
   );
@@ -180,14 +179,14 @@ function SettingsPanel({ onClose }: { onClose: () => void }) {
     return [["Most natural", best], ["English", en], ["Other languages", other]] as const;
   }, [voices]);
   const p = (x: Partial<Prefs>) => setPrefs(x);
-  const field = "h-9 w-full rounded-xl border border-line bg-bg px-2.5 text-[13px] outline-none focus:border-accent/50";
+  const field = "field h-9 w-full px-2.5 text-[13px]";
   return (
     <motion.div initial={{ opacity: 0, y: 8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.98 }} transition={{ duration: 0.16 }}
-      className="card absolute bottom-full right-0 mb-2 max-h-[min(70vh,560px)] w-[min(360px,calc(100vw-24px))] overflow-y-auto p-4 shadow-2xl" role="dialog" aria-label="Reader settings">
+      className="pop absolute bottom-full right-0 mb-2 max-h-[min(70vh,560px)] w-[min(360px,calc(100vw-24px))] overflow-y-auto p-4" role="dialog" aria-label="Reader settings">
       <div className="mb-3 flex items-center justify-between"><div className="eyebrow">Reader</div><button onClick={onClose} aria-label="Close settings" className="text-faint hover:text-text"><X size={15} /></button></div>
 
       <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-bg p-1 text-[12.5px]">
+        <div className="well grid grid-cols-2 gap-1 p-1 text-[12.5px]">
           <button onClick={() => p({ engine: "browser" })} className={cn("rounded-lg py-1.5 font-medium transition", prefs.engine === "browser" ? "bg-panel2 text-text" : "text-mute hover:text-text")}>Browser voices</button>
           <button onClick={() => hasOpenAi && p({ engine: "openai" })} disabled={!hasOpenAi} title={hasOpenAi ? "" : "Add an OpenAI key in Settings"} className={cn("rounded-lg py-1.5 font-medium transition disabled:opacity-40", prefs.engine === "openai" ? "bg-panel2 text-text" : "text-mute hover:text-text")}>Natural (OpenAI)</button>
         </div>
@@ -202,14 +201,14 @@ function SettingsPanel({ onClose }: { onClose: () => void }) {
               {OPENAI_VOICES.map((v) => <option key={v} value={v}>{v[0].toUpperCase() + v.slice(1)}</option>)}
             </select>
           )}
-          <button onClick={preview} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line bg-panel2 text-mute hover:text-accent" aria-label="Preview voice" title="Preview voice"><Volume2 size={15} /></button>
+          <button onClick={preview} className="chip grid h-9 w-9 shrink-0 place-items-center text-mute hover:text-accent" aria-label="Preview voice" title="Preview voice"><Volume2 size={15} /></button>
         </div>
         {prefs.engine === "openai" && <p className="text-[11.5px] leading-snug text-faint">Uses your OpenAI key from this browser (about $0.015 per minute of speech). Words are highlighted by timing.</p>}
 
         <div>
           <div className="mb-1 flex justify-between text-[12.5px]"><span className="text-mute">Speed</span><span className="num font-semibold">{prefs.rate.toFixed(2)}×</span></div>
           <input type="range" min={0.5} max={2.5} step={0.05} value={prefs.rate} onChange={(e) => p({ rate: +e.target.value })} className="w-full" aria-label="Speed" />
-          <div className="mt-1.5 flex gap-1">{SPEEDS.map((s) => <button key={s} onClick={() => p({ rate: s })} className={cn("num flex-1 rounded-lg border py-1 text-[11.5px] transition", Math.abs(prefs.rate - s) < 0.01 ? "border-accent/50 bg-accent/10 text-accent" : "border-line text-mute hover:text-text")}>{s}×</button>)}</div>
+          <div className="mt-1.5 flex gap-1">{SPEEDS.map((s) => <button key={s} onClick={() => p({ rate: s })} className={cn("chip num flex-1 py-1 text-[11.5px]", Math.abs(prefs.rate - s) < 0.01 ? "is-on text-accent" : "text-mute hover:text-text")}>{s}×</button>)}</div>
         </div>
         {prefs.engine === "browser" && (
           <div>
@@ -225,7 +224,7 @@ function SettingsPanel({ onClose }: { onClose: () => void }) {
           <Toggle on={prefs.follow} onChange={(v) => p({ follow: v })} label="Follow along" hint="Scroll with the reading position." />
           <Toggle on={prefs.words} onChange={(v) => p({ words: v })} label="Highlight each word" />
         </div>
-        <p className="text-[11px] text-faint">Shortcuts: <kbd className="rounded border border-line px-1">Alt</kbd>+<kbd className="rounded border border-line px-1">P</kbd> play or pause · <kbd className="rounded border border-line px-1">Alt</kbd>+<kbd className="rounded border border-line px-1">←</kbd>/<kbd className="rounded border border-line px-1">→</kbd> section · <kbd className="rounded border border-line px-1">Alt</kbd>+<kbd className="rounded border border-line px-1">↓</kbd> skip sentence</p>
+        <p className="text-[11px] text-faint">Shortcuts: <kbd className="">Alt</kbd>+<kbd className="">P</kbd> play or pause · <kbd className="">Alt</kbd>+<kbd className="">←</kbd>/<kbd className="">→</kbd> section · <kbd className="">Alt</kbd>+<kbd className="">↓</kbd> skip sentence</p>
       </div>
     </motion.div>
   );
@@ -244,7 +243,7 @@ function Player() {
       className="fixed inset-x-3 bottom-[74px] z-[60] mx-auto max-w-[640px] lg:bottom-6" role="region" aria-label="Article reader">
       <div className="relative">
         <AnimatePresence>{open && <SettingsPanel onClose={() => setOpen(false)} />}</AnimatePresence>
-        <div className="relative overflow-hidden rounded-2xl border border-line bg-panel/90 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.8)] backdrop-blur-xl">
+        <div className="plate relative overflow-hidden backdrop-blur-xl">
           <div className="absolute inset-x-0 top-0 h-[2px] bg-line/60"><motion.div className="h-full bg-accent shadow-[0_0_12px_var(--color-accent)]" animate={{ width: `${Math.min(100, pct * 100)}%` }} transition={{ duration: 0.5 }} /></div>
           <div className="flex items-start gap-3 px-4 pb-2 pt-3">
             <div className={cn("mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl", playing ? "bg-accent/15 text-accent" : "bg-panel2 text-mute")}>
@@ -270,18 +269,18 @@ function Player() {
             <button onClick={() => jumpBlock(-1)} aria-label="Previous section" title="Previous section (Alt+←)" className={btn}><SkipBack size={16} /></button>
             <button onClick={prevStep} aria-label="Previous sentence" title="Previous sentence" className={btn}><Undo2 size={16} /></button>
             {st.status === "done" ? (
-              <button onClick={() => start()} aria-label="Read again" className="mx-1 grid h-11 w-11 place-items-center rounded-2xl bg-fill text-onfill shadow-[0_0_28px_-6px_var(--color-fill)] transition active:scale-95"><Play size={18} fill="currentColor" className="translate-x-px" /></button>
+              <button onClick={() => start()} aria-label="Read again" className="btn-main mx-1 grid h-11 w-11 place-items-center"><Play size={18} fill="currentColor" className="translate-x-px" /></button>
             ) : (
-              <button onClick={toggle} aria-label={playing || st.status === "waiting" ? "Pause" : "Play"} title="Play or pause (Alt+P)" className="mx-1 grid h-11 w-11 place-items-center rounded-2xl bg-fill text-onfill shadow-[0_0_28px_-6px_var(--color-fill)] transition active:scale-95">
+              <button onClick={toggle} aria-label={playing || st.status === "waiting" ? "Pause" : "Play"} title="Play or pause (Alt+P)" className="btn-main mx-1 grid h-11 w-11 place-items-center">
                 {playing || st.status === "waiting" ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" className="translate-x-px" />}
               </button>
             )}
             <button onClick={nextStep} aria-label={st.status === "waiting" ? "Skip" : "Next sentence"} title="Skip sentence (Alt+↓)" className={btn}><Redo2 size={16} /></button>
             <button onClick={() => jumpBlock(1)} aria-label="Next section" title="Next section (Alt+→)" className={btn}><SkipForward size={16} /></button>
             <div className="ml-auto flex items-center gap-1">
-              {st.status === "waiting" && <button onClick={skipWait} className="h-8 rounded-lg border border-line px-2.5 text-[12px] text-mute hover:text-text">Skip</button>}
-              {!st.following && active(st.status) && st.status !== "done" && <button onClick={recenter} className="flex h-8 items-center gap-1.5 rounded-lg border border-accent/40 px-2.5 text-[12px] font-medium text-accent hover:bg-accent/10"><Crosshair size={13} /><span className="hidden sm:inline">Follow</span></button>}
-              {st.status === "done" && next && <Link href={next.href} className="flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-[12px] text-mute hover:text-text">Next: <span className="max-w-[140px] truncate text-text">{next.title}</span></Link>}
+              {st.status === "waiting" && <button onClick={skipWait} className="chip h-8 px-2.5 text-[12px] text-mute hover:text-text">Skip</button>}
+              {!st.following && active(st.status) && st.status !== "done" && <button onClick={recenter} className="chip is-on flex h-8 items-center gap-1.5 px-2.5 text-[12px] font-medium text-accent"><Crosshair size={13} /><span className="hidden sm:inline">Follow</span></button>}
+              {st.status === "done" && next && <Link href={next.href} className="chip flex h-8 items-center gap-1.5 px-2.5 text-[12px] text-mute hover:text-text">Next: <span className="max-w-[140px] truncate text-text">{next.title}</span></Link>}
               <button onClick={cycleSpeed} aria-label="Change speed" className="num h-8 rounded-lg px-2 text-[12.5px] font-semibold text-mute hover:bg-text/[0.06] hover:text-text">{+st.prefs.rate.toFixed(2)}×</button>
             </div>
           </div>

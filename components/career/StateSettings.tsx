@@ -24,8 +24,8 @@ const GROUPS: { id: StateGroup; label: string; hint: string }[] = [
   { id: "closed", label: "Closed", hint: "Rejected, withdrawn, no reply" },
 ];
 const KINDS: StepKind[] = ["apply", "tailor", "referral", "follow_up", "thank_you", "prep", "debrief", "decide", "custom"];
-const sel = "h-8 rounded-lg border border-line bg-bg px-2 text-[12.5px] outline-none focus:border-accent/60";
-const num = "h-8 w-14 rounded-lg border border-line bg-bg px-1.5 text-center text-[12.5px] outline-none focus:border-accent/60";
+const sel = "field h-8 px-2.5 text-[12.5px]";
+const num = "field h-8 w-14 px-1.5 text-center text-[12.5px]";
 
 export function ApplicationSettings() {
   const prefs = useStore((s) => s.settings.career) ?? {};
@@ -62,15 +62,15 @@ function States({ states, save, reset }: { states: StateDef[]; save: (s: StateDe
     <Row title="Application states" sub="The states a job moves through. Rename, recolour, reorder or add your own (Take-home, Team match). Archived states stay in each job's history but leave the menus.">
       <ul className="grid gap-1.5">
         {states.map((s, i) => (
-          <li key={s.id} className={cn("rounded-lg border border-line bg-panel2", s.archived && "opacity-55")}>
+          <li key={s.id} className={cn("plate", s.archived && "opacity-55")}>
             <div className="flex flex-wrap items-center gap-2 px-2.5 py-1.5">
               <button aria-label={`Colour of ${s.label}: click to change`} title="Click to change the colour" onClick={() => patch(s.id, { color: STAGE_COLORS[(STAGE_COLORS.indexOf(s.color) + 1) % STAGE_COLORS.length] })} className="h-4 w-4 shrink-0 rounded-full ring-2 ring-transparent hover:ring-line" style={{ background: s.color }} />
-              <input aria-label={`Name of state ${i + 1}`} className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-bg px-2.5 text-[13px] outline-none focus:border-accent/60" value={s.label} onChange={(e) => patch(s.id, { label: e.target.value })} />
-              <select aria-label={`Kind of ${s.label}`} className={sel} value={s.group} title={GROUPS.find((g) => g.id === s.group)?.hint} onChange={(e) => patch(s.id, { group: e.target.value as StateGroup })}>{GROUPS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</select>
-              <button aria-label="Move up" disabled={i === 0} onClick={() => swap(i, -1)} className="rounded p-1 text-faint hover:text-text disabled:opacity-30"><ArrowUp size={14} /></button>
-              <button aria-label="Move down" disabled={i === states.length - 1} onClick={() => swap(i, 1)} className="rounded p-1 text-faint hover:text-text disabled:opacity-30"><ArrowDown size={14} /></button>
-              <button aria-label={s.archived ? `Bring back ${s.label}` : `Archive ${s.label}`} title={s.archived ? "Bring back" : "Archive"} onClick={() => archive(s)} className="rounded p-1 text-faint hover:text-text">{s.archived ? <ArchiveRestore size={14} /> : <Archive size={14} />}</button>
-              <button aria-label={`Moves and steps of ${s.label}`} aria-expanded={open === s.id} onClick={() => setOpen(open === s.id ? null : s.id)} className="rounded p-1 text-faint hover:text-text"><ChevronRight size={14} className={cn("transition", open === s.id && "rotate-90")} /></button>
+              <input aria-label={`Name of state ${i + 1}`} className="field h-8 min-w-0 flex-1 px-2.5 text-[13px]" value={s.label} onChange={(e) => patch(s.id, { label: e.target.value })} />
+              <select aria-label={`Kind of ${s.label}`} className={cn(sel, "w-[138px]")} value={s.group} title={GROUPS.find((g) => g.id === s.group)?.hint} onChange={(e) => patch(s.id, { group: e.target.value as StateGroup })}>{GROUPS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</select>
+              <button aria-label="Move up" disabled={i === 0} onClick={() => swap(i, -1)} className="icn p-1 text-faint hover:text-text disabled:opacity-30"><ArrowUp size={14} /></button>
+              <button aria-label="Move down" disabled={i === states.length - 1} onClick={() => swap(i, 1)} className="icn p-1 text-faint hover:text-text disabled:opacity-30"><ArrowDown size={14} /></button>
+              <button aria-label={s.archived ? `Bring back ${s.label}` : `Archive ${s.label}`} title={s.archived ? "Bring back" : "Archive"} onClick={() => archive(s)} className="icn p-1 text-faint hover:text-text">{s.archived ? <ArchiveRestore size={14} /> : <Archive size={14} />}</button>
+              <button aria-label={`Moves and steps of ${s.label}`} aria-expanded={open === s.id} onClick={() => setOpen(open === s.id ? null : s.id)} className="icn p-1 text-faint hover:text-text"><ChevronRight size={14} className={cn("transition", open === s.id && "rotate-90")} /></button>
             </div>
             {archiving?.id === s.id && (
               <div className="flex flex-wrap items-center gap-2 border-t border-line px-3 py-2 text-[12.5px]">
@@ -98,22 +98,22 @@ function StateDetail({ s, states, patch }: { s: StateDef; states: StateDef[]; pa
   return (
     <div className="grid gap-3 border-t border-line px-3 py-3 text-[12.5px]">
       <label className="flex flex-wrap items-center gap-2 text-mute">Button label when moving here
-        <input className="h-8 w-48 rounded-lg border border-line bg-bg px-2 text-[12.5px] text-text outline-none focus:border-accent/60" value={s.verb ?? ""} placeholder={s.label} onChange={(e) => patch({ verb: e.target.value })} />
+        <input className="field h-8 w-48 px-2 text-[12.5px]" value={s.verb ?? ""} placeholder={s.label} onChange={(e) => patch({ verb: e.target.value })} />
       </label>
       <div className="grid gap-1.5">
         <span className="text-mute">Likeliest next states (the first two show as buttons on each job; every state stays in the menu)</span>
         <div className="flex flex-wrap gap-1.5">{states.filter((x) => x.id !== s.id && !x.archived).map((x) => (
-          <button key={x.id} onClick={() => toggle(x.id)} className={cn("rounded-md border px-2 py-0.5", to.includes(x.id) ? "border-accent/60 bg-accent/10 text-text" : "border-line text-mute hover:text-text")}>{to.includes(x.id) && <span className="num mr-1 text-accent">{to.indexOf(x.id) + 1}</span>}{x.label}</button>
+          <button key={x.id} onClick={() => toggle(x.id)} className={cn("chip px-2 py-0.5", to.includes(x.id) ? "is-on text-text" : "text-mute hover:text-text")}>{to.includes(x.id) && <span className="num mr-1 text-accent">{to.indexOf(x.id) + 1}</span>}{x.label}</button>
         ))}</div>
       </div>
       <div className="grid gap-1.5">
         <span className="text-mute">Optional next steps on entering this state (a step with days gets a due date)</span>
         <ul className="grid gap-1">{steps.map((st, i) => (
           <li key={st.id + i} className="flex flex-wrap items-center gap-1.5">
-            <input aria-label="Step" className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-bg px-2 text-[12.5px] outline-none focus:border-accent/60" value={st.label} onChange={(e) => patch({ steps: steps.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)) })} />
-            <select aria-label="Kind" className={sel} value={st.kind} onChange={(e) => patch({ steps: steps.map((x, k) => (k === i ? { ...x, kind: e.target.value as StepKind } : x)) })}>{KINDS.map((k) => <option key={k} value={k}>{k === "custom" ? "Other" : STEP_LABEL[k]}</option>)}</select>
+            <input aria-label="Step" className="field h-8 min-w-0 flex-1 px-2 text-[12.5px]" value={st.label} onChange={(e) => patch({ steps: steps.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)) })} />
+            <select aria-label="Kind" className={cn(sel, "w-[138px]")} value={st.kind} onChange={(e) => patch({ steps: steps.map((x, k) => (k === i ? { ...x, kind: e.target.value as StepKind } : x)) })}>{KINDS.map((k) => <option key={k} value={k}>{k === "custom" ? "Other" : STEP_LABEL[k]}</option>)}</select>
             <label className="flex items-center gap-1 text-mute">due after<input type="number" min={0} max={90} aria-label="Days" className={num} value={st.dueAfterDays ?? ""} placeholder="–" onChange={(e) => patch({ steps: steps.map((x, k) => (k === i ? { ...x, dueAfterDays: e.target.value === "" ? undefined : Number(e.target.value) } : x)) })} />days</label>
-            <button aria-label="Remove step" onClick={() => patch({ steps: steps.filter((_, k) => k !== i) })} className="rounded p-1 text-faint hover:text-bad"><X size={13} /></button>
+            <button aria-label="Remove step" onClick={() => patch({ steps: steps.filter((_, k) => k !== i) })} className="icn p-1 text-faint hover:text-bad"><X size={13} /></button>
           </li>
         ))}</ul>
         <div><Button size="sm" variant="ghost" onClick={() => patch({ steps: [...steps, { id: `st-${Date.now().toString(36)}`, label: "New step", kind: "custom", dueAfterDays: 2 }] })}><Plus size={13} />Add a step</Button></div>
@@ -129,9 +129,9 @@ function Rules({ rules, states, save, reset }: { rules: RuleDef[]; states: State
     <Row title="Time rules" sub="Rules that move jobs or add steps for you. “Do it” moves the job on its own (you can undo it in the job's history); “Suggest” asks first. Your own moves always win.">
       <ul className="grid gap-1">
         {rules.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-line bg-panel2 px-3 py-2">
+          <li key={r.id} className="plate flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2">
             <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5">
-              <input type="checkbox" checked={r.enabled} onChange={(e) => patch(r.id, { enabled: e.target.checked })} className="mt-1 accent-accent" />
+              <input type="checkbox" checked={r.enabled} onChange={(e) => patch(r.id, { enabled: e.target.checked })} className="mt-1" />
               <span className="min-w-0 text-[13px]">{r.label}{"idleDays" in r.when && <span className="block text-[11.5px] text-faint">In: {r.when.in.map(name).join(", ")}</span>}</span>
             </label>
             {"idleDays" in r.when && <label className="flex items-center gap-1 text-[12.5px] text-mute">after<input type="number" min={1} max={120} aria-label="Quiet days" className={num} value={r.when.idleDays} onChange={(e) => patch(r.id, { when: { ...(r.when as { idleDays: number; in: string[] }), idleDays: Number(e.target.value) || 1 } })} />quiet days</label>}

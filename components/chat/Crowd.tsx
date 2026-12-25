@@ -43,15 +43,15 @@ export function ShareBar({ chat }: { chat: AiChat }) {
         <>
           <span className="text-mute">Shared{chat.share!.anonymous ? " anonymously" : ""}{stale ? ": new answers aren't in the shared copy" : ""}</span>
           <span className="ml-auto flex gap-1">
-            {stale && <button disabled={busy} onClick={() => run(() => shareChat(chat, chat.share!.anonymous))} className="h-7 rounded-lg bg-fill px-2.5 font-semibold text-onfill">Update shared copy</button>}
+            {stale && <button disabled={busy} onClick={() => run(() => shareChat(chat, chat.share!.anonymous))} className="btn-main h-7 px-2.5 font-semibold">Update shared copy</button>}
             <button disabled={busy} onClick={() => run(() => unshareChat(chat))} className="h-7 rounded-lg px-2.5 text-mute hover:bg-text/5 hover:text-text">Stop sharing</button>
           </span>
         </>
       ) : (
         <>
           <span className="text-mute">Share this chat as it is now?</span>
-          <label className="inline-flex items-center gap-1 text-faint"><input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} className="accent-accent" />anonymous</label>
-          <button disabled={busy} onClick={() => run(() => shareChat(chat, anon))} className="ml-auto h-7 rounded-lg border border-line px-2.5 text-text hover:border-accent/50">{busy ? <Loader2 size={12} className="animate-spin" /> : "Share"}</button>
+          <label className="inline-flex items-center gap-1 text-faint"><input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} />anonymous</label>
+          <button disabled={busy} onClick={() => run(() => shareChat(chat, anon))} className="chip ml-auto h-7 px-2.5 text-text">{busy ? <Loader2 size={12} className="animate-spin" /> : "Share"}</button>
         </>
       )}
       {err && <span className="w-full text-bad">{err}</span>}
@@ -109,22 +109,22 @@ export function SharedView({ s }: { s: SharedChat }) {
             </div>
           ))}
           <div className="flex gap-2">
-            <input value={c} onChange={(e) => setC(e.target.value)} onKeyDown={async (e) => { if (e.key === "Enter" && c.trim()) { const err = await addComment(s.id, c.trim(), anon); if (!err) { setC(""); void reloadComments(); } else setMsg(err); } }} placeholder="Add a public comment…" className="h-8 flex-1 rounded-lg border border-line bg-bg px-2.5 text-[12.5px] outline-none focus:border-accent/60" />
-            <label className="inline-flex items-center gap-1 text-[11.5px] text-faint"><input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} className="accent-accent" />anon</label>
+            <input value={c} onChange={(e) => setC(e.target.value)} onKeyDown={async (e) => { if (e.key === "Enter" && c.trim()) { const err = await addComment(s.id, c.trim(), anon); if (!err) { setC(""); void reloadComments(); } else setMsg(err); } }} placeholder="Add a public comment…" className="field h-8 flex-1 px-2.5 text-[12.5px]" />
+            <label className="inline-flex items-center gap-1 text-[11.5px] text-faint"><input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} />anon</label>
           </div>
         </section>
         <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
           {!mine && !reporting && <button onClick={() => setReporting(true)} className="inline-flex items-center gap-1 text-faint hover:text-warn"><Flag size={11} />Report</button>}
-          {reporting && <span className="flex w-full gap-2"><input autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder="What's wrong with it?" className="h-7 flex-1 rounded-lg border border-line bg-bg px-2 outline-none" /><button onClick={async () => { const e = await report(s.id, reason.trim() || "No reason given"); setReporting(false); setMsg(e ?? "Reported. Thanks: an admin will look at it."); }} className="h-7 rounded-lg bg-warn/80 px-2.5 font-semibold text-ink">Send</button></span>}
+          {reporting && <span className="flex w-full gap-2"><input autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder="What's wrong with it?" className="field h-7 flex-1 px-2" /><button onClick={async () => { const e = await report(s.id, reason.trim() || "No reason given"); setReporting(false); setMsg(e ?? "Reported. Thanks: an admin will look at it."); }} className="h-7 rounded-lg bg-warn/80 px-2.5 font-semibold text-ink">Send</button></span>}
           {admin && <button onClick={async () => setMsg((await hideShared(s.id, true, "Hidden by an admin")) ?? "Hidden for everyone.")} className="inline-flex items-center gap-1 text-faint hover:text-bad"><EyeOff size={11} />Hide (admin){s.reports ? ` · ${s.reports} report${s.reports === 1 ? "" : "s"}` : ""}</button>}
           {msg && <span className="text-mute">{msg}</span>}
         </div>
       </div>
       <div className="border-t border-line p-3">
-        <div className="flex items-end gap-2 rounded-xl border border-line bg-bg px-3 py-2 focus-within:border-accent/60">
+        <div className="field flex items-end gap-2 px-3 py-2">
           <textarea value={q} onChange={(e) => setQ(e.target.value)} rows={1} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && q.trim()) { e.preventDefault(); forkAndAsk(s, q.trim()); } }} placeholder="Ask a follow-up…" aria-label="Follow-up question"
             className="max-h-32 flex-1 resize-none bg-transparent text-[13.5px] outline-none placeholder:text-faint" />
-          <button onClick={() => q.trim() && forkAndAsk(s, q.trim())} disabled={!q.trim()} aria-label="Send" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-fill text-onfill disabled:opacity-40"><ArrowUp size={15} /></button>
+          <button onClick={() => q.trim() && forkAndAsk(s, q.trim())} disabled={!q.trim()} aria-label="Send" className="grid h-8 w-8 shrink-0 place-items-center btn-main disabled:opacity-40"><ArrowUp size={15} /></button>
         </div>
         <p className="mt-1.5 text-[11px] text-faint">Your follow-up uses your AI key and goes into your own chats with this one as its start. It isn&apos;t shared.</p>
       </div>
@@ -245,11 +245,11 @@ export function CrowdLayer() {
         <div data-select-skip>
           {marks.map((m) => (
             <button key={m.key} onClick={() => openPassage(m.key)} title={`${m.n} shared chat${m.n === 1 ? "" : "s"} about this passage`}
-              className="absolute z-20 grid h-5 min-w-5 -translate-x-full place-items-center rounded-full border border-hld/40 bg-panel px-1 text-[10.5px] font-semibold text-hld hover:bg-hld hover:text-ink" style={{ top: m.top, left: m.left }}>{m.n}</button>
+              className="chip is-on absolute z-20 grid h-5 min-w-5 -translate-x-full place-items-center px-1 text-[10.5px] font-semibold text-hld hover:text-ink [--tone:var(--color-hld)]" style={{ top: m.top, left: m.left }}>{m.n}</button>
           ))}
         </div>, document.body)}
       {view === "separate" && list.length > 0 && (
-        <button onClick={() => useCrowd.setState({ panel: true, viewing: null, passage: null })} className="fixed bottom-24 right-4 z-[60] inline-flex h-9 items-center gap-1.5 rounded-full border border-hld/40 bg-panel px-3 text-[12.5px] font-medium text-hld shadow-xl hover:bg-hld hover:text-ink lg:bottom-6 lg:right-20">
+        <button onClick={() => useCrowd.setState({ panel: true, viewing: null, passage: null })} className="chip is-on fixed bottom-24 right-4 z-[60] inline-flex h-9 items-center gap-1.5 px-3 text-[12.5px] font-medium text-hld hover:text-ink lg:bottom-6 lg:right-20 [--tone:var(--color-hld)]">
           <Users size={14} />Community · {list.length}
         </button>
       )}

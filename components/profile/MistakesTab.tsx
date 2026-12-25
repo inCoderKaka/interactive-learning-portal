@@ -38,7 +38,7 @@ function Row({ m }: { m: MistakeRow }) {
   const [open, setOpen] = useState(false);
   const s = m.status;
   return (
-    <li className="rounded-xl border border-line">
+    <li className="plate">
       <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-3.5 py-2.5 text-left">
         <span className="min-w-0 flex-1 text-[13.5px] font-medium">{m.title} {m.origin === "guessed" && <OriginTag o="guessed" />}</span>
         <span className="num text-[12px] text-mute">{s.times}× · {s.days} day{s.days === 1 ? "" : "s"} · last {ago(s.last)}</span>
@@ -50,8 +50,8 @@ function Row({ m }: { m: MistakeRow }) {
           {m.sig && <div className="grid gap-1"><p><span className="text-faint">Why it happens: </span>{m.sig.why}</p><p><span className="text-faint">How to avoid it: </span>{m.sig.avoid}</p></div>}
           <div><div className="eyebrow mb-1.5">Where it showed up</div><WhyList ev={m.ev} /></div>
           <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
-            {m.sig?.lesson && <><Link href={`/play/${m.sig.lesson}`} className="rounded-lg border border-accent/40 px-2.5 py-1 text-accent hover:bg-accent/10">Drill this (10 min)</Link><Link href={`/learn/${m.sig.lesson}`} className="rounded-lg border border-line px-2.5 py-1 text-mute hover:text-text">Read the lesson</Link></>}
-            <button onClick={() => reportMistake(m.key)} className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-mute hover:text-text"><Plus size={12} />I made it again</button>
+            {m.sig?.lesson && <><Link href={`/play/${m.sig.lesson}`} className="chip is-on px-2.5 py-1 text-accent">Drill this (10 min)</Link><Link href={`/learn/${m.sig.lesson}`} className="chip px-2.5 py-1 text-mute hover:text-text">Read the lesson</Link></>}
+            <button onClick={() => reportMistake(m.key)} className="chip inline-flex items-center gap-1 px-2 py-1 text-mute hover:text-text"><Plus size={12} />I made it again</button>
             {m.origin === "guessed" && <><button onClick={() => confirmGuess(m.key, true)} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-mute hover:text-ok"><Check size={12} />Yes, this is mine</button><button onClick={() => confirmGuess(m.key, false)} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-mute hover:text-bad"><X size={12} />Not a mistake of mine</button></>}
             <button onClick={() => hideFacet(m.key)} className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-mute hover:text-text"><EyeOff size={12} />Hide</button>
           </div>
@@ -97,7 +97,7 @@ export function MistakesTab({ mistakes }: { mistakes: MistakeRow[] }) {
         {unmapped.length > 0 && !aiReady(settings) && <p className="mt-2 text-[12px] text-faint">Without an AI key, mistakes in feedback are found by simple word rules and marked “guessed”. Add a key in Settings for sharper matching.</p>}
         {msg && <p role="status" className="mt-2 text-[12.5px] text-mute">{msg}</p>}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <select aria-label="Report a mistake" value={pick} onChange={(e) => setPick(e.target.value)} className="min-w-0 max-w-xs rounded-lg border border-line bg-panel2 px-2 py-1.5 text-[12.5px]">
+          <select aria-label="Report a mistake" value={pick} onChange={(e) => setPick(e.target.value)} className="field min-w-0 max-w-xs px-2 py-1.5 text-[12.5px]">
             <option value="">I keep making this mistake…</option>
             {["dsa", "hld", "lld", "craft", "ai"].map((a) => <optgroup key={a} label={a.toUpperCase()}>{SIGNATURES.filter((s) => s.area === a).map((s) => <option key={s.id} value={sigKey(s)}>{s.name}</option>)}</optgroup>)}
           </select>

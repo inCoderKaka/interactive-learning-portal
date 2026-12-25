@@ -63,7 +63,7 @@ function MatrixTransform() {
     <Frame title="A matrix is a transformation of space" about="The grid and the unit square show where the matrix sends every point. Dashed lines are eigenvectors: directions it only stretches." drive={drive}>
       <Chips value={PRESETS.find((p) => p.m.every((x, i) => Math.abs(x - m[i]) < 1e-6))?.id ?? ""} onChange={(id) => setM(PRESETS.find((p) => p.id === id)!.m)} options={PRESETS.map((p) => ({ id: p.id, label: p.label }))} />
       <div className="mt-3 grid gap-4 md:grid-cols-[300px_1fr]">
-        <svg viewBox="0 0 300 300" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Transformed grid">
+        <svg viewBox="0 0 300 300" className="well w-full" role="img" aria-label="Transformed grid">
           <defs><clipPath id="mt-clip"><rect width={300} height={300} /></clipPath></defs>
           <g clipPath="url(#mt-clip)">
             <path d={lines.join("")} stroke={GRID} strokeWidth={1} fill="none" />
@@ -137,7 +137,7 @@ function Likelihood() {
         <Slider label="Heads" value={heads} min={0} max={n} onChange={setH} />
         <Slider label="Prior strength (fair-coin belief)" value={prior} min={1} max={60} onChange={setPrior} fmt={(v) => (v === 1 ? "none" : `${v}`)} hint="Beta(k, k) prior; like L2 strength" />
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Likelihood curves">
+      <svg viewBox={`0 0 ${W} ${H}`} className="well mt-3 w-full" role="img" aria-label="Likelihood curves">
         <line x1={20} x2={W - 20} y1={H - 20} y2={H - 20} stroke={GRID} />
         {[0, 0.25, 0.5, 0.75, 1].map((t) => <text key={t} x={20 + t * (W - 40)} y={H - 6} textAnchor="middle" className="fill-faint font-mono text-[10px]">{t}</text>)}
         {prior > 1 && <path d={path(curves.pri)} fill="none" stroke={MUTE} strokeWidth={2} strokeDasharray="5 4" />}
@@ -213,7 +213,7 @@ function AbTestSim() {
           <Chips label="Peeking" value={peek ? 1 : 0} onChange={(v) => setPeek(!!v)} options={[{ id: 0, label: "fixed end" }, { id: 1, label: "stop when p<0.05 (10 looks)" }]} />
         </div>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="z-scores of simulated experiments">
+      <svg viewBox={`0 0 ${W} ${H}`} className="well mt-3 w-full" role="img" aria-label="z-scores of simulated experiments">
         {[-1.96, 1.96].map((t) => <line key={t} x1={W / 2 + t * 50} x2={W / 2 + t * 50} y1={6} y2={H - 16} stroke={LIME} strokeDasharray="4 4" />)}
         <line x1={W / 2} x2={W / 2} y1={6} y2={H - 16} stroke={GRID} />
         {runs.map((x, i) => <circle key={i} cx={Math.max(6, Math.min(W - 6, W / 2 + x.z * 50))} cy={12 + ((i * 53) % 88)} r={3} fill={x.sig ? (lift ? LIME : "var(--color-bad)") : MUTE} opacity={0.85} />)}
@@ -306,7 +306,7 @@ function BiasVariance() {
         </div>
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-[1.4fr_1fr]">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Polynomial fit">
+        <svg viewBox={`0 0 ${W} ${H}`} className="well w-full" role="img" aria-label="Polynomial fit">
           <defs><clipPath id="bv-clip"><rect width={W} height={H} /></clipPath></defs>
           <g clipPath="url(#bv-clip)">
             {others.map((f, i) => <path key={i} d={line(f)} fill="none" stroke={AI} strokeWidth={1} opacity={0.22} />)}
@@ -315,7 +315,7 @@ function BiasVariance() {
             {data.xs.map((x, i) => <circle key={i} cx={X(x)} cy={Y(data.ys[i])} r={3.2} fill={LIME} />)}
           </g>
         </svg>
-        <svg viewBox="0 0 260 230" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Error by degree">
+        <svg viewBox="0 0 260 230" className="well w-full" role="img" aria-label="Error by degree">
           {(["tr", "te"] as const).map((k) => <path key={k} d={curve.map((c, i) => `${i ? "L" : "M"}${20 + (c.d - 1) * 16},${200 - (c[k] / maxE) * 180}`).join("")} fill="none" stroke={k === "tr" ? LIME : AI} strokeWidth={2} />)}
           <line x1={20 + (deg - 1) * 16} x2={20 + (deg - 1) * 16} y1={12} y2={200} stroke="var(--color-text)" opacity={0.3} strokeDasharray="3 3" />
           <text x={130} y={222} textAnchor="middle" className="fill-faint text-[10px]">degree 1 → 15</text>
@@ -369,7 +369,7 @@ function LossShapes() {
     <Frame title="Loss functions, side by side" about="How much each loss charges for a mistake. Classification losses are plotted against the margin (correct side is positive); regression losses against the error. Below, see what single number each regression loss predicts when one point is an outlier." drive={drive}>
       <Chips value={mode} onChange={setMode} options={[{ id: "cls", label: "Classification (margin)" }, { id: "reg", label: "Regression (error)" }]} />
       <div className="mt-3 grid gap-3 md:grid-cols-[1.4fr_1fr]">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Loss curves">
+        <svg viewBox={`0 0 ${W} ${H}`} className="well w-full" role="img" aria-label="Loss curves">
           <line x1={20} x2={W - 20} y1={H - 24} y2={H - 24} stroke={GRID} /><line x1={X(0)} x2={X(0)} y1={8} y2={H - 24} stroke={GRID} />
           {curves.map((c) => <path key={c.k} d={Array.from({ length: 241 }, (_, i) => -3 + i / 40).map((v, i) => `${i ? "L" : "M"}${X(v)},${Y(c.f(v))}`).join("")} fill="none" stroke={c.col} strokeWidth={2.2} />)}
           <text x={W / 2} y={H - 6} textAnchor="middle" className="fill-faint text-[10px]">{mode === "cls" ? "margin y·s  (← wrong side | right side →)" : "error y − ŷ"}</text>
@@ -383,7 +383,7 @@ function LossShapes() {
         </div>
       </div>
       {mode === "reg" && (
-        <div className="mt-3 rounded-xl border border-line bg-bg p-3">
+        <div className="well mt-3 p-3">
           <Slider label="Outlier value" value={outlier} min={5} max={12} step={0.1} onChange={setOutlier} fmt={(v) => v.toFixed(1)} />
           <svg viewBox="0 0 600 56" className="mt-2 w-full" role="img" aria-label="Constant predicted by each loss">
             <line x1={20} x2={580} y1={30} y2={30} stroke={GRID} />
@@ -472,13 +472,13 @@ function RegularisationPaths() {
         <div className="min-w-[220px] flex-1"><Slider label="Regularisation strength" value={s} min={0} max={1} step={0.01} onChange={setS} fmt={() => `λ = ${lam < 0.01 ? lam.toExponential(1) : lam.toFixed(2)}`} /></div>
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-[1.4fr_1fr]">
-        <svg viewBox="0 0 420 220" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Coefficient paths">
+        <svg viewBox="0 0 420 220" className="well w-full" role="img" aria-label="Coefficient paths">
           <line x1={20} x2={400} y1={110} y2={110} stroke={GRID} />
           {FEAT.map((_, j) => <path key={j} d={paths.map((p, i) => `${i ? "L" : "M"}${20 + grid[i] * 380},${110 - p[j] * 30}`).join("")} fill="none" stroke={FCOL[j]} strokeWidth={2} />)}
           <line x1={20 + s * 380} x2={20 + s * 380} y1={8} y2={212} stroke="var(--color-text)" opacity={0.35} strokeDasharray="3 3" />
           <text x={210} y={214} textAnchor="middle" className="fill-faint text-[10px]">weak → strong regularisation</text>
         </svg>
-        <svg viewBox="0 0 220 220" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Constraint geometry">
+        <svg viewBox="0 0 220 220" className="well w-full" role="img" aria-label="Constraint geometry">
           <line x1={0} x2={220} y1={O2} y2={O2} stroke={GRID} /><line y1={0} y2={220} x1={O2} x2={O2} stroke={GRID} />
           {[0.25, 1, 2.2].map((m) => <path key={m} d={ellipse(level * m)} fill="none" stroke={AI} opacity={m === 1 ? 0.9 : 0.35} />)}
           {kind === "l1" ? <polygon points={ball} fill={LIME} opacity={0.15} stroke={LIME} /> : <circle cx={O2} cy={O2} r={t * S2} fill={LIME} opacity={0.15} stroke={LIME} />}

@@ -22,7 +22,7 @@ const RULE_FIELDS: { k: keyof MistakeRule; label: string; unit: string; min: num
 export const ruleSentence = (r: MistakeRule) => `${r.times}+ times, on ${r.days}+ days, ${r.questions > 1 ? `on ${r.questions}+ different questions` : "on any questions"}, within ${r.windowDays} days`;
 
 function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return <Seg label={label} value={on ? "on" : "off"} onChange={(v) => onChange(v === "on")} options={[{ id: "on", label: "On" }, { id: "off", label: "Off" }]} />;
+  return <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="switch"><i /></button>;
 }
 
 /** Learn settings → Common mistakes */
@@ -46,7 +46,7 @@ export function MistakeRuleSettings() {
               <label key={f.k} className="flex items-center gap-2 text-[12.5px] text-mute">
                 <span className="w-32 shrink-0">{f.label}</span>
                 <input type="number" min={f.min} max={f.max} value={cfg.mistakeRule[f.k]} onChange={(e) => set({ mistakeCustom: { ...cfg.mistakeRule, [f.k]: +e.target.value } })}
-                  className="h-8 w-16 rounded-lg border border-line bg-bg px-2 text-center text-[13px] text-text outline-none focus:border-accent/60" />
+                  className="field h-8 w-16 px-2 text-center text-[13px]" />
                 <span>{f.unit}</span>
               </label>
             ))}

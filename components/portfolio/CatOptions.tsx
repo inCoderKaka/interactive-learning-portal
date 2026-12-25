@@ -33,7 +33,7 @@ const NOTE: Record<CatStyle, Partial<Record<CatBehaviour, string>>> = {
 const nameOf = (style: CatStyle, b: CatBehaviour) => (style === "pixel" ? PIXEL_LABEL[b as PixelBehaviour] : BEHAVIOUR_LABEL[b as Behaviour]);
 const pose = (id: string) => POSES.find((p) => p.id === id)!.pose;
 
-const chip = (on: boolean) => cn("inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5", on ? "border-accent/60 bg-accent/10 text-text" : "border-line text-mute hover:text-text");
+const chip = (on: boolean) => cn("chip inline-flex items-center gap-1.5 px-2 py-0.5", on ? "is-on text-text" : "text-mute hover:text-text");
 
 /** The portfolio page's own colours (portfolio.css), so the preview shows the cat on the page it will walk on. */
 const PAGE = { light: { bg: "#fbfaf7", fg: "#1c1c1f" }, dark: { bg: "#0d0d10", fg: "#ececef" } };
@@ -44,7 +44,7 @@ export function CatOptions({ cat, set, mode = "system" }: { cat: Cat; accent?: s
   return (
     <div className="grid gap-3">
       <label className="flex items-start gap-2.5 text-[13px]">
-        <input type="checkbox" checked={cat.on} onChange={(e) => put({ on: e.target.checked })} className="mt-1 accent-[var(--color-accent)]" />
+        <input type="checkbox" checked={cat.on} onChange={(e) => put({ on: e.target.checked })} className="mt-1" />
         <span><span className="font-semibold">Show a cat on this portfolio</span><span className="block text-[12px] text-mute">It lives along the bottom of the window: it walks, naps, grooms, and hunts the cursor when it moves nearby. Visitors can click it, stroke it, right-click it for a menu, mute it or hide it. It never covers your content and sits still for visitors who reduce motion.</span></span>
       </label>
       {cat.on && (
@@ -56,7 +56,7 @@ export function CatOptions({ cat, set, mode = "system" }: { cat: Cat; accent?: s
           </div>
           <BehaviourPicker cat={cat} style={style} set={(behaviours) => put({ behaviours })} />
           {style === "pixel" && <label className="flex items-start gap-2.5 text-[13px]">
-            <input type="checkbox" checked={cat.climb !== false} onChange={(e) => put({ climb: e.target.checked })} className="mt-1 accent-[var(--color-accent)]" />
+            <input type="checkbox" checked={cat.climb !== false} onChange={(e) => put({ climb: e.target.checked })} className="mt-1" />
             <span><span className="font-semibold">Jumps on things</span><span className="block text-[12px] text-mute">It gets up on whatever your design has: cards, big letters, windows, folders, planets, the typewriter. It never sits on anything written.</span></span>
           </label>}
           {style === "pixel" && (
@@ -93,7 +93,7 @@ export function CatOptions({ cat, set, mode = "system" }: { cat: Cat; accent?: s
             {(Object.keys(CAT_SIZE_PX) as Cat["size"][]).map((k) => <button key={k} type="button" role="radio" aria-checked={cat.size === k} onClick={() => put({ size: k })} className={chip(cat.size === k)}>{k === "s" ? "Small" : k === "m" ? "Medium" : "Large"}</button>)}
           </div>
           <label className="flex items-start gap-2.5 text-[13px]">
-            <input type="checkbox" checked={cat.sound} onChange={(e) => put({ sound: e.target.checked })} className="mt-1 accent-[var(--color-accent)]" />
+            <input type="checkbox" checked={cat.sound} onChange={(e) => put({ sound: e.target.checked })} className="mt-1" />
             <span><span className="font-semibold">Sounds on</span><span className="block text-[12px] text-mute">Real meows and a purr. Browsers keep sound off until a visitor clicks somewhere on the page, and visitors can mute it.</span></span>
           </label>
         </>
@@ -129,7 +129,7 @@ function LivePreview({ cat, mode }: { cat: Cat; mode: "system" | "light" | "dark
       <div className="mb-1 flex items-baseline justify-between text-[12px] text-mute">
         <span>Preview</span><span className="text-faint">{mode === "system" ? `on a ${dark ? "dark" : "light"} page, as on this device` : `on your ${mode} page`}</span>
       </div>
-      <div ref={box} className="overflow-hidden rounded-lg border border-line" style={{ background: page.bg, color: pixel ? page.fg : cat.color ?? page.fg, height }}>
+      <div ref={box} className="plate overflow-hidden" style={{ background: page.bg, color: pixel ? page.fg : cat.color ?? page.fg, height }}>
         {seen && width > 0 && pixel && <PixelStage fur={cat.fur} width={width} height={height} size={PIXEL_SIZE[cat.size]} behaviours={does} dark={dark} reduced={env.reduced} />}
         {seen && width > 0 && !pixel && (
           // keyed by coat and page: the stage reads its own elements once, and their order depends on the coat
@@ -166,12 +166,12 @@ function BehaviourPicker({ cat, style, set }: { cat: Cat; style: CatStyle; set: 
     <div ref={box} className="relative grow">
       <div className="mb-1 text-[12px] text-mute">What it does</div>
       <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-panel2 px-2.5 py-1.5 text-left text-[13px]">
+        className="tile flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left text-[13px]">
         <span>{value.length === can.length ? "Everything" : `${value.length} of ${can.length} behaviours`}</span>
         <ChevronDown size={14} className="text-mute" />
       </button>
       {open && (
-        <div role="listbox" aria-multiselectable aria-label="Behaviours" className="absolute right-0 z-30 mt-1 w-[300px] max-h-[340px] overflow-y-auto rounded-lg border border-line bg-panel p-1 shadow-xl">
+        <div role="listbox" aria-multiselectable aria-label="Behaviours" className="pop absolute right-0 z-30 mt-1 w-[300px] max-h-[340px] overflow-y-auto p-1">
           <div className="flex gap-2 px-2 py-1 text-[12px]">
             <button type="button" className="text-accent hover:underline" onClick={() => set([...CAT_BEHAVIOURS])}>All</button>
             <span className="text-faint">·</span>
@@ -179,7 +179,7 @@ function BehaviourPicker({ cat, style, set }: { cat: Cat; style: CatStyle; set: 
           </div>
           {can.map((b) => (
             <label key={b} role="option" aria-selected={on.has(b)} className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1 text-[13px] hover:bg-panel2">
-              <input type="checkbox" checked={on.has(b)} onChange={() => toggle(b)} className="accent-[var(--color-accent)]" />
+              <input type="checkbox" checked={on.has(b)} onChange={() => toggle(b)} />
               <span className="grid h-[30px] w-[46px] shrink-0 place-items-center text-text" aria-hidden>
                 {style === "pixel" ? <PixelStill b={b as PixelBehaviour} fur={cat.fur ?? "ginger-tabby"} scale={0.42} /> : thumbs && <CatFigure d={thumbs[b]} id={`cat-b-${b}`} scale={0.42} color="currentColor" className="max-h-[30px] w-auto" />}
               </span>

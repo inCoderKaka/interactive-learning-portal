@@ -33,7 +33,7 @@ export function L4L7() {
   const spread = r.grpc ? (mode === "l4" ? [600, 0, 0, 0] : [151, 148, 152, 149]) : null;
   const seen = (f: "ip" | "tcp" | "tls" | "http") => (mode === "l4" ? f === "ip" || f === "tcp" : true);
   const layer = (f: "ip" | "tcp" | "tls" | "http", label: string, body: React.ReactNode, tone: string) => (
-    <div className={cn("rounded-lg border px-3 py-2 transition", seen(f) ? "border-line bg-panel2" : "border-dashed border-line2 bg-transparent opacity-60")}>
+    <div className={cn("plate px-3 py-2", seen(f) ? "" : "border-dashed border-line2 bg-transparent opacity-60")}>
       <div className="flex items-center justify-between text-[10.5px] uppercase tracking-wider" style={{ color: tone }}><span>{label}</span><span className="normal-case tracking-normal text-faint">{seen(f) ? "visible to the balancer" : "hidden"}</span></div>
       <div className="mt-0.5 font-mono text-[12px]">{body}</div>
     </div>
@@ -54,7 +54,7 @@ export function L4L7() {
             {layer("ip", "IP header", <>203.0.113.7 → 198.51.100.10</>, "var(--color-mute)")}
             {layer("tcp", "TCP header", <>port 51522 → {r.port}</>, "var(--color-mute)")}
             {r.http ? (
-              <div className={cn("rounded-lg border p-2 transition", mode === "l7" ? "border-ok/40" : "border-dashed border-line2")}>
+              <div className={cn("plate p-2", mode === "l7" ? "is-ok" : "border-dashed border-line2")}>
                 <div className="mb-1 flex items-center gap-1.5 text-[10.5px] uppercase tracking-wider" style={{ color: mode === "l7" ? "var(--color-ok)" : "var(--color-faint)" }}>
                   {mode === "l7" ? <Unlock size={11} /> : <Lock size={11} />}TLS {mode === "l7" ? "terminated here: decrypted" : "encrypted: unreadable"}
                 </div>
@@ -69,7 +69,7 @@ export function L4L7() {
             {mode === "l4" ? (
               <div className="space-y-1.5">
                 {[1, 2, 3, 4].map((b) => (
-                  <motion.div key={b} layout className={cn("flex items-center justify-between rounded-lg border px-3 py-2 text-[12.5px]", b === backend ? "border-accent/60 bg-accent/10" : "border-line")}>
+                  <motion.div key={b} layout className={cn("plate flex items-center justify-between px-3 py-2 text-[12.5px]", b === backend ? "is-on" : "")}>
                     <span>backend {b}</span>
                     {spread ? <span className="num font-mono text-[12px]">{spread[b - 1]} calls</span> : b === backend && <span className="text-[11.5px] text-accent">← this connection</span>}
                   </motion.div>
@@ -81,7 +81,7 @@ export function L4L7() {
             ) : (
               <div className="space-y-1.5">
                 {POOLS.map(([k, name, c]) => (
-                  <div key={k} className={cn("flex items-center justify-between rounded-lg border px-3 py-2 text-[12.5px]", l7.pool === k ? "border-accent/60 bg-accent/10" : "border-line")}>
+                  <div key={k} className={cn("plate flex items-center justify-between px-3 py-2 text-[12.5px]", l7.pool === k ? "is-on" : "")}>
                     <span style={{ color: c }}>{name}</span>
                     {l7.pool === k && (spread ? <span className="num font-mono text-[12px]">{spread.join(" · ")}</span> : <span className="text-[11.5px] text-accent">← routed here</span>)}
                   </div>
@@ -138,7 +138,7 @@ export function HealthTimeline() {
           <Btn on={passive} onClick={() => setPassive(!passive)}>Passive outlier detection (eject after 5 errors)</Btn>
           <Btn on={gc} onClick={() => setGc(!gc)}>Give server A a 2.5 s GC pause</Btn>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-bg p-2">
+        <div className="well overflow-x-auto p-2">
           <svg viewBox={`0 0 ${W} 150`} style={{ width: "100%", minWidth: 480 }} role="img" aria-label="Health check probes and detection over 60 seconds">
             {[0, 15, 30, 45, 60].map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={10} y2={128} stroke="var(--color-panel2)" /><text x={x(t)} y={142} textAnchor="middle" className="fill-faint text-[9px]">{t} s</text></g>)}
             {(["a", "b"] as const).map((sv, i) => {

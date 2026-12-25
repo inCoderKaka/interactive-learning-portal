@@ -37,7 +37,7 @@ function ArchNodeView({ data }: NodeProps<Node<ArchData>>) {
   const k = KIND[data.n.kind];
   const Icon = data.failed ? Skull : k.icon;
   return (
-    <div className={cn("flex w-[176px] items-center gap-2.5 rounded-2xl border bg-panel px-3 py-2.5 shadow-lg transition", data.failed ? "border-bad bg-bad/10" : data.selected ? "border-accent" : data.impacted ? "border-warn/60" : "border-line hover:border-line2")}
+    <div className={cn("plate flex w-[176px] items-center gap-2.5 px-3 py-2.5", data.failed ? "is-bad" : data.selected ? "is-on" : data.impacted ? "is-warn" : "")}
       style={{ boxShadow: data.selected ? "0 0 0 4px color-mix(in srgb, var(--color-accent) 12%, transparent)" : undefined }}>
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl" style={{ background: `color-mix(in srgb, ${data.failed ? "var(--color-bad)" : k.color} 14%, transparent)`, color: data.failed ? "var(--color-bad)" : k.color }}><Icon size={17} /></span>
       <div className="min-w-0">
@@ -64,7 +64,7 @@ function FlowEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targ
       )}
       {data?.label && (
         <EdgeLabelRenderer>
-          <div style={{ transform: `translate(-50%, -50%) translate(${lx}px, ${ly}px)` }} className="pointer-events-none absolute rounded-md border border-line bg-bg/95 px-1.5 py-0.5 font-mono text-[10px] text-mute">{data.label}</div>
+          <div style={{ transform: `translate(-50%, -50%) translate(${lx}px, ${ly}px)` }} className="well pointer-events-none absolute px-1.5 py-0.5 font-mono text-[10px] text-mute">{data.label}</div>
         </EdgeLabelRenderer>
       )}
     </>
@@ -117,7 +117,7 @@ export function ArchCanvas({ arch }: { arch: NonNullable<Design["arch"]> }) {
               </div>
               <Button size="sm" variant={failed === cur.id ? "soft" : "danger"} className="mt-4" onClick={() => setFailed(failed === cur.id ? null : cur.id)}><Skull size={14} />{failed === cur.id ? "Restore component" : "Kill this component"}</Button>
               {failed === cur.id && (
-                <p className="mt-3 rounded-xl border border-bad/30 bg-bad/5 p-3 text-[12.5px] leading-relaxed text-[#ffd0d0]">
+                <p className="notice is-bad mt-3 p-3 text-[12.5px] leading-relaxed text-[#ffd0d0]">
                   {impacted.size ? `Callers that block on it are degraded: ${[...impacted].map((id) => arch.nodes.find((n) => n.id === id)?.label).join(", ")}. ` : "Nothing calls it synchronously, so user requests keep flowing while work queues up. "}
                   Before reading on, say out loud: how is this detected, what does the user see, and how does it recover?
                 </p>
@@ -138,7 +138,7 @@ const KIND_LABEL = { interface: "«interface»", abstract: "«abstract»", enum:
 function ClassNodeView({ data }: NodeProps<Node<ClassData>>) {
   const b = data.b, iface = b.kind === "interface", en = b.kind === "enum";
   return (
-    <div className={cn("w-[230px] overflow-hidden rounded-xl border bg-panel shadow-lg", iface ? "border-hld/50" : en ? "border-craft/50" : b.kind === "abstract" ? "border-lld/50" : "border-line")}>
+    <div className={cn("plate w-[230px] overflow-hidden", iface ? "is-on [--tone:var(--color-hld)]" : en ? "is-on [--tone:var(--color-craft)]" : b.kind === "abstract" ? "is-on [--tone:var(--color-lld)]" : "")}>
       <div className={cn("px-3 py-2 text-center", iface ? "bg-hld/10" : en ? "bg-craft/10" : b.kind === "abstract" ? "bg-lld/10" : "bg-panel2")}>
         {b.kind && b.kind !== "class" && <div className="font-mono text-[9.5px] text-mute">{KIND_LABEL[b.kind]}</div>}
         <div className={cn("font-mono text-[13px] font-bold", b.kind === "abstract" && "italic")}>{b.name}</div>

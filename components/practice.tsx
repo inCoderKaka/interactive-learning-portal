@@ -28,7 +28,7 @@ function Past({ a, open, toggle, load }: { a: Attempt; open: boolean; toggle: ()
       {open && (
         <div className="space-y-3 px-5 pb-5">
           <pre className="code max-h-[420px] overflow-auto text-[12.5px]">{code}</pre>
-          {explanation && <p className="rounded-xl border border-line bg-bg/60 p-3 text-[13.5px] leading-relaxed"><span className="text-mute">Your explanation: </span>{explanation}</p>}
+          {explanation && <p className="well p-3 text-[13.5px] leading-relaxed"><span className="text-mute">Your explanation: </span>{explanation}</p>}
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => load(code)}><PencilLine size={14} />Open in the editor</Button>
             <Button size="sm" variant="ghost" onClick={() => { void navigator.clipboard?.writeText(code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }}>{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? "Copied" : "Copy"}</Button>
@@ -65,7 +65,7 @@ export function NextInChapter({ id, blind }: { id: string; blind?: boolean }) {
     <section data-read-skip className="card p-5">
       <div className="flex items-baseline justify-between gap-3"><h2 className="display text-[17px] font-semibold">{n.item ? (blind ? "Next question in this chapter" : `Next in ${place?.title ?? "this chapter"}`) : "Every question here is done"}</h2>{more && <span className="num shrink-0 text-[13px] text-mute">{more}</span>}</div>
       {n.item && (
-        <Link href={n.item.href} className="group mt-3 flex items-center gap-4 rounded-xl border border-line bg-panel2 p-4 transition hover:border-accent/50">
+        <Link href={n.item.href} className="tile group mt-3 flex items-center gap-4 p-4">
           <span className="min-w-0 flex-1"><span className="block truncate text-[15.5px] font-semibold">{n.item.title}</span><span className="mt-0.5 block text-[13px] text-mute">{fmtMin(n.item.est)}{n.item.tier === 1 && ", must know"}</span></span>
           <ArrowRight size={18} className="shrink-0 text-accent transition group-hover:translate-x-1" />
         </Link>

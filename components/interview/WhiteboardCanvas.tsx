@@ -47,7 +47,7 @@ export default function WhiteboardCanvas({ onDigest, onElements, readOnly, pause
   };
 
   return (
-    <div className="h-full w-full overflow-hidden rounded-xl border border-line" aria-label="Whiteboard">
+    <div className="plate h-full w-full overflow-hidden" aria-label="Whiteboard">
       <Excalidraw
         theme="dark"
         viewModeEnabled={readOnly}

@@ -158,7 +158,7 @@ export function TrailNext({ current, className }: { current?: string; className?
       <div className="relative">
         {head}
         <div className="mt-3"><Segments steps={t.steps} idx={t.idx} /></div>
-        <Link href={nx.href} title={nx.reason} className="group mt-4 flex items-center gap-4 rounded-xl border border-line bg-panel2 p-4 transition hover:border-accent/50">
+        <Link href={nx.href} title={nx.reason} className="tile group mt-4 flex items-center gap-4 p-4">
           <span className="num grid h-9 w-9 shrink-0 place-items-center rounded-full border border-accent text-[13px] font-semibold text-accent">{t.steps.indexOf(nx) + 1}</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[15.5px] font-semibold">{nx.title}</span>

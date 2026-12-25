@@ -19,7 +19,7 @@ export function AimChoice({ onPick }: { onPick?: (before: Partial<Settings>) => 
   const opts = [["date", CalendarCheck2, "Finish on time", aim === "all" ? "The last day stays. What doesn’t fit is left out, least important first" : `${lastDay(end)} stays the last day. What doesn’t fit is left out, least important first`], ["all", ListChecks, "Finish everything", aim === "all" ? `Nothing is left out. The last day moves when it has to: now ${lastDay(end)}` : "Nothing is left out. The last day moves when it has to"]] as const;
   return (
     <div role="group" aria-label="What matters more to you?" className="@container"><div className="grid gap-2 @md:grid-cols-2">
-      {opts.map(([id, I, t, sub]) => <button key={id} aria-pressed={aim === id} onClick={() => { if (aim === id) return; onPick?.({ aim }); set({ aim: id }); }} className={cn("flex items-start gap-2.5 rounded-xl border p-3 text-left transition", aim === id ? "border-accent/60 bg-accent/10" : "border-line hover:border-line2")}>
+      {opts.map(([id, I, t, sub]) => <button key={id} aria-pressed={aim === id} onClick={() => { if (aim === id) return; onPick?.({ aim }); set({ aim: id }); }} className={cn("tile flex items-start gap-2.5 p-3 text-left", aim === id ? "is-on" : "")}>
         <I size={18} className={cn("mt-0.5 shrink-0", aim === id ? "text-accent" : "text-mute")} /><span><b className="block text-[14px] font-semibold">{t}</b><span className="block text-[13px] leading-snug text-mute">{sub}</span></span></button>)}
     </div></div>
   );
@@ -31,7 +31,7 @@ export function PlanChanges({ away = 0, onPick }: { away?: number; onPick?: (bef
   const list = useMemo(() => changes(items, progress, settings, today, Object.keys(plan.since), away), [items, progress, settings, today, plan.since, away]);
   if (!list.length) return null;
   return (
-    <ul className="space-y-2">{list.map((c) => <li key={c.id}><button onClick={() => { onPick?.(Object.fromEntries(Object.keys(c.patch).map((k) => [k, settings[k as keyof Settings]])), c); set(c.patch); }} className="w-full rounded-xl border border-line p-3 text-left transition hover:border-accent/60"><b className="block text-[14px] font-semibold">{c.title}</b><span className="block text-[13px] leading-snug text-mute">{c.sub}</span></button></li>)}</ul>
+    <ul className="space-y-2">{list.map((c) => <li key={c.id}><button onClick={() => { onPick?.(Object.fromEntries(Object.keys(c.patch).map((k) => [k, settings[k as keyof Settings]])), c); set(c.patch); }} className="tile flex flex-col w-full p-3 text-left"><b className="block text-[14px] font-semibold">{c.title}</b><span className="block text-[13px] leading-snug text-mute">{c.sub}</span></button></li>)}</ul>
   );
 }
 

@@ -36,7 +36,7 @@ export function AskedAt({ refId, lc, className }: { refId: string; lc?: number; 
       <span className="inline-flex items-center gap-1 text-faint"><Building2 size={12} />Asked at</span>
       {shown.map((r) => (
         <Link key={r.co} href={companyHref(r.co)} title={r.reported ? "Reported in an interview" : r.bucket !== undefined ? `LeetCode company tag: ${BUCKETS[r.bucket]}` : ""}
-          className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-mute transition hover:border-accent/50 hover:text-text">
+          className="chip inline-flex items-center gap-1 px-2 py-0.5 text-mute hover:text-text">
           {r.bucket !== undefined && <span className="h-1.5 w-1.5 rounded-full" style={{ background: BUCKET_COLOR[r.bucket] }} />}
           {companyName(r.co)}{r.reported && <Sparkles size={10} className="text-ok" />}
         </Link>
@@ -64,7 +64,7 @@ function DesignRow({ q, progress }: { q: CoQ; progress: Record<string, { status?
     <li className="flex gap-3 px-4 py-3">
       <span className={cn("mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border", done ? "border-ok bg-ok text-ink" : "border-line")}>{done && <Check size={11} />}</span>
       <span className="min-w-0 flex-1 space-y-1">
-        <Link href={`/design/${d.id}`} className="block text-[14px] font-medium leading-snug hover:text-accent">{d.title}{d.extra && <span className="ml-2 rounded border border-line px-1.5 text-[10.5px] font-normal text-faint">company question</span>}</Link>
+        <Link href={`/design/${d.id}`} className="block text-[14px] font-medium leading-snug hover:text-accent">{d.title}{d.extra && <span className="badge ml-2 px-1.5 text-[10.5px] font-normal text-faint">company question</span>}</Link>
         {q.as && <span className="block text-[12.5px] leading-snug text-mute">Asked as: “{q.as}”</span>}
         <Sources q={q} />
       </span>
@@ -111,8 +111,8 @@ function LcTable({ co, d, progress }: { co: string; d: LcData | null; progress: 
     <div>
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3 text-[12.5px]">
         <span className="text-faint">Asked within</span>
-        {BUCKETS.map((b, i) => <button key={b} onClick={() => { setBucket(i); setN(40); }} className={cn("rounded-full border px-2.5 py-0.5", bucket === i ? "border-accent/60 text-text" : "border-line text-mute hover:text-text")}>{i === 3 ? "Any time" : b.replace("Last ", "")} <span className="num text-faint">{counts[i]}</span></button>)}
-        <span className="ml-auto flex gap-1">{(["all", "E", "M", "H"] as const).map((k) => <button key={k} onClick={() => setDiff(k)} className={cn("rounded-md border px-2 py-0.5", diff === k ? "border-accent/60 text-text" : "border-line text-mute")}>{k === "all" ? "All" : DIFF[k].label}</button>)}</span>
+        {BUCKETS.map((b, i) => <button key={b} onClick={() => { setBucket(i); setN(40); }} className={cn("chip px-2.5 py-0.5", bucket === i ? "is-on text-text" : "text-mute hover:text-text")}>{i === 3 ? "Any time" : b.replace("Last ", "")} <span className="num text-faint">{counts[i]}</span></button>)}
+        <span className="ml-auto flex gap-1">{(["all", "E", "M", "H"] as const).map((k) => <button key={k} onClick={() => setDiff(k)} className={cn("chip px-2 py-0.5", diff === k ? "is-on text-text" : "text-mute")}>{k === "all" ? "All" : DIFF[k].label}</button>)}</span>
       </div>
       <p className="px-4 pt-3 text-[12px] text-faint">{list.length} problems, {inPortal} with a page here (the rest open on LeetCode). Sorted by how recently, then how often, they were tagged. Frequency is LeetCode&apos;s relative score for this company.</p>
       <ul className="grid gap-x-6 px-4 py-2 sm:grid-cols-2">
@@ -175,7 +175,7 @@ export function CompanyBank({ page }: { page: string }) {
         <div><div className="eyebrow">Question bank</div><h2 className="display text-xl font-semibold">What {cos.length > 1 ? "these companies" : c.name} ask{cos.length > 1 ? "" : "s"}</h2></div>
         <Pill className="border-line text-mute">Labels: <span className="text-ok">candidate report</span> · <span className="text-warn">prep-site list</span> · <span className="text-accent">company source</span></Pill>
       </div>
-      {cos.length > 1 && <div className="flex flex-wrap gap-1.5">{cos.map((x) => <button key={x.id} onClick={() => setCur(x.id)} className={cn("rounded-full border px-3 py-1 text-[13px]", x.id === c.id ? "border-accent/60 bg-panel2 text-text" : "border-line text-mute hover:text-text")}>{x.name}</button>)}</div>}
+      {cos.length > 1 && <div className="flex flex-wrap gap-1.5">{cos.map((x) => <button key={x.id} onClick={() => setCur(x.id)} className={cn("chip px-3 py-1 text-[13px]", x.id === c.id ? "is-on text-text" : "text-mute hover:text-text")}>{x.name}</button>)}</div>}
       <OneCompany key={c.id} c={c} />
     </section>
   );

@@ -37,7 +37,7 @@ export function Rows({ rows }: { rows: Row[] }) {
             {labels && <div className="w-[68px] shrink-0 pt-3 text-right text-[12px] leading-tight text-faint">{row.label}</div>}
             <div className={cn("relative flex gap-1.5 pt-1.5", under && "pb-1")}>
               {row.range && row.range[1] >= row.range[0] && (
-                <motion.div className="absolute top-0 h-[52px] rounded-xl border-2 border-accent/60 bg-accent/[0.07]" initial={false}
+                <motion.div className="plate is-on absolute top-0 h-[52px]" initial={false}
                   animate={{ left: row.range[0] * (w + 6) - 5, width: (row.range[1] - row.range[0] + 1) * (w + 6) + 4 }} transition={{ type: "spring", stiffness: 260, damping: 30 }} />
               )}
               {row.cells.map((c, i) => {
@@ -45,7 +45,7 @@ export function Rows({ rows }: { rows: Row[] }) {
                 return (
                   <div key={i} className="relative flex flex-col items-center gap-0.5" style={{ width: w }}>
                     <motion.div initial={false} animate={{ backgroundColor: k.bg, borderColor: k.bd, color: k.fg }} transition={ease}
-                      className="grid h-10 w-full place-items-center rounded-lg border font-mono text-[13.5px] font-semibold">{c}</motion.div>
+                      className="plate grid h-10 w-full place-items-center font-mono text-[13.5px] font-semibold">{c}</motion.div>
                     {row.idx && <div className="font-mono text-[10px] text-faint">{i}</div>}
                     {under && <div className="h-6">{f && <Flag>{f}</Flag>}</div>}
                   </div>
@@ -84,7 +84,7 @@ export function Bars({ b }: { b: B }) {
             const c = x.s ? tone[x.s] : "var(--color-hld)", hh = x.h === undefined ? Hh : (x.h - base) * unit, a = x.mid ? 0.5 : 0;
             return (
               <motion.div key={i} initial={false} animate={{ left: `${((x.from + a) / n) * 100}%`, width: `${((x.to - x.from + 1 - 2 * a) / n) * 100}%`, height: hh, top: zero - hh }} transition={{ type: "spring", stiffness: 220, damping: 28 }}
-                className="absolute grid place-items-center rounded-md border-2" style={{ borderColor: c, background: mix(c, 26) }}>
+                className="plate absolute grid place-items-center" style={{ borderColor: c, background: mix(c, 26) }}>
                 {x.label && <span className="rounded-md bg-bg/85 px-1.5 py-0.5 text-center font-mono text-[12px] font-semibold">{x.label}</span>}
               </motion.div>
             );
@@ -136,7 +136,7 @@ export function Spans({ p }: { p: SP }) {
 
 const Item = ({ v, s, className }: { v: string | number; s?: S; className?: string }) => {
   const k = skin(s);
-  return <motion.div layout initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0, backgroundColor: k.bg, borderColor: k.bd, color: k.fg }} exit={{ opacity: 0, y: -10 }} transition={ease} className={cn("grid h-7 min-w-8 place-items-center whitespace-nowrap rounded-md border px-2 font-mono text-[12.5px] font-semibold", className)}>{v}</motion.div>;
+  return <motion.div layout initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0, backgroundColor: k.bg, borderColor: k.bd, color: k.fg }} exit={{ opacity: 0, y: -10 }} transition={ease} className={cn("plate grid h-7 min-w-8 place-items-center whitespace-nowrap px-2 font-mono text-[12.5px] font-semibold", className)}>{v}</motion.div>;
 };
 /** lone: the only container on show, so there is room to say how a stack works. */
 export function Hold({ h, lone }: { h: H; lone?: boolean }) {
@@ -157,7 +157,7 @@ export function Hold({ h, lone }: { h: H; lone?: boolean }) {
           <span className="shrink-0 text-[11px] text-faint">← in</span>
         </div>
       ) : (
-        <div className={cn("flex min-h-10 flex-wrap items-center gap-1 px-2 py-1.5", h.kind === "bag" ? "rounded-2xl border-2 border-dashed border-line2" : "rounded-lg border border-line2 bg-bg")}>{h.items.length ? items : empty}</div>
+        <div className={cn("flex min-h-10 flex-wrap items-center gap-1 px-2 py-1.5", h.kind === "bag" ? "rounded-2xl border-2 border-dashed border-line2" : "rounded-lg")}>{h.items.length ? items : empty}</div>
       )}
     </div>
   );
@@ -260,7 +260,7 @@ export function Grid({ g }: { g: NonNullable<Step["grid"]> }) {
         {g.rowH?.map((h, i) => <div key={i} className="absolute whitespace-nowrap pr-2 text-right text-[12px] font-semibold text-mute" style={{ left: 0, width: left, top: cy(i) - 9 }}>{h}</div>)}
         {g.cells.map((r, i) => r.map((v, j) => {
           const s = g.s?.[i]?.[j], k = skin(s);
-          return <motion.div key={`${i},${j}`} initial={false} animate={{ backgroundColor: k.bg, borderColor: k.bd, color: k.fg }} transition={ease} className="absolute grid place-items-center rounded-lg border font-semibold" style={{ left: cx(j) - w / 2, top: cy(i) - c / 2, width: w, height: c }}>{v}</motion.div>;
+          return <motion.div key={`${i},${j}`} initial={false} animate={{ backgroundColor: k.bg, borderColor: k.bd, color: k.fg }} transition={ease} className="plate absolute grid place-items-center font-semibold" style={{ left: cx(j) - w / 2, top: cy(i) - c / 2, width: w, height: c }}>{v}</motion.div>;
         }))}
         {!!g.arrows?.length && (
           <svg className="pointer-events-none absolute inset-0" width={W} height={Hh} aria-hidden>
@@ -280,7 +280,7 @@ const WORDS = /(#.*$|"[^"]*"|'[^']*'|\b(?:def|for|while|if|elif|else|return|in|n
 export function Code({ code, at }: { code: string; at?: string | string[] }) {
   const on = new Set(at === undefined ? [] : Array.isArray(at) ? at : [at]);
   return (
-    <div data-read-skip className="min-w-0 overflow-x-auto rounded-xl border border-line bg-code py-2 font-mono text-[12.5px] leading-[1.7]" aria-label="Code, with the running line marked">
+    <div data-read-skip className="well min-w-0 overflow-x-auto bg-code py-2 font-mono text-[12.5px] leading-[1.7]" aria-label="Code, with the running line marked">
       <div>
         {codeLines(code).map((l, i) => {
           // a long line wraps under its own indent, so nothing is cut off

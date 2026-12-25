@@ -18,14 +18,14 @@ import { inputClass } from "../FactForm";
 type How = "upload" | "details" | "copy";
 type Role = "base" | "variant";
 
-const select = "w-full rounded-lg border border-line bg-panel2 px-3 py-2 text-sm text-text";
+const select = "field w-full px-3 py-2 text-sm";
 
 function Choice<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string, string?][]; onChange: (v: T) => void; label: string }) {
   return (
     <div role="radiogroup" aria-label={label} className="grid gap-1.5 sm:grid-cols-3">
       {options.map(([v, l, hint]) => (
         <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}
-          className={cn("rounded-xl border px-3 py-2 text-left transition", value === v ? "border-accent/60 bg-accent/10" : "border-line hover:border-line2")}>
+          className={cn("tile flex flex-col px-3 py-2 text-left", value === v ? "is-on" : "")}>
           <span className="block text-[13px] font-medium">{l}</span>{hint && <span className="text-[11.5px] text-mute">{hint}</span>}
         </button>
       ))}
@@ -38,9 +38,9 @@ function RoleFields({ role, setRole: set, parent, setParent, bases }: { role: Ro
   return (
     <div className="grid gap-2">
       <span className="text-[12.5px] text-mute">Mark it as</span>
-      <div role="radiogroup" aria-label="Base or variant" className="inline-flex w-fit rounded-lg border border-line bg-panel2 p-0.5">
+      <div role="radiogroup" aria-label="Base or variant" className="seg inline-flex w-fit p-0.5">
         {(["base", "variant"] as const).map((r) => (
-          <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => set(r)} className={cn("rounded-md px-3 py-1 text-[13px]", role === r ? "bg-fill text-onfill" : "text-mute hover:text-text")}>{r === "base" ? "Base" : "Variant"}</button>
+          <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => set(r)} className="px-3 py-1 text-[13px]">{r === "base" ? "Base" : "Variant"}</button>
         ))}
       </div>
       <span className="text-[12px] text-faint">{role === "base" ? "A base is a main resume holding everything for one kind of role. You can have more than one (say, Backend and ML)." : "A variant is shaped for one job or team."}</span>
@@ -111,7 +111,7 @@ export function AddResumePanel({ how: initialHow, from, role: initialRole, onCre
       {how === "upload" && (
         <div className="grid gap-1.5">
           <input ref={input} type="file" accept={ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); if (f && !title) setTitle(f.name.replace(/\.[^.]+$/, "")); }} />
-          <button type="button" onClick={() => input.current?.click()} className="flex items-center gap-3 rounded-xl border border-dashed border-line px-4 py-4 text-left text-[13px] text-mute hover:border-accent/50 hover:text-text">
+          <button type="button" onClick={() => input.current?.click()} className="drop flex items-center gap-3 px-4 py-4 text-left text-[13px] text-mute hover:text-text">
             <FileUp size={18} className="text-accent" />{file ? <span><span className="text-text">{file.name}</span> · pick another</span> : "Pick a PDF or .docx file (up to 10 MB)"}
           </button>
           <span className="text-[12px] text-faint">Ascent keeps the file as it is and reads its text to check keywords. To change it, edit it where you made it and upload the new version here.</span>
@@ -127,7 +127,7 @@ export function AddResumePanel({ how: initialHow, from, role: initialRole, onCre
           <span className="text-[12.5px] text-mute">Design</span>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {TEMPLATES.map((t) => (
-              <button key={t.id} type="button" onClick={() => setTemplate(t.id)} className={cn("rounded-xl border px-3 py-2 text-left transition", template === t.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-line2")}>
+              <button key={t.id} type="button" onClick={() => setTemplate(t.id)} className={cn("tile flex flex-col px-3 py-2 text-left", template === t.id ? "is-on" : "")}>
                 <span className="block text-[13px] font-medium">{t.name}</span><span className="text-[11px] text-mute">{t.hint}</span>
               </button>
             ))}
@@ -145,7 +145,7 @@ export function AddResumePanel({ how: initialHow, from, role: initialRole, onCre
           </select>
         </label>
       )}
-      {err && <p role="alert" className="text-[13px] text-bad">{err}</p>}
+      {err && <p role="alert" className="notice is-bad px-3 py-2 text-[13px] text-bad">{err}</p>}
       <div><Button type="submit" variant="primary" disabled={busy || (how === "upload" && !file)}>{busy ? <Loader2 size={14} className="animate-spin" /> : null}{how === "upload" ? "Upload" : "Create"}</Button></div>
     </form>
   );

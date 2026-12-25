@@ -111,7 +111,7 @@ export default function DesignPage() {
       <TrailBar current={item.id} />
       <div className="flex flex-wrap items-center justify-between gap-3">
 <span />
-        <div className={cn("num flex h-9 items-center gap-2 rounded-xl border px-3 font-mono text-[13px]", sec > limit ? "border-bad/50 bg-bad/10 text-bad" : sec > limit * 0.75 ? "border-warn/50 text-warn" : "border-line text-mute")} title={`A real round gives you about ${d.est} minutes`}>
+        <div className={cn("plate num flex h-9 items-center gap-2 px-3 font-mono text-[13px]", sec > limit ? "is-bad text-bad" : sec > limit * 0.75 ? "is-warn text-warn" : "text-mute")} title={`A real round gives you about ${d.est} minutes`}>
           <TimerReset size={14} />{fmtClock(sec)}<span className="text-faint">/ {fmtClock(limit)}</span>
           <button onClick={() => setSec(0)} className="text-faint hover:text-text" aria-label="Reset timer">↺</button>
         </div>
@@ -151,7 +151,7 @@ export default function DesignPage() {
           const has = !!saved(s.key), sc = prevFb(s.key)?.score;
           return (
             <button key={s.key} onClick={() => go(i)} aria-current={i === step ? "step" : undefined}
-              className={cn("flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-[13px] font-medium transition", i === step ? "border-accent/50 bg-accent/10 text-text" : "border-line bg-panel text-mute hover:text-text")}>
+              className={cn("chip flex shrink-0 items-center gap-2 px-3 py-2 text-[13px] font-medium", i === step ? "is-on text-text" : "text-mute hover:text-text")}>
               <span className={cn("num grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold", sc != null ? "bg-ok text-ink" : has ? "bg-hld/25 text-hld" : "bg-panel2 text-faint")}>{sc != null ? <Check size={12} /> : i + 1}</span>
               {s.title}
               {sc != null && <span className="num text-[11px] text-faint">{sc}</span>}
@@ -171,7 +171,7 @@ export default function DesignPage() {
               </div>
               <textarea value={answer} onChange={(e) => setDrafts((x) => ({ ...x, [st.key]: e.target.value }))} onBlur={save} rows={10} aria-label={`Your answer for ${st.title}`}
                 placeholder="Write what you would say and draw. Bullet points are fine; numbers and trade-offs are what get scored."
-                className="w-full resize-y rounded-xl border border-line bg-bg p-3.5 text-[14px] leading-relaxed outline-none focus:border-accent/60" />
+                className="field w-full resize-y p-3.5 text-[14px] leading-relaxed" />
               <div className="flex flex-wrap items-center gap-2.5">
                 {ready ? <Button variant="primary" disabled={busy || answer.trim().length < 30} onClick={grade}>{busy ? <Spinner label="Grading this stage" /> : <><Sparkles size={15} />Grade with AI</>}</Button> : null}
                 <Button disabled={revealed[st.key]} onClick={() => { save(); setRevealed((x) => ({ ...x, [st.key]: true })); }}><Eye size={15} />{answer.trim().length < 30 ? "Skip: show a model answer" : "Compare with a model answer"}</Button>
@@ -182,7 +182,7 @@ export default function DesignPage() {
               </div>
               {!ready && <NeedAI />}
               {answer.trim().length < 30 && <p className="text-[12px] text-faint">Write at least a few lines before grading. Reading the model answer first feels productive but skips the part that builds the skill.</p>}
-              {err && <p role="alert" className="rounded-xl border border-bad/30 bg-bad/10 p-3 text-[13px] text-bad">Grading did not complete: {err}</p>}
+              {err && <p role="alert" className="notice is-bad p-3 text-[13px] text-bad">Grading did not complete: {err}</p>}
             </motion.section>
           </AnimatePresence>
 
@@ -218,7 +218,7 @@ export default function DesignPage() {
             <p className="mt-1.5 text-[13px] text-mute">Answer each push out loud before you reveal what a strong answer covers.</p>
             <ul className="mt-3 space-y-2.5">
               {d.steer.map(([push, strong], i) => (
-                <li key={push} className="rounded-xl border border-line bg-panel2 p-3.5">
+                <li key={push} className="plate p-3.5">
                   <div className="text-[14px] font-medium leading-snug">{push}</div>
                   {i < steerN ? <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-1.5 text-[13px] leading-relaxed text-mute">{strong}</motion.p>
                     : i === steerN ? <button onClick={() => setSteerN((n) => n + 1)} className="mt-1.5 text-[12.5px] font-medium text-accent hover:underline">I have answered: show what is expected</button> : null}
@@ -235,7 +235,7 @@ export default function DesignPage() {
               <p className="mt-1.5 text-[13px] text-mute">The same question often arrives in a different form. Say what changes before you reveal it.</p>
               <ul className="mt-3 space-y-2.5">
                 {d.variants.map(([v, change], i) => (
-                  <li key={v} className="rounded-xl border border-line bg-panel2 p-3.5">
+                  <li key={v} className="plate p-3.5">
                     <div className="text-[14px] font-medium leading-snug">{v}</div>
                     {i < varN ? <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}><Md className="mt-1.5 text-[13px] text-mute">{change}</Md></motion.div>
                       : i === varN ? <button onClick={() => setVarN((n) => n + 1)} className="mt-1.5 text-[12.5px] font-medium text-accent hover:underline">I have thought it through: show what changes</button> : null}

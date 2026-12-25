@@ -43,12 +43,12 @@ function useKeywords(): { keywords: Keyword[]; backed: (k: Keyword) => boolean; 
   const backed = useCallback((k: Keyword) => backedSet.has(k.term), [backedSet]);
   const picker = list.length ? (
     <label className="flex items-center gap-2 text-[12.5px] text-mute">Check against
-      <select className="max-w-[18rem] rounded-lg border border-line bg-panel2 px-2 py-1 text-[13px] text-text" value={pick} onChange={(e) => setTid(e.target.value)}>
+      <select className="field max-w-[18rem] px-2 py-1 text-[13px]" value={pick} onChange={(e) => setTid(e.target.value)}>
         {roles.length > 0 && <option value="roles">Your target roles ({roles.length})</option>}
         {list.map((x) => <option key={x.id} value={x.id}>{isTargetRole(x, today) ? "★ " : ""}{jobTitle(x)}</option>)}
       </select>
     </label>
-  ) : <span className="text-[12.5px] text-warn">Add the jobs you want in Applications, with their descriptions, to check keywords too.</span>;
+  ) : <span className="aside text-[12.5px] text-warn">Add the jobs you want in Applications, with their descriptions, to check keywords too.</span>;
   return { keywords, backed, picker };
 }
 
@@ -60,8 +60,8 @@ export function Profiles() {
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 rounded-lg border border-line p-1" role="tablist" aria-label="Platform">
-          {cfg.platforms.map((x) => <button key={x} role="tab" aria-selected={p === x} onClick={() => setP(x)} className={cn("rounded-md px-3 py-1 text-[13px]", p === x ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{NAMES[x]}</button>)}
+        <div className="seg flex gap-1 p-1" role="tablist" aria-label="Platform">
+          {cfg.platforms.map((x) => <button key={x} role="tab" aria-selected={p === x} onClick={() => setP(x)} className="px-3 py-1 text-[13px]">{NAMES[x]}</button>)}
         </div>
         <div className="ml-auto">{kw.picker}</div>
       </div>
@@ -77,7 +77,7 @@ function Checks({ checks }: { checks: ProfileCheck[] }) {
       <div className="flex items-center gap-3"><Ring value={sc / 100} size={52} color={sc >= 75 ? "var(--color-ok)" : sc >= 45 ? "var(--color-warn)" : "var(--color-bad)"}>{sc}</Ring><span className="text-sm text-mute">{checks.filter((c) => c.ok).length} of {checks.length} checks pass</span></div>
       <ul className="grid gap-2">
         {checks.map((c) => (
-          <li key={c.id} className="rounded-xl border border-line px-3.5 py-2.5">
+          <li key={c.id} className="plate px-3.5 py-2.5">
             <div className="flex items-start gap-2.5">
               <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", c.level === "good" ? "bg-ok" : c.level === "warn" ? "bg-warn" : "bg-bad")} />
               <div className="min-w-0 flex-1">
@@ -85,7 +85,7 @@ function Checks({ checks }: { checks: ProfileCheck[] }) {
                 <div className="text-[13.5px] font-medium">{c.title}</div>
                 <div className="text-[12.5px] text-mute">{c.detail}</div>
                 {c.fix?.map((f) => (
-                  <div key={f.label} className="mt-2 rounded-lg border border-accent/25 bg-accent/5 p-2.5">
+                  <div key={f.label} className="plate is-on mt-2 p-2.5">
                     <div className="mb-1 flex items-center gap-2 text-[11.5px] text-mute">{f.label}{f.limit ? <span className={cn("num", f.text.length > f.limit && "text-bad")}>{f.text.length}/{f.limit}</span> : null}<CopyButton text={f.text} className="ml-auto" /></div>
                     <div className="whitespace-pre-wrap text-[13px]">{f.text}</div>
                   </div>
@@ -107,7 +107,7 @@ function AiDraft({ label, run }: { label: string; run: () => Promise<string> }) 
     <div className="grid gap-2">
       <Button size="sm" variant="ghost" disabled={busy} onClick={async () => { setBusy(true); setErr(""); try { setOut(await run()); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } }}>{busy ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}{label}</Button>
       {err && <p className="text-[12px] text-bad">{err}</p>}
-      {out && <div className="rounded-lg border border-accent/25 bg-accent/5 p-2.5"><div className="mb-1 flex items-center text-[11.5px] text-mute"><span className="num">{out.length} characters</span><CopyButton text={out} className="ml-auto" /></div><div className="whitespace-pre-wrap text-[13px]">{out}</div></div>}
+      {out && <div className="plate is-on p-2.5"><div className="mb-1 flex items-center text-[11.5px] text-mute"><span className="num">{out.length} characters</span><CopyButton text={out} className="ml-auto" /></div><div className="whitespace-pre-wrap text-[13px]">{out}</div></div>}
     </div>
   );
 }
@@ -143,7 +143,7 @@ function LinkedInView({ keywords, backed }: { keywords: Keyword[]; backed: (k: K
           <Field label="Profile URL" value={snap.url} hint="linkedin.com/in/your-name" onChange={(v) => set({ url: v })} />
         </div>
         <label className="grid gap-1 text-[12.5px] text-mute">Open to Work
-          <select className="rounded-lg border border-line bg-panel2 px-3 py-2 text-sm text-text" value={snap.openToWork} onChange={(e) => set({ openToWork: e.target.value as LinkedInSnapshot["openToWork"] })}>
+          <select className="field px-3 py-2 text-sm" value={snap.openToWork} onChange={(e) => set({ openToWork: e.target.value as LinkedInSnapshot["openToWork"] })}>
             <option value="unknown">Not sure</option><option value="recruiters">On, recruiters only</option><option value="public">On, everyone (banner)</option><option value="off">Off</option>
           </select>
         </label>
@@ -190,7 +190,7 @@ function GithubView({ keywords }: { keywords: Keyword[] }) {
       <section className="card grid content-start gap-3 p-4">
         <h3 className="font-medium">Your GitHub</h3>
         <p className="text-[12.5px] text-mute">{snap.repos.length ? `${snap.repos.length} repos from your GitHub import in My details.` : "Import your GitHub in My details first."}</p>
-        <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" className="accent-accent" checked={snap.readme} onChange={(e) => saveProfile({ id: "github", github: { ...snap, readme: e.target.checked } } as OnlineProfile)} />I have a profile README</label>
+        <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={snap.readme} onChange={(e) => saveProfile({ id: "github", github: { ...snap, readme: e.target.checked } } as OnlineProfile)} />I have a profile README</label>
       </section>
       <Checks checks={checks} />
     </div>

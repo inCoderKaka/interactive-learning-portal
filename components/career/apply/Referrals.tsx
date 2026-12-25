@@ -3,6 +3,7 @@
 // ask to copy (a template, or your AI with a key). A People drawer lists everyone by company, with add, edit, delete,
 // and an import that lets you tick people from your own LinkedIn data export. Ascent never sends anything.
 
+import { ask } from "@/lib/ask";
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, Sparkles, Trash2, Upload, UserPlus, Users } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -13,7 +14,7 @@ import { askTemplate, connectionsFromZip, contactsAt, REF_LABEL, RELATION_LABEL,
 import { saveJob, useApplications, type Application } from "@/lib/career/apply/store";
 import { normCompany } from "@/lib/career/apply/posting";
 import { dayOf } from "@/lib/career/apply/states";
-import { toast } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 import { useFacts } from "@/lib/career/store";
 import { titleOf } from "@/lib/career/forms";
 import type { FieldData } from "@/lib/career/types";
@@ -59,7 +60,7 @@ export function ReferralCard({ j }: { j: Application }) {
         <div className="grid gap-2">
           <div className="flex flex-wrap items-center gap-2 text-[13px]"><b>{who.name}</b><span className="text-[12px] text-mute">{RELATION_LABEL[who.relation]}</span>{ref.askedOn && <span className="text-[12px] text-faint">asked {ref.askedOn}</span>}</div>
           <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Referral status">
-            {(Object.keys(REF_LABEL) as RefStatus[]).map((s) => <button key={s} role="radio" aria-checked={ref.status === s} onClick={() => saveJob({ ...j, referral: { ...ref, status: s, askedOn: s === "asked" ? ref.askedOn ?? dayOf(Date.now()) : ref.askedOn } })} className={cn("rounded-md border px-2 py-0.5 text-[12px]", ref.status === s ? "border-accent/50 bg-accent/10 text-text" : "border-line text-mute hover:text-text")}>{REF_LABEL[s]}</button>)}
+            {(Object.keys(REF_LABEL) as RefStatus[]).map((s) => <button key={s} role="radio" aria-checked={ref.status === s} onClick={() => saveJob({ ...j, referral: { ...ref, status: s, askedOn: s === "asked" ? ref.askedOn ?? dayOf(Date.now()) : ref.askedOn } })} className={cn("chip px-2 py-0.5 text-[12px]", ref.status === s ? "is-on text-text" : "text-mute hover:text-text")}>{REF_LABEL[s]}</button>)}
           </div>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => openAsk(j, who)}>Draft the ask</Button>
@@ -107,7 +108,7 @@ function AskPanel({ jobId, contactId }: { jobId: string; contactId: string }) {
         {aiReady(settings) && <Button size="sm" variant="ghost" disabled={busy} onClick={ai}>{busy ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}Write it with AI</Button>}
         <Button size="sm" variant="primary" className="ml-auto" onClick={() => { saveJob({ ...j, referral: { contactId: c.id, status: "asked", askedOn: dayOf(Date.now()) } }); saveContact({ ...c, lastContact: dayOf(Date.now()) }); toast(`Marked as asked. If ${c.name.split(" ")[0]} hasn't replied in a week, a nudge shows in Due now.`); }}>I sent it</Button>
       </div>
-      {err && <p role="alert" className="text-[12px] text-bad">{err}</p>}
+      {err && <p role="alert" className="notice is-bad px-3 py-2 text-[12px] text-bad">{err}</p>}
     </div>
   );
 }
@@ -125,7 +126,7 @@ function PeoplePanel() {
     <div className="grid gap-4">
       <p className="text-[12.5px] text-mute">Only you can see these. Add people yourself, or tick them from your own LinkedIn data export. Ascent never contacts anyone: you copy the asks and send them.</p>
       <QuickContact />
-      <label className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-[12.5px] text-mute hover:text-text">
+      <label className="chip inline-flex w-fit cursor-pointer items-center gap-1.5 px-3 py-1.5 text-[12.5px] text-mute hover:text-text">
         <Upload size={13} />Pick people from your LinkedIn export (ZIP)
         <input type="file" accept=".zip" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setImporting(await connectionsFromZip(await f.arrayBuffer())); } catch (err) { toast(err instanceof Error ? err.message : String(err)); } e.target.value = ""; }} />
       </label>
@@ -137,11 +138,11 @@ function PeoplePanel() {
               {list.map((c) => {
                 const a = asks(c.id);
                 return (
-                  <div key={c.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-line px-3 py-2 text-[13px]">
+                  <div key={c.id} className="plate flex flex-wrap items-center gap-2 px-3 py-2 text-[13px]">
                     <b className="font-medium">{c.name}</b><span className="text-[12px] text-mute">{RELATION_LABEL[c.relation]}{c.role ? ` · ${c.role}` : ""}</span>
                     {a.length > 0 && <span className="text-[12px] text-faint">{a.map((x) => `${x.role || x.company}: ${REF_LABEL[x.referral!.status].toLowerCase()}`).join(", ")}</span>}
                     {c.lastContact && <span className="text-[11.5px] text-faint">last contact {c.lastContact}</span>}
-                    <button aria-label={`Delete ${c.name}`} title="Delete" onClick={async () => { if (confirm(`Delete ${c.name}? They're removed from your jobs too.`)) await deleteContact(c.id); }} className="ml-auto rounded p-1 text-faint hover:text-bad"><Trash2 size={13} /></button>
+                    <button aria-label={`Delete ${c.name}`} title="Delete" onClick={async () => { if (await ask({ title: `Delete ${c.name}?`, body: "They’re removed from your jobs too.", yes: "Delete", danger: true })) await deleteContact(c.id); }} className="icn ml-auto p-1 text-faint hover:text-bad"><Trash2 size={13} /></button>
                   </div>
                 );
               })}
@@ -176,7 +177,7 @@ function ImportPeople({ list, done }: { list: Connection[]; done: () => void }) 
       <ul className="grid max-h-[55vh] gap-0.5 overflow-y-auto">
         {rows.slice(0, 300).map(({ c, i, mine }) => (
           <li key={i}><label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] hover:bg-text/[0.03]">
-            <input type="checkbox" checked={picked.has(i)} onChange={(e) => { const n = new Set(picked); if (e.target.checked) n.add(i); else n.delete(i); setPicked(n); }} className="accent-accent" />
+            <input type="checkbox" checked={picked.has(i)} onChange={(e) => { const n = new Set(picked); if (e.target.checked) n.add(i); else n.delete(i); setPicked(n); }} />
             <span className="min-w-0 flex-1 truncate"><b className="font-medium">{c.first} {c.last}</b> <span className="text-mute">· {c.position ? `${c.position}, ` : ""}{c.company}</span></span>
             {mine && <span className="text-[11px] text-accent">you&apos;re interested</span>}
           </label></li>

@@ -73,20 +73,20 @@ export function FocusChip() {
   return (
     <div className="relative">
       <button onClick={() => setOpen((o) => !o)} aria-label="Focus timer"
-        className={cn("flex h-[38px] items-center gap-2 rounded-xl border px-3 text-[14.5px] font-medium transition",
-          active ? (f.mode === "focus" ? "border-accent/40 bg-accent/10 text-accent" : "border-hld/40 bg-hld/10 text-hld") : "border-transparent hover:bg-text/8")}>
+        className={cn("chip flex h-[38px] items-center gap-2 px-3 text-[14.5px] font-medium",
+          active ? (f.mode === "focus" ? "is-on text-accent" : "is-on text-hld [--tone:var(--color-hld)]") : "")}>
         {f.mode === "break" ? <Coffee size={15} /> : <Timer size={15} />}
         <span className="num">{active ? fmtClock(left) : "Focus"}</span>
       </button>
       <AnimatePresence>
         {open && (
           <motion.div initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.97 }}
-            className="absolute right-0 top-12 z-50 w-[310px] rounded-[22px] border border-line bg-panel p-4 shadow-2xl">
+            className="pop absolute right-0 top-12 z-50 w-[310px] p-4">
             <div className="flex items-center justify-between">
               <div className="eyebrow">{active ? (f.mode === "focus" ? "Deep work" : "Break") : "Focus timer"}</div>
               <button onClick={() => setOpen(false)} aria-label="Close" className="text-faint hover:text-text"><X size={15} /></button>
             </div>
-            {active ? <div className="display num my-3 text-center text-5xl font-semibold">{fmtClock(left)}</div> : <div className="my-2">{([["Focus for", "focusMin", focusMin, 5, 5, 120], ["Then a break of", "breakMin", breakMin, 1, 1, 60]] as const).map(([l, k, v, by, lo, hi]) => <div key={k} className="flex min-h-12 items-center justify-between text-[15px]"><span>{l}</span><span className="flex items-center gap-1.5"><button aria-label={`${l}: less`} onClick={() => setSettings({ [k]: Math.max(lo, v - by) })} className="icon-b border border-line"><Minus size={15} /></button><span className="num w-16 text-center font-semibold">{v} min</span><button aria-label={`${l}: more`} onClick={() => setSettings({ [k]: Math.min(hi, v + by) })} className="icon-b border border-line"><Plus size={15} /></button></span></div>)}</div>}
+            {active ? <div className="display num my-3 text-center text-5xl font-semibold">{fmtClock(left)}</div> : <div className="my-2">{([["Focus for", "focusMin", focusMin, 5, 5, 120], ["Then a break of", "breakMin", breakMin, 1, 1, 60]] as const).map(([l, k, v, by, lo, hi]) => <div key={k} className="flex min-h-12 items-center justify-between text-[15px]"><span>{l}</span><span className="flex items-center gap-1.5"><button aria-label={`${l}: less`} onClick={() => setSettings({ [k]: Math.max(lo, v - by) })} className="chip icon-b"><Minus size={15} /></button><span className="num w-16 text-center font-semibold">{v} min</span><button aria-label={`${l}: more`} onClick={() => setSettings({ [k]: Math.min(hi, v + by) })} className="chip icon-b"><Plus size={15} /></button></span></div>)}</div>}
             {active ? (
               <div className="flex gap-2">
                 <Button className="flex-1" onClick={f.toggle}>{f.paused ? <Play size={15} /> : <Pause size={15} />}{f.paused ? "Resume" : "Pause"}</Button>
@@ -169,7 +169,7 @@ export function Breather() {
             </div>
             <div className="mt-10 flex flex-wrap justify-center gap-2">
               {(Object.keys(PATTERNS) as (keyof typeof PATTERNS)[]).map((k) => (
-                <button key={k} onClick={() => setPat(k)} className={cn("rounded-full border px-3 py-1 text-[13px] transition", pat === k ? "border-accent/50 bg-accent/10 text-accent" : "border-line text-mute hover:text-text")}>{PATTERNS[k].name}</button>
+                <button key={k} onClick={() => setPat(k)} className={cn("chip px-3 py-1 text-[13px]", pat === k ? "is-on text-accent" : "text-mute hover:text-text")}>{PATTERNS[k].name}</button>
               ))}
             </div>
             <p className="mt-4 max-w-sm text-sm text-mute">{PATTERNS[pat].note}</p>

@@ -61,12 +61,12 @@ export function HolBlocking() {
           <div className="flex flex-wrap gap-1.5">
             {interleaved.map((p) => { const id = p.s + p.n, off = lost === id; return (
               <button key={id} onClick={() => setLost(off ? null : id)} aria-pressed={off}
-                className={cn("grid h-8 w-9 place-items-center rounded-md border font-mono text-[11.5px] font-semibold transition", off ? "border-bad bg-bad/15 text-bad line-through" : "border-line hover:border-line2")}
+                className={cn("chip grid h-8 w-9 place-items-center font-mono text-[11.5px] font-semibold", off ? "is-bad text-bad line-through" : "")}
                 style={off ? undefined : { color: SC[p.s] }}>{id}</button>
             ); })}
           </div>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-bg p-3">
+        <div className="well overflow-x-auto p-3">
           <svg viewBox={`0 0 ${W} ${rows.length * 92 + 20}`} style={{ width: "100%", minWidth: 480 }} role="img" aria-label="When each response completes under each HTTP version">
             {Array.from({ length: T / 10 + 1 }, (_, k) => k * 10).map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={6} y2={rows.length * 92 + 6} stroke="var(--color-panel2)" /><text x={x(t)} y={rows.length * 92 + 18} textAnchor="middle" className="fill-faint text-[9px]">t={t}</text></g>)}
             {rows.map(({ r, d }, ri) => {
@@ -154,7 +154,7 @@ export function PushCompare() {
           <div className="min-w-[220px] flex-1"><Slider label="Short-polling interval" value={interval} min={1} max={15} onChange={setInterval_} fmt={(v) => `${v} s`} /></div>
           <SimControls sim={sim} stepLabel="+5 s" stepN={100} />
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-bg p-2">
+        <div className="well overflow-x-auto p-2">
           <svg viewBox={`0 0 ${W} ${ms.length * 42 + 52}`} style={{ width: "100%", minWidth: 520 }} role="img" aria-label="Event delivery timeline per push technique">
             {[0, 15, 30, 45, 60].map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={10} y2={ms.length * 42 + 36} stroke="var(--color-panel2)" /><text x={x(t)} y={ms.length * 42 + 48} textAnchor="middle" className="fill-faint text-[9px]">{t} s</text></g>)}
             <text x={6} y={26} className="fill-accent text-[10.5px] font-semibold">Server events</text>

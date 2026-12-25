@@ -79,7 +79,7 @@ export function EvictionRace() {
         <SimControls sim={sim} stepLabel="+500 requests" stepN={500} extra={<span className="num text-[12px] text-faint">{s.i.toLocaleString()} / {N.toLocaleString()} requests</span>} />
         <div className="grid gap-2 sm:grid-cols-2">
           {s.caches.map((c) => (
-            <div key={c.pol} className="rounded-xl border border-line bg-bg p-3">
+            <div key={c.pol} className="well p-3">
               <div className="flex items-baseline justify-between"><span className="text-[13px] font-semibold" style={{ color: PCOL[c.pol] }}>{PNAME[c.pol]}</span><span className="num text-[13px]">{c.seen ? `${Math.round((c.hits / c.seen) * 100)}% hits` : "–"}</span></div>
               <div className="mt-1"><Spark data={c.series} max={1} color={PCOL[c.pol]} label={`Hit rate over time, ${PNAME[c.pol]}`} /></div>
               {work === "scan" && <div className="relative mt-0.5 h-1.5 rounded bg-panel2"><div className="absolute inset-y-0 rounded bg-warn/50" style={{ left: `${(SCAN_AT / N) * 100}%`, width: `${((SCAN_LEN * 2) / N) * 100}%` }} /></div>}
@@ -149,13 +149,13 @@ export function Stampede() {
           <Slider label="Reads of this key per second" value={rate} min={200} max={8000} step={200} onChange={setRate} fmt={(v) => v.toLocaleString()} />
           <Slider label="Rebuild (database query) time" value={cost} min={50} max={800} step={50} onChange={setCost} fmt={(v) => `${v} ms`} />
         </div>
-        <SimControls sim={sim} stepLabel="+100 ms" stepN={10} extra={<span className={cn("ml-1 rounded-md border px-2 py-0.5 text-[11.5px]", state === "fresh" ? "border-ok/40 text-ok" : state === "refreshing" ? "border-hld/40 text-hld" : "border-bad/40 text-bad")}>key: {state}</span>} />
+        <SimControls sim={sim} stepLabel="+100 ms" stepN={10} extra={<span className={cn("badge ml-1 px-2 py-0.5 text-[11.5px]", state === "fresh" ? "border-ok/40 text-ok" : state === "refreshing" ? "border-hld/40 text-hld" : "border-bad/40 text-bad")}>key: {state}</span>} />
         <div className="grid gap-3 md:grid-cols-2">
-          <div className="rounded-xl border border-line bg-bg p-3">
+          <div className="well p-3">
             <div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Database queries running + queued (dashed: {CAP} run at once)</div>
             <Spark data={s.series} max={Math.max(CAP * 3, ...s.series)} line={CAP} color="var(--color-bad)" h={70} label="Database queries in flight over time" />
           </div>
-          <div className="rounded-xl border border-line bg-bg p-3">
+          <div className="well p-3">
             <div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">User p99 latency per 100 ms</div>
             <Spark data={s.latSeries} max={Math.max(500, ...s.latSeries)} color="var(--color-warn)" h={70} label="User p99 latency over time" />
           </div>

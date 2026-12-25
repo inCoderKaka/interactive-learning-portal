@@ -14,7 +14,7 @@ export default function ReplayBoard({ elements }: { elements: unknown[] }) {
     api.current?.scrollToContent(undefined, { fitToContent: true, animate: false });
   }, [elements]);
   return (
-    <div className="h-full w-full overflow-hidden rounded-xl border border-line" aria-label="Whiteboard at this moment">
+    <div className="plate h-full w-full overflow-hidden" aria-label="Whiteboard at this moment">
       <Excalidraw
         theme="dark"
         viewModeEnabled

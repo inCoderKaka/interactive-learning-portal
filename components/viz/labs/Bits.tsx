@@ -21,8 +21,8 @@ const Row = ({ v, name, on, tone }: RowP) => (
   <div className="contents">
     <div className="pr-1 text-right font-mono text-[13px] text-mute">{name}</div>
     {bits(v).map((t, i) => { const k = skin(t ? (tone ?? "done") : undefined); return on
-      ? <motion.button key={i} onClick={() => on(i)} aria-pressed={!!t} aria-label={`Switch worth ${W[i]}`} animate={{ backgroundColor: k.bg, borderColor: k.bd, color: k.fg }} className="h-10 cursor-pointer rounded-lg border-2 font-mono text-[15px] font-semibold">{t}</motion.button>
-      : <motion.div key={i} initial={false} animate={{ backgroundColor: k.bg, borderColor: k.bd, color: k.fg }} className="grid h-10 place-items-center rounded-lg border font-mono text-[15px] font-semibold">{t}</motion.div>; })}
+      ? <motion.button key={i} onClick={() => on(i)} aria-pressed={!!t} aria-label={`Switch worth ${W[i]}`} animate={{ backgroundColor: k.bg, borderColor: k.bd, color: k.fg }} className="chip h-10 cursor-pointer font-mono text-[15px] font-semibold">{t}</motion.button>
+      : <motion.div key={i} initial={false} animate={{ backgroundColor: k.bg, borderColor: k.bd, color: k.fg }} className="plate grid h-10 place-items-center font-mono text-[15px] font-semibold">{t}</motion.div>; })}
     <div className="pl-1 font-mono text-[15px] font-semibold tabular-nums">{v}</div>
   </div>
 );
@@ -32,7 +32,7 @@ export default function Bits() {
   return (
     <Frame title="A number is a row of switches" about="Each switch is worth twice as much as the one on its right. Add up the ones that are on and you have the number. Press switches in the row x to change it, then try an operation." tone="var(--color-dsa)"
       drive={(_, $) => OPS.slice(0, 5).map((p) => ({ say: `${p.what}. ${p.say(44, p.f(44))}`, act: () => { setX(44); setOp(p.id); }, focus: () => $("[data-bits]") }))}>
-      <div className="flex flex-wrap justify-center gap-1.5">{OPS.map((p) => <button key={p.id} onClick={() => setOp(p.id)} aria-pressed={op === p.id} className={cn("rounded-xl border px-3 py-1.5 text-left transition", op === p.id ? "border-dsa bg-dsa/15" : "border-line hover:border-line2")}><span className="block font-mono text-[13px] font-semibold">{p.label}</span><span className="block text-[11.5px] text-mute">{p.what}</span></button>)}</div>
+      <div className="flex flex-wrap justify-center gap-1.5">{OPS.map((p) => <button key={p.id} onClick={() => setOp(p.id)} aria-pressed={op === p.id} className={cn("tile flex flex-col px-3 py-1.5 text-left", op === p.id ? "is-on [--tone:var(--color-dsa)]" : "")}><span className="block font-mono text-[13px] font-semibold">{p.label}</span><span className="block text-[11.5px] text-mute">{p.what}</span></button>)}</div>
       <div data-bits className="mx-auto mt-5 grid max-w-xl grid-cols-[44px_repeat(8,minmax(0,1fr))_40px] items-center gap-1.5">
         <div />{W.map((w) => <div key={w} className="text-center font-mono text-[11.5px] text-faint">{w}</div>)}<div />
         <Row v={x} name="x" on={(i) => setX((v) => v ^ W[i])} />

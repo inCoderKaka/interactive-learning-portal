@@ -49,7 +49,7 @@ export function ImportPill() {
       </AnimatePresence>
       <AnimatePresence>
         {shownToast && !onStudio && (
-          <motion.div key={shownToast.key} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -12, opacity: 0 }} role="status" className="fixed right-4 top-[68px] z-[85] flex max-w-sm items-center gap-3 rounded-2xl border border-accent/40 bg-panel/95 py-2.5 pl-3.5 pr-2 shadow-2xl backdrop-blur">
+          <motion.div key={shownToast.key} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -12, opacity: 0 }} role="status" className="pop is-on fixed right-4 top-[68px] z-[85] flex max-w-sm items-center gap-3 py-2.5 pl-3.5 pr-2 backdrop-blur">
             <FileText size={16} className="shrink-0 text-accent" />
             <Link href={`/notes?tab=import&run=${shownToast.id}`} onClick={() => setShownToast(null)} className="text-[13px] leading-snug hover:underline">{shownToast.text}</Link>
             <button onClick={() => setShownToast(null)} aria-label="Dismiss" className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-faint hover:text-text"><X size={13} /></button>

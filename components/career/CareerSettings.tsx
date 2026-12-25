@@ -19,7 +19,7 @@ export function Seg<T extends string>({ value, options, onChange, label }: { val
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
       {options.map((o) => (
         <button key={o.id} role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)} title={o.hint}
-          className={cn("rounded-lg border px-3 py-1.5 text-[13px] transition", value === o.id ? "border-accent/60 bg-accent/10 text-text" : "border-line bg-panel2 text-mute hover:border-line2 hover:text-text")}>
+          className={cn("chip px-3 py-1.5 text-[13px]", value === o.id ? "is-on text-text" : "text-mute hover:text-text")}>
           {o.label}
         </button>
       ))}
@@ -57,7 +57,7 @@ const ATS_ROWS: { id: AtsRuleId; title: string; hint: string }[] = [
   { id: "words", title: "Word range", hint: "Total words in the resume." },
 ];
 
-const num = "h-8 w-16 rounded-lg border border-line bg-bg px-2 text-center text-[13px] outline-none focus:border-accent/60 disabled:opacity-40";
+const num = "field h-8 w-16 px-2 text-center text-[13px]";
 
 export function CareerSettings() {
   const prefs = useStore((s) => s.settings.career) ?? {};
@@ -75,8 +75,8 @@ export function CareerSettings() {
       </Row>
       <Row title="PDF file name" sub={<>Click a part to add it. Preview: <span className="font-mono text-text">{pdfFileName(cfg.pdfName, { name: "Asha Rao", company: "Razorpay", role: "Backend Engineer", variant: "Backend" })}</span></>}>
         <div className="flex flex-wrap items-center gap-2">
-          <input aria-label="PDF file name pattern" className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-bg px-3 font-mono text-[13px] outline-none focus:border-accent/60" value={prefs.pdfName ?? cfg.pdfName} onChange={(e) => set({ pdfName: e.target.value })} spellCheck={false} />
-          {TOKENS.map((t) => <button key={t} onClick={() => set({ pdfName: `${prefs.pdfName ?? cfg.pdfName}_${t}` })} className="rounded-md border border-line px-2 py-1 font-mono text-[12px] text-mute hover:border-accent/50 hover:text-text">{t}</button>)}
+          <input aria-label="PDF file name pattern" className="field h-9 min-w-0 flex-1 px-3 font-mono text-[13px]" value={prefs.pdfName ?? cfg.pdfName} onChange={(e) => set({ pdfName: e.target.value })} spellCheck={false} />
+          {TOKENS.map((t) => <button key={t} onClick={() => set({ pdfName: `${prefs.pdfName ?? cfg.pdfName}_${t}` })} className="chip px-2 py-1 font-mono text-[12px] text-mute hover:text-text">{t}</button>)}
           {prefs.pdfName !== undefined && prefs.pdfName !== defaultsFor().pdfName && <button onClick={() => set({ pdfName: undefined })} className="text-[12px] text-faint underline hover:text-mute">reset</button>}
         </div>
       </Row>
@@ -92,9 +92,9 @@ export function CareerSettings() {
           {ATS_ROWS.map((r) => {
             const rule = cfg.ats[r.id];
             return (
-              <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-line bg-panel2 px-3 py-2">
+              <li key={r.id} className="plate flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2">
                 <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5">
-                  <input type="checkbox" checked={rule.on} onChange={(e) => setAts(r.id, { on: e.target.checked })} className="mt-1 accent-accent" />
+                  <input type="checkbox" checked={rule.on} onChange={(e) => setAts(r.id, { on: e.target.checked })} className="mt-1" />
                   <span className="min-w-0"><span className="block text-[13px] font-medium">{r.title}</span><span className="block text-[12px] text-mute">{r.hint}</span></span>
                 </label>
                 {r.id === "pages" && <Seg label="Page limit" value={String(cfg.ats.pages.max) as "1" | "2"} onChange={(v) => setAts("pages", { max: +v as 1 | 2 })} options={[{ id: "1", label: "1 page" }, { id: "2", label: "2 pages" }]} />}
@@ -139,7 +139,7 @@ export function CareerSettings() {
       </Row>
       <Row title="Import instructions" sub="Your own notes for the AI when it reads an import, added after Ascent's rules. For example: “Treat the Leadership section as achievements” or “Skill groups are the bold labels”.">
         <textarea aria-label="Import instructions" rows={3} maxLength={2000} placeholder="Optional"
-          className="w-full rounded-lg border border-line bg-bg px-3 py-2 text-[13px] outline-none focus:border-accent/60"
+          className="field w-full px-3 py-2 text-[13px]"
           value={prefs.importNotes ?? ""} onChange={(e) => set({ importNotes: e.target.value })} />
       </Row>
       </Section>

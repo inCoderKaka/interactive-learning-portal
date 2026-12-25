@@ -14,7 +14,8 @@ import { addFact } from "@/lib/career/merge";
 import { addJob, useApplications } from "@/lib/career/apply/store";
 import { findDuplicate, fromUrl, splitTitle } from "@/lib/career/apply/posting";
 import { freezeSent } from "@/lib/career/apply/kit";
-import { logApplied, toast } from "@/lib/career/apply/actions";
+import { logApplied } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 import { inputClass } from "../FactForm";
 import { emptyKw } from "@/lib/career/keywords/job";
 import { Button } from "@/components/ui";
@@ -76,13 +77,13 @@ export function ExtensionCard() {
           <p className="text-[12.5px] text-mute">{ext.syncedAt ? `Last sent ${new Date(ext.syncedAt).toLocaleString()}.` : "Nothing sent yet."} Your details stay on this device inside the extension.{careerConfig().extRemember === "never" && " Answers you type into forms are not remembered (Career settings)."}</p>
           <div><Button size="sm" variant="primary" disabled={busy} onClick={send}>{busy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}Send my details and resumes</Button></div>
           {ext.clips.length > 0 && (
-            <div className="grid gap-1.5 rounded-lg border border-hld/30 bg-hld/5 p-3 text-[13px]">
+            <div className="plate is-on grid gap-1.5 p-3 text-[13px] [--tone:var(--color-hld)]">
               <span>{ext.clips.length} clipped job{ext.clips.length === 1 ? "" : "s"}: {ext.clips.slice(0, 3).map((c) => c.title.slice(0, 50)).join(" · ")}</span>
               <div><Button size="sm" onClick={addClips}>Add as jobs</Button></div>
             </div>
           )}
           {ext.answers.length > 0 && (
-            <div className="grid gap-1.5 rounded-lg border border-accent/30 bg-accent/5 p-3 text-[13px]">
+            <div className="plate is-on grid gap-1.5 p-3 text-[13px]">
               <span>{ext.answers.length} new answer{ext.answers.length === 1 ? "" : "s"} you typed into forms:</span>
               <ul className="list-disc pl-5 text-[12.5px] text-mute">{ext.answers.slice(0, 4).map((a) => <li key={a.id}>{a.question.slice(0, 80)}</li>)}</ul>
               <div><Button size="sm" onClick={saveAnswers}>Save to my answers</Button></div>
@@ -119,7 +120,7 @@ export function AppliedInbox() {
     toast(`Logged ${items.length} application${items.length === 1 ? "" : "s"} from the extension`);
   };
   return (
-    <section className="grid gap-2 rounded-xl border border-ok/30 bg-ok/[0.04] p-3.5">
+    <section className="plate is-ok grid gap-2 p-3.5">
       <div className="flex items-center gap-2 text-[13px] font-medium"><Puzzle size={14} className="text-ok" />Log {items.length} application{items.length === 1 ? "" : "s"} from the extension?</div>
       <ul className="grid gap-1.5">
         {items.map(({ a, company, role }) => (
