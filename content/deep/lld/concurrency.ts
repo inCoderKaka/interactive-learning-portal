@@ -111,7 +111,7 @@ So: a local variable is always safe; an object passed to two threads, a field of
     ],
     pitfalls: ["Adding threads to CPU-bound work beyond the number of cores", "Creating a new OS thread per request for thousands of slow connections", "Calling run() instead of start()", "Assuming code is thread-safe because tests pass on a quiet laptop", "Not listing which state in a design is shared and mutable"],
     quiz: [
-      Q("What do two threads of the same process share?", ["Their stacks", "Their local variables", "*Objects on the heap and static fields", "Nothing"], "Heap and statics are shared; stacks are private."),
+      Q("What do two threads of the same process share?", ["Their stacks and the values of local variables", "Their local variables", "*Objects on the heap and static fields", "Nothing"], "Heap and statics are shared; stacks are private."),
       Q("An 8-core machine runs CPU-bound work. Roughly how many threads maximise throughput?", ["1", "*About 8", "800", "As many as possible"], "CPU-bound work can't use more threads than cores."),
       Q("Concurrency on a single core helps when…", ["Tasks are CPU-bound", "*Tasks spend time waiting on I/O", "Never", "There are no shared variables"], "Another task uses the CPU while one waits."),
     ],
@@ -239,8 +239,8 @@ The same races exist outside one process: two servers doing \`SELECT stock ... ;
     pitfalls: ["Assuming a sequence of thread-safe calls is thread-safe as a whole", "Locking the write but not the read that decided it", "Protecting one invariant with different locks in different methods", "Using volatile to make count++ safe", "Declaring code race-free because a few test runs passed"],
     quiz: [
       Q("Two threads each run count++ once on count = 0. Possible final values?", ["Only 2", "*1 or 2", "0, 1 or 2", "Only 1"], "Both may read 0 and write 1."),
-      Q("`if (!map.containsKey(k)) map.put(k, v);` on a ConcurrentHashMap is…", ["Thread-safe, because the map is concurrent", "*A check-then-act race; use putIfAbsent or computeIfAbsent", "A deadlock", "A memory leak"], "Each call is safe; the pair is not atomic."),
-      Q("Which is NOT a way to remove a race?", ["Lock the whole sequence", "Use an atomic operation", "Make the data immutable", "*Mark the field volatile and keep count++"], "volatile gives visibility, not atomicity."),
+      Q("`if (!map.containsKey(k)) map.put(k, v);` on a ConcurrentHashMap is…", ["Thread-safe, because the map is concurrent", "*A check-then-act race", "A deadlock", "A memory leak"], "A check-then-act race; use putIfAbsent or computeIfAbsent. Each call is safe; the pair is not atomic."),
+      Q("Which is NOT a way to remove a race?", ["Lock the whole read-and-update sequence", "Use one atomic operation such as incrementAndGet", "Make the data immutable", "*Mark the field volatile and keep count++"], "volatile gives visibility, not atomicity."),
     ],
     sources: [
       S.book("Java Concurrency in Practice, ch. 2 \"Thread safety\" (atomicity, compound actions)", "Brian Goetz et al.", "https://jcip.net/"),
@@ -366,9 +366,9 @@ An object built in one thread and handed to another without a happens-before edg
     ],
     pitfalls: ["Polling a non-volatile flag from another thread", "Writing under a lock but reading without it", "Double-checked locking without volatile", "Starting threads or registering listeners from a constructor", "Using volatile for compound operations like count++"],
     quiz: [
-      Q("Which guarantees that a write in thread A is visible to a read in thread B?", ["Writing the field twice", "*Both accessing it while holding the same lock", "Thread.sleep in B", "Making the field private"], "Unlock → lock of the same lock is a happens-before edge."),
-      Q("`volatile long count; count++;` from two threads is…", ["Atomic", "*Not atomic: updates can be lost", "A deadlock", "A compile error"], "volatile doesn't make read-modify-write atomic."),
-      Q("What's the special guarantee for final fields?", ["They are always volatile", "*Once the constructor finishes, other threads see their values correctly even with racy publication", "They are stored in CPU registers", "They can't be read"], "final fields have initialization-safety guarantees."),
+      Q("Which guarantees that a write in thread A is visible to a read in thread B?", ["Writing the field twice, with a short pause in between", "*Both accessing it while holding the same lock", "Calling Thread.sleep in B before it reads the field", "Making the field private"], "Unlock → lock of the same lock is a happens-before edge."),
+      Q("`volatile long count; count++;` from two threads is…", ["Atomic", "*Not atomic", "A deadlock", "A compile error"], "Not atomic: updates can be lost. volatile doesn't make read-modify-write atomic."),
+      Q("What's the special guarantee for final fields?", ["They behave like volatile fields for their whole life, so every read goes to main memory each time", "*Once the constructor finishes, other threads see their values correctly even with racy publication", "They are kept in CPU registers, so that no other thread can ever see an old value of them", "They can't be read"], "final fields have initialization-safety guarantees."),
     ],
     sources: [
       S.article("JSR-133 (Java Memory Model) FAQ", "Jeremy Manson, Brian Goetz", "https://www.cs.umd.edu/~pugh/java/memoryModel/jsr-133-faq.html"),
@@ -516,8 +516,8 @@ Start coarse and correct; refine where measurement shows contention. State this 
     pitfalls: ["Reading guarded state without the lock", "Doing I/O or calling callbacks while holding a lock", "Not unlocking in finally with explicit locks", "Locking on this, a public object or a string literal shared by other code", "Using a read-write lock for tiny or write-heavy critical sections"],
     quiz: [
       Q("What does `tryLock(100, MILLISECONDS)` return if the lock isn't free within 100 ms?", ["Throws immediately", "Waits forever", "*false", "null"], "It lets the caller back off instead of blocking forever."),
-      Q("Why can't you upgrade a ReentrantReadWriteLock read lock to a write lock while holding it?", ["It's slower", "*Taking the write lock waits for all readers, including yourself: deadlock", "The API is deprecated", "Write locks are not reentrant"], "Release the read lock first and re-check."),
-      Q("Best approach for data read constantly and rebuilt rarely?", ["One synchronized block around every read", "*An immutable snapshot swapped through a volatile field", "A fair lock", "No synchronisation at all"], "Reads become lock-free and always see a consistent version."),
+      Q("Why can't you upgrade a ReentrantReadWriteLock read lock to a write lock while holding it?", ["It would work, but it is much slower than releasing the read lock first", "*Taking the write lock waits for all readers, including yourself: deadlock", "The API is deprecated", "A write lock isn't reentrant, so the second call throws an exception"], "Release the read lock first and re-check."),
+      Q("Best approach for data read constantly and rebuilt rarely?", ["One synchronized block around every read and every rebuild", "*An immutable snapshot swapped through a volatile field", "A fair lock", "No synchronisation at all, since stale data does no harm here"], "Reads become lock-free and always see a consistent version."),
     ],
     sources: [
       S.book("Java Concurrency in Practice, ch. 11 \"Performance and scalability\" and ch. 13 \"Explicit locks\"", "Brian Goetz et al.", "https://jcip.net/"),
@@ -665,9 +665,9 @@ Two conditions mean producers and consumers wait in separate rooms, so \`signal(
     ],
     pitfalls: ["Using if instead of while around wait()", "Calling wait or notify without holding the lock", "notify() when different kinds of waiters share one condition", "Swallowing InterruptedException", "Polling with Thread.sleep instead of waiting on a condition"],
     quiz: [
-      Q("What does `wait()` do with the lock?", ["Keeps holding it while sleeping", "*Releases it atomically while sleeping and re-acquires it before returning", "Destroys it", "Nothing; wait doesn't need a lock"], "Atomic release-and-sleep prevents lost wake-ups."),
-      Q("Why must wait() be in a while loop?", ["For performance", "*Spurious wake-ups and competing waiters mean the condition may still be false", "Java requires a loop syntactically", "To release the lock"], "Always re-check the condition after waking."),
-      Q("When is `notify()` (rather than `notifyAll()`) safe?", ["Always", "Never", "*When all waiters wait for the same condition and any one can proceed", "Only with fair locks"], "Otherwise the wrong waiter may wake and everyone stalls."),
+      Q("What does `wait()` do with the lock?", ["Keeps holding it while sleeping, so that no other thread can change the state before it wakes", "*Releases it atomically while sleeping and re-acquires it before returning", "Destroys it", "Nothing: it can be called without holding a lock, and the state is checked afterwards"], "Atomic release-and-sleep prevents lost wake-ups."),
+      Q("Why must wait() be in a while loop?", ["For performance: checking in a loop is cheaper than putting the thread to sleep right away", "*Spurious wake-ups and competing waiters mean the condition may still be false", "Java requires a loop syntactically", "To release the lock again and again, so that other threads get their turn"], "Always re-check the condition after waking."),
+      Q("When is `notify()` (rather than `notifyAll()`) safe?", ["Always, since it wakes the thread that has waited the longest first", "Never", "*When all waiters wait for the same condition and any one can proceed", "Only when the lock is fair, because the order is then known"], "Otherwise the wrong waiter may wake and everyone stalls."),
     ],
     sources: [
       S.book("Java Concurrency in Practice, ch. 14 \"Building custom synchronizers\"", "Brian Goetz et al.", "https://jcip.net/"),
@@ -796,8 +796,8 @@ Symptoms: requests time out, thread count stable, CPU low. Take a **thread dump*
     pitfalls: ["Acquiring two locks in argument order rather than a global order", "Calling listeners, callbacks or other objects' synchronized methods while holding a lock", "Waits without timeouts on request paths", "Fixed (non-random) backoff after tryLock failures", "Tasks that block waiting for other tasks in the same bounded pool"],
     quiz: [
       Q("Which is NOT one of the four Coffman conditions?", ["Hold and wait", "Circular wait", "No preemption", "*Fair scheduling"], "The four are mutual exclusion, hold and wait, no preemption, circular wait."),
-      Q("Two threads transfer A→B and B→A. What prevents deadlock most simply?", ["Make the fields volatile", "*Always lock the account with the smaller id first", "Use notifyAll", "Add Thread.sleep"], "A global order makes a cycle impossible."),
-      Q("Two threads keep backing off and retrying at the same moment forever. This is…", ["Deadlock", "*Livelock; add random jitter to the backoff", "Starvation", "A data race"], "Busy without progress, unlike a deadlock's silence."),
+      Q("Two threads transfer A→B and B→A. What prevents deadlock most simply?", ["Make the balance fields of both accounts volatile", "*Always lock the account with the smaller id first", "Use notifyAll", "Add a short random sleep between the two locks"], "A global order makes a cycle impossible."),
+      Q("Two threads keep backing off and retrying at the same moment forever. This is…", ["Deadlock", "*Livelock", "Starvation", "A data race"], "Livelock; add random jitter to the backoff. Busy without progress, unlike a deadlock's silence."),
     ],
     sources: [
       S.paper("System Deadlocks (1971)", "E. G. Coffman, M. Elphick, A. Shoshani", "https://dl.acm.org/doi/10.1145/356586.356588"),
@@ -925,9 +925,9 @@ Lock-free data structures beyond these (queues, maps) are hard to get right; use
     ],
     pitfalls: ["Using separate atomics for values that must change together", "Side effects inside updateAndGet or accumulateAndGet functions", "CAS loops spinning without backoff under extreme contention", "Ignoring ABA when objects or values can recur", "Writing custom lock-free data structures instead of using the library"],
     quiz: [
-      Q("`compareAndSet(41, 42)` when the current value is 43 returns…", ["true and sets 42", "*false and changes nothing", "throws", "sets 43"], "It only writes if the current value matches the expected one."),
-      Q("What problem does LongAdder solve?", ["ABA", "*Contention on one hot counter, by spreading increments across cells", "Deadlock", "Visibility"], "Increments scale; sum() combines the cells."),
-      Q("The ABA problem happens when…", ["Two locks are taken in different orders", "*A value changes and changes back between a read and a CAS, so the CAS wrongly succeeds", "A thread is interrupted", "A volatile write is lost"], "Version stamps detect the intermediate change."),
+      Q("`compareAndSet(41, 42)` when the current value is 43 returns…", ["true and sets 42, since the update is newer", "*false and changes nothing", "throws", "sets 43"], "It only writes if the current value matches the expected one."),
+      Q("What problem does LongAdder solve?", ["The ABA problem, by adding a version number to every value", "*Contention on one hot counter, by spreading increments across cells", "Deadlock", "Visibility, by writing each increment straight to memory"], "Increments scale; sum() combines the cells."),
+      Q("The ABA problem happens when…", ["Two threads take the same two locks in a different order, and each of them waits for the other", "*A value changes and changes back between a read and a CAS, so the CAS wrongly succeeds", "A thread is interrupted", "A volatile write is lost because another thread writes to the same field at the same moment"], "Version stamps detect the intermediate change."),
     ],
     sources: [
       S.book("Java Concurrency in Practice, ch. 15 \"Atomic variables and nonblocking synchronization\"", "Brian Goetz et al.", "https://jcip.net/"),

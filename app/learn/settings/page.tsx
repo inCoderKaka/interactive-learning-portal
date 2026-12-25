@@ -1,5 +1,6 @@
 "use client";
 // Everything you can set about learning: lessons, practice and mock interviews. What Career shares with it is on /settings.
+import { paceWords } from "@/lib/schedule";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ArrowRight, FileUp } from "lucide-react";
@@ -89,8 +90,8 @@ export default function LearnSettingsPage() {
         <label className="block max-w-sm text-[14px] text-mute">Interview language
           <select className={cn(input, "mt-1.5")} value={settings.lang} onChange={(e) => setSettings({ lang: e.target.value as Settings["lang"] })}>{LANGS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}</select>
         </label>
-        <div className="mt-4"><Tick title="Blind mode" on={settings.blind} onChange={(blind) => setSettings({ blind })}>Hide the topic of every problem. Knowing it is “a sliding window question” is half the solution, and the interview never tells you. You can still switch it on any problem.</Tick></div>
-        <Link href="/roadmap" className="mt-4 inline-flex items-center gap-1.5 text-[14.5px] text-mute hover:text-text">Your plan: {settings.weeks} weeks, {settings.hoursPerDay} hours a day, {settings.daysPerWeek} days a week. Change it on Schedule<ArrowRight size={15} /></Link>
+        <div className="mt-4"><Tick title="Blind mode" on={settings.blind} onChange={(blind) => setSettings({ blind })}>Hide the topic of every problem. Knowing it is “a sliding window question” is half the solution, and the interview never tells you. It turns itself off for a problem once you have solved it, and the button on a problem changes it for that one only.</Tick></div>
+        <Link href="/roadmap" className="mt-4 inline-flex items-center gap-1.5 text-[14.5px] text-mute hover:text-text">Your plan: {settings.weeks} weeks, {paceWords(settings)}, {settings.daysPerWeek} days a week. Change it on Schedule<ArrowRight size={15} /></Link>
       </Section>
 
       <Section id="companies" title="Company focus" sub="Pick the companies you're preparing for. Pages, question lists, “Asked at” tags, trivia and mock options for the others are hidden everywhere. A question asked only at companies you haven't picked stays in practice as an ordinary question.">

@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { COMPANY_PROBLEMS, DESIGNS, EXTRA_PROBLEMS, PROBLEMS, SUBTOPICS, TOPICS, designById, problemById, topicById } from "@/content";
 import { CO_QS } from "@/content/companies/questions";
 import { GAMES } from "@/lib/games";
+import { BIGO } from "@/content/games/bigo";
 import { TRIVIA } from "@/content/games/trivia";
 import { COMPANY_LIST, QUESTION_PAGES, EXPERIENCE_PAGES } from "@/content/companies/registry";
 import { OUTLINE } from "@/content/outline";
@@ -19,6 +20,8 @@ import { REF_HOMES } from "@/content/ref-homes";
 import { AI_REFS } from "@/content/ai/refs";
 import { DRILLS } from "@/content/drills";
 import { checkDrill } from "@/lib/drills";
+import { telling } from "@/lib/options";
+import type { Drill } from "@/lib/types";
 import { AI_DEEP_WIDGET_IDS, AI_WIDGET_IDS, CRAFT_WIDGET_IDS } from "@/components/viz/ai-ids";
 import { HLD_WIDGET_IDS } from "@/components/viz/sd/ids";
 import { LEVELS } from "@/content/levels";
@@ -30,6 +33,8 @@ const errors: string[] = [];
 const warns: string[] = [];
 const err = (m: string) => errors.push(m);
 const warn = (m: string) => warns.push(m);
+/** An authored question whose right option can be picked by its length (the pattern game's options are random page titles). */
+const longest = (d: Drill, at: string) => { if ((d.kind === "pick" || d.kind === "blank") && d.answer >= 0 && telling(d)) err(`${at}: the right option is clearly the longest`); };
 const YT = new Map<string, { where: string[]; title?: string }>();
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
@@ -59,6 +64,7 @@ for (const t of TOPICS) {
     if (q.answer < 0 || q.answer >= q.options.length) err(`${qa}: answer index ${q.answer} out of range (no "*" option?)`);
     if (new Set(q.options.map((o) => o.trim().toLowerCase())).size !== q.options.length) err(`${qa}: duplicate options`);
     if (q.options.length < 2) err(`${qa}: fewer than two options`);
+    if (q.answer >= 0 && telling(q)) err(`${qa}: the right option is clearly the longest`);
     if (!q.why) warn(`${qa}: no explanation`);
     if (qs.has(norm(q.q))) err(`${qa}: duplicate question`);
     qs.add(norm(q.q));
@@ -74,7 +80,7 @@ for (const t of TOPICS) {
   if (new Set(urls).size !== urls.length) err(`${at}: duplicate reference URL`);
   const d = DRILLS[t.id] ?? [];
   if (d.length < 3) warn(`${at}: only ${d.length} quick-play drills`);
-  d.forEach((x, i) => { for (const m of checkDrill(x)) err(`${at} drill ${i + 1} (${x.kind}): ${m}`); });
+  d.forEach((x, i) => { for (const m of checkDrill(x)) err(`${at} drill ${i + 1} (${x.kind}): ${m}`); longest(x, `${at} drill ${i + 1}`); });
 }
 for (const id of Object.keys(DRILLS)) if (!topicById.has(id)) err(`drills keyed by unknown topic "${id}"`);
 for (const id of Object.keys(TOPIC_REFS)) if (!topicById.has(id)) err(`TOPIC_REFS keyed by unknown topic "${id}"`);
@@ -131,6 +137,8 @@ for (const g of GAMES) {
   if (es.length < 5) err(`game ${g.id}: only ${es.length} questions`);
   es.forEach((e, i) => { if (!topicById.has(e.topic)) err(`game ${g.id} #${i + 1}: topic ${e.topic} missing`); for (const m of checkDrill(e.d)) err(`game ${g.id} #${i + 1} (${e.d.kind}): ${m}`); });
 }
+BIGO.forEach((d, i) => longest(d, `big-o #${i + 1}`));
+TRIVIA.forEach(([, d], i) => longest(d, `trivia #${i + 1}`));
 for (const [page] of TRIVIA) if (!topicById.has(page)) err(`trivia: page ${page} missing`);
 
 // ---- designs ----
@@ -195,7 +203,7 @@ for (const t of SUBTOPICS) {
   if (!d.notes) warn(`${at}: no cheat-sheet notes`);
   else if (d.notes.split("\n").filter((l) => l.trim() && !l.trim().startsWith("#")).length < 12) warn(`${at}: cheat sheet has under 12 lines`);
   if (!d.quiz.length) err(`${at}: no quiz`);
-  d.quiz.forEach((q, i) => { if (q.answer < 0 || q.answer >= q.options.length) err(`${at}: quiz ${i + 1} has no valid answer`); });
+  d.quiz.forEach((q, i) => { if (q.answer < 0 || q.answer >= q.options.length) err(`${at}: quiz ${i + 1} has no valid answer`); else if (telling(q)) err(`${at}: quiz ${i + 1}: the right option is clearly the longest`); });
   if (d.sources.length < 2) warn(`${at}: fewer than 2 primary sources`);
   for (const w of d.widgets ?? []) if (!WIDGETS.has(w)) err(`${at}: widget "${w}" is not registered`);
   for (const m of d.lesson.matchAll(/\[\[widget:([\w-]+)\]\]/g)) if (!WIDGETS.has(m[1])) err(`${at}: lesson widget "${m[1]}" is not registered`);

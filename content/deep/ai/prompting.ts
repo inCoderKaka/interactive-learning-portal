@@ -105,10 +105,10 @@ Long-context models handle documents best when instructions are clear about wher
     ],
     pitfalls: ["Vague goals and missing context", "Examples that all look alike", "Mixing instructions and data without delimiters", "No instruction for what to do when the answer isn't known", "One huge prompt for a multi-step task"],
     quiz: [
-      Q("The most effective way to teach an output format is usually?", ["A long description", "*A few input → output examples (plus structured output)", "Higher temperature", "A role statement"], "Models imitate examples closely."),
-      Q("Dynamic few-shot means?", ["Changing the temperature per request", "*Retrieving the most relevant labelled examples for each input", "Using no examples", "Fine-tuning per request"], "Similar examples teach the most relevant judgement."),
-      Q("A good instruction for document Q&A to limit hallucination?", ["\"Be creative\"", "*\"Answer only from the documents, cite them, and say if they don't cover it\"", "\"Answer quickly\"", "\"Use your own knowledge\""], "Grounding plus a fallback."),
-      Q("A benefit of prompt chaining?", ["Fewer API calls", "*Each step is simpler and can be validated and debugged", "No need for evaluation", "Lower latency always"], "Errors are caught between steps."),
+      Q("The most effective way to teach an output format is usually?", ["A long and very precise description of every field in the output", "*A few input → output examples (plus structured output)", "Higher temperature", "A role statement such as \"you are a JSON expert\""], "Models imitate examples closely."),
+      Q("Dynamic few-shot means?", ["Changing the temperature for each request to suit how hard it is", "*Retrieving the most relevant labelled examples for each input", "Using no examples", "Fine-tuning a small adapter on the fly for each request"], "Similar examples teach the most relevant judgement."),
+      Q("A good instruction for document Q&A to limit hallucination?", ["\"Be creative and helpful, and fill in anything that the documents leave out for the user\"", "*\"Answer only from the documents, cite them, and say if they don't cover it\"", "\"Answer quickly\"", "\"Use your own knowledge first, then check it against the documents\""], "Grounding plus a fallback."),
+      Q("A benefit of prompt chaining?", ["Fewer API calls, since the steps share one context", "*Each step is simpler and can be validated and debugged", "No need for evaluation", "Lower latency, because each prompt is shorter"], "Errors are caught between steps."),
     ],
     sources: [
       S.paper("Language Models are Few-Shot Learners (GPT-3)", "Brown et al., OpenAI (2020)", "https://arxiv.org/abs/2005.14165"),
@@ -218,10 +218,10 @@ New model versions change behaviour: formatting, verbosity, refusals, tool-use s
     ],
     pitfalls: ["Editing prompts in production without versioning or review", "Judging changes by a handful of examples", "Shipping on averages without per-case regression review", "Upgrading models without re-evaluation", "Golden sets that never grow from production failures"],
     quiz: [
-      Q("What should be logged with every LLM output in production?", ["Only the output", "*Prompt version, model version and parameters", "The user's password", "Nothing"], "Needed to debug and compare behaviour."),
-      Q("Why compare prompt versions on the same golden set?", ["It's faster", "*Paired comparison isolates the prompt's effect and reveals per-case regressions", "It avoids graders", "To save tokens"], "Same inputs, different prompts."),
-      Q("A model provider releases a new version. Best practice?", ["Switch immediately", "*Evaluate on your golden set, shadow/canary, then switch with rollback ready", "Never upgrade", "Change temperature only"], "Upgrades change behaviour."),
-      Q("DSPy-style optimisation needs?", ["No data", "*A reliable metric and labelled examples", "Fine-tuning access", "A bigger model"], "The optimiser searches prompts to maximise the metric."),
+      Q("What should be logged with every LLM output in production?", ["Only the output itself, to keep the logs small", "*Prompt version, model version and parameters", "The user's password", "Nothing"], "Needed to debug and compare behaviour."),
+      Q("Why compare prompt versions on the same golden set?", ["It's faster, since the answers to the first version can be reused for the second one", "*Paired comparison isolates the prompt's effect and reveals per-case regressions", "It avoids the need for graders, because the two outputs can simply be compared", "To save tokens"], "Same inputs, different prompts."),
+      Q("A model provider releases a new version. Best practice?", ["Switch at once, since a newer model is better on all tasks and the old one will be retired", "*Evaluate on your golden set, shadow/canary, then switch with rollback ready", "Never upgrade, because prompts that work today are bound to break", "Change temperature only"], "Upgrades change behaviour."),
+      Q("DSPy-style optimisation needs?", ["No data at all, only a clear description", "*A reliable metric and labelled examples", "Access to the model's weights for tuning", "A bigger model"], "The optimiser searches prompts to maximise the metric."),
     ],
     sources: [
       S.paper("DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines", "Khattab et al. (2023)", "https://arxiv.org/abs/2310.03714"),
@@ -337,10 +337,10 @@ Use clear sections and tags (\`<documents>\`, \`<history>\`, \`<task>\`), source
     ],
     pitfalls: ["Stuffing everything into a long context by default", "Forgetting to reserve output and reasoning tokens", "Dumping raw tool outputs into the context", "Putting dynamic content before static content (breaks caching)", "More retrieved chunks without measuring answer quality"],
     quiz: [
-      Q("\"Lost in the middle\" refers to?", ["Tokens dropped by the tokenizer", "*Models using information in the middle of long contexts less reliably", "Missing middle layers", "Slow prefill"], "Positions near the start and end are used better."),
-      Q("When is retrieval usually better than stuffing a long context?", ["Small single documents", "*Large or frequently changing corpora where cost matters", "When the model has no context window", "Never"], "Only relevant chunks are sent."),
-      Q("A good way to handle an agent with 80 tools?", ["Send all schemas every step", "*Retrieve only the relevant tool definitions per step", "Remove tool descriptions", "Use temperature 0"], "Saves tokens and reduces confusion."),
-      Q("For prefix caching, order context as?", ["Dynamic first, static last", "*Static first (instructions, tools), dynamic last", "Random", "Alphabetical"], "Caching reuses identical prefixes."),
+      Q("\"Lost in the middle\" refers to?", ["Tokens in the middle of a word being dropped by the tokenizer when the text is very long", "*Models using information in the middle of long contexts less reliably", "Missing middle layers", "Prefill becoming slower and slower towards the middle of the prompt"], "Positions near the start and end are used better."),
+      Q("When is retrieval usually better than stuffing a long context?", ["One small document that is always needed in full", "*Large or frequently changing corpora where cost matters", "When the model has a very small context window", "Never"], "Only relevant chunks are sent."),
+      Q("A good way to handle an agent with 80 tools?", ["Send all 80 schemas at every step so that nothing is missed", "*Retrieve only the relevant tool definitions per step", "Remove the tool descriptions to save tokens", "Use temperature 0"], "Saves tokens and reduces confusion."),
+      Q("For prefix caching, order context as?", ["Dynamic first, static last", "*Static first", "Random", "Alphabetical"], "Static first (instructions, tools), dynamic last. Caching reuses identical prefixes."),
     ],
     sources: [
       S.paper("Lost in the Middle: How Language Models Use Long Contexts", "Liu et al. (2023)", "https://arxiv.org/abs/2307.03172"),
@@ -443,10 +443,10 @@ Write and retrieve memories in a small simulated assistant below; watch updates 
     ],
     pitfalls: ["Storing raw transcripts instead of concise facts", "No update or delete operations (contradictions pile up)", "Writing memories from untrusted content automatically", "No user visibility or deletion path", "Surfacing irrelevant or sensitive memories"],
     quiz: [
-      Q("What's a good long-term memory entry?", ["The full chat transcript", "*A concise, self-contained fact with a timestamp and source", "The model's weights", "A random sample of messages"], "Easy to retrieve, update and delete."),
+      Q("What's a good long-term memory entry?", ["The full transcript of the chat, saved word for word at the end", "*A concise, self-contained fact with a timestamp and source", "The model's weights", "A random sample of the messages from each conversation"], "Easy to retrieve, update and delete."),
       Q("The user moves from London to Berlin. The memory system should?", ["Add a second city and keep both equally", "*Update the existing memory (with a timestamp)", "Ignore it", "Retrain the model"], "Updates prevent contradictions."),
-      Q("Memory injection is?", ["Fast retrieval", "*Untrusted content causing harmful information to be stored as memory", "Compressing memories", "A database index"], "Guard writes from untrusted sources."),
-      Q("Why prefer an external memory store over per-user fine-tuning?", ["It's slower", "*It's cheap, instantly updatable, inspectable and deletable", "It needs no retrieval", "It improves the base model"], "Deleting facts from weights is unreliable."),
+      Q("Memory injection is?", ["Adding a fact to memory quickly, before the conversation has come to its end", "*Untrusted content causing harmful information to be stored as memory", "Compressing old memories until the details are gone", "A database index"], "Guard writes from untrusted sources."),
+      Q("Why prefer an external memory store over per-user fine-tuning?", ["It makes the base model itself better at remembering things over long chats", "*It's cheap, instantly updatable, inspectable and deletable", "It needs no retrieval step, so answers come back sooner", "It improves the base model"], "Deleting facts from weights is unreliable."),
     ],
     sources: [
       S.paper("Generative Agents: Interactive Simulacra of Human Behavior", "Park et al. (2023)", "https://arxiv.org/abs/2304.03442"),

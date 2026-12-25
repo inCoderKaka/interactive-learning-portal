@@ -71,7 +71,7 @@ Interviewers look for the same things as in backend design (clear requirements, 
     pitfalls: ["Spending the round on servers", "No loading, empty or error states", "Accessibility only when prompted", "No plan for slow networks"],
     quiz: [
       Q("In RADIO, what does the D stand for?", ["Deployment", "*Data model", "Debouncing", "Design system"], "Client-side entities, normalised by id."),
-      Q("Which is a frontend-specific concern interviewers score?", ["Database sharding", "*Perceived speed on slow networks", "Kafka partitions", "Disk RAID levels"], "Plus accessibility and security."),
+      Q("Which is a frontend-specific concern interviewers score?", ["How the database is split across shards", "*Perceived speed on slow networks", "How many Kafka partitions each topic has", "Disk RAID levels"], "Plus accessibility and security."),
     ],
     sources: [
       S.article("Front-end system design: RADIO framework", "GreatFrontEnd", "https://www.greatfrontend.com/front-end-system-design-playbook/framework"),
@@ -140,7 +140,7 @@ Hydration runs your components again in the browser; big pages hydrate slowly, h
     pitfalls: ["One strategy for every page", "Forgetting hydration cost", "Non-deterministic render output causing mismatches", "SSR for pages that don't need SEO or speed"],
     quiz: [
       Q("Which strategy builds HTML once at deploy time?", ["CSR", "SSR", "*SSG", "Streaming"], "Served from a CDN."),
-      Q("A logged-in analytics dashboard with no SEO needs most often uses…", ["*Client-side rendering (or SSR shell + client fetching)", "Static generation only", "No JavaScript", "Email"], "Data is per user and live."),
+      Q("A logged-in analytics dashboard with no SEO needs most often uses…", ["*Client-side rendering", "Static generation only", "No JavaScript", "Email"], "Client-side rendering (or SSR shell + client fetching). Data is per user and live."),
     ],
     sources: [
       S.article("Rendering on the web", "web.dev (Google)", "https://web.dev/articles/rendering-on-the-web"),
@@ -218,8 +218,8 @@ Queue mutations in IndexedDB while offline, replay on reconnect with idempotency
     ],
     pitfalls: ["Copying server data into many global stores", "Optimistic updates without rollback", "Not refetching after reconnect", "Live channels for data nobody is viewing"],
     quiz: [
-      Q("Stale-while-revalidate means…", ["Never cache", "*Show cached data now, refresh in the background", "Block until fresh", "Cache forever"], "Fast and eventually fresh."),
-      Q("Which channel is one-way server push over HTTP?", ["WebSockets", "*Server-sent events (SSE)", "Polling", "FTP"], "Simple and auto-reconnecting."),
+      Q("Stale-while-revalidate means…", ["Never cache", "*Show cached data now, refresh in the background", "Block the page until fresh data has arrived", "Cache forever, until someone clears it by hand"], "Fast and eventually fresh."),
+      Q("Which channel is one-way server push over HTTP?", ["WebSockets, opened by the client", "*Server-sent events (SSE)", "Polling", "FTP"], "Simple and auto-reconnecting."),
     ],
     sources: [
       S.article("Stale-while-revalidate", "web.dev (Google)", "https://web.dev/articles/stale-while-revalidate"),
@@ -342,7 +342,7 @@ Automated checks (axe, Lighthouse) catch about a third of issues; add keyboard-o
     pitfalls: ["Divs as buttons", "Removing focus outlines", "Colour as the only signal", "ARIA attributes that don't match real state"],
     quiz: [
       Q("What's the best way to make a clickable control accessible?", ["A div with onClick", "*A native button element", "An image", "A span with a tooltip"], "Native semantics come with keyboard and screen-reader support."),
-      Q("When a modal closes, focus should…", ["Go to the top of the page", "*Return to the element that opened it", "Disappear", "Stay inside the closed modal"], "Users continue where they were."),
+      Q("When a modal closes, focus should…", ["Go to the top of the page, on the first link", "*Return to the element that opened it", "Disappear", "Stay inside the closed modal"], "Users continue where they were."),
     ],
     sources: [
       S.article("Web Content Accessibility Guidelines (WCAG) 2.2", "W3C", "https://www.w3.org/TR/WCAG22/"),
@@ -414,7 +414,7 @@ CORS lets *your server* allow another origin to read responses. It's not a defen
     ],
     pitfalls: ["Rendering user HTML without sanitising", "Long-lived tokens in localStorage", "Treating CORS as authentication", "State changes on GET"],
     quiz: [
-      Q("Which header limits where scripts can load from?", ["CORS", "*Content-Security-Policy", "Cache-Control", "ETag"], "CSP blocks injected scripts."),
+      Q("Which header limits where scripts can load from?", ["Access-Control-Allow-Origin", "*Content-Security-Policy", "Cache-Control", "ETag"], "CSP blocks injected scripts."),
       Q("SameSite=Strict cookies mainly defend against…", ["XSS", "*CSRF", "SQL injection", "DDoS"], "They aren't sent on cross-site requests."),
     ],
     sources: [

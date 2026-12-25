@@ -10,6 +10,7 @@ import { aiReady, gradeRecall } from "@/lib/ai";
 import { TOPICS, problemById, areaOf, designById, topicById } from "@/content";
 import { FeedbackView, Spinner } from "@/components/Work";
 import { FlashDeck } from "@/components/Flashcards";
+import { GlossaryArea } from "@/components/Glossary";
 import { useHidden } from "@/lib/focus";
 import { Button, Empty, Md, PageHead, Pill, cn } from "@/components/ui";
 import type { Feedback, Item, Rating } from "@/lib/types";
@@ -190,8 +191,10 @@ export default function Review() {
               <section className="card p-6">
                 <div className="flex items-center justify-between"><div className="eyebrow text-accent">Reference</div><Link href={cur.href} className="text-[12.5px] text-mute hover:text-text">Open full item →</Link></div>
                 {cur.kind !== "problem" && <div className="mt-1 text-[13px] text-faint">{cur.title}</div>}
-                <Md className="mt-3 text-[14.5px]">{card.answer}</Md>
-                {card.extra && <Md className="mt-4 rounded-xl border border-line bg-panel2 p-3 text-[13.5px]">{card.extra}</Md>}
+                <GlossaryArea area={cur.area}>
+                  <Md className="mt-3 text-[14.5px]">{card.answer}</Md>
+                  {card.extra && <Md className="mt-4 rounded-xl border border-line bg-panel2 p-3 text-[13.5px]">{card.extra}</Md>}
+                </GlossaryArea>
               </section>
               <section className="card p-5">
                 <div className="display text-[17px] font-semibold">How close were you, before you looked?</div>

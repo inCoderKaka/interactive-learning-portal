@@ -6,6 +6,8 @@ import { AlertTriangle, Check, ChevronDown, Flag, Moon } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useMockLabels, usePlan } from "@/lib/hooks";
 import { todayISO } from "@/lib/srs";
+import { studiesWeekends, weekHours } from "@/lib/schedule";
+import { leftFrom } from "@/components/TodayTrail";
 import { AREAS, areaOf } from "@/content";
 import { Bar, PageHead, Pill, cn, fmtMin } from "@/components/ui";
 import type { Area } from "@/lib/types";
@@ -14,7 +16,8 @@ export default function Roadmap() {
   const settings = useStore((s) => s.settings);
   const setSettings = useStore((s) => s.setSettings);
   const progress = useStore((s) => s.progress);
-  const plan = usePlan();
+  const plan = usePlan(), weekend = settings.weekendHours ?? settings.hoursPerDay;
+  const waiting = plan.days.find((d) => d.date === todayISO())?.items.filter((i) => plan.since[i.id] && progress[i.id]?.status !== "done").length ?? 0;
   const mockLabels = useMockLabels();
   const today = todayISO();
   const weeks = useMemo(() => {
@@ -38,9 +41,14 @@ export default function Roadmap() {
               <input type="range" min={2} max={24} value={settings.weeks} onChange={(e) => setSettings({ weeks: +e.target.value })} className="w-full" />
             </label>
             <label className="block">
-              <div className="mb-1.5 flex justify-between text-[13px]"><span className="text-mute">Daily study time</span><span className="num font-semibold">{settings.hoursPerDay} h</span></div>
-              <input type="range" min={0.5} max={8} step={0.5} value={settings.hoursPerDay} onChange={(e) => setSettings({ hoursPerDay: +e.target.value })} className="w-full" />
+              <div className="mb-1.5 flex justify-between text-[13px]"><span className="text-mute">Weekdays, a day</span><span className="num font-semibold">{settings.hoursPerDay} h</span></div>
+              <input type="range" min={0.5} max={12} step={0.5} value={settings.hoursPerDay} onChange={(e) => setSettings({ hoursPerDay: +e.target.value, weekendHours: weekend })} className="w-full" />
             </label>
+            <label className={cn("block", !studiesWeekends(settings.daysPerWeek) && "opacity-50")}>
+              <div className="mb-1.5 flex justify-between text-[13px]"><span className="text-mute">Saturday and Sunday, a day</span><span className="num font-semibold">{studiesWeekends(settings.daysPerWeek) ? `${weekend} h` : "rest"}</span></div>
+              <input type="range" min={0.5} max={12} step={0.5} value={weekend} disabled={!studiesWeekends(settings.daysPerWeek)} onChange={(e) => setSettings({ weekendHours: +e.target.value })} className="w-full" />
+            </label>
+            <p className="!mt-3 text-[13px] text-mute">About <span className="num font-semibold text-text">{Math.round(weekHours(settings) * 10) / 10} h</span> a week</p>
             <div>
               <div className="mb-1.5 text-[13px] text-mute">Study days per week</div>
               <div className="grid grid-cols-4 gap-1.5">{[4, 5, 6, 7].map((n) => <button key={n} onClick={() => setSettings({ daysPerWeek: n })} className={cn("num rounded-lg border py-1.5 text-[13px] font-semibold", settings.daysPerWeek === n ? "border-accent/60 bg-accent/10 text-accent" : "border-line text-mute hover:text-text")}>{n}</button>)}</div>
@@ -64,7 +72,7 @@ export default function Roadmap() {
             <div className="flex items-center justify-between"><div className="eyebrow">Coverage</div><span className="num display text-2xl font-semibold" style={{ color: fits ? "var(--color-ok)" : "var(--color-warn)" }}>{Math.round(plan.coverage * 100)}%</span></div>
             <Bar className="mt-3" value={plan.coverage} color={fits ? "var(--color-ok)" : "var(--color-warn)"} />
             <p className="mt-3 text-[13px] leading-relaxed text-mute">
-              {fmtMin(plan.totalMin)} of material left; {fmtMin(plan.capacityMin)} available before {new Date(plan.endDate + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}. One fifth of each day is kept free for spaced reviews.
+              {fmtMin(plan.totalMin)} of material left; {fmtMin(plan.capacityMin)} available before {new Date(plan.endDate + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}. One fifth of each day is kept free for spaced reviews.{settings.areas.craft && " Craft (behavioural rounds, negotiation) waits for the last part of the plan."}{waiting > 0 && ` ${waiting} unfinished from earlier ${waiting === 1 ? "is" : "are"} first in line today.`}
             </p>
             {!fits && (
               <p className="mt-3 flex gap-2 rounded-xl border border-warn/30 bg-warn/5 p-3 text-[12.5px] leading-relaxed text-[#ffe6a8]"><AlertTriangle size={15} className="mt-0.5 shrink-0" />
@@ -99,9 +107,9 @@ export default function Roadmap() {
                           {d.rest && <span className="flex items-center gap-1.5 text-[13px] text-faint"><Moon size={13} />Rest day</span>}
                           {d.items.map((it) => {
                             const dn = progress[it.id]?.status === "done";
-                            const ml = it.kind === "mock" && !dn ? mockLabels.get(it.id) : undefined;
-                            return <Link key={it.id} href={ml?.href ?? it.href} title={ml?.reason} className={cn("flex max-w-full items-center gap-1.5 rounded-lg border border-line bg-panel2 px-2.5 py-1 text-[12.5px] transition hover:border-line2", dn && "opacity-55")}>
-                              {dn ? <Check size={12} className="text-ok" /> : <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: areaOf(it.area).color }} />}<span className="truncate">{ml?.title ?? it.title}</span></Link>;
+                            const ml = it.kind === "mock" && !dn ? mockLabels.get(it.id) : undefined, left = dn ? undefined : plan.since[it.id];
+                            return <Link key={it.id} href={ml?.href ?? it.href} title={ml?.reason ?? (left ? `Left from ${leftFrom(left)}` : undefined)} className={cn("flex max-w-full items-center gap-1.5 rounded-lg border border-line bg-panel2 px-2.5 py-1 text-[12.5px] transition hover:border-line2", dn && "opacity-55", left && "border-accent/50")}>
+                              {dn ? <Check size={12} className="text-ok" /> : <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: areaOf(it.area).color }} />}<span className="truncate">{ml?.title ?? it.title}</span>{left && <span className="shrink-0 text-[11.5px] text-accent">from {leftFrom(left)}</span>}</Link>;
                           })}
                           {!d.rest && !d.items.length && <span className="text-[13px] text-faint">Buffer: reviews and catch-up</span>}
                         </div>

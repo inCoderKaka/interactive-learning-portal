@@ -122,10 +122,10 @@ Fail a region under each topology and compare what's lost:
     ],
     pitfalls: ["Going multi-region without stating which requirement (disaster, latency, residency) it serves", "Async replication without admitting the data-loss window", "Automatic failover without fencing or a quorum (split brain)", "Survivor regions without spare capacity to absorb a failed region", "Forgetting cross-region write latency when choosing synchronous or consensus replication", "Never testing failover"],
     quiz: [
-      Q("In active-passive with asynchronous replication, what is lost when the primary region fails?", ["Nothing", "*Writes confirmed by the primary but not yet shipped to the standby", "All data since the last backup", "Only reads"], "RPO equals the replication lag at the moment of failure."),
+      Q("In active-passive with asynchronous replication, what is lost when the primary region fails?", ["Nothing, since each write is stored in both regions before it's confirmed", "*Writes confirmed by the primary but not yet shipped to the standby", "All of the data written since the last full backup was taken", "Only reads"], "RPO equals the replication lag at the moment of failure."),
       Q("Three active regions share load evenly. What's the highest utilisation each should run at to survive losing one?", ["33%", "*About 66%", "90%", "100%"], "Two regions must absorb the third's traffic: 3 × u ≤ 2 × 100%."),
-      Q("The main cost of a Spanner-style globally consistent write is…", ["Possible data loss", "*At least one round trip to a quorum of replicas in other regions", "Conflicts to resolve later", "No failover"], "Consensus gives consistency and zero-loss failover by waiting for a majority."),
-      Q("What prevents split brain during automatic failover?", ["Shorter heartbeats", "*A quorum arbiter or fencing the old primary before promotion", "DNS with a short TTL", "More replicas in the same region"], "Two primaries must never both accept writes."),
+      Q("The main cost of a Spanner-style globally consistent write is…", ["Possible loss of the latest writes when a whole region goes down", "*At least one round trip to a quorum of replicas in other regions", "Conflicts between two regions that have to be resolved later on", "No failover"], "Consensus gives consistency and zero-loss failover by waiting for a majority."),
+      Q("What prevents split brain during automatic failover?", ["Shorter heartbeats, so that a failure is noticed within a second", "*A quorum arbiter or fencing the old primary before promotion", "DNS with a short TTL", "More replicas of the data inside the same region as the primary"], "Two primaries must never both accept writes."),
     ],
     sources: [
       S.article("Disaster recovery planning guide", "Google Cloud Architecture Center", "https://cloud.google.com/architecture/dr-scenarios-planning-guide"),
@@ -241,7 +241,7 @@ Often the best conflict resolution is not having conflicts:
       Q("Two replicas both increment a counter from 10 while disconnected; with LWW on the value the result is…", ["12", "*11", "10", "Undefined forever"], "Both write 11; one write wins."),
       Q("Version vectors {A:2, B:3} and {A:3, B:2} are…", ["Equal", "The second is newer", "*Concurrent", "Invalid"], "Each has a counter the other lacks."),
       Q("In an OR-set, an add and a remove of the same item happen concurrently. The result is…", ["The item is removed", "*The item is present", "A conflict error", "Depends on timestamps"], "The remove only deletes tags it observed; the new add's tag survives."),
-      Q("Which can a CRDT not guarantee on its own?", ["Convergence", "Counting concurrent increments", "*That a balance never goes below zero across replicas", "Merging sets"], "Invariants across replicas need coordination."),
+      Q("Which can a CRDT not guarantee on its own?", ["Convergence", "That two increments made at the same time are both counted in the end", "*That a balance never goes below zero across replicas", "Merging sets"], "Invariants across replicas need coordination."),
     ],
     sources: [
       S.paper("Conflict-free Replicated Data Types (SSS 2011)", "Shapiro, Preguiça, Baquero, Zawirski", "https://inria.hal.science/inria-00609399"),
@@ -365,10 +365,10 @@ Pick a strategy and a disaster time, and see what's lost and how long you're dow
     ],
     pitfalls: ["Treating replication as a backup", "Backups in the same account and credentials as production", "Never testing restores, or never timing them against the RTO", "One RPO/RTO for everything instead of per system", "Losing the encryption keys for backups", "Retention shorter than the time it takes to notice corruption"],
     quiz: [
-      Q("A bad migration corrupted a table 20 minutes ago. Which protects you?", ["Synchronous replicas", "*Point-in-time recovery to just before the migration", "A bigger cache", "Multi-zone deployment"], "Replicas already contain the corruption."),
-      Q("RTO is…", ["The amount of data lost", "*The maximum acceptable time until service is restored", "How often backups run", "Backup retention time"], "RPO is data, RTO is time to recover."),
+      Q("A bad migration corrupted a table 20 minutes ago. Which protects you?", ["Synchronous replicas in two other regions", "*Point-in-time recovery to just before the migration", "A bigger cache", "A deployment that is spread over three zones"], "Replicas already contain the corruption."),
+      Q("RTO is…", ["The amount of data that may be lost, measured in time", "*The maximum acceptable time until service is restored", "How often backups run", "Backup retention time"], "RPO is data, RTO is time to recover."),
       Q("The \"1\" in the 3-2-1 rule means…", ["One backup per day", "*One copy kept off-site", "One storage type", "One restore test"], "3 copies, 2 media, 1 off-site."),
-      Q("Why make backups immutable?", ["They restore faster", "*Ransomware or mistaken scripts can't delete or alter them", "They're cheaper", "They compress better"], "Retention locks stop even administrators from deleting them early."),
+      Q("Why make backups immutable?", ["They restore faster, because nothing has to be checked first", "*Ransomware or mistaken scripts can't delete or alter them", "They're cheaper, since storage providers charge less for them", "They compress better"], "Retention locks stop even administrators from deleting them early."),
     ],
     sources: [
       S.book("Site Reliability Engineering, ch. 26 (Data Integrity: What You Read Is What You Wrote)", "Google", "https://sre.google/sre-book/data-integrity/"),
@@ -470,8 +470,8 @@ Follow an EU user's request through a geo-partitioned system:
     pitfalls: ["Partitioning the database but shipping logs, analytics and backups globally", "A global directory that contains personal data", "DR copies in a region the rules don't allow", "Treating encryption as an exemption from residency", "Assuming a user's home region can change instantly"],
     quiz: [
       Q("The global directory in a geo-partitioned design should contain…", ["All user profiles", "*Only an ID → home region mapping", "Encrypted copies of all data", "Nothing; regions guess"], "It must not hold restricted data itself."),
-      Q("Which is the most common residency leak?", ["The primary database", "*Logs and analytics pipelines that centralise data", "Static images", "DNS records"], "Side channels are where audits fail."),
-      Q("An EU tenant's disaster recovery copy should be…", ["In the US for diversity", "*In another region that the residency rules allow, such as another EU region", "Not kept", "On the edge"], "DR copies are data too."),
+      Q("Which is the most common residency leak?", ["The primary database, moved by accident during a migration", "*Logs and analytics pipelines that centralise data", "Static images", "DNS records that show where the company's servers are"], "Side channels are where audits fail."),
+      Q("An EU tenant's disaster recovery copy should be…", ["In the US, because a copy on another continent gives the best protection from disasters", "*In another region that the residency rules allow, such as another EU region", "Not kept", "Kept only on edge servers, where it's deleted automatically after 30 days"], "DR copies are data too."),
     ],
     sources: [
       S.article("GDPR Chapter 5: Transfers of personal data to third countries", "gdpr-info.eu", "https://gdpr-info.eu/chapter-5/"),

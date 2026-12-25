@@ -132,10 +132,10 @@ Reasoning models often recommend specific temperatures (low temperature can caus
     ],
     pitfalls: ["High temperature for code or structured output", "Beam search without length normalisation", "Repetition penalties that break code or names", "Applying top-p before temperature without meaning to", "Assuming temperature 0 guarantees identical outputs across runs"],
     quiz: [
-      Q("Temperature 2.0 makes the next-token distribution?", ["Sharper", "*Flatter (more random)", "Unchanged", "Greedy"], "Dividing logits by T > 1 shrinks differences."),
-      Q("Top-p sampling keeps?", ["Exactly p tokens", "The top 10%", "*The smallest set of tokens whose cumulative probability reaches p", "Tokens with probability above p"], "The nucleus adapts to the model's confidence."),
-      Q("Why does beam search favour short sequences?", ["It's random", "*Each extra token adds a negative log-probability, lowering the total score", "It uses top-k", "Long sequences are masked"], "Length normalisation counters this."),
-      Q("Best decoding for extracting fields into JSON?", ["Temperature 1.2", "*Temperature ~0 with constrained decoding", "Top-k = 1000", "Beam search with B = 50"], "Deterministic and guaranteed-valid output."),
+      Q("Temperature 2.0 makes the next-token distribution?", ["Sharper", "*Flatter", "Unchanged", "Greedy"], "Flatter (more random). Dividing logits by T > 1 shrinks differences."),
+      Q("Top-p sampling keeps?", ["Exactly p tokens", "The top 10% of the vocabulary, whatever their probabilities are at this step", "*The smallest set of tokens whose cumulative probability reaches p", "Every token whose own probability is above the threshold p"], "The nucleus adapts to the model's confidence."),
+      Q("Why does beam search favour short sequences?", ["It keeps only the beams that were first to reach an end-of-text token", "*Each extra token adds a negative log-probability, lowering the total score", "It uses top-k", "Long sequences are masked once they pass the length of the prompt"], "Length normalisation counters this."),
+      Q("Best decoding for extracting fields into JSON?", ["A temperature of 1.2 with a few retries", "*Temperature ~0 with constrained decoding", "Top-k = 1000", "Beam search with a beam width of 50"], "Deterministic and guaranteed-valid output."),
     ],
     sources: [
       S.paper("The Curious Case of Neural Text Degeneration (nucleus sampling)", "Holtzman et al. (2019)", "https://arxiv.org/abs/1904.09751"),
@@ -234,9 +234,9 @@ Tool definitions (name, description, JSON Schema for parameters) are placed in t
     pitfalls: ["Relying on prompt instructions alone for production JSON", "Assuming schema-valid output is correct", "Forcing structure with no room for reasoning", "Unclear field names and descriptions in schemas", "No retry or fallback path for invalid outputs"],
     quiz: [
       Q("What does JSON mode guarantee?", ["The schema's fields", "*Syntactically valid JSON", "Correct values", "Short outputs"], "Schema adherence needs schema-constrained decoding."),
-      Q("How does constrained decoding prevent invalid output?", ["Retrying until valid", "*Masking tokens that can't continue a valid output before sampling", "Lowering temperature", "Post-processing with regex"], "Invalid tokens get zero probability."),
-      Q("In function calling, who executes the function?", ["The model", "*The application, which then returns the result to the model", "The tokenizer", "The GPU"], "The model only outputs a structured request."),
-      Q("A good way to keep reasoning quality with structured output?", ["Remove the schema", "*Add a reasoning field (or a thinking phase) before the answer fields", "Use temperature 2", "Shorten the prompt"], "The model can think before committing to the constrained answer."),
+      Q("How does constrained decoding prevent invalid output?", ["Generating the whole answer again and again until a validator accepts it", "*Masking tokens that can't continue a valid output before sampling", "Lowering temperature", "Fixing the finished text with a set of regular expressions"], "Invalid tokens get zero probability."),
+      Q("In function calling, who executes the function?", ["The model", "*The application", "The tokenizer", "The GPU"], "The application, which then returns the result to the model. The model only outputs a structured request."),
+      Q("A good way to keep reasoning quality with structured output?", ["Remove the schema", "*Add a reasoning field", "Use temperature 2", "Shorten the prompt"], "Add a reasoning field (or a thinking phase) before the answer fields. The model can think before committing to the constrained answer."),
     ],
     sources: [
       S.paper("Efficient Guided Generation for Large Language Models (Outlines)", "Willard, Louf (2023)", "https://arxiv.org/abs/2307.09702"),
@@ -340,10 +340,10 @@ Speculative decoding attacks **latency per request**. Throughput at large batch 
     ],
     pitfalls: ["Draft and target with different tokenizers", "Wrong acceptance/resampling rule (changes outputs)", "Very long drafts with low acceptance", "Expecting large gains at high batch sizes", "Measuring speed-up without counting the draft's cost"],
     quiz: [
-      Q("Why can the target verify γ drafted tokens for roughly the cost of one decoding step?", ["The draft does the work", "*Decoding is memory-bound: one pass reads the weights once for all γ tokens", "Verification skips layers", "The tokens are cached"], "Arithmetic is cheap relative to weight reads."),
-      Q("When a drafted token is rejected, what happens?", ["Generation stops", "*A replacement is sampled from the residual distribution max(0, p − q), normalised", "The draft token is kept anyway", "The draft model retries"], "This keeps the output distribution exact."),
-      Q("Speculative decoding changes the target model's output distribution?", ["Yes, slightly", "*No, when implemented correctly", "Only at temperature 0", "Only for long outputs"], "The acceptance rule is distribution-preserving."),
-      Q("Which draft method needs no extra model and suits rewriting tasks?", ["Medusa", "*Prompt lookup decoding (copying n-grams from the prompt)", "A 7B draft model", "Beam search"], "Output that copies input is predicted by matching."),
+      Q("Why can the target verify γ drafted tokens for roughly the cost of one decoding step?", ["The draft does the work", "*Decoding is memory-bound", "Verification skips layers", "The tokens are cached"], "Decoding is memory-bound: one pass reads the weights once for all γ tokens. Arithmetic is cheap relative to weight reads."),
+      Q("When a drafted token is rejected, what happens?", ["Generation stops there, and the text so far is returned to the user as the answer", "*A replacement is sampled from the residual distribution max(0, p − q), normalised", "The draft token is kept anyway", "The draft model tries again with a new token until the target model accepts one"], "This keeps the output distribution exact."),
+      Q("Speculative decoding changes the target model's output distribution?", ["Yes, slightly: it leans towards the draft model", "*No, when implemented correctly", "Only at temperature 0", "Only for long outputs"], "The acceptance rule is distribution-preserving."),
+      Q("Which draft method needs no extra model and suits rewriting tasks?", ["Medusa", "*Prompt lookup decoding", "A 7B draft model", "Beam search"], "Prompt lookup decoding (copying n-grams from the prompt). Output that copies input is predicted by matching."),
     ],
     sources: [
       S.paper("Fast Inference from Transformers via Speculative Decoding", "Leviathan, Kalman, Matias, Google (2022)", "https://arxiv.org/abs/2211.17192"),

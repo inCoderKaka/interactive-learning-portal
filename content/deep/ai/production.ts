@@ -101,9 +101,9 @@ Benefits: no network latency, works offline, privacy (data stays on device), no 
     pitfalls: ["Choosing real-time serving when batch would do (or vice versa)", "Ignoring feature-fetch latency and p99", "No fallback when the model or feature services fail", "Different feature code for training and serving", "Deploying without shadow/canary and automatic rollback"],
     quiz: [
       Q("Nightly-computed recommendations stored in a key-value store are an example of?", ["Online serving", "*Batch serving", "On-device serving", "Streaming"], "Predictions are precomputed on a schedule."),
-      Q("In online ranking, what often dominates latency?", ["Tokenization", "*Fetching features from various stores and services", "Loading the model", "Logging"], "Parallelise fetches with timeouts."),
-      Q("A key benefit of on-device models?", ["Larger models", "*Low latency, offline use and data staying on the device", "Easier updates", "Unlimited memory"], "Trade-off: size, battery and update cadence."),
-      Q("Dynamic batching in a model server?", ["Changes the model weights", "*Groups concurrent requests to use the accelerator efficiently", "Splits a request into batches", "Disables GPUs"], "A few ms of wait for much higher throughput."),
+      Q("In online ranking, what often dominates latency?", ["Turning the text of each item into tokens", "*Fetching features from various stores and services", "Loading the model weights for each request", "Logging"], "Parallelise fetches with timeouts."),
+      Q("A key benefit of on-device models?", ["Room for much larger models than a server can hold", "*Low latency, offline use and data staying on the device", "Easier updates, since every device runs the same version", "Unlimited memory"], "Trade-off: size, battery and update cadence."),
+      Q("Dynamic batching in a model server?", ["Changes the model's weights a little so that it can take larger inputs", "*Groups concurrent requests to use the accelerator efficiently", "Splits one long request into several smaller ones to answer faster", "Disables GPUs"], "A few ms of wait for much higher throughput."),
     ],
     sources: [
       S.book("Designing Machine Learning Systems (chapter 7, deployment)", "Chip Huyen", "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/"),
@@ -213,9 +213,9 @@ Detect (alerts) → mitigate (roll back to the last good model, switch to fallba
     pitfalls: ["Monitoring only service health", "Alerting on every tiny drift (fatigue)", "Ignoring delayed labels (no performance monitoring)", "Retraining automatically without evaluation gates", "Treating all drift as model failure (or ignoring it)"],
     quiz: [
       Q("Fraudsters change their tactics, so the same features now mean different risk. This is?", ["Data drift", "*Concept drift", "Label noise", "Tokenization drift"], "The input–output relationship changed."),
-      Q("PSI of 0.35 on an important feature suggests?", ["No change", "*Significant drift worth investigating", "A perfect model", "Overfitting"], "Above 0.25 is the usual \"significant\" threshold."),
-      Q("The most common cause of sudden model degradation in practice?", ["Cosmic rays", "*Upstream data pipeline breakage", "Too much regularisation", "Tokenization changes"], "Nulls, unit changes, failed joins."),
-      Q("How should you choose a retraining cadence?", ["Always daily", "*Measure how quickly performance decays on later data", "Never retrain", "Whenever someone remembers"], "Decay curves show how stale is too stale."),
+      Q("PSI of 0.35 on an important feature suggests?", ["No change that is worth a look", "*Significant drift worth investigating", "A perfect model", "That the model is overfitting to it"], "Above 0.25 is the usual \"significant\" threshold."),
+      Q("The most common cause of sudden model degradation in practice?", ["Too much regularisation at training time", "*Upstream data pipeline breakage", "Too much regularisation", "A change in how the text is tokenised"], "Nulls, unit changes, failed joins."),
+      Q("How should you choose a retraining cadence?", ["Always retrain daily, since fresher data never hurts", "*Measure how quickly performance decays on later data", "Never retrain", "Retrain whenever a customer reports a wrong prediction"], "Decay curves show how stale is too stale."),
     ],
     sources: [
       S.paper("A Survey on Concept Drift Adaptation", "Gama et al. (ACM Computing Surveys 2014)", "https://dl.acm.org/doi/10.1145/2523813"),
@@ -321,10 +321,10 @@ Sculley et al. listed ML-specific debts: entanglement (changing one feature chan
     ],
     pitfalls: ["No data validation gate before training", "Reusing overwritten tables instead of snapshots", "Feature logic duplicated between training notebooks and serving code", "Models in production with no lineage to data and code", "Building a heavy platform before the team needs it"],
     quiz: [
-      Q("What does data validation in a pipeline do?", ["Trains the model", "*Checks data against schema and statistics and blocks bad data", "Deploys the model", "Labels data"], "It catches upstream breakage early."),
-      Q("A feature store's point-in-time joins prevent?", ["Slow serving", "*Leakage of future information into training features", "Model drift", "Overfitting"], "Each training row only sees values known at that time."),
-      Q("To reproduce a training run, you need?", ["Only the code", "*Data version, code, config, environment and seeds", "Only the model file", "Only metrics"], "Any missing piece can change the result."),
-      Q("Continuous training (CT) means?", ["Training never stops on one GPU", "*Automatically retraining models on schedules or triggers, with evaluation gates", "Training without data", "Manual retraining"], "Part of MLOps level 1+."),
+      Q("What does data validation in a pipeline do?", ["Trains the model again whenever new data has arrived in storage", "*Checks data against schema and statistics and blocks bad data", "Rolls the new model out to a small share of traffic first", "Labels data"], "It catches upstream breakage early."),
+      Q("A feature store's point-in-time joins prevent?", ["Slow serving when many features are needed at once", "*Leakage of future information into training features", "Model drift", "Overfitting to features that rarely change over time"], "Each training row only sees values known at that time."),
+      Q("To reproduce a training run, you need?", ["The code and the date on which it was run", "*Data version, code, config, environment and seeds", "The final model file and its reported metrics", "Only metrics"], "Any missing piece can change the result."),
+      Q("Continuous training (CT) means?", ["Training that never stops, on one GPU that is reserved for this single model", "*Automatically retraining models on schedules or triggers, with evaluation gates", "Training without data", "An engineer retraining the model by hand every time the metrics drop"], "Part of MLOps level 1+."),
     ],
     sources: [
       S.paper("Hidden Technical Debt in Machine Learning Systems", "Sculley et al., Google (NeurIPS 2015)", "https://papers.nips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html"),

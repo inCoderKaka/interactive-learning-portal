@@ -9,6 +9,7 @@ import { useStore } from "@/lib/store";
 import { useItems, useStopwatch, useTrackTime } from "@/lib/hooks";
 import { aiReady, gradeStage } from "@/lib/ai";
 import { areaOf, designById, topicById } from "@/content";
+import { GlossaryArea } from "@/components/Glossary";
 import { References } from "@/components/References";
 import { DesignVideos } from "@/components/VideoLibrary";
 import { useVideoData } from "@/lib/videos";
@@ -23,6 +24,7 @@ import { ConfidencePick, FeedbackView, NeedAI, RatingBar, Spinner } from "@/comp
 import { Button, Empty, Md, Pill, btnClass, cn, fmtClock, fmtMin } from "@/components/ui";
 import { Levels } from "@/components/learn/Levels";
 import { Opening } from "@/components/landscape/Opening";
+import { NextInChapter } from "@/components/practice";
 import type { Feedback } from "@/lib/types";
 
 const Loading = () => <div className="grid h-[420px] place-items-center text-sm text-faint animate-pulse-soft">Drawing the diagram…</div>;
@@ -101,7 +103,7 @@ export default function DesignPage() {
   const go = (n: number) => { save(); setStep(n); setErr(""); };
 
   return (
-    <div>
+    <GlossaryArea area={d.area}>
     <Opening tall={56} title={d.title} trail={from ? [{ href: "/practice", label: "Practice" }, { href: from, label: "Back to where you were" }] : [{ href: "/learn", label: "Journey" }, { href: `/learn#${d.area}`, label: a.name }, ...(topic ? [{ href: `/learn/${topic.id}`, label: topic.title }] : [])]}
       meta={<><Pill className="border-line text-mute">{d.tier === 1 ? "Must know" : d.tier === 2 ? "Expected" : "Stretch"}</Pill><Pill className="border-line text-mute">{fmtMin(d.est)}</Pill>{prog?.status === "done" && <Pill color="var(--color-ok)"><Check size={13} />Done</Pill>}</>}
       actions={<>{interviewById.get(d.id) && <Link href={mockHref(d, from)} className={btnClass("primary")}><Mic size={16} />{(progressAll[d.id]?.mocks ?? 0) > 0 ? "Mock interview, another path" : "Mock interview on this"}</Link>}{topic && <Link href={`/learn/${topic.id}`} className={btnClass()}><BookOpen size={16} />Read the lesson</Link>}</>} />
@@ -261,8 +263,9 @@ export default function DesignPage() {
 
       <RatingBar done={prog?.status === "done"} suggested={avg === null ? undefined : avg >= 90 ? 3 : avg >= 70 ? 2 : avg >= 45 ? 1 : 0}
         onRate={(r) => { save(); complete(item, r, { conf, time: (prog?.time ?? 0) + sec, ...(avg !== null ? { score: avg } : {}) }); }} />
+      <NextInChapter id={item.id} />
       <TrailNext current={item.id} />
     </div>
-    </div>
+    </GlossaryArea>
   );
 }

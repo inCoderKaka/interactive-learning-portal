@@ -10,6 +10,7 @@ import { funnel as stateFunnel } from "@/lib/career/apply/pace";
 import { reached, groupOf } from "@/lib/career/apply/states";
 import type { ProfileModel, Studied } from "./model";
 import type { UsageDay } from "./usage";
+import { hoursOn } from "@/lib/schedule";
 
 // ---- interviews ----
 export interface MockPoint { id: string; at: number; title: string; kind: string; decision?: Decision; level?: string; dims: Record<string, number>; predicted?: Decision; gap: number | null; fillers: number; talkShare: number; silence: number; firstClarify: number | null; hints: number }
@@ -110,10 +111,10 @@ export function persona(days: UsageDay[], activity: Record<string, { min: number
 
 // ---- wellbeing (U26, only when Sensitive insights is on; never shared, never sent to AI) ----
 export interface Wellbeing { lateShare: number; heavyDays: number; stall: number | null; moods: { day: string; mood: number }[] }
-export function wellbeing(days: UsageDay[], activity: Record<string, { min: number }>, plan: { hoursPerDay: number }): Wellbeing {
+export function wellbeing(days: UsageDay[], activity: Record<string, { min: number }>, plan: { hoursPerDay: number; weekendHours?: number }): Wellbeing {
   let late = 0, all = 0;
   for (const d of days) d.hours?.forEach((m, h) => { all += m; if (h >= 23 || h < 4) late += m; });
-  const heavyDays = Object.values(activity).filter((x) => x.min > plan.hoursPerDay * 60 * 1.6).length;
+  const heavyDays = Object.entries(activity).filter(([d, x]) => x.min > hoursOn(d, plan) * 60 * 1.6).length;
   const daysSorted = Object.keys(activity).filter((d) => activity[d].min >= 5).sort();
   const last = daysSorted.at(-1);
   const stall = last ? Math.floor((Date.now() - new Date(`${last}T12:00:00`).getTime()) / 86_400_000) : null;

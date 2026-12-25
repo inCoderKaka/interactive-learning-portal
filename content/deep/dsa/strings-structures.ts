@@ -203,7 +203,7 @@ Rabin–Karp, KMP and Z solve pattern matching; hashing plus binary search solve
 ? Distinct Echo Substrings check? :: hash(i, i+k) == hash(i+k, i+2k).
 `,
     pitfalls: ["Negative values after modular subtraction", "Single small modulus with many comparisons", "Forgetting to verify in adversarial settings"],
-    quiz: [Q("Longest Duplicate Substring is usually solved by…", ["DP O(n²)", "*binary search on length + rolling hash", "two pointers", "greedy"], "Duplicate of length L implies one of length L − 1: monotone.")],
+    quiz: [Q("Longest Duplicate Substring is usually solved by…", ["dynamic programming over all pairs in O(n²)", "*binary search on length + rolling hash", "two pointers that move towards each other", "greedy"], "Duplicate of length L implies one of length L − 1: monotone.")],
     sources: [S.paper("Efficient randomized pattern-matching algorithms (Karp & Rabin, 1987)", "IBM Journal of Research and Development", "https://doi.org/10.1147/rd.312.0249"), S.article("String hashing", "cp-algorithms", "https://cp-algorithms.com/string/string-hashing.html"), S.article("Rabin–Karp for string matching", "cp-algorithms", "https://cp-algorithms.com/string/rabin-karp.html")],
     problems: [187, 1044, 1062, 1316, 214, 2156, 28],
   },

@@ -82,8 +82,8 @@ Answer the question fully first; then bridge: "This connects to a caching layer 
     ],
     pitfalls: ["Going silent while thinking", "Saying \"I'm done\" without a dry run", "Defending a broken approach for ten minutes", "Bridging before answering the question"],
     quiz: [
-      Q("You've solved the problem with 20 minutes left. Best move?", ["Wait quietly", "*Offer follow-up directions and let the interviewer choose", "Ask to end early", "Start a new problem without asking"], "Extra time is a chance to show depth."),
-      Q("The interviewer challenges your correct answer. Best response?", ["Change your answer immediately", "Insist without explanation", "*Explain the invariant and trace the case they're worried about", "Ask for the solution"], "Evidence, not ego."),
+      Q("You've solved the problem with 20 minutes left. Best move?", ["Wait quietly until the interviewer says something", "*Offer follow-up directions and let the interviewer choose", "Ask to end early", "Start a new problem of your own without asking first"], "Extra time is a chance to show depth."),
+      Q("The interviewer challenges your correct answer. Best response?", ["Change your answer at once, since the interviewer must have spotted a bug", "Insist it is right and say you have solved this one before", "*Explain the invariant and trace the case they're worried about", "Ask for the solution"], "Evidence, not ego."),
     ],
     sources: [
       S.article("A guide to structured interviewing", "Google re:Work", "https://rework.withgoogle.com/intl/en/guides/a-guide-to-structured-interviewing-for-better-hiring-practices"),
@@ -159,8 +159,8 @@ Interviewers score you, not the team. Say "we" for the project and "I" for your 
     ],
     pitfalls: ["Numbers you can't derive or define", "\"Led\" or \"architected\" with no explanation of scope", "Saying \"we\" for everything", "Bluffing beyond what you built"],
     quiz: [
-      Q("An interviewer doubts a 99.9% cache hit rate on your resume. Best move?", ["Insist it was 99.9%", "*Explain why it held (bounded key space, warm-up) and what happens on cold keys or restarts", "Change the subject", "Say you don't remember"], "Volunteer the reason before being walked to it."),
-      Q("Which is a good \"narrowing\"?", ["*\"I designed the ingestion service; the team built the rest with me\"", "\"I did everything\"", "\"It was a team effort\"", "\"I can't talk about it\""], "Precise scope builds trust."),
+      Q("An interviewer doubts a 99.9% cache hit rate on your resume. Best move?", ["Insist it was 99.9%", "*Explain why it held", "Change the subject", "Say you don't remember"], "Explain why it held (bounded key space, warm-up) and what happens on cold keys or restarts. Volunteer the reason before being walked to it."),
+      Q("Which is a good \"narrowing\"?", ["*\"I designed the ingestion service; the team built the rest with me\"", "\"I did everything on that service, from the design to the final rollout\"", "\"It was a team effort\"", "\"I can't talk about it\""], "Precise scope builds trust."),
     ],
     sources: [
       S.article("How interviewers score you (re:Work structured interviewing)", "Google re:Work", "https://rework.withgoogle.com/intl/en/guides/a-guide-to-structured-interviewing-for-better-hiring-practices"),
@@ -241,7 +241,7 @@ Keep a log: date, problem type, your scores, the partner's verdict. When real in
     ],
     pitfalls: ["Mocks with an IDE and autocomplete", "Reading the debrief before scoring", "Writing ten actions and doing none", "Never comparing self-scores with real outcomes"],
     quiz: [
-      Q("When should you score your mock?", ["After the debrief", "*Before hearing any feedback", "A week later", "Never"], "Feedback changes what you remember."),
+      Q("When should you score your mock?", ["After the debrief, once you know the result", "*Before hearing any feedback", "A week later", "Never"], "Feedback changes what you remember."),
       Q("How many actions should you write after a mock?", ["Ten", "*One", "None", "One per dimension"], "One action you'll actually do."),
     ],
     sources: [

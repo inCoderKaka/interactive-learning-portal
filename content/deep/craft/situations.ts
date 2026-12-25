@@ -120,9 +120,9 @@ Thirty seconds of narrated thinking, one example, one check, a proposal. The int
     ],
     pitfalls: ["Long unannounced silences", "Refusing to write a brute force because it feels too easy", "Arguing with or ignoring hints", "Coding new features in the last five minutes instead of verifying", "Ending without stating complexity and next steps"],
     quiz: [
-      Q("The interviewer gives a very specific hint (\"what if you sorted the input first?\"). What does that most likely mean?", ["You were very close", "*You were heading in the wrong direction and they redirected you", "You have failed the round", "They want you to stop coding"], "Hints go from vague to specific; a specific one means you were far."),
-      Q("Five minutes remain and your optimal solution is half-written. Best move?", ["Keep typing as fast as possible", "*Stop, dry-run what you have, state complexity and describe the rest", "Start over with brute force", "Ask for extra time"], "A verified partial solution with a clear plan is better evidence."),
-      Q("\"Can we do better?\" usually means…", ["Your answer is wrong", "*They want to see if you can find a more efficient approach and name the bottleneck", "The round is over", "You should switch language"], "Treat it as an optimisation prompt."),
+      Q("The interviewer gives a very specific hint (\"what if you sorted the input first?\"). What does that most likely mean?", ["You were very close and they wanted to save you some typing", "*You were heading in the wrong direction and they redirected you", "You have failed the round and they are being kind about it", "They want you to stop coding"], "Hints go from vague to specific; a specific one means you were far."),
+      Q("Five minutes remain and your optimal solution is half-written. Best move?", ["Keep typing as fast as you can and hope that it compiles before the end", "*Stop, dry-run what you have, state complexity and describe the rest", "Start again with the brute force, so that something is finished", "Ask for extra time"], "A verified partial solution with a clear plan is better evidence."),
+      Q("\"Can we do better?\" usually means…", ["Your answer is wrong and they want you to find the bug without being told where it is", "*They want to see if you can find a more efficient approach and name the bottleneck", "The round is over", "You should rewrite the same solution in a faster programming language"], "Treat it as an optimisation prompt."),
     ],
     sources: [
       S.article("Coding interview techniques", "Tech Interview Handbook", "https://www.techinterviewhandbook.org/coding-interview-techniques/"),
@@ -250,8 +250,8 @@ Keep it about missing signal or specific behaviour, not about the interviewer's 
     pitfalls: ["Reading silence or typing as a negative verdict", "Arguing tool or language preferences", "Reversing a correct answer under pushback without checking", "Following a doubtful hint without testing it", "Complaining about personality instead of reporting facts", "Assuming shadows don't evaluate"],
     quiz: [
       Q("An interviewer keeps typing while you explain. Most likely?", ["They are bored", "*They are writing notes for their feedback", "They are messaging the recruiter to reject you", "They are using AI"], "Interviewers are trained to take thorough notes."),
-      Q("Hello Interview's advice when an interviewer disagrees with a correct answer?", ["Concede immediately", "*Don't battle; justify with reasoning, and be careful about reversing course", "Ask for a different interviewer", "Stop talking"], "Some challenges are deliberate tests."),
-      Q("Best way to report a genuinely bad round?", ["Post on social media", "Tell the next interviewer", "*A same-day factual email to the recruiter with one clear ask", "Say nothing"], "Recruiters can sometimes arrange a redo or ask that the round be reviewed."),
+      Q("Hello Interview's advice when an interviewer disagrees with a correct answer?", ["Concede immediately", "*Don't battle", "Ask for a different interviewer", "Stop talking"], "Don't battle; justify with reasoning, and be careful about reversing course. Some challenges are deliberate tests."),
+      Q("Best way to report a genuinely bad round?", ["A post on social media that names the company", "Telling the next interviewer about it at the start", "*A same-day factual email to the recruiter with one clear ask", "Say nothing"], "Recruiters can sometimes arrange a redo or ask that the round be reviewed."),
     ],
     sources: [
       S.article("Dealing with bad interviewers", "Stefan Mai, Hello Interview (2025)", "https://www.hellointerview.com/blog/dealing-with-bad-interviewers"),
@@ -363,8 +363,8 @@ The lowest-risk honest approach (an inference from the anecdotes): briefly say y
     ],
     pitfalls: ["Silently patching a broken approach", "Saying \"done\" without a dry run", "Defending a bug the interviewer points out", "Pressing on after misreading the problem", "Reciting a memorised solution with no path to it"],
     quiz: [
-      Q("What makes a pivot look like good judgement rather than indecision?", ["Doing it quickly without explanation", "*Naming the failing case and the reason, then the new approach and its cost", "Asking the interviewer which approach to use", "Pivoting several times"], "A justified, narrated pivot is positive evidence."),
-      Q("Which is the strongest habit before saying \"done\"?", ["Re-reading the problem statement", "*Dry-running a small example and checking edge cases", "Renaming variables", "Asking if it's correct"], "Self-testing is scored."),
+      Q("What makes a pivot look like good judgement rather than indecision?", ["Doing it quickly without explanation", "*Naming the failing case and the reason", "Asking the interviewer which approach to use", "Pivoting several times"], "Naming the failing case and the reason, then the new approach and its cost. A justified, narrated pivot is positive evidence."),
+      Q("Which is the strongest habit before saying \"done\"?", ["Re-reading the problem statement from the top once", "*Dry-running a small example and checking edge cases", "Renaming variables so that the code reads well", "Asking if it's correct"], "Self-testing is scored."),
       Q("On disclosing a seen question, the research found…", ["An official Google policy requiring disclosure", "*No consensus, only conflicting forum reports", "That disclosure always helps", "That disclosure is forbidden"], "Choose an honest approach and never recite."),
     ],
     sources: [
@@ -484,9 +484,9 @@ Be honest and transfer your reasoning. Suggested wording (not from a source): "I
     ],
     pitfalls: ["Not telling anyone promptly after an outage", "Faking a technical problem", "Ignoring proctoring rules or leaving innocent incidents unexplained", "Accepting an oversized take-home without discussing scope", "Learning a new language just for interviews", "Giving up on a hard question instead of solving a constrained version"],
     quiz: [
-      Q("Google's official guidance if your connection fails mid-interview includes…", ["Ending the interview immediately", "*Telling the interviewer, turning off the camera, and switching to a phone call as a last resort", "Waiting silently for it to return", "Emailing after a week"], "And a reschedule if the problem persists."),
+      Q("Google's official guidance if your connection fails mid-interview includes…", ["Ending the interview at once and applying again after the usual waiting period is over", "*Telling the interviewer, turning off the camera, and switching to a phone call as a last resort", "Waiting silently for the line to return, so that no interview time is spent on it", "Emailing after a week"], "And a reschedule if the problem persists."),
       Q("In interviewing.io's survey, what share of engineers said take-homes should take 4 hours or less?", ["About 20%", "About 50%", "*Over 80%", "100%"], "The most common answer was about 2 hours."),
-      Q("Your sibling walks in during a proctored online assessment. Best action?", ["Ignore it", "Close the test and restart", "*Continue, then write to the employer immediately explaining what happened and when", "Turn off the webcam"], "Flags go to a human who decides; an explanation helps."),
+      Q("Your sibling walks in during a proctored online assessment. Best action?", ["Ignore it", "Close the test and restart", "*Continue", "Turn off the webcam"], "Continue, then write to the employer immediately explaining what happened and when. Flags go to a human who decides; an explanation helps."),
     ],
     sources: [
       S.article("Candidate guide: guidelines for virtual interviews at Google (PDF)", "Google", "https://services.google.com/fh/files/misc/general_virtual_interviews_candidate_resource.pdf"),

@@ -140,8 +140,8 @@ What happens: every operation on a tensor with \`requires_grad=True\` creates a 
     pitfalls: ["Using view where permute is needed", "Silent broadcasting between (n, 1) and (n,)", "Forgetting zero_grad or calling backward twice without retain_graph", "In-place operations on tensors needed for the backward pass", "Converting to NumPy or Python numbers in the middle of a differentiable computation"],
     quiz: [
       Q("Shapes (8, 1, 5) and (3, 1) broadcast to?", ["Error", "(8, 3, 1)", "*(8, 3, 5)", "(3, 5)"], "Right-align: (8,1,5) and (1,3,1) → (8,3,5)."),
-      Q("Why might w.grad be None after loss.backward()?", ["The loss is a scalar", "*w is not a leaf with requires_grad=True (or was detached)", "The optimiser wasn't created", "The model is in eval mode"], "Gradients are stored only on leaves that require grad."),
-      Q("What does .detach() do?", ["Deletes the tensor", "Moves it to CPU", "*Returns a tensor that shares data but is cut from the autograd graph", "Freezes the model"], "A stop-gradient."),
+      Q("Why might w.grad be None after loss.backward()?", ["The loss is a single number, and gradients only exist for vectors", "*w is not a leaf with requires_grad=True (or was detached)", "The optimiser wasn't created", "The model is in eval mode, which turns off all gradients"], "Gradients are stored only on leaves that require grad."),
+      Q("What does .detach() do?", ["Deletes the tensor from the graph and frees the memory it was using", "Moves it to the CPU so that it can be turned into a NumPy array", "*Returns a tensor that shares data but is cut from the autograd graph", "Freezes the model"], "A stop-gradient."),
       Q("Which call reinterprets memory without moving data between axes?", ["permute", "transpose", "*view", "flip"], "view only changes the shape metadata."),
     ],
     sources: [
@@ -309,9 +309,9 @@ Load weights, replace the head, and either **freeze** the backbone (\`p.requires
     pitfalls: ["Validating in training mode or with gradients on", "Averaging validation loss per batch instead of per example", "Shuffling or augmenting the validation set", "Saving whole pickled models instead of state dicts", "Creating the optimiser before freezing or replacing layers"],
     quiz: [
       Q("The correct order inside a training step is?", ["step, backward, zero_grad, forward", "forward, step, backward", "*forward, loss, zero_grad, backward, step", "backward, forward, step"], "Clear old gradients before computing new ones, then update."),
-      Q("With gradient accumulation over 4 micro-batches, why divide the loss by 4?", ["To speed up training", "*So the summed gradients equal the gradient of the mean over the full effective batch", "To reduce memory", "It isn't needed"], "Otherwise the gradient is 4× too large."),
-      Q("What does a collate_fn usually do for text batches?", ["Tokenise the whole dataset", "*Pad sequences in the batch to the same length and build a mask", "Shuffle the data", "Compute the loss"], "Batching needs equal shapes."),
-      Q("What should a checkpoint for resuming training contain?", ["Only model weights", "*Model, optimiser and scheduler states plus the step or epoch", "The DataLoader", "The training data"], "Optimiser and scheduler state are needed to resume exactly."),
+      Q("With gradient accumulation over 4 micro-batches, why divide the loss by 4?", ["To speed up training, because smaller loss values need fewer steps in the backward pass", "*So the summed gradients equal the gradient of the mean over the full effective batch", "To reduce the memory that the gradients take up on the GPU during accumulation", "It isn't needed"], "Otherwise the gradient is 4× too large."),
+      Q("What does a collate_fn usually do for text batches?", ["Tokenise the whole dataset once, before the first epoch starts", "*Pad sequences in the batch to the same length and build a mask", "Shuffle the examples so that each batch looks different", "Compute the loss"], "Batching needs equal shapes."),
+      Q("What should a checkpoint for resuming training contain?", ["The model's weights only, since the rest can be computed again", "*Model, optimiser and scheduler states plus the step or epoch", "The DataLoader", "A copy of the training data in the order it was seen"], "Optimiser and scheduler state are needed to resume exactly."),
     ],
     sources: [
       S.article("Training a classifier (tutorial)", "PyTorch", "https://pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html"),
@@ -434,8 +434,8 @@ PyTorch runs eagerly: each operation is a separate kernel that reads inputs from
     pitfalls: ["Optimising maths when the data loader is the bottleneck", "fp16 without loss scaling", "Calling .item() or printing tensors every step", "Measuring speed without warmup (first iterations include compilation and allocation)", "Ignoring activation memory when choosing batch size"],
     quiz: [
       Q("An operation with arithmetic intensity 5 FLOPs/byte on an H100 is?", ["Compute-bound", "*Memory-bound", "Network-bound", "Unaffected by either"], "5 is far below the ~300 ridge point."),
-      Q("Why does fp16 training need loss scaling but bf16 doesn't?", ["bf16 is more precise", "*fp16's narrow exponent range underflows small gradients; bf16 has fp32's range", "fp16 can't do matmuls", "Loss scaling is for inference"], "Scaling lifts gradients into fp16's representable range."),
-      Q("What does torch.compile mainly speed up?", ["Data loading", "*Memory-bound sequences of small ops, by fusing kernels and reducing overhead", "Disk reads", "The optimiser's maths only"], "Fusion avoids repeated memory traffic."),
+      Q("Why does fp16 training need loss scaling but bf16 doesn't?", ["bf16 is the more precise of the two, so its gradients never need to be rounded at all", "*fp16's narrow exponent range underflows small gradients; bf16 has fp32's range", "fp16 can't be used for matrix multiplication without a scale", "Loss scaling is for inference"], "Scaling lifts gradients into fp16's representable range."),
+      Q("What does torch.compile mainly speed up?", ["Loading and decoding training data by using several CPU workers at once", "*Memory-bound sequences of small ops, by fusing kernels and reducing overhead", "Disk reads", "The maths inside the optimiser, which is most of the work"], "Fusion avoids repeated memory traffic."),
       Q("Which call causes a CPU–GPU synchronisation?", ["torch.matmul", "*loss.item()", "model.train()", "torch.relu"], "Getting a Python number forces the CPU to wait for the GPU."),
     ],
     sources: [

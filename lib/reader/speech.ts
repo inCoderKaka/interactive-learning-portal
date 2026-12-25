@@ -374,20 +374,26 @@ export function describeCode(code: string, hint = ""): { lang: Lang; intro: stri
 
 // ---------- tables ----------
 
-/** A table read row by row: "For Adam: idea, momentum plus RMSprop; when, the default." Large tables are cut short. */
-export function describeTable(headers: string[], rows: string[][], maxRows = 8): { intro: string; rows: string[]; outro: string } {
+/** A table read row by row: "For Adam: idea, momentum plus RMSprop; when, the default." Every row is read: a row left out sounds like a mistake. */
+export function describeTable(headers: string[], rows: string[][]): { intro: string; rows: string[] } {
   const h = headers.map((x) => speakable(x));
   const cols = Math.max(h.length, ...rows.map((r) => r.length));
   const named = h.filter(Boolean);
   const intro = `A table with ${rows.length} row${rows.length === 1 ? "" : "s"}${named.length ? `, comparing ${named.slice(1).length ? `${named.slice(1).join(", ")} across each ${named[0] || "row"}` : named[0]}` : ` and ${cols} columns`}.`;
-  const said = rows.slice(0, maxRows).map((r) => {
+  const said = rows.map((r) => {
     const cells = r.map((c) => speakable(c));
     const head = cells[0] || "";
     const rest = cells.slice(1).map((c, k) => (c ? (h[k + 1] ? `${h[k + 1]}: ${c}` : c) : "")).filter(Boolean);
     return rest.length ? `${head}. ${rest.join("; ")}.` : `${head}.`;
   });
-  const outro = rows.length > maxRows ? `And ${rows.length - maxRows} more rows, which you can read on the page.` : "";
-  return { intro, rows: said, outro };
+  return { intro, rows: said };
+}
+
+/** The AI's words for each row, in the table's order. A row it left out is read plainly instead of being skipped. */
+export function everyRow(plain: string[], ai: { row: number; say: string }[]): string[] {
+  const said = new Map<number, string[]>();
+  for (const r of ai) if (r.say.trim()) said.set(r.row, [...(said.get(r.row) ?? []), r.say.trim()]);
+  return plain.map((p, i) => said.get(i + 1)?.join(" ") ?? p);
 }
 
 /** Rough listening time in minutes for a word count at a given rate. */

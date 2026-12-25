@@ -57,6 +57,16 @@ export function Room({ session, settings, onEnd }: { session: InterviewSession; 
     if (d) { prevNotes.current = n; session.workspace(d); }
   });
 
+  // edits still waiting for the pause above are handed in before the round ends, so the last lines are never lost
+  const latest = useRef({ code, notes });
+  latest.current = { code, notes };
+  useEffect(() => session.onBeforeEnd(() => {
+    const c = digestText("code", prevCode.current, latest.current.code), n = digestText("notes", prevNotes.current, latest.current.notes);
+    if (c) { prevCode.current = latest.current.code; session.workspace(c); }
+    if (n) { prevNotes.current = latest.current.notes; session.workspace(n); }
+    board.current?.flush();
+  }), [session]);
+
   const turns = useMemo(() => (v?.log ?? []).flatMap(({ seq, e }) => (e.type === "turn.candidate" ? [{ seq, me: true, text: e.text, tag: "" }] : e.type === "turn.interviewer" ? [{ seq, me: false, text: e.text, tag: e.origin === "curveball" ? "curveball" : e.origin === "hint" ? "hint" : e.interrupted ? "cut off" : "" }] : [])), [v?.log]);
   // scroll the transcript itself, never the page
   useEffect(() => { const el = scroller.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" }); }, [turns.length, v?.interviewerPartial, v?.candidatePartial]);

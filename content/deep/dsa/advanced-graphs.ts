@@ -172,7 +172,7 @@ Every component simultaneously picks its lightest outgoing edge, all are added, 
       Q("1,000 points in the plane, edge weight = Manhattan distance. Best MST approach?", ["Kruskal on all pairs", "*Array-based Prim, O(n²)", "Dijkstra from point 0", "BFS"], "The graph is complete. Array Prim avoids generating and sorting a million edges."),
       Q("You square every edge weight (all weights positive). The MST…", ["may change", "*stays the same", "becomes a shortest-path tree", "doubles in weight"], "Squaring preserves order on positives, and MST algorithms only compare weights."),
       Q("Kruskal skips edge (u, v) because find(u) == find(v). Which property justifies the skip?", ["Cut property", "*Cycle property", "Triangle inequality", "Optimal substructure"], "The edge closes a cycle on which it is the heaviest edge so far examined."),
-      Q("Minimum effort path in a grid (minimise the maximum step) can be solved by…", ["Plain BFS", "*Adding edges in increasing order with DSU until start and end connect", "Floyd–Warshall only", "Topological sort"], "Minimax paths live in the MST, so Kruskal's order finds the bottleneck directly."),
+      Q("Minimum effort path in a grid (minimise the maximum step) can be solved by…", ["Plain BFS, because each step to a neighbouring cell counts as one move", "*Adding edges in increasing order with DSU until start and end connect", "Floyd–Warshall only, because the maximum has to be known for each pair", "Topological sort"], "Minimax paths live in the MST, so Kruskal's order finds the bottleneck directly."),
     ],
     template: `// Kruskal: O(E log E)
 struct DSU { vector<int> p, r; DSU(int n): p(n), r(n, 0) { iota(p.begin(), p.end(), 0); }
@@ -497,7 +497,7 @@ When every vertex has exactly one outgoing edge (a "functional graph": next poin
     ],
     quiz: [
       Q("After contracting every SCC of a directed graph, the result is…", ["A tree", "*A DAG", "Strongly connected", "Bipartite"], "A cycle between two components would merge them into one."),
-      Q("Kosaraju's second pass starts from…", ["The vertex discovered first", "*The vertex that finished last in pass 1", "Any vertex with in-degree 0", "The smallest-numbered vertex"], "The last finisher sits in a source component, a sink after reversal."),
+      Q("Kosaraju's second pass starts from…", ["The vertex that was discovered first in pass 1", "*The vertex that finished last in pass 1", "Any vertex with in-degree 0 in the reversed graph", "The smallest-numbered vertex"], "The last finisher sits in a source component, a sink after reversal."),
       Q("A condensation has 3 source components and 5 sink components. Minimum edges to make the graph strongly connected?", ["3", "*5", "8", "2"], "max(sources, sinks) = 5."),
       Q("A 2-SAT instance is unsatisfiable exactly when…", ["The implication graph has a cycle", "*Some x and ¬x are in the same SCC", "Some SCC has size > 2", "There are more clauses than variables"], "Then x implies ¬x and ¬x implies x."),
     ],
@@ -651,9 +651,9 @@ Model it as a graph: vertices are all (n − 1)-digit strings, and each n-digit 
     ],
     quiz: [
       Q("An undirected connected graph has exactly four odd-degree vertices. Does an Eulerian path exist?", ["Yes, starting at any odd vertex", "*No", "Only a circuit exists", "Yes, if the graph is bipartite"], "An Euler path allows 0 or 2 odd-degree vertices."),
-      Q("In Hierholzer's algorithm, a vertex is appended to the answer when…", ["it is first visited", "*it has no unused outgoing edges", "it has even degree", "the stack is empty"], "Post-order appending, then reverse."),
+      Q("In Hierholzer's algorithm, a vertex is appended to the answer when…", ["it is visited for the first time", "*it has no unused outgoing edges", "it has an even number of edges left", "the stack is empty"], "Post-order appending, then reverse."),
       Q("Cracking the Safe with n = 3, k = 2 is an Euler circuit on a graph whose vertices are…", ["all 3-digit codes", "*all 2-digit strings", "digits 0 and 1", "all substrings"], "Vertices are (n−1)-digit strings and each n-digit code is an edge."),
-      Q("Directed graph: vertex X has out − in = 1, Y has in − out = 1, all others balanced, edges connected. The Eulerian path…", ["starts at Y", "*starts at X and ends at Y", "is a circuit", "may not exist"], "The surplus out-edge must be the first edge used."),
+      Q("Directed graph: vertex X has out − in = 1, Y has in − out = 1, all others balanced, edges connected. The Eulerian path…", ["starts at Y and ends at X", "*starts at X and ends at Y", "is a circuit through X and Y", "may not exist"], "The surplus out-edge must be the first edge used."),
     ],
     template: `// Reconstruct Itinerary (LC 332): Hierholzer, lexicographically smallest
 vector<string> findItinerary(vector<vector<string>>& tickets) {
@@ -812,7 +812,7 @@ So the bar is: know the theorem, the residual graph idea, the matching reduction
     quiz: [
       Q("The maximum s–t flow equals…", ["the sum of all capacities", "*the minimum capacity of an s–t cut", "the longest s–t path", "the number of edges out of s"], "Max-flow min-cut theorem."),
       Q("Edmonds–Karp chooses augmenting paths…", ["by DFS", "*by BFS (fewest edges)", "with the largest bottleneck", "at random"], "Shortest paths bound the number of augmentations by O(VE)."),
-      Q("Assign 10 workers to 10 bikes minimising total distance. A good interview approach is…", ["Kruskal", "*Bitmask DP over assigned bikes", "Topological sort", "Union-find"], "n = 10 → 2¹⁰ masks; or name the Hungarian algorithm."),
+      Q("Assign 10 workers to 10 bikes minimising total distance. A good interview approach is…", ["Kruskal on the graph of workers and bikes", "*Bitmask DP over assigned bikes", "Sorting pairs by distance, greedily", "Union-find"], "n = 10 → 2¹⁰ masks; or name the Hungarian algorithm."),
       Q("In a bipartite graph the maximum matching has size 7. The minimum vertex cover has size…", ["14", "3.5", "*7", "Unknown"], "König's theorem."),
     ],
     template: `// Kuhn's algorithm: maximum bipartite matching, O(V * E)

@@ -4,6 +4,7 @@ import type { SessionConfig } from "./interview/core/types";
 import type { ImportConfig } from "./notes/import/pipeline";
 import type { CareerPrefs } from "./career/config";
 import type { ProfilePrefs } from "./profile/config";
+import type { TrailLog } from "./trail";
 export type Area = "dsa" | "hld" | "lld" | "craft" | "ai";
 export type Tier = 1 | 2 | 3;
 
@@ -199,7 +200,8 @@ export interface DayLog {
 export interface Settings {
   name: string;
   weeks: number;
-  hoursPerDay: number;
+  hoursPerDay: number; // on weekdays, and on weekends too unless weekendHours is set
+  weekendHours?: number; // Saturday and Sunday
   startDate: string;
   daysPerWeek: number;
   lang: "cpp" | "java" | "python" | "javascript";
@@ -214,6 +216,7 @@ export interface Settings {
   blind: boolean; // hide topic tags while practising
   visuals?: VisualPrefs; // which visuals, animations and interactions to show
   glossary?: boolean; // hover definitions on technical words (default on)
+  trail?: TrailLog; // the last planned day and what was left over from it (lib/trail.ts)
   areas: Record<Area, boolean>;
   companies?: string[]; // company focus (req4): undefined = every company; see lib/focus.ts
   play?: PlayPrefs; // play tab filters (req4)
@@ -280,6 +283,8 @@ export interface Feedback {
   improvements: string[];
   rubric?: Record<string, number>; // 1-4 each
   followUp?: string;
+  level?: "brute" | "better" | "optimal"; // how good a correct approach is; the verdict is only about correctness
+  nextStep?: string; // what to try next when a faster way exists
 }
 export interface Attempt {
   id: string;

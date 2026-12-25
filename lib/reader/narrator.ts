@@ -6,7 +6,7 @@
 import { create } from "zustand";
 import { type Block, clearHighlights, collectBlocks, highlight, lineRange, rangeOf, tableData, textMap, wordCount } from "./dom";
 import { adapterFor, sleep, type Focus, type ReadCtx, type ReadStep } from "./registry";
-import { align, describeCode, describeTable, guessLang, pick, speakable, splitSentences, texToSpeech, toSource, wordAt } from "./speech";
+import { align, describeCode, describeTable, everyRow, guessLang, pick, speakable, splitSentences, texToSpeech, toSource, wordAt } from "./speech";
 import { explainAvailable, explainCode, explainMath, explainTable } from "./explain";
 import { cancelAll, prefetch, speak, type Speaking, type VoicePrefs } from "./voice";
 import { useStore } from "../store";
@@ -174,19 +174,11 @@ async function stepsFor(b: Block, idx: number): Promise<ReadStep[]> {
     }
     case "table": {
       const { headers, rows, rowEls } = tableData(el);
-      const ai = prefs().explain && explainAvailable() ? await thinking(explainTable(headers, rows, contextFor(el))) : null;
-      if (ai) {
-        return [
-          { say: `${pick(LEAD.table, idx)} ${ai.intro}`, spoken: true, focus: () => el },
-          ...ai.rows.map((r) => ({ say: r.say, spoken: true, focus: () => rowEls[r.row - 1] ?? el, pause: 120 })),
-          ...(ai.outro ? [{ say: ai.outro, spoken: true, focus: () => el, pause: 300 }] : []),
-        ];
-      }
-      const d = describeTable(headers, rows);
+      const ai = prefs().explain && explainAvailable() ? await thinking(explainTable(headers, rows, contextFor(el))) : null, d = describeTable(headers, rows);
       return [
-        { say: `${pick(LEAD.table, idx)} ${d.intro}`, spoken: true, focus: () => el },
-        ...d.rows.map((say, k) => ({ say, spoken: true, focus: () => rowEls[k] ?? el, pause: 120 })),
-        ...(d.outro ? [{ say: d.outro, spoken: true, focus: () => el, pause: 300 }] : []),
+        { say: `${pick(LEAD.table, idx)} ${ai?.intro ?? d.intro}`, spoken: true, focus: () => el },
+        ...everyRow(d.rows, ai?.rows ?? []).map((say, k) => ({ say, spoken: true, focus: () => rowEls[k] ?? el, pause: 120 })),
+        ...(ai?.outro ? [{ say: ai.outro, spoken: true, focus: () => el, pause: 300 }] : []),
       ];
     }
     case "custom": {

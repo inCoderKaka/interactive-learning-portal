@@ -113,8 +113,8 @@ In June 2025 a GS campus-recruiting email said: "Goldman Sachs prohibits the use
     pitfalls: ["Reading \"Vice President\" as an executive role and over- or under-asking", "Relying on library collections when the interviewer wants a hand-built structure", "A vague resume deep dive: not knowing how your own project is tested and released", "Using any outside help, including search, during the test or interviews", "Stopping other processes while waiting on a slow decision"],
     quiz: [
       Q("In the prep-guide mapping, which GS title matches a Google L5 engineer?", ["Analyst", "Associate", "*Vice President", "Partner"], "VP is roughly 6+ years and often a tech lead; Associate is the mid-level match."),
-      Q("Which round is distinctive in GS loops?", ["A puzzle round", "*An SDLC and resume deep dive on testing, releases and incidents", "A finance exam", "A take-home project"], "Regulated firms want engineers who ship safely and can explain their controls."),
-      Q("What did GS tell campus applicants about AI in 2025?", ["AI is encouraged", "Only ChatGPT is allowed", "*No external sources, including ChatGPT or Google search", "Nothing"], "A spokesperson said GS wants to hear applicants \"in their own voice\"."),
+      Q("Which round is distinctive in GS loops?", ["A puzzle round with probability and card games", "*An SDLC and resume deep dive on testing, releases and incidents", "A finance exam", "A take-home project reviewed by two senior engineers"], "Regulated firms want engineers who ship safely and can explain their controls."),
+      Q("What did GS tell campus applicants about AI in 2025?", ["AI is encouraged, as long as you say which tool you used", "Only ChatGPT is allowed, and only for the coding part", "*No external sources, including ChatGPT or Google search", "Nothing"], "A spokesperson said GS wants to hear applicants \"in their own voice\"."),
     ],
     sources: [
       S.article("Goldman Sachs technical interview process 2026", "TechScreen", "https://techscreen.app/articles/goldman-sachs-technical-interview-process-2026"),
@@ -230,9 +230,9 @@ Each superday interviewer files **independent feedback** (TechScreen). Nothing p
     ],
     pitfalls: ["Designing for scale only and ignoring correctness, idempotency and audit", "No concrete stories about testing, releases and incidents", "Freezing when asked to drop the library class or add thread safety", "Assuming a strong round makes up for a weak one"],
     quiz: [
-      Q("A client retries a transfer after a timeout. What prevents a double payment?", ["A faster network", "*An idempotency key that the server stores with the result", "Retrying more slowly", "Caching the balance"], "The server returns the stored result for a repeated key instead of paying again."),
-      Q("Which design property do bank interviewers stress more than big tech does?", ["Global scale", "*Auditability: an append-only record of every change", "UI polish", "Microservice count"], "Regulators must be able to replay who changed what and when."),
-      Q("At GS, how does one strong superday round affect a weak one?", ["It cancels it out", "*Little: each interviewer files independent feedback", "The best round decides", "Only the last round counts"], "Treat every round as deciding on its own."),
+      Q("A client retries a transfer after a timeout. What prevents a double payment?", ["A faster network, so that timeouts almost never happen at all", "*An idempotency key that the server stores with the result", "Retrying more slowly, with a longer wait between the attempts", "Caching the balance"], "The server returns the stored result for a repeated key instead of paying again."),
+      Q("Which design property do bank interviewers stress more than big tech does?", ["Global scale", "*Auditability", "UI polish", "Microservice count"], "Auditability: an append-only record of every change. Regulators must be able to replay who changed what and when."),
+      Q("At GS, how does one strong superday round affect a weak one?", ["It cancels it out", "*Little", "The best round decides", "Only the last round counts"], "Little: each interviewer files independent feedback. Treat every round as deciding on its own."),
     ],
     sources: [
       S.article("Goldman Sachs technical interview process 2026", "TechScreen", "https://techscreen.app/articles/goldman-sachs-technical-interview-process-2026"),
@@ -336,7 +336,7 @@ Drawn from the reports (inference where noted):
     pitfalls: ["Saying \"stability and pay\" as the reason for joining a bank", "No integrity or controls story in your bank", "Trusting a thin levels.fyi sample for GS India pay", "Comparing a bonus-based offer with a stock-based offer on year one only"],
     quiz: [
       Q("Which of these is a GS core value?", ["Move fast", "Customer obsession", "*Integrity", "Be bold"], "GS's four core values are Partnership, Client Service, Integrity and Excellence."),
-      Q("GS offers below VP are mostly…", ["Stock", "*Base salary plus a discretionary bonus", "Commission", "Equal parts stock and cash"], "Little stock below VP, per the prep guide."),
+      Q("GS offers below VP are mostly…", ["Stock that vests over four years", "*Base salary plus a discretionary bonus", "Commission", "Equal parts of stock, base and bonus"], "Little stock below VP, per the prep guide."),
     ],
     sources: [
       S.article("Who we are (core values)", "Goldman Sachs", "https://www.goldmansachs.com/who-we-are/index.html"),
@@ -552,7 +552,7 @@ As at GS, bank pay is mostly fixed plus a discretionary bonus (prep guides). The
     ],
     pitfalls: ["Learning Java \"by use\" without internals", "Using built-in collections after being told not to", "Fitting preprocessing on the full dataset in an ML test (leakage)", "No story for \"Do the Right Thing\""],
     quiz: [
-      Q("What happens to a HashMap bucket with many collisions in Java 8+?", ["It throws an error", "*It turns from a list into a balanced tree", "It is discarded", "The map stops resizing"], "Treeification bounds worst-case lookup at O(log n)."),
+      Q("What happens to a HashMap bucket with many collisions in Java 8+?", ["It throws an error once eight keys have collided", "*It turns from a list into a balanced tree", "It is emptied, and its keys go to the next bucket", "The map stops resizing"], "Treeification bounds worst-case lookup at O(log n)."),
       Q("Which is one of Morgan Stanley's core values?", ["Bias for action", "*Do the Right Thing", "Move fast", "Think big"], "MS lists five values, starting with Do the Right Thing."),
     ],
     sources: [
@@ -753,7 +753,7 @@ The careers page lists GenAI-focused roles (for example GenAI Business Strategy)
     ],
     pitfalls: ["Correct answer, no visible reasoning", "Context before the problem in behavioural answers", "Skipping risks and next steps", "Ignoring backpressure in concurrency designs"],
     quiz: [
-      Q("According to its guide, what does D. E. Shaw mainly evaluate?", ["Fluency in C++", "A specific maths technique", "*How you process new information and approach problems", "Speed of typing code"], "Its guide says it wants process, not just a \"correct\" answer."),
+      Q("According to its guide, what does D. E. Shaw mainly evaluate?", ["Fluency in modern C++ and its standard library", "How well you know one specific maths technique", "*How you process new information and approach problems", "Speed of typing code"], "Its guide says it wants process, not just a \"correct\" answer."),
       Q("Which step does DES say separates a great answer from a good one?", ["Writing code early", "*Giving next steps and risks", "Using a famous algorithm", "Answering quickly"], "Ending with next steps and risks shows judgement."),
     ],
     sources: [

@@ -116,10 +116,10 @@ Modern systems generalise MF: the user vector becomes the output of a neural net
     ],
     pitfalls: ["Treating missing interactions as dislikes with full weight", "Forgetting bias terms", "Ignoring cold start for new items and users", "Evaluating with random splits instead of time-based ones", "Scoring all items per request instead of using ANN retrieval"],
     quiz: [
-      Q("In matrix factorisation, the predicted rating for user u and item i is mainly?", ["The item's average rating", "*The dot product of the user's and item's latent vectors (plus biases)", "The number of shared neighbours", "A decision tree's output"], "r̂ = pᵤᵀqᵢ + biases."),
-      Q("Why is ALS easy to parallelise?", ["It uses no matrices", "*With one side fixed, each user's (or item's) vector is an independent least-squares problem", "It needs no data", "It runs one example at a time"], "Each row solves on its own."),
-      Q("In implicit feedback, an empty cell usually means?", ["The user dislikes the item", "*The user hasn't interacted with it, possibly never saw it", "A data error", "A rating of 3"], "That's why confidence weighting or sampling is needed."),
-      Q("Which method handles brand-new items best?", ["Pure collaborative filtering", "*Content-based or hybrid models using item features", "User-based neighbourhoods", "Item-based CF"], "CF needs interactions that new items don't have."),
+      Q("In matrix factorisation, the predicted rating for user u and item i is mainly?", ["The item's average rating, adjusted for how many ratings it has", "*The dot product of the user's and item's latent vectors (plus biases)", "The number of neighbours that both of them share", "A decision tree's output"], "r̂ = pᵤᵀqᵢ + biases."),
+      Q("Why is ALS easy to parallelise?", ["It uses no matrices, so nothing has to be shared between the machines", "*One side stays fixed, so every vector is solved separately", "It needs no data", "It runs on one example at a time, which any of the machines can do"], "With one side fixed, each user's (or item's) vector is an independent least-squares problem. Each row solves on its own."),
+      Q("In implicit feedback, an empty cell usually means?", ["The user saw the item and disliked it, so it is a negative", "*The user hasn't interacted with it, possibly never saw it", "There was an error when the data was collected", "A rating of 3"], "That's why confidence weighting or sampling is needed."),
+      Q("Which method handles brand-new items best?", ["Pure collaborative filtering with more latent factors", "*Content-based or hybrid models using item features", "User-based neighbourhoods with a larger k", "Item-based CF"], "CF needs interactions that new items don't have."),
     ],
     sources: [
       S.paper("Matrix Factorization Techniques for Recommender Systems", "Koren, Bell, Volinsky (IEEE Computer 2009)", "https://datajobs.com/data-science-repo/Recommender-Systems-%5BNetflix%5D.pdf"),
@@ -233,10 +233,10 @@ Evaluate retrieval with **recall@K** of later engagements (ranking-metrics page)
     ],
     pitfalls: ["Skipping the funnel and proposing one heavy model over all items", "Putting user–item cross features into retrieval towers", "In-batch negatives without sampling-bias correction", "Evaluating retrieval with precision or NDCG instead of recall@K", "Only one candidate source (no freshness or exploration)"],
     quiz: [
-      Q("Why can item embeddings be precomputed in a two-tower model?", ["Items never change", "*The item tower doesn't depend on the user, so its output is fixed per item", "They are random", "The ranking model computes them"], "Independence of the towers enables offline computation and ANN search."),
-      Q("What does logQ correction fix?", ["Overfitting", "*Popular items being over-sampled as in-batch negatives", "Slow training", "Cold start"], "Subtract log sampling probability from each logit."),
-      Q("Retrieval drops a great item. Can the ranker recover it?", ["Yes, always", "*No: the ranker only sees retrieved candidates", "Only with re-ranking", "Only for new items"], "That's why retrieval is judged by recall."),
-      Q("Which is a typical candidate source besides the two-tower model?", ["The re-ranker", "*An item-to-item co-engagement graph", "The loss function", "The A/B test"], "Several retrievers are merged with quotas."),
+      Q("Why can item embeddings be precomputed in a two-tower model?", ["Items never change once they are added, while users change with each click they make", "*The item tower doesn't depend on the user, so its output is fixed per item", "They are random", "The ranking model computes them later, once the candidates are known"], "Independence of the towers enables offline computation and ANN search."),
+      Q("What does logQ correction fix?", ["Overfitting to users who have rated a great many items", "*Popular items being over-sampled as in-batch negatives", "Slow training", "The cold start of items without any clicks"], "Subtract log sampling probability from each logit."),
+      Q("Retrieval drops a great item. Can the ranker recover it?", ["Yes, always", "*No", "Only with re-ranking", "Only for new items"], "No: the ranker only sees retrieved candidates. That's why retrieval is judged by recall."),
+      Q("Which is a typical candidate source besides the two-tower model?", ["The re-ranker's list from the previous page", "*An item-to-item co-engagement graph", "The loss function", "The A/B test"], "Several retrievers are merged with quotas."),
     ],
     sources: [
       S.paper("Deep Neural Networks for YouTube Recommendations", "Covington, Adams, Sargin, Google (RecSys 2016)", "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/"),
@@ -352,10 +352,10 @@ Items shown higher get clicked more regardless of quality. If position isn't mod
     ],
     pitfalls: ["Single-objective ranking on clicks", "Using position as a quality feature at serving", "Uncalibrated scores fed into a value model or auction", "Value-model weights set once and never validated online", "Ignoring feature-fetch latency in the serving budget"],
     quiz: [
-      Q("What does a DCN cross layer add over a plain MLP?", ["Dropout", "*Explicit, efficient feature interactions of bounded degree", "A larger embedding table", "Position bias"], "Each cross layer multiplies by the original input x₀."),
-      Q("MMoE is used to?", ["Speed up retrieval", "*Let multiple tasks share expert networks selectively through per-task gates", "Remove position bias", "Compress embeddings"], "Gates reduce negative transfer between conflicting tasks."),
-      Q("Why must ads ranking predictions be calibrated?", ["To improve AUC", "*Ranking and pricing use bid × pCTR, so probabilities must be real", "To reduce latency", "To remove duplicates"], "Mis-calibration distorts auctions."),
-      Q("How is position bias usually handled?", ["Ignored", "*Position as a training feature or shallow tower, set to a fixed value at serving", "Removing top positions from training data", "Randomising all feeds"], "The model learns the bias separately from item quality."),
+      Q("What does a DCN cross layer add over a plain MLP?", ["Dropout between the layers, so that it overfits less", "*Explicit, efficient feature interactions of bounded degree", "A larger embedding table for the rare categories", "Position bias"], "Each cross layer multiplies by the original input x₀."),
+      Q("MMoE is used to?", ["Speed up retrieval by splitting the item index into several smaller parts that run in parallel", "*Let multiple tasks share expert networks selectively through per-task gates", "Remove position bias by giving each position its own expert network", "Compress embeddings"], "Gates reduce negative transfer between conflicting tasks."),
+      Q("Why must ads ranking predictions be calibrated?", ["To improve the AUC, which depends on how large the predicted values are", "*Ranking and pricing use bid × pCTR, so probabilities must be real", "To reduce latency", "To remove duplicate ads from the same advertiser before the auction"], "Mis-calibration distorts auctions."),
+      Q("How is position bias usually handled?", ["The top positions are removed from the training data, so all the clicks count the same", "*Position as a training feature or shallow tower, set to a fixed value at serving", "Removing top positions from training data", "All feeds are shown in a random order to every user, all of the time"], "The model learns the bias separately from item quality."),
     ],
     sources: [
       S.paper("Wide & Deep Learning for Recommender Systems", "Cheng et al., Google (2016)", "https://arxiv.org/abs/1606.07792"),
@@ -481,10 +481,10 @@ Optimising immediate clicks can hurt retention ("clickbait spiral"). Approaches:
     ],
     pitfalls: ["No plan for new users and new items", "Exploration without a budget or without measuring its cost", "Ignoring feedback loops when retraining on the model's own logs", "Diversity rules that ignore strong personal preferences", "Optimising short-term clicks while retention falls"],
     quiz: [
-      Q("Which helps a brand-new item get recommended?", ["Pure collaborative filtering", "*A content-based item vector plus a fresh-content candidate source", "Larger batch size", "Position bias"], "Content features exist before any interactions."),
-      Q("Thompson sampling ranks items by?", ["Their mean CTR", "*A random sample from each item's posterior over CTR", "Their age", "Their number of impressions"], "Uncertain items occasionally sample high, giving exploration."),
-      Q("What does MMR balance?", ["Latency and cost", "*Relevance score and similarity to items already selected", "Clicks and impressions", "Training and serving"], "It penalises picking items similar to ones already in the list."),
-      Q("A recommender trained only on its own past recommendations risks?", ["Underfitting", "*A feedback loop that narrows and amplifies its existing choices", "Faster training", "Better calibration"], "Exploration and propensity weighting break the loop."),
+      Q("Which helps a brand-new item get recommended?", ["Pure collaborative filtering with a longer training history", "*A content-based item vector plus a fresh-content candidate source", "A larger batch size, so that it is seen sooner in training", "Position bias"], "Content features exist before any interactions."),
+      Q("Thompson sampling ranks items by?", ["Their mean CTR, plus a fixed bonus for new items", "*A random sample from each item's posterior over CTR", "Their age", "Their number of impressions"], "Uncertain items occasionally sample high, giving exploration."),
+      Q("What does MMR balance?", ["The latency of the ranker and the cost of running it", "*Relevance score and similarity to items already selected", "The number of clicks and the number of impressions", "Training and serving"], "It penalises picking items similar to ones already in the list."),
+      Q("A recommender trained only on its own past recommendations risks?", ["Underfitting, because its own data is too simple to learn from", "*A feedback loop that narrows and amplifies its existing choices", "Faster training", "Probabilities that are far too well calibrated to be of use"], "Exploration and propensity weighting break the loop."),
     ],
     sources: [
       S.paper("Top-K Off-Policy Correction for a REINFORCE Recommender System", "Chen et al., Google (WSDM 2019)", "https://arxiv.org/abs/1812.02353"),

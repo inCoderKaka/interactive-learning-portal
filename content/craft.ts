@@ -7,7 +7,7 @@ export const craftTopics: Topic[] = [
     lesson: "How tech hiring works, explained from zero.",
     pitfalls: ["Comparing titles instead of levels", "Treating one rejection as a verdict on your skill", "Doing good work silently, so nothing is written down"],
     quiz: [
-      Q("Who decides at Google after the loop?", ["The friendliest interviewer", "The recruiter", "*A hiring committee that reads the written packet", "The candidate's referrer"], "Committee members did not interview you."),
+      Q("Who decides at Google after the loop?", ["The interviewer who saw the candidate last, together with the recruiter", "The recruiter, after a call with all of the interviewers of the loop", "*A hiring committee that reads the written packet", "The candidate's referrer"], "Committee members did not interview you."),
       Q("Meta E5 maps most closely to…", ["Google L4", "*Google L5", "Amazon SDE II", "Microsoft 61"], "E5 is Meta's senior rung, like Google L5 and Amazon SDE III."),
       Q("A solid candidate (about 3 of 4 on average) failed single rounds up to what share of the time in interviewing.io's data?", ["Never", "2%", "*About 22%", "60%"], "Single rounds are noisy; judge the loop and apply widely."),
     ],
@@ -17,8 +17,8 @@ export const craftTopics: Topic[] = [
     lesson: "Getting interviews and planning the search.",
     pitfalls: ["Relying only on online applications", "Naming an expected CTC before the level is set", "Interviewing at your dream company first"],
     quiz: [
-      Q("In Ashby's data, referred applicants were interviewed about how often compared with inbound applicants?", ["The same", "Twice as often", "*About 13 times as often (40% vs 3%)", "Less often"], "Referrals are about 1% of applications but convert far better."),
-      Q("Which processes should start first in a parallel search?", ["The fastest startup", "*The slowest processes and lower-priority warm-ups", "Only the dream company", "Whichever replies first"], "So that offers land close together."),
+      Q("In Ashby's data, referred applicants were interviewed about how often compared with inbound applicants?", ["The same", "About twice as often (6% vs 3%)", "*About 13 times as often (40% vs 3%)", "Less often"], "Referrals are about 1% of applications but convert far better."),
+      Q("Which processes should start first in a parallel search?", ["The fastest start-ups, because their offers put pressure on all the others", "*The slowest processes and lower-priority warm-ups", "Only the dream company, so that all your energy goes into one process", "Whichever replies first"], "So that offers land close together."),
     ],
   }),
   T("craft", "coding-round", "Facing each round", 1, 30, "How to run every round type: online assessments, coding out loud, system design, object-oriented and machine-coding rounds, ML rounds, AI-tool rules and onsite logistics.", {
@@ -47,8 +47,8 @@ export const craftTopics: Topic[] = [
 **Code quality tells:** meaningful names, no magic numbers, early returns, small helpers, const-correctness, no dead code.`,
     pitfalls: ["Coding before agreement on the approach", "Silent thinking for minutes", "Declaring done without a dry run", "Arguing with hints"],
     quiz: [
-      Q("You see the optimal solution immediately. What do you still do first?", ["Start coding", "*State brute force briefly, then the optimal idea with complexity, and get agreement", "Ask for a harder problem", "Write tests"], "It demonstrates structured reasoning and avoids solving the wrong problem."),
-      Q("Best response when completely stuck?", ["Stay silent and think", "*Work a concrete example aloud and look for structure", "Guess a pattern", "Ask for the answer"], "The interviewer can only credit reasoning they hear."),
+      Q("You see the optimal solution immediately. What do you still do first?", ["Start coding", "*State brute force briefly", "Ask for a harder problem", "Write tests"], "State brute force briefly, then the optimal idea with complexity, and get agreement. It demonstrates structured reasoning and avoids solving the wrong problem."),
+      Q("Best response when completely stuck?", ["Stay silent and think until the whole solution is clear in your head", "*Work a concrete example aloud and look for structure", "Name the pattern that seems most likely and start to write the code", "Ask for the answer"], "The interviewer can only credit reasoning they hear."),
     ],
   }),
   T("craft", "behavioral", "Behavioural interviews", 1, 30, "STAR answers, a story bank that covers every prompt, how each company's values shape the questions, and what senior answers sound like.", {
@@ -76,7 +76,7 @@ export const craftTopics: Topic[] = [
     pitfalls: ["Rambling context, tiny action section", "Hypothetical answers to 'tell me about a time' questions", "Blaming others", "No measurable result"],
     quiz: [
       Q("Which part of a STAR answer deserves the most time?", ["Situation", "Task", "*Action", "Result"], "Actions reveal your judgement; context is only setup."),
-      Q("'Tell me about a time you disagreed with your manager.' Strong answers show…", ["That you were right", "*Data-driven disagreement, openness to their view, and commitment after the decision", "That you escalated", "That you avoided conflict"], "Disagree-and-commit with the relationship intact."),
+      Q("'Tell me about a time you disagreed with your manager.' Strong answers show…", ["That you were right in the end, and that your manager later admitted it in front of the team", "*Data-driven disagreement, openness to their view, and commitment after the decision", "That you escalated the matter quickly to the next level, so that the project wasn't delayed", "That you avoided conflict"], "Disagree-and-commit with the relationship intact."),
     ],
   }),
   T("craft", "craft-situations", "Situations and how to handle them", 1, 30, "What to do when you go blank, meet a difficult interviewer, make a mistake, lose your connection, face an awkward question, think in a second language, feel nervous, or reach the last five minutes.", {
@@ -84,8 +84,8 @@ export const craftTopics: Topic[] = [
     lesson: "Situations in interviews and how to handle them.",
     pitfalls: ["Long silences", "Arguing with the interviewer", "Not telling anyone after an outage", "Humblebrag weaknesses"],
     quiz: [
-      Q("Your internet drops mid-round. Google's official guidance includes…", ["Ending the interview", "*Telling the interviewer, turning the camera off and switching to a phone call as a last resort", "Waiting silently", "Emailing a week later"], "And a reschedule if problems persist."),
-      Q("Which 'biggest weakness' answer does the research favour?", ["I'm a perfectionist", "I work too hard", "*A real, non-core weakness with a concrete fix and evidence of improvement", "I have no weaknesses"], "Raters preferred honest weaknesses to humblebrags."),
+      Q("Your internet drops mid-round. Google's official guidance includes…", ["Ending the interview at once and asking the recruiter for a new date with a different interviewer", "*Telling the interviewer, turning the camera off and switching to a phone call as a last resort", "Waiting silently until the connection is back, since the interviewer can see that you are offline", "Emailing a week later"], "And a reschedule if problems persist."),
+      Q("Which 'biggest weakness' answer does the research favour?", ["A strength that sounds like a weakness, such as being a perfectionist about details", "That you work too hard, with an example of a project where it helped the team", "*A real, non-core weakness with a concrete fix and evidence of improvement", "I have no weaknesses"], "Raters preferred honest weaknesses to humblebrags."),
     ],
   }),
   T("craft", "craft-offers", "Offers and negotiation", 1, 25, "Reading an Indian CTC and a US package year by year, negotiating in both markets, India's offer-stage norms (notice periods, buyouts, background checks, revocations), and comparing offers beyond money.", {
@@ -93,8 +93,8 @@ export const craftTopics: Topic[] = [
     lesson: "Offers and negotiation, India and US.",
     pitfalls: ["Comparing year-one CTC instead of four-year pay", "Resigning before a written offer and buyout agreement", "Accepting on the call"],
     quiz: [
-      Q("Why compare offers year by year over four years?", ["Tax law requires it", "*Vesting schedules and one-time bonuses make year one misleading", "Recruiters prefer it", "It is not useful"], "Back-loaded stock and joining bonuses change the shape."),
-      Q("What should be in writing before you resign in India?", ["Nothing", "*The offer and any notice-buyout commitment", "Only the joining date", "Your manager's approval"], "Revocations and refused buyouts happen."),
+      Q("Why compare offers year by year over four years?", ["Tax law requires you to declare the value of all four years when you sign the offer", "*Vesting schedules and one-time bonuses make year one misleading", "Recruiters can only change the numbers for later years, not those for the first one", "It is not useful"], "Back-loaded stock and joining bonuses change the shape."),
+      Q("What should be in writing before you resign in India?", ["Nothing, as a verbal offer is binding there", "*The offer and any notice-buyout commitment", "Only the joining date and the job title", "Your manager's approval"], "Revocations and refused buyouts happen."),
     ],
   }),
   T("craft", "biases", "Biases: yours, the interviewer's, in preparation and in offers", 1, 25, "The predictable ways judgement tilts on both sides of the table, how strong the evidence is for each, and the countermeasures that work.", {
@@ -119,8 +119,8 @@ export const craftTopics: Topic[] = [
 **In the room:** state assumptions out loud (so the interviewer can correct them), ask "is there a constraint I am missing?", and treat the interviewer's doubt as data, not as an attack.`,
     pitfalls: ["Tracking 'problems solved' as the only metric", "Looking at the topic tag before attempting", "Skipping reviews because the item 'feels known'"],
     quiz: [
-      Q("Why does interleaving topics feel worse but work better?", ["It is not better", "*It forces you to identify the pattern, which is the actual interview skill", "It saves time", "It avoids hard problems"], "Blocked practice hands you the pattern for free."),
-      Q("You rate yourself 5/5 confident, and the review finds two bugs. The useful reaction is…", ["Ignore it", "*Log the calibration gap and schedule an earlier review", "Lower all future ratings", "Stop rating"], "Calibration data corrects over- and under-confidence over time."),
+      Q("Why does interleaving topics feel worse but work better?", ["It isn't better: it only feels that way, because the time passes faster when topics change", "*It forces you to identify the pattern, which is the actual interview skill", "It saves time, because fewer problems per topic are needed before you can move on to the next", "It avoids hard problems"], "Blocked practice hands you the pattern for free."),
+      Q("You rate yourself 5/5 confident, and the review finds two bugs. The useful reaction is…", ["Ignore it, since two small bugs in one session don't mean anything", "*Log the calibration gap and schedule an earlier review", "Lower all of your future ratings by one point to be on the safe side", "Stop rating"], "Calibration data corrects over- and under-confidence over time."),
     ],
   }),
   T("craft", "google-loop", "Google", 1, 25, "Google's hiring for software and ML engineers, India first: levels, the loop, how each round is scored, the hiring committee, Googleyness and leadership, DeepMind, team match and offers.", {
@@ -149,8 +149,8 @@ export const craftTopics: Topic[] = [
 **Practical:** practise in a plain document without running code; narrate; dry-run by hand; state complexity unprompted.`,
     pitfalls: ["Optimising for number of problems solved instead of follow-up depth", "Practising only with a compiler and autocomplete", "Neglecting the behavioural round"],
     quiz: [
-      Q("In a Google coding round, where does most of the hiring signal come from?", ["Finishing the first question fast", "*How you handle follow-ups and changed constraints", "Knowing the LeetCode number", "Typing speed"], "Follow-ups distinguish understanding from recall."),
-      Q("You are not allowed to run code. What replaces the compiler?", ["Nothing", "*A deliberate dry run on a small input plus edge cases", "Asking the interviewer", "Rewriting twice"], "Manual verification is an explicitly scored behaviour."),
+      Q("In a Google coding round, where does most of the hiring signal come from?", ["How fast you finish the first question without any hints", "*How you handle follow-ups and changed constraints", "Whether you know the best-known solution of the problem", "Typing speed"], "Follow-ups distinguish understanding from recall."),
+      Q("You are not allowed to run code. What replaces the compiler?", ["Nothing: the interviewer checks the code for you after the round", "*A deliberate dry run on a small input plus edge cases", "Writing the whole solution a second time and comparing the two", "Rewriting twice"], "Manual verification is an explicitly scored behaviour."),
     ],
   }),
   T("craft", "craft-amazon", "Amazon", 1, 25, "Amazon's hiring for SDE II and SDE III, India first: levels, the online assessment, the loop of four rounds with Leadership Principles in every one, the bar raiser, ML roles and offers.", {
@@ -167,7 +167,7 @@ export const craftTopics: Topic[] = [
     lesson: "Meta: company guide.",
     pitfalls: ["Solving only one of two screen problems","Weak behavioural stories at E5","Choosing the wrong design track"],
     quiz: [
-      Q("Meta E5 is…", ["Mid level", "*Senior, like Google L5", "Staff", "Entry level"], "E4 is mid; E5 senior."),
+      Q("Meta E5 is…", ["Mid level, like Google L4", "*Senior, like Google L5", "Staff, like Google L6", "Entry level"], "E4 is mid; E5 senior."),
       Q("What happens after Meta's onsite for many candidates?", ["An offer immediately", "*Team matching", "A second onsite", "A take-home"], "Team matching comes after the onsite."),
     ],
   }),
@@ -194,8 +194,8 @@ export const craftTopics: Topic[] = [
     lesson: "Netflix: company guide.",
     pitfalls: ["Reciting the culture memo without stories","Under-preparing for senior-level scope","Ignoring Netflix's pay philosophy when comparing"],
     quiz: [
-      Q("What does Netflix's culture interview probe most?", ["Typing speed", "*Judgement and candour, with real stories", "Trivia about films", "Puzzles"], "Its culture memo is the rubric."),
-      Q("The keeper test asks…", ["Whether you keep notes", "*Whether a manager would fight to keep someone", "Whether code is kept", "How long you'll stay"], "A Netflix culture idea."),
+      Q("What does Netflix's culture interview probe most?", ["Typing speed", "*Judgement and candour", "Trivia about films", "Puzzles"], "Judgement and candour, with real stories. Its culture memo is the rubric."),
+      Q("The keeper test asks…", ["Whether a manager would hire the person again for the same salary", "*Whether a manager would fight to keep someone", "Whether the code that someone wrote is still in use after a year", "How long you'll stay"], "A Netflix culture idea."),
     ],
   }),
   T("craft", "craft-uber", "Uber", 1, 25, "Uber's hiring in Bengaluru and Hyderabad (top Hyderabad pay on levels.fyi): levels, the loop, how rounds are scored, the bar raiser and collaboration signals.", {
@@ -213,7 +213,7 @@ export const craftTopics: Topic[] = [
     pitfalls: ["Skipping trees and graphs","Ignoring Adobe's AI policy","Trusting unofficial recruiters"],
     quiz: [
       Q("Adobe's recruiter is called a…", ["Bar raiser", "*Talent Partner", "Host", "Sourcer"], "From Adobe's official process."),
-      Q("Adobe India rounds lean on…", ["Puzzles", "*Classic DSA such as trees, graphs and topological sort", "Finance", "Take-homes only"], "Reported India loops are DSA-heavy."),
+      Q("Adobe India rounds lean on…", ["Brain teasers such as weighing coins and crossing bridges", "*Classic DSA such as trees, graphs and topological sort", "Finance", "Take-home projects that last for a full weekend"], "Reported India loops are DSA-heavy."),
     ],
   }),
   T("craft", "craft-intuit", "Intuit", 1, 25, "Intuit's hiring in Bengaluru: the craft demonstration, technical rounds, values and offers.", {
@@ -221,8 +221,8 @@ export const craftTopics: Topic[] = [
     lesson: "Intuit: company guide.",
     pitfalls: ["An unprepared craft demo","No customer-focused stories","Skipping tests in the demo"],
     quiz: [
-      Q("What is distinctive in Intuit's loop?", ["A finance exam", "*A craft demonstration", "No coding", "A puzzle round"], "Candidates build or present work."),
-      Q("Intuit's values centre on…", ["Speed only", "*Customers and integrity", "Hierarchy", "Secrecy"], "Prepare customer-obsessed stories."),
+      Q("What is distinctive in Intuit's loop?", ["An exam on basic accounting", "*A craft demonstration", "No coding", "A round of logic puzzles"], "Candidates build or present work."),
+      Q("Intuit's values centre on…", ["Speed and low prices", "*Customers and integrity", "Hierarchy", "Secrecy"], "Prepare customer-obsessed stories."),
     ],
   }),
   T("craft", "craft-goldman", "Goldman Sachs", 1, 25, "Goldman Sachs engineering hiring in Bengaluru and Hyderabad: the bank title ladder, the HackerRank test, CoderPad screen and superday, finance-flavoured design, the SDLC round, values, ML roles and bank offers.", {
@@ -231,7 +231,7 @@ export const craftTopics: Topic[] = [
     pitfalls: ["Reading \"VP\" as an executive title","No testing, release or incident stories","Using any outside help, including search"],
     quiz: [
       Q("Which GS title matches a Google L4 engineer (prep-guide mapping)?", ["Analyst", "*Associate", "Vice President", "Managing Director"], "VP matches L5."),
-      Q("A design property bank interviewers stress more than big tech?", ["Global scale", "*Auditability and idempotency", "UI polish", "Microservices count"], "Money must add up and be provable."),
+      Q("A design property bank interviewers stress more than big tech?", ["Scaling to users all over the world", "*Auditability and idempotency", "UI polish", "As many small services as possible"], "Money must add up and be provable."),
     ],
   }),
   T("craft", "craft-morgan-stanley", "Morgan Stanley", 1, 25, "Morgan Stanley technology hiring in Mumbai and Bengaluru: titles, a loop where every round can eliminate, rapid-fire core Java, library-free DSA, its five values and ML roles.", {
@@ -248,7 +248,7 @@ export const craftTopics: Topic[] = [
     lesson: "D. E. Shaw: company guide.",
     pitfalls: ["Correct answers without visible reasoning","Skipping next steps and risks","Trusting recruiters not on @deshaw.com"],
     quiz: [
-      Q("D. E. Shaw's guide says it mainly evaluates…", ["Language fluency", "*How you process information and approach problems", "Speed", "Maths tricks"], "Process over a correct answer."),
+      Q("D. E. Shaw's guide says it mainly evaluates…", ["How fluent you are in the language that you have chosen", "*How you process information and approach problems", "How quickly you reach a solution that passes every test", "Maths tricks"], "Process over a correct answer."),
       Q("Which step 'separates a great answer from a good one' at DES?", ["Coding early", "*Next steps and risks", "Using a famous algorithm", "Answering fast"], "From its interviewing guide."),
     ],
   }),
@@ -258,7 +258,7 @@ export const craftTopics: Topic[] = [
     pitfalls: ["Assuming every big-tech loop is Google's","Ignoring 2025–26 layoffs and freezes","Using AI where it isn't allowed"],
     quiz: [
       Q("Which company has an in-person final for every candidate, even remote roles?", ["LinkedIn", "*Salesforce", "Oracle", "Nvidia"], "From Salesforce's official roadmap."),
-      Q("Who usually runs Atlassian's values interview?", ["The CTO", "*Someone from outside the team, such as Sales or HR", "An AI", "The recruiter"], "From Atlassian's official guide."),
+      Q("Who usually runs Atlassian's values interview?", ["The CTO or another member of the leadership team in Sydney", "*Someone from outside the team, such as Sales or HR", "An AI", "The recruiter who has been with you since the first call"], "From Atlassian's official guide."),
     ],
   }),
   T("craft", "craft-product-ai", "Product and AI companies", 1, 25, "High-paying product and AI companies, one page each: Stripe, Databricks, Airbnb, Coinbase, Snowflake, Rubrik, Rippling (with other top payers), OpenAI and Anthropic, plus how their AI-tool rules differ.", {
@@ -267,7 +267,7 @@ export const craftTopics: Topic[] = [
     pitfalls: ["LeetCode-only prep for work-like loops","Assuming one AI rule applies everywhere","Treating values or culture rounds as small talk"],
     quiz: [
       Q("Which company expects and grades AI use in interviews (2026)?", ["Anthropic", "Two Sigma", "*Coinbase", "Google"], "Its AI Fluency rubric is in every round."),
-      Q("Stripe's Bug Squash round rewards…", ["Big-O analysis", "*Hypothesis-driven debugging and a clear diagnosis", "Typing speed", "Puzzles"], "A diagnosis can count for more than a fix."),
+      Q("Stripe's Bug Squash round rewards…", ["A correct Big-O analysis of the code that has the bug", "*Hypothesis-driven debugging and a clear diagnosis", "Fixing as many of the bugs as you can in the time", "Puzzles"], "A diagnosis can count for more than a fix."),
     ],
   }),
   T("craft", "craft-india-product", "Indian product companies", 1, 25, "Top-paying Indian product companies, one page each: Flipkart (and the machine-coding-first loop), PhonePe, Razorpay, Swiggy, Zomato (Eternal), Meesho, CRED, Groww, Zepto, Dream11 and Juspay, and Indian AI labs.", {

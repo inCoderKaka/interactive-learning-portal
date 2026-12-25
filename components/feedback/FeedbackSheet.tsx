@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronDown, CloudOff, Loader2, MessageSquarePlus, X } from "lucide-react";
+import { Check, ChevronDown, CloudOff, Inbox, Loader2, MessageSquarePlus, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { pageInfo } from "@/lib/notes/hierarchy";
 import {
@@ -116,6 +116,7 @@ export function FeedbackSheet() {
                   <div className="text-[14px] font-semibold">Send feedback</div>
                   <div className="truncate text-[11.5px] text-faint">About {where}</div>
                 </div>
+                {user && <Link href="/feedback" onClick={closeFeedback} className="flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 text-[12.5px] font-medium text-mute hover:text-text"><Inbox size={13} />My reports</Link>}
                 <button onClick={closeFeedback} aria-label="Close" className="grid h-7 w-7 place-items-center rounded-lg text-faint hover:bg-text/5 hover:text-text"><X size={15} /></button>
               </div>
 

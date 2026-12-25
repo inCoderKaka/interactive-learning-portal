@@ -112,10 +112,10 @@ By the late 2000s the single master was the problem: tens of millions of files s
     ],
     pitfalls: ["Routing file data through the metadata server", "Expecting strong consistency from GFS record append", "Ignoring how metadata size limits a single-master design", "Forgetting that replicas need versioning to detect staleness", "Three full copies everywhere when erasure coding would do for cold data"],
     quiz: [
-      Q("In GFS, how does a client read file data?", ["Through the master", "*Asks the master for chunk locations, then reads directly from a chunkserver", "From a central cache", "By broadcasting to all chunkservers"], "The master stays out of the data path."),
-      Q("What does the chunk lease give the primary replica?", ["Ownership of the file", "*The right to choose the order of writes to that chunk for a limited time", "A copy of the master's metadata", "Exclusive read access"], "Leases avoid consulting the master on every write."),
-      Q("The main reason Colossus replaced GFS's single master was…", ["Disk failures", "*Metadata for huge numbers of files no longer fit one machine, and new workloads needed small files and low latency", "Licensing", "Network costs"], "Metadata moved into Bigtable, served by many curators."),
-      Q("Record append in GFS guarantees…", ["Exactly-once", "*At-least-once, atomic records (duplicates possible)", "No duplicates and no padding", "Ordered across all files"], "Readers skip duplicates using IDs and checksums."),
+      Q("In GFS, how does a client read file data?", ["Through the master", "*Asks the master for chunk locations", "From a central cache", "By broadcasting to all chunkservers"], "Asks the master for chunk locations, then reads directly from a chunkserver. The master stays out of the data path."),
+      Q("What does the chunk lease give the primary replica?", ["Ownership of the whole file until the master takes it back from the server", "*The right to choose the order of writes to that chunk for a limited time", "A copy of the master's metadata, so that it can answer clients by itself", "Exclusive read access"], "Leases avoid consulting the master on every write."),
+      Q("The main reason Colossus replaced GFS's single master was…", ["Disk failures on the master happened too often, and each time the whole file system was down for several hours", "*Metadata for huge numbers of files no longer fit one machine, and new workloads needed small files and low latency", "Licensing", "The network between the master and its chunkservers was too slow for writing large files from many clients"], "Metadata moved into Bigtable, served by many curators."),
+      Q("Record append in GFS guarantees…", ["Exactly-once", "*At-least-once, atomic records", "No duplicates and no padding", "Ordered across all files"], "At-least-once, atomic records (duplicates possible). Readers skip duplicates using IDs and checksums."),
     ],
     sources: [
       S.paper("The Google File System (SOSP 2003)", "Ghemawat, Gobioff, Leung", "https://research.google/pubs/the-google-file-system/"),
@@ -226,8 +226,8 @@ Bigtable became **Cloud Bigtable**, and inspired **HBase** (an open-source clone
     ],
     pitfalls: ["Row keys starting with timestamps or sequential IDs", "Expecting multi-row transactions or secondary indexes", "Huge rows that can't be split and become hot", "Confusing wide-column stores with analytical column stores", "Forgetting deletes linger as tombstones until major compaction"],
     quiz: [
-      Q("In Bigtable, which operations are atomic?", ["Any set of rows in one table", "*Reads and writes within a single row", "Whole tables", "Nothing"], "Multi-row atomicity came later with Megastore and Spanner."),
-      Q("Why can Bigtable move a tablet between servers in seconds?", ["Tablets are tiny", "*Its data files live in GFS, so only ownership and a short log replay move", "It copies data in parallel", "It doesn't; moves take hours"], "Separation of compute (tablet servers) and storage (GFS)."),
+      Q("In Bigtable, which operations are atomic?", ["Any set of rows in one table", "*Reads and writes within a single row", "Any change to one whole table or tablet", "Nothing"], "Multi-row atomicity came later with Megastore and Spanner."),
+      Q("Why can Bigtable move a tablet between servers in seconds?", ["Tablets are tiny", "*Its data files live in GFS", "It copies data in parallel", "It doesn't; moves take hours"], "Its data files live in GFS, so only ownership and a short log replay move. Separation of compute (tablet servers) and storage (GFS)."),
       Q("Which row key causes hotspotting for a write-heavy log?", ["user_id#timestamp", "hash_bucket#timestamp", "*timestamp#user_id", "reversed_domain#path"], "Leading with time sends every new write to the last tablet."),
       Q("What purges deleted data in Bigtable?", ["Minor compaction", "*Major compaction", "The master", "Chubby"], "Deletes are tombstones until a major compaction rewrites the tablet."),
     ],
@@ -333,10 +333,10 @@ Spanner is a CP system: during a partition, a split whose Paxos group can't reac
     ],
     pitfalls: ["Saying Spanner \"beats CAP\" instead of \"CP, but partitions are rare\"", "Thinking TrueTime means perfect clocks (it means bounded uncertainty)", "Ignoring cross-region write latency when placing leaders", "Monotonic primary keys causing hot splits", "Using a global Spanner configuration for purely local users"],
     quiz: [
-      Q("TrueTime's TT.now() returns…", ["The exact time", "*An interval guaranteed to contain the true time", "A logical counter", "The leader's local clock"], "Width 2ε, a few milliseconds."),
-      Q("What does commit wait achieve?", ["Faster commits", "*External consistency: commits are ordered by timestamp consistent with real time", "Deadlock prevention", "Replication"], "Wait until the commit timestamp is certainly in the past."),
-      Q("Read-only transactions in Spanner…", ["Take shared locks on all rows", "*Run lock-free at a timestamp on any sufficiently up-to-date replica", "Go only to leaders", "Must use 2PC"], "Timestamps make consistent snapshots cheap."),
-      Q("How do multi-split transactions commit?", ["One Paxos group for the whole database", "*Two-phase commit across the Paxos-group leaders of the splits involved", "Last-writer-wins", "They're not allowed"], "Each participant is itself a replicated Paxos group."),
+      Q("TrueTime's TT.now() returns…", ["The exact current time, synchronised by satellite", "*An interval guaranteed to contain the true time", "A logical counter", "The local clock of the leader of the group"], "Width 2ε, a few milliseconds."),
+      Q("What does commit wait achieve?", ["Faster commits", "*External consistency", "Deadlock prevention", "Replication"], "External consistency: commits are ordered by timestamp consistent with real time. Wait until the commit timestamp is certainly in the past."),
+      Q("Read-only transactions in Spanner…", ["Take shared locks on every row they read until they have finished", "*Run lock-free at a timestamp on any sufficiently up-to-date replica", "Go only to the leader of each group, which has the latest data", "Must use 2PC"], "Timestamps make consistent snapshots cheap."),
+      Q("How do multi-split transactions commit?", ["One Paxos group for the whole database puts all of the transactions in a single order", "*Two-phase commit across the Paxos-group leaders of the splits involved", "The last writer wins, based on the timestamps of the servers involved in the write", "They're not allowed"], "Each participant is itself a replicated Paxos group."),
     ],
     sources: [
       S.paper("Spanner: Google's Globally-Distributed Database (OSDI 2012)", "Corbett et al. (Google)", "https://research.google/pubs/spanner-googles-globally-distributed-database-2/"),
@@ -451,10 +451,10 @@ Step through a leader failing and a successor taking over:
     ],
     pitfalls: ["Storing large or high-volume data in a coordination service", "Fine-grained per-request locks through consensus", "Every waiter watching the same node (herd effect)", "Trusting a lock without a fencing token", "Assuming ZooKeeper reads are always up to date"],
     quiz: [
-      Q("In the ZooKeeper election recipe, each non-leader watches…", ["The leader's node", "*The node immediately before its own", "All nodes", "Nothing; it polls"], "Avoids waking every candidate on each change."),
+      Q("In the ZooKeeper election recipe, each non-leader watches…", ["The leader's node, so that it hears first", "*The node immediately before its own", "All of the nodes in the list of candidates", "Nothing; it polls"], "Avoids waking every candidate on each change."),
       Q("What happens to an ephemeral znode when its session expires?", ["It becomes permanent", "*It's deleted automatically", "It's locked", "It moves to the leader"], "That's how failures release locks and leadership."),
-      Q("Chubby's sequencer is used to…", ["Order KeepAlives", "*Let servers reject requests from a client whose lock has been lost", "Encrypt files", "Elect the Chubby master"], "It carries the lock's generation number: a fencing token."),
-      Q("ZooKeeper serves reads…", ["Only from the leader", "*From any server's local copy, possibly slightly stale", "From a cache in the client only", "Through Paxos every time"], "Call sync for the latest value."),
+      Q("Chubby's sequencer is used to…", ["Put the KeepAlive messages of all its clients in the right order", "*Let servers reject requests from a client whose lock has been lost", "Encrypt files", "Choose which of the five replicas becomes the next Chubby master"], "It carries the lock's generation number: a fencing token."),
+      Q("ZooKeeper serves reads…", ["Only from the leader, so that they are always up to date", "*From any server's local copy, possibly slightly stale", "From a cache in the client only", "Through a full round of Paxos for every single read"], "Call sync for the latest value."),
     ],
     sources: [
       S.paper("The Chubby lock service for loosely-coupled distributed systems (OSDI 2006)", "Mike Burrows (Google)", "https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/"),
@@ -556,10 +556,10 @@ Step through a normal write, a write during a node failure, and a conflict:
     ],
     pitfalls: ["Claiming R + W > N gives strong consistency", "Forgetting sloppy quorums weaken the overlap guarantee", "Union merges without delete tracking", "Confusing Dynamo (the paper) with DynamoDB (the service)", "Average latency targets instead of tail percentiles"],
     quiz: [
-      Q("In Dynamo, what keeps writes succeeding when a preferred replica is down?", ["Two-phase commit", "*A sloppy quorum with hinted handoff", "Rejecting the write", "A global lock"], "A stand-in stores the write and hands it off later."),
+      Q("In Dynamo, what keeps writes succeeding when a preferred replica is down?", ["Two-phase commit across all the replicas", "*A sloppy quorum with hinted handoff", "Rejecting the write", "A global lock"], "A stand-in stores the write and hands it off later."),
       Q("With N=3, which (R, W) guarantees read/write overlap in normal operation?", ["(1, 1)", "(1, 2)", "*(2, 2)", "(1, 0)"], "R + W must exceed N."),
-      Q("What did the shopping cart do with concurrent versions?", ["Kept the newest", "*Merged them by taking the union of items", "Discarded both", "Asked the user"], "Adds are never lost; deletes may reappear."),
-      Q("Merkle trees in Dynamo are used to…", ["Encrypt data", "*Find differing keys between replicas with little data transfer", "Elect a leader", "Hash keys to the ring"], "Compare hashes top-down, descend only where they differ."),
+      Q("What did the shopping cart do with concurrent versions?", ["Kept only the version with the newest timestamp", "*Merged them by taking the union of items", "Discarded both", "Asked the user which one of them to keep"], "Adds are never lost; deletes may reappear."),
+      Q("Merkle trees in Dynamo are used to…", ["Encrypt the data on its way between two replicas of the same key", "*Find differing keys between replicas with little data transfer", "Elect a leader", "Work out which position each key has on the ring"], "Compare hashes top-down, descend only where they differ."),
     ],
     sources: [
       S.paper("Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007)", "DeCandia et al.", "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"),
@@ -662,10 +662,10 @@ Kubernetes (2014) was built by Borg engineers, keeping the lessons and fixing pa
     ],
     pitfalls: ["Separate machine pools for serving and batch by default", "Imperative deploy scripts instead of declarative desired state", "Requests far above real usage, wasting capacity", "Batch jobs that can't survive preemption (no checkpoints)", "Confusing liveness (restart me) with readiness (send me traffic)"],
     quiz: [
-      Q("In Borg, what can a production task do when no machine has room?", ["Wait forever", "*Preempt lower-priority (batch) tasks", "Run on the BorgMaster", "Ignore quota"], "Priority bands and preemption keep production running."),
-      Q("The two phases of Borg (and Kubernetes) scheduling are…", ["Hashing and routing", "*Feasibility (filtering) and scoring", "Voting and committing", "Map and reduce"], "Find machines that fit, then pick the best."),
-      Q("What did the Borg paper find about separating production and batch onto different machines?", ["It saves machines", "*It would need about 20–30% more machines", "No difference", "It's required for safety"], "Sharing lets batch use production's slack."),
-      Q("A Kubernetes controller…", ["Runs containers directly", "*Watches desired and actual state and acts to make them match", "Stores cluster state", "Routes network traffic"], "The reconcile loop is the core pattern."),
+      Q("In Borg, what can a production task do when no machine has room?", ["Wait in the queue until room is free", "*Preempt lower-priority tasks", "Run on the BorgMaster's own machine", "Ignore quota"], "Preempt lower-priority (batch) tasks. Priority bands and preemption keep production running."),
+      Q("The two phases of Borg (and Kubernetes) scheduling are…", ["Hashing and routing", "*Feasibility", "Voting and committing", "Map and reduce"], "Feasibility (filtering) and scoring. Find machines that fit, then pick the best."),
+      Q("What did the Borg paper find about separating production and batch onto different machines?", ["It saves around 20–30% of the machines", "*It would need about 20–30% more machines", "No difference", "It's required for safety"], "Sharing lets batch use production's slack."),
+      Q("A Kubernetes controller…", ["Runs the containers itself on the node with the most free memory", "*Watches desired and actual state and acts to make them match", "Stores the state of the cluster and serves it to other parts", "Routes network traffic"], "The reconcile loop is the core pattern."),
     ],
     sources: [
       S.paper("Large-scale cluster management at Google with Borg (EuroSys 2015)", "Verma et al. (Google)", "https://research.google/pubs/large-scale-cluster-management-at-google-with-borg/"),

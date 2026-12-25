@@ -237,7 +237,7 @@ This is tree DP in its simplest form. Rerooting extends it to answers for every 
     pitfalls: ["Returning the bent path instead of a single branch", "Forgetting negative values (initialise the global to −∞, not 0)", "Recomputing height inside a height loop (O(n²))"],
     quiz: [
       Q("Diameter of a tree with root having only a long left chain of 4 nodes below it (5 nodes in a line):", ["5", "*4", "3", "2"], "Counted in edges: 4."),
-      Q("In max path sum, a node's return value is…", ["left + right + val", "*val + max(0, left gain, right gain)", "max(left, right)", "val"], "Only one branch can continue upward."),
+      Q("In max path sum, a node's return value is…", ["val + left gain + right gain, as the full path", "*val + max(0, left gain, right gain)", "max(left gain, right gain) without val", "val"], "Only one branch can continue upward."),
     ],
     sources: [S.article("Tree traversal", "Wikipedia", "https://en.wikipedia.org/wiki/Tree_traversal"), S.book("Algorithms, chapter 1: Recursion", "Jeff Erickson", "https://jeffe.cs.illinois.edu/teaching/algorithms/book/01-recursion.pdf")],
     problems: [104, 543, 110, 124, 687, 1448, 112, 113, 437, 979, 968, 333, 1372],
@@ -706,7 +706,7 @@ In-order traversal gives sorted order (validation, k-th smallest, iterators). Ba
 ? Expected height of a random BST? :: About 2.99·ln n.
 `,
     pitfalls: ["Forgetting to reattach the returned subtree in recursive delete", "Assuming O(log n) without balancing", "Inconsistent duplicate rules"],
-    quiz: [Q("Deleting a node with two children, you replace it with…", ["its left child", "*its in-order successor (or predecessor)", "its parent", "the root"], "Keeps the BST property.")],
+    quiz: [Q("Deleting a node with two children, you replace it with…", ["its left child, and the right subtree moves below it", "*its in-order successor (or predecessor)", "its parent, which then takes over both of the children", "the root"], "Keeps the BST property.")],
     sources: [S.book("Algorithms, 4th ed. §3.2 Binary Search Trees", "Sedgewick & Wayne", "https://algs4.cs.princeton.edu/32bst/"), S.book("Introduction to Algorithms (CLRS), ch. 12: Binary Search Trees", "Cormen, Leiserson, Rivest, Stein", "https://mitpressbookstore.mit.edu/book/9780262046305")],
     problems: [700, 701, 450, 938, 270, 669, 1038],
   },
@@ -931,7 +931,7 @@ Rotations also drive treaps and splay trees; B+ trees connect to system design (
     pitfalls: ["Claiming a plain BST is O(log n)", "Implementing a red-black tree from scratch when TreeMap suffices", "Using Python bisect.insort in a 10⁵ loop without noting O(n) inserts"],
     quiz: [
       Q("Which structure backs Java's TreeMap?", ["AVL tree", "*Red-black tree", "B-tree", "Skip list"], "As does C++ std::map in common implementations."),
-      Q("An LR imbalance in an AVL tree is fixed by…", ["one right rotation", "*a left rotation on the child, then a right rotation", "recolouring", "two right rotations"], "Double rotation."),
+      Q("An LR imbalance in an AVL tree is fixed by…", ["one right rotation on the node that is out of balance", "*a left rotation on the child, then a right rotation", "recolouring", "two right rotations, first on the child and then on the node"], "Double rotation."),
     ],
     sources: [S.book("Algorithms, 4th ed. §3.3 Balanced Search Trees (2-3 and red-black)", "Sedgewick & Wayne", "https://algs4.cs.princeton.edu/33balanced/"), S.paper("Organization and maintenance of large ordered indices (Bayer & McCreight, 1972): B-trees", "Acta Informatica", "https://doi.org/10.1007/BF00288683"), S.article("AVL tree", "Wikipedia", "https://en.wikipedia.org/wiki/AVL_tree"), S.article("Red–black tree", "Wikipedia", "https://en.wikipedia.org/wiki/Red%E2%80%93black_tree")],
     problems: [729, 731, 2034, 352, 1146, 220],
@@ -1064,7 +1064,7 @@ Trie-powered searches (Word Search II, streams), Aho–Corasick (trie plus failu
 ? Radix tree node bound? :: At most 2 × number of words (single-child chains merged).
 `,
     pitfalls: ["Forgetting the end-of-word flag (prefix mistaken for word)", "Array children with a huge alphabet", "Recursion depth for very long words"],
-    quiz: [Q("Insert 'app' and 'apple'. search('app') is true only if…", ["the path exists", "*the node for 'p' (3rd) is marked as an end", "'apple' was inserted first", "always"], "Prefix paths exist for both; the end flag decides.")],
+    quiz: [Q("Insert 'app' and 'apple'. search('app') is true only if…", ["the path a → p → p exists in the trie", "*the node for the second 'p' is marked as an end", "'apple' was inserted before 'app' was", "always, because 'app' is a prefix of 'apple'"], "The node for 'p' (3rd) is marked as an end. Prefix paths exist for both; the end flag decides.")],
     sources: [S.book("Algorithms, 4th ed. §5.2 Tries", "Sedgewick & Wayne", "https://algs4.cs.princeton.edu/52trie/"), S.article("Trie", "Wikipedia", "https://en.wikipedia.org/wiki/Trie"), S.article("Radix tree", "Wikipedia", "https://en.wikipedia.org/wiki/Radix_tree")],
     problems: [208, 211, 648, 677, 1268, 720, 14],
   },
@@ -1175,7 +1175,7 @@ These are trie basics plus DFS, backtracking or word-break DP. Aho–Corasick ex
 ? Concatenated Words order? :: Sort by length; word-break each against shorter words, then insert it.
 `,
     pitfalls: ["Running a separate DFS per word", "Not restoring visited cells", "Duplicate results in Word Search II"],
-    quiz: [Q("Word Search II speed-up versus per-word DFS comes from…", ["sorting words", "*sharing prefixes in a trie and pruning", "BFS", "hashing the board"], "One traversal serves all words.")],
+    quiz: [Q("Word Search II speed-up versus per-word DFS comes from…", ["sorting the words by length first", "*sharing prefixes in a trie and pruning", "BFS", "hashing the letters of the board"], "One traversal serves all words.")],
     sources: [S.book("Algorithms, 4th ed. §5.2 Tries", "Sedgewick & Wayne", "https://algs4.cs.princeton.edu/52trie/"), S.article("Aho–Corasick algorithm", "cp-algorithms", "https://cp-algorithms.com/string/aho_corasick.html")],
     problems: [212, 1032, 336, 1268, 472, 642],
   },

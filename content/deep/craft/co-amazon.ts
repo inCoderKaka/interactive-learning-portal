@@ -82,7 +82,7 @@ Amazon's February 2025 guidance: using generative AI during interviews unless ex
     pitfalls: ["Preparing coding only and treating LPs as an afterthought", "Skipping LLD for India SDE-2 loops", "Using AI tools in any round", "Writing pseudocode (Amazon says it's not accepted)", "Not keeping other processes alive during selective hiring"],
     quiz: [
       Q("Amazon SDE II is roughly equivalent to…", ["*Google L4", "Google L5", "Google L3", "Google L6"], "Amazon's level numbers are one higher than Google's."),
-      Q("Which is part of Amazon's official SDE II online assessment?", ["A take-home project", "*An 8-minute Work Style Survey tied to the Leadership Principles", "A personality video", "A typing test"], "Plus two coding questions and design scenarios."),
+      Q("Which is part of Amazon's official SDE II online assessment?", ["A take-home project on a small web service, reviewed by two future teammates", "*An 8-minute Work Style Survey tied to the Leadership Principles", "A recorded personality video in which you answer three questions", "A typing test"], "Plus two coding questions and design scenarios."),
       Q("In India SDE-2 loops, what extra round is commonly reported?", ["A sales pitch", "*A low-level design round", "A maths test", "A group discussion"], "For example a meeting-room booking or file-filter design."),
     ],
     sources: [
@@ -180,9 +180,9 @@ Expect three or four levels of follow-up: "what was your exact contribution?", "
     ],
     pitfalls: ["Treating LPs as lip service", "Stories without numbers that collapse under dive deep", "\"We\" with no clear personal contribution", "Failure stories that are secretly successes", "Criticising past managers", "Inventing stories to fit a principle"],
     quiz: [
-      Q("According to interviewing.io, can Amazon reject you on behavioural alone?", ["No, coding decides", "*Yes; weak LPs are almost always a no-hire", "Only for managers", "Only at SDE I"], "Strong LPs can offset borderline technicals."),
-      Q("What did Amazon's bar raisers advise in 2024?", ["Prepare one generic story", "*One or two work anecdotes relevant to each LP, ending with a result", "Avoid failures", "Criticise poor managers"], "And be honest about your own mistakes."),
-      Q("Amazon's bar raiser goal is that each hire is…", ["The best ever", "*Better than 50% of people currently in similar roles", "Cheaper than average", "From a top college"], "Per About Amazon."),
+      Q("According to interviewing.io, can Amazon reject you on behavioural alone?", ["No, coding decides", "*Yes", "Only for managers", "Only at SDE I"], "Yes; weak LPs are almost always a no-hire. Strong LPs can offset borderline technicals."),
+      Q("What did Amazon's bar raisers advise in 2024?", ["Prepare one strong generic story and adapt its ending to each question", "*One or two work anecdotes relevant to each LP, ending with a result", "Avoid failures", "Name the poor managers you had and explain what they did wrong"], "And be honest about your own mistakes."),
+      Q("Amazon's bar raiser goal is that each hire is…", ["The best person ever hired for that kind of role", "*Better than 50% of people currently in similar roles", "Cheaper than the average person in similar roles", "From a top college"], "Per About Amazon."),
     ],
     sources: [
       S.article("Amazon Leadership Principles", "Amazon", "https://atoz.amazon/en-us/discover/leadership-principles"),
@@ -279,9 +279,9 @@ Amazon is known for narrative documents: Bezos banned PowerPoint in favour of "n
     ],
     pitfalls: ["Pseudocode", "No edge cases or bad-input handling", "Long LP answers squeezing technical time", "No LLD preparation for India loops", "Designs without reliability or monitoring"],
     quiz: [
-      Q("What does Amazon say about pseudocode in coding rounds?", ["It's preferred", "*It's not accepted; code must be syntactically correct", "It's optional", "Only in the OA"], "Per the official SDE II prep page."),
+      Q("What does Amazon say about pseudocode in coding rounds?", ["It's preferred", "*It's not accepted", "It's optional", "Only in the OA"], "It's not accepted; code must be syntactically correct. Per the official SDE II prep page."),
       Q("Which is one of Amazon's system design objectives?", ["Novelty", "*Reliability", "Lines of code", "Use of microservices"], "Along with practicality, accuracy, efficiency, optimisation and scalability."),
-      Q("Amazon's writing culture is known for…", ["Slide decks", "*Six-page narrative memos read at the start of meetings", "Tweets", "Diagrams only"], "Clear structured explanation is valued."),
+      Q("Amazon's writing culture is known for…", ["Slide decks that are sent out the evening before a meeting", "*Six-page narrative memos read at the start of meetings", "Tweets", "Diagrams with as few words as possible"], "Clear structured explanation is valued."),
     ],
     sources: [
       S.article("SDE II interview preparation", "Amazon", "https://atoz.amazon/en-us/jobs/hiring-process/interview-prep/software-development-engineer-ii"),
@@ -372,7 +372,7 @@ Amazon India roles saw cuts in late 2025 and early 2026 while hiring continued i
     quiz: [
       Q("Amazon's RSU vesting schedule is…", ["25/25/25/25", "*5/15/40/40", "33/33/22/12", "100% in year one"], "Offset by a two-year sign-on bonus."),
       Q("What's the most flexible part of an Amazon offer?", ["Base salary", "*The sign-on bonus", "The level", "Vesting schedule"], "Base is capped and rarely matched."),
-      Q("Amazon Applied Scientist loops typically include…", ["No coding", "*ML breadth, ML depth, science or ML design, coding and LPs", "Only behavioural", "A take-home only"], "Often with a bar raiser running a science round."),
+      Q("Amazon Applied Scientist loops typically include…", ["No coding, since scientists hand their models over to engineering teams", "*ML breadth, ML depth, science or ML design, coding and LPs", "Only behavioural rounds, one for each of the main Leadership Principles", "A take-home only"], "Often with a bar raiser running a science round."),
     ],
     sources: [
       S.article("Amazon salary negotiation (ex-recruiter)", "levels.fyi blog", "https://www.levels.fyi/blog/amazon-salary-negotiation.html"),

@@ -7,7 +7,7 @@ import { useStore, selectXp } from "@/lib/store";
 import { useItems } from "@/lib/hooks";
 import { badges, levelOf, streakOf } from "@/lib/gamify";
 import { addDays, todayISO } from "@/lib/srs";
-import { AREA_WEIGHTS } from "@/lib/schedule";
+import { AREA_WEIGHTS, weekHours } from "@/lib/schedule";
 import type { Area } from "@/lib/types";
 import { AREAS, TOPICS, areaOf, counts } from "@/content";
 import { useHidden } from "@/lib/focus";
@@ -45,7 +45,7 @@ export default function ProgressPage() {
     const start = addDays(today, -(51 * 7 + end.getDay()));
     return Array.from({ length: 52 }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d)));
   }, [today]);
-  const target = Math.max(30, settings.hoursPerDay * 60);
+  const target = Math.max(30, (weekHours(settings) / settings.daysPerWeek) * 60);
 
   const topics = useMemo(() => TOPICS.filter((t) => settings.areas[t.area] && !hidden.has(t.id)).map((t) => {
     const its = items.filter((i) => i.topic === t.id && counts(i));

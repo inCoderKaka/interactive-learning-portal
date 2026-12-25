@@ -425,10 +425,10 @@ Rescale the gradient when its global norm exceeds a threshold (commonly 1.0): $\
     ],
     pitfalls: ["Using a large learning rate without warmup for transformers", "Changing the batch size without adjusting the learning rate", "L2 regularisation inside Adam instead of AdamW", "No gradient clipping in large or recurrent models", "Forgetting the optimiser state's memory cost"],
     quiz: [
-      Q("What does Adam's bias correction fix?", ["Overfitting", "*The early underestimate of m and v, which start at zero", "Large gradients", "Weight decay"], "Dividing by 1 − βᵗ rescales early moving averages."),
+      Q("What does Adam's bias correction fix?", ["Overfitting to the examples that were seen in the first few steps", "*The early underestimate of m and v, which start at zero", "Large gradients that would otherwise blow up the weights", "Weight decay"], "Dividing by 1 − βᵗ rescales early moving averages."),
       Q("Batch size goes from 256 to 1024. Under the linear scaling rule, the learning rate should?", ["Stay the same", "Halve", "*Increase 4×", "Increase 2×"], "Scale proportionally, with warmup."),
-      Q("Why does AdaGrad stop learning eventually?", ["Momentum decays", "*Its accumulated squared gradients only grow, shrinking the step to zero", "It has no learning rate", "Bias correction fails"], "RMSProp's moving average fixes this."),
-      Q("What's the usual LLM learning-rate schedule?", ["Constant", "Step decay every epoch", "*Linear warmup then cosine decay", "Exponential growth"], "Warmup for stability, cosine to settle."),
+      Q("Why does AdaGrad stop learning eventually?", ["Its momentum term decays a little at each step until nothing is left", "*Its accumulated squared gradients only grow, shrinking the step to zero", "It has no learning rate", "Its bias correction fails once the number of steps is large"], "RMSProp's moving average fixes this."),
+      Q("What's the usual LLM learning-rate schedule?", ["Constant", "A step decay after every single epoch", "*Linear warmup then cosine decay", "Exponential growth"], "Warmup for stability, cosine to settle."),
     ],
     sources: [
       S.paper("Adam: A Method for Stochastic Optimization", "Kingma, Ba (2015)", "https://arxiv.org/abs/1412.6980"),
@@ -550,9 +550,9 @@ ResNet's $y = x + F(x)$ lets each block learn a **correction** to its input inst
     pitfalls: ["Initialising all weights to the same value", "Xavier init with ReLU in deep networks", "Forgetting model.eval() so BatchNorm uses batch statistics at inference", "BatchNorm with tiny per-device batches without sync or GroupNorm", "Post-norm in very deep transformers without careful warmup"],
     quiz: [
       Q("He initialisation uses which weight variance?", ["1/n_in", "*2/n_in", "2/(n_in + n_out)", "0.02"], "Doubling compensates for ReLU zeroing half the inputs."),
-      Q("BatchNorm at inference uses?", ["The current batch's statistics", "*Running averages of mean and variance from training", "No normalisation", "Layer statistics"], "That's why model.eval() matters."),
+      Q("BatchNorm at inference uses?", ["The mean and variance of the current batch, as in training", "*Running averages of mean and variance from training", "No normalisation", "Statistics computed over the layer's own features"], "That's why model.eval() matters."),
       Q("Which normalisation do Llama-style LLMs use?", ["BatchNorm", "InstanceNorm", "*RMSNorm", "GroupNorm"], "RMSNorm divides by the root-mean-square without centring."),
-      Q("In a pre-norm transformer block, where is the normalisation?", ["After the residual addition", "*On the input to the attention/FFN sub-block, leaving the residual path as identity", "Only at the output", "Nowhere"], "x + F(LN(x))."),
+      Q("In a pre-norm transformer block, where is the normalisation?", ["After the residual addition, so that the output of each block always has the same scale", "*On the input to the attention/FFN sub-block, leaving the residual path as identity", "Only once, at the very end of the model, just before the softmax", "Nowhere"], "x + F(LN(x))."),
     ],
     sources: [
       S.paper("Understanding the difficulty of training deep feedforward neural networks", "Glorot, Bengio (AISTATS 2010)", "https://proceedings.mlr.press/v9/glorot10a.html"),
@@ -682,9 +682,9 @@ Fix seeds (Python, NumPy, framework, data loader workers), log the exact code ve
     pitfalls: ["Scaling up before overfitting a single batch", "Changing many things at once between runs", "Not looking at the data and predictions", "Tuning anything before the learning rate", "Single-seed results reported as conclusions"],
     quiz: [
       Q("For a 100-class problem, what initial cross-entropy loss suggests a healthy setup?", ["0", "1", "*About 4.6", "About 100"], "ln 100 ≈ 4.6."),
-      Q("You can't overfit a batch of 8 examples. Most likely?", ["Too much data", "*A bug in the model, loss, labels or optimiser setup", "Not enough regularisation", "The model is too big"], "Any reasonable model should memorise 8 examples."),
-      Q("Which is a classic cause of NaN loss partway through training?", ["Too much weight decay", "*A learning rate too high without warmup or clipping", "Too many epochs", "A small model"], "Large updates blow up activations or the loss."),
-      Q("Why prefer random search over grid search?", ["It's deterministic", "*With few important hyperparameters, it tries more distinct values of each", "It needs no budget", "It always finds the optimum"], "Bergstra and Bengio (2012)."),
+      Q("You can't overfit a batch of 8 examples. Most likely?", ["Eight examples are too much data for the model", "*A bug in the model, loss, labels or optimiser setup", "There isn't enough regularisation yet", "The model is too big"], "Any reasonable model should memorise 8 examples."),
+      Q("Which is a classic cause of NaN loss partway through training?", ["Too much weight decay, which pushes the weights to zero", "*A learning rate too high without warmup or clipping", "Too many epochs on the same small dataset", "A small model"], "Large updates blow up activations or the loss."),
+      Q("Why prefer random search over grid search?", ["It's deterministic, so that two runs with the same budget give the same result", "*With few important hyperparameters, it tries more distinct values of each", "It needs no budget", "It always finds the best values if you give it enough time"], "Bergstra and Bengio (2012)."),
     ],
     sources: [
       S.article("A Recipe for Training Neural Networks", "Andrej Karpathy", "https://karpathy.github.io/2019/04/25/recipe/"),

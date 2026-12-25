@@ -48,6 +48,8 @@ export interface EngineHandle {
 export interface Engine {
   id: EngineId;
   label: string;
+  /** The model produces the speech itself, so everything it generates is heard (see core/silence.ts). */
+  speaksByItself?: boolean;
   /** Why it cannot run here, or null when it can. */
   unavailable(settings: Settings): string | null;
   start(opts: StartOptions, cb: EngineCallbacks): Promise<EngineHandle>;

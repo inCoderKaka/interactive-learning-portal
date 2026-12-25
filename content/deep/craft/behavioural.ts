@@ -107,8 +107,8 @@ Amazon's bar raisers advise one or two anecdotes per Leadership Principle (offic
     pitfalls: ["Long situation, tiny action", "\"We\" instead of \"I\" for actions", "No numbers in the result", "Hypothetical answers to \"tell me about a time\"", "Blaming others or criticising managers", "Reciting memorised scripts"],
     quiz: [
       Q("Which part of a STAR answer deserves the most time?", ["Situation", "Task", "*Action", "Result"], "Actions reveal your judgement; context is only setup."),
-      Q("\"Tell me about a time you disagreed with your manager.\" Strong answers show…", ["That you were right", "*Data-driven disagreement, openness to their view, and commitment after the decision", "That you escalated", "That you avoided conflict"], "Disagree and commit, with the relationship intact."),
-      Q("Why do interviewers push for \"I\" rather than \"we\"?", ["Teamwork doesn't matter", "*They need evidence of your own actions and decisions", "It sounds more confident", "It's grammatically correct"], "Credit the team for results, but show your part."),
+      Q("\"Tell me about a time you disagreed with your manager.\" Strong answers show…", ["That you were right in the end and that your manager later admitted the mistake", "*Data-driven disagreement, openness to their view, and commitment after the decision", "That you took it to a more senior leader who settled it in your favour", "That you avoided conflict"], "Disagree and commit, with the relationship intact."),
+      Q("Why do interviewers push for \"I\" rather than \"we\"?", ["Teamwork doesn't matter much at the companies that ask this", "*They need evidence of your own actions and decisions", "It sounds more confident, and confidence is what they score", "It's grammatically correct"], "Credit the team for results, but show your part."),
     ],
     sources: [
       S.article("Amazon Leadership Principles", "Amazon", "https://atoz.amazon/en-us/discover/leadership-principles"),
@@ -204,9 +204,9 @@ Details are in [Company values side by side](/learn/values-map) and each company
     ],
     pitfalls: ["Answering the wording instead of the theme", "Conflict stories with no real tension", "Failure stories that are secretly successes", "Generic \"why this company?\" answers", "Purely theoretical answers to hypotheticals"],
     quiz: [
-      Q("A strong answer to \"tell me about a failure\" includes…", ["A failure that was someone else's fault", "A humble-brag", "*Real consequences, your ownership, the root cause and a lasting fix", "No consequences at all"], "Amazon's bar raisers ask for genuine failures."),
-      Q("A good \"why this company?\" answer is…", ["\"Great brand and culture\"", "*Two or three specific reasons about the team or product, plus what you'd bring", "\"The pay\"", "\"I applied everywhere\""], "Apple and Goldman Sachs treat it as a real evaluation."),
-      Q("How should you approach a hypothetical such as \"a teammate isn't delivering\"?", ["Say you'd escalate immediately", "*Give a clear approach (facts, private conversation, help, plan, escalation if needed), anchored in a real example", "Refuse to answer hypotheticals", "Say it never happens on your teams"], "Real examples make hypotheticals credible."),
+      Q("A strong answer to \"tell me about a failure\" includes…", ["A failure that was really someone else's fault, and how you put up with it", "A weakness that is secretly a strength, such as caring too much about quality", "*Real consequences, your ownership, the root cause and a lasting fix", "No consequences at all"], "Amazon's bar raisers ask for genuine failures."),
+      Q("A good \"why this company?\" answer is…", ["\"It's a great brand with a great culture, and everyone I know wants to work there\"", "*Two or three specific reasons about the team or product, plus what you'd bring", "\"The pay\"", "\"I applied everywhere, and your process happened to move the fastest\""], "Apple and Goldman Sachs treat it as a real evaluation."),
+      Q("How should you approach a hypothetical such as \"a teammate isn't delivering\"?", ["Say you'd escalate immediately", "*Give a clear approach", "Refuse to answer hypotheticals", "Say it never happens on your teams"], "Give a clear approach (facts, private conversation, help, plan, escalation if needed), anchored in a real example. Real examples make hypotheticals credible."),
     ],
     sources: [
       S.article("Amazon Leadership Principles", "Amazon", "https://atoz.amazon/en-us/discover/leadership-principles"),
@@ -302,7 +302,7 @@ At **Airbnb**, two core-values interviews can veto a strong technical result (re
     quiz: [
       Q("Which company publishes four interview attributes including \"Googleyness\"?", ["Amazon", "*Google", "Meta", "Netflix"], "GCA, RRK, Leadership and Googleyness."),
       Q("Netflix's behavioural round is most closely tied to…", ["Leadership Principles", "*Its culture memo", "A coding rubric", "STAR-R"], "Candidates who skip the memo are reported to fail most often."),
-      Q("Reusing one story at Amazon and Netflix works best by…", ["Changing the facts", "*Keeping the facts but leading with each company's values", "Telling it identically", "Avoiding reuse entirely"], "Emphasis, not invention."),
+      Q("Reusing one story at Amazon and Netflix works best by…", ["Changing a few of the facts so it fits each company better", "*Keeping the facts but leading with each company's values", "Telling it word for word the same way in both places", "Avoiding reuse entirely"], "Emphasis, not invention."),
     ],
     sources: [
       S.article("Amazon Leadership Principles", "Amazon", "https://atoz.amazon/en-us/discover/leadership-principles"),
@@ -413,9 +413,9 @@ Engineers moving from IT services or banks to product companies often have stron
     ],
     pitfalls: ["Feature-scope stories for a senior target", "No decision points or rejected options", "Conflict only with peers about code style", "No measured, lasting outcome", "Claiming team work as solely yours, or hiding your part in \"we\""],
     quiz: [
-      Q("At senior level, a strong behavioural story usually shows…", ["A feature delivered on time", "*End-to-end ownership of a project, often influencing other teams", "Only technical depth", "Perfect agreement with everyone"], "Scope is what separates senior from mid."),
+      Q("At senior level, a strong behavioural story usually shows…", ["A feature that you delivered on time, exactly as it was specified", "*End-to-end ownership of a project, often influencing other teams", "Only technical depth", "That everyone agreed with you from the first meeting on"], "Scope is what separates senior from mid."),
       Q("Org-level impact (many teams, many engineers influenced) usually reads as…", ["Mid", "Senior", "*Staff", "Junior"], "Team-level impact reads as senior."),
-      Q("A senior conflict story is strongest when it involves…", ["Code formatting preferences", "*A disagreement about direction (architecture, priority, deadline) handled with data and commitment", "A personal dispute", "Avoiding the conflict"], "Raised early, options proposed, decision respected."),
+      Q("A senior conflict story is strongest when it involves…", ["Code formatting preferences", "*A disagreement about direction", "A personal dispute", "Avoiding the conflict"], "A disagreement about direction (architecture, priority, deadline) handled with data and commitment. Raised early, options proposed, decision respected."),
     ],
     sources: [
       S.article("How to avoid down-levelling", "Exponent (Aced)", "https://tryexponent.com/blog/avoid-down-leveling"),

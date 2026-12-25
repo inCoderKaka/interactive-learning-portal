@@ -114,7 +114,7 @@ With a 95% hit rate, the database sees 5% of reads: a 20× reduction. Going from
       Q("In cache-aside, what does a write do?", ["Writes only the cache", "*Writes the database, then deletes the cache entry", "Writes the cache, then the database later", "Nothing; the TTL handles it"], "Deleting lets the next read load the new value."),
       Q("Which pattern can lose acknowledged writes if the cache crashes?", ["Cache-aside", "Write-through", "*Write-back", "Read-through"], "Writes live only in the cache until flushed."),
       Q("Going from a 90% to a 99% hit rate reduces database reads by…", ["9%", "2×", "*10×", "99×"], "Misses drop from 10% to 1% of reads."),
-      Q("The main benefit of write-through is…", ["Faster writes", "*Reads right after writes see fresh data", "Less memory use", "No need for a database"], "Cache and database are updated together."),
+      Q("The main benefit of write-through is…", ["Faster writes, since only the cache is written to at first", "*Reads right after writes see fresh data", "Less memory use, as items that are never read don't get in", "No need for a database"], "Cache and database are updated together."),
     ],
     sources: [
       S.paper("Scaling Memcache at Facebook (NSDI 2013)", "Nishtala et al., Facebook", "https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala"),
@@ -207,9 +207,9 @@ Hit rate grows with cache size, but with **diminishing returns**: under a skewed
     pitfalls: ["Sizing a cache to the total dataset instead of the working set", "Letting batch scans run through the online LRU cache", "Pure LFU without decay for shifting popularity", "Redis `noeviction` on a pure cache (writes start failing when full)", "Forgetting per-entry memory overhead"],
     quiz: [
       Q("Which policy is most hurt by a single large scan?", ["LFU", "*LRU", "W-TinyLFU", "Random"], "Every scanned item becomes \"most recently used\" and pushes out the hot set."),
-      Q("Why does hit rate show diminishing returns as the cache grows?", ["Memory gets slower", "*A small share of items receives most requests (skew)", "Eviction stops working", "TTLs get shorter"], "After the hot set fits, extra space holds rarely used items."),
-      Q("Redis approximates LRU by…", ["Keeping a full linked list", "*Sampling a few keys and evicting the least recently used among them", "Evicting randomly", "Never evicting"], "Sampling avoids per-key bookkeeping overhead."),
-      Q("An admission policy decides…", ["When to expire an item", "*Whether a new item is worth caching at all", "Which server holds a key", "The TTL of an item"], "TinyLFU-style admission keeps one-off items from displacing popular ones."),
+      Q("Why does hit rate show diminishing returns as the cache grows?", ["The memory itself gets slower the more of it one server has to manage", "*A small share of items receives most requests (skew)", "The eviction policy stops working once a cache holds more than a few million keys", "TTLs get shorter"], "After the hot set fits, extra space holds rarely used items."),
+      Q("Redis approximates LRU by…", ["Keeping a linked list of all the keys, with the latest one at the front", "*Sampling a few keys and evicting the least recently used among them", "Removing keys at random until there's enough free memory again", "Never evicting"], "Sampling avoids per-key bookkeeping overhead."),
+      Q("An admission policy decides…", ["When an item that is in the cache has to be removed", "*Whether a new item is worth caching at all", "Which of the cache servers will hold a new key", "The TTL of an item"], "TinyLFU-style admission keeps one-off items from displacing popular ones."),
     ],
     sources: [
       S.paper("TinyLFU: A Highly Efficient Cache Admission Policy (ACM TOS 2017)", "Einziger, Friedman, Manes", "https://arxiv.org/abs/1512.00727"),
@@ -307,10 +307,10 @@ A common requirement is weaker than "everyone sees the latest value immediately"
     ],
     pitfalls: ["No TTL at all", "Updating the cache from writers instead of deleting", "Ignoring replica lag when re-filling the cache after an invalidation", "Relying on every code path to remember to invalidate", "Promising strong consistency from a cache"],
     quiz: [
-      Q("In the classic cache-aside race, what ends up in the cache?", ["Nothing", "The new value", "*The old value, until its TTL expires", "An error"], "A slow reader sets the old value after the writer's delete."),
-      Q("How do leases stop stale sets?", ["They lock the database row", "*An invalidation cancels outstanding lease tokens, so late sets are rejected", "They shorten TTLs", "They replicate the cache"], "Only a reader holding a valid lease may set the key."),
-      Q("Why drive invalidation from the database's change log?", ["It removes the need for TTLs", "*It catches every write path, in commit order, with retries", "It makes the cache strongly consistent", "It is faster than any other method"], "Writers cannot forget, and ordering is preserved."),
-      Q("A cache in front of read replicas can re-cache old data because…", ["Replicas are slower", "*A reader may fetch from a replica that has not applied the write yet", "Deletes are not idempotent", "TTLs are ignored"], "Replication lag reopens the window after the delete."),
+      Q("In the classic cache-aside race, what ends up in the cache?", ["Nothing", "The new value, as the delete always comes last", "*The old value, until its TTL expires", "An error"], "A slow reader sets the old value after the writer's delete."),
+      Q("How do leases stop stale sets?", ["They lock the row in the database until the cache has been filled with its new value again", "*An invalidation cancels outstanding lease tokens, so late sets are rejected", "They shorten the TTL of the key each time that somebody asks for it while it's missing", "They replicate the cache"], "Only a reader holding a valid lease may set the key."),
+      Q("Why drive invalidation from the database's change log?", ["It removes the need for TTLs", "*It catches every write path, in commit order", "It makes the cache strongly consistent", "It is faster than any other method"], "It catches every write path, in commit order, with retries. Writers cannot forget, and ordering is preserved."),
+      Q("A cache in front of read replicas can re-cache old data because…", ["Replicas are slower than the leader, so the cache entry may expire before it was even filled", "*A reader may fetch from a replica that has not applied the write yet", "Deletes aren't idempotent, so the second delete of the same key puts the old value back", "TTLs are ignored"], "Replication lag reopens the window after the delete."),
     ],
     sources: [
       S.paper("Scaling Memcache at Facebook (NSDI 2013): leases, McSqueal", "Nishtala et al.", "https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala"),
@@ -427,9 +427,9 @@ Hot keys on **writes** (a counter receiving 50,000 increments per second) need a
     pitfalls: ["No stampede protection on the hottest keys", "Identical TTLs on keys loaded together", "No answer for \"the cache node died\"", "Caching every random non-existent key (filling the cache with junk)", "Assuming consistent hashing spreads a single hot key"],
     quiz: [
       Q("Which defence stops a stampede without making any request wait?", ["Shorter TTLs", "*Stale-while-revalidate", "Negative caching", "Bigger cache servers"], "The old value is served while one request refreshes it."),
-      Q("Random jitter on TTLs prevents…", ["Penetration", "*Avalanches from synchronised expiry", "Hot keys", "Write-back loss"], "Keys loaded together no longer expire together."),
+      Q("Random jitter on TTLs prevents…", ["Lookups of keys that don't exist anywhere", "*Avalanches from synchronised expiry", "Hot keys", "Write-back loss"], "Keys loaded together no longer expire together."),
       Q("Requests for non-existent IDs overloading the database is called…", ["A stampede", "*Cache penetration", "An avalanche", "A hot key"], "There is nothing to cache, so every request reaches the database."),
-      Q("One key gets 200k reads/s. The most effective first step is usually…", ["Consistent hashing", "*A short-lived local cache in each application server", "A Bloom filter", "Longer TTLs on other keys"], "Local caching keeps most reads off the shared cache entirely."),
+      Q("One key gets 200k reads/s. The most effective first step is usually…", ["Consistent hashing, so that the key moves to a different server from time to time", "*A short-lived local cache in each application server", "A Bloom filter", "Longer TTLs on all of the other keys, so that the server has more time for this one"], "Local caching keeps most reads off the shared cache entirely."),
     ],
     sources: [
       S.paper("Optimal Probabilistic Cache Stampede Prevention (VLDB 2015)", "Vattani, Chierichetti, Lowenstein", "https://www.vldb.org/pvldb/vol8/p886-vattani.pdf"),
@@ -541,10 +541,10 @@ Both are scaled by partitioning keys across many servers, and both use hashing s
     ],
     pitfalls: ["Running KEYS, huge SMEMBERS/ZRANGE or other O(N) commands on big collections in production", "Treating Redis as durable without configuring persistence and accepting failover loss", "Correctness-critical locks on a single Redis instance", "Multi-key Redis Cluster operations across slots (use hash tags)", "One round trip per key instead of pipelining"],
     quiz: [
-      Q("Why is every Redis command atomic?", ["Redis uses locks on each key", "*Commands execute one at a time on a single thread", "Redis writes every command to disk first", "Clients retry until success"], "No two commands interleave."),
-      Q("Redis Cluster places keys by…", ["Random assignment", "*Hashing each key to one of 16,384 slots owned by nodes", "Alphabetical ranges", "The client's IP address"], "CRC16(key) mod 16,384."),
+      Q("Why is every Redis command atomic?", ["Redis takes a lock on each key before the command that uses it can begin", "*Commands execute one at a time on a single thread", "Redis writes each command to disk before it runs the next one in the queue", "Clients retry until success"], "No two commands interleave."),
+      Q("Redis Cluster places keys by…", ["Random assignment, with a table that lists where each of the keys is", "*Hashing each key to one of 16,384 slots owned by nodes", "Alphabetical ranges that are split when they grow too large", "The client's IP address"], "CRC16(key) mod 16,384."),
       Q("Which is a real risk of a Redis primary failover?", ["Total data loss", "*Losing writes not yet copied to the replica", "Keys changing type", "Clients reading from the wrong slot forever"], "Replication is asynchronous."),
-      Q("The clearest reason to choose Redis over Memcached is…", ["Slightly faster plain gets", "*Atomic data-structure operations (sorted sets, counters, streams) and optional persistence", "Multithreading", "Lower memory use per key"], "Memcached is a simple key-value cache."),
+      Q("The clearest reason to choose Redis over Memcached is…", ["Slightly faster plain gets", "*Atomic data-structure operations", "Multithreading", "Lower memory use per key"], "Atomic data-structure operations (sorted sets, counters, streams) and optional persistence. Memcached is a simple key-value cache."),
     ],
     sources: [
       S.article("Redis documentation: persistence, replication, cluster specification", "Redis", "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/"),
@@ -650,10 +650,10 @@ A video platform serving 1 Tbit/s of video with a 95% CDN hit rate sends only 50
     ],
     pitfalls: ["Purging instead of using versioned asset URLs", "Cache keys fragmented by tracking parameters or unnecessary headers", "Marking personalised responses as public", "No origin shield in front of an origin that cannot take many simultaneous misses", "Making private media permanently public instead of using signed URLs"],
     quiz: [
-      Q("The cleanest way to update static JavaScript served through a CDN is…", ["Purge after each deploy", "Set max-age=0", "*Fingerprinted file names with long TTLs", "Disable the CDN during deploys"], "New content gets new names; nothing cached is ever wrong."),
-      Q("An origin shield…", ["Encrypts the origin", "*Funnels edge misses through a regional cache so the origin sees far fewer requests", "Blocks DDoS attacks only", "Replaces object storage"], "Tiered caching collapses many PoP misses into one origin fetch."),
-      Q("`Cache-Control: private` means…", ["Encrypt the response", "*Only the browser may cache it; shared caches like CDNs must not", "Nobody may cache it", "Cache it for one user at the CDN"], "Use no-store to forbid caching entirely."),
-      Q("How can a CDN cache paid videos without making them public?", ["It cannot", "*Signed URLs or cookies with expiry, verified at the edge", "By using HTTP/3", "By shortening TTLs"], "The object is cached once; access is checked per request at the edge."),
+      Q("The cleanest way to update static JavaScript served through a CDN is…", ["A purge of all files after each deploy", "max-age=0, so that browsers always ask first", "*Fingerprinted file names with long TTLs", "Disable the CDN during deploys"], "New content gets new names; nothing cached is ever wrong."),
+      Q("An origin shield…", ["Encrypts the connection between the edge and the origin, so that nobody can read the files", "*Funnels edge misses through a regional cache so the origin sees far fewer requests", "Blocks attacks on the origin by letting through only the addresses that are on a list", "Replaces object storage"], "Tiered caching collapses many PoP misses into one origin fetch."),
+      Q("`Cache-Control: private` means…", ["Encrypt the response", "*Only the browser may cache it", "Nobody may cache it", "Cache it for one user at the CDN"], "Only the browser may cache it; shared caches like CDNs must not. Use no-store to forbid caching entirely."),
+      Q("How can a CDN cache paid videos without making them public?", ["It can't: paid videos always have to come from the origin", "*Signed URLs or cookies with expiry, verified at the edge", "By using HTTP/3", "By using a TTL that is shorter than the video itself"], "The object is cached once; access is checked per request at the edge."),
     ],
     sources: [
       S.paper("RFC 9111: HTTP Caching", "IETF", "https://www.rfc-editor.org/rfc/rfc9111"),

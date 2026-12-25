@@ -154,7 +154,7 @@ To stop consumers cleanly after finishing queued work: put one **poison pill** p
     pitfalls: ["Unbounded queues between fast producers and slow consumers", "Polling queues in a loop instead of blocking with take", "Waiting with if instead of while in a hand-written queue", "Request threads blocking indefinitely on put", "No shutdown mechanism for consumer threads"],
     quiz: [
       Q("The queue is full. Which call returns false immediately instead of waiting?", ["put", "*offer", "take", "add (it throws)"], "offer reports failure; put blocks; add throws."),
-      Q("Why prefer a bounded queue?", ["It's faster", "*It turns overload into an explicit choice (block, fail, drop) instead of growing until memory runs out", "It never blocks", "It's required by Java"], "Unbounded queues hide overload until a crash."),
+      Q("Why prefer a bounded queue?", ["It's faster, because the queue never has to allocate new memory and its items stay close together", "*It turns overload into an explicit choice (block, fail, drop) instead of growing until memory runs out", "It never makes a producer wait, so requests are always accepted at the same speed", "It's required by Java"], "Unbounded queues hide overload until a crash."),
       Q("Which queue hands each item directly from producer to consumer with no storage?", ["ArrayBlockingQueue", "LinkedBlockingQueue", "*SynchronousQueue", "DelayQueue"], "A put waits for a matching take."),
     ],
     sources: [
@@ -286,7 +286,7 @@ Compare a latch and a barrier in motion:
     pitfalls: ["Acquiring a semaphore without releasing it in finally", "Releasing more permits than were acquired", "Waiting on a latch or barrier with no timeout", "Using a one-shot latch where rounds repeat", "Using a binary semaphore where a reentrant lock is needed"],
     quiz: [
       Q("Which tool limits a service to at most 20 concurrent calls?", ["CountDownLatch(20)", "*Semaphore(20)", "CyclicBarrier(20)", "ReentrantLock"], "Permits bound how many are in flight."),
-      Q("A CountDownLatch that has reached zero…", ["Resets automatically", "*Stays open; it can't be reused", "Throws on await", "Becomes a barrier"], "Latches are one-shot."),
+      Q("A CountDownLatch that has reached zero…", ["Resets automatically", "*Stays open", "Throws on await", "Becomes a barrier"], "Stays open; it can't be reused. Latches are one-shot."),
       Q("What do the other threads at a CyclicBarrier get if one party times out?", ["Nothing, they keep waiting", "*BrokenBarrierException", "InterruptedException always", "A new barrier"], "A broken barrier releases everyone with an exception."),
     ],
     sources: [
@@ -433,9 +433,9 @@ If four outer tasks occupy all four threads and each waits for a subtask sitting
     ],
     pitfalls: ["Using newFixedThreadPool or newCachedThreadPool for traffic-driven work", "Ignoring futures, so task exceptions disappear", "Untimed Future.get() on request paths", "Blocking on subtasks submitted to the same bounded pool", "Sharing one pool between CPU-heavy, blocking I/O and scheduled work"],
     quiz: [
-      Q("A ThreadPoolExecutor has core 4, max 16 and an unbounded queue. Under heavy load, how many threads does it run?", ["16", "*4: the queue never fills, so it never grows beyond core", "1", "Unlimited"], "Extra threads are only created when the queue is full."),
+      Q("A ThreadPoolExecutor has core 4, max 16 and an unbounded queue. Under heavy load, how many threads does it run?", ["16: it adds threads first and only uses the queue once all of them are busy", "*4: the queue never fills, so it never grows beyond core", "1", "It keeps adding threads until the machine runs out of memory"], "Extra threads are only created when the queue is full."),
       Q("Which rejection policy slows the producer down?", ["AbortPolicy", "*CallerRunsPolicy", "DiscardPolicy", "DiscardOldestPolicy"], "The submitting thread runs the task itself."),
-      Q("Every thread in a pool of 4 is blocked in future.get() waiting for subtasks queued in the same pool. This is…", ["A livelock", "*Thread-starvation deadlock", "A data race", "Normal operation"], "No thread is free to run the subtasks."),
+      Q("Every thread in a pool of 4 is blocked in future.get() waiting for subtasks queued in the same pool. This is…", ["A livelock, because the threads keep retrying", "*Thread-starvation deadlock", "A data race", "Normal operation; the tasks will finish soon"], "No thread is free to run the subtasks."),
     ],
     sources: [
       S.book("Java Concurrency in Practice, ch. 6 \"Task execution\" and ch. 8 \"Applying thread pools\"", "Brian Goetz et al.", "https://jcip.net/"),
@@ -563,8 +563,8 @@ Other details interviewers probe:
     pitfalls: ["get followed by put on a concurrent map", "Making decisions based on size() under concurrency", "Slow loaders or side effects inside compute/computeIfAbsent", "Modifying a map from inside its own computeIfAbsent function", "CopyOnWriteArrayList for frequently modified lists"],
     quiz: [
       Q("Which call atomically counts word occurrences in a ConcurrentHashMap<String, Integer>?", ["counts.put(w, counts.get(w) + 1)", "*counts.merge(w, 1, Integer::sum)", "counts.putIfAbsent(w, 1)", "counts.size()"], "merge does the read-modify-write atomically for that key."),
-      Q("Why is CopyOnWriteArrayList a good fit for listener lists?", ["Writes are cheap", "*Iteration is lock-free on a stable snapshot, and listener lists rarely change", "It sorts listeners", "It's bounded"], "Read-mostly workloads suit copy-on-write."),
-      Q("ConcurrentHashMap iterators, during concurrent updates…", ["Throw ConcurrentModificationException", "Lock the whole map", "*Don't throw and may or may not reflect concurrent changes", "Return null"], "They are weakly consistent."),
+      Q("Why is CopyOnWriteArrayList a good fit for listener lists?", ["Writes are cheap, because only the changed element is copied to the new list", "*Iteration is lock-free on a stable snapshot, and listener lists rarely change", "It keeps the listeners sorted, so the most important one is always called first", "It's bounded"], "Read-mostly workloads suit copy-on-write."),
+      Q("ConcurrentHashMap iterators, during concurrent updates…", ["Throw a ConcurrentModificationException on the next call", "Lock the whole map until the iteration is finished", "*Don't throw and may or may not reflect concurrent changes", "Return null"], "They are weakly consistent."),
     ],
     sources: [
       S.article("ConcurrentHashMap", "Oracle Java SE 21 API", "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"),
@@ -703,7 +703,7 @@ Virtual threads let you write plain **blocking** code while getting async-like s
     pitfalls: ["Calling get() or join() in the middle of an async chain", "Blocking calls on the common ForkJoinPool", "Async stages whose exceptions nobody handles", "No timeouts on fan-out calls", "Pooling virtual threads or blocking inside synchronized with them on older Java versions"],
     quiz: [
       Q("You need the user, then their orders (which require the user's id). Which combinator?", ["thenCombine", "thenApply", "*thenCompose", "anyOf"], "A dependent async call is a flatMap."),
-      Q("What does a virtual thread do when it blocks on a socket read?", ["Blocks its OS thread", "*Unmounts, freeing the carrier OS thread to run other virtual threads", "Throws an exception", "Spins"], "That's what makes blocking cheap."),
+      Q("What does a virtual thread do when it blocks on a socket read?", ["Blocks its OS thread until the data has arrived, just like a platform thread", "*Unmounts, freeing the carrier OS thread to run other virtual threads", "Throws an exception, since only non-blocking reads are allowed in it", "Spins"], "That's what makes blocking cheap."),
       Q("The golden rule of event-loop frameworks?", ["Use many loops per connection", "*Never block the event loop thread", "Always use synchronized", "Avoid callbacks"], "One blocked callback stalls every connection on that loop."),
     ],
     sources: [
@@ -838,8 +838,8 @@ Requirements usually include: schedule one-off and recurring tasks, cancel them,
     pitfalls: ["Creating one sleeping thread per timer", "Letting exceptions escape periodic tasks", "Doing slow work directly on the timer thread", "Computing delays from wall-clock time", "A dispatcher that doesn't wake when an earlier task is scheduled"],
     quiz: [
       Q("A cache refresh sometimes takes 50 s and runs every 30 s. Which mode avoids back-to-back runs?", ["Fixed rate", "*Fixed delay", "Either", "Neither"], "Fixed delay always waits the full gap after a run ends."),
-      Q("What happens to a scheduleAtFixedRate task that throws once?", ["It retries", "It logs and continues", "*All future runs are cancelled silently", "The JVM exits"], "Catch exceptions inside periodic tasks."),
-      Q("Main advantage of a hashed timing wheel over a heap?", ["Exact firing times", "*O(1) insert and cancel for huge numbers of timers", "No tick needed", "Works across machines"], "It trades precision (tick size) for constant-time operations."),
+      Q("What happens to a scheduleAtFixedRate task that throws once?", ["It is retried at once, and then the schedule goes on", "The error is logged and the next run starts on time", "*All future runs are cancelled silently", "The JVM exits"], "Catch exceptions inside periodic tasks."),
+      Q("Main advantage of a hashed timing wheel over a heap?", ["Timers fire at the exact time, down to the nanosecond", "*O(1) insert and cancel for huge numbers of timers", "No tick needed", "Timers keep working when they are spread across many machines"], "It trades precision (tick size) for constant-time operations."),
     ],
     sources: [
       S.paper("Hashed and Hierarchical Timing Wheels (1987)", "George Varghese, Tony Lauck", "https://www.cs.columbia.edu/~nahum/w6998/papers/sosp87-timing-wheels.pdf"),
@@ -1010,9 +1010,9 @@ The two real problems: **deduplication** (\`seen.add\` returns false if another 
     ],
     pitfalls: ["Busy-waiting loops instead of blocking primitives", "Leaving some threads blocked forever when the work ends", "Shared turn counters changed without synchronisation", "Deduplicating with contains-then-add", "Declaring completion when a queue is momentarily empty"],
     quiz: [
-      Q("To make three threads print \"first\", \"second\", \"third\" in order, the simplest tool is…", ["A CyclicBarrier(3)", "*Two semaphores (or latches) starting at zero", "A ConcurrentHashMap", "Thread.sleep with different delays"], "Each step releases the baton for the next."),
-      Q("In a multithreaded crawler, why can't you stop when the task queue is empty?", ["Queues are never empty", "*Running tasks may still add new URLs; you must count in-flight tasks", "The pool shuts itself down", "Because of the GIL"], "Termination needs an in-flight count."),
-      Q("Which detail is required to avoid stranded threads in FizzBuzz with semaphores?", ["Using fair semaphores", "*Releasing every role's semaphore when the count passes n", "Sleeping between prints", "Using notify instead of notifyAll"], "Otherwise some threads wait forever after the last number."),
+      Q("To make three threads print \"first\", \"second\", \"third\" in order, the simplest tool is…", ["A CyclicBarrier(3)", "*Two semaphores", "A ConcurrentHashMap", "Thread.sleep with different delays"], "Two semaphores (or latches) starting at zero. Each step releases the baton for the next."),
+      Q("In a multithreaded crawler, why can't you stop when the task queue is empty?", ["A concurrent queue is never really empty, so the check always returns the wrong answer", "*Running tasks may still add new URLs; you must count in-flight tasks", "The pool shuts itself down first, and the last results would be lost", "Because of the GIL"], "Termination needs an in-flight count."),
+      Q("Which detail is required to avoid stranded threads in FizzBuzz with semaphores?", ["Using fair semaphores, so that threads take turns in order", "*Releasing every role's semaphore when the count passes n", "Sleeping for a moment between two prints in each thread", "Using notify instead of notifyAll"], "Otherwise some threads wait forever after the last number."),
     ],
     sources: [
       S.article("LeetCode concurrency problems (Print in Order, FizzBuzz Multithreaded, Building H2O, Web Crawler Multithreaded)", "LeetCode", "https://leetcode.com/problemset/concurrency/"),

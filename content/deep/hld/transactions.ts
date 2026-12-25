@@ -96,10 +96,10 @@ State which level each piece of data needs.
     ],
     pitfalls: ["Several related writes without a transaction", "Confusing ACID consistency with replication consistency", "Assuming \"committed\" means durable without knowing the fsync/replication setting", "Treating the WAL as optional overhead rather than the basis of recovery", "Long-running transactions holding locks or old versions for minutes"],
     quiz: [
-      Q("Atomicity guarantees that…", ["Transactions run one at a time", "*All of a transaction's writes happen, or none do", "Data is replicated", "Reads are fast"], "Partial work is rolled back on failure."),
-      Q("When does a database tell the client \"committed\"?", ["When the data pages are written", "*After the commit record is in the log and the log is fsynced", "Immediately on receiving COMMIT", "After the next checkpoint"], "The durable log makes the commit safe; pages follow later."),
+      Q("Atomicity guarantees that…", ["Transactions run one at a time, in the order they arrived", "*All of a transaction's writes happen, or none do", "Data is replicated", "Reads are fast"], "Partial work is rolled back on failure."),
+      Q("When does a database tell the client \"committed\"?", ["When all of the changed data pages have been written to the disk", "*After the commit record is in the log and the log is fsynced", "Immediately on receiving COMMIT", "After the next checkpoint has moved the changes into the table files"], "The durable log makes the commit safe; pages follow later."),
       Q("On recovery, changes of a transaction that had not committed are…", ["Redone", "*Undone", "Kept as they are", "Sent to replicas"], "Only committed work survives."),
-      Q("Group commit improves…", ["Isolation", "*Throughput, by sharing one fsync among many commits", "Consistency", "Read latency"], "The expensive flush is amortised."),
+      Q("Group commit improves…", ["Isolation, by running several commits as one transaction", "*Throughput, by sharing one fsync among many commits", "Consistency", "Read latency"], "The expensive flush is amortised."),
     ],
     sources: [
       S.paper("ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using Write-Ahead Logging (TODS 1992)", "Mohan et al.", "https://cs.stanford.edu/people/chrismre/cs345/rl/aries.pdf"),
@@ -205,7 +205,7 @@ Names differ between databases (the SQL standard's names predate snapshot isolat
       Q("At Read Committed, which anomaly is still possible?", ["Dirty reads", "Dirty writes", "*Lost updates", "None"], "Read-modify-write cycles can overwrite each other."),
       Q("Two doctors each go off call after both see \"2 on call\". Which anomaly?", ["Dirty read", "Phantom insert", "*Write skew", "Lost update"], "Different rows written, invariant across rows broken."),
       Q("Snapshot isolation does NOT prevent…", ["Dirty reads", "Non-repeatable reads", "*Write skew", "Dirty writes"], "Each snapshot is consistent, but cross-row invariants can break."),
-      Q("The safest way to decrement inventory is…", ["Read, check in code, then write", "*An atomic conditional UPDATE … WHERE stock > 0", "A cache", "A nightly reconciliation"], "The check and the write happen as one operation."),
+      Q("The safest way to decrement inventory is…", ["Read the value, check it in the code, then write it back", "*An atomic conditional UPDATE … WHERE stock > 0", "A cache", "A nightly job that finds and corrects negative stock"], "The check and the write happen as one operation."),
     ],
     sources: [
       S.paper("A Critique of ANSI SQL Isolation Levels (SIGMOD 1995)", "Berenson et al.", "https://www.microsoft.com/en-us/research/publication/a-critique-of-ansi-sql-isolation-levels/"),
@@ -307,10 +307,10 @@ Application-level versions of both exist: \`SELECT … FOR UPDATE\` (pessimistic
     ],
     pitfalls: ["Long-running transactions on MVCC databases (bloat)", "Inconsistent lock ordering (deadlocks)", "Remote calls or user think-time inside a transaction", "Optimistic concurrency on hot rows (abort storms)", "Assuming MVCC alone gives serialisability (it gives snapshot isolation)"],
     quiz: [
-      Q("In MVCC, a long read-only report…", ["Blocks all writers", "*Reads its snapshot while writers continue, but keeps old versions alive", "Sees every new write", "Takes exclusive locks"], "Non-blocking reads, at the cost of retained versions."),
+      Q("In MVCC, a long read-only report…", ["Blocks all of the writers until it's finished, because its rows must not change", "*Reads its snapshot while writers continue, but keeps old versions alive", "Sees every new write as soon as it is committed, even in the middle of the report", "Takes exclusive locks"], "Non-blocking reads, at the cost of retained versions."),
       Q("Strict two-phase locking releases locks…", ["After each statement", "*At commit or abort", "Before reading", "Never"], "Holding locks to the end ensures serialisability."),
-      Q("A deadlock is resolved by…", ["Waiting forever", "*Aborting one of the transactions, which retries", "Restarting the database", "Removing indexes"], "Databases detect wait cycles and pick a victim."),
-      Q("Serialisable snapshot isolation prevents write skew by…", ["Read locks on everything", "*Detecting dangerous read–write dependency patterns and aborting one transaction", "Running transactions serially", "Disabling MVCC"], "Optimistic detection keeps reads non-blocking."),
+      Q("A deadlock is resolved by…", ["Waiting until one of them gives up its lock by itself", "*Aborting one of the transactions, which retries", "Restarting the database", "Removing indexes"], "Databases detect wait cycles and pick a victim."),
+      Q("Serialisable snapshot isolation prevents write skew by…", ["Taking read locks on everything that a transaction looks at until it has ended", "*Detecting dangerous read–write dependency patterns and aborting one transaction", "Running the transactions one after another on a single thread for each table", "Disabling MVCC"], "Optimistic detection keeps reads non-blocking."),
     ],
     sources: [
       S.paper("Serializable Isolation for Snapshot Databases (SIGMOD 2008)", "Cahill, Röhm, Fekete", "https://courses.cs.washington.edu/courses/cse444/08au/544M/READING-LIST/fekete-sigmod2008.pdf"),
@@ -400,9 +400,9 @@ Inside a single distributed database (Spanner, CockroachDB, a sharded store with
     ],
     pitfalls: ["2PC across independent microservices", "Coordinators that don't log the decision durably", "Ignoring in-doubt transactions and the locks they hold", "Cross-region transactions on hot rows", "Assuming 3PC solves blocking in real networks"],
     quiz: [
-      Q("In 2PC, when is the transaction's outcome decided?", ["When the first participant votes yes", "*When the coordinator durably logs commit after all yes votes", "When participants release locks", "When the client retries"], "That log record is the point of no return."),
-      Q("A participant that voted yes and lost contact with the coordinator must…", ["Commit on its own", "Abort on its own", "*Wait, holding locks, until it learns the decision", "Delete the transaction"], "It is in doubt and cannot decide alone."),
-      Q("How does Spanner make 2PC practical?", ["It uses 3PC", "*Coordinator and participants are Paxos-replicated groups, so single failures don't block", "It avoids locks", "It only commits in one region"], "Consensus makes the protocol's state highly available."),
+      Q("In 2PC, when is the transaction's outcome decided?", ["When the first participant votes yes, as the others then have to follow", "*When the coordinator durably logs commit after all yes votes", "When all of the participants have released their locks on the rows", "When the client retries"], "That log record is the point of no return."),
+      Q("A participant that voted yes and lost contact with the coordinator must…", ["Commit on its own, because it has already voted yes to it", "Abort on its own after a timeout and tell the client", "*Wait, holding locks, until it learns the decision", "Delete the transaction"], "It is in doubt and cannot decide alone."),
+      Q("How does Spanner make 2PC practical?", ["It uses three-phase commit, which adds one more round so that nobody can ever be blocked", "*Coordinator and participants are Paxos-replicated groups, so single failures don't block", "It avoids locks", "It only commits transactions whose rows are all stored in one region of the world"], "Consensus makes the protocol's state highly available."),
       Q("For orders, payments and inventory owned by separate services, the usual choice is…", ["XA transactions", "2PC through a shared coordinator", "*A saga with compensating actions", "A single shared database"], "Sagas avoid locking across services and external providers."),
     ],
     sources: [
@@ -503,10 +503,10 @@ A step usually does two things: update its database **and** publish an event ("S
     ],
     pitfalls: ["Dual writes (database + publish) without an outbox", "Non-idempotent steps or consumers", "Compensations designed as if they were invisible rollbacks", "Irreversible steps (charging, emailing) early in the saga", "Choreography for long, complex flows that nobody can trace"],
     quiz: [
-      Q("A saga handles a failed step by…", ["Rolling back all services atomically", "*Running compensating actions for completed steps in reverse order", "Ignoring the failure", "Two-phase commit"], "Each committed step is undone by a business action."),
-      Q("The transactional outbox solves…", ["Slow queries", "*Database change and event publish disagreeing (dual writes)", "Hot keys", "Schema migrations"], "Both are committed in one local transaction."),
-      Q("Why must outbox consumers be idempotent?", ["For speed", "*The relay may publish an event more than once", "Brokers reorder messages randomly", "Outbox rows are deleted"], "At-least-once delivery means duplicates."),
-      Q("Orchestration is preferred over choreography when…", ["There are only two services", "*The flow has many steps and compensations and needs visibility", "Events must be anonymous", "No state is involved"], "One place holds the flow's logic and status."),
+      Q("A saga handles a failed step by…", ["Rolling back all of the services in one single atomic step", "*Running compensating actions for completed steps in reverse order", "Ignoring the failure", "Holding locks in every service until the step has worked"], "Each committed step is undone by a business action."),
+      Q("The transactional outbox solves…", ["Slow queries on tables that are read by many services at once", "*Database change and event publish disagreeing (dual writes)", "Hot keys", "Schema migrations that have to be done in several services"], "Both are committed in one local transaction."),
+      Q("Why must outbox consumers be idempotent?", ["For speed: an idempotent consumer can skip checks", "*The relay may publish an event more than once", "Brokers deliver messages in a random order", "Outbox rows are deleted"], "At-least-once delivery means duplicates."),
+      Q("Orchestration is preferred over choreography when…", ["There are only two services and each of them has one step in the flow", "*The flow has many steps and compensations and needs visibility", "Events have to stay anonymous, so no service may know who is listening", "No state is involved"], "One place holds the flow's logic and status."),
     ],
     sources: [
       S.paper("Sagas (SIGMOD 1987)", "Hector Garcia-Molina, Kenneth Salem", "https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf"),
@@ -611,10 +611,10 @@ Configuration and service discovery (etcd for Kubernetes), leader election and l
     ],
     pitfalls: ["Even-sized consensus groups (4, 6)", "Placing a majority of nodes in one failure domain", "Bulk data in a consensus store", "Serving reads from a leader without confirming leadership", "Expecting a minority partition to keep accepting writes"],
     quiz: [
-      Q("A Raft entry is committed when…", ["The leader writes it", "*It is stored on a majority of nodes", "Every node has it", "The client acknowledges it"], "Majority storage guarantees it survives any future election."),
+      Q("A Raft entry is committed when…", ["The leader has written it to its own disk", "*It is stored on a majority of nodes", "Every node in the cluster has stored it", "The client acknowledges it"], "Majority storage guarantees it survives any future election."),
       Q("How many node failures can a 5-node Raft cluster tolerate?", ["1", "*2", "3", "4"], "2f + 1 = 5 → f = 2."),
-      Q("Why are Raft election timeouts randomised?", ["For security", "*So nodes rarely start elections at the same moment and split votes", "To save bandwidth", "To make leaders change often"], "Staggered timeouts let one candidate win quickly."),
-      Q("A former leader rejoins after a partition and sees a higher term. It…", ["Keeps leading", "*Steps down to follower and adopts the newer leader's log", "Starts a split brain", "Deletes the cluster"], "Terms fence off stale leaders."),
+      Q("Why are Raft election timeouts randomised?", ["For security, so that an attacker can't tell which of the nodes will be the next leader", "*So nodes rarely start elections at the same moment and split votes", "To save bandwidth", "To make sure that the leader changes often and no node has to do all of the work"], "Staggered timeouts let one candidate win quickly."),
+      Q("A former leader rejoins after a partition and sees a higher term. It…", ["Keeps leading, because it was elected first and still has all of its data", "*Steps down to follower and adopts the newer leader's log", "Asks the other nodes to vote again, so that the better of the two leaders wins", "Deletes the cluster"], "Terms fence off stale leaders."),
     ],
     sources: [
       S.paper("In Search of an Understandable Consensus Algorithm (Raft, USENIX ATC 2014)", "Diego Ongaro, John Ousterhout", "https://raft.github.io/raft.pdf"),
@@ -731,8 +731,8 @@ To give transactions a global order matching real time (external consistency), S
     quiz: [
       Q("A Lamport clock guarantees…", ["If L(A) < L(B), A happened before B", "*If A happened before B, L(A) < L(B)", "Real-time order", "Detection of concurrency"], "It respects causality but can't detect concurrency."),
       Q("Two vector clocks [2,1,0] and [1,2,0] are…", ["Equal", "The first happened before the second", "The second happened before the first", "*Concurrent"], "Neither is ≤ the other in every position."),
-      Q("Spanner's commit wait waits until…", ["All replicas reply", "*TrueTime's earliest bound has passed the commit timestamp", "The next second", "NTP resynchronises"], "Then the timestamp is definitely in the past for everyone."),
-      Q("Hybrid logical clocks combine…", ["GPS and atomic clocks", "*A physical timestamp with a logical counter", "Vector clocks and Lamport clocks", "Two NTP servers"], "Close to wall time, and causally consistent."),
+      Q("Spanner's commit wait waits until…", ["All replicas in every region have replied to the leader", "*TrueTime's earliest bound has passed the commit timestamp", "The next second", "The clocks have been synchronised with an NTP server again"], "Then the timestamp is definitely in the past for everyone."),
+      Q("Hybrid logical clocks combine…", ["GPS receivers with atomic clocks in each data centre", "*A physical timestamp with a logical counter", "Vector clocks with Lamport clocks for each node", "Two NTP servers"], "Close to wall time, and causally consistent."),
     ],
     sources: [
       S.paper("Time, Clocks, and the Ordering of Events in a Distributed System (CACM 1978)", "Leslie Lamport", "https://lamport.azurewebsites.net/pubs/time-clocks.pdf"),
@@ -838,10 +838,10 @@ Rule: **for efficiency** (avoid duplicate work), a simple lock is fine; **for co
     ],
     pitfalls: ["Correctness-critical locks on a single Redis node or with async failover", "Assuming a lease holder knows when it lost the lease", "Locks without expiry (stuck forever after a crash)", "Protected resources that don't check fencing tokens", "Using a lock where idempotency or partitioned ownership would be simpler"],
     quiz: [
-      Q("Why can a worker act after its lease expired?", ["Leases don't expire", "*It paused (e.g. GC) past the expiry and resumed without knowing", "The lock service granted two leases", "Clocks are perfectly synchronised"], "Processes can't observe their own pauses."),
-      Q("A fencing token protects the resource because…", ["It encrypts writes", "*The resource rejects writes carrying a token lower than one it has already seen", "It renews the lease", "It makes the worker faster"], "Stale holders always have smaller tokens."),
-      Q("A single-node Redis SET NX lock is suitable for…", ["Correctness-critical mutual exclusion", "*Avoiding duplicate work as an efficiency measure", "Financial transactions", "Leader election in consensus"], "Failover and pauses can break it."),
-      Q("Which lock service is appropriate for correctness?", ["A cache", "*A consensus-based service like etcd or ZooKeeper", "DNS", "A load balancer"], "It must never grant the same lock twice."),
+      Q("Why can a worker act after its lease expired?", ["Leases don't expire", "*It paused", "The lock service granted two leases", "Clocks are perfectly synchronised"], "It paused (e.g. GC) past the expiry and resumed without knowing. Processes can't observe their own pauses."),
+      Q("A fencing token protects the resource because…", ["It encrypts each write, so only the worker that holds the lock can produce a valid one", "*The resource rejects writes carrying a token lower than one it has already seen", "It renews the lease for the worker each time that it writes something to the resource", "It makes the worker faster"], "Stale holders always have smaller tokens."),
+      Q("A single-node Redis SET NX lock is suitable for…", ["Mutual exclusion where a mistake would corrupt data", "*Avoiding duplicate work as an efficiency measure", "Making sure that money is never moved twice", "Leader election in consensus"], "Failover and pauses can break it."),
+      Q("Which lock service is appropriate for correctness?", ["A cache with a short TTL on each of its keys", "*A consensus-based service like etcd or ZooKeeper", "DNS", "A load balancer with sticky sessions switched on"], "It must never grant the same lock twice."),
     ],
     sources: [
       S.article("How to do distributed locking", "Martin Kleppmann", "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html"),

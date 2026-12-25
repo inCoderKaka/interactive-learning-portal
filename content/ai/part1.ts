@@ -74,9 +74,9 @@ You will rarely be asked for dates. You will be asked **why** things work now: t
       "Forgetting that most famous failures were grounding and verification failures, not model-size failures",
     ],
     quiz: [
-      Q("Which limitation of the single-layer perceptron helped trigger the first AI winter?", ["It needed GPUs", "*It cannot learn XOR (non-linearly separable data)", "It overfit small datasets", "It could only process images"], "Minsky and Papert showed a single linear boundary cannot separate XOR. Hidden layers trained with backprop later fixed this."),
-      Q("What was the key architectural change in “Attention Is All You Need”?", ["Adding convolutions to RNNs", "*Removing recurrence and relying on self-attention, so training parallelises", "Using reinforcement learning", "Using bigger LSTMs"], "Without recurrence, every position is processed at once, which made training on huge corpora practical."),
-      Q("Which explanation best answers “why did LLMs take off around 2020–2022?”", ["A single new algorithm", "*Transformers + cheap parallel compute + web-scale data + alignment (RLHF) for usability", "Better keyboards", "Symbolic AI finally worked"], "It was the combination: architecture, hardware, data and instruction-following."),
+      Q("Which limitation of the single-layer perceptron helped trigger the first AI winter?", ["It needed GPUs", "*It cannot learn XOR", "It overfit small datasets", "It could only process images"], "It cannot learn XOR (non-linearly separable data). Minsky and Papert showed a single linear boundary cannot separate XOR. Hidden layers trained with backprop later fixed this."),
+      Q("What was the key architectural change in “Attention Is All You Need”?", ["Adding convolutions between the recurrent layers, so that long sentences could be read in parts", "*Removing recurrence and relying on self-attention, so training parallelises", "Using reinforcement learning", "Using much bigger LSTMs with several attention heads on top, trained on far more text than before"], "Without recurrence, every position is processed at once, which made training on huge corpora practical."),
+      Q("Which explanation best answers “why did LLMs take off around 2020–2022?”", ["One new algorithm that was found in 2020 and made all of the earlier language models obsolete at once", "*Transformers + cheap parallel compute + web-scale data + alignment (RLHF) for usability", "Better keyboards", "Symbolic AI, which finally had enough hand-written rules to handle everyday language and conversations"], "It was the combination: architecture, hardware, data and instruction-following."),
     ],
   }),
 
@@ -169,9 +169,9 @@ For any ML design question: **define the objective and metric → get data and l
     ],
     quiz: [
       Q("Training loss is low but validation loss is much higher and rising. What is happening?", ["Underfitting (high bias)", "*Overfitting (high variance)", "Data leakage guaranteed", "The learning rate is too low"], "A widening train/validation gap is the signature of variance: regularise, add data, or stop earlier."),
-      Q("Why might you prefer gradient descent to the normal equation for linear regression?", ["It is always exact", "*Inverting XᵀX costs O(d³) and fails with collinear features; GD scales to huge d", "It needs no learning rate", "It avoids overfitting"], "The closed form is great for small problems; iterative methods scale."),
-      Q("Your model predicts next month's sales. How should you split the data?", ["Random 80/20", "*By time: train on the past, validate and test on later periods", "K-fold with shuffling", "Use all data for training"], "Random splits leak future information into training."),
-      Q("What does adjusted R² add over R²?", ["It is always higher", "*A penalty for adding features that don't help", "It works for classification", "It ignores outliers"], "Plain R² never decreases when you add a feature; adjusted R² can."),
+      Q("Why might you prefer gradient descent to the normal equation for linear regression?", ["It always gives the exact solution, while the normal equation stops at an approximation of it", "*Inverting XᵀX costs O(d³) and fails with collinear features; GD scales to huge d", "It needs no learning rate, so there is nothing to tune, and it always ends after a single step", "It avoids overfitting"], "The closed form is great for small problems; iterative methods scale."),
+      Q("Your model predicts next month's sales. How should you split the data?", ["Random 80/20", "*By time", "K-fold with shuffling", "Use all data for training"], "By time: train on the past, validate and test on later periods. Random splits leak future information into training."),
+      Q("What does adjusted R² add over R²?", ["A bonus for each feature that is added to the model", "*A penalty for adding features that don't help", "It works for classification", "A correction for outliers in the target values"], "Plain R² never decreases when you add a feature; adjusted R² can."),
     ],
   }),
 
@@ -258,8 +258,8 @@ State the data shape first. Tabular with mixed features → gradient-boosted tre
     quiz: [
       Q("Which ensemble trains models sequentially, each one correcting the errors of the previous ones?", ["Bagging", "*Boosting", "Stacking", "k-means"], "Boosting fits each new tree to the residuals (negative gradients) of the current ensemble."),
       Q("In a soft-margin SVM, what does a slack value ξ > 1 mean?", ["Correct and outside the margin", "Inside the margin but correct", "*The point is misclassified", "It is a support vector of the other class only"], "ξ measures how far past the margin a point sits; beyond 1 it is on the wrong side of the boundary."),
-      Q("Why do random forests pick a random subset of features at each split?", ["To speed up prediction only", "*To decorrelate the trees, so averaging reduces variance more", "To handle missing values", "To reduce bias"], "Averaging helps most when the trees make different mistakes."),
-      Q("k-NN prediction is slow on 100 million points. What is the standard fix?", ["Use k = 1", "*An approximate nearest-neighbour index (e.g. HNSW)", "Train longer", "Add more features"], "The same structures power vector databases for RAG."),
+      Q("Why do random forests pick a random subset of features at each split?", ["To speed up prediction only", "*To decorrelate the trees", "To handle missing values", "To reduce bias"], "To decorrelate the trees, so averaging reduces variance more. Averaging helps most when the trees make different mistakes."),
+      Q("k-NN prediction is slow on 100 million points. What is the standard fix?", ["Use k = 1, so that only one neighbour has to be found", "*An approximate nearest-neighbour index (e.g. HNSW)", "Train for longer, so that prediction has less work to do", "Add more features"], "The same structures power vector databases for RAG."),
     ],
   }),
 
@@ -340,7 +340,7 @@ Before naming a metric, ask: "What's the base rate, and what does each kind of m
     quiz: [
       Q("A fraud model flags 100 transactions; 20 are fraud. There were 50 frauds in total. What are precision and recall?", ["20% and 20%", "*20% and 40%", "40% and 20%", "50% and 40%"], "Precision = 20/100. Recall = 20/50."),
       Q("You lower the decision threshold. What usually happens?", ["Precision and recall both rise", "*Recall rises, precision falls", "Precision rises, recall falls", "Nothing changes"], "More examples are called positive: you catch more true positives and more false ones."),
-      Q("What does an AUC of 0.85 mean?", ["85% accuracy", "85% of predictions are positive", "*A random positive outranks a random negative 85% of the time", "Precision is 0.85"], "AUC is a ranking metric, independent of any single threshold."),
+      Q("What does an AUC of 0.85 mean?", ["85% of all predictions are correct at the best threshold", "85% of predictions are positive", "*A random positive outranks a random negative 85% of the time", "85% of the examples flagged as positive really are"], "AUC is a ranking metric, independent of any single threshold."),
       Q("Which average exposes a rare class with zero recall?", ["Micro", "*Macro", "Weighted", "Accuracy"], "Macro averaging gives every class equal weight, so one terrible class drags it down."),
     ],
   }),
@@ -428,10 +428,10 @@ Loss is NaN → learning rate too high, missing gradient clipping, or log of zer
       "Using BatchNorm with tiny or variable batches where LayerNorm is the right tool",
     ],
     quiz: [
-      Q("Why can reverse-mode autodiff train billion-parameter models efficiently?", ["It approximates gradients randomly", "*One backward pass yields the gradient for every parameter of a scalar loss", "It skips the forward pass", "It only updates the last layer"], "For f: ℝᵈ → ℝ, reverse mode costs about one extra pass regardless of d."),
-      Q("What two ideas does Adam combine?", ["Dropout and BatchNorm", "*Momentum (first moment) and per-parameter scaling by squared gradients (second moment)", "Bagging and boosting", "L1 and L2 penalties"], "Adam = momentum + RMSprop, with bias correction."),
+      Q("Why can reverse-mode autodiff train billion-parameter models efficiently?", ["It estimates the gradients from a small random sample of the parameters", "*One backward pass yields the gradient for every parameter of a scalar loss", "It skips the forward pass and works from the loss value alone", "It only updates the last layer"], "For f: ℝᵈ → ℝ, reverse mode costs about one extra pass regardless of d."),
+      Q("What two ideas does Adam combine?", ["Dropout and batch normalisation", "*Momentum and per-parameter scaling", "Bagging and boosting", "L1 and L2 penalties on the weights"], "Momentum (first moment) and per-parameter scaling by squared gradients (second moment). Adam = momentum + RMSprop, with bias correction."),
       Q("The correct class gets probability 0.01. What is the cross-entropy loss?", ["0.01", "0.99", "*About 4.6", "100"], "−ln(0.01) ≈ 4.6. Confidently wrong predictions are punished hard."),
-      Q("Which change most directly fixes vanishing gradients in a very deep network?", ["A bigger batch", "*Residual (skip) connections", "More dropout", "Sigmoid activations"], "The identity path lets gradients flow straight back, which is what made 152-layer ResNets trainable."),
+      Q("Which change most directly fixes vanishing gradients in a very deep network?", ["A bigger batch with less noise", "*Residual (skip) connections", "More dropout", "Sigmoid activations in every layer"], "The identity path lets gradients flow straight back, which is what made 152-layer ResNets trainable."),
     ],
   }),
 
@@ -541,8 +541,8 @@ On a small text classifier (say, IMDB reviews with an RNN or LSTM), change one t
     ],
     quiz: [
       Q("What does F.cross_entropy expect as input?", ["Probabilities after softmax", "*Raw logits", "One-hot labels only", "Log-probabilities from sigmoid"], "It applies log-softmax internally; passing probabilities double-squashes."),
-      Q("You forget optimizer.zero_grad(). What happens?", ["Nothing", "*Gradients accumulate across steps, so updates grow and training misbehaves", "The model stops learning immediately", "PyTorch raises an error"], "PyTorch adds into .grad by design (useful for gradient accumulation)."),
-      Q("torch.from_numpy(arr) and then arr[0] = 99. What happens to the tensor?", ["Unchanged", "*It also changes: they share memory", "PyTorch raises an error", "Only on GPU"], "from_numpy is zero-copy."),
+      Q("You forget optimizer.zero_grad(). What happens?", ["Nothing", "*Gradients accumulate across steps", "The model stops learning immediately", "PyTorch raises an error"], "Gradients accumulate across steps, so updates grow and training misbehaves. PyTorch adds into .grad by design (useful for gradient accumulation)."),
+      Q("torch.from_numpy(arr) and then arr[0] = 99. What happens to the tensor?", ["Unchanged", "*It also changes", "PyTorch raises an error", "Only on GPU"], "It also changes: they share memory. from_numpy is zero-copy."),
     ],
   }),
 ];

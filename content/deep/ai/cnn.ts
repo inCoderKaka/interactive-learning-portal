@@ -118,8 +118,8 @@ Convolution is **translation-equivariant**: shift the input and the feature maps
     quiz: [
       Q("Input 64×64, kernel 5, padding 0, stride 1. Output size?", ["64", "*60", "59", "32"], "(64 + 0 − 5)/1 + 1 = 60."),
       Q("Parameters in a 3×3 conv from 32 to 64 channels with bias?", ["576", "18,432", "*18,496", "2,048"], "3·3·32·64 + 64."),
-      Q("Main purpose of a 1×1 convolution?", ["Enlarge the receptive field", "*Mix and resize channels cheaply at each pixel", "Downsample the image", "Add rotation invariance"], "It's a per-pixel linear layer across channels."),
-      Q("Why are depthwise separable convolutions used in mobile models?", ["More accuracy", "*Much less compute and fewer parameters for similar accuracy", "They need no training", "They are rotation-invariant"], "Splitting spatial and channel mixing cuts cost ~8–9× for 3×3."),
+      Q("Main purpose of a 1×1 convolution?", ["Enlarge the receptive field without extra layers", "*Mix and resize channels cheaply at each pixel", "Shrink the width and height of the image by half", "Add rotation invariance"], "It's a per-pixel linear layer across channels."),
+      Q("Why are depthwise separable convolutions used in mobile models?", ["They reach higher accuracy than full convolutions for the same compute", "*Much less compute and fewer parameters for similar accuracy", "They need no training, because their filters are fixed in advance", "They are rotation-invariant"], "Splitting spatial and channel mixing cuts cost ~8–9× for 3×3."),
     ],
     sources: [
       S.course("CS231n: Convolutional Neural Networks", "Stanford", "https://cs231n.github.io/convolutional-networks/"),
@@ -244,10 +244,10 @@ Low layers learn generic edges and textures that transfer almost anywhere; high 
     ],
     pitfalls: ["Training from scratch with small datasets", "Using a pretrained model without its preprocessing", "Fine-tuning the whole backbone with a large learning rate", "Choosing ViT for small data without strong augmentation or pretraining", "Comparing architectures by parameter count instead of FLOPs and latency"],
     quiz: [
-      Q("What made ResNet trainable at 152 layers?", ["Dropout", "Larger kernels", "*Residual (identity shortcut) connections", "Max pooling"], "Shortcuts provide an identity default and gradient path."),
+      Q("What made ResNet trainable at 152 layers?", ["Dropout after every block", "Larger kernels", "*Residual connections", "Max pooling"], "Residual (identity shortcut) connections. Shortcuts provide an identity default and gradient path."),
       Q("What does EfficientNet scale together?", ["Learning rate and batch size", "*Depth, width and input resolution", "Kernel size and stride", "Dropout and weight decay"], "Compound scaling balances all three."),
-      Q("How does a ViT turn an image into tokens?", ["One token per pixel", "*Split into fixed-size patches, flatten and linearly project each", "Run a CNN first, always", "Use word embeddings"], "16×16 patches are the usual choice."),
-      Q("With 1,500 images in a domain similar to ImageNet, the best first step is?", ["Train a ViT from scratch", "*Linear probe or head-only fine-tuning on a pretrained backbone", "Train VGG from scratch", "Use k-means on pixels"], "Pretrained features plus a small head avoids overfitting."),
+      Q("How does a ViT turn an image into tokens?", ["One token per pixel, with the colour as its embedding", "*Split into fixed-size patches, flatten and linearly project each", "Run a CNN first and use each of its channels as one token", "Use word embeddings"], "16×16 patches are the usual choice."),
+      Q("With 1,500 images in a domain similar to ImageNet, the best first step is?", ["Train a ViT from scratch with strong data augmentation", "*Linear probe or head-only fine-tuning on a pretrained backbone", "Train VGG from scratch", "Run k-means on the raw pixels to find the classes"], "Pretrained features plus a small head avoids overfitting."),
     ],
     sources: [
       S.paper("ImageNet Classification with Deep Convolutional Neural Networks (AlexNet)", "Krizhevsky, Sutskever, Hinton (2012)", "https://papers.nips.cc/paper/4824-imagenet-classification-with-deep-convolutional-neural-networks"),
@@ -388,7 +388,7 @@ Typical questions: detect products on shelves, find faces/plates to blur, modera
     pitfalls: ["IoU code that returns negative intersections for disjoint boxes", "NMS across classes when classes should be handled separately", "Evaluating only AP50 when box tightness matters", "Ignoring small-object performance", "Running a heavy detector on every video frame instead of detect-and-track"],
     quiz: [
       Q("Two identical boxes have IoU?", ["0", "0.5", "*1", "2"], "Intersection equals union."),
-      Q("What does NMS remove?", ["Low-resolution feature maps", "*Lower-scoring boxes that overlap a kept box above an IoU threshold", "Background pixels", "Anchors outside the image"], "It keeps one box per object."),
+      Q("What does NMS remove?", ["Low-resolution feature maps that add little to the final boxes", "*Lower-scoring boxes that overlap a kept box above an IoU threshold", "Pixels that belong to the background of the picture", "Anchors outside the image"], "It keeps one box per object."),
       Q("Which detector removes the need for anchors and NMS through set prediction?", ["Faster R-CNN", "YOLOv3", "*DETR", "SSD"], "Hungarian matching assigns one query per object."),
       Q("Which architecture is the classic choice for medical image segmentation?", ["AlexNet", "*U-Net", "VGG", "YOLO"], "Encoder–decoder with skip connections preserves fine detail."),
     ],

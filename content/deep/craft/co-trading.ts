@@ -118,7 +118,7 @@ Two Sigma bans AI tools outright; HRT bars cheaters from reapplying and keeps so
     quiz: [
       Q("According to HRT, the most common reason candidates fail is…", ["Arrogance", "*Shallow fundamentals", "Slow typing", "Not knowing finance"], "For example, not knowing how virtual classes or Python lists work."),
       Q("Which firm does NOT have an India office?", ["Optiver", "Tower Research", "*Two Sigma", "Graviton"], "Two Sigma's offices are in the US, UK and East Asia."),
-      Q("A post-employment non-compete in an Indian employment contract is generally…", ["Fully enforceable", "*Void under Section 27 of the Contract Act", "Enforceable for five years", "Required by law"], "Restraints during employment are treated differently."),
+      Q("A post-employment non-compete in an Indian employment contract is generally…", ["Fully enforceable if both sides signed the contract", "*Void under Section 27 of the Contract Act", "Enforceable for up to five years after leaving", "Required by law"], "Restraints during employment are treated differently."),
     ],
     sources: [
       S.article("Engineering and interviewing at HRT (2025)", "Hudson River Trading", "https://www.hudsonrivertrading.com/hrtbeat/engineering-and-interviewing-at-hrt/"),
@@ -386,7 +386,7 @@ No published in-interview AI ban was found. Citadel Securities' chief people off
     ],
     pitfalls: ["A first design that can't extend", "Not reviewing your own code critically in stage 3", "Treating the leadership interview as a formality"],
     quiz: [
-      Q("In Citadel Securities' experienced format, why do early design choices matter so much?", ["They're graded twice", "*The same problem is extended later, so a rigid design costs you in stage 4", "They're not graded", "Only the final code counts"], "The new requirement tests the limits of your design."),
+      Q("In Citadel Securities' experienced format, why do early design choices matter so much?", ["They're graded twice, once by each of the two interviewers in the round", "*The same problem is extended later, so a rigid design costs you in stage 4", "They're not graded, but they set the tone for the whole conversation", "Only the final code counts"], "The new requirement tests the limits of your design."),
     ],
     sources: [
       S.article("Experienced professionals engineering interview process", "Citadel Securities", "https://www.citadelsecurities.com/careers/career-perspectives/our-engineering-interview-process/"),
@@ -453,7 +453,7 @@ A long online test (one candidate: 4 hours with 2 coding questions and multiple-
     ],
     pitfalls: ["Answering with big-O only, ignoring memory and cache", "A rehearsed behavioural script", "Not asking about load and latency in design"],
     quiz: [
-      Q("What does Optiver say its interviews feel like?", ["A one-sided exam", "*Solving a problem with a colleague", "A puzzle contest", "A trivia quiz"], "From its official tips for software engineers."),
+      Q("What does Optiver say its interviews feel like?", ["A one-sided exam with no hints given", "*Solving a problem with a colleague", "A puzzle contest", "A trivia quiz"], "From its official tips for software engineers."),
     ],
     sources: [
       S.article("Optiver interview tips for software engineers (2025)", "Optiver", "https://www.optiver.com/join-us/stories/optiver-interview-tips-for-software-engineers/"),
@@ -527,7 +527,7 @@ Official careers pages list Amsterdam, Chicago, Hong Kong, London, New York and 
     ],
     pitfalls: ["Choosing OCaml to impress", "Pseudocode", "Focusing on the final answer over the reasoning", "Expecting core India software roles"],
     quiz: [
-      Q("Jane Street's official view on using OCaml in interviews is…", ["Required", "Earns bonus points", "*No bonus; don't use it unless it's your strongest language", "Forbidden"], "From its official preparation page."),
+      Q("Jane Street's official view on using OCaml in interviews is…", ["Required", "Earns bonus points", "*No bonus", "Forbidden"], "No bonus; don't use it unless it's your strongest language. From its official preparation page."),
     ],
     sources: [
       S.article("Preparing for a software engineering interview", "Jane Street", "https://www.janestreet.com/preparing-for-a-software-engineering-interview/"),
@@ -610,7 +610,7 @@ The official offices page lists **Mumbai** (BKC). Postings found: Senior Network
     pitfalls: ["Interrupting the interviewer", "Over-engineering a practical problem", "Arrogance as a senior candidate", "Using an LLM in early stages"],
     quiz: [
       Q("What does HRT say it rates as highly as technical ability?", ["Speed", "*Communication", "Years of experience", "Finance knowledge"], "From its October 2025 engineering post."),
-      Q("At HRT, senior candidates…", ["Skip coding", "*Take the same technical tests as everyone", "Only do system design", "Only meet managers"], "HRT administers the same tests at all levels."),
+      Q("At HRT, senior candidates…", ["Skip coding and discuss past projects", "*Take the same technical tests as everyone", "Only do system design with managers", "Only meet managers"], "HRT administers the same tests at all levels."),
     ],
     sources: [
       S.article("Engineering and interviewing at HRT (2025)", "Hudson River Trading", "https://www.hudsonrivertrading.com/hrtbeat/engineering-and-interviewing-at-hrt/"),

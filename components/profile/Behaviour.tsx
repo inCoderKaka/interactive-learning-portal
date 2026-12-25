@@ -70,9 +70,9 @@ export function HabitsTab() {
   const setSettings = useStore((s) => s.setSettings);
   const prefs = useStore((s) => s.settings.profile);
   const activity = useStore((s) => s.activity);
-  const hoursPerDay = useStore((s) => s.settings.hoursPerDay), daysPerWeek = useStore((s) => s.settings.daysPerWeek);
+  const hoursPerDay = useStore((s) => s.settings.hoursPerDay), weekendHours = useStore((s) => s.settings.weekendHours), daysPerWeek = useStore((s) => s.settings.daysPerWeek);
   const days = useUsageDays();
-  const h = useMemo(() => habits(days, activity, { hoursPerDay, daysPerWeek }), [days, activity, hoursPerDay, daysPerWeek]);
+  const h = useMemo(() => habits(days, activity, { hoursPerDay, weekendHours, daysPerWeek }), [days, activity, hoursPerDay, weekendHours, daysPerWeek]);
   if (!cfg.usage) return (
     <section className="card p-6">
       <h2 className="display text-[17px] font-semibold">Usage insights are off</h2>

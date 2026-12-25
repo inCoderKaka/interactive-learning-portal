@@ -4,6 +4,7 @@
 import { create } from "zustand";
 import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
+import { saveCloud } from "@/lib/cloud-retry";
 import type { AiChat } from "./types";
 
 const KEY = "ascent:chats:v1";
@@ -34,18 +35,19 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 function schedulePush(cs: AiChat[]) {
   for (const c of cs) queue.set(c.id, c);
   clearTimeout(timer);
-  timer = setTimeout(flush, 800);
+  timer = setTimeout(() => saveCloud("chats", flush), 800);
 }
 async function flush() {
   const sb = supabase(), u = useStore.getState().user?.id;
   if (!sb || !u || useChats.getState().cloudMissing) return;
-  const rows = [...queue.values()].map((c) => ({ user_id: u, id: c.id, data: { ...c, user: u }, updated_at: new Date(c.updated).toISOString() }));
+  const batch = [...queue.values()];
+  const rows = batch.map((c) => ({ user_id: u, id: c.id, data: { ...c, user: u }, updated_at: new Date(c.updated).toISOString() }));
   queue.clear();
   if (!rows.length) return;
   const { error } = await sb.from("ai_chats").upsert(rows);
   if (error) {
     if (/ai_chats|relation|schema cache/i.test(error.message)) useChats.setState({ cloudMissing: true });
-    else useStore.setState({ syncError: error.message });
+    else { for (const c of batch) if (!queue.has(c.id)) queue.set(c.id, c); return { error }; }
   }
 }
 async function sync() {
@@ -79,7 +81,7 @@ export const useChats = create<ChatState>()((set, get) => ({
       const cur = s.user?.id;
       if (cur === prev) return;
       if (cur) setTimeout(sync, 0);
-      else if (prev) { set({ chats: {}, open: null, draft: null }); try { localStorage.removeItem(KEY); } catch {} }
+      else if (prev) { queue.clear(); set({ chats: {}, open: null, draft: null }); try { localStorage.removeItem(KEY); } catch {} }
       prev = cur;
     });
   },

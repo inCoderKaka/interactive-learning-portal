@@ -122,9 +122,9 @@ Briefly say whether you're interviewing elsewhere; you don't need to name compan
     ],
     pitfalls: ["Rambling or bitter layoff stories", "Hiding gaps or changing dates", "Calling a firing a layoff", "Humblebrag weaknesses", "Criticising past managers", "Inventing a story when you don't have one"],
     quiz: [
-      Q("In Sezer, Gino & Norton's study, how did raters react to humblebrag weaknesses (\"I'm a perfectionist\")?", ["They preferred them", "*They were less interested in hiring than with honest weaknesses", "They didn't notice", "They gave the same score"], "Honesty beats humblebragging."),
-      Q("Why is relabelling a firing as a layoff especially risky in India?", ["It's illegal to mention layoffs", "*Background verification checks exit records and dates, and offers can be revoked", "Recruiters can't ask about exits", "It isn't risky"], "Discrepancies found after you've resigned can cost the offer."),
-      Q("You have no story for \"a time you disagreed with your manager\". Best response?", ["Make one up", "*Say you don't have a strong example and offer the closest related story", "Refuse to answer", "Talk about a friend's experience"], "A bar-lowering or invented example is worse than an honest substitute."),
+      Q("In Sezer, Gino & Norton's study, how did raters react to humblebrag weaknesses (\"I'm a perfectionist\")?", ["They preferred them, because it showed high personal standards", "*They were less interested in hiring than with honest weaknesses", "They didn't notice", "They gave the same score as for any other kind of weakness"], "Honesty beats humblebragging."),
+      Q("Why is relabelling a firing as a layoff especially risky in India?", ["It is illegal in India to mention a layoff at any point in an interview or on a resume", "*Background verification checks exit records and dates, and offers can be revoked", "It is not risky, because recruiters are not allowed to ask why you left a job", "It isn't risky"], "Discrepancies found after you've resigned can cost the offer."),
+      Q("You have no story for \"a time you disagreed with your manager\". Best response?", ["Make one up, as long as it is realistic and you can defend the details", "*Say you don't have a strong example and offer the closest related story", "Refuse to answer", "Tell a friend's story as if it had happened to you"], "A bar-lowering or invented example is worse than an honest substitute."),
     ],
     sources: [
       S.paper("Humblebragging: a distinct and ineffective self-presentation strategy (JPSP 2018)", "Sezer, Gino & Norton", "https://internet.psych.wisc.edu/wp-content/uploads/532-Master/532-UnitPages/Unit-12/Sezer_Humblebrag_2017.pdf"),
@@ -238,9 +238,9 @@ If you have a speech, hearing or other condition, request accommodation early th
     ],
     pitfalls: ["Going silent because explaining feels hard", "Apologising for your English", "Pretending to understand a question you didn't catch", "Speaking fast to sound fluent", "Practising only silently, never aloud in English"],
     quiz: [
-      Q("The 2022 accent meta-analysis found the hireability gap…", ["Disappeared when speakers were easy to understand", "*Persisted regardless of comprehensibility, and was larger for communication-heavy jobs", "Only affected junior roles", "Favoured non-native speakers"], "The bias isn't about being understood."),
-      Q("Which technique best reduces the load of thinking aloud in a second language?", ["Speaking continuously without pauses", "*Writing the plan as comments first and narrating from it", "Switching languages mid-sentence", "Skipping the explanation"], "Text frees working memory for reasoning."),
-      Q("Do big tech companies offer interview accommodations for limited English?", ["Yes, interviews in any language", "*None were found; accommodations are framed around disability", "Only Google does", "Only for senior roles"], "Request disability accommodations early if relevant."),
+      Q("The 2022 accent meta-analysis found the hireability gap…", ["Disappeared completely as soon as speakers were rated easy to understand", "*Persisted regardless of comprehensibility, and was larger for communication-heavy jobs", "Only affected junior roles, where communication skills are harder to judge", "Favoured non-native speakers"], "The bias isn't about being understood."),
+      Q("Which technique best reduces the load of thinking aloud in a second language?", ["Speaking continuously, so there is never a silent moment to fill", "*Writing the plan as comments first and narrating from it", "Switching to your first language in the middle of a sentence", "Skipping the explanation"], "Text frees working memory for reasoning."),
+      Q("Do big tech companies offer interview accommodations for limited English?", ["Yes, interviews in any language", "*None were found", "Only Google does", "Only for senior roles"], "None were found; accommodations are framed around disability. Request disability accommodations early if relevant."),
     ],
     sources: [
       S.paper("Accent bias in hiring: a meta-analysis (PSPB 2022)", "Spence et al.", "https://journals.sagepub.com/doi/10.1177/01461672221130595"),
@@ -355,8 +355,8 @@ Suggested wording (not from a source): "Could we leave a 20-minute gap after the
     pitfalls: ["Practising only alone, never under observation", "Cramming the night before", "Extra caffeine on interview day", "Replaying a bad round during the next one", "Not asking for breaks in long virtual loops", "Relying on power posing or similar unproven tricks"],
     quiz: [
       Q("Which pre-interview technique has the best experimental support among these?", ["Power posing", "Writing about your worries", "*Reappraising nerves as excitement", "Telling yourself to calm down"], "Brooks (2014), partly replicated; the others failed or were weaker."),
-      Q("Sleep loss before an onsite mainly hurts…", ["Typing speed only", "*Attention and working memory", "Nothing measurable", "Only creativity"], "Lim & Dinges (2010) meta-analysis."),
-      Q("Round two felt terrible. What does the evidence suggest?", ["You've failed the loop", "*Your feeling is a weak guide to the interviewer's rating; treat round three as a fresh start", "Ask to end the loop", "Tell the next interviewer"], "Self-ratings predict interviewer ratings poorly."),
+      Q("Sleep loss before an onsite mainly hurts…", ["Typing speed and handwriting only", "*Attention and working memory", "Nothing measurable", "Only creativity"], "Lim & Dinges (2010) meta-analysis."),
+      Q("Round two felt terrible. What does the evidence suggest?", ["You've failed the loop, so save your energy and treat the remaining rounds as practice", "*Your feeling is a weak guide to the interviewer's rating; treat round three as a fresh start", "Ask to end the loop", "Tell the next interviewer about it, so they can take it into account when scoring"], "Self-ratings predict interviewer ratings poorly."),
     ],
     sources: [
       S.paper("Get excited: reappraising pre-performance anxiety as excitement (2014)", "Brooks", "https://pubmed.ncbi.nlm.nih.gov/24364682/"),
@@ -474,9 +474,9 @@ Suggested post-loop email (not from a source):
     ],
     pitfalls: ["Having no questions prepared", "Asking about pay or perks with interviewers", "Asking questions already answered", "\"How did I do?\"", "Skipping notes after each round"],
     quiz: [
-      Q("Are end-of-round candidate questions a scored rubric item at Google, Meta or Amazon?", ["Yes, always", "*No source says so; they may colour the written comment in a close call", "Only at Amazon", "They decide the outcome"], "Still prepare good ones; no questions can look like low interest."),
-      Q("Which question best suits a hiring manager?", ["\"What's the salary band?\"", "*\"What would be the most important problem you'd want me to solve?\"", "\"Did I pass?\"", "\"How many holidays do you get?\""], "It's about the role and shows intent."),
-      Q("Thank-you notes after the loop usually…", ["Decide the outcome", "*Rarely change the outcome because feedback is already submitted, but don't hurt", "Are required", "Hurt your chances"], "A short note to the recruiter is enough."),
+      Q("Are end-of-round candidate questions a scored rubric item at Google, Meta or Amazon?", ["Yes, always", "*No source says so", "Only at Amazon", "They decide the outcome"], "No source says so; they may colour the written comment in a close call. Still prepare good ones; no questions can look like low interest."),
+      Q("Which question best suits a hiring manager?", ["\"What's the salary band for this level, and how much of it is stock?\"", "*\"What would be the most important problem you'd want me to solve?\"", "\"Did I pass, and when will you tell me the result of this round?\"", "\"How many holidays do you get?\""], "It's about the role and shows intent."),
+      Q("Thank-you notes after the loop usually…", ["Decide the outcome when the interviewers are split evenly between hire and no hire", "*Rarely change the outcome because feedback is already submitted, but don't hurt", "Are required", "Hurt your chances, since they look like an attempt to influence the vote"], "A short note to the recruiter is enough."),
     ],
     sources: [
       S.article("Questions to ask at the end of an interview", "Tech Interview Handbook", "https://techinterviewhandbook.org/questions-to-ask"),

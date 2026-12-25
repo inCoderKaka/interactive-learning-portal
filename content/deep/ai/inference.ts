@@ -97,10 +97,10 @@ GPU memory = weights + KV cache (+ activations, small at inference). The cache d
     ],
     pitfalls: ["Sizing serving by weight memory alone", "Ignoring that long contexts and many users compete for cache memory", "Variable content at the start of prompts (breaks prefix caching)", "Assuming decode is compute-bound", "Lossy cache eviction without evaluation"],
     quiz: [
-      Q("What does the KV cache store?", ["Queries of past tokens", "*Keys and values of past tokens for every layer", "The model weights", "Output probabilities"], "Future tokens attend to past keys and values."),
-      Q("Decode steps are usually limited by?", ["Arithmetic throughput", "*Memory bandwidth (reading weights and cache each step)", "Disk speed", "Tokenization"], "Little computation per byte read."),
+      Q("What does the KV cache store?", ["The queries of past tokens, for the last layer only", "*Keys and values of past tokens for every layer", "The model weights", "The output probabilities of every past token"], "Future tokens attend to past keys and values."),
+      Q("Decode steps are usually limited by?", ["Arithmetic throughput", "*Memory bandwidth", "Disk speed", "Tokenization"], "Memory bandwidth (reading weights and cache each step). Little computation per byte read."),
       Q("KV-cache bytes per token for 32 layers, 8 KV heads of 128, bf16?", ["32 KB", "64 KB", "*128 KB", "512 KB"], "2 × 32 × 8 × 128 × 2 = 131,072 bytes."),
-      Q("Prefix caching helps most when?", ["Every prompt is unique", "*Many requests share a long identical prefix (system prompt, documents)", "Outputs are long", "The model is small"], "The shared prefix is prefilled once and reused."),
+      Q("Prefix caching helps most when?", ["Every prompt is unique, so there is always something new to store in it", "*Many requests share a long identical prefix (system prompt, documents)", "The outputs are very long and the prompts are short", "The model is small"], "The shared prefix is prefilled once and reused."),
     ],
     sources: [
       S.paper("Efficiently Scaling Transformer Inference", "Pope et al., Google (2022)", "https://arxiv.org/abs/2211.05102"),
@@ -209,10 +209,10 @@ Larger batches raise throughput but also per-token latency: the core serving tra
     ],
     pitfalls: ["Static batching or one-request-at-a-time serving", "Reserving KV memory for maximum length per request", "Long prefills stalling everyone's decode", "Measuring throughput without latency SLOs (goodput)", "Ignoring prefix-cache locality when routing"],
     quiz: [
-      Q("What distinguishes continuous batching?", ["Bigger fixed batches", "*Requests can join and leave the batch at every decode step", "Batching only prefills", "No GPUs needed"], "Iteration-level scheduling keeps the GPU full."),
-      Q("PagedAttention manages the KV cache like?", ["A hash table", "*Virtual-memory pages: fixed-size blocks mapped through a table", "A queue", "A tree of experts"], "Blocks are allocated on demand and can be shared."),
-      Q("Chunked prefill mainly improves?", ["Model accuracy", "*Smoothness of per-token latency for running requests when long prompts arrive", "Training speed", "Tokenization"], "Long prefills no longer stall decode steps."),
-      Q("Goodput is?", ["Total tokens per second", "*Throughput achieved while meeting latency targets", "GPU utilisation", "Cache hit rate"], "It's the throughput that actually counts for users."),
+      Q("What distinguishes continuous batching?", ["The batches are bigger, but still fixed until every request is done", "*Requests can join and leave the batch at every decode step", "Only the prefill step is batched, and decoding runs one by one", "No GPUs needed"], "Iteration-level scheduling keeps the GPU full."),
+      Q("PagedAttention manages the KV cache like?", ["A hash table", "*Virtual-memory pages", "A queue", "A tree of experts"], "Virtual-memory pages: fixed-size blocks mapped through a table. Blocks are allocated on demand and can be shared."),
+      Q("Chunked prefill mainly improves?", ["The accuracy of answers when the prompt is longer than those seen in training", "*Smoothness of per-token latency for running requests when long prompts arrive", "The speed of training on long documents with small GPUs", "Tokenization"], "Long prefills no longer stall decode steps."),
+      Q("Goodput is?", ["The total number of tokens produced per second", "*Throughput achieved while meeting latency targets", "The share of time that the GPU is busy", "Cache hit rate"], "It's the throughput that actually counts for users."),
     ],
     sources: [
       S.paper("Efficient Memory Management for Large Language Model Serving with PagedAttention (vLLM)", "Kwon et al. (SOSP 2023)", "https://arxiv.org/abs/2309.06180"),
@@ -339,10 +339,10 @@ Quantising activations too (W8A8) lets matrix multiplies run on fast int8 or FP8
     ],
     pitfalls: ["Per-tensor scales with outlier-heavy activations", "Judging quantised models by perplexity only", "Quantising tiny models aggressively (they degrade more)", "Ignoring calibration-set choice for GPTQ/AWQ", "Expecting weight-only quantisation to speed up compute-bound prefill"],
     quiz: [
-      Q("Why does weight-only int4 speed up decoding?", ["It reduces FLOPs", "*Decode is memory-bound, and 4× fewer bytes must be read per token", "It shortens prompts", "It removes the KV cache"], "Less memory traffic per step."),
-      Q("Why use a separate scale per group of 64 weights?", ["To save compute", "*Smaller ranges per scale give finer precision, limiting outlier damage", "It's required by GPUs", "To add sparsity"], "Precision depends on the range each scale covers."),
-      Q("What problem does SmoothQuant address?", ["Weight outliers", "*Activation outliers that make activation quantisation inaccurate", "Slow tokenization", "KV-cache size"], "It migrates difficulty from activations to weights."),
-      Q("FP8 handles outliers better than int8 because?", ["It has more bits", "*Its exponent bits give a wider dynamic range", "It uses no scale", "It's slower"], "Floating point trades precision for range."),
+      Q("Why does weight-only int4 speed up decoding?", ["It reduces the number of multiplications the model has to do for each token", "*Decode is memory-bound, and 4× fewer bytes must be read per token", "It shortens prompts", "It removes the need for a KV cache, which frees up the memory"], "Less memory traffic per step."),
+      Q("Why use a separate scale per group of 64 weights?", ["To save compute, since the groups can be skipped when their scale is zero", "*Smaller ranges per scale give finer precision, limiting outlier damage", "It's required by GPUs", "To make the matrix sparse, so that most of the weights are zero"], "Precision depends on the range each scale covers."),
+      Q("What problem does SmoothQuant address?", ["Weight outliers that make the model's file larger after quantisation", "*Activation outliers that make activation quantisation inaccurate", "Slow tokenization", "A KV cache that no longer fits in memory for long prompts"], "It migrates difficulty from activations to weights."),
+      Q("FP8 handles outliers better than int8 because?", ["It uses more bits per number than int8 does", "*Its exponent bits give a wider dynamic range", "It needs no scale, so nothing gets rounded", "It's slower"], "Floating point trades precision for range."),
     ],
     sources: [
       S.paper("GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers", "Frantar et al. (2022)", "https://arxiv.org/abs/2210.17323"),
@@ -466,10 +466,10 @@ A support assistant: 2M requests/day, 3k input tokens (after RAG), 300 output to
     ],
     pitfalls: ["Designing without token and cost estimates", "Ignoring output length's effect on latency", "Treating all traffic as needing the largest model", "Semantic caching without scoping or expiry", "Comparing self-hosting and APIs without utilisation and engineering costs"],
     quiz: [
-      Q("For a long generated answer, what usually dominates latency?", ["Tokenization", "Prefill", "*Number of output tokens × time per token", "Network"], "Decode is sequential."),
-      Q("Self-hosted cost per million tokens equals?", ["Model size × price", "*GPU cost per hour ÷ tokens per hour × 10⁶", "Input tokens × output tokens", "FLOPs × bandwidth"], "Utilisation drives it."),
-      Q("A model cascade means?", ["Running several models in parallel always", "*Trying a small model first and escalating to a large one when needed", "Training models in sequence", "Pipeline parallelism"], "Most queries are served cheaply."),
-      Q("Which is best for non-interactive bulk jobs?", ["Lower temperature", "*Batch APIs or offline batch inference", "Speculative decoding", "Semantic cache"], "Cheaper when latency doesn't matter."),
+      Q("For a long generated answer, what usually dominates latency?", ["Splitting the prompt into tokens before the model starts", "Prefill", "*Number of output tokens × time per token", "Network"], "Decode is sequential."),
+      Q("Self-hosted cost per million tokens equals?", ["The model's size in GB × the price of a GB", "*GPU cost per hour ÷ tokens per hour × 10⁶", "Input tokens × output tokens ÷ 10⁶", "FLOPs × bandwidth"], "Utilisation drives it."),
+      Q("A model cascade means?", ["Running several models in parallel every time and letting them vote on the answer", "*Trying a small model first and escalating to a large one when needed", "Training several models in sequence, each on the errors of the last", "Pipeline parallelism"], "Most queries are served cheaply."),
+      Q("Which is best for non-interactive bulk jobs?", ["A lower temperature and a shorter prompt", "*Batch APIs or offline batch inference", "Speculative decoding with a small draft model", "Semantic cache"], "Cheaper when latency doesn't matter."),
     ],
     sources: [
       S.article("LLM Inference Performance Engineering: Best Practices", "Databricks (MosaicML)", "https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices"),

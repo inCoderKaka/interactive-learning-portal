@@ -124,8 +124,8 @@ A strong loop does not guarantee an offer. A team's headcount can be frozen, a r
     ],
     pitfalls: ["Treating silence after the loop as rejection", "Not asking who decides and how long it takes", "Assuming a great loop guarantees an offer (headcount, team match)", "Mismatched dates or titles that fail background verification", "Forgetting to mention notice period and competing deadlines"],
     quiz: [
-      Q("At Google, who usually makes the hire/no-hire decision after the loop?", ["The interviewer who liked you most", "The recruiter", "*A hiring committee that reviews the written packet", "The candidate's referrer"], "Committee members did not interview you; written evidence is what they see."),
-      Q("Why does independent written feedback make each round a fresh start?", ["Interviewers are forbidden from reading your resume", "*Interviewers write their verdict before hearing others, so one bad round does not anchor the next", "Rounds are scored by a computer", "Only the last round counts"], "It reduces anchoring and groupthink."),
+      Q("At Google, who usually makes the hire/no-hire decision after the loop?", ["The one interviewer who liked you most", "The recruiter, from the average of the scores", "*A hiring committee that reviews the written packet", "The candidate's referrer"], "Committee members did not interview you; written evidence is what they see."),
+      Q("Why does independent written feedback make each round a fresh start?", ["Interviewers are forbidden from reading your resume", "*Interviewers write their verdict before hearing others", "Rounds are scored by a computer", "Only the last round counts"], "Interviewers write their verdict before hearing others, so one bad round does not anchor the next. It reduces anchoring and groupthink."),
       Q("Which is most clearly outside a candidate's control?", ["Clarifying the problem", "Testing their code out loud", "*A team's headcount freeze", "Their story bank"], "Run several processes so one freeze doesn't decide your year."),
     ],
     sources: [
@@ -256,8 +256,8 @@ After all rounds, the packet goes to a decision step:
     pitfalls: ["Treating the round as a chat instead of a scored exam", "Doing good work silently", "Ignoring hints or arguing with them", "Inflating \"we\" into \"I\" or the reverse", "Ending a round without a summary"],
     quiz: [
       Q("In Sackett et al.'s 2022 reanalysis, which method had the highest average validity?", ["Cognitive-ability tests", "Unstructured interviews", "*Structured interviews", "Brainteasers"], "About 0.42, with wide variation between interviews."),
-      Q("Why should you say complexity and tests out loud?", ["To fill silence", "*The interviewer can only score what they can write down as evidence", "It is required by law", "It makes the round shorter"], "Committees read notes, not your thoughts."),
-      Q("What did Google find about brainteaser questions?", ["They predicted leadership", "*They did not predict job performance", "They predicted coding skill", "They reduced bias"], "Google dropped them in favour of structured questions."),
+      Q("Why should you say complexity and tests out loud?", ["To fill the silence, since quiet candidates are marked down for energy", "*The interviewer can only score what they can write down as evidence", "The recording has to contain them for legal reasons", "It makes the round shorter"], "Committees read notes, not your thoughts."),
+      Q("What did Google find about brainteaser questions?", ["They predicted leadership skills quite well", "*They did not predict job performance", "They predicted coding skill better than code", "They reduced bias"], "Google dropped them in favour of structured questions."),
     ],
     sources: [
       S.paper("The validity and utility of selection methods in personnel psychology (Psychological Bulletin 1998)", "Schmidt & Hunter", "https://doi.org/10.1037/0033-2909.124.2.262"),
@@ -395,7 +395,7 @@ Companies are not fully independent (if your system design is weak, it is weak e
     pitfalls: ["Reading one rejection as a final verdict on your skill", "Applying to one dream company only", "Quitting practice after one bad round", "Ignoring a weak round type that repeats across companies", "Assuming correlation-free odds when your weakness is the same everywhere"],
     quiz: [
       Q("In interviewing.io's first analysis, how often did solid candidates (about 3 out of 4 on average) fail a single interview?", ["Never", "About 2% of the time", "*Up to about 22% of the time", "More than 60% of the time"], "Single rounds are noisy even for strong candidates."),
-      Q("Your chance of passing a loop is 50%. Applying to three similar companies gives at least one offer with probability about…", ["50%", "67%", "*88% (an upper bound)", "150%"], "1 − 0.5³ = 0.875; correlation lowers the real figure."),
+      Q("Your chance of passing a loop is 50%. Applying to three similar companies gives at least one offer with probability about…", ["50%", "67%", "*88%", "150%"], "88% (an upper bound). 1 − 0.5³ = 0.875; correlation lowers the real figure."),
       Q("Which of these mostly depends on the interviewer, not you?", ["Whether you test your code", "*How early they give hints", "Whether you clarify requirements", "How many companies you apply to"], "Hint style is the interviewer's; using hints well is yours."),
     ],
     sources: [
@@ -669,9 +669,9 @@ Use the offer scorecard in [Biases in evaluating offers](/learn/offer-biases).
     ],
     pitfalls: ["Raising level only at the offer stage", "Overstating years or scope", "Telling only mid-scope stories while targeting senior", "Negotiating pay before settling level", "Rejecting a good downlevelled offer on title alone, or accepting one without comparing promotion paths"],
     quiz: [
-      Q("Which rounds most often decide whether you're levelled senior?", ["Coding rounds", "*System design and behavioural rounds", "The recruiter screen", "The online assessment"], "Senior signal is driving design and showing end-to-end scope."),
+      Q("Which rounds most often decide whether you're levelled senior?", ["The two coding rounds, by total score", "*System design and behavioural rounds", "The recruiter screen", "The online assessment, by percentile"], "Senior signal is driving design and showing end-to-end scope."),
       Q("After a downlevel, what should you settle first?", ["Joining date", "Salary", "*The level", "Relocation"], "Pay and terms follow from the level."),
-      Q("The strongest lever to reverse a downlevel is usually…", ["Complaining to the hiring committee", "*A competing offer at the higher level from a similar company", "Accepting and asking later", "Writing a longer resume"], "It shows the market values you at that level."),
+      Q("The strongest lever to reverse a downlevel is usually…", ["A detailed written complaint to the hiring committee", "*A competing offer at the higher level from a similar company", "Accepting it now and asking for a change after joining", "Writing a longer resume"], "It shows the market values you at that level."),
     ],
     sources: [
       S.article("The seniority rollercoaster", "Gergely Orosz, The Pragmatic Engineer", "https://newsletter.pragmaticengineer.com/p/the-seniority-rollercoaster"),

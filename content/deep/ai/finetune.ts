@@ -113,10 +113,10 @@ Compare against the prompted baseline on a held-out set, measure the target metr
     ],
     pitfalls: ["Fine-tuning knowledge that should be retrieved", "Skipping the prompted baseline comparison", "Full fine-tuning when LoRA would do", "Not checking general and safety regressions after fine-tuning", "Evaluation sets that don't match real traffic"],
     quiz: [
-      Q("The best way to give a model up-to-date company policies is usually?", ["Full fine-tuning", "*Retrieval-augmented generation", "Prompt tuning", "Training a new model"], "Knowledge that changes belongs in retrieved context."),
+      Q("The best way to give a model up-to-date company policies is usually?", ["Full fine-tuning on each new version of the documents", "*Retrieval-augmented generation", "Prompt tuning", "Training a new model"], "Knowledge that changes belongs in retrieved context."),
       Q("Which PEFT method can be merged into the base weights for zero extra latency?", ["Adapters", "Prefix tuning", "*LoRA", "Prompt tuning"], "The low-rank update BA is added to W."),
-      Q("A key serving advantage of LoRA for many customers?", ["Faster training", "*One shared base model with many small swappable adapters", "No GPU needed", "Better tokenization"], "Multi-LoRA serving batches requests for different adapters."),
-      Q("A risk of fine-tuning even on harmless data?", ["Faster inference", "*Weakened safety behaviour and forgetting of general skills", "Larger vocabulary", "Lower memory use"], "Re-run safety and capability evaluations."),
+      Q("A key serving advantage of LoRA for many customers?", ["Faster training, since each customer uses a separate GPU", "*One shared base model with many small swappable adapters", "No GPU is needed once the adapters have been trained", "Better tokenization"], "Multi-LoRA serving batches requests for different adapters."),
+      Q("A risk of fine-tuning even on harmless data?", ["Slower inference, because the new weights are larger than before", "*Weakened safety behaviour and forgetting of general skills", "A larger vocabulary that no longer fits the tokenizer", "Lower memory use"], "Re-run safety and capability evaluations."),
     ],
     sources: [
       S.paper("Parameter-Efficient Transfer Learning for NLP (adapters)", "Houlsby et al., Google (2019)", "https://arxiv.org/abs/1902.00751"),
@@ -241,8 +241,8 @@ Result: ~0.5 bytes/param for the base, so a 65B model's weights take ~35 GB; QLo
     quiz: [
       Q("In LoRA, which matrix starts at zero?", ["A", "*B", "W₀", "Both"], "So BA = 0 and training starts from the pretrained model."),
       Q("For d = k = 4096 and r = 8, the LoRA update has how many parameters?", ["16.8M", "*65,536", "4,096", "8"], "r(d + k) = 8 × 8192."),
-      Q("Why can LoRA have zero inference overhead?", ["It skips layers", "*The low-rank update can be merged into the base weights", "It uses 4-bit maths", "It prunes heads"], "W₀ + (α/r)BA is a single matrix."),
-      Q("What makes NF4 better than uniform int4 for model weights?", ["More bits", "*Its levels follow a normal distribution, matching weight distributions", "It's faster", "It needs no scales"], "Quantile-based levels waste fewer codes on rare values."),
+      Q("Why can LoRA have zero inference overhead?", ["It skips the layers that the adapter has replaced with smaller ones", "*The low-rank update can be merged into the base weights", "It runs in 4-bit maths, which makes up for the extra work", "It prunes heads"], "W₀ + (α/r)BA is a single matrix."),
+      Q("What makes NF4 better than uniform int4 for model weights?", ["It uses more bits for the weights that matter most to the model's output", "*Its levels follow a normal distribution, matching weight distributions", "It's faster", "It needs no scales, so the weights are stored exactly as they were"], "Quantile-based levels waste fewer codes on rare values."),
     ],
     sources: [
       S.paper("LoRA: Low-Rank Adaptation of Large Language Models", "Hu et al., Microsoft (2021)", "https://arxiv.org/abs/2106.09685"),
@@ -348,10 +348,10 @@ Heavy rankers (big cross-feature models, cross-encoders) teach light ones (two-t
     ],
     pitfalls: ["Forgetting the T² factor or using T = 1 (losing dark knowledge)", "Distilling on data unlike production traffic", "Expecting the student to beat the teacher", "Ignoring licence terms for black-box teachers", "Skipping calibration and safety evaluation of the student"],
     quiz: [
-      Q("What does a higher distillation temperature do?", ["Makes the teacher more confident", "*Softens the distribution so small probabilities carry more signal", "Speeds up training", "Removes the hard-label loss"], "Dark knowledge becomes visible."),
-      Q("Sequence-level distillation requires?", ["The teacher's logits", "*Only the teacher's generated outputs", "The same architecture", "Reinforcement learning"], "SFT on teacher outputs works with black-box access."),
-      Q("Why do recommendation teams distil heavy rankers into light models?", ["To add features", "*To get a fast model trained on the teacher's scores for many candidates, including unshown ones", "To remove embeddings", "To increase latency"], "Teacher scores provide much more signal than logged clicks."),
-      Q("On-policy distillation addresses?", ["Tokenization", "*The mismatch where the student never learns from its own generated outputs", "GPU memory", "Data licences"], "The teacher supervises what the student actually generates."),
+      Q("What does a higher distillation temperature do?", ["Makes the teacher more confident, so that the student sees only one clear answer", "*Softens the distribution so small probabilities carry more signal", "Speeds up training", "Removes the need for a loss on the true labels"], "Dark knowledge becomes visible."),
+      Q("Sequence-level distillation requires?", ["The teacher's logits for every token", "*Only the teacher's generated outputs", "The same architecture for both models", "Reinforcement learning"], "SFT on teacher outputs works with black-box access."),
+      Q("Why do recommendation teams distil heavy rankers into light models?", ["To add features that would be too slow to compute for the heavy ranker at request time", "*To get a fast model trained on the teacher's scores for many candidates, including unshown ones", "To remove embeddings, which take up most of the memory in a large ranker", "To increase latency"], "Teacher scores provide much more signal than logged clicks."),
+      Q("On-policy distillation addresses?", ["The difference between the tokenizers of the teacher and the student model", "*The mismatch where the student never learns from its own generated outputs", "GPU memory", "Limits in the data licence on training with a teacher's outputs"], "The teacher supervises what the student actually generates."),
     ],
     sources: [
       S.paper("Distilling the Knowledge in a Neural Network", "Hinton, Vinyals, Dean, Google (2015)", "https://arxiv.org/abs/1503.02531"),

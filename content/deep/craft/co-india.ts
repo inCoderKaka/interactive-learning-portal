@@ -104,7 +104,7 @@ See [India offer-stage norms](/learn/india-offer-norms).
     pitfalls: ["LeetCode-only preparation for a machine-coding-first loop", "Polishing design before all requirements work", "No concurrency control on wallets or bookings", "Comparing offers on fixed pay without checking whether it includes PF"],
     quiz: [
       Q("In most Indian product-company loops, which round decides whether you see the rest?", ["The HR round", "*Machine coding", "The DSA round", "The resume screen"], "It usually comes first and eliminates."),
-      Q("Which matters most first in a machine-coding round?", ["Clever algorithms", "*All functional requirements working in a demo", "Unit tests for everything", "A database"], "Then structure, extensibility and robustness."),
+      Q("Which matters most first in a machine-coding round?", ["Clever algorithms with the best possible Big-O", "*All functional requirements working in a demo", "Unit tests that cover every class you write", "A database"], "Then structure, extensibility and robustness."),
     ],
     sources: [
       S.tool("Flipkart software engineer pay by level", "levels.fyi", "https://www.levels.fyi/companies/flipkart/salaries/software-engineer"),
@@ -259,7 +259,7 @@ Razorpay redomiciled from the US to India (completed around May 2025; sources co
     ],
     pitfalls: ["Skipping a hard sub-feature like rollback", "Weak HLD at senior level", "An untested AI setup before the agentic round", "Letting the agent own the design"],
     quiz: [
-      Q("What does Razorpay's agentic coding round judge most?", ["Lines of code produced", "*How you plan, verify AI output and correct course", "Which agent you use", "Typing speed"], "Plus your LLD logic and code quality."),
+      Q("What does Razorpay's agentic coding round judge most?", ["How many lines of working code the agent produced", "*How you plan, verify AI output and correct course", "Which agent you use and how well you know its shortcuts", "Typing speed"], "Plus your LLD logic and code quality."),
     ],
     sources: [
       S.article("Razorpay agentic coding round, SDE-2 (2026)", "LeetCode Discuss", "https://leetcode.com/discuss/post/8349883/razorpay-agentic-coding-round-sde-2-expe-wwpi/"),
@@ -332,7 +332,7 @@ Swiggy listed in **November 2024** (widely reported; not fetched in this researc
     ],
     pitfalls: ["Skipping SQL and Pandas for DS roles", "Treating any round as a warm-up", "Ignoring HTML/CSS for full-stack roles"],
     quiz: [
-      Q("What's unusual in Swiggy's DS coding screen compared with US big tech?", ["No Python", "*SQL and Pandas questions", "A take-home", "No ML"], "Indian product companies often test SQL in ML/DS screens."),
+      Q("What's unusual in Swiggy's DS coding screen compared with US big tech?", ["No Python is allowed at all", "*SQL and Pandas questions", "A take-home", "No ML"], "Indian product companies often test SQL in ML/DS screens."),
     ],
     sources: [
       S.tool("Swiggy backend software engineer pay", "levels.fyi", "https://www.levels.fyi/companies/swiggy/salaries/software-engineer/title/backend-software-engineer"),
@@ -393,7 +393,7 @@ Zomato checks you can cook, then spends the last conversation deciding whether y
     ],
     pitfalls: ["Treating the final round as a formality", "A generic \"why Zomato\"", "No system design practice for round 1"],
     quiz: [
-      Q("What carries real weight in Zomato's final round?", ["A take-home", "*Mindset, culture fit and career goals", "A puzzle", "Typing speed"], "Some candidates meet a VP of Tech about work principles."),
+      Q("What carries real weight in Zomato's final round?", ["A take-home graded by the CTO's own team", "*Mindset, culture fit and career goals", "A hard puzzle solved without any hints", "Typing speed"], "Some candidates meet a VP of Tech about work principles."),
     ],
     sources: [
       S.article("Zomato (Eternal) SDE interview, offer (2025)", "LeetCode Discuss", "https://leetcode.com/discuss/interview-experience/7206483"),
@@ -459,7 +459,7 @@ Meesho's IPO bid from 3–5 December 2025 at ₹111 and **listed on 10 December 
     ],
     pitfalls: ["Choosing an approach you can't defend under \"why?\"", "Skipping PySpark for DS roles"],
     quiz: [
-      Q("What did a 2025 Meesho candidate notice about interviewers?", ["They asked nothing", "*They asked deep questions about the candidate's chosen approach", "They only asked puzzles", "They used AI"], "Be ready to defend each choice."),
+      Q("What did a 2025 Meesho candidate notice about interviewers?", ["They asked nothing and only watched the candidate type", "*They asked deep questions about the candidate's chosen approach", "They only asked puzzles, and moved on after each answer", "They used AI"], "Be ready to defend each choice."),
     ],
     sources: [
       S.tool("Meesho backend software engineer pay", "levels.fyi", "https://www.levels.fyi/companies/meesho/salaries/software-engineer/title/backend-software-engineer"),
@@ -522,7 +522,7 @@ Prep-site advice: under time pressure, **clean naming and modular code beat clev
     ],
     pitfalls: ["Clever but unreadable code under time pressure", "Swapping salary for ESOPs without modelling illiquidity"],
     quiz: [
-      Q("What does CRED reward most in machine coding (prep site)?", ["Clever one-liners", "*Clean naming and modular code", "Using many libraries", "Speed alone"], "Readability under time pressure."),
+      Q("What does CRED reward most in machine coding (prep site)?", ["Clever one-liners that save time", "*Clean naming and modular code", "Using many outside libraries", "Speed alone"], "Readability under time pressure."),
     ],
     sources: [
       S.article("CRED interview reviews", "Glassdoor", "https://www.glassdoor.com/Interview/CRED-Interview-E3050300-RVW51242161.htm"),
@@ -609,7 +609,7 @@ Most Indian employers are going the opposite way from Razorpay's agentic round: 
     pitfalls: ["Comparing fixed pay without checking PF", "Valuing pre-IPO ESOPs at their headline number", "Leaving partial fills out of an order-matching build"],
     quiz: [
       Q("Which of these is a buyback-only liquidity path (no listing yet)?", ["Swiggy", "Meesho", "*Flipkart", "Groww"], "Flipkart has run buybacks but has no IPO date."),
-      Q("What's the trend at most Indian employers on AI during interviews?", ["AI required everywhere", "*More AI proctoring and in-person final rounds", "No change", "Only take-homes"], "Razorpay's agentic round is the exception."),
+      Q("What's the trend at most Indian employers on AI during interviews?", ["AI is now required in every round, including the first screen", "*More AI proctoring and in-person final rounds", "No change", "Take-homes have replaced almost all of the live rounds"], "Razorpay's agentic round is the exception."),
     ],
     sources: [
       S.article("Groww SDE-II interview (April 2025)", "LeetCode Discuss", "https://leetcode.com/discuss/post/6683943/"),

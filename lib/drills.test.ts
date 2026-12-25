@@ -2,16 +2,28 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { blank, bug, checkDrill, derange, guess, guessOk, hash, match, odd, order, pick, rng, shuffle, tf } from "./drills.ts";
+import { mix, telling } from "./options.ts";
 
 test("authoring helpers mark the starred answer", () => {
   const p = pick("q", ["a", "*b", "c"], "w");
-  assert.equal(p.kind === "pick" && p.answer, 1);
-  assert.deepEqual(p.kind === "pick" && p.options, ["a", "b", "c"]);
+  assert.equal(p.kind === "pick" && p.options[p.answer], "b");
+  assert.deepEqual(p.kind === "pick" && [...p.options].sort(), ["a", "b", "c"]);
   const o = odd("q", ["*x", "y", "z"], "w");
-  assert.equal(o.kind === "odd" && o.odd, 0);
+  assert.equal(o.kind === "odd" && o.items[o.odd], "x");
   const b = bug("q", "\nline one\nline two\nline three\n", 2, "w");
   assert.equal(b.kind === "bug" && b.line, 1);
   assert.equal(b.kind === "bug" && b.code.length, 3);
+});
+
+test("options are mixed: the same on every visit, whatever order they were written in, with None and Both last", () => {
+  const a = mix("q", ["one", "*two", "three", "four"]);
+  assert.deepEqual(a, mix("q", ["four", "three", "*two", "one"]));
+  assert.equal(a.options[a.answer], "two");
+  assert.equal(mix("q", ["None", "a", "*b", "c"]).options[3], "None");
+  assert.notEqual(mix("q", ["None: it always works", "*b"]).answer, -1);
+  const places = [0, 0, 0, 0];
+  for (let i = 0; i < 400; i++) places[mix(`question ${i}`, ["wrong", "*right", "no", "never"]).answer]++;
+  assert.ok(places.every((n) => n > 70 && n < 130), `answers are spread over the places: ${places}`);
 });
 
 test("checkDrill catches authoring mistakes", () => {
@@ -20,6 +32,7 @@ test("checkDrill catches authoring mistakes", () => {
   assert.ok(checkDrill(blank("no gap", ["*a", "b"], "w")).length > 0, "no ___");
   assert.ok(checkDrill(order("q", ["a", "b"])).length > 0, "too few steps");
   assert.ok(checkDrill(match("q", [["a", "1"], ["b", "1"], ["c", "2"]])).length > 0, "duplicate right side");
+  assert.ok(telling({ options: ["no", "yes, because of this and that", "maybe"], answer: 1 }), "the answer is clearly the longest");
   assert.ok(checkDrill(bug("q", "a\nb\nc", 4, "w")).length > 0, "line out of range");
   assert.ok(checkDrill(guess("q", { min: 0, max: 10, answer: 10, tol: 1 }, "w")).length > 0, "answer on the edge");
   assert.ok(checkDrill(guess("q", { min: 0, max: 10, answer: 5, tol: 1, log: true }, "w")).length > 0, "log with min 0");

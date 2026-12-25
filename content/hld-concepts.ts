@@ -30,8 +30,8 @@ export const hldTopics: Topic[] = [
 - Start simple, then evolve; never open with a 20-box diagram.`,
     pitfalls: ["Jumping to components before agreeing on requirements", "Estimating numbers that never influence the design", "Buzzwords without trade-offs", "Ignoring failure modes and data growth", "Running out of time before any deep dive"],
     quiz: [
-      Q("What is the first thing to do after hearing 'Design YouTube'?", ["Draw a CDN", "*Clarify scope: which features, what scale, which non-functional goals", "Pick a database", "Estimate storage"], "Scoping decides everything that follows."),
-      Q("Which statement best shows senior-level trade-off reasoning?", ["'I'll use Cassandra, it scales'", "*'Writes dominate and we can accept eventual consistency, so a leaderless wide-column store; cost: no multi-row transactions'", "'NoSQL is faster'", "'We'll add caching everywhere'"], "Choice, reason, and cost are all present."),
+      Q("What is the first thing to do after hearing 'Design YouTube'?", ["Draw a CDN", "*Clarify scope", "Pick a database", "Estimate storage"], "Clarify scope: which features, what scale, which non-functional goals. Scoping decides everything that follows."),
+      Q("Which statement best shows senior-level trade-off reasoning?", ["'I'll use Cassandra, because it scales to petabytes and many large companies run it for exactly this kind of data at high volume'", "*'Writes dominate and we can accept eventual consistency, so a leaderless wide-column store; cost: no multi-row transactions'", "'NoSQL is faster than SQL, so we can skip the schema now and still move to a relational database later on if we have to'", "'We'll add caching everywhere'"], "Choice, reason, and cost are all present."),
     ],
   }),
   T("hld", "estimation", "Back-of-the-envelope estimation", 1, 25, "Powers of ten, latency numbers and capacity math you can do out loud.", {
@@ -90,7 +90,7 @@ Round aggressively and say the assumptions. The number matters less than the dec
 **Stateful connections** need a connection registry (user → gateway server) and a pub/sub backplane so any service can reach any connected user.`,
     pitfalls: ["Offset pagination on large, changing datasets", "Non-idempotent retries creating duplicates", "WebSockets where SSE or polling suffice", "Forgetting TLS termination and auth at the edge"],
     quiz: [
-      Q("A payment API must be safely retryable after a timeout. What do you add?", ["Longer timeouts", "*An idempotency key stored with the result", "Exponential backoff only", "A cache"], "The server deduplicates by key and returns the original result."),
+      Q("A payment API must be safely retryable after a timeout. What do you add?", ["A longer timeout, so that retries are rare", "*An idempotency key stored with the result", "Exponential backoff between two tries", "A cache"], "The server deduplicates by key and returns the original result."),
       Q("Live comment stream to viewers (server → client only). Simplest fit?", ["WebSocket", "*Server-Sent Events", "gRPC unary", "Polling every 30 s"], "One-directional push over plain HTTP."),
     ],
   }),
@@ -116,8 +116,8 @@ Round aggressively and say the assumptions. The number matters less than the dec
 **Overload protection:** load shedding, queue limits, circuit breakers, retries with jittered exponential backoff and retry budgets (retries amplify outages).`,
     pitfalls: ["Treating the LB as never failing", "Round robin with long-lived connections", "Unbounded retries causing retry storms", "Sticky sessions hiding stateful servers"],
     quiz: [
-      Q("Backends have widely varying request durations. Better algorithm than round robin?", ["Random", "*Least connections (or power of two choices)", "IP hash", "DNS round robin"], "It accounts for in-flight work."),
-      Q("Why do retries need jitter?", ["Security", "*To avoid synchronised retry waves that re-overload the server", "To reduce latency", "TCP requires it"], "Synchronised clients create thundering herds."),
+      Q("Backends have widely varying request durations. Better algorithm than round robin?", ["Random", "*Least connections", "IP hash", "DNS round robin"], "Least connections (or power of two choices). It accounts for in-flight work."),
+      Q("Why do retries need jitter?", ["For security, so that an attacker can't guess when the next retry comes", "*To avoid synchronised retry waves that re-overload the server", "To reduce latency, because a shorter wait is chosen half of the time", "TCP requires it"], "Synchronised clients create thundering herds."),
     ],
   }),
   T("hld", "caching", "Caching & CDNs", 1, 35, "Where to cache, how to write, how to invalidate, and how caches fail.", {
@@ -149,8 +149,8 @@ Round aggressively and say the assumptions. The number matters less than the dec
 **Consistency:** a cache is a replica; state the acceptable staleness explicitly.`,
     pitfalls: ["Updating the cache then the DB (inconsistent on failure)", "No plan for cache node failure / cold start", "Caching user-specific data under a shared key", "Same TTL on all keys"],
     quiz: [
-      Q("A celebrity's profile key expires and 50 k requests miss simultaneously. Fix?", ["Bigger database", "*Request coalescing / lock so one request rebuilds, others wait or get stale", "Disable TTL", "Add more cache nodes"], "Classic stampede; single-flight plus stale-while-revalidate."),
-      Q("On a write with cache-aside, the safest order is…", ["Update cache then DB", "*Update DB, then delete the cache key", "Delete cache then update DB", "Update both in parallel"], "Deleting after the DB write minimises stale windows; add a short TTL as a backstop."),
+      Q("A celebrity's profile key expires and 50 k requests miss simultaneously. Fix?", ["A bigger database that can answer 50 k reads of the same row at the same moment without queues", "*Request coalescing / lock so one request rebuilds, others wait or get stale", "Disable TTL", "More cache nodes, so that the key is spread over several servers before it can expire again"], "Classic stampede; single-flight plus stale-while-revalidate."),
+      Q("On a write with cache-aside, the safest order is…", ["Update cache then DB", "*Update DB", "Delete cache then update DB", "Update both in parallel"], "Update DB, then delete the cache key. Deleting after the DB write minimises stale windows; add a short TTL as a backstop."),
     ],
   }),
   T("hld", "databases", "Databases: SQL, NoSQL, indexes & storage engines", 1, 40, "Choosing a store from access patterns, not fashion.", {
@@ -181,8 +181,8 @@ Round aggressively and say the assumptions. The number matters less than the dec
 **Google context:** Bigtable (sorted wide-column on GFS/Colossus), Spanner (globally consistent SQL using TrueTime), Megastore, F1.`,
     pitfalls: ["'NoSQL because scale' without access patterns", "Low-cardinality or monotonically increasing partition keys (hot partitions)", "Unbounded secondary indexes on write-heavy tables", "Storing blobs in the database"],
     quiz: [
-      Q("Write-heavy time-series events, queries by (deviceId, time range). Good fit?", ["Single Postgres table", "*Wide-column / LSM store keyed by (deviceId, timestamp)", "Graph DB", "Elasticsearch only"], "Partition by device, sort by time; LSM handles high write rates."),
-      Q("Why do LSM-trees use Bloom filters?", ["To compress data", "*To skip SSTables that definitely lack a key", "To order writes", "For transactions"], "They cut read amplification for point lookups."),
+      Q("Write-heavy time-series events, queries by (deviceId, time range). Good fit?", ["One Postgres table with an index on the timestamp only", "*Wide-column / LSM store keyed by (deviceId, timestamp)", "Graph DB", "Elasticsearch, with one document for each device"], "Partition by device, sort by time; LSM handles high write rates."),
+      Q("Why do LSM-trees use Bloom filters?", ["To compress the keys before they are written", "*To skip SSTables that definitely lack a key", "To keep the writes in the order they came", "For transactions"], "They cut read amplification for point lookups."),
     ],
   }),
   T("hld", "replication", "Replication & consistency models", 1, 35, "Leader/follower, multi-leader, leaderless quorums and what clients can observe.", {
@@ -230,8 +230,8 @@ Round aggressively and say the assumptions. The number matters less than the dec
 **Routing:** client-side (smart client), proxy, or coordinator service with a partition map (ZooKeeper/etcd).`,
     pitfalls: ["hash % N with elastic N", "Shard key that forces scatter-gather for the main query", "Monotonic keys creating a write hot spot", "Forgetting how to resize / rebalance"],
     quiz: [
-      Q("Why use virtual nodes in consistent hashing?", ["Encryption", "*Smoother load distribution and proportional capacity", "Faster hashing", "Stronger consistency"], "Many small arcs per physical node average out the variance."),
-      Q("Messages table sharded by messageId; the app mostly lists a chat's recent messages. Problem?", ["None", "*Every chat read becomes a scatter-gather across shards", "Too few shards", "Hot keys"], "Shard by chatId so a conversation lives together."),
+      Q("Why use virtual nodes in consistent hashing?", ["Encrypted ranges, so that no node knows its neighbours", "*Smoother load distribution and proportional capacity", "A hash function that is much faster to compute", "Stronger consistency"], "Many small arcs per physical node average out the variance."),
+      Q("Messages table sharded by messageId; the app mostly lists a chat's recent messages. Problem?", ["None: message IDs spread the load evenly over all of the shards", "*Every chat read becomes a scatter-gather across shards", "Too few shards", "Hot keys, because all new messages go to the shard with the highest ID"], "Shard by chatId so a conversation lives together."),
     ],
   }),
   T("hld", "transactions", "Transactions, isolation & distributed coordination", 2, 35, "ACID, isolation anomalies, 2PC, sagas, and idempotent exactly-once effects.", {
@@ -261,7 +261,7 @@ Round aggressively and say the assumptions. The number matters less than the dec
 **Clocks:** wall clocks skew; use logical clocks (Lamport, vector) for ordering; TrueTime gives bounded uncertainty for external consistency.`,
     pitfalls: ["Dual writes (DB + queue) without outbox", "Assuming Redis SETNX lock is safe without fencing", "Read-modify-write without a lock or version check", "Sagas without compensation for each step"],
     quiz: [
-      Q("Two users book the last seat concurrently under snapshot isolation. What prevents double booking?", ["Nothing needed", "*A unique constraint / conditional update or row lock on the seat", "Read replicas", "A cache"], "Make the conflict materialise on one row: compare-and-set or FOR UPDATE."),
+      Q("Two users book the last seat concurrently under snapshot isolation. What prevents double booking?", ["Nothing more is needed, since the snapshots already keep them apart", "*A unique constraint / conditional update or row lock on the seat", "A read replica that both of the users read the free seats from", "A cache"], "Make the conflict materialise on one row: compare-and-set or FOR UPDATE."),
       Q("Service must update its DB and publish an event reliably. Pattern?", ["Publish then write", "Write then publish", "*Transactional outbox", "2PC with the broker"], "One local transaction, then a relay delivers at-least-once."),
     ],
   }),
@@ -369,7 +369,7 @@ In the wrap-up phase, proactively walk through: what fails, how you detect it, w
     pitfalls: ["No timeouts on downstream calls", "Retries without idempotency", "Monitoring infrastructure only, not user-facing SLIs", "Backups never restored in tests"],
     quiz: [
       Q("SLO is 99.9% monthly. The error budget is about…", ["4 minutes", "*43 minutes", "7 hours", "0"], "0.1% of ~30 days ≈ 43 min."),
-      Q("A downstream service is failing slowly and threads pile up. Which pattern helps first?", ["More retries", "*Timeouts + circuit breaker", "Bigger thread pool", "Caching writes"], "Fail fast and stop calling the unhealthy dependency."),
+      Q("A downstream service is failing slowly and threads pile up. Which pattern helps first?", ["More retries with a shorter wait", "*Timeouts + circuit breaker", "A thread pool that is twice as large", "Caching writes"], "Fail fast and stop calling the unhealthy dependency."),
     ],
   }),
   T("hld", "google-papers", "Google-scale building blocks", 3, 30, "GFS, MapReduce, Bigtable, Chubby, Spanner, Borg: ideas worth citing.", {
@@ -393,8 +393,8 @@ In the wrap-up phase, proactively walk through: what fails, how you detect it, w
 You are not expected to recite the papers, but naming the right primitive ("this is a leader-election problem; a Chubby/etcd lease with fencing solves it") signals depth.`,
     pitfalls: ["Name-dropping without explaining the mechanism", "Using Spanner-style global transactions where eventual consistency is fine"],
     quiz: [
-      Q("What does TrueTime give Spanner?", ["Faster disks", "*Bounded clock uncertainty enabling externally consistent timestamps", "Leader election", "Compression"], "Commit-wait over the uncertainty interval orders transactions globally."),
-      Q("Bigtable row key for 'latest events per device first'?", ["timestamp#device", "*device#(MAX − timestamp)", "random UUID", "device only"], "Prefix by device for locality; reversed timestamp sorts newest first."),
+      Q("What does TrueTime give Spanner?", ["Faster commits, because the servers no longer have to wait for each other's disks", "*Bounded clock uncertainty enabling externally consistent timestamps", "A way to elect the leader of each group without having to send any messages", "Compression"], "Commit-wait over the uncertainty interval orders transactions globally."),
+      Q("Bigtable row key for 'latest events per device first'?", ["(MAX − timestamp)#device", "*device#(MAX − timestamp)", "random UUID", "device only"], "Prefix by device for locality; reversed timestamp sorts newest first."),
     ],
   }),
   T("hld", "frontend-design", "Frontend system design", 2, 30, "Designing the client side of a product: rendering choices, state and real-time sync, performance budgets, accessibility and browser security, the round full-stack and frontend engineers get.", {
@@ -403,7 +403,7 @@ You are not expected to recite the papers, but naming the right primitive ("this
     pitfalls: ["Drawing only backend boxes for a UI question", "Ignoring loading, error and empty states", "No accessibility or security in the design", "Fetching everything at once"],
     quiz: [
       Q("Which Core Web Vital measures how long the main content takes to appear?", ["CLS", "*LCP", "INP", "TTFB"], "Largest Contentful Paint: aim for under 2.5 s."),
-      Q("Which attack does a Content-Security-Policy mainly limit?", ["CSRF", "*Cross-site scripting (XSS)", "SQL injection", "DDoS"], "CSP restricts where scripts may load and run from."),
+      Q("Which attack does a Content-Security-Policy mainly limit?", ["Cross-site request forgery (CSRF)", "*Cross-site scripting (XSS)", "SQL injection through form fields", "DDoS"], "CSP restricts where scripts may load and run from."),
     ],
   }),
 ];

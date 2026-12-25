@@ -106,8 +106,8 @@ Haseeb Qureshi's first rule: get everything in writing (reputable). Confirm the 
     pitfalls: ["Comparing headline CTC instead of buckets", "Counting employer PF and gratuity as monthly cash", "Ignoring joining-bonus clawbacks", "Treating unlisted ESOPs like cash", "Dividing stock grants by four for back-loaded schedules", "Accepting verbal numbers without writing"],
     quiz: [
       Q("Which part of an Indian CTC is the most certain?", ["Unlisted ESOPs", "Variable bonus", "*Fixed pay", "Joining bonus"], "Split CTC into certainty buckets."),
-      Q("Amazon's RSU vesting is commonly reported as…", ["25/25/25/25", "*5/15/40/40, offset by a two-year sign-on bonus", "100% in year one", "33/33/22/12"], "Back-loaded stock with front-loaded cash."),
-      Q("Post-employment non-compete clauses in India are generally…", ["Strictly enforced", "*Void under Section 27 of the Indian Contract Act", "Required by law", "Only for banks"], "Courts are split on garden leave."),
+      Q("Amazon's RSU vesting is commonly reported as…", ["25/25/25/25, one quarter at the end of every year", "*5/15/40/40, offset by a two-year sign-on bonus", "100% in year one, with a refresher every year after that", "33/33/22/12"], "Back-loaded stock with front-loaded cash."),
+      Q("Post-employment non-compete clauses in India are generally…", ["Strictly enforced by the courts for up to a year", "*Void under Section 27 of the Indian Contract Act", "Required by law in every senior contract", "Only for banks"], "Courts are split on garden leave."),
     ],
     sources: [
       S.article("How to evaluate a tech job offer in India (2026)", "GreatFrontEnd", "https://www.greatfrontend.com/blog/how-to-evaluate-tech-job-offer-india"),
@@ -210,8 +210,8 @@ Generally: stock and sign-on/joining bonuses are more flexible than base; level 
     pitfalls: ["Accepting on the call", "Negotiating only base", "Inventing or inflating competing offers", "Ultimatums instead of reasons", "Forgetting the notice buyout in India", "Not confirming agreements in writing"],
     quiz: [
       Q("At Amazon, which component is usually the most flexible?", ["Base salary", "*The sign-on bonus", "Level after the committee", "Holidays"], "Base is capped and rarely matched."),
-      Q("Which is a good reason to give when asking for more?", ["\"I need more money\"", "*Market data for the level and a competing offer", "\"My friend earns more\"", "No reason"], "Qureshi: proclaim reasons for everything."),
-      Q("What did Bowles, Babcock & Lai (2007) find?", ["Women never negotiate", "*Evaluators penalised women more than men for initiating negotiation", "Negotiation always backfires", "Men are penalised more"], "Which is why relational framing helps."),
+      Q("Which is a good reason to give when asking for more?", ["\"I need more money, because my rent has gone up a lot\"", "*Market data for the level and a competing offer", "\"My friend at another company earns more than this\"", "No reason"], "Qureshi: proclaim reasons for everything."),
+      Q("What did Bowles, Babcock & Lai (2007) find?", ["Women almost never negotiate, even when they are invited to", "*Evaluators penalised women more than men for initiating negotiation", "Negotiation backfires for nearly everyone who tries to start it", "Men are penalised more"], "Which is why relational framing helps."),
     ],
     sources: [
       S.article("Ten rules for negotiating a job offer", "Haseeb Qureshi (2016)", "https://haseebq.com/my-ten-rules-for-negotiating-a-job-offer/"),
@@ -315,9 +315,9 @@ Suggested wording for holding an offer (not from a source): "I'm very keen on th
     ],
     pitfalls: ["Resigning before a written offer and buyout agreement", "Resume dates that don't match UAN records", "Ignoring clawback terms", "Accepting and then dropping out without warning", "Accepting a counter-offer that doesn't fix why you were leaving"],
     quiz: [
-      Q("What should you have before resigning in India?", ["A verbal offer", "*A written offer and a written buyout or joining-date agreement", "Your manager's permission", "Nothing"], "Revocations and refused buyouts happen."),
-      Q("Indian background checks commonly compare your employment history with…", ["Your LinkedIn profile only", "*Provident-fund (UAN/EPFO) records and past employers", "Social media", "Nothing"], "Dates must match exactly."),
-      Q("When is accepting a counter-offer most reasonable?", ["When you left for growth", "*When pay was the only reason you were leaving", "Always", "Never"], "Money doesn't fix role or growth problems."),
+      Q("What should you have before resigning in India?", ["A verbal offer and a start date agreed over the phone with the recruiter", "*A written offer and a written buyout or joining-date agreement", "Your manager's permission and a promise of a good reference", "Nothing"], "Revocations and refused buyouts happen."),
+      Q("Indian background checks commonly compare your employment history with…", ["Your LinkedIn profile only", "*Provident-fund", "Social media", "Nothing"], "Provident-fund (UAN/EPFO) records and past employers. Dates must match exactly."),
+      Q("When is accepting a counter-offer most reasonable?", ["When you were leaving to grow or change your role", "*When pay was the only reason you were leaving", "Always, because staying is the safer choice", "Never"], "Money doesn't fix role or growth problems."),
     ],
     sources: [
       S.article("Oracle revokes placement offers: IIT Kanpur fresher (2026)", "Business Today", "https://www.businesstoday.in/technology/story/oracle-revokes-placement-offers-iit-kanpur-fresher-says-he-hit-rock-bottom-right-at-the-finish-line-531658-2026-05-15"),
@@ -419,8 +419,8 @@ Decline promptly and warmly, thank the recruiter, and keep the door open: "I've 
     pitfalls: ["Deciding on CTC and brand alone", "Not meeting the manager or team", "Ignoring promotion paths", "Treating startup equity as cash", "Declining offers rudely or late"],
     quiz: [
       Q("When two offers have similar pay, which factor do people most often under-weight?", ["Brand", "*The manager and team", "Office location", "Job title"], "They're hard to see but matter most day to day."),
-      Q("Best way to use a weighted scorecard?", ["Score first, then choose weights", "*Set weights before looking at the offers, then score with reasons", "Weight only pay", "Let the recruiter fill it in"], "Weights set afterwards bend toward the option you already like."),
-      Q("How should you decline an offer?", ["Ignore the recruiter", "*Promptly and warmly, keeping the door open", "At the last possible moment", "By asking for more money"], "Recruiters move companies; reapplying later is common."),
+      Q("Best way to use a weighted scorecard?", ["Score the offers first, then choose the weights that match your feeling", "*Set weights before looking at the offers, then score with reasons", "Weight only the pay, since the other things are too hard to measure", "Let the recruiter fill it in"], "Weights set afterwards bend toward the option you already like."),
+      Q("How should you decline an offer?", ["Stop replying, so the recruiter works it out", "*Promptly and warmly, keeping the door open", "At the last possible moment, in case plans change", "By asking for more money"], "Recruiters move companies; reapplying later is common."),
     ],
     sources: [
       S.article("How to evaluate a tech job offer in India (2026)", "GreatFrontEnd", "https://www.greatfrontend.com/blog/how-to-evaluate-tech-job-offer-india"),

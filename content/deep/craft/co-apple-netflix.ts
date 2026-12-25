@@ -83,8 +83,8 @@ Which rounds, in what language and environment; whether there's a take-home or d
     ],
     pitfalls: ["Assuming Apple's loop matches Google's or Meta's", "Treating the technical screen as the difficulty ceiling", "Skipping debugging and AI-workflow practice", "Practising in the wrong language", "Not asking which level the loop targets"],
     quiz: [
-      Q("What's the most important first step for an Apple interview?", ["Memorise LeetCode", "*Ask the recruiter for the exact, team-specific loop", "Read Apple's annual report", "Prepare only behavioural stories"], "Apple's loops vary by team."),
-      Q("Apple's AI system design round focuses on…", ["Model internals and backpropagation", "*How LLMs, agents and tools fit together, with hallucination handling and monitoring", "GPU kernels", "UI design"], "Per aced.io's 2026 guide."),
+      Q("What's the most important first step for an Apple interview?", ["Work through the most common LeetCode problems", "*Ask the recruiter for the exact, team-specific loop", "Read Apple's annual report", "Prepare only behavioural stories for the first call"], "Apple's loops vary by team."),
+      Q("Apple's AI system design round focuses on…", ["Model internals and backpropagation", "*How LLMs, agents and tools fit together", "GPU kernels", "UI design"], "How LLMs, agents and tools fit together, with hallucination handling and monitoring. Per aced.io's 2026 guide."),
       Q("Apple's mid level is…", ["ICT2", "*ICT3", "ICT4", "ICT5"], "ICT4 is the common senior level."),
     ],
     sources: [
@@ -159,7 +159,7 @@ From aced.io: treating the technical screen as the difficulty ceiling; skipping 
     pitfalls: ["Generic \"Why Apple?\"", "Oversharing confidential details", "Writing the first part of a multi-part task in a way that can't be extended", "Ignoring edge cases and invalid inputs", "Assuming passing all rounds guarantees an offer"],
     quiz: [
       Q("In Apple's debrief, who has the most say?", ["The recruiter", "*The hiring manager", "A committee outside the team", "The most junior interviewer"], "And one strong \"no\" can end a candidacy."),
-      Q("What should you prepare about confidential past work?", ["Share everything to be impressive", "*What you can't disclose, and how to describe the problem without it", "Avoid mentioning past work", "Bring documents"], "Discretion is valued."),
+      Q("What should you prepare about confidential past work?", ["Share everything, since showing real scale and numbers matters more", "*What you can't disclose, and how to describe the problem without it", "Avoid mentioning past work", "Bring documents and diagrams that prove what you worked on"], "Discretion is valued."),
       Q("Apple sometimes responds to a borderline loop by…", ["Rejecting outright", "*Offering a lower level", "Adding five rounds", "Raising the level"], "For example ICT3 instead of ICT4."),
     ],
     sources: [
@@ -240,9 +240,9 @@ No Apple MLE loop source was retrieved (Siri, Apple Intelligence or other AI tea
     ],
     pitfalls: ["Treating AI design as a model-internals quiz", "No safeguards or human review in the design", "Ignoring monitoring and cost", "Not asking whether the round is in your loop"],
     quiz: [
-      Q("Apple's AI system design round is mainly about…", ["Training a model from scratch", "*How LLMs, agents and tools fit together safely", "Writing CUDA kernels", "UI animations"], "With hallucination handling, human review and monitoring."),
-      Q("Which safeguard fits a risky AI action, such as issuing a refund?", ["Faster model", "*Human approval before the action takes effect", "Longer prompt", "More tokens"], "Human review for risky actions."),
-      Q("For on-device ML, which constraint matters most?", ["Unlimited memory", "*Model size, latency, battery and privacy", "Server count", "Database choice"], "Compress or distil, and plan updates."),
+      Q("Apple's AI system design round is mainly about…", ["Training a large model from scratch on many GPUs", "*How LLMs, agents and tools fit together safely", "Writing CUDA kernels", "UI animations"], "With hallucination handling, human review and monitoring."),
+      Q("Which safeguard fits a risky AI action, such as issuing a refund?", ["A faster model, so mistakes are spotted sooner", "*Human approval before the action takes effect", "A longer prompt that lists every rule", "More tokens"], "Human review for risky actions."),
+      Q("For on-device ML, which constraint matters most?", ["Unlimited memory", "*Model size, latency, battery and privacy", "How many servers there are to run it", "Database choice"], "Compress or distil, and plan updates."),
     ],
     sources: [
       S.article("Apple software engineer interview guide (2026)", "aced.io", "https://www.aced.io/guides/apple-software-engineer-interview"),
@@ -319,7 +319,7 @@ Netflix states it pays **top of market for role and location** (official culture
     quiz: [
       Q("Netflix's core engineering level is…", ["L3", "L4", "*L5", "L7"], "Most engineers hold L5."),
       Q("In Netflix's loop, what weighs most?", ["Coding speed", "*System design", "Online assessments", "Brain teasers"], "Its design questions are reported as the hardest and most bespoke."),
-      Q("Netflix's Mumbai office mainly hires for…", ["Core streaming software", "*Content, partnerships, launch and operations", "Data-centre chips", "Ads ranking"], "Software and ML roles are mostly abroad."),
+      Q("Netflix's Mumbai office mainly hires for…", ["Building the core streaming software", "*Content, partnerships, launch and operations", "Designing chips for its own data centres", "Ads ranking and marketplace design"], "Software and ML roles are mostly abroad."),
     ],
     sources: [
       S.article("Netflix jobs: Mumbai", "Netflix", "https://jobs.netflix.com/locations/mumbai-india"),
@@ -411,7 +411,7 @@ No Netflix MLE loop source was retrieved. Expect team-specific ML design and res
     pitfalls: ["Not reading the culture memo", "Vague, overly diplomatic answers", "Stories with no independent decision", "Reciting the keeper test without a view", "Assuming ML loops match other companies' MLE loops"],
     quiz: [
       Q("Which is one of Netflix's published values?", ["Frugality", "*Candour", "Bias for action", "Googleyness"], "Along with judgement, selflessness, courage and others."),
-      Q("Netflix's \"informed captain\" means…", ["The CEO decides everything", "*One person owns each significant decision after gathering input", "Decisions are made by vote", "Managers approve all work"], "Part of context, not control."),
+      Q("Netflix's \"informed captain\" means…", ["The CEO decides everything, once all of the teams have reported in", "*One person owns each significant decision after gathering input", "Important decisions are made by a vote of everyone affected", "Managers approve all work"], "Part of context, not control."),
       Q("The most commonly reported reason for failing Netflix's behavioural round is…", ["Too much coding", "*Not reading the culture memo", "Wearing formal clothes", "Asking questions"], "The memo is effectively the rubric."),
     ],
     sources: [

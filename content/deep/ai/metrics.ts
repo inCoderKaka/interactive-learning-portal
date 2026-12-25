@@ -133,9 +133,9 @@ Why models are miscalibrated: deep networks trained long are over-confident; cla
     pitfalls: ["Reporting accuracy or ROC-AUC alone for rare positives", "Comparing models only by area instead of at the operating point", "Micro-averaging when small classes matter", "Treating scores from boosting, SVMs or weighted training as probabilities", "Calibrating on the training set"],
     quiz: [
       Q("A model flags 50 items; 40 are truly positive. There are 100 positives in total. Precision and recall?", ["0.4 and 0.8", "*0.8 and 0.4", "0.5 and 0.4", "0.8 and 0.5"], "Precision 40/50; recall 40/100."),
-      Q("What does ROC-AUC = 0.8 mean?", ["80% accuracy", "80% precision", "*A random positive scores above a random negative 80% of the time", "80% of positives are found"], "AUC is a ranking probability."),
+      Q("What does ROC-AUC = 0.8 mean?", ["The model is right for 80% of the examples at the best threshold", "80% of the examples that it flags really are positive", "*A random positive scores above a random negative 80% of the time", "80% of positives are found"], "AUC is a ranking probability."),
       Q("Which curve's baseline equals the positive rate?", ["ROC", "*Precision–recall", "Reliability diagram", "Lift"], "A random scorer's precision equals the base rate at every recall."),
-      Q("Temperature scaling a neural network's logits changes?", ["Accuracy", "The ranking of classes", "*The confidence of probabilities, not the predicted class", "The training loss of the original model"], "Dividing all logits by T keeps their order."),
+      Q("Temperature scaling a neural network's logits changes?", ["Accuracy", "The ranking of classes", "*The confidence of probabilities", "The training loss of the original model"], "The confidence of probabilities, not the predicted class. Dividing all logits by T keeps their order."),
       Q("Small classes matter equally to large ones. Which average?", ["Micro", "*Macro", "Weighted", "None"], "Macro averages per-class metrics with equal weight."),
     ],
     sources: [
@@ -268,7 +268,7 @@ Offline ranking metrics guide model choice, but the decision is made online: A/B
     quiz: [
       Q("The first relevant result is at position 4. Its reciprocal rank?", ["4", "0.5", "*0.25", "0.75"], "1/4."),
       Q("Which metric handles graded relevance (0–3) with a position discount?", ["MRR", "MAP", "*NDCG", "Recall@k"], "NDCG's gain uses the grade and its denominator discounts position."),
-      Q("What does dividing DCG by IDCG achieve?", ["Removes position bias", "*Puts every query on a 0–1 scale so they can be averaged", "Rewards diversity", "Converts to precision"], "IDCG is the best possible DCG for that query."),
+      Q("What does dividing DCG by IDCG achieve?", ["Removes position bias, because clicks at the top no longer count more", "*Puts every query on a 0–1 scale so they can be averaged", "Rewards lists that show many different kinds of items", "Converts to precision"], "IDCG is the best possible DCG for that query."),
       Q("What is the best offline metric for a candidate-generation stage passing 500 items on?", ["NDCG@10", "MRR", "*Recall@500", "Precision@1"], "Its job is to not drop relevant items."),
     ],
     sources: [
@@ -377,8 +377,8 @@ Define for every launch:
     quiz: [
       Q("Which is always true?", ["MAE ≥ RMSE", "*RMSE ≥ MAE", "MAE = RMSE", "RMSE ≥ 2 MAE"], "The root-mean-square is at least the mean absolute value."),
       Q("Your targets include many zeros. Which metric is least suitable?", ["MAE", "WAPE", "*MAPE", "RMSE"], "Dividing by zero makes MAPE undefined."),
-      Q("An 80% prediction interval contains the truth 62% of the time. What does that mean?", ["The model is accurate", "*The intervals are too narrow: under-coverage", "The intervals are too wide", "Coverage doesn't matter"], "Coverage should match the nominal level."),
-      Q("What is a guardrail metric?", ["The metric being optimised", "*A metric that must not get worse while improving the primary one", "A training loss", "An offline metric"], "Latency, error rates or complaints often serve as guardrails."),
+      Q("An 80% prediction interval contains the truth 62% of the time. What does that mean?", ["The model is accurate", "*The intervals are too narrow", "The intervals are too wide", "Coverage doesn't matter"], "The intervals are too narrow: under-coverage. Coverage should match the nominal level."),
+      Q("What is a guardrail metric?", ["The one metric that the experiment is trying to improve", "*A metric that must not get worse while improving the primary one", "A training loss", "An offline metric that is computed before launch"], "Latency, error rates or complaints often serve as guardrails."),
     ],
     sources: [
       S.article("Another look at measures of forecast accuracy", "Hyndman, Koehler (2006)", "https://robjhyndman.com/papers/mase.pdf"),
@@ -503,9 +503,9 @@ Counterfactual (off-policy) evaluation with logged propensities (IPS, doubly rob
     ],
     pitfalls: ["Skipping shadow mode and canaries", "Analysing at a finer unit than you randomised", "Ignoring sample ratio mismatch", "Running experiments for a few days and missing weekly cycles or novelty decay", "Using user-level A/B tests in marketplaces with strong interference"],
     quiz: [
-      Q("What is shadow mode?", ["Showing the new model to 1% of users", "*Running the new model on live traffic and logging its outputs without using them", "Testing on old data", "Hiding the model's features"], "It catches production problems with no user impact."),
-      Q("A 50/50 test has a large, statistically significant imbalance in user counts. What should you do?", ["Trust the result", "Reweight the groups", "*Treat it as a broken experiment (sample ratio mismatch) and debug", "Run it longer"], "SRM usually means users were lost or mis-assigned non-randomly."),
-      Q("Why does interleaving need fewer users than an A/B test?", ["It uses more metrics", "*Each user compares both rankers in the same context, removing between-user variance", "It ignores clicks", "It runs longer"], "The comparison is within-user."),
+      Q("What is shadow mode?", ["Showing the new model's results to 1% of users and comparing their clicks with the rest", "*Running the new model on live traffic and logging its outputs without using them", "Testing the new model on last month's data before anyone uses it", "Hiding the model's features"], "It catches production problems with no user impact."),
+      Q("A 50/50 test has a large, statistically significant imbalance in user counts. What should you do?", ["Trust the result, since it is statistically significant after all", "Reweight the two groups so that they count the same", "*Treat it as a broken experiment (sample ratio mismatch) and debug", "Run it longer"], "SRM usually means users were lost or mis-assigned non-randomly."),
+      Q("Why does interleaving need fewer users than an A/B test?", ["It uses more metrics at once, so each user gives several independent results", "*Each user compares both rankers in the same context, removing between-user variance", "It ignores clicks", "It runs for longer, so that every user is seen many more times"], "The comparison is within-user."),
       Q("In a ride-hailing marketplace, which design avoids interference between arms?", ["User-level randomisation", "Request-level randomisation", "*City-level switchback experiments", "Interleaving"], "Everyone in the market shares one version at a time."),
     ],
     sources: [

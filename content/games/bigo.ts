@@ -1,10 +1,11 @@
 // Big-O blitz (session 11): read a snippet, pick its time complexity (some ask for space). n is the input size unless
 // the question says otherwise. Each entry: [question, code, options (first marked "*" is right), why].
+import { mix } from "@/lib/options";
 import type { Drill } from "@/lib/types";
 
 const B = (q: string, code: string, options: string[], why: string): Drill => {
-  const i = options.findIndex((o) => o.startsWith("*"));
-  return { kind: "pick", q, code: code.replace(/^\n/, "").replace(/\n\s*$/, ""), options: options.map((o) => o.replace(/^\*/, "")), answer: i, why };
+  code = code.replace(/^\n/, "").replace(/\n\s*$/, "");
+  return { kind: "pick", q, code, ...mix(q + code, options), why };
 };
 
 export const BIGO: Drill[] = [
@@ -34,7 +35,7 @@ for (int i = 0; i * i < n; i++)
 int fib(int n) {
   if (n < 2) return n;
   return fib(n - 1) + fib(n - 2);
-}`, ["O(n)", "O(n²)", "*O(2ⁿ) (more exactly about 1.6ⁿ)", "O(n log n)"], "Each call branches twice without memoisation: exponential."),
+}`, ["O(n)", "O(n²)", "*O(2ⁿ)", "O(n log n)"], "O(2ⁿ) (more exactly about 1.6ⁿ). Each call branches twice without memoisation: exponential."),
   B("Time complexity with the memo?", `
 long fib(int n, long[] memo) {
   if (n < 2) return n;
@@ -74,7 +75,7 @@ while (!pq.isEmpty()) {
   int[] cur = pq.poll();
   if (cur[0] > dist[cur[1]]) continue;
   for (int[] e : adj[cur[1]]) relax(e);   // may push to pq
-}`, ["O(V + E)", "*O((V + E) log V)", "O(V²)", "O(E²)"], "Each edge can push once into the heap; each push/pop costs log of the heap size."),
+}`, ["O(V + E), as each edge is seen once", "*O((V + E) log V)", "O(V²) for every kind of graph", "O(E²)"], "Each edge can push once into the heap; each push/pop costs log of the heap size."),
   B("Time complexity? (s has length n)", `
 String r = "";
 for (int i = 0; i < n; i++) r += s.charAt(i);   // Java String`, ["O(n)", "*O(n²)", "O(n log n)", "O(1)"], "Strings are immutable: each += copies the whole string so far. Use a StringBuilder for O(n)."),
@@ -120,10 +121,10 @@ for (int i = 0; i < n; i++) {
 int depth(Node t) {
   if (t == null) return 0;
   return 1 + Math.max(depth(t.left), depth(t.right));
-}`, ["O(1)", "*O(h), the tree height (O(n) worst case)", "O(n²)", "O(log n) always"], "The call stack holds one frame per level of the current path."),
+}`, ["O(1)", "*O(h), the tree height", "O(n²)", "O(log n) always"], "O(h), the tree height (O(n) worst case). The call stack holds one frame per level of the current path."),
   B("Time complexity? (union–find with path compression and union by rank, m operations)", `
 int find(int x) { return p[x] == x ? x : (p[x] = find(p[x])); }
-void union(int a, int b) { /* by rank */ }`, ["O(m log n)", "*O(m α(n)), practically O(m)", "O(m n)", "O(n²)"], "α is the inverse Ackermann function, below 5 for any real n."),
+void union(int a, int b) { /* by rank */ }`, ["O(m log n), because of the tree's height", "*O(m α(n)), practically O(m)", "O(m n)", "O(n²)"], "α is the inverse Ackermann function, below 5 for any real n."),
   B("Time complexity? (DP over a grid of m × n)", `
 for (int i = 1; i <= m; i++)
   for (int j = 1; j <= n; j++)
@@ -148,7 +149,7 @@ int select(int lo, int hi, int k) {
   int p = partition(lo, hi);          // random pivot, O(hi - lo)
   if (p == k) return a[p];
   return p < k ? select(p + 1, hi, k) : select(lo, p - 1, k);
-}`, ["*O(n) average, O(n²) worst", "O(n log n) always", "O(log n)", "O(k log n)"], "Expected n + n/2 + n/4 + … = 2n; a bad pivot sequence gives n²."),
+}`, ["*O(n) average, O(n²) worst", "O(n log n) in every case, like sorting", "O(log n)", "O(k log n) with a heap of size k"], "Expected n + n/2 + n/4 + … = 2n; a bad pivot sequence gives n²."),
   B("Time complexity? (building a trie of m words, total length L)", `
 for (String w : words) {
   Node cur = root;
@@ -173,7 +174,7 @@ while (!q.isEmpty()) {
 void place(int row) {
   if (row == n) { count++; return; }
   for (int c = 0; c < n; c++) if (safe(row, c)) { mark(row, c); place(row + 1); unmark(row, c); }
-}`, ["O(n²)", "*O(n!) roughly", "O(2ⁿ)", "O(n³)"], "Each row tries fewer columns than the last: about n! in the worst case (pruning helps a lot in practice)."),
+}`, ["O(n²), one check for each square", "*O(n!) roughly", "O(2ⁿ)", "O(n³)"], "Each row tries fewer columns than the last: about n! in the worst case (pruning helps a lot in practice)."),
   B("Time complexity? (HashMap, n inserts then n lookups)", `
 for (int x : a) map.put(x, map.getOrDefault(x, 0) + 1);
 for (int x : a) if (map.get(x) == 1) unique++;`, ["*O(n) average", "O(n log n)", "O(n²) always", "O(log n)"], "Hash operations are O(1) on average (O(n) worst case with many collisions)."),
@@ -186,7 +187,7 @@ for (int i = 0; i < n; i++)
     for (int k = 0; k < n; k++)
       c[i][j] += a[i][k] * b[k][j];`, ["O(n²)", "*O(n³)", "O(n² log n)", "O(2ⁿ)"], "Three nested loops of n."),
   B("Space complexity?", `
-int[][] dp = new int[m + 1][n + 1];   // only row i-1 is read when filling row i`, ["*O(m n) as written; O(n) with two rolling rows", "O(1)", "O(m + n) as written", "O(2ⁿ)"], "The full table is m × n; keeping just the previous row cuts it to O(n)."),
+int[][] dp = new int[m + 1][n + 1];   // only row i-1 is read when filling row i`, ["*O(m n) as written", "O(1)", "O(m + n) as written", "O(2ⁿ)"], "O(m n) as written; O(n) with two rolling rows. The full table is m × n; keeping just the previous row cuts it to O(n)."),
   B("Time complexity? (fast exponentiation)", `
 long pow(long b, long e) {
   long r = 1;

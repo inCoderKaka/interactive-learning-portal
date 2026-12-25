@@ -97,9 +97,9 @@ Results usually arrive within days to two weeks. A pass leads to a live screen; 
     ],
     pitfalls: ["Spending the whole time on the hardest problem", "Submitting nothing for a problem", "Ignoring constraints and timing out on hidden tests", "Breaking proctoring rules (second monitor, phone, other tabs)", "Not explaining an innocent incident in writing"],
     quiz: [
-      Q("Your code passes the sample tests but fails large hidden tests. Most likely cause?", ["The platform is broken", "*The algorithm is too slow for the input size", "You used the wrong language", "Proctoring penalty"], "Large hidden tests catch time-limit problems."),
-      Q("HackerRank's documentation says proctoring flags…", ["Automatically reject the candidate", "*Go into an integrity report the employer reviews", "Are only visible to the candidate", "Don't exist"], "A human at the employer decides what flags mean."),
-      Q("Best order for three OA problems of different difficulty?", ["Hardest first", "*Easiest first, to bank points, then the next easiest", "Random", "Only the hardest"], "Partial credit rewards getting points early."),
+      Q("Your code passes the sample tests but fails large hidden tests. Most likely cause?", ["The platform is broken and needs to be reported", "*The algorithm is too slow for the input size", "You used a language that is too slow for it", "Proctoring penalty"], "Large hidden tests catch time-limit problems."),
+      Q("HackerRank's documentation says proctoring flags…", ["Automatically reject the candidate before anyone looks", "*Go into an integrity report the employer reviews", "Are shown only to the candidate, as a warning", "Don't exist"], "A human at the employer decides what flags mean."),
+      Q("Best order for three OA problems of different difficulty?", ["Hardest first, while your mind is still fresh, then the other two", "*Easiest first, to bank points, then the next easiest", "Random", "Only the hardest one, since it carries most of the points"], "Partial credit rewards getting points early."),
     ],
     sources: [
       S.tool("Proctor Mode", "HackerRank Knowledge Base", "https://hackerrank-knowledge-base.help.usepylon.com/articles/5663779659-proctor-mode"),
@@ -216,7 +216,7 @@ Meaningful names · no magic numbers · early returns · small helpers · consis
     ],
     pitfalls: ["Coding before agreeing on the approach", "Silent thinking for minutes", "Narrating syntax instead of intent", "Declaring done without a dry run", "Arguing with hints", "Practising only with an IDE when the interview uses a plain editor"],
     quiz: [
-      Q("You see the optimal solution immediately. What do you still do first?", ["Start coding", "*State the brute force briefly, then the optimal idea with complexity, and get agreement", "Ask for a harder problem", "Write tests"], "It shows structured reasoning and avoids solving the wrong problem."),
+      Q("You see the optimal solution immediately. What do you still do first?", ["Start coding", "*State the brute force briefly", "Ask for a harder problem", "Write tests"], "State the brute force briefly, then the optimal idea with complexity, and get agreement. It shows structured reasoning and avoids solving the wrong problem."),
       Q("At Google, where does much of the signal in a coding round come from?", ["Finishing the first question fast", "*The follow-ups and changed constraints", "Knowing the LeetCode number", "Typing speed"], "Follow-ups separate understanding from recall."),
       Q("Which is one of Meta's four documented coding competencies?", ["Typing speed", "*Verification", "Knowledge of Meta's products", "Use of design patterns"], "Problem Solving, Code Quality, Verification and Communication."),
     ],
@@ -330,8 +330,8 @@ Virtual rounds use a drawing tool (Excalidraw, Google Drawings, an in-house tool
     pitfalls: ["Drawing before requirements", "Never reaching deep dives", "Naming technologies without reasons", "No estimates, or estimates that change nothing", "Waiting to be steered instead of driving (at senior level)", "Ignoring failure modes"],
     quiz: [
       Q("Which part of a 45-minute design round deserves the most time?", ["Requirements", "Estimates", "*Deep dives on the hardest parts", "Drawing the first diagram"], "Depth on hard problems is where judgement shows."),
-      Q("What distinguishes a senior design performance?", ["More boxes", "*Driving unprompted, choosing the hard parts and explaining trade-offs and failures", "Knowing every technology", "Finishing early"], "Senior level is largely decided here."),
-      Q("What is a \"linchpin\" requirement?", ["The first requirement listed", "*A hidden detail, found by clarifying, that changes the design", "The API name", "The database choice"], "Google's questions often hide one."),
+      Q("What distinguishes a senior design performance?", ["Drawing more boxes, with a cache, a queue and a replica next to every service", "*Driving unprompted, choosing the hard parts and explaining trade-offs and failures", "Knowing every technology by name and which company built it", "Finishing early"], "Senior level is largely decided here."),
+      Q("What is a \"linchpin\" requirement?", ["The first requirement the interviewer lists", "*A hidden detail, found by clarifying, that changes the design", "The name and exact shape of the API you will expose", "The choice of database for the main table"], "Google's questions often hide one."),
     ],
     sources: [
       S.article("Google hiring process guide", "interviewing.io", "https://interviewing.io/guides/hiring-process/google"),
@@ -434,9 +434,9 @@ Google, Amazon, Microsoft and others ask object-oriented design questions (parki
     ],
     pitfalls: ["Designing for 40 minutes before writing working code", "Adding features before the main flow works", "One giant class or function", "No validation or error handling", "Silent coding with no explanation of design choices", "Forcing design patterns everywhere"],
     quiz: [
-      Q("In India's machine-coding rounds, what most often causes rejection?", ["Using Java instead of Python", "*Not completing all functional requirements with working code", "Not using design patterns", "Writing comments"], "Working, demoable code covering the requirements is the gate."),
-      Q("What should be working by about the halfway point of a 90-minute build?", ["Every feature", "*One complete main flow, end to end", "The README", "Unit tests for every class"], "Then widen feature by feature."),
-      Q("Why put pricing or split rules behind an interface?", ["It's required syntax", "*The interviewer is likely to add a new rule, and the design should absorb it without rewrites", "It makes code faster", "To use more classes"], "Extensibility is explicitly scored."),
+      Q("In India's machine-coding rounds, what most often causes rejection?", ["Writing in Java when the interviewer would have liked Python better", "*Not completing all functional requirements with working code", "Not using enough named design patterns in the solution", "Writing comments"], "Working, demoable code covering the requirements is the gate."),
+      Q("What should be working by about the halfway point of a 90-minute build?", ["Every feature, with only the clean-up left", "*One complete main flow, end to end", "The README", "Unit tests for every class in the plan"], "Then widen feature by feature."),
+      Q("Why put pricing or split rules behind an interface?", ["It's what the language requires as soon as there is more than one rule in the code", "*The interviewer is likely to add a new rule, and the design should absorb it without rewrites", "It makes the code run faster, because each rule is compiled on its own", "To use more classes"], "Extensibility is explicitly scored."),
     ],
     sources: [
       S.article("Red flags in the machine coding round", "NamasteDev", "https://namastedev.com/pages/faq/what-are-red-flags-in-the-machine-coding-round"),
@@ -543,9 +543,9 @@ A specialist doctor still has to pass the general medical exam, then the special
     ],
     pitfalls: ["Neglecting general coding practice", "Starting ML design with the model", "No baseline or online evaluation plan", "Vague answers about your own projects", "Ignoring latency and cost in serving"],
     quiz: [
-      Q("In most big-tech ML engineer loops, general coding rounds are…", ["Removed", "*Kept at the software-engineer bar", "Replaced by ML trivia", "Optional"], "ML is added on top."),
-      Q("Uber's official ML loop replaces the second coding round with…", ["A behavioural round", "*\"Depth in Specialisation\": ML coding", "A take-home", "Nothing"], "Per Uber's ML and AI interview guide."),
-      Q("What should come first in an ML system design answer?", ["The model architecture", "*The product goal translated into an ML task with success metrics", "The GPU budget", "The feature store vendor"], "Then labels and data."),
+      Q("In most big-tech ML engineer loops, general coding rounds are…", ["Removed, since ML rounds cover coding", "*Kept at the software-engineer bar", "Replaced by ML trivia and statistics", "Optional"], "ML is added on top."),
+      Q("Uber's official ML loop replaces the second coding round with…", ["A behavioural round", "*\"Depth in Specialisation\"", "A take-home", "Nothing"], "\"Depth in Specialisation\": ML coding. Per Uber's ML and AI interview guide."),
+      Q("What should come first in an ML system design answer?", ["The model architecture, with the number of layers and the loss function", "*The product goal translated into an ML task with success metrics", "The GPU budget", "Which feature store and model server the team should buy or build"], "Then labels and data."),
     ],
     sources: [
       S.article("ML and AI engineering interview guide", "Uber", "https://jobs.uber.com/en/uber-interview-guide/ml-ai-engineering-interview-guide/"),
@@ -648,8 +648,8 @@ Even where AI is banned during interviews, companies want to hear how you use it
     ],
     pitfalls: ["Assuming AI rules are the same across companies or rounds", "Keeping AI tools open in a no-AI round", "Letting the AI choose the algorithm in an AI-enabled round", "Pasting code you can't explain", "Not preparing for in-person rounds (whiteboard, travel)"],
     quiz: [
-      Q("What is the safe default when nobody has mentioned AI tools?", ["Use them quietly", "*Assume they're forbidden until the recruiter confirms a round allows them", "Use them only for syntax", "Ask the interviewer mid-round"], "Rules differ by company and round; get it in writing."),
-      Q("In Meta's AI-enabled coding round, who writes the code in the editor?", ["The AI edits files directly", "*The candidate writes or pastes all code; the AI answers in chat", "The interviewer", "Nobody: it's a design round"], "Understanding AI-generated code is part of the score."),
+      Q("What is the safe default when nobody has mentioned AI tools?", ["Use them quietly, since most interviewers expect it by now and rarely ask", "*Assume they're forbidden until the recruiter confirms a round allows them", "Use them only for syntax", "Ask the interviewer in the middle of the round, once you get stuck"], "Rules differ by company and round; get it in writing."),
+      Q("In Meta's AI-enabled coding round, who writes the code in the editor?", ["The AI edits the files directly, and the candidate accepts each change", "*The candidate writes or pastes all code; the AI answers in chat", "The interviewer types what the candidate and the AI agree on", "Nobody: it's a design round"], "Understanding AI-generated code is part of the score."),
       Q("Which company grades \"AI fluency\" across all rounds?", ["Amazon", "Google", "*Coinbase", "Goldman Sachs"], "From March 2026, per its engineering blog."),
     ],
     sources: [
@@ -751,8 +751,8 @@ Add for India (inference from the research): router on a UPS or inverter, a test
     pitfalls: ["Using a tool for the first time in the interview", "No backup internet or audio", "Back-to-back onsites across companies", "Not practising on a whiteboard before an in-person round", "Not confirming AI rules per round"],
     quiz: [
       Q("Google's virtual-interview guide recommends using a phone as…", ["Your main device", "*An audio backup, kept nearby", "A second screen for notes", "Nothing"], "The main device should be a laptop."),
-      Q("How should you prepare for an in-person whiteboard round?", ["Only practise in an IDE", "*Practise handwriting code, with smaller functions and room for edits", "Bring a laptop to code on", "Memorise solutions"], "Handwriting is slower and needs different habits."),
-      Q("Can you ask for breaks between virtual rounds?", ["Never", "*Yes; ask the recruiter for a 15–30 minute gap", "Only at Amazon", "Only for senior roles"], "Google lists breaks among past accommodations."),
+      Q("How should you prepare for an in-person whiteboard round?", ["Only practise in an IDE", "*Practise handwriting code", "Bring a laptop to code on", "Memorise solutions"], "Practise handwriting code, with smaller functions and room for edits. Handwriting is slower and needs different habits."),
+      Q("Can you ask for breaks between virtual rounds?", ["Never", "*Yes", "Only at Amazon", "Only for senior roles"], "Yes; ask the recruiter for a 15–30 minute gap. Google lists breaks among past accommodations."),
     ],
     sources: [
       S.article("Candidate guide: technical virtual interviews (PDF)", "Google", "https://services.google.com/fh/files/misc/technical_virtual_interviews_candidate_resource.pdf"),

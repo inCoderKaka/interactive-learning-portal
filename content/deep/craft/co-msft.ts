@@ -176,7 +176,7 @@ The research found no India-specific Microsoft offer norms. Use the general Indi
     pitfalls: ["Spinning failures into successes", "Generic \"Why Microsoft?\"", "Early microservices in design", "Not knowing HackerRank's plain editor", "Skipping edge cases"],
     quiz: [
       Q("Microsoft's behavioural format adds which letter to STAR?", ["L for Learning", "*R for Reflection", "I for Impact", "C for Context"], "STAR(R)."),
-      Q("Which is a Microsoft-specific design mistake?", ["Stating assumptions", "*Jumping to microservices or caching early", "Asking about scale", "Discussing trade-offs"], "Start simple; add complexity with numbers."),
+      Q("Which is a Microsoft-specific design mistake?", ["Stating your assumptions out loud first", "*Jumping to microservices or caching early", "Asking about scale before drawing", "Discussing trade-offs"], "Start simple; add complexity with numbers."),
       Q("At Microsoft, ML system design rounds are reported mainly from which level?", ["59", "61", "*63 and above", "Only 68"], "60/61 focus on DSA."),
     ],
     sources: [
@@ -262,8 +262,8 @@ Adobe never asks candidates to pay or share bank details, and recruiter email co
     pitfalls: ["Under-preparing trees and graphs", "Weak JS fundamentals for frontend roles", "Using AI tools live in conversations", "Listing responsibilities instead of measurable impact", "Falling for recruiting scams"],
     quiz: [
       Q("Which of these is one of Adobe's 2023 values?", ["Move fast", "*Own the outcome", "Frugality", "Googleyness"], "With Create the future, Raise the bar, Be genuine."),
-      Q("What does Adobe say about AI tools during interviews?", ["Use any tool freely", "*Don't use AI recording, scribing or prompting tools in conversations unless invited", "AI is required", "It's not mentioned"], "But show how AI raised your impact at work."),
-      Q("Adobe India rounds are reported to be heavy on…", ["Brain teasers", "*Data structures and algorithms (trees, graphs, sorting)", "Sales pitches", "Hardware design"], "Frontend roles add JS fundamentals."),
+      Q("What does Adobe say about AI tools during interviews?", ["Use any tool freely, as long as you say so at the start of the conversation", "*Don't use AI recording, scribing or prompting tools in conversations unless invited", "AI is required, because the job itself depends on using it every single day", "It's not mentioned"], "But show how AI raised your impact at work."),
+      Q("Adobe India rounds are reported to be heavy on…", ["Brain teasers and estimation puzzles with no code", "*Data structures and algorithms (trees, graphs, sorting)", "Sales pitches", "Hardware design and low-level circuit questions"], "Frontend roles add JS fundamentals."),
     ],
     sources: [
       S.article("Interviewing at Adobe", "Adobe Careers", "https://www.adobe.com/careers/interviewing-at-adobe.html"),
@@ -362,9 +362,9 @@ Software Engineer 1, 2, Senior SWE, Staff, Senior Staff, Principal (levels.fyi).
     ],
     pitfalls: ["Under-building the craft", "Being unable to defend design decisions or AI use", "Ignoring Intuit's values round", "Treating Intuit titles as equal to others'", "Spending 30 hours without agreeing scope"],
     quiz: [
-      Q("What is Intuit's craft demonstration?", ["A LeetCode test", "*A presentation of a solution or case study to a panel, followed by deep questions", "A group discussion", "A personality test"], "60 minutes with four hiring-team members."),
-      Q("Which is one of Intuit's values?", ["Frugality", "*Customer Obsession: \"fall in love with customers' problems\"", "Move fast", "Bias for action"], "Along with Integrity Without Compromise, Courage, Stronger Together, We Care and Give Back."),
-      Q("In Intuit's 2025 India format, what round tests AI?", ["None", "*Product engineering and AI proficiency", "The HR round", "The OA only"], "Part of \"Assess for Awesome\"."),
+      Q("What is Intuit's craft demonstration?", ["A LeetCode-style test with three timed problems and a hidden set of test cases", "*A presentation of a solution or case study to a panel, followed by deep questions", "A group discussion where several candidates solve one business problem together", "A personality test"], "60 minutes with four hiring-team members."),
+      Q("Which is one of Intuit's values?", ["Frugality", "*Customer Obsession", "Move fast", "Bias for action"], "Customer Obsession: \"fall in love with customers' problems\". Along with Integrity Without Compromise, Courage, Stronger Together, We Care and Give Back."),
+      Q("In Intuit's 2025 India format, what round tests AI?", ["No round does; AI stays out of the loop", "*Product engineering and AI proficiency", "The HR round", "The online test, in a short quiz"], "Part of \"Assess for Awesome\"."),
     ],
     sources: [
       S.article("Hiring process", "Intuit Careers", "https://www.intuit.com/careers/hiring-process/"),
@@ -446,8 +446,8 @@ Hybrid: ML and other niche roles are matched up front; others at the end, which 
     pitfalls: ["Skipping LLD for India loops", "Not preparing deep project introspection for the bar raiser", "Assuming Coding 2 is another LeetCode round", "Rescheduling casually", "Ignoring team-matching time"],
     quiz: [
       Q("Uber's senior level is…", ["L4", "*L5A", "L3", "L7"], "L4 is mid; L5B is near staff."),
-      Q("Uber's \"Depth in Specialisation\" round is…", ["A behavioural round", "*A second coding round tied to your domain (ML coding for ML roles)", "A take-home", "HR"], "Per Uber's official guide."),
-      Q("What does Uber's bar raiser often run?", ["A trivia quiz", "*A reverse system design or project introspection", "A typing test", "A group exercise"], "It's used for levelling."),
+      Q("Uber's \"Depth in Specialisation\" round is…", ["A behavioural round about how you became an expert in your field", "*A second coding round tied to your domain (ML coding for ML roles)", "A take-home on a problem from the team you would be joining", "HR"], "Per Uber's official guide."),
+      Q("What does Uber's bar raiser often run?", ["A trivia quiz on distributed systems and databases", "*A reverse system design or project introspection", "A typing test", "A group exercise with other candidates"], "It's used for levelling."),
     ],
     sources: [
       S.article("ML and AI engineering interview guide", "Uber", "https://jobs.uber.com/en/uber-interview-guide/ml-ai-engineering-interview-guide/"),
@@ -535,9 +535,9 @@ Officially: Coding 1 (DSA) + Coding 2 "Depth in Specialisation" (**ML coding**) 
     ],
     pitfalls: ["No flagship project ready for deep introspection", "Unquantified impact", "Generic designs for Uber-scale problems", "Ignoring ML coding for ML roles"],
     quiz: [
-      Q("Which is one of Uber's official job competencies?", ["Frugality", "*Design & Architecture", "Googleyness", "Candour"], "With Collaboration & Leadership and Software Engineering."),
-      Q("Uber's bar raiser often runs…", ["A coding quiz", "*Reverse system design or project introspection", "A group discussion", "An HR interview"], "It's used for levelling."),
-      Q("Uber's official ML loop includes…", ["No coding", "*An ML coding round (\"Depth in Specialisation\")", "A take-home only", "A sales pitch"], "Plus DSA coding and C&L."),
+      Q("Which is one of Uber's official job competencies?", ["Frugality & Thrift", "*Design & Architecture", "Googleyness & Fit", "Candour"], "With Collaboration & Leadership and Software Engineering."),
+      Q("Uber's bar raiser often runs…", ["A coding quiz with three short problems and a timer", "*Reverse system design or project introspection", "A group discussion with other candidates", "An HR interview"], "It's used for levelling."),
+      Q("Uber's official ML loop includes…", ["No coding", "*An ML coding round", "A take-home only", "A sales pitch"], "An ML coding round (\"Depth in Specialisation\"). Plus DSA coding and C&L."),
     ],
     sources: [
       S.article("ML and AI engineering interview guide", "Uber", "https://jobs.uber.com/en/uber-interview-guide/ml-ai-engineering-interview-guide/"),

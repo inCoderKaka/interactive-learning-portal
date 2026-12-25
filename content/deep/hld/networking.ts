@@ -119,9 +119,9 @@ HTTP/3 is HTTP running over QUIC. A large share of web traffic from big provider
     pitfalls: ["Saying UDP is \"faster\" without saying what is given up (reliability, ordering, congestion control)", "Ignoring connection setup round trips when estimating latency for far-away users", "Opening a new connection per request instead of pooling", "Forgetting that one lost packet stalls everything on a TCP connection", "Using 0-RTT for requests that are not safe to replay"],
     quiz: [
       Q("How many round trips does a TCP handshake cost before the client can send its request?", ["Zero", "*One", "Two", "Three"], "SYN, SYN-ACK, ACK: the request can go with or right after the final ACK."),
-      Q("Why do video calls usually use UDP-based protocols?", ["UDP is encrypted", "*Late media is useless, so retransmission and strict ordering do more harm than good", "TCP cannot carry video", "UDP uses less bandwidth per byte"], "Freshness beats completeness for live media."),
-      Q("What does QUIC fix compared with TCP?", ["It removes the need for encryption", "*Head-of-line blocking across streams, and extra handshake round trips", "Packet loss", "The need for IP addresses"], "Streams recover independently and setup takes 1 RTT (0 on resumption)."),
-      Q("TCP head-of-line blocking means…", ["The first request on a connection is slow", "*A lost packet holds back later data until it is retransmitted", "Only one connection per host is allowed", "Packets are delivered out of order"], "TCP delivers bytes strictly in order."),
+      Q("Why do video calls usually use UDP-based protocols?", ["UDP is encrypted", "*Late media is useless", "TCP cannot carry video", "UDP uses less bandwidth per byte"], "Late media is useless, so retransmission and strict ordering do more harm than good. Freshness beats completeness for live media."),
+      Q("What does QUIC fix compared with TCP?", ["The need for encryption, as the data is spread over several connections at the same time", "*Head-of-line blocking across streams, and extra handshake round trips", "Packet loss itself, because each packet is sent twice over two different paths", "The need for IP addresses"], "Streams recover independently and setup takes 1 RTT (0 on resumption)."),
+      Q("TCP head-of-line blocking means…", ["The first request on a new connection is slow, because of the handshake before it", "*A lost packet holds back later data until it is retransmitted", "A browser can only open one connection to each host, so requests have to wait", "Packets are delivered out of order"], "TCP delivers bytes strictly in order."),
     ],
     sources: [
       S.paper("RFC 9293: Transmission Control Protocol (TCP)", "IETF", "https://www.rfc-editor.org/rfc/rfc9293"),
@@ -263,9 +263,9 @@ Drop a packet and watch which streams stall in each version:
     pitfalls: ["Retrying POST requests without an idempotency key", "Treating HTTP/2 as strictly better than HTTP/1.1 on lossy networks", "Forgetting the TLS handshake round trips in latency estimates", "Not deciding where TLS terminates (and whether internal traffic is re-encrypted)", "Ignoring cache headers and sending requests that could have been avoided"],
     quiz: [
       Q("Which HTTP method is idempotent but not safe?", ["GET", "*PUT", "POST", "PATCH (always)"], "PUT changes state, but repeating it gives the same result."),
-      Q("HTTP/2 multiplexes streams over one connection, but still suffers from…", ["No header compression", "*TCP head-of-line blocking when a packet is lost", "Six-connection limits", "No support for encryption"], "TCP delivers bytes in order, so all streams wait for a retransmission."),
+      Q("HTTP/2 multiplexes streams over one connection, but still suffers from…", ["Large headers that are sent again in full with each of the requests", "*TCP head-of-line blocking when a packet is lost", "A limit of six connections per host in most of the browsers", "No support for encryption"], "TCP delivers bytes in order, so all streams wait for a retransmission."),
       Q("A TLS 1.3 handshake costs how many round trips after TCP's?", ["0", "*1", "2", "3"], "TLS 1.3 halved TLS 1.2's two round trips; resumption can send data with 0."),
-      Q("A gateway returns 504. What happened?", ["The client sent a bad request", "The client is rate limited", "*The service behind the gateway did not respond in time", "The service returned invalid data"], "504 is a gateway timeout; 502 is a bad response."),
+      Q("A gateway returns 504. What happened?", ["The client sent a request that the gateway couldn't understand", "The client is rate limited", "*The service behind the gateway did not respond in time", "The service returned an answer that isn't valid HTTP at all"], "504 is a gateway timeout; 502 is a bad response."),
     ],
     sources: [
       S.paper("RFC 9110: HTTP Semantics", "IETF", "https://www.rfc-editor.org/rfc/rfc9110"),
@@ -396,8 +396,8 @@ With anycast, many sites announce the **same IP address** to the internet's rout
     ],
     pitfalls: ["Assuming DNS changes take effect immediately everywhere", "Using DNS as the only failover mechanism when seconds matter", "Forgetting that the old endpoint must keep working after a migration", "Running authoritative DNS without redundancy", "Treating round-robin DNS as real load balancing"],
     quiz: [
-      Q("In a full lookup, what does the .com TLD server return?", ["The IP of maps.google.com", "*The name servers responsible for google.com", "The root servers", "A certificate"], "Each level refers you to the next; only the authoritative server holds the final record."),
-      Q("Why lower a record's TTL before a migration?", ["To make DNS cheaper", "*So cached copies of the old answer expire quickly once you change it", "Browsers require it", "To increase cache hit rate"], "A long TTL keeps the old answer alive in caches until it expires."),
+      Q("In a full lookup, what does the .com TLD server return?", ["The IP address of maps.google.com itself", "*The name servers responsible for google.com", "The root servers", "A certificate"], "Each level refers you to the next; only the authoritative server holds the final record."),
+      Q("Why lower a record's TTL before a migration?", ["To make DNS cheaper, since a low TTL means that fewer lookups have to be paid for", "*So cached copies of the old answer expire quickly once you change it", "Browsers require it", "To increase the hit rate of the resolvers' caches while the servers are being moved"], "A long TTL keeps the old answer alive in caches until it expires."),
       Q("Which reacts fastest when a region fails?", ["*Anycast", "GeoDNS with a 1-hour TTL", "Round-robin DNS", "Changing the CNAME"], "Anycast shifts traffic as routes update, in seconds; DNS waits for caches."),
       Q("A CNAME record maps…", ["A name to an IPv4 address", "*A name to another name", "A name to mail servers", "An IP to a name"], "It is an alias, often used to point a domain at a CDN."),
     ],
@@ -547,10 +547,10 @@ Whatever the style, old clients keep running for months or years (nobody updates
     ],
     pitfalls: ["Choosing gRPC for a public API used from browsers without a gRPC-Web plan", "Using GraphQL without batching (N+1 queries) or query-cost limits", "Breaking old clients by renaming or removing fields", "Reusing protobuf field numbers", "Many sequential REST calls from a mobile client over a slow network"],
     quiz: [
-      Q("Which is the strongest reason to use gRPC between internal services?", ["It is human-readable", "Browsers support it natively", "*Compact binary messages, compiled contracts, streaming and propagating deadlines", "It is cacheable by CDNs"], "Those properties matter most for high-volume internal traffic."),
-      Q("The GraphQL N+1 problem is solved by…", ["More endpoints", "*Batching resolver lookups (DataLoader)", "Switching to REST", "Caching at the CDN"], "Collect IDs requested together and fetch them in one query."),
-      Q("Which change to a protobuf message is safe for old clients?", ["Changing a field's type", "Reusing a removed field's number", "*Adding a new optional field with a new number", "Renaming the message's package"], "Old readers simply ignore the unknown field."),
-      Q("Why is REST usually chosen for public APIs?", ["It is the fastest format", "*Universal tooling, readability and HTTP caching", "It supports bidirectional streaming", "It has no versioning problems"], "Ease of adoption by many different clients dominates."),
+      Q("Which is the strongest reason to use gRPC between internal services?", ["It is human-readable, so that any engineer can check a request with simple tools", "Browsers support it natively, so the same API can also be used by the website", "*Compact binary messages, compiled contracts, streaming and propagating deadlines", "It is cacheable by CDNs"], "Those properties matter most for high-volume internal traffic."),
+      Q("The GraphQL N+1 problem is solved by…", ["One more endpoint for each kind of page", "*Batching resolver lookups (DataLoader)", "Switching to REST", "Caching at the CDN"], "Collect IDs requested together and fetch them in one query."),
+      Q("Which change to a protobuf message is safe for old clients?", ["Changing a field's type", "Reusing the number of a field that was removed", "*Adding a new optional field with a new number", "Changing the type of a field from int to string"], "Old readers simply ignore the unknown field."),
+      Q("Why is REST usually chosen for public APIs?", ["It is the fastest format, since JSON is so compact", "*Universal tooling, readability and HTTP caching", "It supports streaming in both directions at once", "It has no versioning problems"], "Ease of adoption by many different clients dominates."),
     ],
     sources: [
       S.article("Architectural Styles and the Design of Network-based Software Architectures, ch. 5 (REST)", "Roy T. Fielding", "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm"),
@@ -685,9 +685,9 @@ Resource names and methods · request and response essentials · cursor paginati
     ],
     pitfalls: ["Offset pagination on lists that change", "Non-idempotent writes with no idempotency key", "Clients generating a new idempotency key on each retry", "Breaking changes without a new version", "Errors that don't say whether retrying helps", "Holding an HTTP request open for minutes instead of returning an operation"],
     quiz: [
-      Q("Why does a payment API need idempotency keys?", ["To encrypt the payment", "*A client may retry after a timeout even though the first attempt succeeded", "To sort payments", "To make GET requests faster"], "The key lets the server return the original result instead of charging again."),
-      Q("Which pagination is safe for a feed where new items keep arriving?", ["Page numbers", "Offsets", "*An opaque cursor based on the last item's sort key", "Returning everything"], "Cursors are unaffected by inserts before the current position."),
-      Q("An export takes 10 minutes. The best API shape is…", ["Hold the HTTP request open", "*Return 202 with an operation ID; poll or get notified; download from a link", "Ask the client to retry until done", "Return 500 and email the file"], "Long work becomes an operation the client checks on."),
+      Q("Why does a payment API need idempotency keys?", ["To encrypt the payment, so that nobody on the way can change the amount or the account", "*A client may retry after a timeout even though the first attempt succeeded", "To put the payments of one user into the order in which they were sent by the client", "To make GET requests faster"], "The key lets the server return the original result instead of charging again."),
+      Q("Which pagination is safe for a feed where new items keep arriving?", ["Page numbers with a fixed number of items on each page", "An offset that grows by the size of each page", "*An opaque cursor based on the last item's sort key", "Returning everything"], "Cursors are unaffected by inserts before the current position."),
+      Q("An export takes 10 minutes. The best API shape is…", ["Hold the HTTP request open", "*Return 202 with an operation ID", "Ask the client to retry until done", "Return 500 and email the file"], "Return 202 with an operation ID; poll or get notified; download from a link. Long work becomes an operation the client checks on."),
       Q("A client must update one field without overwriting others it didn't see. Use…", ["PUT with the full object", "*PATCH with a field mask", "DELETE then POST", "A new version of the API"], "The mask limits the update to the named fields."),
     ],
     sources: [
@@ -805,8 +805,8 @@ Either way, the business logic never needs to know where a user is connected.
     quiz: [
       Q("Which technique is one-way (server to client) and reconnects automatically in browsers?", ["Short polling", "WebSockets", "*Server-sent events", "Long polling"], "EventSource reconnects and resumes from the last event ID."),
       Q("Average delay of short polling with a 10-second interval is about…", ["0 s", "*5 s", "10 s", "20 s"], "An event arrives uniformly within the interval, so on average half of it."),
-      Q("How do you deliver a message to a user whose WebSocket lives on another server?", ["Broadcast to every client", "*Look up the user's gateway in a registry, or publish on a channel that gateway subscribes to", "Ask the user to poll", "Use DNS"], "Routing is decoupled from business logic through a registry or pub/sub."),
-      Q("The main defence against reconnect storms is…", ["Bigger servers", "*Client backoff with random jitter, plus server-side reconnect rate limits", "Shorter heartbeats", "Disabling TLS"], "Spreading reconnects over time stops a thundering herd."),
+      Q("How do you deliver a message to a user whose WebSocket lives on another server?", ["Send it to every server and every connected client, which then ignore the messages that aren't for them", "*Look up the user's gateway in a registry, or publish on a channel that gateway subscribes to", "Ask the user's app to poll the database every second until the message has arrived there", "Use DNS"], "Routing is decoupled from business logic through a registry or pub/sub."),
+      Q("The main defence against reconnect storms is…", ["Bigger servers that can take all of the connections of a region at once, even after a crash", "*Client backoff with random jitter, plus server-side reconnect rate limits", "Shorter heartbeats, so that a client notices within a second that its connection is gone", "Disabling TLS"], "Spreading reconnects over time stops a thundering herd."),
     ],
     sources: [
       S.paper("RFC 6455: The WebSocket Protocol", "IETF", "https://www.rfc-editor.org/rfc/rfc6455"),

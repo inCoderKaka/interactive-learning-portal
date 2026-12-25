@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play, Repeat2, Volume2, VolumeX } from "lucide-react";
 import { Button, Pill, cn, fmtClock } from "@/components/ui";
+import { isSilence } from "@/lib/interview/core/silence";
 import { duration, lastAt, markers, stateAt, type Marker } from "@/lib/interview/core/replay";
 import type { SessionRecord } from "@/lib/interview/results";
 import type { RoundMedia } from "@/lib/interview/media";
@@ -21,7 +22,7 @@ export function Replay({ record, media, onRedo }: { record: SessionRecord; media
   const log = record.log;
   const audioRef = useRef<HTMLAudioElement>(null);
   const [audioMs, setAudioMs] = useState(0);
-  const [t, setT] = useState(0);
+  const [pos, setT] = useState<number | null>(null); // null: the end of the round, where the finished work is
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [tab, setTab] = useState<"board" | "code" | "notes">(record.cfg.kind === "coding" || record.cfg.kind === "mlcode" ? "code" : "board");
@@ -31,10 +32,13 @@ export function Replay({ record, media, onRedo }: { record: SessionRecord; media
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
   const total = duration(log, audioMs ? audioMs + offset : 0);
+  const t = Math.min(pos ?? total, total);
   const marks = useMemo(() => markers(log), [log]);
   const turns = useMemo(() => log.flatMap(({ seq, t: at, e }) => (e.type === "turn.candidate" || e.type === "turn.interviewer"
-    ? [{ seq, end: at, start: Math.max(0, at - Math.min(20000, (words(e.text) / 2.6) * 1000)), me: e.type === "turn.candidate", text: e.text, origin: e.type === "turn.interviewer" ? e.origin : "" }] : [])), [log]);
+    ? [{ seq, end: at, start: Math.max(0, at - Math.min(20000, (words(e.text) / 2.6) * 1000)), me: e.type === "turn.candidate", text: e.text, origin: e.type === "turn.interviewer" ? e.origin : "" }] : [])).filter((m) => m.me || !isSilence(m.text)), [log]);
   const st = useMemo(() => stateAt(log, t), [log, t]);
+  const end = useMemo(() => stateAt(log, Infinity), [log]);
+  const empty = (last: string, none: string) => (last ? `${none} at ${fmtClock(Math.round(t / 1000))} yet: move the slider to the right to see it appear.` : `${none} in this round.`);
   const frames = media?.frames ?? [];
   const frame = frames[lastAt(frames, t)];
 
@@ -43,7 +47,7 @@ export function Replay({ record, media, onRedo }: { record: SessionRecord; media
     if (!playing || url) return;
     let last = performance.now(), raf = 0;
     const step = (now: number) => {
-      setT((x) => { const n = x + (now - last) * speed; if (n >= total) { setPlaying(false); return total; } return n; });
+      setT((x) => { const n = (x ?? 0) + (now - last) * speed; if (n >= total) { setPlaying(false); return total; } return n; });
       last = now;
       raf = requestAnimationFrame(step);
     };
@@ -68,7 +72,7 @@ export function Replay({ record, media, onRedo }: { record: SessionRecord; media
   };
   const toggle = () => {
     const a = audioRef.current;
-    if (a) { if (a.paused) { if (t >= total) seek(0); void a.play(); } else a.pause(); return; }
+    if (a) { if (a.paused) { if (t >= total - 250) seek(0); void a.play(); } else a.pause(); return; }
     if (t >= total) setT(0);
     setPlaying((p) => !p);
   };
@@ -121,9 +125,9 @@ export function Replay({ record, media, onRedo }: { record: SessionRecord; media
         <div className="flex h-[460px] flex-col">
           {tabs.length > 1 && <div className="mb-2 flex gap-1">{tabs.map((x) => <button key={x} onClick={() => setTab(x)} className={cn("rounded-lg px-3 py-1 text-[12.5px] font-medium", tab === x ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{x === "board" ? "Whiteboard" : x === "code" ? "Code" : "Notes"}</button>)}</div>}
           <div className="min-h-0 flex-1">
-            {tab === "board" && (frame ? <Board elements={frame.elements} /> : <pre className="code h-full overflow-auto whitespace-pre-wrap text-[12px]">{st.board || "Nothing drawn yet at this point."}{!frames.length && st.board ? "\n\n(Whiteboard frames were not kept for this round; this is the text the interviewer read.)" : ""}</pre>)}
-            {tab === "code" && <pre className="h-full overflow-auto whitespace-pre-wrap rounded-xl border border-line bg-[#f7f7f5] p-4 font-mono text-[12.5px] leading-relaxed text-[#1f1f1f]">{st.code || "No code yet at this point."}</pre>}
-            {tab === "notes" && <pre className="code h-full overflow-auto whitespace-pre-wrap text-[12px]">{st.notes || "No notes yet at this point."}</pre>}
+            {tab === "board" && (frame ? <Board elements={frame.elements} /> : <pre className="code h-full overflow-auto whitespace-pre-wrap text-[12px]">{st.board || empty(end.board, "Nothing drawn")}{!frames.length && st.board ? "\n\n(Whiteboard frames were not kept for this round; this is the text the interviewer read.)" : ""}</pre>)}
+            {tab === "code" && <pre className="h-full overflow-auto whitespace-pre-wrap rounded-xl border border-line bg-[#f7f7f5] p-4 font-mono text-[12.5px] leading-relaxed text-[#1f1f1f]">{st.code || empty(end.code, "No code")}</pre>}
+            {tab === "notes" && <pre className="code h-full overflow-auto whitespace-pre-wrap text-[12px]">{st.notes || empty(end.notes, "No notes")}</pre>}
           </div>
         </div>
       </div>

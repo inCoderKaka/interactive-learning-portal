@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Download, LogOut, PlugZap, Trash2 } from "lucide-react";
+import { Check, Download, Inbox, LogOut, PlugZap, Trash2 } from "lucide-react";
 import { DEFAULT_VISUALS } from "@/components/viz/Frame";
 import { useStore } from "@/lib/store";
 import { useChoices, useOptions } from "@/lib/looks";
@@ -18,7 +18,7 @@ import { AiBasics } from "@/components/interview/AiSettingsPanel";
 import { ModelPicker } from "@/components/settings/ModelPicker";
 import { Section, SettingsFrame, Tick, input } from "@/components/settings/Frame";
 import { LookChoices } from "@/components/shell/Light";
-import { Button, cn } from "@/components/ui";
+import { Button, btnClass, cn } from "@/components/ui";
 import type { Settings } from "@/lib/types";
 
 const Privacy = dynamic(() => import("@/components/settings/Privacy"), { ssr: false, loading: () => <p className="text-[14px] text-mute">Loading…</p> });
@@ -137,6 +137,7 @@ export default function SettingsPage() {
           </div>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
+          {s.user && <Link href="/feedback" className={btnClass()}><Inbox size={15} />Feedback you&apos;ve sent</Link>}
           <Button onClick={exportData}><Download size={15} />Download a backup</Button>
           {confirmReset ? (
             <span className="flex items-center gap-2 text-[13px] text-bad">Erase all progress on this device{s.user ? " (your account copy stays)" : ""}?<Button size="sm" variant="danger" onClick={() => { s.resetAll(); setConfirmReset(false); }}>Yes, erase</Button><Button size="sm" variant="ghost" onClick={() => setConfirmReset(false)}>Keep it</Button></span>

@@ -114,8 +114,8 @@ Small differences on small sets are noise: use confidence intervals (bootstrap o
     quiz: [
       Q("Which evaluation is most objective for code generation?", ["Human style ratings", "*Running unit tests on the generated code", "BLEU against a reference solution", "Perplexity"], "Execution-based checks verify behaviour."),
       Q("A judge prefers whichever answer is shown first. This is?", ["Verbosity bias", "*Position bias", "Self-preference", "Contamination"], "Swap positions and average."),
-      Q("Why build product-specific evaluation sets?", ["Benchmarks are illegal", "*Benchmark gains often don't transfer to your task and data", "They're cheaper than benchmarks", "Judges require them"], "Your users' tasks define quality."),
-      Q("Chatbot Arena ratings are computed from?", ["Benchmark accuracy", "*Crowd pairwise preferences fitted with Bradley–Terry/Elo", "Perplexity", "Expert essays"], "Many anonymous head-to-head votes."),
+      Q("Why build product-specific evaluation sets?", ["Public benchmarks may not legally be used for commercial products", "*Benchmark gains often don't transfer to your task and data", "They cost less to build and run than any public benchmark does", "Judges require them"], "Your users' tasks define quality."),
+      Q("Chatbot Arena ratings are computed from?", ["Accuracy on a fixed set of benchmark questions with known answers", "*Crowd pairwise preferences fitted with Bradley–Terry/Elo", "Perplexity", "Essays by experts who compare the models in depth"], "Many anonymous head-to-head votes."),
     ],
     sources: [
       S.paper("Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena", "Zheng et al. (2023)", "https://arxiv.org/abs/2306.05685"),
@@ -235,10 +235,10 @@ Dedicated suites for policy violations, harmful content, privacy leaks, prompt i
     ],
     pitfalls: ["No written definition of quality", "Evaluation sets that never change", "Unvalidated model graders", "Reporting only averages, not slices and per-case diffs", "No path from production failures back into tests"],
     quiz: [
-      Q("The cheapest, most reliable grader layer should be?", ["Human review", "*Deterministic checks (schema, citations, length, PII)", "Arena voting", "Perplexity"], "Fast and objective; run first."),
-      Q("Why keep a held-out evaluation set?", ["To save money", "*To detect overfitting of prompts and settings to the development set", "To train the judge", "To store failures"], "Release decisions use unseen data."),
-      Q("A data flywheel means?", ["Training faster", "*Turning production failures into labelled tests and fixes continuously", "Using more GPUs", "Caching outputs"], "Evaluation grows with real usage."),
-      Q("A good launch criterion includes?", ["Only the overall average", "*Hard safety gates plus per-slice quality thresholds and no large slice regressions", "Benchmark rank", "Judge agreement only"], "Averages can hide broken slices."),
+      Q("The cheapest, most reliable grader layer should be?", ["A human review of a random sample of answers every week", "*Deterministic checks (schema, citations, length, PII)", "Arena-style voting between two versions", "Perplexity"], "Fast and objective; run first."),
+      Q("Why keep a held-out evaluation set?", ["To save money, since a smaller set needs fewer model calls every time you run it", "*To detect overfitting of prompts and settings to the development set", "To have extra examples for training the judge model", "To store failures"], "Release decisions use unseen data."),
+      Q("A data flywheel means?", ["Training faster by keeping all of the data in the memory of the GPUs", "*Turning production failures into labelled tests and fixes continuously", "Using more GPUs", "Caching model outputs so that repeated questions cost nothing"], "Evaluation grows with real usage."),
+      Q("A good launch criterion includes?", ["A higher overall average than the last version, whatever happens in single slices", "*Hard safety gates plus per-slice quality thresholds and no large slice regressions", "Benchmark rank", "High agreement between two LLM judges on a random sample of the answers"], "Averages can hide broken slices."),
     ],
     sources: [
       S.book("AI Engineering (chapter 4, evaluate AI systems)", "Chip Huyen", "https://www.oreilly.com/library/view/ai-engineering/9781098166298/"),
@@ -334,10 +334,10 @@ What works better, together:
     ],
     pitfalls: ["Relying on system-prompt instructions as the defence", "Auto-rendering model-generated images and links", "Secrets or credentials in system prompts", "Passing model output to HTML/SQL/shell without validation", "One agent with private data, untrusted input and external communication"],
     quiz: [
-      Q("Indirect prompt injection comes from?", ["The developer's system prompt", "*Content the model reads, like web pages, emails or documents", "The tokenizer", "The GPU"], "The attacker never talks to the model directly."),
-      Q("The single most effective mitigation is?", ["A longer system prompt", "*Limiting what the model can do (permissions, approvals, allow-lists)", "Lower temperature", "More training data"], "Assume injections sometimes succeed."),
-      Q("Why is auto-rendering markdown images risky?", ["Images are large", "*A model-generated image URL can carry private data to an attacker's server", "Images confuse the model", "It's slow"], "The browser fetches the URL automatically."),
-      Q("Model output going into a SQL query should be?", ["Executed directly", "*Validated and parameterised, never concatenated", "Ignored", "Encoded in base64"], "Treat it like any untrusted input."),
+      Q("Indirect prompt injection comes from?", ["The developer's own system prompt, when it contains mistakes", "*Content the model reads, like web pages, emails or documents", "Rare characters that the tokenizer splits in an odd way", "The GPU"], "The attacker never talks to the model directly."),
+      Q("The single most effective mitigation is?", ["A longer system prompt that lists every kind of attack and forbids it", "*Limiting what the model can do (permissions, approvals, allow-lists)", "Lower temperature", "Training on many more examples of known attacks"], "Assume injections sometimes succeed."),
+      Q("Why is auto-rendering markdown images risky?", ["Images are large, so a few of them can use up the whole context window at once", "*A model-generated image URL can carry private data to an attacker's server", "Images confuse the model, which then loses track of the conversation", "It's slow"], "The browser fetches the URL automatically."),
+      Q("Model output going into a SQL query should be?", ["Executed directly, as long as the user is logged in", "*Validated and parameterised, never concatenated", "Ignored", "Encoded in base64 before it is executed"], "Treat it like any untrusted input."),
     ],
     sources: [
       S.article("OWASP Top 10 for Large Language Model Applications", "OWASP Foundation", "https://genai.owasp.org/llm-top-10/"),
@@ -453,10 +453,10 @@ Assemble a guardrail stack below and see what it catches, what it misses and wha
     ],
     pitfalls: ["Assuming RAG eliminates hallucination", "Evaluations that never reward abstention", "Generating facts that should come from systems of record", "Guardrails measured only on catch rate, ignoring false blocks", "Hiding sources from users"],
     quiz: [
-      Q("A key reason models guess instead of abstaining?", ["They have no knowledge", "*Training and evaluation often reward answering over saying \"I don't know\"", "Low temperature", "Tokenization"], "Incentives shape behaviour."),
-      Q("SelfCheckGPT detects hallucinations by?", ["Searching the web", "*Checking whether claims stay consistent across several sampled answers", "Lowering temperature", "Asking the user"], "Hallucinated details tend to vary between samples."),
-      Q("Account balances in an assistant should come from?", ["The model's memory", "*Tool calls to the system of record", "Retrieved FAQ pages", "Few-shot examples"], "Facts that live in systems shouldn't be generated."),
-      Q("A guardrail with a 2% false-positive rate on rare violations mostly?", ["Blocks violations", "*Blocks far more good responses than bad ones", "Has no effect", "Improves latency"], "Base rates make false positives dominate."),
+      Q("A key reason models guess instead of abstaining?", ["They have no knowledge at all about the topic, and so any answer is as good as another", "*Training and evaluation often reward answering over saying \"I don't know\"", "A low temperature forces them to pick some answer every time", "Tokenization"], "Incentives shape behaviour."),
+      Q("SelfCheckGPT detects hallucinations by?", ["Searching the web for each claim and counting how many pages repeat it", "*Checking whether claims stay consistent across several sampled answers", "Lowering the temperature to zero and reading the answer again", "Asking the user"], "Hallucinated details tend to vary between samples."),
+      Q("Account balances in an assistant should come from?", ["What the model remembers from training", "*Tool calls to the system of record", "Retrieved FAQ pages", "Few-shot examples"], "Facts that live in systems shouldn't be generated."),
+      Q("A guardrail with a 2% false-positive rate on rare violations mostly?", ["Blocks nearly all violations and very little else", "*Blocks far more good responses than bad ones", "Has no effect", "Makes answers faster by ending bad ones early"], "Base rates make false positives dominate."),
     ],
     sources: [
       S.paper("Survey of Hallucination in Natural Language Generation", "Ji et al. (2022)", "https://arxiv.org/abs/2202.03629"),
@@ -583,10 +583,10 @@ Train across devices: each device computes updates on local data; a server aggre
     ],
     pitfalls: ["Reporting only overall metrics", "Assuming removing protected attributes removes bias", "Picking a fairness definition without stakeholders and legal input", "Training on data with duplicated personal information", "Treating DP or federated learning as automatically sufficient without accounting and threat models"],
     quiz: [
-      Q("Equal opportunity requires equal?", ["Approval rates", "*True-positive rates across groups", "Calibration", "Accuracy"], "Qualified people in every group are approved at the same rate."),
-      Q("Why can't calibration and equalised odds both hold in general?", ["Bad data", "*When base rates differ across groups, the definitions conflict mathematically", "Models are too small", "Thresholds can't be changed"], "The impossibility results of Kleinberg et al. and Chouldechova."),
-      Q("DP-SGD protects privacy by?", ["Encrypting the model", "*Clipping each example's gradient and adding calibrated noise", "Removing names", "Training on fewer examples"], "Bounds any one person's influence."),
-      Q("In federated learning, what leaves the device?", ["Raw user data", "*Model updates (ideally securely aggregated and noised)", "Passwords", "Nothing at all"], "Data stays local; updates are aggregated."),
+      Q("Equal opportunity requires equal?", ["Approval rates in every group", "*True-positive rates across groups", "Calibration", "Accuracy"], "Qualified people in every group are approved at the same rate."),
+      Q("Why can't calibration and equalised odds both hold in general?", ["The training data is always too noisy for either of them to be measured well", "*When base rates differ across groups, the definitions conflict mathematically", "Models are too small", "The decision threshold can't be changed after the model has been trained"], "The impossibility results of Kleinberg et al. and Chouldechova."),
+      Q("DP-SGD protects privacy by?", ["Encrypting the model's weights before it is shared with anyone", "*Clipping each example's gradient and adding calibrated noise", "Removing names and email addresses from the training text", "Training on fewer examples"], "Bounds any one person's influence."),
+      Q("In federated learning, what leaves the device?", ["Raw user data", "*Model updates", "Passwords", "Nothing at all"], "Model updates (ideally securely aggregated and noised). Data stays local; updates are aggregated."),
     ],
     sources: [
       S.book("Fairness and Machine Learning", "Barocas, Hardt, Narayanan", "https://fairmlbook.org/"),

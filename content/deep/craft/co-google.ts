@@ -100,7 +100,7 @@ Google's virtual-interview guide says using AI during the interview "will result
     ],
     pitfalls: ["Practising only with an IDE and compiler", "Leaving the level question until the offer", "Treating committee approval as an offer", "Not preparing for an in-person round", "Interviewing with Google alone while team matching drags"],
     quiz: [
-      Q("Who decides whether Google hires you after the onsite?", ["Your strongest interviewer", "The recruiter", "*A hiring committee that didn't interview you", "The future team's manager alone"], "The committee reads the packet and must reach consensus."),
+      Q("Who decides whether Google hires you after the onsite?", ["The interviewer who gave you the strongest score", "The recruiter, after reading all of the feedback", "*A hiring committee that didn't interview you", "The future team's manager alone"], "The committee reads the packet and must reach consensus."),
       Q("What did Google announce in 2025 about interview format?", ["No more phone screens", "*At least one in-person round", "AI assistants in all rounds", "Take-home projects"], "Pichai said it was to make sure core skills are there."),
       Q("Google's mid-level software engineer level is…", ["L3", "*L4", "L5", "L6"], "L4 is SWE III; L5 is senior."),
     ],
@@ -296,9 +296,9 @@ interviewing.io calls this the least important round and notes it's sometimes ab
     ],
     pitfalls: ["Opinions instead of past experiences", "Hero stories with no collaboration", "No cross-team stories when targeting L5", "Treating Googleyness as \"culture fit\" or product fandom", "Skipping the round's prep because it's \"least important\""],
     quiz: [
-      Q("Which answer style does the Googleyness round reward for \"tell me about a time\" questions?", ["Opinions about good engineering", "*Real past experiences with your actions and results", "Hypothetical plans only", "Google product knowledge"], "interviewing.io notes candidates should answer with real experiences."),
-      Q("Leadership at Google is judged…", ["The same for every level", "*With different expectations based on the level of the role", "Only for managers", "Only in system design"], "Per Google's structured-interviewing guidance."),
-      Q("What has Google reportedly changed about Googleyness?", ["Removed it", "*Revised it to discourage culture-fit judgements", "Made it the only round", "Replaced it with a test"], "Reported by The Information."),
+      Q("Which answer style does the Googleyness round reward for \"tell me about a time\" questions?", ["Opinions about how good engineers ought to behave", "*Real past experiences with your actions and results", "Hypothetical plans only", "Detailed knowledge of Google's own products"], "interviewing.io notes candidates should answer with real experiences."),
+      Q("Leadership at Google is judged…", ["By the same standard for every level, from new graduates to directors", "*With different expectations based on the level of the role", "Only for candidates who will manage other people", "Only in system design"], "Per Google's structured-interviewing guidance."),
+      Q("What has Google reportedly changed about Googleyness?", ["Removed it from the interview process entirely", "*Revised it to discourage culture-fit judgements", "Made it the only round", "Replaced it with an online personality test"], "Reported by The Information."),
     ],
     sources: [
       S.article("Google hiring process guide", "interviewing.io", "https://interviewing.io/guides/hiring-process/google"),
@@ -382,9 +382,9 @@ After the committee, the recruiter proposes teams; you talk with managers; both 
     ],
     pitfalls: ["Neglecting general coding as an ML candidate", "Not preparing project deep dives", "Treating committee approval as an offer", "Comparing year-one pay only", "Raising notice period too late"],
     quiz: [
-      Q("The Google ML engineer loop keeps which round from the software loop?", ["None", "*General coding at the software bar", "Only behavioural", "Only system design"], "ML rounds are added on top."),
+      Q("The Google ML engineer loop keeps which round from the software loop?", ["None, since every round is about machine learning", "*General coding at the software bar", "Only behavioural", "Only the system design round, at every level"], "ML rounds are added on top."),
       Q("Google's crowdsourced India vesting schedule is roughly…", ["5/15/40/40", "25/25/25/25", "*33/33/22/12", "100% in year one"], "Front-loaded; not officially confirmed."),
-      Q("What does Google DeepMind hire for in India?", ["Only sales roles", "*Research engineers and research scientists", "Only interns", "Nothing"], "Per its job postings."),
+      Q("What does Google DeepMind hire for in India?", ["Only sales and partnership roles in Bengaluru", "*Research engineers and research scientists", "Only interns", "Nothing"], "Per its job postings."),
     ],
     sources: [
       S.article("Google machine learning interview questions", "Interview Query", "https://www.interviewquery.com/interview-guides/google-machine-learning-interview-questions"),

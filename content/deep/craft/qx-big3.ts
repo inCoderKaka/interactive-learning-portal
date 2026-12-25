@@ -53,8 +53,8 @@ Instead of asking a carpenter to describe a chair, they hand you a half-built ca
     ],
     pitfalls: ["Practising only LeetCode for a hands-on round", "Leaving tests to the end and running out of time", "Relying on AI tools you won't have"],
     quiz: [
-      Q("What does Intuit's craft demo test most?", ["Puzzle solving", "*Working effectively in a real codebase: features, error handling, tests", "Behavioural stories only", "Whiteboard drawing"], "It's a hands-on round."),
-      Q("Which design was reported in an Intuit SDE-2 loop in Bangalore?", ["Elevator", "*Role-based access control", "Chess", "Video streaming"], "Practical, product-adjacent design."),
+      Q("What does Intuit's craft demo test most?", ["Solving algorithm puzzles quickly on a whiteboard without running them", "*Working effectively in a real codebase: features, error handling, tests", "Telling behavioural stories that match the company's values", "Whiteboard drawing"], "It's a hands-on round."),
+      Q("Which design was reported in an Intuit SDE-2 loop in Bangalore?", ["Elevator scheduling logic", "*Role-based access control", "Chess", "Video streaming"], "Practical, product-adjacent design."),
     ],
     sources: [
       S.article("Intuit SWE-2 interview experience 2025, round by round", "Medium", "https://medium.com/@garg22neha1999/intuit-software-engineer-2-interview-experience-2025-complete-round-by-round-breakdown-36a126d29e1b"),
@@ -113,8 +113,8 @@ A cooking show where you first tell the judges about your signature dish, then c
     ],
     pitfalls: ["An over-long presentation that leaves no time for questions", "No tests in the craft demo", "Generic project stories without your own decisions"],
     quiz: [
-      Q("What is distinctive about Intuit's coding round?", ["It's on a whiteboard", "*It's a hands-on craft demo in a real repo with no AI tools", "It's a take-home only", "It has no coding"], "Real-codebase skills are tested."),
-      Q("Senior Intuit candidates reported…", ["No presentation", "*Presenting their strongest project with slides before coding tasks", "Only behavioural rounds", "A written exam"], "Prepare a timed deck."),
+      Q("What is distinctive about Intuit's coding round?", ["It's on a whiteboard, with two interviewers and no way to run code", "*It's a hands-on craft demo in a real repo with no AI tools", "It's a take-home only, graded later without any conversation", "It has no coding"], "Real-codebase skills are tested."),
+      Q("Senior Intuit candidates reported…", ["That no senior candidate had to present, only code for longer", "*Presenting their strongest project with slides before coding tasks", "Only behavioural rounds, with no coding tasks at all", "A written exam"], "Prepare a timed deck."),
     ],
     sources: [
       S.article("Intuit SWE-2 interview experience 2025", "Medium", "https://medium.com/@garg22neha1999/intuit-software-engineer-2-interview-experience-2025-complete-round-by-round-breakdown-36a126d29e1b"),
@@ -173,7 +173,7 @@ A bank's chef tryout: they test the same cooking skills as any restaurant, but t
     pitfalls: ["Under-preparing DSA for a \"bank\"", "No story about how your team ships code", "Panicking at finance words"],
     quiz: [
       Q("Which design question was reported in a 2025 Goldman associate superday in Bangalore?", ["Elevator", "*A Twitter clone", "Chess", "A compiler"], "Queues, caching, Kafka, scaling."),
-      Q("What is SDLC in Goldman's interview context?", ["A coding pattern", "*How software moves from idea to production: reviews, tests, releases", "A database", "A trading term"], "They ask how you build software."),
+      Q("What is SDLC in Goldman's interview context?", ["A coding pattern for keeping long classes short and easy to test", "*How software moves from idea to production: reviews, tests, releases", "A database", "A trading term for how quickly a deal settles between banks"], "They ask how you build software."),
     ],
     sources: [
       S.article("Goldman Sachs associate interview experience", "LeetCode Discuss", "https://leetcode.com/discuss/post/7239858/goldman-sachs-interview-experience-assoc-btc7/"),
@@ -290,7 +290,7 @@ A language school's entrance test that mostly checks grammar, with one short ess
     ],
     pitfalls: ["Skipping Java fundamentals", "Ignoring OS and networking basics", "Over-preparing distributed design"],
     quiz: [
-      Q("Morgan Stanley India interviews lean most on…", ["Product sense", "*DSA and Java fundamentals", "ML design", "Take-homes"], "Design appears occasionally."),
+      Q("Morgan Stanley India interviews lean most on…", ["Product sense and design", "*DSA and Java fundamentals", "ML design and statistics", "Take-homes"], "Design appears occasionally."),
       Q("Which design was reported in a 2025 Bengaluru Morgan Stanley round?", ["*Parking lot", "Uber", "YouTube", "Search engine"], "An LLD classic."),
     ],
     sources: [
@@ -350,8 +350,8 @@ Glassdoor rates the software engineer process about 3.3 out of 5 for difficulty.
     ],
     pitfalls: ["Over-preparing system design", "Neglecting OS and networking basics"],
     quiz: [
-      Q("What did a 2025 Morgan Stanley Bengaluru round 1 include besides DSA?", ["*OOP, OS and networking questions", "ML theory", "Product sense", "SQL tuning"], "Fundamentals matter."),
-      Q("How hard do candidates rate Morgan Stanley's SE process on Glassdoor?", ["1.5", "*About 3.3 out of 5", "4.8", "5"], "Moderate."),
+      Q("What did a 2025 Morgan Stanley Bengaluru round 1 include besides DSA?", ["*OOP, OS and networking questions", "ML theory and model evaluation", "Product sense", "SQL tuning"], "Fundamentals matter."),
+      Q("How hard do candidates rate Morgan Stanley's SE process on Glassdoor?", ["1.5", "*About 3.3 out of 5", "About 4.8 out of 5", "5"], "Moderate."),
     ],
     sources: [
       S.article("Morgan Stanley SE interview, Bengaluru 2025", "Jointaro", "https://www.jointaro.com/interviews/companies/morgan-stanley/experiences/software-engineer-bengaluru-september-10-2025-no-offer-positive-bbe6c866/"),
@@ -410,7 +410,7 @@ An exam where every examiner picks their own three topics from the whole syllabu
     pitfalls: ["Skipping OS and DB fundamentals", "No concurrency practice", "Thread-unsafe singleton"],
     quiz: [
       Q("What do candidates say D. E. Shaw probes more than most firms?", ["Product sense", "*Concurrency", "Frontend", "SQL syntax"], "Prepare multithreading well."),
-      Q("A shell that runs a pipeline needs which system calls?", ["read and write only", "*fork, pipe, dup2, exec and wait", "malloc and free", "socket and bind"], "Each command runs in a child process connected by pipes."),
+      Q("A shell that runs a pipeline needs which system calls?", ["read, write, open and close only", "*fork, pipe, dup2, exec and wait", "malloc, free, mmap and munmap", "socket and bind"], "Each command runs in a child process connected by pipes."),
     ],
     sources: [
       S.article("D. E. Shaw system design interview", "SpaceComplexity", "https://spacecomplexity.ai/blog/de-shaw-system-design-interview"),
@@ -469,8 +469,8 @@ Some climbers find a mountain easy and others turn back early; all of them say t
     ],
     pitfalls: ["Unprepared for OS-level questions", "Racing singleton implementations"],
     quiz: [
-      Q("Which design question appeared in a 2025 D. E. Shaw India SDE report?", ["*A zsh-like shell using system calls", "A ride-hailing app", "A video platform", "An ad server"], "Systems-level design."),
-      Q("The O(1) random-set data structure uses…", ["A linked list only", "*An array plus a hash map from value to index", "A heap", "A trie"], "Swap with the last element to delete in O(1)."),
+      Q("Which design question appeared in a 2025 D. E. Shaw India SDE report?", ["*A zsh-like shell using system calls", "A ride-hailing app with live maps", "A video platform for millions", "An ad server"], "Systems-level design."),
+      Q("The O(1) random-set data structure uses…", ["A linked list with a pointer to the middle element", "*An array plus a hash map from value to index", "A heap keyed by the time of insertion", "A trie"], "Swap with the last element to delete in O(1)."),
     ],
     sources: [
       S.article("D. E. Shaw India SDE interview reviews", "Glassdoor", "https://www.glassdoor.com/Interview/D-E-Shaw-India-Interview-Questions-E351722.htm?filter.jobTitleExact=Software+Development+Engineer+%28SDE%29#InterviewReview_96643839"),

@@ -5,6 +5,7 @@ import type { Attempt, Note, Progress } from "@/lib/types";
 import type { AiChat } from "@/lib/chat/types";
 import type { ProfileModel } from "./model";
 import { skillKeyForTopic } from "./keys";
+import { weekHours } from "@/lib/schedule";
 import type { UsageDay } from "./usage";
 
 const itemTopic = new Map(ITEMS.map((i) => [i.id, i]));
@@ -95,7 +96,7 @@ export interface Habits {
   adherence: { day: string; planned: number; done: number }[]; // last 14 days
   dropoffs: { page: string; title: string; depth: number; times: number }[];
 }
-export function habits(days: UsageDay[], activity: Record<string, { min: number }>, plan: { hoursPerDay: number; daysPerWeek: number }, now = new Date()): Habits {
+export function habits(days: UsageDay[], activity: Record<string, { min: number }>, plan: { hoursPerDay: number; weekendHours?: number; daysPerWeek: number }, now = new Date()): Habits {
   const hours = Array(24).fill(0), weekday = Array(7).fill(0), mixM = new Map<string, number>(), device = { phone: 0, desktop: 0 };
   const drops = new Map<string, { depth: number; times: number }>();
   for (const d of days) {
@@ -110,7 +111,7 @@ export function habits(days: UsageDay[], activity: Record<string, { min: number 
   const adherence = Array.from({ length: 14 }, (_, i) => {
     const d = new Date(now); d.setDate(d.getDate() - (13 - i));
     const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    return { day: iso, planned: Math.round((plan.hoursPerDay * 60 * plan.daysPerWeek) / 7), done: Math.round(activity[iso]?.min ?? 0) };
+    return { day: iso, planned: Math.round((weekHours(plan) * 60) / 7), done: Math.round(activity[iso]?.min ?? 0) };
   });
   return {
     days: new Set(days.map((d) => d.day)).size, hours, bestHours, weekday,

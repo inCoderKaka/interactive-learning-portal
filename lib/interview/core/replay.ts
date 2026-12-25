@@ -66,7 +66,7 @@ export function redoFrom(log: LoggedEvent[], seq: number, maxChars = 6000): { at
   let context = lines.join("\n");
   if (context.length > maxChars) context = `…${context.slice(-maxChars)}`;
   const st = stateAt(log, at.t);
-  const work = [st.board && `Whiteboard then:\n${st.board}`, st.code && `Code then:\n${st.code}`, st.notes && `Notes then:\n${st.notes}`].filter(Boolean).join("\n\n");
+  const work = [st.board && `Whiteboard then:\n${st.board}`, st.code && `Code then:\n${st.code.slice(0, maxChars)}`, st.notes && `Notes then:\n${st.notes.slice(0, maxChars)}`].filter(Boolean).join("\n\n");
   return { atMs: at.t, prompt: at.e.text, context: work ? `${context}\n\n${work}` : context };
 }
 

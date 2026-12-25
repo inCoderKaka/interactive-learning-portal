@@ -101,10 +101,10 @@ Inside a system, services authenticate each other with **mTLS** (each workload h
     ],
     pitfalls: ["Long-lived JWTs with no revocation strategy", "Secrets or sensitive data inside JWTs", "Implicit OAuth flow or no PKCE", "Plain or fast-hashed passwords (MD5, SHA-1)", "Trusting the network instead of authenticating service calls"],
     quiz: [
-      Q("The main advantage of a JWT over a server-side session is…", ["Instant revocation", "Encryption of contents", "*Verification without a lookup, by any service holding the public key", "Smaller cookies"], "Signatures can be checked locally."),
-      Q("PKCE protects against…", ["Password guessing", "*An intercepted authorisation code being exchanged by an attacker", "Expired tokens", "Slow logins"], "Only the holder of the code verifier can exchange the code."),
-      Q("OpenID Connect adds what to OAuth 2.0?", ["Encryption", "*An ID token that says who the user is", "Rate limiting", "Refresh tokens"], "OAuth alone is about delegated access, not identity."),
-      Q("Why pair short-lived access tokens with refresh tokens?", ["To save bandwidth", "*Access tokens can't be revoked early, so they're kept short; revocable refresh tokens get new ones", "Browsers require it", "For PKCE"], "Bounded exposure with good usability."),
+      Q("The main advantage of a JWT over a server-side session is…", ["Instant revocation: deleting the token on the server ends the session at once", "Encryption of its contents, so that nobody but the server can read the user's data", "*Verification without a lookup, by any service holding the public key", "Smaller cookies"], "Signatures can be checked locally."),
+      Q("PKCE protects against…", ["Password guessing by a script that tries thousands of logins a minute", "*An intercepted authorisation code being exchanged by an attacker", "Expired tokens that are still accepted by one of the older services", "Slow logins"], "Only the holder of the code verifier can exchange the code."),
+      Q("OpenID Connect adds what to OAuth 2.0?", ["Encryption of all tokens on the way", "*An ID token that says who the user is", "Rate limiting", "Refresh tokens"], "OAuth alone is about delegated access, not identity."),
+      Q("Why pair short-lived access tokens with refresh tokens?", ["To save bandwidth: the access token is small and goes with every request, while the refresh token is large", "*Access tokens can't be revoked early, so they're kept short; revocable refresh tokens get new ones", "Browsers delete long-lived tokens on their own, so the refresh token is there to replace them each hour", "For PKCE"], "Bounded exposure with good usability."),
     ],
     sources: [
       S.paper("RFC 6749: The OAuth 2.0 Authorization Framework", "IETF", "https://www.rfc-editor.org/rfc/rfc6749"),
@@ -210,10 +210,10 @@ Watch the new enemy problem happen, and how a zookie prevents it:
     ],
     pitfalls: ["Authorisation only at the gateway (no per-resource checks in services)", "Role explosion instead of relationship-based sharing", "Per-row permission checks when listing large result sets", "Stale permission caches ignoring revocations", "Allow-by-default policies"],
     quiz: [
-      Q("Which model naturally expresses \"Bob can view this doc because his group can view its folder\"?", ["RBAC", "*ReBAC (relationship-based)", "ACL on users", "ABAC only"], "Relationships chain through groups and parents."),
-      Q("In Zanzibar, permissions are stored as…", ["Roles per user", "*Relation tuples like doc:x#viewer@user:y", "Encrypted files", "JWT claims"], "Plus a namespace config describing how relations combine."),
-      Q("Zanzibar's zookies solve…", ["Performance", "*The \"new enemy\" problem of checks missing recent permission changes", "Login", "Caching"], "Checks are evaluated at least as fresh as the protected content."),
-      Q("Fine-grained \"may user 7 edit doc 42\" checks belong…", ["Only at the gateway", "*In the service that owns the document (via an authorisation system)", "In the browser", "In DNS"], "The owning service knows the resource."),
+      Q("Which model naturally expresses \"Bob can view this doc because his group can view its folder\"?", ["RBAC", "*ReBAC", "ACL on users", "ABAC only"], "ReBAC (relationship-based). Relationships chain through groups and parents."),
+      Q("In Zanzibar, permissions are stored as…", ["One list of roles for each user, kept in the user record", "*Relation tuples like doc:x#viewer@user:y", "Encrypted files", "JWT claims"], "Plus a namespace config describing how relations combine."),
+      Q("Zanzibar's zookies solve…", ["Slow checks for groups that have many thousands of members in them", "*The \"new enemy\" problem of checks missing recent permission changes", "Login", "Caches that fill up with permissions nobody asks for any more"], "Checks are evaluated at least as fresh as the protected content."),
+      Q("Fine-grained \"may user 7 edit doc 42\" checks belong…", ["At the gateway, so that each service can trust whatever reaches it", "*In the service that owns the document (via an authorisation system)", "In the browser, which can hide the button for editing the document", "In DNS"], "The owning service knows the resource."),
     ],
     sources: [
       S.paper("Zanzibar: Google's Consistent, Global Authorization System (USENIX ATC 2019)", "Pang et al., Google", "https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/"),
@@ -312,9 +312,9 @@ In E2EE messaging (Signal protocol, used by WhatsApp and Google Messages RCS cha
     pitfalls: ["Hard-coded or shared encryption keys", "Encrypting with a master key directly instead of envelope encryption", "Fast hashes (MD5/SHA-1) for passwords", "Assuming internal networks are safe (no mTLS)", "Designing your own cryptographic algorithms"],
     quiz: [
       Q("In envelope encryption, what does the KMS encrypt?", ["All the data", "*The data encryption key", "The password hashes", "The TLS certificate"], "Data is encrypted locally with a DEK; the KMS wraps the DEK."),
-      Q("Which is right for storing passwords?", ["AES encryption", "SHA-256", "*A slow, salted hash like Argon2 or bcrypt", "Base64"], "Passwords should not be reversible, and hashing should be slow to resist guessing."),
-      Q("A signature provides…", ["Secrecy", "*Authenticity and integrity", "Compression", "Key rotation"], "Anyone can read signed data; tampering is detectable."),
-      Q("End-to-end encryption means…", ["TLS between services", "*Only the users' devices can decrypt; the server relays ciphertext", "Encryption at rest", "Signed tokens"], "The service operator can't read the content."),
+      Q("Which is right for storing passwords?", ["AES encryption", "SHA-256 with one secret shared by all users", "*A slow, salted hash like Argon2 or bcrypt", "Base64"], "Passwords should not be reversible, and hashing should be slow to resist guessing."),
+      Q("A signature provides…", ["Secrecy of the message on its way", "*Authenticity and integrity", "Compression", "Key rotation"], "Anyone can read signed data; tampering is detectable."),
+      Q("End-to-end encryption means…", ["TLS between all of the services, so nobody on the network can read the messages", "*Only the users' devices can decrypt; the server relays ciphertext", "Encryption at rest, with keys that only the server's owner can use", "Signed tokens"], "The service operator can't read the content."),
     ],
     sources: [
       S.article("Google Cloud: default encryption at rest and envelope encryption", "Google Cloud", "https://cloud.google.com/docs/security/encryption/default-encryption"),
@@ -412,10 +412,10 @@ Customer-managed encryption keys (per-tenant KEKs; revoking the key makes the da
     ],
     pitfalls: ["Tenant IDs taken from request bodies", "Relying on developers to remember WHERE tenant_id", "Shared caches or storage paths without tenant keys", "One global queue for all tenants' background work", "No plan for the giant tenant"],
     quiz: [
-      Q("The biggest risk of the pooled model is…", ["High cost", "*Cross-tenant data leaks and noisy neighbours", "Too many databases", "Slow onboarding"], "Everything is shared, so isolation must be enforced carefully."),
-      Q("Where should the tenant ID for a request come from?", ["The request body", "*The authenticated identity (token/session)", "A query parameter", "A cookie the client sets"], "Never trust a client-supplied tenant."),
-      Q("A cell-based architecture limits…", ["Storage costs", "*The blast radius of failures and bad deploys to the tenants in one cell", "The number of tenants", "Encryption"], "Cells are independent full stacks."),
-      Q("Fair per-tenant job queues prevent…", ["Data leaks", "*One tenant's heavy jobs from delaying everyone else's", "Authentication failures", "Key rotation"], "A classic noisy-neighbour defence."),
+      Q("The biggest risk of the pooled model is…", ["The high cost of running one database for each customer", "*Cross-tenant data leaks and noisy neighbours", "Too many databases", "Slow onboarding, since each tenant needs its own servers"], "Everything is shared, so isolation must be enforced carefully."),
+      Q("Where should the tenant ID for a request come from?", ["The request body", "*The authenticated identity", "A query parameter", "A cookie the client sets"], "The authenticated identity (token/session). Never trust a client-supplied tenant."),
+      Q("A cell-based architecture limits…", ["The storage costs of each tenant by moving old data to cheaper disks in another cell", "*The blast radius of failures and bad deploys to the tenants in one cell", "The number of tenants that can sign up before a new region has to be opened", "Encryption"], "Cells are independent full stacks."),
+      Q("Fair per-tenant job queues prevent…", ["Data leaks between tenants whose jobs run on the same worker", "*One tenant's heavy jobs from delaying everyone else's", "Authentication failures", "Key rotation"], "A classic noisy-neighbour defence."),
     ],
     sources: [
       S.article("SaaS Tenant Isolation Strategies (whitepaper)", "AWS", "https://docs.aws.amazon.com/whitepapers/latest/saas-tenant-isolation-strategies/saas-tenant-isolation-strategies.html"),
@@ -505,10 +505,10 @@ Edge network (anycast, volumetric filtering) → WAF and bot management → per-
     ],
     pitfalls: ["Trying to out-scale a DDoS with autoscaling", "Only per-IP limits against distributed bots", "Expensive endpoints open to anonymous clients without cost limits", "Challenging every user instead of suspicious ones", "No monitoring of login success ratios and sign-up patterns"],
     quiz: [
-      Q("Where should a 1 Tbit/s volumetric flood be handled?", ["In your application servers", "*At a large anycast edge network before it reaches your data centre", "With autoscaling", "In the database"], "Only a huge distributed edge has the capacity."),
-      Q("An application-layer attack is…", ["Pure bandwidth flooding", "*Legitimate-looking requests that are expensive to serve", "A certificate problem", "A DNS failure"], "It targets your most expensive endpoints."),
-      Q("Credential stuffing uses…", ["Brute-forcing one password", "*Username/password pairs leaked from other sites", "Session hijacking", "SQL injection"], "Defend with account-level limits, breach checks and MFA."),
-      Q("Good anti-bot practice is to…", ["CAPTCHA every request", "*Challenge only traffic that scores as suspicious", "Block all cloud IPs", "Disable APIs"], "Friction proportional to risk."),
+      Q("Where should a 1 Tbit/s volumetric flood be handled?", ["In your application servers, by adding more of them as the traffic grows over time", "*At a large anycast edge network before it reaches your data centre", "With autoscaling behind a load balancer that is limited to one region", "In the database"], "Only a huge distributed edge has the capacity."),
+      Q("An application-layer attack is…", ["Pure flooding with more traffic than your network link can carry", "*Legitimate-looking requests that are expensive to serve", "A certificate problem", "Fake DNS answers that send users to another server"], "It targets your most expensive endpoints."),
+      Q("Credential stuffing uses…", ["Trying every possible password for one well-known account", "*Username/password pairs leaked from other sites", "Session hijacking", "Typing SQL commands into the login form's fields"], "Defend with account-level limits, breach checks and MFA."),
+      Q("Good anti-bot practice is to…", ["Show a CAPTCHA on every request, so nobody is treated differently", "*Challenge only traffic that scores as suspicious", "Block all requests that come from cloud providers' addresses", "Disable APIs"], "Friction proportional to risk."),
     ],
     sources: [
       S.article("How Google mitigated the largest DDoS attack to date (HTTP/2 Rapid Reset, 2023)", "Google Cloud", "https://cloud.google.com/blog/products/identity-security/google-cloud-mitigated-largest-ddos-attack-peaking-above-398-million-rps"),

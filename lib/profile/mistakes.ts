@@ -76,7 +76,7 @@ export function matchText(text: string, area?: string): string[] {
   return SIGNATURES.filter((s) => (!area || s.area === area || (area === "hld" && s.area === "craft" && s.group === "delivery")) && s.match.test(text)).map(sigKey);
 }
 
-const linesOf = (a: Attempt) => [...(a.feedback?.bugs ?? []), ...(a.feedback?.edgeCases ?? []), ...(a.feedback?.improvements ?? [])].filter((x) => x && x.trim().length > 3);
+const linesOf = (a: Attempt) => [...(a.feedback?.bugs ?? []), ...(a.feedback?.edgeCases ?? []), ...(a.feedback?.verdict === "correct" ? [] : a.feedback?.improvements ?? [])] /* a better way to do something right is not a mistake */.filter((x) => x && x.trim().length > 3);
 
 /** No-key mistake evidence from attempts, skipping attempts the AI has already mapped (their events win). */
 export function mistakesFromAttempts(attempts: Attempt[], aiMapped: Set<string>): Evidence[] {

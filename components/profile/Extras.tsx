@@ -143,8 +143,8 @@ export function WellbeingCard() {
   const { sensitive } = useProfileConfig();
   const days = useUsageDays();
   const activity = useStore((s) => s.activity);
-  const hoursPerDay = useStore((s) => s.settings.hoursPerDay);
-  const w = useMemo(() => wellbeing(days, activity, { hoursPerDay }), [days, activity, hoursPerDay]);
+  const hoursPerDay = useStore((s) => s.settings.hoursPerDay), weekendHours = useStore((s) => s.settings.weekendHours);
+  const w = useMemo(() => wellbeing(days, activity, { hoursPerDay, weekendHours }), [days, activity, hoursPerDay, weekendHours]);
   if (!sensitive) return null;
   const today = days.find((d) => d.day === new Date().toISOString().slice(0, 10) && typeof d.mood === "number")?.mood;
   return (

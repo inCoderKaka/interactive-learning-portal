@@ -5,6 +5,7 @@
 
 import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
+import { saveCloud } from "@/lib/cloud-retry";
 import type { LoggedEvent, SessionEvent } from "./core/types";
 import type { Scorecard } from "./core/scoring";
 import type { SessionRecord } from "./results";
@@ -29,6 +30,7 @@ function sessionRow(r: Pick<SessionRecord, "id" | "cfg" | "question" | "picked" 
   };
 }
 
+/** For reads and one-off changes. Rounds and scorecards go through saveCloud, which tries again. */
 function report(e: { message: string } | null | undefined) { if (e) useStore.setState({ syncError: `Interview sync: ${e.message}` }); }
 
 /** Streams a live round's events to the cloud in batches (one write per 5 s or 50 events). */
@@ -52,8 +54,7 @@ export class CloudLog implements EventSink {
     if (!sb || !u) return false;
     const s = this.session;
     const { error } = await sb.from("interview_sessions").upsert(sessionRow({ id: s.id, cfg: s.cfg, question: s.state.question, picked: s.cfg.selection.mode === "exact", at: Date.now(), stats: undefined as never, engine: s.engineNow, endedAt: undefined, hasMedia: false, tone: s.state.tone, persona: s.state.persona }, u, "live"));
-    report(error);
-    return !error;
+    return !error; // the whole round is written again when it ends, so a failure here loses nothing
   }
 
   event(ev: LoggedEvent) {
@@ -74,35 +75,36 @@ export class CloudLog implements EventSink {
       const sb = supabase(), u = uid();
       if (!sb || !u) return;
       const { error } = await sb.from("interview_events").upsert(batch.map((ev) => eventRow(this.session.id, u, ev)), { onConflict: "session_id,seq", ignoreDuplicates: true });
-      report(error);
+      if (error) this.buf.unshift(...batch); // with the next batch, or when the round is written at the end
     });
     return this.chain;
   }
 }
 
 /** Write a finished round: the session row, every event not yet written, and the scorecard if there is one. */
-export async function uploadRecord(r: SessionRecord): Promise<void> {
+export const uploadRecord = (r: SessionRecord) => saveCloud(`round:${r.id}`, () => putRecord(r));
+async function putRecord(r: SessionRecord) {
   const sb = supabase(), u = uid();
   if (!sb || !u) return;
   const s1 = await sb.from("interview_sessions").upsert(sessionRow(r, u, r.scorecard || r.log.length < 3 ? "done" : "scoring"));
-  if (s1.error) return report(s1.error);
+  if (s1.error) return s1;
   for (let i = 0; i < r.log.length; i += PAGE) {
-    const { error } = await sb.from("interview_events").upsert(r.log.slice(i, i + PAGE).map((ev) => eventRow(r.id, u, ev)), { onConflict: "session_id,seq", ignoreDuplicates: true });
-    if (error) return report(error);
+    const res = await sb.from("interview_events").upsert(r.log.slice(i, i + PAGE).map((ev) => eventRow(r.id, u, ev)), { onConflict: "session_id,seq", ignoreDuplicates: true });
+    if (res.error) return res;
   }
-  if (r.scorecard) await uploadScorecard(r);
+  if (r.scorecard) return putScorecard(r);
 }
 
-export async function uploadScorecard(r: SessionRecord) {
+export const uploadScorecard = (r: SessionRecord) => saveCloud(`scorecard:${r.id}`, () => putScorecard(r));
+async function putScorecard(r: SessionRecord) {
   const sb = supabase(), u = uid();
   if (!sb || !u || !r.scorecard) return;
   const c = r.scorecard;
-  const { error } = await sb.from("interview_scorecards").upsert({
+  const res = await sb.from("interview_scorecards").upsert({
     session_id: r.id, user_id: u, decision: c.decision, level_supported: c.level || null, ratings: c.ratings, card: c,
     predicted_decision: r.predicted ?? null, model: r.model ?? {}, created_at: iso(r.endedAt ?? Date.now()),
   });
-  report(error);
-  if (!error) report((await sb.from("interview_sessions").update({ status: "done", updated_at: iso(Date.now()) }).eq("id", r.id)).error);
+  return res.error ? res : sb.from("interview_sessions").update({ status: "done", updated_at: iso(Date.now()) }).eq("id", r.id);
 }
 
 /** Abandon own rounds left live, push local rounds the cloud lacks, and return cloud rounds this device lacks. */

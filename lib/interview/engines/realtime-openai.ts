@@ -5,11 +5,13 @@
 import { getKeys } from "../providers/keys";
 import { getAi } from "../tasks";
 import { blobToB64, openMic } from "./audio";
+import { isSilence } from "../core/silence";
 import type { Engine, EngineCallbacks, StartOptions } from "./types";
 
 export const openAiRealtimeEngine: Engine = {
   id: "realtime",
   label: "Realtime voice (OpenAI)",
+  speaksByItself: true,
   unavailable: () => (getKeys().openai ? null : "Needs an OpenAI API key (Settings → AI)."),
   async start(opts: StartOptions, cb: EngineCallbacks) {
     const key = getKeys().openai;
@@ -53,7 +55,7 @@ export const openAiRealtimeEngine: Engine = {
         case "input_audio_buffer.speech_stopped": cb.candidateSpeaking(false); awaitingAt = performance.now(); break;
         case "conversation.item.input_audio_transcription.delta": cb.candidatePartial(String(m.delta ?? "")); break;
         case "conversation.item.input_audio_transcription.completed": if (m.transcript?.trim()) cb.candidateTurn(m.transcript.trim(), agentSpeaking); break;
-        case "response.output_audio_transcript.delta": outText += m.delta ?? ""; cb.interviewerPartial(outText); break;
+        case "response.output_audio_transcript.delta": outText += m.delta ?? ""; if (/^\s*\[/.test(outText) && isSilence(outText)) { send({ type: "response.cancel" }); send({ type: "output_audio_buffer.clear" }); } cb.interviewerPartial(outText); break;
         case "response.output_audio_transcript.done": if ((m.transcript ?? outText).trim()) cb.interviewerTurn(String(m.transcript ?? outText).trim(), false); outText = ""; break;
         case "output_audio_buffer.started": agentSpeaking = true; cb.agentSpeaking(true); if (awaitingAt) { cb.latency("first_audio", performance.now() - awaitingAt); awaitingAt = 0; } break;
         case "output_audio_buffer.stopped": case "output_audio_buffer.cleared": agentSpeaking = false; cb.agentSpeaking(false); break;

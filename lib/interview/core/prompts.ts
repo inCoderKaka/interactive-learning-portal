@@ -4,9 +4,9 @@ import { arcBudget, expectedStage } from "./policy.ts";
 import { curveballById } from "./curveballs.ts";
 import { fragment } from "./templates.ts";
 import { companyById } from "./companies.ts";
+import { SILENCE, withoutToken } from "./silence.ts";
 
-export const PROMPT_VERSION = "interviewer@1";
-export const SILENCE = "[silence]";
+export const PROMPT_VERSION = "interviewer@2";
 
 export const KIND_NAME: Record<Kind, string> = {
   coding: "coding",
@@ -32,8 +32,11 @@ Probe each story at least twice before moving on.
 `;
 }
 
-/** Instructions that do not change during a session (kept first, so provider prompt caching applies). */
-export function systemPrompt(cfg: SessionConfig, s: BrainState, voice: boolean): string {
+/**
+ * Instructions that do not change during a session (kept first, so provider prompt caching applies).
+ * `live`: the model speaks by itself (realtime, Agora), so it is never told about the silence token: it would say it.
+ */
+export function systemPrompt(cfg: SessionConfig, s: BrainState, voice: boolean, live = false): string {
   const q = s.question;
   const b = arcBudget(cfg);
   const p = s.persona;
@@ -45,8 +48,8 @@ ${fragment(`interviewer.tone.${s.tone}`, o)}
 ${fragment(`interviewer.level.${cfg.level}`, o)}
 
 ${cfg.mode === "coach" && cfg.coachNotes ? `# Coach mode\n${fragment("interviewer.coach", o, { notes: cfg.coachNotes })}\n\n` : ""}# How you run the interview
-${fragment("interviewer.rules", o, { silence: SILENCE })}
-${fragment(voice ? "interviewer.voice" : "interviewer.text", o)}
+${live ? withoutToken(fragment("interviewer.rules", o, { silence: SILENCE })) : fragment("interviewer.rules", o, { silence: SILENCE })}
+${live ? `${fragment("interviewer.live", o)}\n` : ""}${fragment(voice ? "interviewer.voice" : "interviewer.text", o)}
 
 # The question
 Title (do not read the title out): ${q.title}
@@ -57,6 +60,9 @@ ${cfg.kind === "behavioral" ? companySection(cfg) : ""}${!cfg.redo && readBrief(
 ${[b.intro && "1. Introductions (about 1 minute): say hello, your first name and team in one sentence, and how the round works.", b.aboutYou && `2. Ask them to introduce themselves briefly (about ${b.aboutYou} minutes). Listen; at most one follow-up.`, `3. The main question (about ${b.problem} minutes).`, b.questions && `4. Last ${b.questions} minutes: ask "Is there anything you'd like to ask me?" and answer as yourself: you like that ${p.likes}; a downside is that ${p.dislikes}; your advice to new joiners: ${p.advice}. Keep answers short and honest. Do not invent confidential details.`].filter(Boolean).join("\n")}
 ${fragment("interviewer.closing", o)}`}`;
 }
+
+/** The log keeps the whole doc; a prompt carries at most this much of it. */
+const clip = (t: string, n = 6000) => (t.length > n ? `${t.slice(0, n)}\n… (truncated)` : t);
 
 export function minutesLeft(cfg: SessionConfig, s: BrainState, nowMs: number) {
   return Math.max(0, Math.ceil(cfg.minutes - nowMs / 60000));
@@ -70,8 +76,8 @@ export function contextNote(cfg: SessionConfig, s: BrainState, nowMs: number): s
   const parts = [`${left} minute${left === 1 ? "" : "s"} left. Current part: ${s.phase.replace(/_/g, " ")}.`];
   if (s.phase === "problem") parts.push(`By the clock they should be on ${expectedStage(cfg.kind, problemMin, b.problem).title}.`);
   if (s.digests.whiteboard) parts.push(`Their whiteboard right now:\n${s.digests.whiteboard}`);
-  if (s.digests.code) parts.push(`Their code doc right now:\n${s.digests.code}`);
-  if (s.digests.notes) parts.push(`Their notes doc right now:\n${s.digests.notes}`);
+  if (s.digests.code) parts.push(`Their code doc right now:\n${clip(s.digests.code)}`);
+  if (s.digests.notes) parts.push(`Their notes doc right now:\n${clip(s.digests.notes)}`);
   return parts.join("\n");
 }
 

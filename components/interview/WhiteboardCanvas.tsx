@@ -10,6 +10,8 @@ type Api = Parameters<NonNullable<React.ComponentProps<typeof Excalidraw>["excal
 
 export interface WhiteboardHandle {
   image(): Promise<Blob | null>;
+  /** Hand in a change that is still waiting for the pause (the round is about to end). */
+  flush(): void;
 }
 
 export default function WhiteboardCanvas({ onDigest, onElements, readOnly, pauseMs = 2500, handle }: {
@@ -33,6 +35,9 @@ export default function WhiteboardCanvas({ onDigest, onElements, readOnly, pause
 
   useEffect(() => () => { clearTimeout(timer.current); clearTimeout(trailing.current); }, []);
 
+  const pending = useRef<(() => void) | null>(null);
+  const flush = () => { clearTimeout(timer.current); pending.current?.(); };
+
   const image = async (): Promise<Blob | null> => {
     const a = api.current;
     if (!a) return null;
@@ -46,7 +51,7 @@ export default function WhiteboardCanvas({ onDigest, onElements, readOnly, pause
       <Excalidraw
         theme="dark"
         viewModeEnabled={readOnly}
-        excalidrawAPI={(a) => { api.current = a; handle?.({ image }); }}
+        excalidrawAPI={(a) => { api.current = a; handle?.({ image, flush }); }}
         UIOptions={{ canvasActions: { loadScene: false, saveToActiveFile: false, export: false, toggleTheme: false } }}
         onChange={(elements) => {
           // Excalidraw also calls onChange for selection, scroll and re-renders: only real edits restart the pause timer
@@ -59,13 +64,15 @@ export default function WhiteboardCanvas({ onDigest, onElements, readOnly, pause
             if (Date.now() - lastSent.current > 400) sendNow(); else trailing.current = setTimeout(sendNow, 400);
           }
           clearTimeout(timer.current);
-          timer.current = setTimeout(() => {
+          pending.current = () => {
+            pending.current = null;
             const snap = snapshotScene(elements as unknown as readonly SceneElement[]);
             const d = digestScene(prev.current, snap);
             prev.current = snap;
             // a plain copy of the live elements, kept as a replay frame
             if (d) onDigestRef.current(d, snap, JSON.parse(JSON.stringify(elements.filter((e) => !e.isDeleted))));
-          }, pauseMs);
+          };
+          timer.current = setTimeout(() => pending.current?.(), pauseMs);
         }}
       />
     </div>

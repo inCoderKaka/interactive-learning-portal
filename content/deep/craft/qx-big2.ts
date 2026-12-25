@@ -54,7 +54,7 @@ Interviewing with a family of restaurants where each kitchen sets its own test: 
     ],
     pitfalls: ["Treating Apple like a single standard loop", "Server-only designs that ignore privacy and devices", "Shallow answers about your own projects"],
     quiz: [
-      Q("Which design concern is most \"Apple-flavoured\"?", ["Ad targeting", "*On-device processing and end-to-end encryption", "Batch ETL", "Search ranking"], "Privacy and the device experience recur in Apple prompts."),
+      Q("Which design concern is most \"Apple-flavoured\"?", ["Ad targeting based on a user's browsing across apps", "*On-device processing and end-to-end encryption", "Large nightly batch jobs over all user data", "Search ranking"], "Privacy and the device experience recur in Apple prompts."),
       Q("At Apple ICT3, the design round is usually…", ["*Component or low-level design", "A global distributed system", "Product sense", "None"], "Full distributed design joins at ICT4."),
     ],
     sources: [
@@ -117,8 +117,8 @@ A club whose members rarely talk about the tryout: you prepare from the few stor
     ],
     pitfalls: ["Assuming another company's loop shape", "No debugging practice", "Not knowing the team's product"],
     quiz: [
-      Q("What should you weight most when preparing for Apple?", ["A generic question list", "*What your recruiter says about your team's loop", "Google's process", "Only LeetCode hards"], "Apple loops are team-run."),
-      Q("A 2025 Apple ICT3 report stressed…", ["Only coding puzzles", "*System design and debugging", "Product sense", "SQL"], "Debugging and design carry weight."),
+      Q("What should you weight most when preparing for Apple?", ["A generic list of the most common interview questions", "*What your recruiter says about your team's loop", "Google's process, since the two are nearly the same", "Only LeetCode hards"], "Apple loops are team-run."),
+      Q("A 2025 Apple ICT3 report stressed…", ["Only coding puzzles, five in a row", "*System design and debugging", "Product sense", "SQL"], "Debugging and design carry weight."),
     ],
     sources: [
       S.article("Apple ICT3 interview, Cupertino", "Jointaro", "https://www.jointaro.com/interviews/companies/apple/work-experiences/software-engineer-ict3-cupertino-ca-february-9-2025-2-48e3e95d/"),
@@ -178,7 +178,7 @@ A senior chef's tryout where they mostly ask how you'd run the kitchen on a fest
     pitfalls: ["No prepared reverse system design", "Generic designs with no Netflix-scale numbers", "Treating culture as separate from design"],
     quiz: [
       Q("Which round weighs most in Netflix's decision, per interviewing.io's guide?", ["Coding", "*System design", "Recruiter screen", "Take-home"], "Culture is second and can sink you on its own."),
-      Q("In a reverse system design you…", ["Design a random system", "*Walk through a system you built and defend your choices", "Review the interviewer's code", "Draw a UML diagram"], "Netflix values judgement shown on real work."),
+      Q("In a reverse system design you…", ["Design a random system the interviewer picks on the spot", "*Walk through a system you built and defend your choices", "Review the interviewer's code and rewrite its weak parts", "Draw a UML diagram"], "Netflix values judgement shown on real work."),
     ],
     sources: [
       S.article("Netflix interview questions 2025: coding and design", "GetSDEReady", "https://getsdeready.com/netflix-interview-questions-2025-coding-design/"),
@@ -237,7 +237,7 @@ A job tryout that feels like a chat over coffee; the people chatting are still w
     ],
     pitfalls: ["Waiting for structure that never comes", "Treating a classic question lightly", "Forgetting culture in technical rounds"],
     quiz: [
-      Q("A Netflix round feels like a casual conversation. What's being assessed?", ["Nothing yet", "*Your judgement and structure in thinking through a real problem", "Only culture", "Typing speed"], "Conversation is the format, not a break."),
+      Q("A Netflix round feels like a casual conversation. What's being assessed?", ["Nothing yet, since the real assessment starts in the next round", "*Your judgement and structure in thinking through a real problem", "Only whether you would enjoy the company's culture and perks", "Typing speed"], "Conversation is the format, not a break."),
       Q("Which classic was reported in a 2025 Netflix senior design round?", ["*URL shortener", "Parking lot", "Tic-tac-toe", "Calculator"], "Depth on familiar problems is tested."),
     ],
     sources: [
@@ -296,7 +296,7 @@ In a cooking exam, most rounds ask you to describe a recipe; one round makes you
     pitfalls: ["Under-preparing machine coding", "Code that runs but can't be extended", "No concurrency practice"],
     quiz: [
       Q("Uber candidates most often call which round the trickiest?", ["Recruiter", "*Machine coding", "Behavioural", "HR"], "Working, extensible code under time pressure."),
-      Q("Which ML design was reported in an Uber MLE loop?", ["Spam filtering", "*Real-time ETA updates for every driver in a grid", "Image captioning", "Speech recognition"], "Uber ML designs come from its marketplace."),
+      Q("Which ML design was reported in an Uber MLE loop?", ["Spam filtering for messages between riders and drivers", "*Real-time ETA updates for every driver in a grid", "Image captioning for photos of delivered food", "Speech recognition"], "Uber ML designs come from its marketplace."),
     ],
     sources: [
       S.article("Uber SDE2 interview experience, Nov 2025", "LeetCode Discuss", "https://leetcode.com/discuss/post/7672800/interview-experience-sde2-uber-nov-2025-v0b3r/"),
@@ -359,8 +359,8 @@ A driving test where the examiner suddenly says "the road ahead is closed": they
     ],
     pitfalls: ["Running out of time before design", "Freezing when requirements change", "Ignoring concurrency in machine coding"],
     quiz: [
-      Q("In recent Uber HLD rounds, interviewers often…", ["Stay silent", "*Change requirements mid-round to test adaptability", "Ask only behavioural questions", "Let you pick any problem"], "Flexibility is assessed."),
-      Q("Uber SDE-2 loops in India usually have…", ["2 rounds", "*5–6 rounds including machine coding and HLD", "Only a take-home", "10 rounds"], "Screening, DSA, machine coding, HLD, HM/bar raiser."),
+      Q("In recent Uber HLD rounds, interviewers often…", ["Stay silent until the end, then score what is on the board", "*Change requirements mid-round to test adaptability", "Ask only behavioural questions", "Let you pick any problem you have prepared in advance"], "Flexibility is assessed."),
+      Q("Uber SDE-2 loops in India usually have…", ["2 rounds, both of them coding on a whiteboard", "*5–6 rounds including machine coding and HLD", "Only a take-home", "10 rounds spread over about three months"], "Screening, DSA, machine coding, HLD, HM/bar raiser."),
     ],
     sources: [
       S.article("Uber SDE2 interview experience, Nov 2025", "LeetCode Discuss", "https://leetcode.com/discuss/post/7672800/interview-experience-sde2-uber-nov-2025-v0b3r/"),
@@ -418,8 +418,8 @@ An art school entrance test that, besides drawing, asks you to explain how you b
     ],
     pitfalls: ["Unprepared to explain your own project's design", "LLD without named patterns", "Skipping requirements on open questions"],
     quiz: [
-      Q("Which LLD question was asked in an Adobe directorial round in 2025?", ["Tic-tac-toe", "*The Acrobat desktop file system", "An elevator", "A calculator"], "Product-flavoured LLD."),
-      Q("For a real-time dashboard, which pair of options did an Adobe frontend round compare?", ["SQL vs NoSQL", "*Polling vs WebSockets", "REST vs SOAP", "Java vs Kotlin"], "Plus caching and list virtualisation."),
+      Q("Which LLD question was asked in an Adobe directorial round in 2025?", ["Tic-tac-toe on a board of any size", "*The Acrobat desktop file system", "An elevator system for a tall building", "A calculator"], "Product-flavoured LLD."),
+      Q("For a real-time dashboard, which pair of options did an Adobe frontend round compare?", ["SQL vs NoSQL tables", "*Polling vs WebSockets", "REST vs SOAP", "Java vs Kotlin"], "Plus caching and list virtualisation."),
     ],
     sources: [
       S.article("Adobe MTS-2 interview experience, May 2025 drive", "LeetCode Discuss", "https://leetcode.com/discuss/interview-experience/6789642/"),
@@ -480,8 +480,8 @@ A theatre audition where, besides acting, they ask you to explain the set you bu
     ],
     pitfalls: ["Not knowing why your project is built the way it is", "Running out of time on a simple implementation question", "Only preparing DSA"],
     quiz: [
-      Q("In recent Adobe MTS-2 reports, design appears…", ["Never", "*In most loops, often as LLD tied to products or your project", "Only for directors", "Only as HLD"], "Prepare LLD and your project's design."),
-      Q("What should you practise after a candidate couldn't finish implementing a Set class?", ["More system design", "*Implementing small containers fully in your language", "Behavioural stories", "SQL"], "Finishing simple code is scored."),
+      Q("In recent Adobe MTS-2 reports, design appears…", ["Never, since the loop is made up of coding rounds and one HR call", "*In most loops, often as LLD tied to products or your project", "Only for directors, who get two long architecture rounds", "Only as HLD"], "Prepare LLD and your project's design."),
+      Q("What should you practise after a candidate couldn't finish implementing a Set class?", ["More system design, since that round carries the most weight", "*Implementing small containers fully in your language", "Behavioural stories about finishing work under pressure", "SQL"], "Finishing simple code is scored."),
     ],
     sources: [
       S.article("Adobe MTS-2 interview, May 2025 drive", "LeetCode Discuss", "https://leetcode.com/discuss/interview-experience/6789642/"),

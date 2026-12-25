@@ -17,7 +17,7 @@ const AIMS: { id: Aim; name: string }[] = [{ id: "date", name: "I have an interv
 export default function First({ h }: { h: HomeData }) {
   const set = useStore((x) => x.setSettings), stamps = useStore((x) => x.prefStamps), [aim, setAim] = useState<Aim>("learn"), [pace, setPace] = useState<Pace>({ weeks: h.settings.weeks, hours: h.settings.hoursPerDay }), [date, setDate] = useState(""), [saved, setSaved] = useState(false);
   const weeks = date ? Math.max(1, Math.min(24, Math.floor(daysBetween(h.today, date) / 7))) : pace.weeks, /* rounded down: the plan has to be over by the day itself */ used: Pace = aim === "date" ? { ...pace, weeks } : pace, plan = usePace(used), chosen = saved || !!(stamps.weeks || stamps.hoursPerDay), first = h.next;
-  const save = () => { set({ weeks: used.weeks, hoursPerDay: used.hours, startDate: h.today }); setSaved(true); document.getElementById("trail")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+  const save = () => { set({ weeks: used.weeks, hoursPerDay: used.hours, weekendHours: undefined, startDate: h.today }); setSaved(true); document.getElementById("trail")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
   return (
     <div className="hm">
       <PageHead tall={52} title={<>Welcome{h.first ? <>,<br />{h.first}</> : <><br />to Ascent</>}</>} sub={`${PAGE_COUNT} lessons, practice, mock interviews and your whole job hunt, in one place. Say what you came for, and it sets itself up around that.`}

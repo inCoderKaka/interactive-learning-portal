@@ -1,9 +1,11 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useStore } from "./store";
 import { useHidden } from "./focus";
 import { buildItems, problemById } from "@/content";
 import { buildPlan, mockSlots } from "./schedule";
+import { solvedButOpen } from "./solve";
+import { leftovers, nextLog } from "./trail";
 import { recommendMocks } from "./interview/core/recommender";
 import { isDue, todayISO } from "./srs";
 import type { Item, Problem } from "./types";
@@ -32,24 +34,58 @@ export function useProblem(id: string): Problem | undefined {
   return useMemo(() => { const p = problemById.get(id); return p && !p.extra ? p : custom.find((c) => c.id === id) ?? p; }, [id, custom]);
 }
 
+const onDayTick = (f: () => void) => {
+  const t = setInterval(f, 60000);
+  document.addEventListener("visibilitychange", f);
+  return () => { clearInterval(t); document.removeEventListener("visibilitychange", f); };
+};
+/** Today's date, kept right in a tab that stays open past midnight. */
+export const useToday = () => useSyncExternalStore(onDayTick, () => todayISO(), () => todayISO());
+
+/** The study plan, with what was left over from earlier days placed first. `since`: leftover id → the day it was planned. */
 export function usePlan() {
-  const items = useItems();
+  const items = useItems(), today = useToday();
   const progress = useStore((s) => s.progress);
   const settings = useStore((s) => s.settings);
-  return useMemo(() => buildPlan(items, progress, settings), [items, progress, settings]);
+  return useMemo(() => {
+    const since = leftovers(settings.trail, progress, today);
+    return { ...buildPlan(items, progress, settings, today, Object.keys(since)), since };
+  }, [items, progress, settings, today]);
+}
+
+/** Ticks off problems that were solved but left "in progress" (see lib/solve.ts). Mounted once, in the shell. */
+export function useSolvedRepair() {
+  const settled = useStore((s) => s.settled), progress = useStore((s) => s.progress), attempts = useStore((s) => s.attempts);
+  useEffect(() => {
+    if (!settled) return;
+    for (const [id, p] of Object.entries(solvedButOpen(progress, attempts))) useStore.getState().patch(id, p);
+  }, [settled, progress, attempts]);
+}
+
+/** Remembers what today's plan held, so that tomorrow knows what was left over. Mounted once, in the shell. */
+export function useTrailLog() {
+  const plan = usePlan(), today = useToday();
+  const settled = useStore((s) => s.settled), log = useStore((s) => s.settings.trail);
+  useEffect(() => {
+    if (!settled) return; // the account's own record may still be on its way
+    const day = plan.days.find((d) => d.date === today);
+    const next = nextLog(log, today, day && { rest: day.rest, ids: day.items.map((i) => i.id) }, plan.since);
+    if (!next || next === log) return;
+    const t = setTimeout(() => useStore.getState().setSettings({ trail: next }), 1500); // a slider being dragged is not a plan yet
+    return () => clearTimeout(t);
+  }, [plan, today, settled, log]);
 }
 
 /** Cards in one review session; anything beyond waits for the next session, most overdue first. */
 export const REVIEW_SESSION = 20;
 
 export function useDue(): Item[] {
-  const items = useItems();
+  const items = useItems(), today = useToday();
   const progress = useStore((s) => s.progress);
   return useMemo(() => {
-    const today = todayISO();
     // folder overviews are never reviewed (older versions let you rate them, so some carry a due date)
     return items.filter((i) => !i.overview && isDue(progress[i.id], today)).sort((a, b) => (progress[a.id].due! < progress[b.id].due! ? -1 : 1));
-  }, [items, progress]);
+  }, [items, progress, today]);
 }
 
 /** Count-up stopwatch in seconds that pauses when the tab is hidden. */

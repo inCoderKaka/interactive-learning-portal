@@ -70,8 +70,8 @@ Rarely "derive backprop through a conv". More often: "design photo search", "det
     ],
     quiz: [
       Q("Input 32×32, kernel 5×5, padding 0, stride 1. What is the output size?", ["32×32", "*28×28", "27×27", "16×16"], "(32 − 5 + 0) / 1 + 1 = 28."),
-      Q("What does a 1×1 convolution do in an Inception module?", ["Blurs the image", "*Mixes and reduces channels cheaply before expensive convolutions", "Doubles the resolution", "Nothing; it is an identity"], "It is a per-pixel linear layer across channels."),
-      Q("Why are depthwise separable convolutions cheaper?", ["They skip pixels", "*They separate spatial filtering per channel from channel mixing", "They use no weights", "They run on the CPU"], "Cost falls by about 1/C_out + 1/K²."),
+      Q("What does a 1×1 convolution do in an Inception module?", ["Blurs the image slightly, so that noise is removed before the larger filters", "*Mixes and reduces channels cheaply before expensive convolutions", "Doubles the resolution of each of the feature maps before they are combined", "Nothing; it is an identity"], "It is a per-pixel linear layer across channels."),
+      Q("Why are depthwise separable convolutions cheaper?", ["They skip every second pixel in each of the feature maps", "*They separate spatial filtering per channel from channel mixing", "They share a single filter between all layers of the model", "They run on the CPU"], "Cost falls by about 1/C_out + 1/K²."),
     ],
   }),
 
@@ -132,9 +132,9 @@ RNN weights are shared across time. The hidden state depends on the input and th
       "Missing that the real reason Transformers won is parallel training, not only better accuracy",
     ],
     quiz: [
-      Q("Why do vanilla RNNs struggle with long-range dependencies?", ["Too many parameters", "*Gradients shrink exponentially when backpropagated through many time steps", "They cannot process text", "Their weights are not shared"], "Repeated multiplication by W_hh makes gradients vanish (or explode)."),
+      Q("Why do vanilla RNNs struggle with long-range dependencies?", ["They have too many parameters, because each time step has its own weight matrix", "*Gradients shrink exponentially when backpropagated through many time steps", "They have to read the whole text at once, so long texts don't fit in their memory", "Their weights are not shared"], "Repeated multiplication by W_hh makes gradients vanish (or explode)."),
       Q("In an LSTM, what does a forget gate value of 0 do?", ["Keeps all memory", "*Erases the previous cell state", "Outputs nothing", "Doubles the learning rate"], "C_t = f_t ⊙ C_{t−1} + …; with f_t = 0 the old memory is gone."),
-      Q("What limitation of seq2seq did attention fix?", ["Slow tokenisation", "*Compressing the whole input into a single fixed-size vector", "Lack of GPUs", "Overfitting"], "Attention lets the decoder read every encoder state directly."),
+      Q("What limitation of seq2seq did attention fix?", ["Splitting long words into tokens that the decoder had never seen", "*Compressing the whole input into a single fixed-size vector", "Lack of GPUs", "Overfitting to the short sentences in the training data"], "Attention lets the decoder read every encoder state directly."),
     ],
   }),
 
@@ -206,10 +206,10 @@ If a design needs "find similar X", say: embed X with a pretrained model (fine-t
       "Using one vector for a very long document, which averages unrelated topics together",
     ],
     quiz: [
-      Q("Two normalised embedding vectors have a dot product of 0.92. What does that mean?", ["They are 92% identical text", "*They point in nearly the same direction: very similar meaning", "They are unrelated", "Nothing without the vocabulary"], "For unit vectors, dot product = cosine similarity."),
-      Q("What problem do contextual embeddings solve that word2vec cannot?", ["Speed", "*Polysemy: the same word with different meanings in different sentences", "Vocabulary size", "Training cost"], "word2vec has one vector per word type."),
-      Q("Why does negative sampling make word2vec practical?", ["It removes the need for data", "*It avoids normalising over the entire vocabulary at every step", "It improves tokenisation", "It makes vectors sparse"], "It replaces a 50K-way softmax with a few binary classifications."),
-      Q("Your semantic search misses queries for exact part numbers. Best fix?", ["Bigger embedding model", "*Add keyword (BM25) search and fuse the results (hybrid search)", "Lower the temperature", "Use one-hot vectors"], "Lexical search excels at exact tokens; fuse both lists."),
+      Q("Two normalised embedding vectors have a dot product of 0.92. What does that mean?", ["92% of the words in the two texts are identical, whatever they mean", "*They point in nearly the same direction: very similar meaning", "They are almost unrelated: identical texts would have a dot product of 0", "Nothing without the vocabulary"], "For unit vectors, dot product = cosine similarity."),
+      Q("What problem do contextual embeddings solve that word2vec cannot?", ["Speed", "*Polysemy", "Vocabulary size", "Training cost"], "Polysemy: the same word with different meanings in different sentences. word2vec has one vector per word type."),
+      Q("Why does negative sampling make word2vec practical?", ["It removes the need for a large text corpus, as the pairs are random", "*It avoids normalising over the entire vocabulary at every step", "It makes the vectors sparse, so most of their values are zero and can be skipped", "It makes vectors sparse"], "It replaces a 50K-way softmax with a few binary classifications."),
+      Q("Your semantic search misses queries for exact part numbers. Best fix?", ["A bigger embedding model with more dimensions", "*Add keyword search and fuse the results", "Lower the temperature", "One-hot vectors in place of embeddings"], "Add keyword (BM25) search and fuse the results (hybrid search). Lexical search excels at exact tokens; fuse both lists."),
     ],
   }),
 
@@ -274,8 +274,8 @@ Models also have control tokens: beginning and end of text, padding, and chat-te
     ],
     quiz: [
       Q("Roughly how many English words fit in 1,000 tokens?", ["100", "*About 750", "1,000", "4,000"], "Rule of thumb: a token is about ¾ of an English word."),
-      Q("What does BPE merge at each step?", ["Random characters", "*The most frequent adjacent pair of tokens", "The longest word", "Stop words"], "Repeatedly merging frequent pairs builds the subword vocabulary."),
-      Q("Why can LLMs struggle to count letters in a word?", ["They are bad at reading", "*They see subword tokens, not individual characters", "Temperature is too high", "Context window is too small"], "The letters are hidden inside multi-character tokens."),
+      Q("What does BPE merge at each step?", ["The two longest tokens in the whole text", "*The most frequent adjacent pair of tokens", "The longest word", "Stop words"], "Repeatedly merging frequent pairs builds the subword vocabulary."),
+      Q("Why can LLMs struggle to count letters in a word?", ["They are bad at reading", "*They see subword tokens", "Temperature is too high", "Context window is too small"], "They see subword tokens, not individual characters. The letters are hidden inside multi-character tokens."),
     ],
   }),
 
@@ -391,11 +391,11 @@ A modern LLM is mostly matrix multiplications. Of the compute in a forward pass,
       "Claiming attention is the only expensive part (the MLPs often dominate compute)",
     ],
     quiz: [
-      Q("What is the purpose of dividing QKᵀ by √d_k?", ["To normalise the values", "*To keep scores small enough that softmax doesn't saturate and gradients survive", "To make attention causal", "To save memory"], "Without it, dot products grow with dimension and softmax becomes nearly one-hot."),
-      Q("In a decoder-only LLM, what does the causal mask do?", ["Hides padding only", "*Prevents each position from attending to future tokens", "Masks random words like BERT", "Removes the KV cache"], "It makes next-token prediction honest and lets training use every position at once."),
+      Q("What is the purpose of dividing QKᵀ by √d_k?", ["To normalise the values, so that the output of each head has a length of exactly one", "*To keep scores small enough that softmax doesn't saturate and gradients survive", "To make attention causal by pushing the scores of all the later tokens towards zero", "To save memory"], "Without it, dot products grow with dimension and softmax becomes nearly one-hot."),
+      Q("In a decoder-only LLM, what does the causal mask do?", ["Hides only the padding at the end of shorter sequences", "*Prevents each position from attending to future tokens", "Hides random words that the model then has to guess", "Removes the KV cache"], "It makes next-token prediction honest and lets training use every position at once."),
       Q("Doubling the context length roughly does what to the attention score matrix?", ["Doubles it", "*Quadruples it", "Leaves it unchanged", "Halves it"], "n × n grows quadratically."),
-      Q("Which model family is the usual choice for producing embeddings for search?", ["Decoder-only chat models", "*Encoder (BERT-style) or dedicated embedding models", "GANs", "Diffusion models"], "Bidirectional context gives better representations of a whole passage."),
-      Q("What is cross-attention used for in a text-to-image diffusion model?", ["Denoising pixels", "*Letting the image features attend to the text prompt's embeddings", "Upscaling", "Tokenising the prompt"], "Queries come from the image side; keys and values from the text."),
+      Q("Which model family is the usual choice for producing embeddings for search?", ["Decoder-only chat models", "*Encoder", "GANs", "Diffusion models"], "Encoder (BERT-style) or dedicated embedding models. Bidirectional context gives better representations of a whole passage."),
+      Q("What is cross-attention used for in a text-to-image diffusion model?", ["Removing the noise from single pixels, one after another", "*Letting the image features attend to the text prompt's embeddings", "Making the finished image larger without losing details", "Tokenising the prompt"], "Queries come from the image side; keys and values from the text."),
     ],
   }),
 
@@ -468,10 +468,10 @@ Draw three boxes: **pretraining** (next-token prediction on trillions of tokens;
       "Treating a base model as if it were an instruction-following assistant",
     ],
     quiz: [
-      Q("Roughly how much compute does training a model with N parameters on D tokens take?", ["N × D FLOPs", "*About 6 × N × D FLOPs", "N² × D FLOPs", "D / N FLOPs"], "≈2ND for the forward pass and ≈4ND for the backward pass."),
-      Q("What did the Chinchilla paper find?", ["Models should be as big as possible", "*For a fixed compute budget, scale parameters and tokens together (~20 tokens per parameter)", "Data quality doesn't matter", "RLHF beats pretraining"], "Many large models were undertrained for their size."),
-      Q("Why would a lab train an 8B model on 15T tokens, far past Chinchilla-optimal?", ["Mistake", "*A smaller, longer-trained model is cheaper to serve at scale", "Tokens are free", "To reduce hallucination to zero"], "Serving cost is paid on every request."),
-      Q("A base model asked “What is the capital of France?” might reply with another question. Why?", ["It is broken", "*It continues plausible text; it hasn't been instruction-tuned to act as an assistant", "Temperature is zero", "Its context window is too small"], "Post-training teaches it to answer."),
+      Q("Roughly how much compute does training a model with N parameters on D tokens take?", ["N × D FLOPs", "*About 6 × N × D FLOPs", "About N² × D FLOPs", "D / N FLOPs"], "≈2ND for the forward pass and ≈4ND for the backward pass."),
+      Q("What did the Chinchilla paper find?", ["Models should be as large as possible, even if there are then only enough steps to see each token once", "*For a fixed compute budget, scale parameters and tokens together (~20 tokens per parameter)", "The quality of the data doesn't matter, as long as the model gets at least 20 passes over all of it", "RLHF beats pretraining"], "Many large models were undertrained for their size."),
+      Q("Why would a lab train an 8B model on 15T tokens, far past Chinchilla-optimal?", ["It was a mistake: the extra tokens can't improve a model that small any further", "*A smaller, longer-trained model is cheaper to serve at scale", "To bring the number of hallucinations down to zero for all known facts", "To reduce hallucination to zero"], "Serving cost is paid on every request."),
+      Q("A base model asked “What is the capital of France?” might reply with another question. Why?", ["It is broken", "*It continues plausible text", "Temperature is zero", "Its context window is too small"], "It continues plausible text; it hasn't been instruction-tuned to act as an assistant. Post-training teaches it to answer."),
     ],
   }),
 ];

@@ -112,8 +112,8 @@ Tune on **your** data: measure recall@k against brute force on a sample of real 
     ],
     pitfalls: ["Tuning index parameters without measuring recall against brute force", "Using HNSW at billion scale without enough RAM", "Ignoring filters until after choosing an index", "Never retraining IVF centroids as data drifts", "Skipping re-ranking with full vectors after PQ"],
     quiz: [
-      Q("In IVF, what does n_probe control?", ["Embedding dimension", "*How many clusters are searched per query (recall vs speed)", "The number of centroids trained", "Vector compression"], "More probes find more true neighbours but cost more."),
-      Q("Product quantisation stores each sub-vector as?", ["A float32", "*A one-byte ID of its nearest centroid in that subspace", "A hash bucket", "A graph link"], "m sub-vectors → m bytes."),
+      Q("In IVF, what does n_probe control?", ["The dimension of each embedding (accuracy vs memory use)", "*How many clusters are searched per query (recall vs speed)", "The number of centroids that are trained when the index is built", "Vector compression"], "More probes find more true neighbours but cost more."),
+      Q("Product quantisation stores each sub-vector as?", ["A 32-bit float for each of its dimensions, rounded a little", "*A one-byte ID of its nearest centroid in that subspace", "The number of the hash bucket it falls in", "A graph link"], "m sub-vectors → m bytes."),
       Q("HNSW's ef_search parameter mainly trades?", ["Memory for build time", "*Recall for query latency", "Dimensions for accuracy", "Inserts for deletes"], "A larger candidate list explores more of the graph."),
       Q("Below about a million vectors, the simplest good option is often?", ["IVF-PQ with 1M lists", "*Exact (flat) search, possibly on a GPU", "LSH", "No index at all, linear scan on CPU per query"], "Exact search is fast enough and has perfect recall."),
     ],
@@ -229,10 +229,10 @@ BM25 recap: for each query term $t$, score $= \text{IDF}(t)\cdot\frac{f(t, d)\,(
     ],
     pitfalls: ["Vector-only search for identifier-heavy domains", "Post-filtering with highly selective filters", "Permission filters applied after caching or generation", "Forgetting deletes in indexes, caches and backups", "Choosing a complex vector DB before measuring scale"],
     quiz: [
-      Q("Why add BM25 to vector search?", ["It's faster than ANN", "*Keyword matching catches exact tokens like product codes that embeddings blur", "It removes the need for embeddings", "It handles permissions"], "Hybrid search combines both strengths."),
-      Q("Reciprocal rank fusion scores a document by?", ["Its highest raw score", "*Summing 1/(k + rank) across the result lists", "Averaging cosine similarities", "Counting keyword hits"], "Ranks are comparable across systems."),
-      Q("The main risk of post-filtering with a selective filter?", ["Too many results", "*Too few results remain after filtering the top-k", "Slower indexing", "Duplicate results"], "Search more candidates or filter in-index."),
-      Q("Permission-aware RAG should filter?", ["After the model answers", "*At retrieval time by the user's access groups (and avoid cross-user caches)", "Only in the UI", "Never"], "Otherwise restricted content can reach the prompt."),
+      Q("Why add BM25 to vector search?", ["Keyword search is faster than an approximate nearest-neighbour index at any size", "*Keyword matching catches exact tokens like product codes that embeddings blur", "It removes the need to compute embeddings for new documents", "It handles permissions"], "Hybrid search combines both strengths."),
+      Q("Reciprocal rank fusion scores a document by?", ["Its highest raw score in any of the lists", "*Summing 1/(k + rank) across the result lists", "Averaging its cosine similarities to the query", "Counting keyword hits"], "Ranks are comparable across systems."),
+      Q("The main risk of post-filtering with a selective filter?", ["Too many results are left, so the prompt no longer fits", "*Too few results remain after filtering the top-k", "Slower indexing", "Duplicate results that fill up the whole of the top-k"], "Search more candidates or filter in-index."),
+      Q("Permission-aware RAG should filter?", ["After the model has answered, by removing the sentences the user may not see", "*At retrieval time by the user's access groups (and avoid cross-user caches)", "In the user interface, by hiding links to restricted documents", "Never"], "Otherwise restricted content can reach the prompt."),
     ],
     sources: [
       S.article("The Probabilistic Relevance Framework: BM25 and Beyond", "Robertson, Zaragoza (2009)", "https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf"),
@@ -346,10 +346,10 @@ Retrieval misses (wrong chunking, vocabulary mismatch, no hybrid), the right chu
     ],
     pitfalls: ["Naive fixed-size chunks that split tables and sections", "Embedding follow-up questions without rewriting", "Dense-only retrieval in identifier-heavy domains", "No \"not found\" path, so the model guesses", "Losing permissions or dates in metadata"],
     quiz: [
-      Q("What's the main advantage of RAG over fine-tuning for company knowledge?", ["Lower latency", "*Fresh, citable knowledge without retraining", "No need for prompts", "Smaller models only"], "Update the index, not the model."),
-      Q("Small-to-big retrieval means?", ["Retrieving many small documents", "*Matching on small precise chunks but giving the model their larger parent sections", "Using small models first", "Increasing chunk size over time"], "Precision for search, context for generation."),
-      Q("Why rewrite follow-up questions before retrieval?", ["To shorten them", "*Follow-ups often lack the context needed to retrieve the right documents", "To remove names", "To translate them"], "\"What about contractors?\" needs the earlier topic."),
-      Q("The generation prompt in RAG should include?", ["\"Use your own knowledge freely\"", "*Answer only from the provided sources, cite them, and say when they don't cover it", "No instructions", "Random examples"], "Grounding plus an abstain path."),
+      Q("What's the main advantage of RAG over fine-tuning for company knowledge?", ["Lower latency, since nothing is looked up", "*Fresh, citable knowledge without retraining", "No need for prompts", "It works with smaller and cheaper models only"], "Update the index, not the model."),
+      Q("Small-to-big retrieval means?", ["Retrieving many small documents first and then a few much larger ones to compare them", "*Matching on small precise chunks but giving the model their larger parent sections", "Using a small model first and a larger one when the answer looks weak", "Increasing chunk size over time"], "Precision for search, context for generation."),
+      Q("Why rewrite follow-up questions before retrieval?", ["Short questions are cheaper to embed, and the cost adds up in long conversations", "*Follow-ups often lack the context needed to retrieve the right documents", "To remove names, so that nothing private reaches the index", "To translate them"], "\"What about contractors?\" needs the earlier topic."),
+      Q("The generation prompt in RAG should include?", ["\"Use your own knowledge freely, and treat the sources as optional background reading\"", "*Answer only from the provided sources, cite them, and say when they don't cover it", "No instructions", "A few random examples of questions from other users and their answers"], "Grounding plus an abstain path."),
     ],
     sources: [
       S.paper("Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "Lewis et al., Facebook AI (2020)", "https://arxiv.org/abs/2005.11401"),
@@ -468,10 +468,10 @@ Measure each step's effect on retrieval recall and on final answer quality.
     ],
     pitfalls: ["Tuning retrieval without a labelled evaluation set", "Reranking too few first-stage candidates", "Using HyDE alone for precise factual questions", "Ignoring document versions and dates", "Fine-tuning embeddings and forgetting to re-embed the corpus"],
     quiz: [
-      Q("The right passage is retrieved at rank 30 but only the top 8 go to the model. Best fix?", ["Bigger LLM", "*Retrieve more candidates and rerank with a cross-encoder", "Higher temperature", "Smaller chunks only"], "Reranking promotes the right passage."),
-      Q("HyDE searches using?", ["The raw question only", "*An embedding of a hypothetical answer generated by the model", "Keywords only", "The user's history"], "Answers resemble documents more than questions do."),
-      Q("\"What's the leave policy in the UK and India?\" is best handled by?", ["One retrieval for the whole question", "*Decomposing into two sub-queries and retrieving for each", "Ignoring one country", "Increasing temperature"], "Each part needs its own documents."),
-      Q("Before trying fixes, you should?", ["Switch vector databases", "*Measure recall@k on labelled questions and categorise failures", "Increase chunk size", "Fine-tune the LLM"], "Targeted fixes beat guesses."),
+      Q("The right passage is retrieved at rank 30 but only the top 8 go to the model. Best fix?", ["Use a bigger LLM that can work without the passage", "*Retrieve more candidates and rerank with a cross-encoder", "Higher temperature", "Make every chunk smaller and index them all again"], "Reranking promotes the right passage."),
+      Q("HyDE searches using?", ["The raw question only, with common words removed first", "*An embedding of a hypothetical answer generated by the model", "Keywords taken from the question and their synonyms", "The user's history"], "Answers resemble documents more than questions do."),
+      Q("\"What's the leave policy in the UK and India?\" is best handled by?", ["One retrieval for the whole question, with a much larger k", "*Decomposing into two sub-queries and retrieving for each", "Answering for one country and offering to look up the other", "Increasing temperature"], "Each part needs its own documents."),
+      Q("Before trying fixes, you should?", ["Switch to a different vector database and compare the two for speed", "*Measure recall@k on labelled questions and categorise failures", "Increase chunk size", "Fine-tune the LLM on the questions that it got wrong"], "Targeted fixes beat guesses."),
     ],
     sources: [
       S.paper("Precise Zero-Shot Dense Retrieval without Relevance Labels (HyDE)", "Gao et al. (2022)", "https://arxiv.org/abs/2212.10496"),
@@ -589,10 +589,10 @@ With million-token models, a hybrid approach often wins: retrieve the most relev
     ],
     pitfalls: ["Making everything agentic without measuring need", "Uncapped agent loops", "Text-to-SQL with write permissions or no validation", "Building a knowledge graph for simple fact lookup", "Losing page links when parsing multimodal documents"],
     quiz: [
-      Q("Agentic RAG differs from basic RAG because?", ["It uses no retrieval", "*The model decides when, where and how to retrieve, possibly over several rounds", "It's always faster", "It uses only SQL"], "Retrieval becomes a tool in a loop."),
-      Q("Which approach suits \"revenue by region last quarter\"?", ["Vector search over documents", "*Routing to text-to-SQL over the data warehouse", "GraphRAG", "HyDE"], "Numbers live in databases."),
-      Q("GraphRAG is especially useful for?", ["Single fact lookup", "*Global questions about themes across a large corpus", "Low latency", "Code completion"], "Community summaries support map-reduce answers."),
-      Q("ColPali-style multimodal retrieval embeds?", ["Only OCR text", "*Page images directly, for a vision-language model to read", "Audio", "SQL schemas"], "It avoids lossy parsing of complex layouts."),
+      Q("Agentic RAG differs from basic RAG because?", ["It uses no retrieval at all and relies on what the model learned during training", "*The model decides when, where and how to retrieve, possibly over several rounds", "It always runs one search, but over a much larger set of documents", "It uses only SQL"], "Retrieval becomes a tool in a loop."),
+      Q("Which approach suits \"revenue by region last quarter\"?", ["Vector search over the text of last quarter's reports", "*Routing to text-to-SQL over the data warehouse", "GraphRAG", "HyDE"], "Numbers live in databases."),
+      Q("GraphRAG is especially useful for?", ["Looking up one single fact as fast as possible", "*Global questions about themes across a large corpus", "Low latency", "Code completion"], "Community summaries support map-reduce answers."),
+      Q("ColPali-style multimodal retrieval embeds?", ["The text found by OCR, split into chunks by page and section", "*Page images directly, for a vision-language model to read", "Audio", "SQL schemas"], "It avoids lossy parsing of complex layouts."),
     ],
     sources: [
       S.paper("Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection", "Asai et al. (2023)", "https://arxiv.org/abs/2310.11511"),
@@ -710,10 +710,10 @@ Run the evaluation suite on every change to chunking, embeddings, index, reranke
     ],
     pitfalls: ["A single end-to-end accuracy number", "Test sets made only of synthetic questions", "No unanswerable questions", "Unvalidated LLM judges, or changing judges between comparisons", "Not re-running evaluation when documents or models change"],
     quiz: [
-      Q("Retrieval found the right chunk, but the answer is wrong. What should you fix?", ["The retriever", "*Generation: prompt, model, context ordering or chunk count", "The embedding model", "The tokenizer"], "Retrieval succeeded; the model misused the context."),
-      Q("Faithfulness measures?", ["Answer length", "*Whether the answer's claims are supported by the retrieved context", "Retrieval speed", "User satisfaction"], "Low faithfulness means hallucination relative to sources."),
-      Q("Why include unanswerable questions in the test set?", ["To lower scores", "*To check the system declines instead of guessing", "To test latency", "To train the retriever"], "Abstention is a key RAG behaviour."),
-      Q("Before trusting an LLM judge's scores, you should?", ["Use the biggest model", "*Check its agreement with human ratings on a sample", "Lower its temperature only", "Ask it twice"], "Judges have biases and calibration differences."),
+      Q("Retrieval found the right chunk, but the answer is wrong. What should you fix?", ["The retriever", "*Generation", "The embedding model", "The tokenizer"], "Generation: prompt, model, context ordering or chunk count. Retrieval succeeded; the model misused the context."),
+      Q("Faithfulness measures?", ["How long the answer is compared with the sources it was given", "*Whether the answer's claims are supported by the retrieved context", "Retrieval speed", "How satisfied users say they are with the answer"], "Low faithfulness means hallucination relative to sources."),
+      Q("Why include unanswerable questions in the test set?", ["To lower the scores, so that later progress is easier to show", "*To check the system declines instead of guessing", "To test latency", "To give the retriever more examples to train on"], "Abstention is a key RAG behaviour."),
+      Q("Before trusting an LLM judge's scores, you should?", ["Switch to the biggest model available as the judge", "*Check its agreement with human ratings on a sample", "Lower its temperature only", "Ask it twice and keep the higher of the two scores"], "Judges have biases and calibration differences."),
     ],
     sources: [
       S.paper("RAGAS: Automated Evaluation of Retrieval Augmented Generation", "Es et al. (2023)", "https://arxiv.org/abs/2309.15217"),

@@ -228,7 +228,7 @@ Dynamic arrays and hash tables (resizing), stacks and queues (two-stack queue), 
     quiz: [
       Q("A queue built from two stacks performs n operations. Total cost?", ["O(n²)", "*O(n)", "O(n log n)", "O(1)"], "Each element is pushed and transferred at most once."),
       Q("A dynamic array grows from capacity 1 by doubling. Copy work for n appends is at most about…", ["n²/2", "*2n", "n log n", "n"], "1 + 2 + 4 + … + n < 2n."),
-      Q("Amortised bounds are…", ["probabilistic", "*worst-case bounds on sequences", "best-case bounds", "only for trees"], "No probability involved."),
+      Q("Amortised bounds are…", ["averages over random inputs", "*worst-case bounds on sequences", "best-case bounds", "only for trees"], "No probability involved."),
     ],
     sources: [
       S.book("Introduction to Algorithms (CLRS), ch. 16: Amortized Analysis", "Cormen, Leiserson, Rivest, Stein", "https://mitpressbookstore.mit.edu/book/9780262046305"),
@@ -448,7 +448,7 @@ Recurrences (depth), DP space optimisation, Morris traversal, in-place array tri
     pitfalls: ["Recursive DFS on a 10⁵-node path in Python without raising the limit", "Counting total calls as space", "Claiming O(1) space while using recursion", "Forgetting the merge buffer in merge sort"],
     quiz: [
       Q("Recursive DFS on a linked list of n nodes uses stack space…", ["O(1)", "O(log n)", "*O(n)", "O(n²)"], "The depth is n."),
-      Q("Which reduces quicksort's worst-case stack to O(log n)?", ["Random pivot", "*Recursing on the smaller partition first", "Insertion sort cutoff", "Three-way partition"], "The larger side is handled by the loop; the smaller side halves the remaining depth."),
+      Q("Which reduces quicksort's worst-case stack to O(log n)?", ["Choosing the pivot at random each time", "*Recursing on the smaller partition first", "Insertion sort for small ranges", "Three-way partition"], "The larger side is handled by the loop; the smaller side halves the remaining depth."),
     ],
     sources: [
       S.article("Call stack", "Wikipedia", "https://en.wikipedia.org/wiki/Call_stack"),
@@ -571,9 +571,9 @@ Every other page: the budget picks the algorithm family, and the patterns above 
 `,
     pitfalls: ["Starting to code before reading constraints", "Ignoring the number of queries", "Over-optimising when n is tiny", "Not stating brute force first"],
     quiz: [
-      Q("n ≤ 18, choose a subset maximising a score with pairwise interactions. Likely intended?", ["O(n²) greedy", "*Bitmask enumeration / DP over 2ⁿ", "Segment tree", "Dijkstra"], "2¹⁸ ≈ 2.6 × 10⁵ subsets is tiny."),
+      Q("n ≤ 18, choose a subset maximising a score with pairwise interactions. Likely intended?", ["A greedy choice after sorting, in O(n²)", "*Bitmask enumeration / DP over 2ⁿ", "A segment tree over the sorted scores", "Dijkstra"], "2¹⁸ ≈ 2.6 × 10⁵ subsets is tiny."),
       Q("n ≤ 10⁵, q ≤ 10⁵ range-sum queries with updates. Per-query budget?", ["O(n)", "*O(log n)", "O(n log n)", "O(1) only"], "q × n = 10¹⁰ is too slow; a Fenwick or segment tree gives log n."),
-      Q("Why is comparison sorting Ω(n log n)?", ["Memory limits", "*Each comparison at most halves the n! possible orders", "Cache effects", "Recursion depth"], "log₂ n! ≈ n log n comparisons are needed in the worst case."),
+      Q("Why is comparison sorting Ω(n log n)?", ["Each comparison has to read two elements from memory", "*Each comparison at most halves the n! possible orders", "The recursion can't be deeper than log n", "Recursion depth"], "log₂ n! ≈ n log n comparisons are needed in the worst case."),
     ],
     sources: [
       S.article("Comparison sort (lower bound)", "Wikipedia", "https://en.wikipedia.org/wiki/Comparison_sort"),

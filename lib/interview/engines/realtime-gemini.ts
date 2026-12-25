@@ -8,6 +8,7 @@ import { listModels } from "../providers/llm";
 import { getAi } from "../tasks";
 import { GEMINI_LIVE_DEFAULT, isLegacyLiveModel } from "../../models";
 import { EnergyVad, PcmPlayer, b64FromBuffer, blobToB64, bufferFromB64, capturePcm16, openMic } from "./audio";
+import { isSilence } from "../core/silence";
 import type { Engine, EngineCallbacks, StartOptions } from "./types";
 
 const WS = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
@@ -28,6 +29,7 @@ async function pickModel(opts: StartOptions, wanted: string): Promise<string> {
 export const geminiLiveEngine: Engine = {
   id: "realtime",
   label: "Realtime voice (Gemini Live)",
+  speaksByItself: true,
   unavailable: () => (getKeys().gemini ? null : "Needs a Gemini API key (Settings → AI)."),
   async start(opts: StartOptions, cb: EngineCallbacks) {
     const key = getKeys().gemini;
@@ -41,6 +43,7 @@ export const geminiLiveEngine: Engine = {
     const stream = await openMic();
     const player = new PcmPlayer(24000);
     let ws: WebSocket | null = null, handle: string | undefined, closed = false, muted = false, ready = false;
+    let hush = false; // this turn only announces a silence: it is not played
     let inText = "", outText = "", agentSpeaking = false, awaitingAt = 0, instructions = opts.instructions;
     let stopCapture: (() => void) | null = null;
     let heardAt = 0; // when the local VAD last heard the candidate stop, until the transcript arrives
@@ -116,17 +119,17 @@ export const geminiLiveEngine: Engine = {
         if (sc.interrupted) {
           player.stop();
           if (outText.trim()) cb.interviewerTurn(outText.trim(), true);
-          outText = "";
+          outText = ""; hush = false;
         }
         if (sc.modelTurn?.parts) {
           if (inText) flushCandidate();
-          for (const p of sc.modelTurn.parts) if (p.inlineData?.data && String(p.inlineData.mimeType).startsWith("audio/")) player.push(bufferFromB64(p.inlineData.data));
+          if (!hush) for (const p of sc.modelTurn.parts) if (p.inlineData?.data && String(p.inlineData.mimeType).startsWith("audio/")) player.push(bufferFromB64(p.inlineData.data));
         }
-        if (sc.outputTranscription?.text) { outText += sc.outputTranscription.text; cb.interviewerPartial(outText.trim()); }
+        if (sc.outputTranscription?.text) { outText += sc.outputTranscription.text; if (!hush && (isSilence(outText) || /^\s*\[\s*s/i.test(outText))) { hush = true; player.stop(); } else if (hush && !isSilence(outText) && !/^\s*\[/.test(outText)) hush = false; cb.interviewerPartial(outText.trim()); }
         if (sc.turnComplete || sc.generationComplete) {
           if (inText) flushCandidate();
           if (outText.trim()) cb.interviewerTurn(outText.trim(), false);
-          outText = "";
+          outText = ""; hush = false;
         }
       };
       sock.onerror = () => { if (!settled) { settled = true; reject(new Error("Could not open a Gemini Live session. Check the key and that the model supports Live.")); } };

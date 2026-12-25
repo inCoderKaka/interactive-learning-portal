@@ -20,7 +20,10 @@ const SESSION_KEY = "ascent:trail-session";
 export const kindLabel = (k: Item["kind"]) =>
   k === "topic" ? "concept lesson" : k === "mock" ? "mock interview" : k === "checkpoint" ? "interview checkpoint" : k === "design" ? "design exercise" : "problem";
 
-export interface TrailStep { item: Item; title: string; href: string; reason?: string; done: boolean }
+export interface TrailStep { item: Item; title: string; href: string; reason?: string; done: boolean; since?: string }
+
+/** "Wed 16 Dec": the day a leftover was first planned. */
+export const leftFrom = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
 /** Today's planned items, finished ones included, in plan order. */
 export function useTodayTrail() {
@@ -32,7 +35,7 @@ export function useTodayTrail() {
     const steps: TrailStep[] = (day?.items ?? []).map((it) => {
       const done = progress[it.id]?.status === "done";
       const ml = it.kind === "mock" && !done ? mockLabels.get(it.id) : undefined;
-      return { item: it, title: ml?.title ?? it.title, href: ml?.href ?? it.href, reason: ml?.reason, done };
+      return { item: it, title: ml?.title ?? it.title, href: ml?.href ?? it.href, reason: ml?.reason, done, since: done ? undefined : plan.since[it.id] };
     });
     return { steps, minutes: day?.minutes ?? 0, done: steps.filter((s) => s.done).length };
   }, [plan, progress, mockLabels]);
@@ -103,7 +106,7 @@ export function TrailBar({ current, className }: { current?: string; className?:
                     <span className={cn("num grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[11px] font-semibold", s.done ? "border-ok bg-ok text-ink" : me ? "border-accent text-accent" : "border-line text-faint")}>{s.done ? <Check size={12} /> : i + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className={cn("block truncate text-[13.5px] font-medium", s.done && "text-mute line-through decoration-faint")}>{s.title}</span>
-                      <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-faint"><span className="h-1.5 w-1.5 rounded-full" style={{ background: a.color }} />{a.short} · {kindLabel(s.item.kind)} · {fmtMin(s.item.est)}</span>
+                      <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-faint"><span className="h-1.5 w-1.5 rounded-full" style={{ background: a.color }} />{a.short} · {kindLabel(s.item.kind)} · {fmtMin(s.item.est)}{s.since && <span className="text-accent">· left from {leftFrom(s.since)}</span>}</span>
                     </span>
                     {me ? <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-accent"><MapPin size={12} />You are here</span> : <ArrowRight size={14} className="shrink-0 text-faint transition group-hover:translate-x-0.5 group-hover:text-accent" />}
                   </Link>
@@ -159,7 +162,7 @@ export function TrailNext({ current, className }: { current?: string; className?
           <span className="num grid h-9 w-9 shrink-0 place-items-center rounded-full border border-accent text-[13px] font-semibold text-accent">{t.steps.indexOf(nx) + 1}</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[15.5px] font-semibold">{nx.title}</span>
-            <span className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-faint"><AreaPill area={nx.item.area} />{kindLabel(nx.item.kind)} · {fmtMin(nx.item.est)}{switching && <span style={{ color: a.color }}>· switches to {a.short}</span>}</span>
+            <span className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-faint"><AreaPill area={nx.item.area} />{kindLabel(nx.item.kind)} · {fmtMin(nx.item.est)}{nx.since && <span className="text-accent">· left from {leftFrom(nx.since)}</span>}{switching && <span style={{ color: a.color }}>· switches to {a.short}</span>}</span>
           </span>
           <ArrowRight size={18} className="shrink-0 text-accent transition group-hover:translate-x-1" />
         </Link>

@@ -654,7 +654,7 @@ Reversal, fast/slow pointers, merging and sorting lists, and list-backed designs
 ? Why two sentinels in a doubly linked list? :: No null checks at either end for insert/remove.
 `,
     pitfalls: ["Losing the rest of the list by overwriting next too early", "Null dereference at the tail", "Forgetting the final carry in Add Two Numbers"],
-    quiz: [Q("Remove the 2nd node from the end in one pass: the lead pointer starts how far ahead?", ["1", "*2 (n) steps, with both starting at a dummy", "n − 1", "length − n"], "Then when lead reaches the last node, slow is just before the target.")],
+    quiz: [Q("Remove the 2nd node from the end in one pass: the lead pointer starts how far ahead?", ["1", "*2 (n) steps", "n − 1", "length − n"], "2 (n) steps, with both starting at a dummy. Then when lead reaches the last node, slow is just before the target.")],
     sources: [S.book("Algorithms, 4th ed. §1.3 (linked lists)", "Sedgewick & Wayne", "https://algs4.cs.princeton.edu/13stacks/"), S.article("Linked list", "Wikipedia", "https://en.wikipedia.org/wiki/Linked_list")],
     problems: [2, 445, 19, 203, 237, 707, 83, 82],
   },
@@ -884,8 +884,8 @@ Linked-list basics, functional graphs and cycle detection in graphs, and Pollard
 `,
     pitfalls: ["Dereferencing fast.next.next without checking fast.next", "Using a hash set when O(1) space is required", "Starting Find the Duplicate at nums[0] incorrectly (start both at index 0)"],
     quiz: [
-      Q("After fast and slow meet, how do you find the cycle start?", ["Count the cycle length", "*Move one pointer to head, advance both by 1", "Advance fast by 3", "Reverse the list"], "The μ ≡ −a (mod λ) argument."),
-      Q("Find the Duplicate Number in O(1) space without modifying the array:", ["Sort", "XOR", "*Floyd on i → nums[i]", "Hash set"], "Sorting modifies the array; XOR fails with multiple repeats."),
+      Q("After fast and slow meet, how do you find the cycle start?", ["Count the cycle's length, then walk that far from the meeting point", "*Move one pointer to head, advance both by 1", "Advance fast by 3 until they meet again", "Reverse the list"], "The μ ≡ −a (mod λ) argument."),
+      Q("Find the Duplicate Number in O(1) space without modifying the array:", ["Sort a copy and compare the neighbours", "XOR all of the values with 1 … n", "*Floyd on i → nums[i]", "Hash set"], "Sorting modifies the array; XOR fails with multiple repeats."),
     ],
     sources: [S.article("Floyd's cycle-finding and Brent's algorithm", "Wikipedia", "https://en.wikipedia.org/wiki/Cycle_detection#Floyd's_tortoise_and_hare"), S.article("Cycle detection (Floyd and Brent)", "Wikipedia", "https://en.wikipedia.org/wiki/Cycle_detection")],
     problems: [141, 142, 876, 287, 202, 160, 2095],

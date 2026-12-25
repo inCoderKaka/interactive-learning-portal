@@ -99,8 +99,8 @@ Amortised analysis (doubling), hashing (arrays of buckets), two pointers and win
 `,
     pitfalls: ["list.pop(0) or insert(0, x) in a loop (quadratic)", "Holding a reference into a vector across push_back", "Java remove(int) vs remove(Object) on List<Integer>", "Iterating a 2D array column-first on large inputs"],
     quiz: [
-      Q("Deleting an element when order does not matter, in O(1)?", ["Shift left", "*Swap with the last element and pop", "Mark it null", "Impossible"], "Order is not preserved, which is the trade."),
-      Q("Find the smallest missing positive in O(n) time and O(1) extra space. Key idea?", ["Sort", "Hash set", "*Use indices as markers / cyclic placement", "Binary search"], "Values in [1, n] map to indices."),
+      Q("Deleting an element when order does not matter, in O(1)?", ["Shift every later element left by one", "*Swap with the last element and pop", "Mark it as null and skip it later", "Impossible"], "Order is not preserved, which is the trade."),
+      Q("Find the smallest missing positive in O(n) time and O(1) extra space. Key idea?", ["Sort first, then scan for the first gap", "Put all the numbers in a hash set", "*Use indices as markers / cyclic placement", "Binary search"], "Values in [1, n] map to indices."),
     ],
     sources: [
       S.book("Algorithms, 4th ed. §1.3 Bags, Queues and Stacks (resizing arrays)", "Sedgewick & Wayne", "https://algs4.cs.princeton.edu/13stacks/"),
@@ -222,7 +222,7 @@ Counting patterns, prefix sums with hash maps, memoised DP, LRU caches, and syst
     quiz: [
       Q("Linear probing at a high load factor mainly suffers from…", ["False positives", "*Primary clustering", "Tombstone overflow", "Hash randomisation"], "Runs of occupied slots grow and merge."),
       Q("In Java, two keys are equal but have different hashCodes. Lookup…", ["works", "*can fail", "throws", "is slower but correct"], "They map to different buckets."),
-      Q("Which structure supports 'smallest key ≥ x' in O(log n)?", ["HashMap", "*TreeMap / balanced BST", "Bloom filter", "Array list"], "Hash maps have no order."),
+      Q("Which structure supports 'smallest key ≥ x' in O(log n)?", ["HashMap with sorted buckets", "*TreeMap / balanced BST", "Bloom filter", "Array list"], "Hash maps have no order."),
     ],
     sources: [
       S.book("Algorithms, 4th ed. §3.4 Hash Tables", "Sedgewick & Wayne", "https://algs4.cs.princeton.edu/34hash/"),
@@ -343,7 +343,7 @@ Prefix sums with hash maps, sliding windows with count maps, bucket sort for fre
     pitfalls: ["Inserting before checking in Two Sum", "Forgetting to verify the Boyer–Moore candidate when majority is not guaranteed", "Sorting for anagram keys when a count tuple is O(k)", "Off-by-one in remainder pairing (r = 0, r = k/2)"],
     quiz: [
       Q("Majority element in O(n) time, O(1) space:", ["Sort and take middle", "Hash counts", "*Boyer–Moore voting", "Binary search"], "Sorting is O(n log n); hashing uses O(n) space."),
-      Q("Longest Consecutive Sequence (unsorted) in O(n):", ["Sort", "*Hash set, extend from sequence starts", "Union-find only", "Heap"], "Each value is touched a constant number of times."),
+      Q("Longest Consecutive Sequence (unsorted) in O(n):", ["Sort first, then count the runs in one pass", "*Hash set, extend from sequence starts", "Union-find only", "A min-heap that pops the numbers in order"], "Each value is touched a constant number of times."),
     ],
     sources: [
       S.paper("MJRTY: a fast majority vote algorithm (Boyer & Moore)", "University of Texas", "https://www.cs.utexas.edu/~moore/best-ideas/mjrty/"),
@@ -575,7 +575,7 @@ Prefix sums, counting patterns, sliding windows (the non-negative special case),
     quiz: [
       Q("a = [1, −1, 0], k = 0. Number of subarrays with sum 0?", ["1", "2", "*3", "4"], "[1,−1], [0], [1,−1,0]."),
       Q("Longest subarray with sum k: store…", ["the last index of each prefix", "*the first index of each prefix", "counts", "nothing"], "Earliest l maximises length."),
-      Q("Subarray Sum Equals K with negatives: best approach?", ["Sliding window", "*Prefix sums + hash map", "Two pointers", "Sorting"], "Signs do not matter for prefix differences."),
+      Q("Subarray Sum Equals K with negatives: best approach?", ["A sliding window that shrinks when it's too big", "*Prefix sums + hash map", "Two pointers after sorting", "Sorting"], "Signs do not matter for prefix differences."),
     ],
     sources: [S.article("Prefix sum", "Wikipedia", "https://en.wikipedia.org/wiki/Prefix_sum"), 
       S.article("Prefix sums (with hash map variants)", "USACO Guide", "https://usaco.guide/silver/prefix-sums"),

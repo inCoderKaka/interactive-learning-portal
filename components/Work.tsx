@@ -8,9 +8,10 @@ import { python } from "@codemirror/lang-python";
 import { javascript } from "@codemirror/lang-javascript";
 import { tokyoNight } from "@uiw/codemirror-theme-tokyo-night";
 import { EditorView } from "@codemirror/view";
-import { AlertTriangle, Check, CircleSlash, Gauge, Lightbulb, MessageCircleQuestion, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Check, CircleSlash, Gauge, Lightbulb, MessageCircleQuestion, Sparkles, TrendingUp, X } from "lucide-react";
 import type { Feedback, Settings } from "@/lib/types";
 import { RATINGS } from "@/lib/srs";
+import { verdictOf } from "@/lib/solve";
 import { Bar, Button, cn } from "./ui";
 
 const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, loading: () => <div className="h-[320px] animate-pulse-soft rounded-xl bg-code" /> });
@@ -29,9 +30,9 @@ export function CodeEditor({ value, onChange, lang, minHeight = "320px", readOnl
 }
 
 const VERDICT = {
-  correct: { label: "Correct", color: "var(--color-ok)", icon: Check },
-  partial: { label: "Partially correct", color: "var(--color-warn)", icon: AlertTriangle },
-  incorrect: { label: "Not correct yet", color: "var(--color-bad)", icon: X },
+  correct: { color: "var(--color-ok)", icon: Check },
+  partial: { color: "var(--color-warn)", icon: AlertTriangle },
+  incorrect: { color: "var(--color-bad)", icon: X },
 };
 function List({ title, items, icon: Icon, color }: { title: string; items: string[]; icon: typeof Check; color: string }) {
   if (!items?.length) return null;
@@ -44,19 +45,20 @@ function List({ title, items, icon: Icon, color }: { title: string; items: strin
 }
 
 export function FeedbackView({ f, predicted }: { f: Feedback; predicted?: number }) {
-  const v = VERDICT[f.verdict];
+  const v = VERDICT[f.verdict], says = verdictOf(f);
   const gap = predicted ? predicted * 20 - f.score : null;
   return (
     <div className="card animate-rise overflow-hidden" aria-live="polite">
       <div className="flex flex-wrap items-center gap-4 border-b border-line px-5 py-4" style={{ background: `color-mix(in srgb, ${v.color} 7%, transparent)` }}>
         <span className="grid h-11 w-11 place-items-center rounded-2xl" style={{ background: `color-mix(in srgb, ${v.color} 18%, transparent)`, color: v.color }}><v.icon size={20} /></span>
         <div className="min-w-0 flex-1">
-          <div className="display text-lg font-semibold" style={{ color: v.color }}>{v.label}</div>
+          <div className="display text-lg font-semibold" style={{ color: v.color }}>{says.label}</div>
           <p className="text-[13.5px] leading-relaxed text-text">{f.summary}</p>
         </div>
         <div className="text-right"><div className="display num text-3xl font-semibold">{f.score}</div><div className="text-[11px] text-faint">AI score / 100</div></div>
       </div>
       <div className="space-y-5 p-5">
+        {says.next && <div className="flex items-start gap-2.5 rounded-xl border border-accent/30 bg-accent/5 p-3.5 text-[14px] leading-relaxed"><TrendingUp size={17} className="mt-0.5 shrink-0 text-accent" /><span><b>Now try the faster way.</b> {says.next}</span></div>}
         {gap !== null && Math.abs(gap) >= 25 && (
           <div className="flex items-start gap-2.5 rounded-xl border border-hld/30 bg-hld/5 p-3 text-[13px] text-text">
             <Gauge size={16} className="mt-0.5 shrink-0 text-hld" />
@@ -67,14 +69,14 @@ export function FeedbackView({ f, predicted }: { f: Feedback; predicted?: number
           <div className="flex flex-wrap gap-2 text-[13px]">
             <span className="rounded-lg border border-line bg-bg px-2.5 py-1 font-mono">time {f.complexity.time}</span>
             <span className="rounded-lg border border-line bg-bg px-2.5 py-1 font-mono">space {f.complexity.space}</span>
-            <span className="rounded-lg border px-2.5 py-1" style={{ borderColor: f.complexity.optimal ? "rgb(91 228 155 / .4)" : "rgb(255 200 87 / .4)", color: f.complexity.optimal ? "var(--color-ok)" : "var(--color-warn)" }}>{f.complexity.optimal ? "optimal" : "can be improved"}</span>
+            <span className="rounded-lg border px-2.5 py-1" style={{ borderColor: f.complexity.optimal ? "rgb(91 228 155 / .4)" : "rgb(255 200 87 / .4)", color: f.complexity.optimal ? "var(--color-ok)" : "var(--color-warn)" }}>{f.complexity.optimal ? "best known" : "a faster or leaner way exists"}</span>
             {f.complexity.note && <span className="w-full text-mute">{f.complexity.note}</span>}
           </div>
         )}
         <List title="Bugs" items={f.bugs} icon={CircleSlash} color="var(--color-bad)" />
         <List title="Edge cases missed" items={f.edgeCases} icon={AlertTriangle} color="var(--color-warn)" />
         <List title="What worked" items={f.strengths} icon={Check} color="var(--color-ok)" />
-        <List title="Do this next time" items={f.improvements} icon={Lightbulb} color="var(--color-hld)" />
+        <List title={f.verdict === "correct" ? "To make it even better" : "Do this next time"} items={f.improvements} icon={Lightbulb} color="var(--color-hld)" />
         {f.rubric && (
           <div className="grid gap-3 sm:grid-cols-2">
             {Object.entries(f.rubric).map(([k, val]) => (
@@ -112,11 +114,11 @@ export function ConfidencePick({ value, onChange }: { value?: number; onChange: 
   );
 }
 
-export function RatingBar({ onRate, done, suggested }: { onRate: (r: 0 | 1 | 2 | 3) => void; done?: boolean; suggested?: number }) {
+export function RatingBar({ onRate, done, suggested, solved }: { onRate: (r: 0 | 1 | 2 | 3) => void; done?: boolean; suggested?: number; /** the review just finished it with this rating */ solved?: number }) {
   return (
     <div className="card p-5">
-      <div className="display text-[17px] font-semibold">{done ? "Rate it again" : "How did it really go?"}</div>
-      <p className="mt-1 text-[13px] text-mute">Be honest: this sets when the item returns for spaced review. A harsh rating costs nothing; a generous one costs you in the interview.</p>
+      <div className="display text-[17px] font-semibold">{solved !== undefined ? "Solved, and marked as done" : done ? "Rate it again" : "How did it really go?"}</div>
+      <p className="mt-1 text-[13px] text-mute">{solved !== undefined && <>Rated <b className="text-text">{RATINGS[solved].label}</b>{solved === suggested && " from the review. Change it if it went differently"}. </>}Be honest: this sets when the item returns for spaced review. A harsh rating costs nothing; a generous one costs you in the interview.</p>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {RATINGS.map((r) => (
           <button key={r.r} onClick={() => onRate(r.r)} className={cn("rounded-xl border p-3 text-left transition hover:-translate-y-0.5", suggested === r.r ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-line2")}>

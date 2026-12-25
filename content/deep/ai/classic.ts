@@ -142,9 +142,9 @@ For predictions you mostly need a decent fit; for valid confidence intervals and
     pitfalls: ["Inverting XᵀX explicitly", "Forgetting to standardise before gradient descent", "Interpreting coefficients of correlated features or reading them as causal", "Judging fit by training R²", "Ignoring residual plots"],
     quiz: [
       Q("The least-squares weights satisfy which equation?", ["Xw = y exactly", "*XᵀXw = Xᵀy", "wᵀX = y", "XXᵀw = y"], "Setting the gradient of squared error to zero gives the normal equations."),
-      Q("What is true of least-squares residuals?", ["They are all zero", "*They are orthogonal to every feature column", "They are always positive", "They sum to the number of features"], "That's the projection property, XᵀR = 0."),
-      Q("Your residual plot fans out as predictions grow. What does it suggest?", ["Perfect fit", "*Non-constant error variance; try modelling log y", "Too few features", "Data leakage"], "That's heteroscedasticity."),
-      Q("Two features are near-duplicates. What happens?", ["Training fails", "*Individual coefficients become unstable though predictions may be fine", "R² drops to zero", "The intercept becomes infinite"], "Multicollinearity makes XᵀX nearly singular."),
+      Q("What is true of least-squares residuals?", ["They are all exactly zero on training data", "*They are orthogonal to every feature column", "They are always positive", "They sum to the number of features"], "That's the projection property, XᵀR = 0."),
+      Q("Your residual plot fans out as predictions grow. What does it suggest?", ["A perfect fit; the spread shows how confident the model is", "*Non-constant error variance; try modelling log y", "Too few features; add more of them until the fan disappears", "Data leakage"], "That's heteroscedasticity."),
+      Q("Two features are near-duplicates. What happens?", ["Training fails, because the matrix can no longer be inverted by any method", "*Individual coefficients become unstable though predictions may be fine", "R² drops towards zero, as the two features cancel each other out", "The intercept becomes infinite"], "Multicollinearity makes XᵀX nearly singular."),
     ],
     sources: [
       S.book("An Introduction to Statistical Learning (chapter 3)", "James, Witten, Hastie, Tibshirani", "https://www.statlearning.com/"),
@@ -286,7 +286,7 @@ Because log-loss is a proper scoring rule, a well-specified logistic regression 
       Q("In logistic regression, what is a linear function of the features?", ["The probability", "*The log-odds", "The odds", "The loss"], "log(p/(1−p)) = wᵀx + b."),
       Q("A weight of ln(2) ≈ 0.69 means one unit of the feature does what?", ["Adds 0.69 to the probability", "*Doubles the odds", "Doubles the probability", "Halves the loss"], "Odds are multiplied by e^0.69 = 2."),
       Q("What is the gradient of the mean log-loss with respect to w?", ["Xᵀ(y − p)·p(1−p)", "*Xᵀ(p − y)/n", "(p − y)²", "Xw − y"], "The sigmoid derivative cancels with the log."),
-      Q("Why must logistic regression on perfectly separable data be regularised?", ["It won't converge to any loss", "*The weights grow without bound, giving overconfident probabilities", "The loss becomes non-convex", "The gradient becomes zero immediately"], "Larger weights keep pushing training probabilities toward 0 and 1."),
+      Q("Why must logistic regression on perfectly separable data be regularised?", ["The loss becomes non-convex, so training ends in a different place every time", "*The weights grow without bound, giving overconfident probabilities", "The loss becomes non-convex", "The gradient becomes exactly zero right after the first step"], "Larger weights keep pushing training probabilities toward 0 and 1."),
     ],
     sources: [
       S.course("CS229 Lecture Notes: Classification and logistic regression", "Andrew Ng, Stanford", "https://cs229.stanford.edu/main_notes.pdf"),
@@ -416,9 +416,9 @@ Bonuses:
     pitfalls: ["Growing single trees without depth or leaf-size limits", "Trusting impurity-based feature importance for high-cardinality features", "Expecting tree models to extrapolate beyond the training range", "One-hot encoding hundreds of categories for trees instead of native categorical handling", "Thinking more forest trees cause overfitting"],
     quiz: [
       Q("A node has 8 examples: 6 positive, 2 negative. Its Gini impurity?", ["0.25", "*0.375", "0.5", "0.75"], "1 − 0.75² − 0.25² = 1 − 0.5625 − 0.0625 = 0.375."),
-      Q("What does a random forest add on top of bagging?", ["Boosting", "Pruning", "*A random subset of features considered at each split", "Shallow trees"], "Feature subsampling decorrelates the trees."),
-      Q("What does out-of-bag error give you?", ["Training error", "*A validation estimate using examples each tree didn't see", "The test error exactly", "The bias"], "About 37% of examples are left out of each bootstrap sample."),
-      Q("Which is true of a regression tree?", ["It can predict values beyond the training range", "*Its predictions are leaf averages, so it cannot extrapolate", "It needs scaled features", "It uses Gini impurity"], "Each leaf predicts the mean of its training targets."),
+      Q("What does a random forest add on top of bagging?", ["Boosting, so that each tree corrects the one before it", "Pruning", "*A random subset of features considered at each split", "Shallow trees with only a few leaves each"], "Feature subsampling decorrelates the trees."),
+      Q("What does out-of-bag error give you?", ["The training error, averaged over all of the trees in the forest", "*A validation estimate using examples each tree didn't see", "The exact error that the forest will have on the test set", "The bias"], "About 37% of examples are left out of each bootstrap sample."),
+      Q("Which is true of a regression tree?", ["It can predict values beyond the training range", "*Its predictions are leaf averages", "It needs scaled features", "It uses Gini impurity"], "Its predictions are leaf averages, so it cannot extrapolate. Each leaf predicts the mean of its training targets."),
     ],
     sources: [
       S.paper("Random Forests", "Leo Breiman (2001)", "https://link.springer.com/article/10.1023/A:1010933404324"),
@@ -543,9 +543,9 @@ The standard recipe: fix a small learning rate, tune depth / leaves and subsampl
     pitfalls: ["Training a fixed large number of rounds without early stopping", "High learning rate with deep trees", "Using one-hot encoding for very high-cardinality categories instead of native handling", "Expecting good predictions outside the training range", "Tuning on a random split for time-ordered data"],
     quiz: [
       Q("In gradient boosting with log-loss, what does each new tree fit?", ["The labels", "The previous tree's predictions", "*The pseudo-residuals y − p", "Random noise"], "They are the negative gradients of log-loss w.r.t. the logit."),
-      Q("What does lowering the learning rate typically require?", ["Deeper trees", "*More trees (found by early stopping)", "Fewer features", "No validation set"], "Smaller steps need more of them."),
+      Q("What does lowering the learning rate typically require?", ["Deeper trees", "*More trees", "Fewer features", "No validation set"], "More trees (found by early stopping). Smaller steps need more of them."),
       Q("XGBoost's leaf weight −G/(H + λ) is an example of what?", ["A gradient-descent step", "*A regularised Newton step", "Bagging", "Pruning"], "Gradient sum over Hessian sum, with λ for L2."),
-      Q("Which is a LightGBM technique?", ["Symmetric trees", "Ordered target statistics", "*Leaf-wise growth with histogram binning", "Bootstrap sampling of trees"], "Symmetric trees and ordered statistics are CatBoost."),
+      Q("Which is a LightGBM technique?", ["Symmetric trees", "Ordered statistics of the target for each category", "*Leaf-wise growth with histogram binning", "Bootstrap samples of the rows for each new tree"], "Symmetric trees and ordered statistics are CatBoost."),
     ],
     sources: [
       S.paper("Greedy Function Approximation: A Gradient Boosting Machine", "Jerome Friedman (2001)", "https://projecteuclid.org/journals/annals-of-statistics/volume-29/issue-5/Greedy-function-approximation-A-gradient-boostingmachine/10.1214/aos/1013203451.full"),
@@ -672,10 +672,10 @@ Why it works despite the false assumption: classification only needs the right *
     ],
     pitfalls: ["kNN on unscaled or raw high-dimensional features", "Kernel SVMs on millions of examples", "Using naive Bayes probabilities as calibrated", "Forgetting Laplace smoothing", "Confusing kNN with k-means"],
     quiz: [
-      Q("Maximising the SVM margin is equivalent to?", ["Maximising ‖w‖", "*Minimising ‖w‖ subject to correct classification with margin 1", "Minimising the number of support vectors", "Maximising C"], "The margin is 1/‖w‖."),
-      Q("What makes the kernel trick possible?", ["Gradient descent", "*The SVM's dual form uses data only through dot products", "Hinge loss is convex", "Support vectors are few"], "Any dot product can be swapped for a kernel."),
-      Q("In kNN, k = 1 tends to give?", ["High bias", "*High variance (jagged boundaries, memorisation)", "Perfect generalisation", "Smooth boundaries"], "Each point decides its own neighbourhood."),
-      Q("Why use Laplace smoothing in naive Bayes?", ["To speed up training", "*To avoid zero probabilities for feature values unseen in a class", "To calibrate probabilities", "To remove stop words"], "One zero factor would zero the whole product."),
+      Q("Maximising the SVM margin is equivalent to?", ["Maximising ‖w‖ subject to a limit on the number of errors made", "*Minimising ‖w‖ subject to correct classification with margin 1", "Using as few support vectors as the data allows, whatever ‖w‖ is", "Maximising C"], "The margin is 1/‖w‖."),
+      Q("What makes the kernel trick possible?", ["Hinge loss is convex, so any kernel leads to the same solution", "*The SVM's dual form uses data only through dot products", "Hinge loss is convex", "There are few support vectors, so the kernel matrix stays small"], "Any dot product can be swapped for a kernel."),
+      Q("In kNN, k = 1 tends to give?", ["High bias", "*High variance", "Perfect generalisation", "Smooth boundaries"], "High variance (jagged boundaries, memorisation). Each point decides its own neighbourhood."),
+      Q("Why use Laplace smoothing in naive Bayes?", ["To speed up training when there are many features in the data", "*To avoid zero probabilities for feature values unseen in a class", "To make the probabilities match how often each class occurs", "To remove stop words"], "One zero factor would zero the whole product."),
     ],
     sources: [
       S.paper("Support-Vector Networks", "Cortes, Vapnik (1995)", "https://link.springer.com/article/10.1007/BF00994018"),
@@ -832,10 +832,10 @@ Both make 2-D maps that keep **local neighbourhoods**: points close in high dime
     ],
     pitfalls: ["Running k-means once with random initialisation", "Clustering unscaled features", "Forcing k-means onto non-spherical clusters", "Forgetting to centre before PCA", "Reading t-SNE cluster sizes and distances as meaningful"],
     quiz: [
-      Q("Which step of Lloyd's algorithm moves the centroids?", ["Assignment", "*Update: each centroid becomes the mean of its assigned points", "Initialisation", "Pruning"], "Assignment changes labels; update moves centroids."),
-      Q("The first principal component is?", ["The feature with the largest mean", "*The top eigenvector of the covariance matrix: the direction of maximum variance", "The first column of X", "The direction of minimum variance"], "Maximising uᵀSu gives the top eigenvector."),
+      Q("Which step of Lloyd's algorithm moves the centroids?", ["Assignment", "*Update", "Initialisation", "Pruning"], "Update: each centroid becomes the mean of its assigned points. Assignment changes labels; update moves centroids."),
+      Q("The first principal component is?", ["The feature with the largest variance in the original data, before any scaling is applied", "*The top eigenvector of the covariance matrix: the direction of maximum variance", "The first column of X", "The direction in which the data varies the least, so it is the most stable"], "Maximising uᵀSu gives the top eigenvector."),
       Q("Which clustering method labels points in sparse regions as noise?", ["k-means", "GMM", "*DBSCAN", "PCA"], "Density-based clustering leaves low-density points unassigned."),
-      Q("How does k-means++ choose initial centroids?", ["Uniformly at random", "The first k points", "*Each new one with probability proportional to its squared distance from the nearest chosen centroid", "The k points with the largest norms"], "Spreading initial centroids out avoids poor local optima."),
+      Q("How does k-means++ choose initial centroids?", ["Uniformly at random", "The k points that are closest to the mean of the whole dataset, one after the other", "*Each new one with probability proportional to its squared distance from the nearest chosen centroid", "The k points with the largest norms, since they lie at the outer edge of the data"], "Spreading initial centroids out avoids poor local optima."),
     ],
     sources: [
       S.paper("k-means++: The Advantages of Careful Seeding", "Arthur, Vassilvitskii (SODA 2007)", "https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf"),
