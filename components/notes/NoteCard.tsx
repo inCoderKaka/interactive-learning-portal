@@ -55,7 +55,7 @@ export function VerifyBadge({ v }: { v: PortalNote["verify"] }) {
 
 export function WebAdditions({ web }: { web: NonNullable<PortalNote["web"]> }) {
   return (
-    <div className="rounded-xl border border-hld/25 bg-hld/[0.05] p-3">
+    <div className="plate is-on p-3 [--tone:var(--color-hld)]">
       <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-hld"><Sparkles size={11} />From the web</div>
       {web.md && <Md className="note-md text-[13px] leading-relaxed">{web.md}</Md>}
       {!!web.corrections?.length && (
@@ -64,7 +64,7 @@ export function WebAdditions({ web }: { web: NonNullable<PortalNote["web"]> }) {
         </ul>
       )}
       <div className="mt-2 flex flex-wrap gap-1.5">
-        {web.sources.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="inline-flex max-w-[220px] items-center gap-1 truncate rounded-full border border-line bg-bg/60 px-2 py-0.5 text-[11px] text-mute hover:text-text"><ArrowUpRight size={10} className="shrink-0" /><span className="truncate">{s.title}</span></a>)}
+        {web.sources.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="chip inline-flex max-w-[220px] items-center gap-1 truncate px-2 py-0.5 text-[11px] text-mute hover:text-text"><ArrowUpRight size={10} className="shrink-0" /><span className="truncate">{s.title}</span></a>)}
       </div>
     </div>
   );
@@ -81,18 +81,18 @@ function Editor({ n, onDone }: { n: PortalNote; onDone: () => void }) {
   };
   return (
     <div className="space-y-2">
-      {n.kind === "imported" && <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" aria-label="Note title" className="h-9 w-full rounded-lg border border-line bg-bg px-3 text-[14px] font-medium outline-none focus:border-accent/60" />}
+      {n.kind === "imported" && <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" aria-label="Note title" className="field h-9 w-full px-3 text-[14px] font-medium" />}
       {n.blocks.filter((b) => b.t === "text").map((b) => (
         <textarea key={b.id} value={texts[b.id]} onChange={(e) => setTexts((t) => ({ ...t, [b.id]: e.target.value }))} rows={Math.min(14, Math.max(3, (texts[b.id] ?? "").split("\n").length + 1))} aria-label="Note text"
-          className="block w-full resize-y rounded-lg border border-line bg-bg px-3 py-2 font-mono text-[12.5px] leading-relaxed outline-none focus:border-accent/60" />
+          className="field block w-full resize-y px-3 py-2 font-mono text-[12.5px] leading-relaxed" />
       ))}
       {n.kind === "imported" && (
-        <select value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Topic page" className="h-9 w-full rounded-lg border border-line bg-bg px-2 text-[13px] outline-none">
+        <select value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Topic page" className="field h-9 w-full px-2 text-[13px]">
           <option value="">General / unclassified</option>
           {AREAS.map((a) => <optgroup key={a.id} label={a.name}>{TOPICS.filter((t) => t.area === a.id).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}</optgroup>)}
         </select>
       )}
-      <div className="flex justify-end gap-2"><button onClick={onDone} className="h-8 rounded-lg px-3 text-[12.5px] text-mute hover:text-text">Cancel</button><button onClick={save} className="h-8 rounded-lg bg-fill px-3 text-[12.5px] font-semibold text-onfill">Save</button></div>
+      <div className="flex justify-end gap-2"><button onClick={onDone} className="h-8 rounded-lg px-3 text-[12.5px] text-mute hover:text-text">Cancel</button><button onClick={save} className="btn-main h-8 px-3 text-[12.5px] font-semibold">Save</button></div>
     </div>
   );
 }
@@ -107,7 +107,7 @@ export function NoteCard({ n, showWhere = true, collapsible = false, defaultOpen
   const w = where(n);
   const go = () => { setFocus(n.id); router.push(w.href); };
   return (
-    <motion.article layout="position" data-note={n.id} className={cn("group relative overflow-hidden rounded-2xl border bg-panel/70 transition", n.deleted ? "border-dashed border-line opacity-70" : "border-line hover:border-[#323850]")}>
+    <motion.article layout="position" data-note={n.id} className={cn("plate group relative overflow-hidden", n.deleted ? "border-dashed border-line opacity-70" : "")}>
       <span className="absolute inset-y-0 left-0 w-[3px]" style={{ background: color }} />
       <div className="py-3.5 pl-5 pr-4">
         <div className="flex items-start gap-3">
@@ -136,7 +136,7 @@ export function NoteCard({ n, showWhere = true, collapsible = false, defaultOpen
                 {editing ? <Editor n={n} onDone={() => setEditing(false)} /> : n.kind === "selection" && !n.blocks.some((b) => b.t !== "text" || b.md.trim()) ? <button onClick={() => setEditing(true)} className="text-[12.5px] text-faint hover:text-text">+ Add a note</button> : <NoteBody blocks={n.blocks} color={color} />}
                 {!editing && n.web && <WebAdditions web={n.web} />}
                 {!editing && n.verify?.state === "fixed" && n.verify.original && (
-                  <details className="text-[12px] text-faint"><summary className="cursor-pointer hover:text-mute">What the check changed</summary><div className="mt-1.5 rounded-lg border border-line bg-bg/60 p-2.5 font-mono text-[11.5px] leading-relaxed text-mute whitespace-pre-wrap">{n.verify.original}</div>
+                  <details className="text-[12px] text-faint"><summary className="cursor-pointer hover:text-mute">What the check changed</summary><div className="well mt-1.5 p-2.5 font-mono text-[11.5px] leading-relaxed text-mute whitespace-pre-wrap">{n.verify.original}</div>
                     <button className="mt-1.5 inline-flex items-center gap-1 text-mute hover:text-text" onClick={() => { const first = n.blocks.find((b) => b.t === "text"); if (first) patch(n.id, { blocks: n.blocks.map((b) => (b.id === first.id ? { ...b, md: n.verify!.original! } as NoteBlock : b)), verify: { ...n.verify!, state: "flagged", issues: ["Restored to the imported wording"] } }); }}><Undo2 size={11} />Restore the original wording</button>
                   </details>
                 )}

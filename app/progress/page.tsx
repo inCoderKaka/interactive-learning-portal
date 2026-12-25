@@ -85,7 +85,7 @@ export default function ProgressPage() {
 
   return (
     <div className="space-y-6">
-      <PageHead tall={44} eyebrow="Evidence, not feelings" title="Progress" sub="Everything here is measured from what you actually did: time on task, review outcomes, and AI scores against your own predictions." right={<Link href="/profile" className="rounded-lg border border-line px-3 py-1.5 text-[13px] text-mute hover:border-accent/50 hover:text-text">Your profile: strengths, gaps, career →</Link>} />
+      <PageHead tall={44} eyebrow="Evidence, not feelings" title="Progress" sub="Everything here is measured from what you actually did: time on task, review outcomes, and AI scores against your own predictions." right={<Link href="/profile" className="chip px-3 py-1.5 text-[13px] text-mute hover:text-text">Your profile: strengths, gaps, career →</Link>} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="card flex items-center gap-4 p-5">
@@ -144,7 +144,7 @@ export default function ProgressPage() {
             ))}
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[12px]">
-            {[["Easy", easy, "var(--color-ok)"], ["Medium", med, "var(--color-warn)"], ["Hard", hard, "var(--color-bad)"]].map(([l, v, c]) => { const x = v as { n: number; d: number }; return <div key={l as string} className="rounded-xl border border-line bg-panel2 py-2"><div className="num text-base font-semibold" style={{ color: c as string }}>{x.d}/{x.n}</div><div className="text-faint">{l as string}</div></div>; })}
+            {[["Easy", easy, "var(--color-ok)"], ["Medium", med, "var(--color-warn)"], ["Hard", hard, "var(--color-bad)"]].map(([l, v, c]) => { const x = v as { n: number; d: number }; return <div key={l as string} className="plate py-2"><div className="num text-base font-semibold" style={{ color: c as string }}>{x.d}/{x.n}</div><div className="text-faint">{l as string}</div></div>; })}
           </div>
           {avoidHard && <p className="mt-3 text-[13px] text-warn">You are finishing easy problems far faster than hard ones. Google rounds sit at medium to hard: schedule one hard problem next.</p>}
         </section>
@@ -200,7 +200,7 @@ export default function ProgressPage() {
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
           {bs.map((b, i) => (
             <motion.div key={b.id} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.03 }} title={b.desc}
-              className={cn("rounded-2xl border p-3 text-center", b.got ? "border-accent/40 bg-accent/5" : "border-line opacity-55")}>
+              className={cn("plate p-3 text-center", b.got ? "is-on" : "opacity-55")}>
               <div className={cn("mx-auto grid h-10 w-10 place-items-center rounded-full", b.got ? "bg-fill text-onfill" : "bg-panel2 text-faint")}>{b.got ? <Sparkles size={17} /> : <Lock size={15} />}</div>
               <div className="mt-2 text-[12.5px] font-semibold leading-tight">{b.name}</div>
               <div className="mt-0.5 text-[10.5px] leading-snug text-faint">{b.desc}</div>

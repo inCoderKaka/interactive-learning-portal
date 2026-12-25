@@ -99,7 +99,7 @@ export default function Arcade() {
             <div className="eyebrow flex items-center gap-1.5 text-accent"><CalendarCheck size={13} />Daily round · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</div>
             <h2 className="display mt-2 text-2xl font-semibold sm:text-3xl">{doneToday ? `Today: ${doneToday.score}/${doneToday.total}` : "Seven questions. One shot a day."}</h2>
             <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-mute">{doneToday ? `Done for today${streak > 1 ? `, and that's ${streak} days in a row` : ""}. A new mix unlocks at midnight. Keep the streak alive tomorrow.` : `A fresh mix from ${allOn ? "every area" : label}${sc.covered ? ", only from pages you've covered" : ""}. It stays the same all day. Finish it to grow your daily streak.`}</p>
-            <div className="mt-4 flex gap-1.5">{Array.from({ length: 7 }, (_, k) => { const d = new Date(Date.now() - (6 - k) * 86400000); const iso = todayISO(d); const r = play.daily[iso]; return <div key={k} title={iso} className={cn("grid h-9 w-9 place-items-center rounded-xl border text-[11px] font-semibold", r ? "border-accent/50 bg-accent/15 text-accent" : iso === today ? "border-dashed border-accent/50 text-mute" : "border-line text-faint")}>{r ? <Flame size={14} /> : d.toLocaleDateString(undefined, { weekday: "narrow" })}</div>; })}</div>
+            <div className="mt-4 flex gap-1.5">{Array.from({ length: 7 }, (_, k) => { const d = new Date(Date.now() - (6 - k) * 86400000); const iso = todayISO(d); const r = play.daily[iso]; return <div key={k} title={iso} className={cn("plate grid h-9 w-9 place-items-center text-[11px] font-semibold", r ? "is-on text-accent" : iso === today ? "border-dashed border-accent/50 text-mute" : "text-faint")}>{r ? <Flame size={14} /> : d.toLocaleDateString(undefined, { weekday: "narrow" })}</div>; })}</div>
           </div>
           {!doneToday && daily.length > 0 && <Button variant="primary" className="h-12 px-6 text-[15px]" onClick={() => start({ mode: "daily", entries: daily, color: "var(--color-accent)", title: "Daily round", onDone: postDailyIfJoined })}><Play size={17} fill="currentColor" />Play today&apos;s round</Button>}
         </div>
@@ -116,7 +116,7 @@ export default function Arcade() {
             </li>
           ))}
         </ul>
-        <div className={cn("mt-4 flex items-center gap-2 rounded-xl border px-3 py-2 text-[12px]", q.badge ? "border-warn/40 bg-warn/10 text-warn" : "border-line text-faint")}><Award size={15} />{q.badge ? "This week's badge is yours." : `Finish all three for the week's badge and +${BONUS_XP} XP.`}</div>
+        <div className={cn("plate mt-4 flex items-center gap-2 px-3 py-2 text-[12px]", q.badge ? "is-warn text-warn" : "text-faint")}><Award size={15} />{q.badge ? "This week's badge is yours." : `Finish all three for the week's badge and +${BONUS_XP} XP.`}</div>
       </section>
       </div>
 
@@ -139,21 +139,21 @@ export default function Arcade() {
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <h2 className="display text-xl font-semibold">Arcade modes</h2>
           <div className="flex flex-wrap items-center gap-1.5">
-            <button aria-pressed={allOn} onClick={() => setPlay({ areas: AREAS.map((a) => a.id) })} className={cn("rounded-full border px-3 py-1 text-[12.5px] font-medium transition", allOn ? "border-accent bg-fill text-onfill" : "border-line text-mute hover:text-text")}>Everything</button>
+            <button aria-pressed={allOn} onClick={() => setPlay({ areas: AREAS.map((a) => a.id) })} className={cn("chip px-3 py-1 text-[12.5px] font-medium", allOn ? "is-on bg-fill text-onfill" : "text-mute hover:text-text")}>Everything</button>
             {AREAS.map((a) => {
               const on = sel.has(a.id);
-              return <button key={a.id} aria-pressed={on} onClick={() => toggleArea(a.id)} title={on && sel.size === 1 ? "At least one area stays selected" : undefined} className={cn("rounded-full border px-3 py-1 text-[12.5px] font-medium transition", on ? "text-ink" : "border-line text-mute hover:text-text")} style={on ? { background: a.color, borderColor: a.color } : undefined}>{a.short}</button>;
+              return <button key={a.id} aria-pressed={on} onClick={() => toggleArea(a.id)} title={on && sel.size === 1 ? "At least one area stays selected" : undefined} className={cn("chip px-3 py-1 text-[12.5px] font-medium", on ? "text-ink" : "text-mute hover:text-text")} style={on ? { background: a.color, borderColor: a.color } : undefined}>{a.short}</button>;
             })}
           </div>
         </div>
         <div className="mb-4 flex flex-wrap items-center gap-3 text-[13px]">
-          <span className="text-faint">Ask me about</span>
-          <div className="inline-flex rounded-xl border border-line p-1" role="radiogroup" aria-label="Which pages questions come from">
+          <span className="aside text-mute">Ask me about</span>
+          <div className="seg inline-flex p-1" role="radiogroup" aria-label="Which pages questions come from">
             {([["covered", "What I've covered"], ["all", "Everything"]] as const).map(([id, t]) => (
-              <button key={id} role="radio" aria-checked={scopeMode === id} onClick={() => setPlay({ scope: id })} className={cn("rounded-lg px-3 py-1 font-medium transition", scopeMode === id ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{t}</button>
+              <button key={id} role="radio" aria-checked={scopeMode === id} onClick={() => setPlay({ scope: id })} className="px-3 py-1 font-medium">{t}</button>
             ))}
           </div>
-          <span className="text-[12px] text-faint">{fallback ? "You haven't covered anything in these areas yet, so questions come from everything for now." : scopeMode === "covered" ? "Pages you've finished or started." : "Every page, covered or not."}</span>
+          <span className="aside text-[12px] text-mute">{fallback ? "You haven't covered anything in these areas yet, so questions come from everything for now." : scopeMode === "covered" ? "Pages you've finished or started." : "Every page, covered or not."}</span>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <ModeCard icon={Timer} color={color} title="Lightning" sub={`60 seconds. As many as you can. Combos earn bonus XP.${play.ghost?.lightning?.length ? " Your ghost races you." : ""}`} best={play.best.lightning} ghost={!!play.ghost?.lightning?.length} onPlay={() => start({ mode: "lightning", entries: mixed(), color, title: `Lightning · ${label}` })} />
@@ -164,7 +164,7 @@ export default function Arcade() {
       {/* with friends: daily leaderboard and challenges */}
       <section>
         <h2 className="display mb-1 text-xl font-semibold">With friends</h2>
-        <p className="mb-4 text-[13px] text-mute">Put today&apos;s daily round on a board, or send a friend the exact round you just played.</p>
+        <p className="aside mb-4 text-[13px] text-mute">Put today&apos;s daily round on a board, or send a friend the exact round you just played.</p>
         <div className="grid gap-4 md:grid-cols-2">
           <Leaderboard />
           <div>
@@ -177,7 +177,7 @@ export default function Arcade() {
       {/* themed games (session 11) */}
       <section>
         <h2 className="display mb-1 text-xl font-semibold">Games</h2>
-        <p className="mb-4 text-[13px] text-mute">Short themed rounds for the quick, easy-to-forget topics. They follow the filters above.</p>
+        <p className="aside mb-4 text-[13px] text-mute">Short themed rounds for the quick, easy-to-forget topics. They follow the filters above.</p>
         {games.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {games.map(({ g, entries }) => {
             const key = `game:${g.id}`;
@@ -195,13 +195,13 @@ export default function Arcade() {
           <h2 className="display text-xl font-semibold">Mastery map</h2>
           <div className="flex items-center gap-3 text-[12px] text-faint">{[3, 2, 1].map((l) => <span key={l} className="inline-flex items-center gap-1"><Medal level={l as 1 | 2 | 3} size={13} />{LEVELS[l].name}</span>)}<span className="inline-flex items-center gap-1"><Crown size={13} className="text-warn" />{crowns} boss{crowns === 1 ? "" : "es"} beaten</span></div>
         </div>
-        <p className="mb-4 text-[13px] text-mute">Open a topic for every question and game it has. Medals come from good scores on several different days, and fade if a topic sits unplayed for weeks.</p>
+        <p className="aside mb-4 text-[13px] text-mute">Open a topic for every question and game it has. Medals come from good scores on several different days, and fade if a topic sits unplayed for weeks.</p>
         <div className="space-y-6">
           {AREAS.filter((a) => sel.has(a.id)).map((a) => {
             const all = topicsOf(a.id), shown = all.filter((t) => inScope(t.id, sc)), later = all.length - shown.length;
             return (
             <div key={a.id}>
-              <div className="mb-2 flex items-baseline gap-2"><span className="text-[12px] font-semibold " style={{ color: a.color }}>{a.name}</span>{later > 0 && <span className="text-[11.5px] text-faint">{shown.length ? `${later} more appear as you cover them` : `Cover a page in ${a.short} to unlock its ${all.length} topics`}</span>}</div>
+              <div className="aside mb-2 flex items-baseline gap-2"><span className="text-[12px] font-semibold" style={{ color: a.color }}>{a.name}</span>{later > 0 && <span className="text-[11.5px] text-faint">{shown.length ? `${later} more appear as you cover them` : `Cover a page in ${a.short} to unlock its ${all.length} topics`}</span>}</div>
               <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                 {shown.map((t) => {
                   const m = masteryOf(play, t.id, today);
@@ -225,7 +225,7 @@ export default function Arcade() {
 }
 
 function Stat({ icon: Icon, label, v, hot }: { icon: typeof Flame; label: string; v: string; hot?: boolean }) {
-  return <div className={cn("rounded-xl border px-3 py-2 text-center", hot ? "border-lld/40 bg-lld/10 text-lld" : "border-line bg-panel")}><div className="num flex items-center justify-center gap-1 text-lg font-semibold"><Icon size={15} />{v}</div><div className="text-[10.5px] text-faint">{label}</div></div>;
+  return <div className={cn("plate px-3 py-2 text-center", hot ? "is-on text-lld [--tone:var(--color-lld)]" : "")}><div className="num flex items-center justify-center gap-1 text-lg font-semibold"><Icon size={15} />{v}</div><div className="text-[10.5px] text-faint">{label}</div></div>;
 }
 
 function ModeCard({ icon: Icon, color, title, sub, best, bestLabel = "", locked, ghost, onPlay }: { icon: typeof Timer; color: string; title: string; sub: string; best?: number; bestLabel?: string; locked?: string; ghost?: boolean; onPlay: () => void }) {

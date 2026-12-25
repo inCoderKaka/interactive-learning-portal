@@ -9,7 +9,8 @@ import { Check, Link2, Loader2, Plus, X } from "lucide-react";
 import { addJob, useApplications } from "@/lib/career/apply/store";
 import { findDuplicate, type Posting } from "@/lib/career/apply/posting";
 import { bestResume, freezeSent, readJobLink } from "@/lib/career/apply/kit";
-import { logApplied, toast } from "@/lib/career/apply/actions";
+import { logApplied } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 import { emptyKw } from "@/lib/career/keywords/job";
 import { Button, cn } from "@/components/ui";
 import { inputClass } from "../FactForm";
@@ -60,7 +61,7 @@ function Confirm({ got, onDone, onCancel }: { got: Read; onDone: (id: string, op
     onDone(base.id);
   };
   return (
-    <div className="grid gap-3 rounded-xl border border-accent/30 bg-accent/[0.04] p-3.5">
+    <div className="plate is-on grid gap-3 p-3.5">
       {got.error && <p className="text-[12.5px] text-warn">Couldn&apos;t read the page ({got.error}). Type the company and role.</p>}
       {!got.error && little && <p className="text-[12.5px] text-warn">This page shows little without JavaScript. Check the company and role{jd ? "" : ", and paste the description if you want its keywords"}.</p>}
       <div className="grid gap-2 sm:grid-cols-3">
@@ -71,7 +72,7 @@ function Confirm({ got, onDone, onCancel }: { got: Read; onDone: (id: string, op
       {little && <textarea rows={3} className={inputClass} placeholder="Job description (optional): its keywords pick the best resume" value={jd} onChange={(e) => setJd(e.target.value)} />}
       <p className="text-[12.5px] text-mute">{best ? <>Resume: <b className="text-text">{best.title}</b>{best.pct ? ` · ${best.pct}% keyword match` : ""}{best.missing.length ? <span className="text-faint"> · missing {best.missing.slice(0, 3).join(", ")}</span> : null}</> : "No resume yet: add one in Resumes to record what you send."}{jd ? "" : got.jd ? " · description read from the page" : ""}</p>
       {dup && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warn/30 bg-warn/5 px-3 py-2 text-[12.5px]">
+        <div className="notice is-warn flex flex-wrap items-center gap-2 px-3 py-2 text-[12.5px]">
           <span>Already in your list: <b>{dup.company || dup.role}</b>{dup.role && dup.company ? ` · ${dup.role}` : ""}{dup.appliedOn ? ` (applied ${dup.appliedOn})` : ""}.</span>
           <Button size="sm" onClick={() => onDone(dup.id, true)}>Open it</Button>
         </div>

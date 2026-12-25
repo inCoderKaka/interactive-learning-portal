@@ -73,21 +73,21 @@ export function VideoLibrary({ pages, problems, color }: { pages: string[]; prob
 
               <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
                 {(["all", "concept", "question"] as const).map((k) => (
-                  <button key={k} onClick={() => { setKind(k); setShown(PAGE); }} aria-pressed={kind === k} className={cn("rounded-lg border px-2.5 py-1 transition", kind === k ? "border-accent/60 bg-accent/10 text-accent" : "border-line text-mute hover:text-text")}>
+                  <button key={k} onClick={() => { setKind(k); setShown(PAGE); }} aria-pressed={kind === k} className={cn("chip px-2.5 py-1", kind === k ? "is-on text-accent" : "text-mute hover:text-text")}>
                     {k === "all" ? `All ${lib.total}` : k === "concept" ? `Concepts ${lib.concept.length}` : `Questions ${nq}`}
                   </button>
                 ))}
                 <span className="mx-1 h-4 w-px bg-line" />
                 {(["any", "en", "hi"] as const).map((k) => (
-                  <button key={k} onClick={() => setHindi(k)} aria-pressed={hindi === k} className={cn("rounded-lg border px-2.5 py-1 transition", hindi === k ? "border-accent/60 bg-accent/10 text-accent" : "border-line text-mute hover:text-text")}>{k === "any" ? "Any language" : k === "en" ? "English" : "Hindi"}</button>
+                  <button key={k} onClick={() => setHindi(k)} aria-pressed={hindi === k} className={cn("chip px-2.5 py-1", hindi === k ? "is-on text-accent" : "text-mute hover:text-text")}>{k === "any" ? "Any language" : k === "en" ? "English" : "Hindi"}</button>
                 ))}
-                <label className="ml-auto flex h-8 items-center gap-1.5 rounded-lg border border-line px-2 text-mute focus-within:border-accent/50">
+                <label className="field ml-auto flex h-8 items-center gap-1.5 px-2 text-mute">
                   <Search size={13} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter videos" aria-label="Filter videos" className="w-32 bg-transparent text-[12.5px] text-text outline-none placeholder:text-faint" />
                 </label>
               </div>
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="Channels">
                 {[...lib.count].sort((a, b) => b[1] - a[1]).map(([i, n]) => (
-                  <button key={i} onClick={() => toggleChan(i)} aria-pressed={chans.has(i)} className={cn("rounded-full border px-2.5 py-0.5 text-[11.5px] transition", chans.has(i) ? "border-accent/60 bg-accent/10 text-accent" : "border-line text-mute hover:text-text")}>
+                  <button key={i} onClick={() => toggleChan(i)} aria-pressed={chans.has(i)} className={cn("chip px-2.5 py-0.5 text-[11.5px]", chans.has(i) ? "is-on text-accent" : "text-mute hover:text-text")}>
                     {ch[i][0]} <span className="num text-faint">{n}</span>
                   </button>
                 ))}
@@ -107,7 +107,7 @@ export function VideoLibrary({ pages, problems, color }: { pages: string[]; prob
               {groups.length > 0 && (
                 <div>
                   <div className="mb-2 text-[11px] font-semibold text-faint">Question walkthroughs, by problem</div>
-                  <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
+                  <ul className="plate divide-y divide-line overflow-hidden">
                     {groups.slice(0, Math.max(shown, 12)).map(({ p, vids }) => (
                       <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3.5 py-2.5">
                         <Link href={`/problem/${p.id}`} className="min-w-0 flex-1 truncate text-[13.5px] font-medium hover:text-accent">
@@ -116,7 +116,7 @@ export function VideoLibrary({ pages, problems, color }: { pages: string[]; prob
                         <span className="text-[11px]" style={{ color: DIFF[p.diff].color }}>{DIFF[p.diff].label}</span>
                         <span className="flex flex-wrap gap-1">
                           {vids.map((v) => (
-                            <button key={v[0]} onClick={() => play(v)} title={v[1]} className={cn("flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11.5px] transition", playing?.[0] === v[0] ? "border-accent/60 bg-accent/10 text-accent" : "border-line text-mute hover:border-accent/40 hover:text-text")}>
+                            <button key={v[0]} onClick={() => play(v)} title={v[1]} className={cn("chip flex items-center gap-1 px-2 py-0.5 text-[11.5px]", playing?.[0] === v[0] ? "is-on text-accent" : "text-mute hover:text-text")}>
                               <Play size={10} fill="currentColor" />{ch[v[2]][0]}
                             </button>
                           ))}
@@ -138,7 +138,7 @@ export function VideoLibrary({ pages, problems, color }: { pages: string[]; prob
 
 function Thumb({ v, ch, active, onPlay }: { v: Vid; ch: Chan[]; active: boolean; onPlay: (v: Vid) => void }) {
   return (
-    <div className={cn("group relative overflow-hidden rounded-xl border transition", active ? "border-accent/70" : "border-line hover:border-line2")}>
+    <div className={cn("plate group relative overflow-hidden", active ? "is-on" : "")}>
       <button onClick={() => onPlay(v)} aria-label={`Play: ${v[1]}`} className="block w-full text-left">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg`} alt="" loading="lazy" className="aspect-video w-full object-cover opacity-80 transition duration-300 group-hover:scale-[1.03] group-hover:opacity-100" />
@@ -173,7 +173,7 @@ export function ProblemVideos({ lc }: { lc: number }) {
       {vids.length > 1 && (
         <div className="flex flex-wrap gap-1.5">
           {vids.map((v, i) => (
-            <button key={v[0]} onClick={() => { setCur(i); setPicked(true); }} aria-pressed={i === cur} title={v[1]} className={cn("rounded-lg border px-2.5 py-1 text-[12px] transition", i === cur ? "border-accent/60 bg-accent/10 text-accent" : "border-line text-mute hover:text-text")}>
+            <button key={v[0]} onClick={() => { setCur(i); setPicked(true); }} aria-pressed={i === cur} title={v[1]} className={cn("chip px-2.5 py-1 text-[12px]", i === cur ? "is-on text-accent" : "text-mute hover:text-text")}>
               {ch[v[2]][0]}{ch[v[2]][2] ? " · Hindi" : ""}
             </button>
           ))}

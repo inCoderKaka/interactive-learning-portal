@@ -10,16 +10,16 @@ import { useChoices } from "@/lib/looks";
 import { cn } from "@/components/ui";
 import type { Idea } from "@/lib/portfolio/ideas";
 import { MissingSections, sortIdeas, Tips, TipsSummary, TipsToggle, type IdeaApi } from "./Ideas";
-import { toast } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 
 type Set = (c: PortfolioContent) => void;
 /** opens a project's previews in the studio */
 const Previews = createContext<((id: string) => void) | undefined>(undefined);
 function PreviewsRow({ it }: { it: PItem }) {
   const open = useContext(Previews), any = useChoices("project-preview").length > 0, l = (it.shows ?? []).filter((s) => !s.hidden); if (!open || (!any && !it.shows?.length)) return null;
-  return <div className="flex items-center gap-2 rounded-lg border border-line bg-panel2 px-2.5 py-2"><span className="min-w-0 flex-1 text-[12.5px]"><span className="block font-semibold text-text">Previews</span><span className="block text-mute">{l.length ? l.map(nameOf).join(", ") : "Screens, results, system design and more, for visitors to open."}</span></span><button type="button" onClick={() => open(it.id)} className="shrink-0 rounded-lg border border-line bg-panel px-2.5 py-1 text-[12.5px] font-medium hover:border-accent/60">{it.shows?.length ? "Change" : "Add"}</button></div>;
+  return <div className="plate flex items-center gap-2 px-2.5 py-2"><span className="min-w-0 flex-1 text-[12.5px]"><span className="block font-semibold text-text">Previews</span><span className="block text-mute">{l.length ? l.map(nameOf).join(", ") : "Screens, results, system design and more, for visitors to open."}</span></span><button type="button" onClick={() => open(it.id)} className="chip shrink-0 px-2.5 py-1 text-[12.5px] font-medium">{it.shows?.length ? "Change" : "Add"}</button></div>;
 }
-const inp = "w-full rounded-lg border border-line bg-bg px-2.5 py-1.5 text-[13px] text-text outline-none placeholder:text-faint focus:border-accent/60";
+const inp = "field w-full px-2.5 py-1.5 text-[13px]";
 const lbl = "grid gap-1 text-[11.5px] text-mute";
 const iconBtn = "rounded p-1 text-faint hover:bg-text/5 hover:text-text disabled:opacity-30";
 
@@ -47,11 +47,11 @@ function ItemForm({ it, c, set, groups }: { it: PItem; c: PortfolioContent; set:
       <Field label="Skill" value={it.title} onChange={(v) => up({ title: v })} />
       {/* the level sits below the name, so a long name ("Data Structures and Algorithms") takes 2 lines, not 4 */}
       <div className={lbl}>Level
-        <div role="radiogroup" aria-label="Skill level" className="grid grid-cols-5 rounded-lg border border-line bg-bg p-0.5 text-[11.5px]">
+        <div role="radiogroup" aria-label="Skill level" className="well grid grid-cols-5 p-0.5 text-[11.5px]">
           {[undefined, ...LEVELS].map((l) => <button key={l ?? "none"} role="radio" aria-checked={it.level === l} onClick={() => up({ level: l })} className={cn("rounded-md px-1 py-1 capitalize", it.level === l ? "bg-panel2 text-text" : "text-faint hover:text-text")}>{l ? l.slice(0, 5) + (l.length > 5 ? "." : "") : "none"}</button>)}
         </div>
       </div>
-      <label className="flex items-center gap-2 text-[12px] text-mute"><input type="checkbox" checked={!it.noVerify} onChange={(e) => up({ noVerify: e.target.checked ? undefined : true })} className="accent-[var(--color-accent)]" />Practice-verified mark{it.verified ? <span className="text-ok">: {it.verified}</span> : <span className="text-faint"> (shows when your practice proves it)</span>}</label>
+      <label className="flex items-center gap-2 text-[12px] text-mute"><input type="checkbox" checked={!it.noVerify} onChange={(e) => up({ noVerify: e.target.checked ? undefined : true })} />Practice-verified mark{it.verified ? <span className="text-ok">: {it.verified}</span> : <span className="text-faint"> (shows when your practice proves it)</span>}</label>
       {groups.length > 1 && <label className={lbl}>Group<select className={inp} value={groups.find((g) => g.items.some((x) => x.id === it.id))?.id} onChange={(e) => set(moveItemTo(c, it.id, e.target.value))}>{groups.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}</select></label>}
     </div>
   );
@@ -82,7 +82,7 @@ function ItemRow({ it, c, set, first, last, groups, focus }: { it: PItem; c: Por
   const [open, setOpen] = useState(!!focus);
   const name = it.title || it.description?.slice(0, 50) || "(empty)";
   return (
-    <li className={cn("rounded-lg border border-line bg-panel", it.hidden && "opacity-60")}>
+    <li className={cn("plate", it.hidden && "opacity-60")}>
       <div className="flex items-center gap-1 px-2 py-1.5">
         <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-[13px]"><ChevronRight size={13} className={cn("shrink-0 text-faint transition", open && "rotate-90")} /><span className="truncate">{name}</span>{it.subtitle && <span className="truncate text-[12px] text-faint">· {it.subtitle}</span>}</button>
         <button className={iconBtn} aria-label="Move up" disabled={first} onClick={() => set(moveItem(c, it.id, -1))}><ArrowUp size={13} /></button>
@@ -99,7 +99,7 @@ function SectionBlock({ s, c, set, i, n, nested, groups, tips, fold }: { s: PSec
   const [own, setOwn] = useState(false), open = fold?.open ?? own, setOpen = fold?.set ?? setOwn;
   const [fresh, setFresh] = useState<string | null>(null);
   return (
-    <div className={cn("rounded-xl border border-line", nested ? "bg-panel2/40" : "bg-panel2", s.hidden && "opacity-60")}>
+    <div className={cn("plate", nested ? "bg-panel2/40" : "bg-panel2", s.hidden && "opacity-60")}>
       <div className="flex items-center gap-1 px-2.5 py-2">
         <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`${open ? "Fold" : "Open"} ${s.title}`} className={iconBtn}><ChevronRight size={14} className={cn("transition", open && "rotate-90")} /></button>
         <input aria-label="Section title" className="min-w-0 flex-1 bg-transparent text-[13.5px] font-semibold outline-none" value={s.title} onChange={(e) => set(updateSection(c, s.id, { title: e.target.value }))} />
@@ -115,8 +115,8 @@ function SectionBlock({ s, c, set, i, n, nested, groups, tips, fold }: { s: PSec
           {s.items.length > 0 && <ul className="grid gap-1.5">{s.items.map((it, k) => <ItemRow key={it.id} it={it} c={c} set={set} first={k === 0} last={k === s.items.length - 1} groups={groups} focus={fresh === it.id} />)}</ul>}
           {s.subsections.map((sub, k) => <SectionBlock key={sub.id} s={sub} c={c} set={set} i={k} n={s.subsections.length} nested groups={groups} />)}
           <div className="flex flex-wrap gap-1.5">
-            <button onClick={() => { const r = addItem(c, s.id); setFresh(r.id); set(r.content); }} className="inline-flex items-center gap-1 rounded-md border border-dashed border-line px-2 py-1 text-[12px] text-mute hover:border-accent/50 hover:text-text"><Plus size={12} />Add {s.kind === "skills" || s.kind === "custom" && groups.some((g) => g.id === s.id) ? "skill" : "item"}</button>
-            {s.kind === "skills" && !nested && <button onClick={() => set(addSection(c, "custom", "New group", s.id).content)} className="inline-flex items-center gap-1 rounded-md border border-dashed border-line px-2 py-1 text-[12px] text-mute hover:text-text"><Plus size={12} />Add a group</button>}
+            <button onClick={() => { const r = addItem(c, s.id); setFresh(r.id); set(r.content); }} className="chip inline-flex items-center gap-1 border-dashed px-2 py-1 text-[12px] text-mute hover:text-text"><Plus size={12} />Add {s.kind === "skills" || s.kind === "custom" && groups.some((g) => g.id === s.id) ? "skill" : "item"}</button>
+            {s.kind === "skills" && !nested && <button onClick={() => set(addSection(c, "custom", "New group", s.id).content)} className="chip inline-flex items-center gap-1 border-dashed px-2 py-1 text-[12px] text-mute hover:text-text"><Plus size={12} />Add a group</button>}
           </div>
         </div>
       )}
@@ -134,7 +134,7 @@ export function ContentPanel({ c, set, ideas, onAddSource, onStats, onSummary, o
   return (
     <Previews.Provider value={onPreviews}><div className="grid grid-cols-1 gap-4 [&_.grid>*]:min-w-0 [&_input]:w-full [&_input]:min-w-0">
       <TipsSummary api={ideas} open={every} onToggle={() => { setEvery(!every); setTips({}); setOpen(every ? {} : Object.fromEntries(c.sections.filter((s) => at.has(s.id)).map((s) => [s.id, true]))); }} />
-      {onAddSource && <button onClick={onAddSource} className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-[12.5px] text-mute hover:border-accent/50 hover:text-text"><Plus size={13} />Add from a document or text</button>}
+      {onAddSource && <button onClick={onAddSource} className="chip inline-flex w-fit items-center gap-1.5 px-2.5 py-1 text-[12.5px] text-mute hover:text-text"><Plus size={13} />Add from a document or text</button>}
       <section className="grid gap-2">
         <div className="eyebrow">Intro</div>
         {at.has("intro") && <div className="grid gap-1.5"><TipsToggle list={at.get("intro")!} open={tip("intro")} onClick={() => toggle("intro")} />{tip("intro") && <Tips list={at.get("intro")!} api={ideas} area="intro" />}</div>}
@@ -175,7 +175,7 @@ export function ContentPanel({ c, set, ideas, onAddSource, onStats, onSummary, o
         <MissingSections groups={missing} api={ideas} open={tip} onToggle={toggle} />
         <div className="flex gap-1.5">
           <select aria-label="New section kind" className={cn(inp, "w-auto")} value={kind} onChange={(e) => setKind(e.target.value as SectionKind)}>{ADDABLE.map((k) => <option key={k} value={k}>{k === "custom" ? "Custom section" : SECTION_TITLE[k]}</option>)}</select>
-          <button onClick={() => set(addSection(c, kind).content)} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-line px-2.5 text-[12.5px] text-mute hover:text-text"><Plus size={13} />Add section</button>
+          <button onClick={() => set(addSection(c, kind).content)} className="chip inline-flex shrink-0 items-center gap-1 whitespace-nowrap px-2.5 text-[12.5px] text-mute hover:text-text"><Plus size={13} />Add section</button>
         </div>
       </section>
     </div></Previews.Provider>

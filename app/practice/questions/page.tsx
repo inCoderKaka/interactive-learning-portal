@@ -10,7 +10,7 @@ import { companiesOfRef, companyName, lcCompanies, refOfProblem, useLc } from "@
 import { COMPANY_LIST } from "@/content/companies/registry";
 import { DIFF, PageHead, Pill, btnClass, cn } from "@/components/ui";
 
-const sel = "h-10 rounded-xl border border-line bg-panel2 px-3 text-[14.5px]";
+const sel = "field h-10 px-3 text-[14.5px]";
 export default function Questions() {
   const items = useItems(), progress = useStore((s) => s.progress), blind = useStore((s) => s.settings.blind), lc = useLc(), [q, setQ] = useState(""), [area, setArea] = useState("all"), [topic, setTopic] = useState(""), [diff, setDiff] = useState(""), [status, setStatus] = useState(""), [co, setCo] = useState(""), [show, setShow] = useState(60);
   // a lesson, chapter or company opens the list already filtered
@@ -23,7 +23,7 @@ export default function Questions() {
       <PageHead tall={40} title="Questions" sub={`${all.length} coding problems and design exercises. Each one leads to its lesson and to a mock interview on it.`} />
       <section className="card p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap gap-2">
-          <label className="flex h-10 min-w-[220px] flex-1 items-center gap-2 rounded-xl border border-line bg-panel2 px-3"><Search size={15} className="text-mute" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or LeetCode number" aria-label="Find a question" className="w-full bg-transparent outline-none placeholder:text-faint" /></label>
+          <label className="field flex h-10 min-w-[220px] flex-1 items-center gap-2 px-3"><Search size={15} className="text-mute" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or LeetCode number" aria-label="Find a question" className="w-full bg-transparent outline-none placeholder:text-faint" /></label>
           <select aria-label="Area" value={area} onChange={(e) => { setArea(e.target.value); setTopic(""); }} className={sel}><option value="all">Every area</option>{AREAS.filter((a) => all.some((x) => x.i.area === a.id)).map((a) => <option key={a.id} value={a.id}>{a.short}</option>)}</select>
           {!blind && <select aria-label="Topic" value={topic} onChange={(e) => setTopic(e.target.value)} className={cn(sel, "max-w-[220px]")}><option value="">Every topic</option>{topics.map((t) => <option key={t} value={t}>{topicById.get(t)?.title}</option>)}</select>}
           <select aria-label="Difficulty" value={diff} onChange={(e) => setDiff(e.target.value)} className={sel}><option value="">Any difficulty</option><option value="E">Easy</option><option value="M">Medium</option><option value="H">Hard</option></select>

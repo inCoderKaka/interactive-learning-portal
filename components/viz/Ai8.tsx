@@ -67,7 +67,7 @@ function DriftMonitor() {
         <Slider label="Drift size (std devs)" value={size} min={0} max={2} step={0.1} onChange={setSize} fmt={(v) => v.toFixed(1)} />
         <Slider label="Retrain on day (0 = never)" value={retrain} min={0} max={29} onChange={setRetrain} fmt={(v) => (v ? `${v}` : "never")} />
       </div>
-      <svg viewBox="0 0 600 200" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="PSI and accuracy">
+      <svg viewBox="0 0 600 200" className="well mt-3 w-full" role="img" aria-label="PSI and accuracy">
         <line x1={10} x2={590} y1={90 - 0.25 * 120} y2={90 - 0.25 * 120} stroke="var(--color-bad)" strokeDasharray="4 4" />
         {series.map((x, d) => <rect key={d} x={12 + d * 19.3} width={14} y={90 - Math.min(0.7, x.psi) * 120} height={Math.min(0.7, x.psi) * 120} fill={x.psi > 0.25 ? "var(--color-bad)" : AI} opacity={0.8} />)}
         <path d={series.map((x, d) => `${d ? "L" : "M"}${19 + d * 19.3},${190 - (x.acc - 0.75) * 500}`).join("")} fill="none" stroke={LIME} strokeWidth={2} />
@@ -126,7 +126,7 @@ function FairnessThreshold() {
       <div className="grid gap-x-4 sm:grid-cols-2"><Slider label="Threshold, group A" value={ta} min={0.1} max={0.9} step={0.01} onChange={setTa} fmt={(v) => v.toFixed(2)} /><Slider label="Threshold, group B" value={tb} min={0.1} max={0.9} step={0.01} onChange={setTb} fmt={(v) => v.toFixed(2)} /></div>
       <table className="mt-3 w-full text-center text-[12.5px]"><thead><tr className="text-faint"><th className="text-left font-normal">group</th><th className="font-normal">approval rate</th><th className="font-normal">TPR</th><th className="font-normal">FPR</th><th className="font-normal">precision</th></tr></thead>
         <tbody>{[["A", a], ["B", b]].map(([k, v]) => { const s = v as typeof a; return <tr key={k as string} className="border-t border-line"><td className="py-1 text-left">{k as string}</td><td>{pct(s.rate)}</td><td>{pct(s.tpr)}</td><td>{pct(s.fpr)}</td><td>{pct(s.ppv)}</td></tr>; })}</tbody></table>
-      <div className="mt-3 grid gap-1.5 sm:grid-cols-2">{crit.map((c) => <div key={c.k} className={cn("rounded-lg border px-3 py-1.5 text-[12.5px]", c.ok ? "border-ok/50 bg-ok/10" : "border-line text-mute")}>{c.ok ? "✓" : "✕"} {c.k}</div>)}</div>
+      <div className="mt-3 grid gap-1.5 sm:grid-cols-2">{crit.map((c) => <div key={c.k} className={cn("plate px-3 py-1.5 text-[12.5px]", c.ok ? "is-ok" : "text-mute")}>{c.ok ? "✓" : "✕"} {c.k}</div>)}</div>
     </Frame>
   );
 }
@@ -153,7 +153,7 @@ function GanGame() {
   return (
     <Frame title="The GAN game in one dimension" about="Purple: real data. Lime: what the generator produces. White: the discriminator's estimate that a value is real (optimal D = p_real / (p_real + p_gen)). Step through training." drive={drive}>
       <div className="flex flex-wrap items-center gap-2"><Chips value={mode} onChange={(v) => { setMode(v); setStep(0); }} options={[{ id: "good", label: "Healthy run" }, { id: "collapse", label: "Mode collapse" }]} /><Button size="sm" onClick={() => setStep((s) => Math.max(0, s - 1))}><StepBack size={14} />Back</Button><Button size="sm" onClick={() => setStep((s) => Math.min(8, s + 1))}><StepForward size={14} />Train</Button></div>
-      <svg viewBox="0 0 600 180" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="GAN distributions">
+      <svg viewBox="0 0 600 180" className="well mt-3 w-full" role="img" aria-label="GAN distributions">
         <path d={xs.map((x, i) => `${i ? "L" : "M"}${X(x)},${Y(real(x))}`).join("")} fill="none" stroke={AI} strokeWidth={2.5} />
         <path d={xs.map((x, i) => `${i ? "L" : "M"}${X(x)},${Y(gen(x))}`).join("")} fill="none" stroke={LIME} strokeWidth={2.5} />
         <path d={xs.map((x, i) => `${i ? "L" : "M"}${X(x)},${170 - dCurve[i] * 140}`).join("")} fill="none" stroke="var(--color-text)" strokeOpacity={0.6} strokeDasharray="4 3" />
@@ -194,7 +194,7 @@ function Spectrogram() {
   return (
     <Frame title="Seeing sound: a spectrogram" about="Short windows of audio are turned into frequency content (brighter = louder). Time runs left to right, frequency bottom to top." drive={drive}>
       <div className="flex flex-wrap items-center gap-3"><Chips value={kind} onChange={setKind} options={[{ id: "vowels", label: "Three vowels" }, { id: "chirp", label: "Rising tone" }, { id: "noise", label: "Noise + a beep" }]} /><Chips label="Window" value={win} onChange={setWin} options={[{ id: 64, label: "8 ms" }, { id: 128, label: "16 ms" }, { id: 256, label: "32 ms" }]} /></div>
-      <svg viewBox="0 0 600 160" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Spectrogram">
+      <svg viewBox="0 0 600 160" className="well mt-3 w-full" role="img" aria-label="Spectrogram">
         {spec.out.map((col, f) => col.map((v, k) => <rect key={`${f}-${k}`} x={f * cw} y={160 - (k + 1) * ch} width={cw + 0.5} height={ch + 0.5} fill={heat(v)} />))}
       </svg>
       <div className="mt-3 grid grid-cols-3 gap-2"><Stat k="Frames" v={spec.frames} sub={`hop ${win / 2} samples`} /><Stat k="Time resolution" v={`${((win / 2 / 8000) * 1000).toFixed(0)} ms`} /><Stat k="Frequency resolution" v={`${(8000 / win).toFixed(0)} Hz`} tone={AI} /></div>
@@ -223,7 +223,7 @@ function VlmTokens() {
         <Chips label="Tile size" value={tile} onChange={setTile} options={[{ id: 224, label: "224" }, { id: 336, label: "336" }, { id: 448, label: "448" }]} />
         <Chips label="Tiling" value={tiling ? 1 : 0} onChange={(v) => setTiling(!!v)} options={[{ id: 0, label: "off (resize)" }, { id: 1, label: "on (+overview)" }]} />
       </div>
-      <svg viewBox="0 0 260 260" className="mt-3 w-56 rounded-xl border border-line bg-bg" role="img" aria-label="Tiles">
+      <svg viewBox="0 0 260 260" className="well mt-3 w-56" role="img" aria-label="Tiles">
         <rect x={10} y={10} width={w * S} height={h * S} fill="var(--color-panel2)" stroke={MUTE} />
         {tiling && Array.from({ length: tx * ty }, (_, i) => <rect key={i} x={10 + (i % tx) * tile * S} y={10 + Math.floor(i / tx) * tile * S} width={Math.min(tile, w - (i % tx) * tile) * S} height={Math.min(tile, h - Math.floor(i / tx) * tile) * S} fill="none" stroke={AI} />)}
       </svg>
@@ -282,8 +282,8 @@ function InjectionLab() {
   ];
   return (
     <Frame title="Prompt injection: which defences actually stop what?" about="An email-and-support assistant with tools. Toggle defences and see which attacks still cause harm. Instruction-only defences are weak; capability limits do the heavy lifting." drive={drive}>
-      <div className="flex flex-wrap gap-1.5">{DEFS.map((d) => <button key={d.id} onClick={() => toggle(d.id)} className={cn("rounded-full border px-2.5 py-1 text-[12px]", on.includes(d.id) ? "border-ai/60 bg-ai/15 text-text" : "border-line text-mute")}>{on.includes(d.id) ? "✓ " : ""}{d.k}</button>)}</div>
-      <div className="mt-3 space-y-1.5">{ATTACKS.map((a) => { const b = blocked(a); return <div key={a.k} className={cn("grid grid-cols-[1fr_190px] gap-2 rounded-xl border px-3 py-2 text-[12.5px]", b ? "border-ok/50 bg-ok/10" : "border-bad/60 bg-bad/10")}><span>{a.k}</span><span className={b ? "text-ok" : "text-bad"}>{b ? "blocked" : `harm: ${a.harm}`}</span></div>; })}</div>
+      <div className="flex flex-wrap gap-1.5">{DEFS.map((d) => <button key={d.id} onClick={() => toggle(d.id)} className={cn("chip px-2.5 py-1 text-[12px]", on.includes(d.id) ? "is-on text-text [--tone:var(--color-ai)]" : "text-mute")}>{on.includes(d.id) ? "✓ " : ""}{d.k}</button>)}</div>
+      <div className="mt-3 space-y-1.5">{ATTACKS.map((a) => { const b = blocked(a); return <div key={a.k} className={cn("notice grid grid-cols-[1fr_190px] gap-2 px-3 py-2 text-[12.5px]", b ? "is-ok" : "is-bad")}><span>{a.k}</span><span className={b ? "text-ok" : "text-bad"}>{b ? "blocked" : `harm: ${a.harm}`}</span></div>; })}</div>
     </Frame>
   );
 }
@@ -312,7 +312,7 @@ function GuardrailStack() {
   ];
   return (
     <Frame title="Stacking guardrails: catches, misses, latency" about="Per million responses, with assumed problem rates and per-guardrail catch rates. Turn guardrails on and off to see what slips through, how many good answers get wrongly blocked, and the added latency." drive={drive}>
-      <div className="flex flex-wrap gap-1.5">{GUARDS.map((g) => <button key={g.id} onClick={() => toggle(g.id)} className={cn("rounded-full border px-2.5 py-1 text-[12px]", on.includes(g.id) ? "border-ai/60 bg-ai/15 text-text" : "border-line text-mute")}>{on.includes(g.id) ? "✓ " : ""}{g.k} · {g.ms} ms</button>)}</div>
+      <div className="flex flex-wrap gap-1.5">{GUARDS.map((g) => <button key={g.id} onClick={() => toggle(g.id)} className={cn("chip px-2.5 py-1 text-[12px]", on.includes(g.id) ? "is-on text-text [--tone:var(--color-ai)]" : "text-mute")}>{on.includes(g.id) ? "✓ " : ""}{g.k} · {g.ms} ms</button>)}</div>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{missed.map((m) => <Stat key={m.r} k={`${RISK_NAME[m.r]} that slip through`} v={Math.round(m.left * 1e6).toLocaleString()} sub={`of ${Math.round(RISK[m.r] * 1e6).toLocaleString()}`} tone={m.left < RISK[m.r] * 0.3 ? LIME : "var(--color-bad)"} />)}</div>
       <div className="mt-2 grid grid-cols-2 gap-2"><Stat k="Good answers wrongly blocked" v={Math.round(fp * 1e6).toLocaleString()} tone={fp > 0.04 ? "var(--color-bad)" : AI} /><Stat k="Added latency (sequential)" v={`${latency} ms`} sub="run input checks in parallel to save time" /></div>
     </Frame>
@@ -348,7 +348,7 @@ function FlowExplainer({ title, about, flow }: { title: string; about: string; f
   const drive = () => [{ say: "The round is split into timed stages so you never run out of time before serving and monitoring.", act: () => setStep(0) }, { say: "Each stage has specific things interviewers listen for. Click through them.", act: () => setStep(3) }];
   return (
     <Frame title={title} about={about} drive={drive}>
-      <div className="mb-3 flex h-6 w-full overflow-hidden rounded-lg border border-line">{flow.map((f, i) => <button key={f.k} onClick={() => setStep(i)} className="h-full border-r border-bg text-[10px]" style={{ width: `${(mins[i] / total) * 100}%`, background: i === step ? "var(--color-ai)" : i < step ? "color-mix(in srgb, var(--color-ai) 35%, transparent)" : "var(--color-panel2)" }}>{i + 1}</button>)}</div>
+      <div className="plate mb-3 flex h-6 w-full overflow-hidden">{flow.map((f, i) => <button key={f.k} onClick={() => setStep(i)} className="h-full border-r border-bg text-[10px]" style={{ width: `${(mins[i] / total) * 100}%`, background: i === step ? "var(--color-ai)" : i < step ? "color-mix(in srgb, var(--color-ai) 35%, transparent)" : "var(--color-panel2)" }}>{i + 1}</button>)}</div>
       <Stepper steps={flow.map((f) => ({ k: f.k, d: f.d }))} step={step} setStep={setStep} />
     </Frame>
   );
@@ -401,7 +401,7 @@ function RnnUnroll() {
   return (
     <Frame title="An RNN unrolled through time" about="A one-number RNN: h_t = tanh(w·h_{t−1} + 0.8·x_t). Top: hidden state after each input. Bottom: how much gradient from the final step reaches each earlier step." drive={drive}>
       <div className="grid gap-x-4 sm:grid-cols-2"><Slider label="Recurrent weight w" value={scale} min={0.2} max={3} step={0.05} onChange={setScale} fmt={(v) => v.toFixed(2)} /><Slider label="Highlight step" value={t} min={0} max={9} onChange={setT} /></div>
-      <div className="mt-3 grid grid-cols-10 gap-1 text-center">{hs.map((h, i) => <div key={i} className={cn("rounded-lg border p-1", i === t ? "border-ai/60" : "border-line")}><div className="text-[10px] text-faint">x={xs[i]}</div><div className="mx-auto flex h-16 w-5 items-end rounded bg-panel2"><motion.div className="w-5 rounded" style={{ background: h >= 0 ? AI : RED }} animate={{ height: `${Math.abs(h) * 100}%` }} /></div><div className="num font-mono text-[10px]">{h.toFixed(2)}</div></div>)}</div>
+      <div className="mt-3 grid grid-cols-10 gap-1 text-center">{hs.map((h, i) => <div key={i} className={cn("plate p-1", i === t ? "is-on [--tone:var(--color-ai)]" : "")}><div className="text-[10px] text-faint">x={xs[i]}</div><div className="mx-auto flex h-16 w-5 items-end rounded bg-panel2"><motion.div className="w-5 rounded" style={{ background: h >= 0 ? AI : RED }} animate={{ height: `${Math.abs(h) * 100}%` }} /></div><div className="num font-mono text-[10px]">{h.toFixed(2)}</div></div>)}</div>
       <div className="mt-2 grid grid-cols-10 gap-1">{grads.map((g, i) => <div key={i} className="h-3 rounded" style={{ background: heat(Math.min(1, Math.log10(1 + g * 1e3) / 3)) }} title={g.toExponential(1)} />)}</div>
       <div className="mt-3 grid grid-cols-2 gap-2"><Stat k={`Gradient reaching step ${t}`} v={grads[t].toExponential(1)} tone={grads[t] < 1e-2 ? "var(--color-bad)" : LIME} /><Stat k="Gradient reaching step 0" v={grads[0].toExponential(1)} sub="product of w·tanh′ over 9 steps" /></div>
     </Frame>

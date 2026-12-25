@@ -5,7 +5,7 @@
 // first). lib/looks/catalogue.test.ts fails until both are there.
 import { ACCENTS, PALETTES } from "./palettes.ts";
 
-export const KINDS = ["home-page", "site-look", "site-palette", "portfolio-design", "portfolio-palette", "project-preview", "drawing-system", "drawing-calls", "drawing-states", "drawing-data"] as const;
+export const KINDS = ["home-page", "site-look", "site-finish", "site-palette", "portfolio-design", "portfolio-palette", "project-preview", "drawing-system", "drawing-calls", "drawing-states", "drawing-data"] as const;
 export type Kind = (typeof KINDS)[number];
 /** swatch: [on dark, on light] for the site, [the colour] for portfolios */
 export interface Choice { id: string; name: string; hint?: string; swatch?: string[] }
@@ -23,6 +23,14 @@ export const CATALOGUE: Record<Kind, Choice[]> = {
     { id: "desk", name: "Paper desk", hint: "A folded survey map pinned to a cork board, typed pages and pins. A window by day, a lamp by night." },
     { id: "train", name: "Night train", hint: "A travel poster: black ridges, one strong colour, heavy lettering, and a lit train on every trail you have walked." },
     { id: "village", name: "Village", hint: "A picture-book hillside with a house for every page. Its windows light up once the page is finished." },
+  ],
+  // the values of each are in app/controls.css
+  "site-finish": [
+    { id: "soft", name: "Soft", hint: "Matte and rounded. What you can press stands up a little, and what you type into is pressed in." },
+    { id: "glass", name: "Glass", hint: "Clear and thick, lit from above, with the mountain showing through." },
+    { id: "keys", name: "Keys", hint: "Glossy and solid, with an edge underneath. A button goes all the way down when you press it." },
+    { id: "glow", name: "Glow", hint: "Thin lines that light up where you point." },
+    { id: "flat", name: "Flat", hint: "No lines and no shadows: plain fills and one solid colour." },
   ],
   "site-palette": [...ACCENTS.map(([id, name, dark, light]) => ({ id, name, swatch: [dark, light] })), ...PALETTES.map((p) => ({ id: p.id, name: p.name, hint: p.hint, swatch: [p.dark.fill, p.light.fill] }))],
   "portfolio-design": [
@@ -83,7 +91,7 @@ export const CATALOGUE: Record<Kind, Choice[]> = {
 
 /** one row of `look_options`. plan: the plan it will need one day; nothing reads it yet */
 export interface Option { kind: Kind; id: string; enabled: boolean; is_default: boolean; plan: string | null }
-export const FIRST: Record<Kind, string> = { "home-page": "pickup", "site-look": "mountain", "site-palette": "ember", "portfolio-design": "split", "portfolio-palette": "cobalt", "project-preview": "", "drawing-system": "plain", "drawing-calls": "plain", "drawing-states": "plain", "drawing-data": "plain" };
+export const FIRST: Record<Kind, string> = { "home-page": "pickup", "site-look": "mountain", "site-finish": "soft", "site-palette": "ember", "portfolio-design": "split", "portfolio-palette": "cobalt", "project-preview": "", "drawing-system": "plain", "drawing-calls": "plain", "drawing-states": "plain", "drawing-data": "plain" };
 /** kinds people use several of at once, so none of them is the default */
 export const MANY: ReadonlySet<Kind> = new Set<Kind>(["project-preview"]);
 

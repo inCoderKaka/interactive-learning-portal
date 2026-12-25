@@ -22,7 +22,7 @@ import { LookPicker, pagesOf, pickEverywhere, useCanPick } from "./shows/draw/Pi
 import { CATALOGUE } from "@/lib/looks/catalogue";
 import { useFacts } from "@/lib/career/store";
 import { writePortfolio } from "@/lib/portfolio/write";
-import { toast } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 import { Menu, MenuItem } from "./Menu";
 import { useIdeas } from "./Ideas";
 import { PortfolioView, useSystemMode } from "./View";
@@ -51,7 +51,7 @@ function LayoutCards({ c: own, value, onPick, big }: { c: PortfolioContent; valu
   return (
     <div className={cn("grid gap-3", big ? "sm:grid-cols-2" : "grid-cols-2")}>
       {offered.map((l) => (
-        <button key={l.id} onClick={() => onPick(l.id)} aria-pressed={value === l.id} className={cn("group flex flex-col overflow-hidden rounded-xl border bg-panel text-left transition", value === l.id ? "border-accent ring-1 ring-accent" : "border-line hover:border-accent/50")}>
+        <button key={l.id} onClick={() => onPick(l.id)} aria-pressed={value === l.id} className={cn("tile group flex flex-col overflow-hidden text-left", value === l.id ? "is-on ring-1 ring-accent" : "")}>
           {/* zoom scales lengths in px but not percentages, so the height is divided by the zoom and the width is not */}
           <div className={cn("pointer-events-none w-full shrink-0 overflow-hidden", big ? "h-56" : "h-28")} aria-hidden>
             <div style={{ zoom: big ? 0.34 : 0.15, height: `${(big ? 224 : 112) / (big ? 0.34 : 0.15)}px`, width: "100%" }}>
@@ -82,25 +82,25 @@ function DesignPanel({ c, set }: { c: PortfolioContent; set: (c: PortfolioConten
       <div className={row}>
         <div className="eyebrow">Colour</div>
         <div className="flex flex-wrap items-center gap-2">
-          {colours.map(({ name, swatch: [a] = [""] }) => <button key={a} aria-label={name} title={name} aria-pressed={t.accent === a} onClick={() => th({ accent: a })} className={cn("h-7 w-7 rounded-full border-2 transition active:scale-90", t.accent === a ? "border-text" : "border-transparent hover:border-line")} style={{ background: a }} />)}
-          <label className="inline-flex items-center gap-1.5 text-[12px] text-mute"><input type="color" aria-label="Your own colour" value={t.accent} onChange={(e) => th({ accent: e.target.value })} className="!h-7 !w-9 cursor-pointer rounded border border-line bg-transparent" />Your own</label>
+          {colours.map(({ name, swatch: [a] = [""] }) => <button key={a} aria-label={name} title={name} aria-pressed={t.accent === a} onClick={() => th({ accent: a })} className={cn("chip h-7 w-7", t.accent === a ? "border-text" : "")} style={{ background: a }} />)}
+          <label className="inline-flex items-center gap-1.5 text-[12px] text-mute"><input type="color" aria-label="Your own colour" value={t.accent} onChange={(e) => th({ accent: e.target.value })} className="field !h-7 !w-9 cursor-pointer bg-transparent" />Your own</label>
         </div>
-        <div className="flex gap-1.5" role="group" aria-label="Light or dark">{(["system", "light", "dark"] as const).map((m) => <button key={m} onClick={() => th({ mode: m })} aria-pressed={t.mode === m} className={cn("rounded-lg border px-3 py-1.5 text-[13px] capitalize", t.mode === m ? "border-accent/60 bg-accent/10" : "border-line text-mute hover:text-text")}>{m === "system" ? "Visitor’s device" : m}</button>)}</div>
+        <div className="flex gap-1.5" role="group" aria-label="Light or dark">{(["system", "light", "dark"] as const).map((m) => <button key={m} onClick={() => th({ mode: m })} aria-pressed={t.mode === m} className={cn("chip px-3 py-1.5 text-[13px] capitalize", t.mode === m ? "is-on" : "text-mute hover:text-text")}>{m === "system" ? "Visitor’s device" : m}</button>)}</div>
         <p className="text-[11.5px] text-faint">Visitors can switch between light and dark with a small toggle.</p>
       </div>
       <div className={row}>
         <div className="eyebrow">Type</div>
-        <div className="grid grid-cols-2 gap-1.5">{TYPES.map((x) => <button key={x.id} onClick={() => th({ typography: x.id })} aria-pressed={t.typography === x.id} className={cn("rounded-lg border px-3 py-2 text-left", t.typography === x.id ? "border-accent/60 bg-accent/10" : "border-line hover:border-accent/50")}><span className="block text-[13px] font-semibold">{x.name}</span><span className="block text-[11.5px] text-mute">{x.hint}</span></button>)}</div>
+        <div className="grid grid-cols-2 gap-1.5">{TYPES.map((x) => <button key={x.id} onClick={() => th({ typography: x.id })} aria-pressed={t.typography === x.id} className={cn("tile flex flex-col px-3 py-2 text-left", t.typography === x.id ? "is-on" : "")}><span className="block text-[13px] font-semibold">{x.name}</span><span className="block text-[11.5px] text-mute">{x.hint}</span></button>)}</div>
       </div>
       <DrawingLooks c={c} set={set} />
       <div className={row}>
         <div className="eyebrow">Ambience</div>
-        <div className="grid grid-cols-3 gap-1.5">{AMBIENCES.map((a) => <button key={a.id} onClick={() => th({ ambience: a.id })} aria-pressed={t.ambience === a.id} className={cn("overflow-hidden rounded-lg border text-left", t.ambience === a.id ? "border-accent ring-1 ring-accent" : "border-line hover:border-accent/50")}><AmbienceSwatch kind={a.id} accent={t.accent} /><span className="block border-t border-line px-2 py-1 text-[12px]">{a.name}</span></button>)}</div>
-        {t.ambience !== "none" && <label className="flex items-center gap-2 text-[12.5px] text-mute"><input type="checkbox" checked={!!t.parallax} onChange={(e) => th({ parallax: e.target.checked })} className="accent-[var(--color-accent)]" />Drift with scroll</label>}
+        <div className="grid grid-cols-3 gap-1.5">{AMBIENCES.map((a) => <button key={a.id} onClick={() => th({ ambience: a.id })} aria-pressed={t.ambience === a.id} className={cn("tile overflow-hidden text-left", t.ambience === a.id ? "is-on ring-1 ring-accent" : "")}><AmbienceSwatch kind={a.id} accent={t.accent} /><span className="block border-t border-line px-2 py-1 text-[12px]">{a.name}</span></button>)}</div>
+        {t.ambience !== "none" && <label className="flex items-center gap-2 text-[12.5px] text-mute"><input type="checkbox" checked={!!t.parallax} onChange={(e) => th({ parallax: e.target.checked })} />Drift with scroll</label>}
         <p className="text-[11.5px] text-faint">Moves quietly behind your words, in every layout. It stays still for visitors who turn off motion on their device.</p>
       </div>
       <div className={row}>
-        <label className="flex items-start gap-2.5 text-[13px]"><input type="checkbox" checked={t.verified} onChange={(e) => th({ verified: e.target.checked })} className="mt-1 accent-[var(--color-accent)]" /><span><span className="font-semibold">Practice-verified marks</span><span className="block text-[12px] text-mute">A small ✓ on skills your Ascent practice shows you&apos;re strong at (or a gold medal). Hovering it says what backs it. It never shows weak spots; turn it off per skill in Content.</span></span></label>
+        <label className="flex items-start gap-2.5 text-[13px]"><input type="checkbox" checked={t.verified} onChange={(e) => th({ verified: e.target.checked })} className="mt-1" /><span><span className="font-semibold">Practice-verified marks</span><span className="block text-[12px] text-mute">A small ✓ on skills your Ascent practice shows you&apos;re strong at (or a gold medal). Hovering it says what backs it. It never shows weak spots; turn it off per skill in Content.</span></span></label>
       </div>
       <div className={row}>
         <div className="eyebrow">The cat</div>
@@ -218,12 +218,12 @@ export function PortfolioEditor({ id }: { id: string }) {
       {/* top bar */}
       <div className="glass sticky top-[68px] z-30 mx-3 mt-4 flex flex-wrap items-center gap-2 rounded-2xl px-3 py-2">
         <button onClick={leave} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] text-mute hover:text-text"><ArrowLeft size={15} />Portfolios</button>
-        <input aria-label="Portfolio name" value={title ?? doc.title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { setTitle(null); e.currentTarget.value = doc.title; requestAnimationFrame(() => (document.activeElement as HTMLElement)?.blur()); } }} onBlur={() => { if (title !== null) { renamePortfolio(docRef.current ?? doc, title); setTitle(null); } }} title="Rename" size={Math.min(28, Math.max(8, (title ?? doc.title).length + 1))} className="min-w-0 max-w-64 rounded-md border border-transparent bg-transparent px-1.5 py-1 text-[14px] font-semibold outline-none hover:border-line focus:border-accent/60 focus:bg-panel2" />
+        <input aria-label="Portfolio name" value={title ?? doc.title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { setTitle(null); e.currentTarget.value = doc.title; requestAnimationFrame(() => (document.activeElement as HTMLElement)?.blur()); } }} onBlur={() => { if (title !== null) { renamePortfolio(docRef.current ?? doc, title); setTitle(null); } }} title="Rename" size={Math.min(28, Math.max(8, (title ?? doc.title).length + 1))} className="field min-w-0 max-w-64 bg-transparent px-1.5 py-1 text-[14px] font-semibold focus:bg-panel2" />
         <span className="text-[12px] text-faint">{doc.role === "variant" && <><span className="inline-flex items-center gap-1"><GitBranch size={11} />variant</span> · </>}{dirty ? <span className="text-warn">unsaved changes</span> : `saved, v${published?.n ?? 0}`}</span>
         {nBase > 0 && <button onClick={() => openPanel(`Changes in “${base!.base?.title}”`, <BaseUpdatesPanel docId={id} onApply={(c, basedOn) => { set(c); useDocs.getState().write([{ ...useDocs.getState().rows[id], basedOn, updated: Date.now() }]); }} />)} className="inline-flex items-center gap-1 rounded-md bg-accent/10 px-2 py-0.5 text-[12px] font-medium text-accent hover:bg-accent/20">{nBase} new in “{base!.base?.title}”</button>}
         <div className="ml-auto flex flex-wrap items-center gap-1.5 max-sm:w-full max-sm:flex-nowrap max-sm:justify-between max-sm:gap-0 max-sm:[&_button]:px-1.5">
-          <button aria-label="Undo" title="Undo (⌘Z)" disabled={!past.current.length} onClick={undo} className="rounded-lg p-1.5 text-mute hover:bg-panel2 hover:text-text disabled:opacity-30"><Undo2 size={15} /></button>
-          <button aria-label="Redo" title="Redo (⇧⌘Z)" disabled={!future.current.length} onClick={redo} className="rounded-lg p-1.5 text-mute hover:bg-panel2 hover:text-text disabled:opacity-30"><Redo2 size={15} /></button>
+          <button aria-label="Undo" title="Undo (⌘Z)" disabled={!past.current.length} onClick={undo} className="icn p-1.5 text-mute hover:text-text disabled:opacity-30"><Undo2 size={15} /></button>
+          <button aria-label="Redo" title="Redo (⇧⌘Z)" disabled={!future.current.length} onClick={redo} className="icn p-1.5 text-mute hover:text-text disabled:opacity-30"><Redo2 size={15} /></button>
           <span className="mx-1 h-5 w-px bg-line max-sm:hidden" />
           <Button size="sm" variant="ghost" disabled={!!stage} title="Chooses and words everything again from My details. Your design stays, and Undo brings this text back." onClick={() => void rewrite()}>{stage ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}<span className={stage ? undefined : "max-sm:sr-only"}>{stage ? `${stage}…` : "Rewrite"}</span></Button>
           <Button size="sm" variant="ghost" onClick={() => openPanel("Versions", <VersionsPanel docId={id} onRestore={(c) => { past.current.push(draft); future.current = []; setLocal(normalize(c)); bump((n) => n + 1); }} />)}><History size={14} /><span className="max-sm:sr-only">Versions</span> <span className="num text-faint">{versions.length}</span></Button>
@@ -239,15 +239,15 @@ export function PortfolioEditor({ id }: { id: string }) {
         {/* preview */}
         <div className="min-w-0 flex-1 p-3">
           <div className="mb-2 flex w-fit items-center gap-1.5 rounded-xl bg-panel px-1.5 py-1 text-[12.5px] text-mute">
-            <div className="inline-flex rounded-lg border border-line p-0.5">
-              {([["desktop", Laptop], ["phone", Smartphone]] as const).map(([d, I]) => <button key={d} onClick={() => setDevice(d)} aria-pressed={device === d} className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5 capitalize", device === d ? "bg-panel2 text-text" : "hover:text-text")}><I size={13} />{d}</button>)}
+            <div className="seg inline-flex p-0.5">
+              {([["desktop", Laptop], ["phone", Smartphone]] as const).map(([d, I]) => <button key={d} onClick={() => setDevice(d)} aria-pressed={device === d} className="inline-flex items-center gap-1 px-2 py-0.5 capitalize"><I size={13} />{d}</button>)}
             </div>
-            <div className="inline-flex rounded-lg border border-line p-0.5">
-              {([["live", "Preview", Eye], ["edit", "Edit text", Pencil]] as const).map(([v, l, I]) => <button key={v} onClick={() => setView(v)} aria-pressed={view === v} className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5", view === v ? "bg-panel2 text-text" : "hover:text-text")}><I size={13} />{l}</button>)}
+            <div className="seg inline-flex p-0.5">
+              {([["live", "Preview", Eye], ["edit", "Edit text", Pencil]] as const).map(([v, l, I]) => <button key={v} onClick={() => setView(v)} aria-pressed={view === v} className="inline-flex items-center gap-1 px-2 py-0.5"><I size={13} />{l}</button>)}
             </div>
             <span className="text-faint max-sm:hidden">{view === "live" ? "This is what visitors see" : draft.theme.layout && LAID_OPEN.has(draft.theme.layout) ? "Every section lies open so that you can edit it" : "Click any text to change it"}{device === "desktop" && zoom < 1 ? ` (shown at ${Math.round(zoom * 100)}%)` : ""}.</span>
           </div>
-          <div ref={box} className="h-[calc(100dvh-11rem)] overflow-hidden rounded-xl border border-line bg-black/20">
+          <div ref={box} className="plate h-[calc(100dvh-11rem)] overflow-hidden bg-black/20">
             {view === "live" ? <LiveFrame c={effective ?? draft} phone={device === "phone"} /> : device === "phone" ? (
               <div className="mx-auto h-full w-[390px] overflow-y-auto border-x border-line">
                 <PortfolioView content={effective ?? draft} layout={draft.theme.layout ?? "split"} embedded showToggle={false} edit={{ c: effective ?? draft, set, folded, fold }} manage={previews ? setStudio : undefined} />
@@ -266,8 +266,8 @@ export function PortfolioEditor({ id }: { id: string }) {
         </div>
         {/* side panel */}
         <aside className="w-full shrink-0 p-3 lg:w-[412px] lg:pl-0">
-          <div className="sticky top-[8.5rem] flex max-h-[calc(100dvh-10rem)] flex-col overflow-hidden rounded-2xl border border-line bg-panel">
-            <div className="flex gap-1 border-b border-line px-3 pt-2">{([["content", "Content"], ["design", "Design"], ["ai", "Ask AI"]] as const).map(([t, l]) => <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={cn("rounded-t-lg px-3 py-1.5 text-[13px]", tab === t ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{l}{t === "content" && ideas.list.length > 0 && <span className="ml-1.5 rounded-md bg-accent/10 px-1.5 text-[11px] font-semibold tabular-nums text-accent">{ideas.list.length}</span>}</button>)}</div>
+          <div className="plate sticky top-[8.5rem] flex max-h-[calc(100dvh-10rem)] flex-col overflow-hidden">
+            <div className="border-b border-line p-2"><div className="seg grid grid-cols-3 gap-1 p-1">{([["content", "Content"], ["design", "Design"], ["ai", "Ask AI"]] as const).map(([t, l]) => <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className="px-3 py-1.5 text-[13px] font-medium">{l}{t === "content" && ideas.list.length > 0 && <span className="ml-1.5 rounded-md bg-accent/10 px-1.5 text-[11px] font-semibold tabular-nums text-accent">{ideas.list.length}</span>}</button>)}</div></div>
             <div ref={side} className="min-h-0 flex-1 overflow-y-auto p-3 pb-20">{/* room at the end for the notes button that floats over this corner */}
               {tab === "content" && <ContentPanel c={effective ?? draft} set={set} ideas={ideas} onPreviews={setStudio}
                 onAddSource={() => openPanel("Add from a document or text", <AddSourcePanel current={draft} onApply={set} />)}
@@ -293,11 +293,11 @@ export function PortfolioEditor({ id }: { id: string }) {
 
       {/* first open: pick a layout */}
       {!draft.theme.layout && doc.role !== "variant" && !versions.some((v) => v.content.theme.layout) && (
-        <div className="fixed inset-0 z-[60] overflow-y-auto bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Pick a layout">
+        <div className="scrim fixed inset-0 z-[60] overflow-y-auto p-4" role="dialog" aria-modal="true" aria-label="Pick a layout">
           <div className="card mx-auto mt-[6vh] max-w-4xl p-6">
             <h2 className="display text-xl font-semibold">Pick a layout</h2>
             <p className="mt-1 text-[13.5px] text-mute">Your content in each layout. You can switch any time in Design.</p>
-            <label className="mt-4 flex w-fit flex-wrap items-center gap-2 text-[13px] text-mute">Name<input defaultValue={doc.title} onBlur={(e) => renamePortfolio(docRef.current ?? doc, e.target.value)} className="w-64 rounded-lg border border-line bg-bg px-2.5 py-1.5 text-[13.5px] text-text outline-none focus:border-accent/60" /><span className="text-[12px] text-faint">Only you see it.</span></label>
+            <label className="mt-4 flex w-fit flex-wrap items-center gap-2 text-[13px] text-mute">Name<input defaultValue={doc.title} onBlur={(e) => renamePortfolio(docRef.current ?? doc, e.target.value)} className="field w-64 px-2.5 py-1.5 text-[13.5px]" /><span className="text-[12px] text-faint">Only you see it.</span></label>
             <div className="mt-5"><LayoutCards c={draft} value={null} onPick={pickFirst} big /></div>
           </div>
         </div>

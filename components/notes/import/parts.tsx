@@ -91,7 +91,7 @@ export function Ribbon({ state, live = false }: { state: ImportState; live?: boo
         <span className="font-medium text-faint">Document coverage</span>
         <span className="num text-mute">{Math.round((acc / n) * 100)}% accounted for · {cells.length} blocks</span>
       </div>
-      <div className="mt-2 flex h-7 w-full overflow-hidden rounded-lg border border-line bg-bg" onMouseLeave={() => setHover(null)}>
+      <div className="well mt-2 flex h-7 w-full overflow-hidden" onMouseLeave={() => setHover(null)}>
         {cells.map((c) => (
           <span key={c.b} onMouseEnter={() => setHover(c.b)} className="relative h-full min-w-[1px] flex-1 border-r border-bg/70 transition-colors last:border-r-0"
             style={{ background: c.st === "skipped" ? "repeating-linear-gradient(135deg, var(--color-line) 0 2px, transparent 2px 5px)" : c.st === "pending" ? `color-mix(in srgb, ${c.tint} 16%, var(--color-panel))` : RIBBON[c.st], opacity: hover && hover !== c.b ? 0.55 : 1 }} />
@@ -110,8 +110,7 @@ export function Ribbon({ state, live = false }: { state: ImportState; live?: boo
 function Toggle({ on, set, disabled, label, sub, cost }: { on: boolean; set: (b: boolean) => void; disabled?: string | false; label: string; sub?: string; cost?: string }) {
   return (
     <label className={cn("flex cursor-pointer items-start gap-3 rounded-xl px-2.5 py-2 transition hover:bg-text/[0.03]", disabled && "cursor-not-allowed opacity-50")} title={disabled || undefined}>
-      <button type="button" role="switch" aria-checked={on} disabled={!!disabled} onClick={() => set(!on)} className={cn("relative mt-0.5 h-5 w-9 shrink-0 rounded-full border transition", on ? "border-accent bg-accent" : "border-line bg-panel2")}>
-        <motion.span layout className={cn("absolute top-[2px] h-[14px] w-[14px] rounded-full", on ? "right-[2px] bg-ink" : "left-[2px] bg-mute")} />
+      <button type="button" role="switch" aria-checked={on} disabled={!!disabled} onClick={() => set(!on)} className="switch small mt-0.5"><i />
       </button>
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2 text-[13.5px] font-medium">{label}{cost && <span className="num text-[11px] font-normal text-faint">{cost}</span>}</span>
@@ -136,7 +135,7 @@ export function Options({ config, set, estimate, compact }: { config: ImportConf
   const enrichProvider = stepTarget(settings, config, "enrich").provider;
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-bg p-1">
+      <div className="well grid grid-cols-2 gap-1 p-1">
         {[{ id: false, icon: Hand, t: "Guided", d: "Approve the plan and the result" }, { id: true, icon: Zap, t: "Hands-off", d: "Runs in the background to the end" }].map((m) => (
           <button key={String(m.id)} onClick={() => set(m.id ? backgroundConfig(config) : { ...config, approvals: { plan: true, final: true }, checkpoints: { ...config.checkpoints, firstBatch: true } })}
             className={cn("relative rounded-xl px-3 py-2.5 text-left transition", bg === m.id ? "text-text" : "text-mute hover:text-text")}>
@@ -184,7 +183,7 @@ function DevTune({ config, set }: { config: ImportConfig; set: (c: ImportConfig)
   const tune = (step: AiStep, p: Partial<NonNullable<ImportConfig["dev"]["tune"][AiStep]>>) => set({ ...config, dev: { ...config.dev, tune: { ...config.dev.tune, [step]: { ...config.dev.tune[step], ...p } } } });
   const num = (v: string) => (v === "" ? undefined : Number(v));
   return (
-    <div className="rounded-2xl border border-dashed border-ai/40 bg-ai/[0.04] p-3">
+    <div className="drop border-ai/40 bg-ai/[0.04] p-3">
       <div className="flex items-center gap-1.5 px-1 text-[11px] font-semibold text-ai"><Sparkles size={11} />Developer mode · per-step tuning</div>
       <p className="mt-1 px-1 text-[11.5px] text-faint">Overrides apply to this import only. Defaults come from Learn settings → AI in Learn. Pick sections to run in the plan.</p>
       <div className="mt-2 space-y-1">
@@ -193,7 +192,7 @@ function DevTune({ config, set }: { config: ImportConfig; set: (c: ImportConfig)
           const r = stepTarget(settings, config, s.id);
           const on = open === s.id;
           return (
-            <div key={s.id} className="rounded-xl border border-line bg-panel/70">
+            <div key={s.id} className="plate">
               <button onClick={() => setOpen(on ? null : s.id)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12.5px]">
                 <span className="font-medium">{s.label}</span>
                 <span className="num truncate text-faint">{r.provider} · {r.model || "no model"}{Object.keys(t).length ? " · tuned" : ""}</span>
@@ -202,18 +201,18 @@ function DevTune({ config, set }: { config: ImportConfig; set: (c: ImportConfig)
               {on && (
                 <div className="grid gap-2 border-t border-line p-3 text-[12px] sm:grid-cols-2">
                   <label className="space-y-1"><span className="text-faint">Provider</span>
-                    <select value={t.provider ?? ""} onChange={(e) => tune(s.id, { provider: e.target.value as "" })} className="h-8 w-full rounded-lg border border-line bg-bg px-2 outline-none">
+                    <select value={t.provider ?? ""} onChange={(e) => tune(s.id, { provider: e.target.value as "" })} className="field h-8 w-full px-2">
                       <option value="">Task default</option><option value="gemini">Gemini</option><option value="claude">Claude</option><option value="openai">OpenAI</option><option value="local">Local host</option>
                     </select></label>
-                  <label className="space-y-1"><span className="text-faint">Model</span><input value={t.model ?? ""} placeholder={r.model} onChange={(e) => tune(s.id, { model: e.target.value })} className="h-8 w-full rounded-lg border border-line bg-bg px-2 font-mono outline-none" /></label>
-                  <label className="space-y-1"><span className="text-faint">Temperature</span><input type="number" step={0.05} min={0} max={2} value={t.temperature ?? ""} placeholder={String(r.params.temperature ?? "")} onChange={(e) => tune(s.id, { temperature: num(e.target.value) })} className="h-8 w-full rounded-lg border border-line bg-bg px-2 outline-none" /></label>
-                  <label className="space-y-1"><span className="text-faint">Max output tokens</span><input type="number" step={256} min={256} value={t.maxOutputTokens ?? ""} placeholder={String(r.params.maxOutputTokens ?? "")} onChange={(e) => tune(s.id, { maxOutputTokens: num(e.target.value) })} className="h-8 w-full rounded-lg border border-line bg-bg px-2 outline-none" /></label>
+                  <label className="space-y-1"><span className="text-faint">Model</span><input value={t.model ?? ""} placeholder={r.model} onChange={(e) => tune(s.id, { model: e.target.value })} className="field h-8 w-full px-2 font-mono" /></label>
+                  <label className="space-y-1"><span className="text-faint">Temperature</span><input type="number" step={0.05} min={0} max={2} value={t.temperature ?? ""} placeholder={String(r.params.temperature ?? "")} onChange={(e) => tune(s.id, { temperature: num(e.target.value) })} className="field h-8 w-full px-2" /></label>
+                  <label className="space-y-1"><span className="text-faint">Max output tokens</span><input type="number" step={256} min={256} value={t.maxOutputTokens ?? ""} placeholder={String(r.params.maxOutputTokens ?? "")} onChange={(e) => tune(s.id, { maxOutputTokens: num(e.target.value) })} className="field h-8 w-full px-2" /></label>
                   <label className="space-y-1"><span className="text-faint">Reasoning</span>
-                    <select value={t.reasoning ?? ""} onChange={(e) => tune(s.id, { reasoning: (e.target.value || undefined) as "low" })} className="h-8 w-full rounded-lg border border-line bg-bg px-2 outline-none"><option value="">Default ({r.params.reasoning ?? "n/a"})</option><option value="off">Off</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+                    <select value={t.reasoning ?? ""} onChange={(e) => tune(s.id, { reasoning: (e.target.value || undefined) as "low" })} className="field h-8 w-full px-2"><option value="">Default ({r.params.reasoning ?? "n/a"})</option><option value="off">Off</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
                   <label className="space-y-1"><span className="text-faint">Batch size (chars) · concurrency</span>
-                    <span className="flex gap-2"><input type="number" step={500} min={1000} value={t.batchChars ?? ""} placeholder={String(r.batchChars)} onChange={(e) => tune(s.id, { batchChars: num(e.target.value) })} className="h-8 w-full rounded-lg border border-line bg-bg px-2 outline-none" /><input type="number" min={1} max={8} value={t.concurrency ?? ""} placeholder={String(r.concurrency)} onChange={(e) => tune(s.id, { concurrency: num(e.target.value) })} className="h-8 w-20 rounded-lg border border-line bg-bg px-2 outline-none" /></span></label>
+                    <span className="flex gap-2"><input type="number" step={500} min={1000} value={t.batchChars ?? ""} placeholder={String(r.batchChars)} onChange={(e) => tune(s.id, { batchChars: num(e.target.value) })} className="field h-8 w-full px-2" /><input type="number" min={1} max={8} value={t.concurrency ?? ""} placeholder={String(r.concurrency)} onChange={(e) => tune(s.id, { concurrency: num(e.target.value) })} className="field h-8 w-20 px-2" /></span></label>
                   <label className="space-y-1 sm:col-span-2"><span className="flex items-center justify-between text-faint">System prompt{t.prompt ? <button onClick={() => tune(s.id, { prompt: undefined })} className="inline-flex items-center gap-1 text-mute hover:text-text"><RotateCcw size={11} />Reset</button> : null}</span>
-                    <textarea value={t.prompt ?? PROMPTS[s.id]} onChange={(e) => tune(s.id, { prompt: e.target.value === PROMPTS[s.id] ? undefined : e.target.value })} rows={6} className="w-full resize-y rounded-lg border border-line bg-bg px-2.5 py-2 font-mono text-[11.5px] leading-relaxed outline-none" /></label>
+                    <textarea value={t.prompt ?? PROMPTS[s.id]} onChange={(e) => tune(s.id, { prompt: e.target.value === PROMPTS[s.id] ? undefined : e.target.value })} rows={6} className="field w-full resize-y px-2.5 py-2 font-mono text-[11.5px] leading-relaxed" /></label>
                   {r.provider === "local" && <p className="text-[11px] text-faint sm:col-span-2">A local host takes only temperature, top-p, seed, stop and max tokens today; reasoning and JSON mode are not sent, and the reply is validated here.</p>}
                 </div>
               )}
@@ -234,11 +233,11 @@ export function Trace({ runId, calls }: { runId: string; calls: CallRecord[] }) 
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-1">
-        {(["all", ...AI_STEPS.map((s) => s.id)] as const).map((s) => <button key={s} onClick={() => setStep(s)} className={cn("rounded-full border px-2.5 py-0.5 text-[11.5px]", step === s ? "border-ai/60 bg-ai/10 text-ai" : "border-line text-mute")}>{s === "all" ? `All ${calls.length}` : s}</button>)}
+        {(["all", ...AI_STEPS.map((s) => s.id)] as const).map((s) => <button key={s} onClick={() => setStep(s)} className={cn("chip px-2.5 py-0.5 text-[11.5px]", step === s ? "is-on text-ai [--tone:var(--color-ai)]" : "text-mute")}>{s === "all" ? `All ${calls.length}` : s}</button>)}
       </div>
       {!list.length && <p className="text-[12.5px] text-faint">No calls yet.</p>}
       {list.map((c) => (
-        <div key={c.id} className={cn("rounded-xl border bg-panel/60", c.error ? "border-bad/40" : "border-line")}>
+        <div key={c.id} className={cn("plate", c.error ? "is-bad" : "")}>
           <button onClick={() => setOpen(open === c.id ? null : c.id)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px]">
             <span className="rounded bg-ai/10 px-1.5 font-mono text-[10.5px] text-ai">{c.step}</span>
             <span className="min-w-0 flex-1 truncate">{c.label}</span>
@@ -250,10 +249,10 @@ export function Trace({ runId, calls }: { runId: string; calls: CallRecord[] }) 
               <div className="num text-faint">{c.provider} · {c.model} · prompt v{c.promptVersion} · {JSON.stringify(c.params)}</div>
               {c.error && <div className="rounded-lg bg-bad/10 p-2 text-bad">{c.error}</div>}
               {[["System", c.system], ["Input", c.user], ["Output", c.output]].map(([k, v]) => (
-                <details key={k} open={k === "Output"}><summary className="cursor-pointer text-mute">{k} · {v.length.toLocaleString()} chars</summary><pre className="mt-1 max-h-72 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-bg p-2.5 font-mono text-[11px] leading-relaxed text-mute">{v}</pre></details>
+                <details key={k} open={k === "Output"}><summary className="cursor-pointer text-mute">{k} · {v.length.toLocaleString()} chars</summary><pre className="well mt-1 max-h-72 overflow-auto whitespace-pre-wrap p-2.5 font-mono text-[11px] leading-relaxed text-mute">{v}</pre></details>
               ))}
               {!!c.sources?.length && <div className="text-faint">Sources: {c.sources.map((s) => s.url).join(", ")}</div>}
-              <textarea defaultValue={c.feedback} onBlur={(e) => e.target.value !== (c.feedback ?? "") && callFeedback(runId, c.id, e.target.value)} placeholder="Your comment on this call (saved with the run)" rows={2} className="w-full rounded-lg border border-line bg-bg px-2.5 py-1.5 outline-none" />
+              <textarea defaultValue={c.feedback} onBlur={(e) => e.target.value !== (c.feedback ?? "") && callFeedback(runId, c.id, e.target.value)} placeholder="Your comment on this call (saved with the run)" rows={2} className="field w-full px-2.5 py-1.5" />
             </div>
           )}
         </div>

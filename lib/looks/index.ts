@@ -30,6 +30,8 @@ export function useLoadOptions() {
 
 /** what you can pick from; `using` is always in it, even when it has been switched off since */
 export function useChoices(kind: Kind, using?: string | null) { const rows = useOptions((s) => s.rows), admin = useOptions((s) => !!s.admin); return useMemo(() => choicesFor(rows, kind, admin, using), [rows, admin, kind, using]); }
+/** what everyone is offered, the same for an admin: for the settings and menus, which look alike for all */
+export function useOffered(kind: Kind, using?: string | null) { const rows = useOptions((s) => s.rows); return useMemo(() => choicesFor(rows, kind, false, using), [rows, kind, using]); }
 export const useDefault = (kind: Kind) => useOptions((s) => defaultOf(s.rows, kind));
 export const defaultNow = (kind: Kind) => defaultOf(useOptions.getState().rows, kind);
 

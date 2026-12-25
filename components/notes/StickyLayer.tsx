@@ -172,16 +172,16 @@ export function StickyLayer() {
           {count > 0 && (
             <motion.button initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} onClick={() => setNotesHidden(!hidden)}
               title={hidden ? "Show the notes on this page" : "Hide the notes on this page"}
-              className="flex h-8 items-center gap-1.5 rounded-full border border-line bg-panel/90 px-3 text-[12px] text-mute shadow-lg backdrop-blur hover:text-text">
+              className="chip flex h-8 items-center gap-1.5 px-3 text-[12px] text-mute backdrop-blur hover:text-text">
               {hidden ? <EyeOff size={13} /> : <Eye size={13} />}<span className="num">{count}</span>
             </motion.button>
           )}
         </AnimatePresence>
         <motion.button whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }} onClick={() => setPlacing((p) => !p)} aria-pressed={placing}
           title="Pin a note anywhere on this page (N). Drop or paste an image to pin it."
-          className={cn("group relative grid h-12 w-12 place-items-center rounded-2xl border shadow-[0_12px_30px_-10px_rgba(0,0,0,0.9)] backdrop-blur transition-colors", placing ? "border-accent bg-fill text-onfill" : "border-line bg-panel/90 text-text hover:border-accent/50")}>
+          className={cn("chip group relative grid h-12 w-12 place-items-center backdrop-blur", placing ? "is-on bg-fill text-onfill" : "text-text")}>
           <motion.span animate={{ rotate: placing ? 45 : 0 }} className="grid place-items-center">{placing ? <Plus size={20} /> : <NoteIcon size={19} />}</motion.span>
-          <span className="pointer-events-none absolute right-[56px] whitespace-nowrap rounded-lg border border-line bg-panel px-2.5 py-1 text-[12px] text-mute opacity-0 shadow-lg transition group-hover:opacity-100">Pin a note <kbd className="ml-1 rounded border border-line px-1 text-[10.5px]">N</kbd></span>
+          <span className="pop pointer-events-none absolute right-[56px] whitespace-nowrap px-2.5 py-1 text-[12px] text-mute opacity-0 group-hover:opacity-100">Pin a note <kbd className="ml-1 text-[10.5px]">N</kbd></span>
         </motion.button>
       </div>
 
@@ -204,7 +204,7 @@ export function StickyLayer() {
       <AnimatePresence>
         {fileDrag && (
           <motion.div data-notes-layer initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pointer-events-none fixed inset-3 z-[54] grid place-items-center rounded-3xl border-2 border-dashed border-accent/50 bg-accent/[0.04]">
-            <div className="rounded-2xl border border-line bg-panel/95 px-5 py-3 text-[14px] shadow-2xl"><NoteIcon size={14} className="mr-2 inline text-accent" />Drop to pin it as a note right here</div>
+            <div className="pop px-5 py-3 text-[14px]"><NoteIcon size={14} className="mr-2 inline text-accent" />Drop to pin it as a note right here</div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -36,7 +36,7 @@ export function SeqMap({ sc, v, cur, state, tone }: { sc: Scenario; v: Variant; 
   // the message rides just above the line between the two machines
   const go = a && b && !here ? { x0: a.x, y0: a.y - m, x1: a.x + (b.x - a.x) * (drop ? 0.55 : 1), y1: a.y - m + (b.y - a.y) * (drop ? 0.55 : 1), w: 16 + Math.min(room, now.label.length) * 6.1 } : null;
   return (
-    <div className="overflow-x-auto rounded-xl border border-line bg-code">
+    <div className="well overflow-x-auto bg-code">
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", minWidth: n > 3 ? Math.min(W, 460) : undefined, maxHeight: 310 }} role="img" aria-label={`The machines in this run${now ? `. ${sc.actors.find((q) => q.id === now.from)?.label}${here ? "" : ` to ${sc.actors.find((q) => q.id === now.to)?.label}`}: ${now.label}` : ""}`}>
         {pairs.map((s) => { const p = at(s.from), q = at(s.to), on = !!now && !here && [now.from, now.to].includes(s.from) && [now.from, now.to].includes(s.to); return <line key={s.from + s.to} x1={p.x} y1={p.y - 8} x2={q.x} y2={q.y - 8} stroke={on ? c : L} strokeWidth={on ? 2 : 1.3} strokeDasharray={on ? undefined : "2 5"} strokeLinecap="round" style={{ transition: "stroke .25s" }} opacity={on ? 0.75 : 1} />; })}
         {sc.actors.map((q, i) => { const up = n > 2 && i % 2 === 1, s = state[q.id], p = at(q.id), on = now && (now.to === q.id || now.from === q.id) ? c : undefined; return (

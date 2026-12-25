@@ -31,8 +31,8 @@ function Recall({ items, math }: { items: [string, string][]; math?: boolean }) 
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5 text-[12px] text-mute">
         <span>Say each answer out loud before you reveal it.{marked > 0 && <span className="num ml-2 text-text">Knew {known}/{marked}</span>}</span>
         <span className="flex gap-1.5">
-          <button onClick={() => setShown(all ? new Set() : new Set(items.map((_, i) => i)))} className="flex items-center gap-1 rounded-md border border-line px-2 py-0.5 hover:text-text">{all ? <EyeOff size={12} /> : <Eye size={12} />}{all ? "Hide all" : "Reveal all"}</button>
-          {marked > 0 && <button onClick={() => { setShown(new Set()); setMark({}); }} className="flex items-center gap-1 rounded-md border border-line px-2 py-0.5 hover:text-text"><RotateCcw size={12} />Again</button>}
+          <button onClick={() => setShown(all ? new Set() : new Set(items.map((_, i) => i)))} className="chip flex items-center gap-1 px-2 py-0.5 hover:text-text">{all ? <EyeOff size={12} /> : <Eye size={12} />}{all ? "Hide all" : "Reveal all"}</button>
+          {marked > 0 && <button onClick={() => { setShown(new Set()); setMark({}); }} className="chip flex items-center gap-1 px-2 py-0.5 hover:text-text"><RotateCcw size={12} />Again</button>}
         </span>
       </div>
       <ol className="divide-y divide-line">
@@ -49,12 +49,12 @@ function Recall({ items, math }: { items: [string, string][]; math?: boolean }) 
                       <motion.div key="a" initial={{ opacity: 0, y: -3 }} animate={{ opacity: 1, y: 0 }} className="mt-1.5">
                         <Md math={math} className="text-[14px] text-text [&_p]:my-0">{a}</Md>
                         <div className="mt-2 flex gap-1.5 text-[11.5px]">
-                          <button onClick={() => setMark((m) => ({ ...m, [i]: true }))} aria-pressed={mark[i] === true} className={cn("flex items-center gap-1 rounded-md border px-2 py-0.5", mark[i] === true ? "border-ok/60 bg-ok/10 text-ok" : "border-line text-mute hover:text-text")}><Check size={11} />Knew it</button>
-                          <button onClick={() => setMark((m) => ({ ...m, [i]: false }))} aria-pressed={mark[i] === false} className={cn("flex items-center gap-1 rounded-md border px-2 py-0.5", mark[i] === false ? "border-bad/60 bg-bad/10 text-bad" : "border-line text-mute hover:text-text")}><X size={11} />Shaky</button>
+                          <button onClick={() => setMark((m) => ({ ...m, [i]: true }))} aria-pressed={mark[i] === true} className={cn("chip flex items-center gap-1 px-2 py-0.5", mark[i] === true ? "is-ok text-ok" : "text-mute hover:text-text")}><Check size={11} />Knew it</button>
+                          <button onClick={() => setMark((m) => ({ ...m, [i]: false }))} aria-pressed={mark[i] === false} className={cn("chip flex items-center gap-1 px-2 py-0.5", mark[i] === false ? "is-bad text-bad" : "text-mute hover:text-text")}><X size={11} />Shaky</button>
                         </div>
                       </motion.div>
                     ) : (
-                      <button key="b" onClick={() => setShown((s) => new Set(s).add(i))} className="mt-1.5 rounded-md border border-dashed border-line px-2.5 py-1 text-[12px] text-faint hover:border-accent/40 hover:text-mute">Show answer</button>
+                      <button key="b" onClick={() => setShown((s) => new Set(s).add(i))} className="chip mt-1.5 border-dashed px-2.5 py-1 text-[12px] text-faint hover:text-mute">Show answer</button>
                     )}
                   </AnimatePresence>
                 </div>
@@ -155,7 +155,7 @@ export function ReviseView({ t, item }: { t: Topic; item: Item }) {
       {t.revise && t.pitfalls.length > 0 && (
         <section className="card p-5">
           <div className="eyebrow text-warn">Traps</div>
-          <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">{t.pitfalls.map((p) => <li key={p} className="rounded-lg border border-line bg-panel2 px-3 py-2 text-[13px]">{p}</li>)}</ul>
+          <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">{t.pitfalls.map((p) => <li key={p} className="plate px-3 py-2 text-[13px]">{p}</li>)}</ul>
         </section>
       )}
 

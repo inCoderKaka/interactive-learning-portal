@@ -49,7 +49,7 @@ export function IndexExplorer() {
           {(Object.keys(IXNAME) as Ix[]).map((ix) => <Btn key={ix} on={ixs.has(ix)} disabled={ix === "pk"} onClick={() => toggle(ix)}>{IXNAME[ix]}</Btn>)}
         </div>
         <div className="grid gap-3 md:grid-cols-[1fr_220px]">
-          <div className="overflow-x-auto rounded-xl border border-line">
+          <div className="plate overflow-x-auto">
             <table className="w-full font-mono text-[11.5px]">
               <thead className="bg-panel2 text-faint"><tr>{["id", "customer", "day", "total", "status"].map((h) => <th key={h} className="px-2 py-1 text-left font-medium">{h}</th>)}</tr></thead>
               <tbody>
@@ -63,13 +63,13 @@ export function IndexExplorer() {
           </div>
           <div className="space-y-2">
             {plan.ix ? (
-              <div className="rounded-xl border border-line bg-bg p-2">
+              <div className="well p-2">
                 <div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Index {IXNAME[plan.ix]}: sorted entries</div>
                 <div className="flex max-h-[300px] flex-col gap-[2px] overflow-y-auto">
                   {sorted.map((r) => <motion.div key={r.id} layout className={cn("flex justify-between rounded px-1.5 font-mono text-[11px]", matches.some((m) => m.id === r.id) ? "bg-accent/20 text-accent" : "text-faint")}><span>{keyOf(plan.ix!, r)}</span><span>→ row {r.id}</span></motion.div>)}
                 </div>
               </div>
-            ) : <div className="rounded-xl border border-dashed border-bad/40 p-3 text-[12.5px] text-bad">Full table scan: every row is read and checked.</div>}
+            ) : <div className="drop border-bad/40 p-3 text-[12.5px] text-bad">Full table scan: every row is read and checked.</div>}
             <div className="grid grid-cols-2 gap-1.5">
               <Stat k="Rows read" v={read.length} tone={read.length > 10 ? "var(--color-bad)" : "var(--color-ok)"} />
               <Stat k="≈ page reads" v={cost} sub={plan.ix ? "3 down the tree + rows" : "every page"} />
@@ -160,11 +160,11 @@ export function BtreeLsm() {
           <span className="num ml-auto text-[12px] text-faint">{n} / {OPS.length} operations</span>
         </div>
         <div className="grid gap-3 lg:grid-cols-2">
-          <div className="rounded-xl border border-line bg-bg p-3">
+          <div className="well p-3">
             <div className="mb-2 text-[13px] font-semibold">B-tree: update pages in place</div>
-            <div className="mb-1 flex justify-center"><span className="rounded-md border border-line px-2 py-1 font-mono text-[11px] text-mute">root: {bt.leaves.slice(1).map((l) => l[0]).join(" | ") || "—"}</span></div>
+            <div className="mb-1 flex justify-center"><span className="badge px-2 py-1 font-mono text-[11px] text-mute">root: {bt.leaves.slice(1).map((l) => l[0]).join(" | ") || "—"}</span></div>
             <div className="flex flex-wrap justify-center gap-1.5">
-              {bt.leaves.map((l, i) => <motion.div layout key={i} className="flex min-w-[70px] gap-1 rounded-md border border-line2 bg-panel2 px-1.5 py-1 font-mono text-[11px]">
+              {bt.leaves.map((l, i) => <motion.div layout key={i} className="plate flex min-w-[70px] gap-1 px-1.5 py-1 font-mono text-[11px]">
                 {l.map((k) => <span key={k} className={cn("rounded px-1", probe === k ? "bg-fill text-onfill" : op && op.k === k && !op.del ? "bg-hld/30" : "")}>{k}</span>)}
                 {Array.from({ length: LEAF - l.length }).map((_, j) => <span key={"e" + j} className="px-1 text-line2">·</span>)}
               </motion.div>)}
@@ -175,14 +175,14 @@ export function BtreeLsm() {
               <Stat k={probe === null ? "Read cost" : `get ${probe}`} v={probe === null ? "2 pages" : bt.leaves.some((l) => l.includes(probe)) ? "2 pages ✓" : "2 pages ✗"} sub="root → leaf" />
             </div>
           </div>
-          <div className="rounded-xl border border-line bg-bg p-3">
+          <div className="well p-3">
             <div className="mb-2 text-[13px] font-semibold">LSM tree: append, flush, merge</div>
             <div className="space-y-1.5">
               <div className="flex items-center gap-2"><span className="w-20 text-[11px] text-faint">memtable (RAM)</span>
                 <div className="flex min-h-7 flex-1 gap-1 rounded-md border border-dashed border-hld/50 px-1.5 py-1 font-mono text-[11px]">{[...lsm.mem].sort((a, b) => a[0] - b[0]).map(([k, v]) => <span key={k} className={cn("rounded px-1", v === "✝" ? "text-bad" : "")}>{k}{v === "v2" ? "′" : ""}{v === "✝" ? "✝" : ""}</span>)}</div></div>
               {lsm.ssts.map((f) => (
                 <motion.div layout key={f.id} className="flex items-center gap-2"><span className="w-20 text-[11px] text-faint">SST {f.id} · L{f.level}</span>
-                  <div className={cn("flex flex-1 flex-wrap gap-1 rounded-md border px-1.5 py-1 font-mono text-[11px]", f.level ? "border-ok/40" : "border-line2")}>{[...f.keys].map(([k, v]) => <span key={k} className={cn("rounded px-1", probe === k ? "bg-fill text-onfill" : v === "✝" ? "text-bad" : "")}>{k}{v === "v2" ? "′" : ""}{v === "✝" ? "✝" : ""}</span>)}</div></motion.div>
+                  <div className={cn("plate flex flex-1 flex-wrap gap-1 px-1.5 py-1 font-mono text-[11px]", f.level ? "is-ok" : "")}>{[...f.keys].map(([k, v]) => <span key={k} className={cn("rounded px-1", probe === k ? "bg-fill text-onfill" : v === "✝" ? "text-bad" : "")}>{k}{v === "v2" ? "′" : ""}{v === "✝" ? "✝" : ""}</span>)}</div></motion.div>
               ))}
               {!lsm.ssts.length && <div className="text-[11.5px] text-faint">No files on disk yet.</div>}
             </div>
@@ -221,17 +221,17 @@ export function RowColumn() {
           <Btn on={compress} onClick={() => setCompress(!compress)}>Column compression</Btn>
         </div>
         <div className="grid gap-3 lg:grid-cols-2">
-          <div className="rounded-xl border border-line bg-bg p-3">
+          <div className="well p-3">
             <div className="mb-2 text-[13px] font-semibold">Row store: pages of whole rows</div>
             {[0, 1, 2].map((p) => (
-              <div key={p} className="mb-1.5 rounded-md border border-line2 p-1">
+              <div key={p} className="plate mb-1.5 p-1">
                 <div className="mb-0.5 text-[10px] text-faint">page {p + 1}</div>
                 {[0, 1].map((r) => <div key={r} className="flex gap-[2px]">{COLS.map(([c, b]) => <span key={c} className={cn("h-3 rounded-sm", (q === "sum" || (p === 0 && r === 0)) ? "bg-bad/50" : "bg-track")} style={{ width: Math.max(6, b / 2) }} title={c} />)}</div>)}
               </div>
             ))}
             <Stat k="Bytes read" v={fmt(rowBytes)} tone={q === "sum" ? "var(--color-bad)" : "var(--color-ok)"} />
           </div>
-          <div className="rounded-xl border border-line bg-bg p-3">
+          <div className="well p-3">
             <div className="mb-2 text-[13px] font-semibold">Column store: one file per column</div>
             {COLS.map(([c, b]) => { const used = need.includes(c); const w = Math.min(100, (b / 120) * 100) * (compress && used && q === "sum" ? 0.35 : 1); return (
               <div key={c} className="mb-1 flex items-center gap-2"><span className="w-16 font-mono text-[11px] text-faint">{c}</span>

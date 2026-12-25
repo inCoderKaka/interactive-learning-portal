@@ -34,7 +34,7 @@ export default function PracticePage() {
         <section className="card p-6 sm:p-7">
           <h2 className="display text-[22px] font-semibold">Ready to solve</h2><p className="text-[14.5px] text-mute">From chapters you&apos;ve started</p>
           <div className="mt-2">{open.map((i) => <Link key={i.id} href={i.href} className="group flex items-center gap-3 border-t border-line py-3 first:border-0"><span className="min-w-0 flex-1"><span className="block truncate text-[15.5px] font-semibold group-hover:text-accent">{i.title}</span><span className="block truncate text-[14px] text-mute">{topicById.get(i.topic)?.title}</span></span><span className="num text-[14px] text-mute">{fmtMin(i.est)}</span></Link>)}{!open.length && <p className="py-6 text-mute">Read a page first, and its exercises show up here.</p>}</div>
-          {suggested && <Link href={suggested.href} className={cn("mt-4 block rounded-2xl border border-line bg-panel2 p-4 hover:border-accent/60")}><span className="block text-[14px] text-mute">Suggested mock</span><span className="block text-[16px] font-semibold">{suggested.title}</span><span className="mt-0.5 block text-[14px] text-mute">{suggested.reason}</span></Link>}
+          {suggested && <Link href={suggested.href} className={cn("tile mt-4 block p-4")}><span className="block text-[14px] text-mute">Suggested mock</span><span className="block text-[16px] font-semibold">{suggested.title}</span><span className="mt-0.5 block text-[14px] text-mute">{suggested.reason}</span></Link>}
         </section>
       </div>
     </div>

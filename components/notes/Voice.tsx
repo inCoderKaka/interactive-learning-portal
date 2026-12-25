@@ -84,10 +84,10 @@ export function VoiceRecorder({ color, onDone, onCancel }: { color: string; onDo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (err) return <div className="rounded-xl border border-bad/30 bg-bad/10 px-3 py-2 text-[12px] text-bad">{err} <button className="ml-1 underline" onClick={onCancel}>Close</button></div>;
+  if (err) return <div className="notice is-bad px-3 py-2 text-[12px] text-bad">{err} <button className="ml-1 underline" onClick={onCancel}>Close</button></div>;
   const peak = Math.max(0.02, ...live);
   return (
-    <div className="flex items-center gap-2.5 rounded-xl border px-2.5 py-2" style={{ borderColor: `color-mix(in srgb, ${color} 40%, transparent)`, background: `color-mix(in srgb, ${color} 8%, transparent)` }}>
+    <div className="plate flex items-center gap-2.5 px-2.5 py-2" style={{ borderColor: `color-mix(in srgb, ${color} 40%, transparent)`, background: `color-mix(in srgb, ${color} 8%, transparent)` }}>
       <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-full bg-bad text-white"><span className="absolute inset-0 animate-ping rounded-full bg-bad/50" /><Mic size={13} className="relative" /></span>
       <div className="flex h-7 flex-1 items-center gap-[2px] overflow-hidden">
         {Array.from({ length: 48 }, (_, i) => { const v = live[i - (48 - live.length)] ?? 0; return <span key={i} className="w-[3px] shrink-0 rounded-full transition-[height] duration-75" style={{ height: `${Math.max(8, Math.min(100, (v / peak) * 100))}%`, background: color, opacity: v ? 0.9 : 0.25 }} />; })}
@@ -107,7 +107,7 @@ export function VoicePlayer({ media, dur, peaks, color, compact }: { media: stri
   const [on, setOn] = useState(false);
   const p = dur ? t / dur : 0;
   return (
-    <div className={cn("flex items-center gap-2.5 rounded-xl border border-line bg-bg/60", compact ? "px-2 py-1.5" : "px-2.5 py-2")}>
+    <div className={cn("well flex items-center gap-2.5", compact ? "px-2 py-1.5" : "px-2.5 py-2")}>
       <audio ref={el} src={url ?? undefined} preload="metadata" onTimeUpdate={(e) => setT(e.currentTarget.currentTime)} onEnded={() => { setOn(false); setT(0); }} onPause={() => setOn(false)} onPlay={() => setOn(true)} />
       <button aria-label={on ? "Pause voice note" : "Play voice note"} disabled={!url} onClick={() => (on ? el.current?.pause() : el.current?.play())}
         className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink transition hover:scale-105 disabled:opacity-40" style={{ background: color }}>

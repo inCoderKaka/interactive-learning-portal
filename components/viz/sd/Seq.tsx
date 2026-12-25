@@ -88,13 +88,13 @@ export function Seq({ sc }: { sc: Scenario }) {
         </div>
         <div ref={pic} className="space-y-3">
         {view !== "chart" && <SeqMap sc={sc} v={v} cur={cur} state={state} tone={(s) => TONE[s.kind ?? (x(s.to) >= x(s.from) ? "req" : "res")]} />}
-        <div className="min-h-[52px] rounded-xl border border-line bg-bg px-3.5 py-2.5 text-[14px] leading-relaxed" aria-live="polite">
+        <div className="well min-h-[52px] px-3.5 py-2.5 text-[14px] leading-relaxed" aria-live="polite">
           {now ? now.say : <span className="text-faint">Press Play, or Next to go one message at a time.</span>}
           {done && v.end && <div className="mt-1.5 border-t border-line pt-1.5 text-[13px] font-medium text-accent">{v.end}</div>}
         </div>
         </div>
         <Chips label="Show" value={view} options={[["both", "Map and messages"], ["map", "Map only"], ["chart", "Messages only"]]} onChange={setView} />
-        {view !== "map" && cur >= 0 && <><div className="overflow-x-auto rounded-xl border border-line bg-code">
+        {view !== "map" && cur >= 0 && <><div className="well overflow-x-auto bg-code">
           <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", minWidth: Math.min(W, 520) }} role="img" aria-label={`Message sequence: ${sc.title}`}>
             <defs>
               {Object.entries(TONE).map(([k, c]) => <marker key={k} id={`sq-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill={c} /></marker>)}
@@ -135,7 +135,7 @@ export function Seq({ sc }: { sc: Scenario }) {
           </svg>
         </div>
         <details className="text-[12.5px]"><summary className="cursor-pointer text-mute">Message log with times</summary>
-        <div ref={logRef} className="mt-2 max-h-40 overflow-y-auto rounded-xl border border-line">
+        <div ref={logRef} className="plate mt-2 max-h-40 overflow-y-auto">
           <table className="w-full text-left font-mono text-[11.5px]">
             <thead className="sticky top-0 bg-panel2 text-faint"><tr><th className="px-2 py-1">#</th><th className="px-2 py-1">time</th><th className="px-2 py-1">from → to</th><th className="px-2 py-1">message</th></tr></thead>
             <tbody>

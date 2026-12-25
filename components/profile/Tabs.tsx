@@ -43,7 +43,7 @@ function Card({ title, sub, children, right }: { title: string; sub?: React.Reac
 }
 
 const Chip = ({ n }: { n: SkillNode }) => (
-  <Link href={n.href ?? "/learn"} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-[12.5px] hover:border-line2" title={`${Math.round(n.est.estimate * 100)}% from ${n.est.n} answers`}>
+  <Link href={n.href ?? "/learn"} className="chip inline-flex items-center gap-1.5 px-2.5 py-1 text-[12.5px]" title={`${Math.round(n.est.estimate * 100)}% from ${n.est.n} answers`}>
     <span className="h-1.5 w-1.5 rounded-full" style={{ background: LABEL_COLOR[n.est.label] }} />{n.title}
   </Link>
 );
@@ -100,7 +100,7 @@ export function OverviewTab({ model, mistakes }: { model: ProfileModel; mistakes
 
       <div className="grid gap-5 md:grid-cols-2">
         <Card title="Top proven skills" sub="Skills a job or project of yours shows.">
-          {skills.length ? <div className="flex flex-wrap gap-1.5">{skills.map((s) => <span key={s.name} className="rounded-lg border border-line px-2.5 py-1 text-[12.5px]">{s.name}{s.fresh === "current" && <span className="ml-1.5 text-[11px] text-ok">now</span>}</span>)}</div> : <p className="text-[13px] text-faint">Import your resume in Career → My details.</p>}
+          {skills.length ? <div className="flex flex-wrap gap-1.5">{skills.map((s) => <span key={s.name} className="badge px-2.5 py-1 text-[12.5px]">{s.name}{s.fresh === "current" && <span className="ml-1.5 text-[11px] text-ok">now</span>}</span>)}</div> : <p className="text-[13px] text-faint">Import your resume in Career → My details.</p>}
         </Card>
         <Card title="Next three things">
           {actions.length ? <ol className="grid gap-2">{actions.map((a, i) => <li key={a.href + i}><Link href={a.href} className="group flex items-start gap-2.5 text-[13.5px]"><span className="num mt-px text-faint">{i + 1}</span><span className="flex-1 group-hover:text-accent">{a.text}</span><ArrowRight size={14} className="mt-1 text-faint group-hover:text-accent" /></Link></li>)}</ol> : <p className="text-[13px] text-faint">You&apos;re all caught up.</p>}
@@ -172,7 +172,7 @@ export function CareerTab() {
 
 function Pref({ k, v, href, locked }: { k: string; v: string; href: string; locked?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 rounded-lg border border-line px-3 py-2">
+    <div className="plate flex items-baseline justify-between gap-3 px-3 py-2">
       <dt className="flex items-center gap-1.5 text-mute">{locked && <Lock size={11} />}{k}</dt>
       <dd className="min-w-0 truncate text-right">{v || <Link href={href} className="text-faint hover:text-accent">add</Link>}</dd>
     </div>
@@ -188,7 +188,7 @@ function Guesses({ label, items }: { label: string; items: { key: string; text: 
         {items.filter((x) => !marks[x.key]?.rejected).map((x) => {
           const ok = marks[x.key]?.confirmed;
           return (
-            <span key={x.key} title={x.why} className={cn("inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12.5px]", ok ? "border-line" : "border-dashed border-faint italic text-mute")}>
+            <span key={x.key} title={x.why} className={cn("badge inline-flex items-center gap-1.5 px-2.5 py-1 text-[12.5px]", ok ? "border-line" : "border-dashed border-faint italic text-mute")}>
               {x.text}
               {!ok && <><button aria-label={`Confirm ${x.text}`} onClick={() => confirmGuess(x.key, true)} className="text-faint hover:text-ok"><Check size={12} /></button><button aria-label={`${x.text} is not true`} onClick={() => confirmGuess(x.key, false)} className="text-faint hover:text-bad"><X size={12} /></button></>}
             </span>
@@ -271,7 +271,7 @@ export function LearningTab({ model }: { model: ProfileModel }) {
       <BehaviourCards model={model} />
 
       <Card title="Strength by chapter" sub="From quick-play answers, reviews, quizzes, AI-graded attempts and mock interviews. Open a row to see why, practise, or correct it."
-        right={<select aria-label="Area" value={area} onChange={(e) => setArea(e.target.value)} className="rounded-lg border border-line bg-panel2 px-2 py-1 text-[12.5px]"><option value="all">All areas</option>{model.studied.map((s) => <option key={s.area} value={s.area}>{s.name}</option>)}</select>}>
+        right={<select aria-label="Area" value={area} onChange={(e) => setArea(e.target.value)} className="field px-2 py-1 text-[12.5px]"><option value="all">All areas</option>{model.studied.map((s) => <option key={s.area} value={s.area}>{s.name}</option>)}</select>}>
         {nodes.length ? (
           <ul className="grid gap-1.5">
             {nodes.map((n) => (

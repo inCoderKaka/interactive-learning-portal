@@ -22,7 +22,7 @@ import { Button, cn } from "@/components/ui";
 import { closeDrawer } from "../Drawer";
 import { JobSelect, useKeywordJobs } from "../KeywordGuide";
 
-const NEED_KEY = <p className="rounded-lg border border-warn/30 bg-warn/5 px-3 py-2 text-[13px] text-warn">This needs an AI key. Add one in Settings → AI (your key, your cost; Ascent charges nothing).</p>;
+const NEED_KEY = <p className="notice is-warn px-3 py-2 text-[13px] text-warn">This needs an AI key. Add one in Settings → AI (your key, your cost; Ascent charges nothing).</p>;
 
 function describe(c: TailorChange): string {
   switch (c.op) {
@@ -86,25 +86,25 @@ export function TailorPanel({ docId }: { docId: string }) {
       {target && <p className="text-[12.5px] text-mute">{missing.length} of {keywords.length} of the job&apos;s keywords are missing from this resume{missing.length ? `: ${missing.slice(0, 8).map((k) => k.term).join(", ")}${missing.length > 8 ? "…" : ""}` : ""}.</p>}
       <div className="grid gap-1.5">
         <span className="text-[12.5px] text-mute">How much to change</span>
-        <div role="radiogroup" aria-label="Tailoring strength" className="inline-flex w-fit rounded-lg border border-line bg-panel2 p-0.5">
+        <div role="radiogroup" aria-label="Tailoring strength" className="seg inline-flex w-fit p-0.5">
           {STRENGTHS.map((x) => (
             <button key={x.id} role="radio" aria-checked={level === x.id} onClick={() => setStrength(x.id)} title={x.hint}
-              className={cn("rounded-md px-3 py-1 text-[13px] transition", level === x.id ? "bg-fill text-onfill" : "text-mute hover:text-text")}>{x.label}</button>
+              className="px-3 py-1 text-[13px]">{x.label}</button>
           ))}
         </div>
         <span className="text-[12px] text-faint">{STRENGTHS.find((x) => x.id === level)!.hint}</span>
       </div>
       <p className="text-[12px] text-faint">Truth guard: {GUARD[cfg.truthGuard]} (<a href="/career/settings#writing" className="hover:underline">change</a>). Uses your AI key; one tailoring run usually costs a few cents with a strong model.</p>
       <div><Button variant="primary" disabled={busy} onClick={run}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}{changes ? "Suggest again" : "Suggest changes"}</Button></div>
-      {err && <p role="alert" className="text-[13px] text-bad">{err}</p>}
+      {err && <p role="alert" className="notice is-bad px-3 py-2 text-[13px] text-bad">{err}</p>}
       {changes && !changes.length && <p className="text-sm text-mute">No changes suggested: the resume already fits well.</p>}
       {changes && changes.length > 0 && (
         <>
           <ul className="grid gap-2">
             {changes.map((c) => (
-              <li key={c.id} className={cn("rounded-xl border px-3 py-2.5", c.unproven.length ? "border-bad/40 bg-bad/5" : "border-line", !c.accept && "opacity-70")}>
+              <li key={c.id} className={cn("plate px-3 py-2.5", c.unproven.length ? "is-bad" : "", !c.accept && "opacity-70")}>
                 <label className="flex cursor-pointer items-start gap-2.5">
-                  <input type="checkbox" className="mt-1 accent-accent" checked={c.accept} disabled={cfg.truthGuard === "strict" && c.unproven.length > 0}
+                  <input type="checkbox" className="mt-1" checked={c.accept} disabled={cfg.truthGuard === "strict" && c.unproven.length > 0}
                     onChange={(e) => setChanges(changes.map((x) => (x.id === c.id ? { ...x, accept: e.target.checked } : x)))} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[13px] font-medium">{describe(c)}</span>
@@ -162,18 +162,18 @@ export function BulletAiPanel({ docId, sectionId, itemId }: { docId: string; sec
   return (
     <div className="grid gap-4">
       <p className="text-[13px] text-mute">{role}. Changes apply to this resume only; My details stays as it is.</p>
-      <label className="grid gap-1 text-[12.5px] text-mute">Keyword for “Add keyword” (optional)<input className="rounded-lg border border-line bg-panel2 px-3 py-2 text-sm text-text" placeholder="Kafka" value={kw} onChange={(e) => setKw(e.target.value)} /></label>
+      <label className="grid gap-1 text-[12.5px] text-mute">Keyword for “Add keyword” (optional)<input className="field px-3 py-2 text-sm" placeholder="Kafka" value={kw} onChange={(e) => setKw(e.target.value)} /></label>
       {!bullets.length && <p className="text-sm text-mute">This item has no bullets.</p>}
       {bullets.map((b, i) => (
-        <div key={i} className="grid gap-2 rounded-xl border border-line p-3">
+        <div key={i} className="plate grid gap-2 p-3">
           <p className="text-[13px]">{b}</p>
           <div className="flex flex-wrap gap-1.5">
-            {ACTIONS.map((a) => <button key={a.id} disabled={sugg[i]?.busy} onClick={() => run(i, a.id)} className="rounded-lg border border-line px-2.5 py-1 text-[12px] text-mute hover:text-text disabled:opacity-40">{a.label}</button>)}
+            {ACTIONS.map((a) => <button key={a.id} disabled={sugg[i]?.busy} onClick={() => run(i, a.id)} className="chip px-2.5 py-1 text-[12px] text-mute hover:text-text disabled:opacity-40">{a.label}</button>)}
             {sugg[i]?.busy && <Loader2 size={14} className="animate-spin text-faint" />}
           </div>
           {sugg[i]?.err && <p className="text-[12px] text-bad">{sugg[i].err}</p>}
           {sugg[i]?.text && (
-            <div className="rounded-lg border border-accent/30 bg-accent/5 p-2.5">
+            <div className="plate is-on p-2.5">
               <p className="text-[13px]">{sugg[i].text}</p>
               <div className="mt-2 flex gap-2"><Button size="sm" variant="primary" onClick={() => take(i, sugg[i].text!)}>Use it</Button><Button size="sm" variant="ghost" onClick={() => setSugg({ ...sugg, [i]: {} })}>Discard</Button></div>
             </div>

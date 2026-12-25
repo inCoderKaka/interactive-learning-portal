@@ -22,7 +22,8 @@ import { currentState, dayOf, groupOf } from "@/lib/career/apply/states";
 import { paceStatus } from "@/lib/career/apply/pace";
 import { yearsOfExperience } from "@/lib/career/apply/rank";
 import { bestResume, freezeSent } from "@/lib/career/apply/kit";
-import { logApplied, toast } from "@/lib/career/apply/actions";
+import { logApplied } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 import { emptyKw } from "@/lib/career/keywords/job";
 import { initFeeds, runFeeds, saveLead, useFeeds, useLeads } from "@/lib/career/find/leads";
 import { SKIP_REASONS, type Lead } from "@/lib/career/find/types";
@@ -61,9 +62,9 @@ export function Find() {
   return (
     <div className="grid grid-cols-1 gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 rounded-lg border border-line p-1" role="tablist" aria-label="Find jobs">
+        <div className="seg flex gap-1 p-1" role="tablist" aria-label="Find jobs">
           {tabs.map(([v, label, n]) => (
-            <button key={v} role="tab" aria-selected={view === v} onClick={() => go(v)} className={cn("rounded-md px-3 py-1.5 text-[13px] font-medium", view === v ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{label}{n ? <span className="num ml-1.5 text-faint">{n}</span> : null}</button>
+            <button key={v} role="tab" aria-selected={view === v} onClick={() => go(v)} className="px-3 py-1.5 text-[13px] font-medium">{label}{n ? <span className="num ml-1.5 text-faint">{n}</span> : null}</button>
           ))}
         </div>
         <WeekChip />
@@ -78,7 +79,7 @@ function WeekChip() {
   const rows = useApplications((s) => s.rows);
   const p = useMemo(() => paceStatus(Object.values(rows), cfg.weeklyTarget, dayOf(Date.now()), cfg.weekStart), [rows, cfg.weeklyTarget, cfg.weekStart]);
   if (!cfg.weeklyTarget) return null;
-  return <Link href="/career/applications" className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-[12.5px] text-mute hover:text-text"><b className="num text-text">{p.done}</b> of {p.target} applied this week<ArrowRight size={12} /></Link>;
+  return <Link href="/career/applications" className="chip ml-auto inline-flex items-center gap-1.5 px-3 py-1 text-[12.5px] text-mute hover:text-text"><b className="num text-text">{p.done}</b> of {p.target} applied this week<ArrowRight size={12} /></Link>;
 }
 
 // ---------------------------------------------------------------- Up next
@@ -157,14 +158,14 @@ function UpNext({ onCompanies, onSearch }: { onCompanies: () => void; onSearch: 
             <section className="grid grid-cols-1 gap-2" aria-label="The queue">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-medium">The queue</h3><span className="num text-[12px] text-faint">{rest.length}</span>
-                <div className="ml-auto flex gap-1 rounded-lg border border-line p-1 text-[12px]">
-                  {([["all", "All"], ["lead", "From companies"], ["job", "Saved by you"]] as const).map(([v, l]) => <button key={v} onClick={() => setOnly(v)} className={cn("rounded-md px-2 py-0.5", only === v ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{l}</button>)}
+                <div className="seg ml-auto flex gap-1 p-1 text-[12px]">
+                  {([["all", "All"], ["lead", "From companies"], ["job", "Saved by you"]] as const).map(([v, l]) => <button key={v} onClick={() => setOnly(v)} aria-pressed={only === v} className="px-2 py-0.5">{l}</button>)}
                 </div>
-                <div className="flex gap-1 rounded-lg border border-line p-1 text-[12px]">
-                  {([["best", "Best match"], ["new", "Newest"]] as const).map(([v, l]) => <button key={v} onClick={() => setSort(v)} className={cn("rounded-md px-2 py-0.5", sort === v ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{l}</button>)}
+                <div className="seg flex gap-1 p-1 text-[12px]">
+                  {([["best", "Best match"], ["new", "Newest"]] as const).map(([v, l]) => <button key={v} onClick={() => setSort(v)} aria-pressed={sort === v} className="px-2 py-0.5">{l}</button>)}
                 </div>
               </div>
-              <ul className="divide-y divide-line/60 rounded-xl border border-line">{rest.slice(0, 60).map((i) => <QueueRow key={i.key} i={i} today={today} />)}</ul>
+              <ul className="card divide-y divide-line/60">{rest.slice(0, 60).map((i) => <QueueRow key={i.key} i={i} today={today} />)}</ul>
               {rest.length > 60 && <p className="text-[12px] text-faint">Showing the best 60.</p>}
             </section>
           )}
@@ -216,7 +217,7 @@ function Actions({ i, big }: { i: Item; big?: boolean }) {
   const snooze = () => { if (i.lead) { saveLead({ ...i.lead, status: "snoozed", snoozeUntil: new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10) }); toast("Snoozed 3 days", () => saveLead(i.lead!)); } };
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      {i.link && <a href={i.link} target="_blank" rel="noreferrer" className={cn("inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-[12.5px] text-mute hover:text-text", big && "px-2.5")}><ExternalLink size={12} />Posting</a>}
+      {i.link && <a href={i.link} target="_blank" rel="noreferrer" className={cn("chip inline-flex items-center gap-1 px-2 py-1 text-[12.5px] text-mute hover:text-text", big && "px-2.5")}><ExternalLink size={12} />Posting</a>}
       {i.job ? <Button size="sm" onClick={() => router.push(`/career/applications?job=${i.job!.id}`)}>Open kit</Button>
         : <Button size="sm" onClick={() => { const j = toJob(i.lead!); toast(`Saved to your jobs: ${j.company}`); router.push(`/career/applications?job=${j.id}`); }}>Open kit</Button>}
       <Button size="sm" variant={big ? "primary" : "soft"} onClick={() => applyTo(i)}><Check size={13} />I applied</Button>
@@ -281,7 +282,7 @@ function Chips({ items, on, off, label }: { items: { id: string; label: string; 
   return (
     <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
       {items.map((x) => (
-        <button key={x.id} aria-pressed={x.on} onClick={() => (x.on ? off(x.id) : on(x.id))} className={cn("rounded-full border px-2.5 py-1 text-[12.5px] transition", x.on ? "border-accent/60 bg-accent/10 text-text" : "border-line text-mute hover:text-text")}>
+        <button key={x.id} aria-pressed={x.on} onClick={() => (x.on ? off(x.id) : on(x.id))} className={cn("chip px-2.5 py-1 text-[12.5px]", x.on ? "is-on text-text" : "text-mute hover:text-text")}>
           {x.on && <Check size={11} className="mr-1 inline" />}{x.label}
         </button>
       ))}
@@ -312,7 +313,7 @@ function Searches() {
           <div className="text-[12.5px] font-medium text-mute">Roles you search for{!f.roles.length && <span className="font-normal text-faint"> (suggested from {years} years of experience; add your own)</span>}</div>
           <div className="flex flex-wrap items-center gap-1.5">
             {roles.map((x, k) => (
-              <span key={x} className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[12.5px]", k === role ? "border-accent/60 bg-accent/10" : "border-line text-mute")}>
+              <span key={x} className={cn("badge inline-flex items-center gap-1 px-2.5 py-1 text-[12.5px]", k === role ? "border-accent/60 bg-accent/10" : "border-line text-mute")}>
                 <button onClick={() => setRole(k)}>{x}</button>
                 {f.roles.length > 0 && <button aria-label={`Remove ${x}`} onClick={() => { set({ roles: f.roles.filter((y) => y !== x) }); setRole(0); }} className="text-faint hover:text-bad"><X size={11} /></button>}
               </span>
@@ -329,24 +330,24 @@ function Searches() {
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-mute">
           <label className="flex items-center gap-1.5">Experience<input type="number" min={0} max={40} className={cn(inputClass, "h-8 w-16 py-1 text-center")} value={years} onChange={(e) => set({ years: Number(e.target.value) })} />years</label>
-          <div className="flex gap-1 rounded-lg border border-line p-1" role="radiogroup" aria-label="Posted within">
-            {([[1, "Past 24 hours"], [7, "Past week"], [30, "Past month"]] as const).map(([d, l]) => <button key={d} role="radio" aria-checked={f.days === d} onClick={() => set({ days: d })} className={cn("rounded-md px-2 py-0.5", f.days === d ? "bg-panel2 text-text" : "hover:text-text")}>{l}</button>)}
+          <div className="seg flex gap-1 p-1" role="radiogroup" aria-label="Posted within">
+            {([[1, "Past 24 hours"], [7, "Past week"], [30, "Past month"]] as const).map(([d, l]) => <button key={d} role="radio" aria-checked={f.days === d} onClick={() => set({ days: d })} className="px-2 py-0.5">{l}</button>)}
           </div>
-          <label className="flex items-center gap-1.5"><input type="checkbox" checked={f.easyApply} onChange={(e) => set({ easyApply: e.target.checked })} className="accent-accent" />LinkedIn Easy Apply only</label>
+          <label className="flex items-center gap-1.5"><input type="checkbox" checked={f.easyApply} onChange={(e) => set({ easyApply: e.target.checked })} />LinkedIn Easy Apply only</label>
         </div>
       </section>
 
       {!places.length ? <p className="text-sm text-mute">Pick at least one place.</p> : (
         <section className="grid grid-cols-1 gap-2" aria-label="Search links">
-          <p className="text-[12.5px] text-mute">Each link opens the site in a new tab, newest postings first. Tip: on LinkedIn and Naukri, save the search as a job alert to get new matches by email.</p>
-          <div className="overflow-x-auto rounded-xl border border-line">
+          <p className="aside text-[12.5px] text-mute">Each link opens the site in a new tab, newest postings first. Tip: on LinkedIn and Naukri, save the search as a job alert to get new matches by email.</p>
+          <div className="card overflow-x-auto">
             <table className="w-full min-w-[640px] text-[13px]">
               <thead><tr className="border-b border-line bg-panel text-left text-[11.5px] text-mute"><th className="px-3 py-2 font-medium">“{r}”</th>{places.map((p) => <th key={p.id} className="px-2 py-2 font-medium">{p.label}</th>)}</tr></thead>
               <tbody>
                 {BOARDS.filter((b) => b.perPlace).map((b) => (
                   <tr key={b.id} className="border-b border-line/60 last:border-0">
                     <td className="px-3 py-2"><div className="font-medium">{b.name}</div><div className="max-w-[260px] text-[11.5px] text-faint">{b.what}</div></td>
-                    {places.map((p) => { const u = b.url(q(p.id)); return <td key={p.id} className="px-2 py-2">{u ? <a href={u} target="_blank" rel="noreferrer" aria-label={`${b.name}: ${r} in ${p.label}`} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-[12px] text-mute hover:border-accent/50 hover:text-text">Open<ExternalLink size={11} /></a> : <span className="text-faint">—</span>}</td>; })}
+                    {places.map((p) => { const u = b.url(q(p.id)); return <td key={p.id} className="px-2 py-2">{u ? <a href={u} target="_blank" rel="noreferrer" aria-label={`${b.name}: ${r} in ${p.label}`} className="chip inline-flex items-center gap-1 px-2 py-1 text-[12px] text-mute hover:text-text">Open<ExternalLink size={11} /></a> : <span className="text-faint">—</span>}</td>; })}
                   </tr>
                 ))}
               </tbody>
@@ -389,29 +390,29 @@ function Companies() {
       <p className="text-[13px] text-mute">Careers pages of {COMPANIES.length} companies hiring software engineers in India. <b className="text-text">Follow</b> the ones you want: companies marked <span className="inline-flex items-center gap-0.5 text-ai"><Rss size={11} />live feed</span> publish their openings, so new India roles for your level arrive in Up next on their own; for the others, open their careers page.</p>
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative"><Search size={13} className="absolute left-3 top-2.5 text-faint" /><input aria-label="Find a company" className={cn(inputClass, "h-9 w-52 py-1 pl-8")} placeholder="Find a company or city" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-        <div className="flex flex-wrap gap-1 rounded-lg border border-line p-1 text-[12.5px]">
-          {([["following", `Following ${f.follow.length}`], ["all", "All"], ...(Object.entries(CAT_LABEL) as [CompanyCat, string][])] as [string, string][]).map(([v, l]) => <button key={v} onClick={() => setCat(v as typeof cat)} className={cn("rounded-md px-2 py-0.5", cat === v ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{l}</button>)}
+        <div className="seg flex flex-wrap gap-1 p-1 text-[12.5px]">
+          {([["following", `Following ${f.follow.length}`], ["all", "All"], ...(Object.entries(CAT_LABEL) as [CompanyCat, string][])] as [string, string][]).map(([v, l]) => <button key={v} onClick={() => setCat(v as typeof cat)} aria-pressed={cat === v} className="px-2 py-0.5">{l}</button>)}
         </div>
-        <label className="flex items-center gap-1.5 text-[12.5px] text-mute"><input type="checkbox" checked={feedOnly} onChange={(e) => setFeedOnly(e.target.checked)} className="accent-accent" />Live feed only</label>
+        <label className="flex items-center gap-1.5 text-[12.5px] text-mute"><input type="checkbox" checked={feedOnly} onChange={(e) => setFeedOnly(e.target.checked)} />Live feed only</label>
         {focusIds.length > 0 && <Button size="sm" variant="ghost" className="ml-auto" onClick={() => set({ follow: [...f.follow, ...focusIds] })}><Star size={13} />Follow my {focusIds.length} focus companies</Button>}
       </div>
       {!shown.length ? <p className="text-sm text-mute">{cat === "following" ? "You don't follow any company yet. Pick some under All." : "No company matches."}</p> : groups.map(([k, list]) => (
         <section key={k} className="grid grid-cols-1 gap-1.5">
           <h3 className="eyebrow">{CAT_LABEL[k]}</h3>
-          <ul className="divide-y divide-line/60 rounded-xl border border-line">
+          <ul className="card divide-y divide-line/60">
             {list.map((c) => {
               const on = f.follow.includes(c.id), run = runs[c.id], reg = c.registry ? companyById.get(c.registry) : undefined;
               return (
                 <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3.5 py-2.5 hover:bg-text/[0.03]">
-                  <button aria-pressed={on} aria-label={on ? `Unfollow ${c.name}` : `Follow ${c.name}`} onClick={() => toggle(c.id)} className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg border transition", on ? "border-warn/50 bg-warn/10 text-warn" : "border-line text-faint hover:text-text")}><Star size={14} fill={on ? "currentColor" : "none"} /></button>
+                  <button aria-pressed={on} aria-label={on ? `Unfollow ${c.name}` : `Follow ${c.name}`} onClick={() => toggle(c.id)} className={cn("chip grid h-8 w-8 shrink-0 place-items-center", on ? "is-warn text-warn" : "text-faint hover:text-text")}><Star size={14} fill={on ? "currentColor" : "none"} /></button>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-[13.5px]"><b className="font-medium">{c.name}</b>{c.board && <span className="inline-flex items-center gap-0.5 text-[11px] text-ai" title="Its openings are public: new ones arrive in Up next when you follow it"><Rss size={10} />live feed</span>}</div>
                     <div className="text-[12px] text-mute">{c.cities.join(" · ")}{on && run ? <span className="text-faint"> · {run.ok ? `${run.n} matching role${run.n === 1 ? "" : "s"} in India, checked ${ago(run.at)}` : run.error}</span> : null}</div>
                   </div>
                   <div className="flex flex-wrap gap-1.5 text-[12px]">
-                    <a href={c.careers} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-mute hover:text-text">Careers<ExternalLink size={11} /></a>
-                    <a href={linkedinCompanyUrl(c.name.replace(/\s*\(.*\)$/, ""), role, f.days)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-mute hover:text-text">LinkedIn<ExternalLink size={11} /></a>
-                    {reg && <Link href={`/learn/${reg.qpage}`} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-mute hover:text-text"><BookOpen size={11} />Questions</Link>}
+                    <a href={c.careers} target="_blank" rel="noreferrer" className="chip inline-flex items-center gap-1 px-2 py-1 text-mute hover:text-text">Careers<ExternalLink size={11} /></a>
+                    <a href={linkedinCompanyUrl(c.name.replace(/\s*\(.*\)$/, ""), role, f.days)} target="_blank" rel="noreferrer" className="chip inline-flex items-center gap-1 px-2 py-1 text-mute hover:text-text">LinkedIn<ExternalLink size={11} /></a>
+                    {reg && <Link href={`/learn/${reg.qpage}`} className="chip inline-flex items-center gap-1 px-2 py-1 text-mute hover:text-text"><BookOpen size={11} />Questions</Link>}
                   </div>
                 </li>
               );

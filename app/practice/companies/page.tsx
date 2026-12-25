@@ -14,7 +14,7 @@ export default function Companies() {
     <div>
       <PageHead tall={40} title="By company" sub="How each one interviews, the questions people report, and a mock interview in its style." right={<Link href="/learn/settings#companies" className={btnClass()}><Settings2 size={16} />{focus ? `${list.length} in your focus` : "Choose your companies"}</Link>} />
       <section className="card p-5 sm:p-6">
-        <label className="mb-2 flex h-10 max-w-[320px] items-center gap-2 rounded-xl border border-line bg-panel2 px-3"><Search size={15} className="text-mute" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a company" aria-label="Find a company" className="w-full bg-transparent outline-none placeholder:text-faint" /></label>
+        <label className="field mb-2 flex h-10 max-w-[320px] items-center gap-2 px-3"><Search size={15} className="text-mute" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a company" aria-label="Find a company" className="w-full bg-transparent outline-none placeholder:text-faint" /></label>
         <ul className="grid gap-x-10 lg:grid-cols-2">{list.map((c) => (
           <li key={c.id} className="flex items-center gap-3 border-t border-line py-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-text/7 text-[16px] font-semibold">{c.name[0]}</span>

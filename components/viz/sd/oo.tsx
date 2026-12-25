@@ -64,23 +64,23 @@ export function NounVerb() {
         <Chips value={pk} onChange={(k) => { setPk(k); setPick(null); }} options={Object.entries(PROMPTS).map(([k, p]) => [k, p.title]) as [keyof typeof PROMPTS, string][]} label="Prompt" />
         <div className="flex flex-wrap gap-1.5">
           {(Object.keys(TAG) as Tag[]).map((k) => (
-            <button key={k} onClick={() => setShow((s) => ({ ...s, [k]: !s[k] }))} className={cn("rounded-lg border px-2 py-0.5 text-[11.5px] transition", show[k] ? "border-line text-text" : "border-line/50 text-faint line-through")}>
+            <button key={k} onClick={() => setShow((s) => ({ ...s, [k]: !s[k] }))} className={cn("chip px-2 py-0.5 text-[11.5px]", show[k] ? "text-text" : "text-faint line-through")}>
               <span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: TAG[k].color }} />{TAG[k].name}
             </button>
           ))}
         </div>
       </div>
-      <p className="mt-3 rounded-xl border border-line bg-bg p-3.5 text-[14.5px] leading-[1.9]">
+      <p className="well mt-3 p-3.5 text-[14.5px] leading-[1.9]">
         {toks.map((t, i) => t.tag && show[t.tag]
           ? <button key={i} onClick={() => setPick(i)} className={cn("rounded px-0.5 underline decoration-2 underline-offset-4 transition", pick === i && "bg-panel2")} style={{ textDecorationColor: TAG[t.tag].color, color: t.tag === "x" ? "var(--color-bad)" : undefined }}>{t.w}</button>
           : <span key={i}>{t.w}</span>)}
       </p>
-      <div className="mt-2 min-h-[44px] rounded-xl border border-line bg-panel2/40 px-3 py-2 text-[13px]">
+      <div className="plate mt-2 min-h-[44px] px-3 py-2 text-[13px]">
         {sel?.tag ? <><span className="font-semibold" style={{ color: TAG[sel.tag].color }}>&ldquo;{sel.w}&rdquo; → {TAG[sel.tag].becomes}:</span> <span className="text-mute">{sel.info}</span></> : <span className="text-faint">Click an underlined word.</span>}
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         {[["Classes", classes, "var(--color-hld)"], ["Methods", methods, "var(--color-lime)"], ["Enums / interfaces", kinds, "var(--color-lld)"]].map(([h, xs, c]) => (
-          <div key={h as string} className="rounded-xl border border-line bg-bg p-2.5">
+          <div key={h as string} className="well p-2.5">
             <div className="text-[10.5px] uppercase tracking-wider" style={{ color: c as string }}>{h as string}</div>
             <ul className="mt-1 space-y-0.5 font-mono text-[12px]">{(xs as string[]).map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
@@ -115,7 +115,7 @@ export function RelLab() {
       foot="Composition and aggregation are both just fields in Java. The difference is who creates the parts, whether anyone else may hold them, and what deleting the whole must do.">
       <Chips value={r} onChange={(k) => { setR(k); setGone(false); }} options={(Object.keys(RELS) as Rel[]).map((k) => [k, k[0].toUpperCase() + k.slice(1)])} label="Relationship" />
       <div className="mt-3 grid gap-3 lg:grid-cols-[1.1fr_1fr]">
-        <div className="rounded-xl border border-line bg-bg p-2">
+        <div className="well p-2">
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${x.a} ${r} ${x.b}`}>
             <defs>
               <marker id="oo-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="var(--color-text)" strokeWidth="1.4" /></marker>
@@ -142,7 +142,7 @@ export function RelLab() {
           {gone && <p className="mt-2 text-[13px] leading-relaxed text-mute">{x.del}</p>}
           {!partsShown && <p className="mt-2 text-[13px] leading-relaxed text-mute">{x.del}</p>}
         </div>
-        <pre className="code overflow-x-auto rounded-xl border border-line bg-bg p-3 text-[12px] leading-relaxed">{x.code}</pre>
+        <pre className="well code overflow-x-auto p-3 text-[12px] leading-relaxed">{x.code}</pre>
       </div>
     </Frame>
   );
@@ -222,7 +222,7 @@ export function StateLab({ id = "state-lab" }: { id?: string }) {
   }, []);
   return (
     <Frame title={m.title} q={m.q} about={m.about} foot={m.foot}>
-      <div className="rounded-xl border border-line bg-bg p-2">
+      <div className="well p-2">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`State machine, current state ${cur}`}>
           <defs><marker id={`sm-${id}`} markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="var(--color-mute)" /></marker></defs>
           {edges.map((e, i) => {
@@ -258,7 +258,7 @@ export function StateLab({ id = "state-lab" }: { id?: string }) {
         <Btn onClick={reset}>Reset</Btn>
         {m.show && <span className="ml-2 font-mono text-[12px] text-mute">{m.show(vars)}</span>}
       </div>
-      <div className="mt-2 min-h-[64px] rounded-xl border border-line bg-panel2/40 p-2 font-mono text-[12px]">
+      <div className="plate mt-2 min-h-[64px] p-2 font-mono text-[12px]">
         {log.length ? log.map((l, i) => <div key={i} className={l.ok ? "text-ok" : "text-bad"}>{l.text}</div>) : <span className="text-faint">Current state: {cur}. Send an event.</span>}
       </div>
     </Frame>

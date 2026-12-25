@@ -8,7 +8,7 @@ import { buildTree, inScope, scopeKey, type Scope } from "@/lib/notes/hierarchy"
 import { noteText, type PortalNote } from "@/lib/notes/types";
 import { activeRun, loadRuns, useImports } from "@/lib/notes/import/runner";
 import { TOPICS, topicById } from "@/content";
-import { Empty, PageHead, cn } from "@/components/ui";
+import { Empty, PageHead, Tabs, cn } from "@/components/ui";
 import { useChats } from "@/lib/chat/store";
 import { NoteCard } from "@/components/notes/NoteCard";
 import { ImportStudio } from "@/components/notes/import/Studio";
@@ -69,14 +69,14 @@ function Library({ initialScope }: { initialScope: Scope }) {
   if (!ready) return <div className="grid h-64 place-items-center text-sm text-faint animate-pulse-soft">Opening your notes…</div>;
   if (!live.length && !deleted.length) return (
     <Empty title="No notes yet">
-      <span className="block max-w-md">Press <kbd className="rounded border border-line px-1.5 text-[11px]">N</kbd> on any page, or the pin button at the bottom right, to stick a note anywhere: text, a pasted screenshot or a voice memo. Or import a document of notes you already have.</span>
+      <span className="block max-w-md">Press <kbd className="text-[11px]">N</kbd> on any page, or the pin button at the bottom right, to stick a note anywhere: text, a pasted screenshot or a voice memo. Or import a document of notes you already have.</span>
     </Empty>
   );
 
   return (
     <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
       <aside className="lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto">
-        <nav className="space-y-0.5 rounded-2xl border border-line bg-panel/40 p-2" aria-label="Notes by topic">
+        <nav className="plate space-y-0.5 p-2" aria-label="Notes by topic">
           <Row active={is({ k: "all" })} onClick={() => pick({ k: "all" })} label="All notes" count={tree.total} icon={LibraryIcon} />
           <div className="my-1.5 h-px bg-line/70" />
           {tree.areas.map((a) => (
@@ -116,15 +116,15 @@ function Library({ initialScope }: { initialScope: Scope }) {
       <section className="min-w-0">
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <h2 className="display min-w-0 flex-1 truncate text-xl font-semibold">{title}<span className="num ml-2 text-[14px] font-normal text-faint">{shown.length}</span></h2>
-          <label className="flex h-9 w-full items-center gap-2 rounded-xl border border-line bg-panel px-3 text-[13px] focus-within:border-accent/50 sm:w-64">
+          <label className="field flex h-9 w-full items-center gap-2 px-3 text-[13px] sm:w-64">
             <Search size={14} className="text-faint" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search notes" aria-label="Search notes" className="w-full bg-transparent outline-none placeholder:text-faint" />
           </label>
         </div>
         <div className="mb-5 flex flex-wrap gap-1.5">
           {FILTERS.map((f) => { const n = (trash ? deleted : live).filter((x) => trash || inScope(x, scope)).filter(f.test).length; if (f.id !== "all" && !n) return null; return (
-            <button key={f.id} onClick={() => setFilter(f.id)} className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12.5px] transition", filter === f.id ? "border-accent/50 bg-accent/10 text-text" : "border-line text-mute hover:text-text")}><f.icon size={12} />{f.label}<span className="num text-faint">{n}</span></button>); })}
+            <button key={f.id} onClick={() => setFilter(f.id)} className={cn("chip inline-flex items-center gap-1.5 px-3 py-1 text-[12.5px]", filter === f.id ? "is-on text-text" : "text-mute hover:text-text")}><f.icon size={12} />{f.label}<span className="num text-faint">{n}</span></button>); })}
         </div>
-        {!shown.length ? <p className="rounded-2xl border border-dashed border-line px-6 py-12 text-center text-[13.5px] text-faint">{q ? "No note matches that search." : "No notes here yet."}</p> : (
+        {!shown.length ? <p className="drop px-6 py-12 text-center text-[13.5px] text-faint">{q ? "No note matches that search." : "No notes here yet."}</p> : (
           <div className="space-y-7">
             {groups.map(([k, ns]) => (
               <div key={k || "flat"}>
@@ -154,16 +154,11 @@ function NotesPage() {
   const go = (t: string, run?: string | null) => router.replace(`/notes${t === "import" ? `?tab=import${run ? `&run=${run}` : ""}` : ""}`, { scroll: false });
   return (
     <div className="space-y-6">
-      <PageHead eyebrow="Your notes" title="Notes" sub="Sticky notes from every page, passages you saved, and notes imported from your documents, by topic." right={<button onClick={() => useChats.setState({ list: true, open: null, draft: null })} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line px-3 text-[13px] text-mute hover:text-text"><MessageSquare size={14} />My chats</button>} />
-      <div className="flex items-center gap-1 border-b border-line">
-        {([["library", "Library", LibraryIcon, count], ["import", "Import a document", FileUp, 0]] as const).map(([id, label, Icon, n]) => (
-          <button key={id} onClick={() => go(id, id === "import" ? act?.id : null)} className={cn("relative flex items-center gap-2 px-3.5 py-2.5 text-[13.5px] font-medium transition", tab === id ? "text-text" : "text-mute hover:text-text")}>
-            <Icon size={15} />{label}{n ? <span className="num text-[11.5px] text-faint">{n}</span> : null}
-            {id === "import" && act && <span className={cn("h-2 w-2 rounded-full", act.status === "waiting" ? "animate-pulse bg-warn" : act.status === "running" ? "animate-pulse bg-accent" : "bg-mute")} />}
-            {tab === id && <motion.span layoutId="notes-tab" className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-accent" />}
-          </button>
-        ))}
-      </div>
+      <PageHead eyebrow="Your notes" title="Notes" sub="Sticky notes from every page, passages you saved, and notes imported from your documents, by topic." right={<button onClick={() => useChats.setState({ list: true, open: null, draft: null })} className="chip inline-flex h-9 items-center gap-1.5 px-3 text-[13px] text-mute hover:text-text"><MessageSquare size={14} />My chats</button>} />
+      <div className="w-fit max-w-full"><Tabs value={tab} onChange={(id) => go(id, id === "import" ? act?.id : null)} tabs={[
+        { id: "library", label: <span className="flex items-center gap-2"><LibraryIcon size={15} />Library<span className="num text-[11.5px] text-faint">{count}</span></span> },
+        { id: "import", label: <span className="flex items-center gap-2"><FileUp size={15} />Import a document{act && <span className={cn("h-2 w-2 rounded-full", act.status === "waiting" ? "animate-pulse bg-warn" : act.status === "running" ? "animate-pulse bg-accent" : "bg-mute")} />}</span> },
+      ]} /></div>
       {tab === "library" ? <Library key={topic ?? sp.get("scope") ?? "all"} initialScope={initialScope} /> : <ImportStudio runId={runId} setRunId={(id) => go("import", id)} />}
     </div>
   );

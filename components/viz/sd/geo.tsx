@@ -77,7 +77,7 @@ export function RegionFailover() {
           <Btn on={fail === null} onClick={() => setFail(null)}>No failure</Btn>
           {(["us", "eu", "as"] as R[]).map((r) => <Btn key={r} tone="bad" on={fail === r} onClick={() => setFail(r)}>{RN[r]}</Btn>)}
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-code p-2">
+        <div className="well overflow-x-auto bg-code p-2">
           <svg viewBox="0 0 600 170" style={{ width: "100%", minWidth: 480 }} role="img" aria-label="Regions and replication links">
             {o.links.map(([a, b, k], i) => (
               <motion.line key={`${a}${b}${i}`} x1={POS[a][0]} y1={POS[a][1]} x2={POS[b][0]} y2={POS[b][1]} stroke={k === "sync" ? "var(--color-lime)" : "var(--color-hld)"} strokeWidth={1.6}
@@ -128,7 +128,7 @@ function viewOf(ops: Op[]) {
 type View = ReturnType<typeof viewOf>;
 function Replica({ r, v, n, skew, act }: { r: "A" | "B"; v: View; n: number; skew: boolean; act: (r: "A" | "B", kind: Op["kind"], item?: string) => void }) {
   return (
-    <div className="rounded-xl border border-line bg-bg p-3">
+    <div className="well p-3">
       <div className="flex items-baseline justify-between"><span className="display text-[14px] font-semibold">Replica {r} <span className="text-[11.5px] font-normal text-faint">({r === "A" ? "Europe" : "US"})</span></span><span className="num text-[11px] text-faint">{r === "B" && skew ? "clock +5 s fast" : "clock ok"}</span></div>
       <div className="mt-2 text-[13px]">Likes: <span className="num font-semibold">{v.likes}</span></div>
       <div className="mt-1 flex flex-wrap gap-1 text-[12px]">Cart: {v.items.length ? v.items.map((i) => <span key={i} className="rounded-md border border-line px-1.5">{i}</span>) : <span className="text-faint">empty</span>}</div>
@@ -184,7 +184,7 @@ export function CrdtLab() {
           <Btn onClick={() => { setOps([]); setSynced(false); }}>Reset</Btn>
         </div>
         {synced && (
-          <div className="overflow-x-auto rounded-xl border border-line bg-bg p-3">
+          <div className="well overflow-x-auto p-3">
             <table className="w-full min-w-[520px] text-[12.5px]">
               <thead><tr className="text-left text-[10.5px] uppercase tracking-wider text-faint"><th className="py-1">Strategy</th><th>Likes</th><th>Cart</th><th>What happened</th></tr></thead>
               <tbody>
@@ -244,7 +244,7 @@ export function RpoRto() {
         <label className="block max-w-xs text-[12.5px] text-mute">Disaster at <span className="num font-semibold text-text">{hh(at)}</span>
           <input type="range" min={3} max={23} step={0.25} value={at} onChange={(e) => setAt(+e.target.value)} className="w-full" />
         </label>
-        <div className="overflow-x-auto rounded-xl border border-line bg-bg p-2">
+        <div className="well overflow-x-auto p-2">
           <svg viewBox={`0 0 ${W} 90`} style={{ width: "100%", minWidth: 500 }} role="img" aria-label="Timeline of data lost and downtime">
             <line x1={x(0)} x2={x(24)} y1={45} y2={45} stroke="var(--color-line2)" strokeWidth={6} strokeLinecap="round" />
             {[0, 6, 12, 18, 24].map((h) => <text key={h} x={x(h)} y={84} textAnchor="middle" className="text-[9px]" fill="var(--color-faint)">{hh(h)}</text>)}

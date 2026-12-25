@@ -99,7 +99,7 @@ export function FeedbackSheet() {
       {open && (
         <motion.div key="fb" data-select-skip data-feedback-sheet role="dialog" aria-label="Send feedback"
           initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} transition={{ duration: 0.16 }}
-          className="fixed inset-x-2 bottom-[72px] z-[85] max-h-[80dvh] overflow-y-auto rounded-2xl border border-line bg-panel/95 shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[400px]">
+          className="pop fixed inset-x-2 bottom-[72px] z-[85] max-h-[80dvh] overflow-y-auto backdrop-blur-xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[400px]">
           {state === "sent" || state === "queued" ? (
             <div className="flex items-start gap-3 p-5">
               <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-full", state === "sent" ? "bg-ok/15 text-ok" : "bg-warn/15 text-warn")}>{state === "sent" ? <Check size={16} /> : <CloudOff size={15} />}</span>
@@ -116,14 +116,14 @@ export function FeedbackSheet() {
                   <div className="text-[14px] font-semibold">Send feedback</div>
                   <div className="truncate text-[11.5px] text-faint">About {where}</div>
                 </div>
-                {user && <Link href="/feedback" onClick={closeFeedback} className="flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 text-[12.5px] font-medium text-mute hover:text-text"><Inbox size={13} />My reports</Link>}
+                {user && <Link href="/feedback" onClick={closeFeedback} className="chip flex h-7 shrink-0 items-center gap-1.5 px-2.5 text-[12.5px] font-medium text-mute hover:text-text"><Inbox size={13} />My reports</Link>}
                 <button onClick={closeFeedback} aria-label="Close" className="grid h-7 w-7 place-items-center rounded-lg text-faint hover:bg-text/5 hover:text-text"><X size={15} /></button>
               </div>
 
               <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Type">
                 {KINDS.map((k) => (
                   <button key={k.id} role="radio" aria-checked={kind === k.id} onClick={() => setKind(k.id)}
-                    className={cn("h-7 rounded-full border px-2.5 text-[12px] font-medium transition", kind === k.id ? "border-accent/50 bg-accent/10 text-accent" : "border-line text-mute hover:text-text")}>{k.label}</button>
+                    className={cn("chip h-7 px-2.5 text-[12px] font-medium", kind === k.id ? "is-on text-accent" : "text-mute hover:text-text")}>{k.label}</button>
                 ))}
               </div>
 
@@ -136,17 +136,17 @@ export function FeedbackSheet() {
 
               <textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} rows={4} placeholder={hint} maxLength={8000}
                 onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void send(); } }}
-                className="block w-full resize-none rounded-xl border border-line bg-bg px-3 py-2 text-[13.5px] outline-none placeholder:text-faint focus:border-accent/60" />
+                className="field block w-full resize-none px-3 py-2 text-[13.5px] placeholder:text-faint" />
 
               <button onClick={() => setMore((m) => !m)} aria-expanded={more} className="flex items-center gap-1 text-[12px] text-faint hover:text-mute">
                 <ChevronDown size={13} className={cn("transition", more && "rotate-180")} />More details <span className="text-faint/70">· {component}{feature ? ` › ${feature}` : ""}</span>
               </button>
 
               {more && (
-                <div className="space-y-2.5 rounded-xl border border-line bg-bg/40 p-3 text-[12.5px]">
+                <div className="well space-y-2.5 p-3 text-[12.5px]">
                   <label className="block">
                     <span className="mb-1 block text-faint">Part of the portal</span>
-                    <select value={component} onChange={(e) => setComponent(e.target.value)} className="h-8 w-full rounded-lg border border-line bg-bg px-2 outline-none focus:border-accent/60">
+                    <select value={component} onChange={(e) => setComponent(e.target.value)} className="field h-8 w-full px-2">
                       {COMPONENTS.map((c) => <option key={c}>{c}</option>)}
                       {!COMPONENTS.includes(component as (typeof COMPONENTS)[number]) && <option>{component}</option>}
                     </select>
@@ -154,7 +154,7 @@ export function FeedbackSheet() {
                   <label className="block">
                     <span className="mb-1 block text-faint">Feature (optional)</span>
                     <input value={feature} onChange={(e) => setFeature(e.target.value)} list="fb-features" maxLength={200} placeholder="e.g. Flashcards, Code editor"
-                      className="h-8 w-full rounded-lg border border-line bg-bg px-2 outline-none placeholder:text-faint focus:border-accent/60" />
+                      className="field h-8 w-full px-2 placeholder:text-faint" />
                     <datalist id="fb-features">{FEATURES.map((f) => <option key={f} value={f} />)}</datalist>
                   </label>
                   {kind === "bug" && (
@@ -163,7 +163,7 @@ export function FeedbackSheet() {
                       <div className="flex gap-1">
                         {SEVERITIES.map((s) => (
                           <button key={s.id} onClick={() => setSeverity(s.id)} aria-pressed={severity === s.id}
-                            className={cn("h-7 flex-1 rounded-lg border text-[12px]", severity === s.id ? (s.id === "blocker" ? "border-bad/50 bg-bad/10 text-bad" : "border-accent/50 bg-accent/10 text-accent") : "border-line text-mute hover:text-text")}>{s.label}</button>
+                            className={cn("chip h-7 flex-1 text-[12px]", severity === s.id ? (s.id === "blocker" ? "is-bad text-bad" : "is-on text-accent") : "text-mute hover:text-text")}>{s.label}</button>
                         ))}
                       </div>
                     </div>
@@ -172,11 +172,11 @@ export function FeedbackSheet() {
                     <label className="block">
                       <span className="mb-1 block text-faint">Email (optional, if you&apos;d like a reply)</span>
                       <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); if (e.target.value.includes("@")) setContactOk(true); }} maxLength={320}
-                        className="h-8 w-full rounded-lg border border-line bg-bg px-2 outline-none focus:border-accent/60" />
+                        className="field h-8 w-full px-2" />
                     </label>
                   )}
                   <label className="flex items-center gap-2 text-mute">
-                    <input type="checkbox" checked={contactOk} onChange={(e) => setContactOk(e.target.checked)} className="accent-accent" />
+                    <input type="checkbox" checked={contactOk} onChange={(e) => setContactOk(e.target.checked)} />
                     It&apos;s fine to contact me about this
                   </label>
                 </div>
@@ -185,7 +185,7 @@ export function FeedbackSheet() {
               <div className="flex items-center gap-3">
                 <span className="flex-1 text-[11px] leading-snug text-faint">Sends this page{quote ? ", the passage" : ""}, your browser and the app version{user ? " with your account" : ""}.</span>
                 <button onClick={send} disabled={!text.trim() || state === "sending"}
-                  className="flex h-8 items-center gap-1.5 rounded-lg bg-fill px-3.5 text-[13px] font-semibold text-onfill transition disabled:opacity-40">
+                  className="btn-main flex h-8 items-center gap-1.5 px-3.5 text-[13px] font-semibold disabled:opacity-40">
                   {state === "sending" && <Loader2 size={13} className="animate-spin" />}Send
                 </button>
               </div>

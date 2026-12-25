@@ -23,7 +23,7 @@ export function VisualFrame({ id, title, children }: { id: string; title: string
   if (folded && !peek) {
     if (prefs.mode === "off" && !hiddenOne) return null;
     return (
-      <button data-read-skip onClick={() => setPeek(true)} className="flex w-full items-center gap-2 rounded-xl border border-dashed border-line px-4 py-2.5 text-left text-[12.5px] text-faint transition hover:border-line2 hover:text-mute">
+      <button data-read-skip onClick={() => setPeek(true)} className="drop flex w-full items-center gap-2 px-4 py-2.5 text-left text-[12.5px] text-faint hover:text-mute">
         <ChevronRight size={14} /><span className="truncate">{hiddenOne ? "Hidden visual" : "Visual"}: <span className="text-mute">{title}</span></span>
         <span className="ml-auto shrink-0">Show</span>
       </button>
@@ -33,8 +33,8 @@ export function VisualFrame({ id, title, children }: { id: string; title: string
     <div className="group/vf relative">
       {children}
       <div data-read-skip className="absolute -top-3 right-5 z-10 flex gap-1 opacity-0 transition focus-within:opacity-100 group-hover/vf:opacity-100">
-        {peek && <button onClick={() => setPeek(false)} className="rounded-lg border border-line bg-panel/90 px-2 py-1 text-[11px] text-mute backdrop-blur hover:text-text">Fold</button>}
-        {!hiddenOne && <button onClick={hide} title="Hide this visual everywhere (restore it in Learn settings)" className="flex items-center gap-1 rounded-lg border border-line bg-panel/90 px-2 py-1 text-[11px] text-mute backdrop-blur hover:text-text"><EyeOff size={12} />Hide</button>}
+        {peek && <button onClick={() => setPeek(false)} className="chip px-2 py-1 text-[11px] text-mute backdrop-blur hover:text-text">Fold</button>}
+        {!hiddenOne && <button onClick={hide} title="Hide this visual everywhere (restore it in Learn settings)" className="chip flex items-center gap-1 px-2 py-1 text-[11px] text-mute backdrop-blur hover:text-text"><EyeOff size={12} />Hide</button>}
       </div>
     </div>
   );

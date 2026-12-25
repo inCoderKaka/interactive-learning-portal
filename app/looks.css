@@ -121,3 +121,6 @@ html[data-look="village"] .flag i { border-width: 2.5px; border-color: var(--col
 html[data-look="village"] .flag u { width: 2.5px; border-radius: 2px; background: var(--color-panel); }
 html[data-look="village"] .flag .lb { border: 0; border-radius: 13px; padding: 6px 13px 7px; background: var(--color-panel); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 8px 16px -10px rgb(20 40 40 / .7); font-family: var(--font-display); font-weight: 400; font-size: 15px; line-height: 19px; letter-spacing: 0; } html[data-look="village"] .flag .lb small { font-family: var(--font-body), sans-serif; font-size: 13.5px; }
 html[data-look="village"] .flag:is(:hover, .is-hot) .lb { outline: 2px solid var(--color-accent); } html[data-look="village"] .flag[aria-pressed="true"] .lb { background: var(--color-fill); color: var(--color-onfill); }
+
+/* a chosen card is marked in every look, over whatever the look does to cards */
+html[data-look] .card.is-on { border-color: color-mix(in srgb, var(--color-accent) 65%, transparent); background: color-mix(in srgb, var(--color-accent) 13%, var(--color-panel)); }

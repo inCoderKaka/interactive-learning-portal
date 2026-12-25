@@ -425,7 +425,7 @@ export default function Mock() {
 
   if (stage === "live" && session) return (
     <>
-      {notice && <p className="mb-3 rounded-xl border border-warn/30 bg-warn/10 p-2.5 text-[13px] text-warn">{notice}</p>}
+      {notice && <p className="notice is-warn mb-3 p-2.5 text-[13px] text-warn">{notice}</p>}
       {session.cfg.loop && <p className="mb-3 text-[12.5px] text-faint">Loop day: round {session.cfg.loop.index + 1} of {session.cfg.loop.total} · {loop?.plan.rounds[session.cfg.loop.index]?.title}</p>}
       <Room session={session} settings={settings} onEnd={() => {}} />
     </>
@@ -439,7 +439,7 @@ export default function Mock() {
       return (
         <div className="mx-auto max-w-xl space-y-5 py-10 text-center">
           <PageHead eyebrow={`Loop day · ${doneRounds} of ${loop.plan.rounds.length} done`} title="Break" sub={next ? `Next: ${next.title} (${next.minutes} min) with a different interviewer.` : undefined} />
-          {err && <p role="alert" className="text-[13px] text-bad">{err}</p>}
+          {err && <p role="alert" className="notice is-bad px-3 py-2 text-[13px] text-bad">{err}</p>}
           <div className="num font-mono text-5xl font-semibold">{fmtClock(wait)}</div>
           <p className="text-[13.5px] text-mute">Stand up, drink water, and let the last round go: each interviewer only sees their own round. Feedback stays sealed until the end.</p>
           <div className="flex justify-center gap-2"><Button variant="primary" disabled={busy} onClick={() => void startLoopRound(loop, doneRounds)}>{wait ? "Start the next round now" : "Start the next round"}</Button><Button variant="ghost" onClick={() => setStage("loop-debrief")}>End the loop here</Button></div>
@@ -497,7 +497,7 @@ export default function Mock() {
     return (
       <div className="space-y-5">
         <PageHead eyebrow={record.cfg.format === "reverse" ? "Reverse mode" : record.cfg.format === "peer" ? "Peer mock" : "Debrief"} title={record.question.title} sub={`${Math.max(1, Math.round(record.stats.minutes || 0))} minute${Math.round(record.stats.minutes || 0) > 1 ? "s" : ""} with ${record.persona.name}.`} />
-        {err && <p role="alert" className="rounded-xl border border-bad/30 bg-bad/10 p-3 text-[13px] text-bad">{err}</p>}
+        {err && <p role="alert" className="notice is-bad p-3 text-[13px] text-bad">{err}</p>}
         {rev && <ReverseDebrief name={record.persona.name} kind={record.cfg.kind} feedback={rev.feedback} grade={rev.grade} planted={rev.planted} />}
         {peerFb && <div className="card p-5"><div className="eyebrow">{record.persona.name}&apos;s feedback</div><div className="mt-1 font-semibold">{DECISION_LABEL[peerFb.decision as Decision] ?? peerFb.decision}</div><div className="mt-2 text-[13.5px]"><Md>{peerFb.notes}</Md></div></div>}
         {stage === "predict" && <PredictDecision onPick={pick} />}
@@ -522,8 +522,8 @@ export default function Mock() {
   return (
     <div>
       <PageHead eyebrow="Dress rehearsal" title="Mock interview" sub="A timed round, by voice or text, with an interviewer who underspecifies the question, follows your whiteboard and code, cuts in when something is off, and writes the feedback a hiring committee would read." right={<><MockWays at="/mock" /><span className="glass num rounded-2xl px-3.5 py-2.5 text-[14px] text-mute">{done} of {mockSlots(planWeeks).length} weekly rounds done</span></>} />
-      {err && <p role="alert" className="mb-4 rounded-xl border border-bad/30 bg-bad/10 p-3 text-[13px] text-bad">{err} <button className="underline" onClick={() => setErr("")}>Dismiss</button></p>}
-      {notice && <p className="mb-4 rounded-xl border border-warn/30 bg-warn/10 p-3 text-[13px] text-warn">{notice}</p>}
+      {err && <p role="alert" className="notice is-bad mb-4 p-3 text-[13px] text-bad">{err} <button className="underline" onClick={() => setErr("")}>Dismiss</button></p>}
+      {notice && <p className="notice is-warn mb-4 p-3 text-[13px] text-warn">{notice}</p>}
       {(soon.length > 0 || lost.length > 0) && (
         <section className="card mb-5 overflow-hidden">
           <div className="flex items-center gap-2 border-b border-line px-5 py-3"><CalendarClock size={15} className="text-mute" /><div className="eyebrow">Booked mocks</div></div>
@@ -534,7 +534,7 @@ export default function Mock() {
         </section>
       )}
       {ready && ret.q && interviewById.get(ret.q) && (
-        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-accent/30 bg-accent/[0.05] p-4">
+        <div className="plate is-on mb-5 flex flex-wrap items-center gap-3 p-4">
           <div className="min-w-0 flex-1"><div className="eyebrow text-accent">{ret.ck ? "Course checkpoint" : "Interview question"}</div><div className="mt-0.5 text-[15px] font-semibold">{interviewById.get(ret.q)!.title}</div><p className="mt-0.5 text-[12.5px] text-mute">Choose voice or text below and start when ready. Afterwards you&apos;ll see which interview paths you covered{ret.from ? " and can go straight back to the course" : ""}.</p></div>
           {ret.from && <Link href={ret.from} className="inline-flex items-center gap-1.5 text-[13px] text-mute hover:text-text"><ArrowLeft size={14} />Back to the course</Link>}
         </div>

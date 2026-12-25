@@ -51,18 +51,18 @@ function LevelMap() {
     <Frame tone={T} title="Levels side by side" about="Tap companies to compare their ladders. Blue is the mid rung (Google L4 equivalent), lime the senior rung (Google L5 equivalent). Pay is median total pay in thousands of US dollars from levels.fyi (self-reported; use the ratio, not exact figures)."
       drive={() => [{ say: "Amazon's SDE II, Meta's E4 and Microsoft's 61 or 62 all sit at the mid rung, next to Google L4.", act: () => setPick(["Google", "Amazon", "Meta", "Microsoft"]) }, { say: "Banks use corporate titles: an Associate is mid, a Vice President is senior.", act: () => setPick(["Google", "Goldman Sachs", "Morgan Stanley"]) }]}>
       <div className="flex flex-wrap gap-1.5">
-        {COS.map((c) => <button key={c.n} onClick={() => toggle(c.n)} className={cn("rounded-full border px-2.5 py-1 text-[12px] transition", pick.includes(c.n) ? "border-craft/60 bg-craft/15 text-text" : "border-line text-mute hover:text-text")}>{c.n}</button>)}
+        {COS.map((c) => <button key={c.n} onClick={() => toggle(c.n)} className={cn("chip px-2.5 py-1 text-[12px]", pick.includes(c.n) ? "is-on text-text [--tone:var(--color-craft)]" : "text-mute hover:text-text")}>{c.n}</button>)}
       </div>
       <div className="mt-3"><Chips tone={T} value={where} onChange={setWhere} options={[{ id: "India", label: "India pay" }, { id: "US", label: "US pay" }]} /></div>
       <div className="mt-3 space-y-2">
         {rows.map((c) => (
-          <div key={c.n} className="rounded-xl border border-line bg-bg px-3 py-2">
+          <div key={c.n} className="well px-3 py-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="font-semibold">{c.n} <span className="text-[11px] font-normal text-faint">{c.g}</span></span>
               {c.pay && <span className="num text-[12px] text-mute">mid {k(where === "India" ? c.pay[0] : c.pay[2])} → senior {k(where === "India" ? c.pay[1] : c.pay[3])}</span>}
             </div>
             <div className="mt-1.5 flex flex-wrap gap-1">
-              {c.ladder.map((l) => <span key={l} className="rounded-md border px-2 py-0.5 text-[12px]" style={l === c.mid ? { borderColor: MID, color: MID } : l === c.sen ? { borderColor: SEN, color: SEN } : { borderColor: "var(--color-line)", color: "var(--color-faint)" }}>{l}</span>)}
+              {c.ladder.map((l) => <span key={l} className="badge px-2 py-0.5 text-[12px]" style={l === c.mid ? { borderColor: MID, color: MID } : l === c.sen ? { borderColor: SEN, color: SEN } : { borderColor: "var(--color-line)", color: "var(--color-faint)" }}>{l}</span>)}
             </div>
           </div>
         ))}
@@ -174,7 +174,7 @@ function PrepPlanner() {
           <div key={p.w} className="grid grid-cols-[3rem_1fr] items-center gap-2 text-[12px]">
             <span className="text-faint">wk {p.w}</span>
             <div>
-              <div className="flex h-3.5 overflow-hidden rounded-full bg-line/40">
+              <div className="bar flex h-3.5">
                 {([["coding", MID], ["design", T], ["beh", SEN], ["ml", "var(--color-ai)"]] as const).map(([key, c]) => <div key={key} title={`${key}: ${p[key].toFixed(1)} h`} style={{ width: `${(p[key] / max) * 100}%`, background: c }} />)}
               </div>
               <div className="mt-0.5 flex justify-between text-[11px] text-faint"><span>{p.note}</span><span>{p.mocks ? `${p.mocks} mock${p.mocks > 1 ? "s" : ""}` : ""}</span></div>
@@ -210,7 +210,7 @@ function ParallelTimeline() {
   return (
     <Frame tone={T} title="Make the offers land together" about="Slide each company's start week. Slow processes (committees, team matching) need a head start; fast ones start later. Durations are illustrative: ask each recruiter for theirs."
       drive={() => [{ say: "If everything starts in week zero, the startup's offer arrives weeks before Google's.", act: () => setStarts(Object.fromEntries(PROCS.map((p) => [p.n, 0]))) }, { say: "Staggering the starts brings the offers within about two weeks.", act: () => setStarts(Object.fromEntries(PROCS.map((p) => [p.n, p.start]))) }]}>
-      <div className="flex flex-wrap gap-1.5">{PROCS.map((p) => <button key={p.n} onClick={() => setOn((o) => (o.includes(p.n) ? o.filter((x) => x !== p.n) : [...o, p.n]))} className={cn("rounded-full border px-2.5 py-1 text-[12px]", on.includes(p.n) ? "border-craft/60 bg-craft/15" : "border-line text-mute")}>{p.n}</button>)}</div>
+      <div className="flex flex-wrap gap-1.5">{PROCS.map((p) => <button key={p.n} onClick={() => setOn((o) => (o.includes(p.n) ? o.filter((x) => x !== p.n) : [...o, p.n]))} className={cn("chip px-2.5 py-1 text-[12px]", on.includes(p.n) ? "is-on [--tone:var(--color-craft)]" : "text-mute")}>{p.n}</button>)}</div>
       <div className="mt-3 space-y-3">
         {live.map((p) => {
           let t = starts[p.n];
@@ -247,7 +247,7 @@ const DEF: Record<"A" | "B", Offer> = {
 const years = (o: Offer) => VEST[o.vest].map((v, i) => o.base * (1 + o.variable / 100) + (i === 0 ? o.join : i === 1 ? o.y2 : 0) + (o.stock * v / 100) * (1 - o.haircut / 100));
 
 function Num({ label, value, onChange, step = 1 }: { label: string; value: number; onChange: (v: number) => void; step?: number }) {
-  return <label className="flex items-center justify-between gap-2 text-[12px]"><span className="text-mute">{label}</span><input type="number" value={value} step={step} min={0} onChange={(e) => onChange(Math.max(0, +e.target.value || 0))} className="w-20 rounded-md border border-line bg-bg px-2 py-0.5 text-right num" /></label>;
+  return <label className="flex items-center justify-between gap-2 text-[12px]"><span className="text-mute">{label}</span><input type="number" value={value} step={step} min={0} onChange={(e) => onChange(Math.max(0, +e.target.value || 0))} className="field w-20 px-2 py-0.5 text-right num" /></label>;
 }
 
 function OfferCompare() {
@@ -261,7 +261,7 @@ function OfferCompare() {
       drive={() => [{ say: "Offer A has a joining bonus and back-loaded vesting: year one looks fine, year two dips.", act: () => setO(DEF) }, { say: "Discounting startup stock by half changes the four-year picture.", act: () => set("B", { haircut: 50 }) }]}>
       <div className="grid gap-4 sm:grid-cols-2">
         {(["A", "B"] as const).map((k) => (
-          <div key={k} className="space-y-1.5 rounded-xl border border-line bg-bg p-3">
+          <div key={k} className="well space-y-1.5 p-3">
             <div className="font-semibold" style={{ color: k === "A" ? MID : SEN }}>Offer {k}</div>
             <Num label="Base per year" value={o[k].base} onChange={(v) => set(k, { base: v })} />
             <Num label="Variable bonus, % of base" value={o[k].variable} onChange={(v) => set(k, { variable: v })} />
@@ -308,7 +308,7 @@ function StoryBank() {
     <Frame tone={T} title="Your story bank" about="Add your stories (a short name each) and tick which themes each one can answer. Aim for every theme covered by at least one story, and no story carrying more than three or four themes. It is saved on this device."
       drive={() => [{ say: "Each column is a story; each row is a theme interviewers ask about. Red rows are gaps to fill before your loop." }]}>
       <div className="flex gap-2">
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && draft.trim() && stories.length < 8) { setStories([...stories, draft.trim()]); setDraft(""); } }} placeholder="Add a story name, press Enter" className="flex-1 rounded-lg border border-line bg-bg px-3 py-1.5 text-[13px]" maxLength={40} />
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && draft.trim() && stories.length < 8) { setStories([...stories, draft.trim()]); setDraft(""); } }} placeholder="Add a story name, press Enter" className="field flex-1 px-3 py-1.5 text-[13px]" maxLength={40} />
         <Stat k="Themes covered" v={`${covered}/${THEMES.length}`} tone={covered === THEMES.length ? SEN : T} />
       </div>
       <div className="mt-3 overflow-x-auto">
@@ -351,7 +351,7 @@ function RoundClock() {
         <div className="absolute top-0 h-6 w-0.5 bg-text" style={{ left: `${(m / cfg.min) * 100}%` }} />
       </div>
       <div className="mt-3"><Slider label="Minute" value={m} min={0} max={cfg.min - 1} onChange={setM} fmt={(v) => `${v} of ${cfg.min}`} /></div>
-      <div className="mt-3 rounded-xl border border-line bg-bg p-3">
+      <div className="well mt-3 p-3">
         <div className="text-[11px] uppercase tracking-wider text-faint">{cur[0]}–{cur[1]} min</div>
         <div className="display text-[16px] font-semibold" style={{ color: T }}>{cur[2]}</div>
         <p className="mt-1 text-[13px] text-mute">{cur[3]}</p>

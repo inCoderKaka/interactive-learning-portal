@@ -160,7 +160,7 @@ export default function Review() {
     <div className="mx-auto max-w-3xl">
       <div className="mb-5 flex items-center gap-4">
         <button onClick={() => setQueue(null)} className="text-[13px] text-mute hover:text-text">End session</button>
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-track"><motion.div className="h-full rounded-full bg-accent" animate={{ width: `${(i / queue.length) * 100}%` }} /></div>
+        <div className="bar h-1.5 flex-1"><motion.div className="h-full rounded-full bg-accent" animate={{ width: `${(i / queue.length) * 100}%` }} /></div>
         <span className="num text-[13px] text-mute">{i + 1} / {queue.length}</span>
       </div>
       <AnimatePresence mode="wait">
@@ -175,14 +175,14 @@ export default function Review() {
             <p className="mt-2 text-[16px] leading-relaxed text-text">{card.prompt}</p>
             <p className="mt-4 text-[13px] font-medium text-accent">{card.ask}</p>
             <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} disabled={shown} placeholder="Typing it forces a real attempt (optional if you say it aloud)…" aria-label="Your recall"
-              className="mt-3 w-full resize-y rounded-xl border border-line bg-bg p-3.5 text-[14px] leading-relaxed outline-none focus:border-accent/60 disabled:opacity-70" />
+              className="field mt-3 w-full resize-y p-3.5 text-[14px] leading-relaxed disabled:opacity-70" />
             {!shown && (
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button variant="primary" onClick={() => setShown(true)}><Eye size={15} />Reveal answer</Button>
                 {card.problem && aiReady(settings) && <Button disabled={busy || text.trim().length < 15} onClick={check}>{busy ? <Spinner label="Checking" /> : <><Sparkles size={15} />Check my recall with AI</>}</Button>}
               </div>
             )}
-            {err && <p role="alert" className="mt-3 rounded-xl border border-bad/30 bg-bad/10 p-3 text-[13px] text-bad">{err}</p>}
+            {err && <p role="alert" className="notice is-bad mt-3 p-3 text-[13px] text-bad">{err}</p>}
           </section>
 
           {shown && (
@@ -193,7 +193,7 @@ export default function Review() {
                 {cur.kind !== "problem" && <div className="mt-1 text-[13px] text-faint">{cur.title}</div>}
                 <GlossaryArea area={cur.area}>
                   <Md className="mt-3 text-[14.5px]">{card.answer}</Md>
-                  {card.extra && <Md className="mt-4 rounded-xl border border-line bg-panel2 p-3 text-[13.5px]">{card.extra}</Md>}
+                  {card.extra && <Md className="plate mt-4 p-3 text-[13.5px]">{card.extra}</Md>}
                 </GlossaryArea>
               </section>
               <section className="card p-5">
@@ -202,7 +202,7 @@ export default function Review() {
                   {RATINGS.map((r) => {
                     const sug = fb ? (fb.score >= 90 ? 3 : fb.score >= 70 ? 2 : fb.score >= 45 ? 1 : 0) === r.r : false;
                     return (
-                      <button key={r.r} onClick={() => rate(r.r)} className={cn("rounded-xl border p-3 text-left transition hover:-translate-y-0.5", sug ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-line2")}>
+                      <button key={r.r} onClick={() => rate(r.r)} className={cn("tile flex flex-col p-3 text-left", sug ? "is-on" : "")}>
                         <div className="flex items-center gap-1.5 text-sm font-semibold">{r.r >= 2 && <Check size={13} className="text-ok" />}{r.label}</div>
                         <div className="text-[11.5px] text-mute">{r.hint}</div>
                       </button>

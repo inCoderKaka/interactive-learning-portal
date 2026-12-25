@@ -49,7 +49,7 @@ export function PartitionLoad() {
           <Chips label="Scheme" value={scheme} options={[["range", "Range"], ["hash", "Hash"]]} onChange={setScheme} />
           {w === "celeb" && <Btn on={split} onClick={() => setSplit(!split)}>Split the hot key ×8</Btn>}
         </div>
-        <div className="flex h-40 items-end gap-3 rounded-xl border border-line bg-bg p-3">
+        <div className="well flex h-40 items-end gap-3 p-3">
           {load.map((v, i) => (
             <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
               <span className="num text-[11px] text-mute">{v}</span>
@@ -100,7 +100,7 @@ export function Rebalance() {
         </div>
         <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${nodes}, minmax(0, 1fr))` }}>
           {Array.from({ length: nodes }, (_, n) => (
-            <div key={n} className="rounded-xl border border-line bg-bg p-2">
+            <div key={n} className="well p-2">
               <div className="mb-1.5 text-[11.5px] font-semibold" style={{ color: NODE[n] }}>server {n + 1}</div>
               <div className="flex flex-wrap gap-1">
                 {cur.map((x, p) => x === n && (
@@ -145,7 +145,7 @@ export function Snowflake() {
           <Btn on onClick={() => setSeq((s) => (s < 4095 ? s + 1 : s))}>Next ID in the same millisecond</Btn>
           <Btn onClick={() => { setOffset((o) => o + 1); setSeq(0); }}>Next millisecond</Btn>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-bg p-3">
+        <div className="well overflow-x-auto p-3">
           <div className="flex min-w-[560px] flex-wrap gap-y-2 font-mono text-[12px]">
             {groups.map(([b, label, c]) => (
               <div key={label} className="mr-2">

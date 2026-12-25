@@ -47,11 +47,11 @@ export function PartitionSim() {
   };
 
   const sideBox = (side: "A" | "B") => (
-    <div className={cn("flex-1 rounded-xl border p-3", side === "A" ? "border-hld/30" : "border-lld/30")}>
+    <div className={cn("plate flex-1 p-3", side === "A" ? "is-on [--tone:var(--color-hld)]" : "is-on [--tone:var(--color-lld)]")}>
       <div className="mb-2 flex items-center justify-between"><span className="text-[13px] font-semibold">Region {side}</span><span className="text-[11px] text-faint">{side === "A" ? "2 of 3 replicas" : "1 of 3 replicas"}</span></div>
       <div className="flex flex-wrap gap-2">
         {reps.filter((r) => r.side === side).map((r) => (
-          <motion.div key={r.id} layout className="rounded-lg border border-line bg-panel2 px-2.5 py-1.5 font-mono text-[12px]">
+          <motion.div key={r.id} layout className="plate px-2.5 py-1.5 font-mono text-[12px]">
             <div className="text-[10px] text-faint">{r.id}</div>
             <motion.div key={r.v} initial={{ color: "var(--color-lime)" }} animate={{ color: "var(--color-text)" }} transition={{ duration: 1.2 }}>{r.v}</motion.div>
           </motion.div>
@@ -74,10 +74,10 @@ export function PartitionSim() {
         </div>
         <div className="flex flex-col items-stretch gap-2 md:flex-row md:items-center">
           {sideBox("A")}
-          <div className="flex shrink-0 items-center justify-center px-1"><span className={cn("rounded-full border px-2 py-0.5 text-[11px]", link ? "border-ok/40 text-ok" : "border-bad/50 text-bad")}>{link ? "⟷ link up" : "✕ partitioned"}</span></div>
+          <div className="flex shrink-0 items-center justify-center px-1"><span className={cn("badge px-2 py-0.5 text-[11px]", link ? "border-ok/40 text-ok" : "border-bad/50 text-bad")}>{link ? "⟷ link up" : "✕ partitioned"}</span></div>
           {sideBox("B")}
         </div>
-        <div className="space-y-1 rounded-xl border border-line bg-bg p-2.5">
+        <div className="well space-y-1 p-2.5">
           {log.length ? log.map((e, i) => <div key={i} className={cn("text-[12.5px]", i ? "text-mute" : "", e.ok ? "" : "text-bad")}>{e.ok ? "✓ " : "✕ "}{e.text}</div>) : <div className="text-[12.5px] text-faint">Events appear here.</div>}
         </div>
       </div>

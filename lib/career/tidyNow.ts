@@ -3,7 +3,7 @@
 // thing worded differently (lib/career/tidy.ts).
 import type { Settings } from "@/lib/types";
 import { runTask } from "@/lib/interview/tasks";
-import { toast as showToast } from "./apply/actions";
+import { toast as showToast } from "../toast";
 import { applyTidy, planTidy, undoTidy, type Tidy } from "./consolidate";
 import { useFacts } from "./store";
 import { readTidy, tidyInput, TIDY_SYSTEM } from "./tidy";

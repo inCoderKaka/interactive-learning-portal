@@ -22,7 +22,7 @@ const EXT = { cpp, java, python, javascript };
 export function CodeEditor({ value, onChange, lang, minHeight = "320px", readOnly }: { value: string; onChange?: (v: string) => void; lang: Settings["lang"]; minHeight?: string; readOnly?: boolean }) {
   const extensions = useMemo(() => [EXT[lang](), EditorView.lineWrapping], [lang]);
   return (
-    <div className="overflow-hidden rounded-xl border border-line">
+    <div className="plate overflow-hidden">
       <CodeMirror value={value} onChange={onChange} extensions={extensions} theme={tokyoNight} minHeight={minHeight} maxHeight="640px" readOnly={readOnly}
         basicSetup={{ autocompletion: false, foldGutter: false, highlightActiveLine: !readOnly, tabSize: 4 }} aria-label="Code editor" />
     </div>
@@ -58,17 +58,17 @@ export function FeedbackView({ f, predicted }: { f: Feedback; predicted?: number
         <div className="text-right"><div className="display num text-3xl font-semibold">{f.score}</div><div className="text-[11px] text-faint">AI score / 100</div></div>
       </div>
       <div className="space-y-5 p-5">
-        {says.next && <div className="flex items-start gap-2.5 rounded-xl border border-accent/30 bg-accent/5 p-3.5 text-[14px] leading-relaxed"><TrendingUp size={17} className="mt-0.5 shrink-0 text-accent" /><span><b>Now try the faster way.</b> {says.next}</span></div>}
+        {says.next && <div className="plate is-on flex items-start gap-2.5 p-3.5 text-[14px] leading-relaxed"><TrendingUp size={17} className="mt-0.5 shrink-0 text-accent" /><span><b>Now try the faster way.</b> {says.next}</span></div>}
         {gap !== null && Math.abs(gap) >= 25 && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-hld/30 bg-hld/5 p-3 text-[13px] text-text">
+          <div className="plate is-on flex items-start gap-2.5 p-3 text-[13px] text-text [--tone:var(--color-hld)]">
             <Gauge size={16} className="mt-0.5 shrink-0 text-hld" />
             <span><b>Calibration check.</b> You predicted {predicted}/5 confidence; the review landed at {f.score}/100. {gap > 0 ? "You were more confident than the result supports: this one comes back sooner for review." : "You underrated yourself here. Trust this pattern a little more."}</span>
           </div>
         )}
         {f.complexity && (
           <div className="flex flex-wrap gap-2 text-[13px]">
-            <span className="rounded-lg border border-line bg-bg px-2.5 py-1 font-mono">time {f.complexity.time}</span>
-            <span className="rounded-lg border border-line bg-bg px-2.5 py-1 font-mono">space {f.complexity.space}</span>
+            <span className="well px-2.5 py-1 font-mono">time {f.complexity.time}</span>
+            <span className="well px-2.5 py-1 font-mono">space {f.complexity.space}</span>
             <span className="rounded-lg border px-2.5 py-1" style={{ borderColor: f.complexity.optimal ? "rgb(91 228 155 / .4)" : "rgb(255 200 87 / .4)", color: f.complexity.optimal ? "var(--color-ok)" : "var(--color-warn)" }}>{f.complexity.optimal ? "best known" : "a faster or leaner way exists"}</span>
             {f.complexity.note && <span className="w-full text-mute">{f.complexity.note}</span>}
           </div>
@@ -84,7 +84,7 @@ export function FeedbackView({ f, predicted }: { f: Feedback; predicted?: number
             ))}
           </div>
         )}
-        {f.followUp && <div className="flex items-start gap-2.5 rounded-xl border border-accent/30 bg-accent/5 p-3 text-[13.5px] text-[#e6f3bd]"><MessageCircleQuestion size={16} className="mt-0.5 shrink-0 text-accent" /><span><b>Interviewer follow-up:</b> {f.followUp}</span></div>}
+        {f.followUp && <div className="plate is-on flex items-start gap-2.5 p-3 text-[13.5px] text-[#e6f3bd]"><MessageCircleQuestion size={16} className="mt-0.5 shrink-0 text-accent" /><span><b>Interviewer follow-up:</b> {f.followUp}</span></div>}
         <p className="text-[11.5px] text-faint">AI review is a second opinion, not ground truth. If you disagree with a point, trace the input by hand: that habit is worth more than the score.</p>
       </div>
     </div>
@@ -93,7 +93,7 @@ export function FeedbackView({ f, predicted }: { f: Feedback; predicted?: number
 
 export function NeedAI() {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-line p-4 text-[13.5px] text-mute">
+    <div className="drop flex flex-wrap items-center gap-3 p-4 text-[13.5px] text-mute">
       <Sparkles size={16} className="text-accent" />
       <span className="flex-1">Connect Gemini, Claude, OpenAI or your local-server to get your work reviewed.</span>
       <Link href="/settings#ai" className="font-medium text-accent underline underline-offset-4">Set up AI</Link>
@@ -107,7 +107,7 @@ export function ConfidencePick({ value, onChange }: { value?: number; onChange: 
       <span className="text-[13px] text-mute">Before you start: how confident are you?</span>
       <div className="flex gap-1.5" role="radiogroup" aria-label="Predicted confidence">
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} role="radio" aria-checked={value === n} onClick={() => onChange(n)} className={cn("num h-8 w-8 rounded-lg border text-[13px] font-semibold transition", value === n ? "border-hld bg-hld/15 text-hld" : "border-line text-mute hover:text-text")}>{n}</button>
+          <button key={n} role="radio" aria-checked={value === n} onClick={() => onChange(n)} className={cn("chip num h-8 w-8 text-[13px] font-semibold", value === n ? "is-on text-hld [--tone:var(--color-hld)]" : "text-mute hover:text-text")}>{n}</button>
         ))}
       </div>
     </div>
@@ -121,7 +121,7 @@ export function RatingBar({ onRate, done, suggested, solved }: { onRate: (r: 0 |
       <p className="mt-1 text-[13px] text-mute">{solved !== undefined && <>Rated <b className="text-text">{RATINGS[solved].label}</b>{solved === suggested && " from the review. Change it if it went differently"}. </>}Be honest: this sets when the item returns for spaced review. A harsh rating costs nothing; a generous one costs you in the interview.</p>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {RATINGS.map((r) => (
-          <button key={r.r} onClick={() => onRate(r.r)} className={cn("rounded-xl border p-3 text-left transition hover:-translate-y-0.5", suggested === r.r ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-line2")}>
+          <button key={r.r} onClick={() => onRate(r.r)} className={cn("tile flex flex-col p-3 text-left", suggested === r.r ? "is-on" : "")}>
             <div className="text-sm font-semibold">{r.label}</div>
             <div className="text-[11.5px] text-mute">{r.hint}</div>
             {suggested === r.r && <div className="mt-1 text-[10.5px] font-semibold text-accent">suggested by review</div>}

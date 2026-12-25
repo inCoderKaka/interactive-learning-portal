@@ -75,13 +75,13 @@ export function EvalRunner({ settings }: { settings: Settings }) {
   const pct = (x: number) => `${Math.round(x * 100)}%`;
 
   return (
-    <div className="space-y-3 rounded-xl border border-line bg-panel2 p-4">
+    <div className="plate space-y-3 p-4">
       <div className="flex flex-wrap items-center gap-3">
         <FlaskConical size={15} className="text-accent" />
         <div className="min-w-0 flex-1"><div className="text-[13px] font-semibold">Evaluation runner</div><div className="text-[12px] text-mute">Replays labelled rounds through the scorecard task as currently configured ({sc.provider} · {sc.model}, {sc.samples ?? 1} sample{(sc.samples ?? 1) > 1 ? "s" : ""}{prompts ? ", with your prompt overrides" : ""}). Costs your normal AI usage.</div></div>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
-        {(["built-in", "mine"] as const).map((s) => <button key={s} onClick={() => setSet(s)} aria-pressed={set === s} className={cn("rounded-full border px-3 py-1", set === s ? "border-accent/60 text-accent" : "border-line text-mute")}>{s === "built-in" ? `Reference set (${EVAL_CASES.length})` : "My scored rounds (their scorecards as reference)"}</button>)}
+        {(["built-in", "mine"] as const).map((s) => <button key={s} onClick={() => setSet(s)} aria-pressed={set === s} className={cn("chip px-3 py-1", set === s ? "is-on text-accent" : "text-mute")}>{s === "built-in" ? `Reference set (${EVAL_CASES.length})` : "My scored rounds (their scorecards as reference)"}</button>)}
         <Button size="sm" variant="primary" disabled={!ready || !!running} onClick={() => void runCards()}><Play size={13} />Run scorecards</Button>
         <Button size="sm" disabled={!ready || !!running} onClick={() => void runJudge()}><Play size={13} />Run interrupt judge ({INTERVENTION_CASES.length})</Button>
         {running && <Button size="sm" variant="ghost" onClick={() => { stopRef.current = true; }}><Square size={13} />Stop after this case</Button>}
@@ -89,7 +89,7 @@ export function EvalRunner({ settings }: { settings: Settings }) {
       {!ready && <p className="text-[12px] text-warn">Connect an AI provider first.</p>}
       {sum && (
         <div className="grid grid-cols-2 gap-2 text-[12.5px] sm:grid-cols-6">
-          {[["Decision exact", pct(sum.exact)], ["Within one step", pct(sum.withinOne)], ["Rubric error (MAE)", sum.mae.toFixed(2)], ["Bias", `${sum.bias > 0 ? "+" : ""}${sum.bias.toFixed(2)} steps`], ["Avg latency", `${(sum.avgMs / 1000).toFixed(1)} s`], ["Cost", `$${sum.costUsd.toFixed(3)}`]].map(([k, v]) => <div key={k} className="rounded-lg border border-line bg-bg p-2"><div className="text-faint">{k}</div><div className="num font-semibold">{v}</div></div>)}
+          {[["Decision exact", pct(sum.exact)], ["Within one step", pct(sum.withinOne)], ["Rubric error (MAE)", sum.mae.toFixed(2)], ["Bias", `${sum.bias > 0 ? "+" : ""}${sum.bias.toFixed(2)} steps`], ["Avg latency", `${(sum.avgMs / 1000).toFixed(1)} s`], ["Cost", `$${sum.costUsd.toFixed(3)}`]].map(([k, v]) => <div key={k} className="well p-2"><div className="text-faint">{k}</div><div className="num font-semibold">{v}</div></div>)}
         </div>
       )}
       {results.length > 0 && (

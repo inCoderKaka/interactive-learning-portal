@@ -10,7 +10,7 @@ import { duration, lastAt, markers, stateAt, type Marker } from "@/lib/interview
 import type { SessionRecord } from "@/lib/interview/results";
 import type { RoundMedia } from "@/lib/interview/media";
 
-const Board = dynamic(() => import("./ReplayBoard"), { ssr: false, loading: () => <div className="grid h-full place-items-center rounded-xl border border-line text-[13px] text-faint">Loading whiteboard…</div> });
+const Board = dynamic(() => import("./ReplayBoard"), { ssr: false, loading: () => <div className="plate grid h-full place-items-center text-[13px] text-faint">Loading whiteboard…</div> });
 
 const MARK_COLOR: Record<Marker["kind"], string> = {
   phase: "var(--color-faint)", curveball: "var(--color-hld)", hint: "var(--color-warn)", intervention: "var(--color-bad)", fallback: "var(--color-warn)", rule: "var(--color-lld)", look: "var(--color-accent)",
@@ -96,14 +96,14 @@ export function Replay({ record, media, onRedo }: { record: SessionRecord; media
         <Button size="sm" variant="primary" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>{playing ? <Pause size={14} /> : <Play size={14} />}</Button>
         <span className="num w-24 font-mono text-[12.5px] text-mute">{fmtClock(Math.round(t / 1000))} / {fmtClock(Math.round(total / 1000))}</span>
         <div className="relative flex-1">
-          <input type="range" min={0} max={Math.max(1, total)} step={250} value={t} onChange={(e) => seek(+e.target.value)} aria-label="Position in the round" className="w-full accent-accent" />
+          <input type="range" min={0} max={Math.max(1, total)} step={250} value={t} onChange={(e) => seek(+e.target.value)} aria-label="Position in the round" className="w-full" />
           <div className="pointer-events-none absolute inset-x-0 -bottom-1.5 h-2">
             {marks.filter((m) => m.kind !== "phase").map((m) => <span key={m.seq} title={m.label} className="absolute h-2 w-0.5 rounded" style={{ left: `${(m.t / Math.max(1, total)) * 100}%`, background: MARK_COLOR[m.kind] }} />)}
           </div>
         </div>
       </div>
       <div className="flex flex-wrap gap-1.5 px-5 pb-3">
-        {marks.map((m) => <button key={m.seq} onClick={() => seek(m.t - 2000)} className="rounded-full border border-line px-2 py-0.5 text-[11.5px] text-mute hover:text-text"><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: MARK_COLOR[m.kind] }} />{fmtClock(Math.round(m.t / 1000))} {m.label}</button>)}
+        {marks.map((m) => <button key={m.seq} onClick={() => seek(m.t - 2000)} className="chip px-2 py-0.5 text-[11.5px] text-mute hover:text-text"><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: MARK_COLOR[m.kind] }} />{fmtClock(Math.round(m.t / 1000))} {m.label}</button>)}
       </div>
 
       <div className="grid gap-4 border-t border-line p-4 xl:grid-cols-[minmax(320px,2fr)_3fr]">
@@ -111,7 +111,7 @@ export function Replay({ record, media, onRedo }: { record: SessionRecord; media
           {turns.map((m) => {
             const past = m.seq <= st.lastTurnSeq;
             return (
-              <div key={m.seq} data-seq={m.seq} className={cn("group max-w-[92%] rounded-2xl px-3.5 py-2 text-[13.5px] leading-relaxed transition", m.me ? "ml-auto border border-accent/25 bg-accent/10" : "border border-line bg-panel2", !past && "opacity-40", m.seq === st.lastTurnSeq && "ring-1 ring-accent/50")}>
+              <div key={m.seq} data-seq={m.seq} className={cn("group max-w-[92%] rounded-2xl px-3.5 py-2 text-[13.5px] leading-relaxed transition", m.me ? "plate is-on ml-auto" : "", !past && "opacity-40", m.seq === st.lastTurnSeq && "ring-1 ring-accent/50")}>
                 <div className="mb-0.5 flex items-center gap-2 text-[10.5px] font-semibold text-faint">
                   <button onClick={() => seek(m.start)} className="hover:text-text">{fmtClock(Math.round(m.start / 1000))}</button>
                   {m.me ? "You" : record.persona.name}{m.origin && m.origin !== "reply" && <span className="text-warn">{m.origin}</span>}

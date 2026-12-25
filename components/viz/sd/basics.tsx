@@ -58,7 +58,7 @@ export function LatencyLadder() {
               <motion.button key={label} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} onClick={() => { if (i === a) return; setB(a); setA(i); }}
                 className={cn("grid w-full grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)_auto] items-center gap-2 rounded-lg px-2 py-1 text-left transition", sel ? "bg-text/[0.04]" : "hover:bg-text/[0.03]")}>
                 <span className={cn("truncate text-[12.5px]", sel ? "text-text" : "text-mute")}>{label}</span>
-                <span className="relative h-3 overflow-hidden rounded-full bg-panel2">
+                <span className="bar h-3">
                   <motion.span className="absolute inset-y-0 left-0 rounded-full" initial={{ width: 0 }} animate={{ width: `${w}%` }} transition={{ duration: 0.5 }} style={{ background: TONE[where] }} />
                 </span>
                 <span className="num w-[120px] text-right font-mono text-[12px]" style={{ color: TONE[where] }}>{human ? fmtHuman(ns) : fmtReal(ns)}</span>
@@ -68,7 +68,7 @@ export function LatencyLadder() {
         </div>
         <div className="flex flex-wrap gap-3 text-[11.5px] text-faint">{Object.entries({ cpu: "CPU", mem: "Memory", disk: "Storage", net: "Network" }).map(([k, v]) => <span key={k} className="flex items-center gap-1"><span className="h-2 w-2 rounded-full" style={{ background: TONE[k] }} />{v}</span>)}</div>
         {a < shown && b < shown && (
-          <div className="rounded-xl border border-line bg-bg px-3.5 py-2.5 text-[13.5px]">
+          <div className="well px-3.5 py-2.5 text-[13.5px]">
             <span className="text-text">{RUNGS[b][0]}</span> takes <span className="num font-semibold text-accent">{ratio >= 1 ? `${Math.round(ratio).toLocaleString()}×` : `1/${Math.round(1 / ratio).toLocaleString()}`}</span> as long as <span className="text-text">{RUNGS[a][0].toLowerCase()}</span>.
           </div>
         )}
@@ -128,7 +128,7 @@ export function Queueing() {
         <SimControls sim={sim} stepLabel="+50 ms" stepN={50} />
         <div className="grid gap-4 md:grid-cols-[1fr_300px]">
           <div className="space-y-2">
-            <div className="flex items-center gap-2 rounded-xl border border-line bg-bg p-3">
+            <div className="well flex items-center gap-2 p-3">
               <span className="w-14 shrink-0 text-[11px] text-faint">queue</span>
               <div className="flex min-h-5 min-w-0 flex-1 flex-row-reverse flex-wrap items-center justify-end gap-[3px]">
                 {s.q.slice(0, 80).map((at, i) => <span key={at + "-" + i} className="h-2.5 w-2.5 rounded-full bg-hld" />)}
@@ -145,7 +145,7 @@ export function Queueing() {
               <Stat k="Theory (random)" v={ms(S / (1 - rho))} sub="10 ms ÷ (1 − ρ)" />
             </div>
           </div>
-          <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Response time grows as utilisation approaches 100%">
+          <svg viewBox={`0 0 ${W} ${H}`} className="well w-full" role="img" aria-label="Response time grows as utilisation approaches 100%">
             {[0.25, 0.5, 0.75, 1].map((u) => <g key={u}><line x1={X(u)} x2={X(u)} y1={8} y2={H - 18} stroke="var(--color-track)" /><text x={X(u)} y={H - 5} textAnchor="middle" className="fill-faint text-[9px]">{u * 100}%</text></g>)}
             {[1, 5, 10, 20].map((r) => <g key={r}><line x1={28} x2={W - 12} y1={Y(r)} y2={Y(r)} stroke="var(--color-track)" /><text x={24} y={Y(r) + 3} textAnchor="end" className="fill-faint text-[9px]">{r}×</text></g>)}
             <polyline points={curve} fill="none" stroke="var(--color-hld)" strokeWidth={1.6} />

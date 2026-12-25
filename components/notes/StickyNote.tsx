@@ -58,7 +58,7 @@ function TextBlock({ block, editing, setEditing, onChange, color }: { block: Ext
       onChange={(e) => { const x = e.target.value; setV(x); clearTimeout(timer.current); timer.current = setTimeout(() => onChange(x), 700); }}
       onBlur={() => { commit(v); setEditing(false); }}
       onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); commit(v); setEditing(false); } }}
-      className="block w-full resize-none rounded-lg border bg-bg/70 px-2.5 py-2 text-[13.5px] leading-relaxed outline-none placeholder:text-faint"
+      className="field block w-full resize-none px-2.5 py-2 text-[13.5px] leading-relaxed placeholder:text-faint"
       style={{ borderColor: `color-mix(in srgb, ${color} 35%, var(--color-line))` }} />
   );
 }
@@ -152,7 +152,7 @@ export function StickyNote({ note, x, y, hostW, open, pulse, onToggle, onChange,
       <AnimatePresence>
         {hover && !open && !drag && peek && (
           <motion.div initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}
-            className="absolute left-[20px] top-[-12px] w-max max-w-[240px] rounded-lg border border-line bg-panel/95 px-2.5 py-1.5 text-[12px] leading-snug text-mute shadow-xl backdrop-blur">{peek}</motion.div>
+            className="pop absolute left-[20px] top-[-12px] w-max max-w-[240px] px-2.5 py-1.5 text-[12px] leading-snug text-mute backdrop-blur">{peek}</motion.div>
         )}
       </AnimatePresence>
 
@@ -162,7 +162,7 @@ export function StickyNote({ note, x, y, hostW, open, pulse, onToggle, onChange,
           <motion.div
             initial={{ opacity: 0, scale: 0.92, y: -6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, y: -4 }} transition={{ type: "spring", stiffness: 420, damping: 32 }}
             style={{ left: cardLeft, top: -18, width: w, transformOrigin: right ? "0 0" : "100% 0", borderColor: `color-mix(in srgb, ${color} ${dropOver ? 70 : 32}%, var(--color-line))` }}
-            className="pointer-events-auto absolute overflow-hidden rounded-2xl border bg-panel/95 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+            className="plate pointer-events-auto absolute overflow-hidden backdrop-blur-xl"
             onPaste={(e) => { const fs = [...e.clipboardData.files]; if (fs.some((f) => f.type.startsWith("image/"))) { e.preventDefault(); void addBlocks(fs); } }}
             onDragOver={(e) => { if ([...e.dataTransfer.types].includes("Files")) { e.preventDefault(); e.stopPropagation(); setDropOver(true); } }}
             onDragLeave={() => setDropOver(false)}

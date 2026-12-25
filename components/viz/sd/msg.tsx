@@ -35,7 +35,7 @@ export function QueueLog() {
           <Btn onClick={replay} disabled={!log.length}>Replay analytics from offset 0</Btn>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
-          <div className="rounded-xl border border-line bg-bg p-3">
+          <div className="well p-3">
             <div className="mb-2 text-[13px] font-semibold">Task queue</div>
             <div className="flex min-h-8 flex-wrap gap-1">{queue.map((m) => <motion.span layout key={m} className="rounded-md border border-line px-1.5 py-0.5 font-mono text-[11px]">m{m}</motion.span>)}{!queue.length && <span className="text-[12px] text-faint">empty</span>}</div>
             <div className="mt-2 space-y-1">
@@ -45,10 +45,10 @@ export function QueueLog() {
             </div>
             <p className="mt-2 text-[11.5px] text-faint">Each message goes to exactly one worker and is deleted once acknowledged.</p>
           </div>
-          <div className="rounded-xl border border-line bg-bg p-3">
+          <div className="well p-3">
             <div className="mb-2 text-[13px] font-semibold">Event log (one partition)</div>
             <div className="flex min-h-8 flex-wrap gap-1">{log.map((m, i) => (
-              <span key={m} className={cn("relative rounded-md border px-1.5 py-0.5 font-mono text-[11px]", i < off.search || i < off.analytics ? "border-line text-mute" : "border-line2 text-faint")}>
+              <span key={m} className={cn("badge relative px-1.5 py-0.5 font-mono text-[11px]", i < off.search || i < off.analytics ? "border-line text-mute" : "border-line2 text-faint")}>
                 <span className="text-[9px] text-faint">{i}:</span>m{m}
               </span>))}{!log.length && <span className="text-[12px] text-faint">empty</span>}</div>
             <div className="mt-2 space-y-1 text-[12px]">
@@ -99,12 +99,12 @@ export function ConsumerGroups() {
           {[1, 2, 3, 4, 6, 8].map((c) => <Btn key={c} on={s.consumers === c} onClick={() => setConsumers(c)}>{c}</Btn>)}
           <Btn on={mode === "coop"} onClick={() => setMode(mode === "coop" ? "eager" : "coop")}>{mode === "coop" ? "Cooperative rebalance" : "Eager rebalance"}</Btn>
         </div>
-        <div className="space-y-1.5 rounded-xl border border-line bg-bg p-3">
+        <div className="well space-y-1.5 p-3">
           {s.lag.map((l, p) => (
             <div key={p} className="flex items-center gap-2">
               <span className="w-8 font-mono text-[11px] text-faint">P{p}</span>
               <span className="w-24 text-[11.5px]" style={{ color: NODE[s.owner[p]] }}>consumer {s.owner[p] + 1}{s.pausedUntil[p] > s.t ? " ⏸" : ""}</span>
-              <div className="h-3 flex-1 overflow-hidden rounded-full bg-panel2"><motion.div className="h-full rounded-full" animate={{ width: `${Math.min(100, l / 3)}%` }} style={{ background: l > 150 ? "var(--color-bad)" : NODE[s.owner[p]] }} /></div>
+              <div className="bar h-3 flex-1"><motion.div className="h-full rounded-full" animate={{ width: `${Math.min(100, l / 3)}%` }} style={{ background: l > 150 ? "var(--color-bad)" : NODE[s.owner[p]] }} /></div>
               <span className="num w-14 text-right text-[11px] text-mute">{Math.round(l)}</span>
             </div>
           ))}
@@ -132,7 +132,7 @@ export function MapReduce() {
   const shuffled = [0, 1].map((r) => out.flat().filter(([w]) => red(w) === r));
   const reduced = shuffled.map((ps) => Object.entries(ps.reduce<Record<string, number>>((m, [w, n]) => ({ ...m, [w]: (m[w] ?? 0) + n }), {})));
   const pairs = out.flat().length;
-  const Pair = ({ p, r }: { p: [string, number]; r?: number }) => <span className="rounded border border-line px-1 font-mono text-[11px]" style={{ color: r === undefined ? undefined : NODE[r + 1] }}>({p[0]}, {p[1]})</span>;
+  const Pair = ({ p, r }: { p: [string, number]; r?: number }) => <span className="badge px-1 font-mono text-[11px]" style={{ color: r === undefined ? undefined : NODE[r + 1] }}>({p[0]}, {p[1]})</span>;
   const eff = stage === 2 && !combine ? 3 : stage;
   return (
     <Frame title="Word count with MapReduce" q="How do thousands of machines count words together without one machine seeing everything?"
@@ -145,7 +145,7 @@ export function MapReduce() {
         </div>
         <div className="grid gap-2 md:grid-cols-3">
           {SPLITS.map((s, i) => (
-            <div key={i} className="rounded-xl border border-line bg-bg p-2.5">
+            <div key={i} className="well p-2.5">
               <div className="mb-1 text-[11px] text-faint">split {i + 1} → mapper {i + 1}</div>
               <div className="font-mono text-[12px] text-mute">&ldquo;{s}&rdquo;</div>
               {eff >= 1 && <div className="mt-1.5 flex flex-wrap gap-1">{(eff >= 2 && combine ? combined[i] : mapped[i]).map((p, k) => <Pair key={k} p={p} r={eff >= 3 ? red(p[0]) : undefined} />)}</div>}
@@ -155,7 +155,7 @@ export function MapReduce() {
         {eff >= 3 && (
           <div className="grid gap-2 md:grid-cols-2">
             {[0, 1].map((r) => (
-              <div key={r} className="rounded-xl border p-2.5" style={{ borderColor: NODE[r + 1] }}>
+              <div key={r} className="plate p-2.5" style={{ borderColor: NODE[r + 1] }}>
                 <div className="mb-1 text-[11px]" style={{ color: NODE[r + 1] }}>reducer {r + 1}{eff === 3 ? ": receives (sorted by word)" : ": sums each word"}</div>
                 <div className="flex flex-wrap gap-1">
                   {eff === 3 ? [...shuffled[r]].sort((a, b) => a[0].localeCompare(b[0])).map((p, k) => <Pair key={k} p={p} r={r} />) : reduced[r].map(([w, n]) => <span key={w} className="rounded bg-accent/15 px-1.5 font-mono text-[12px] text-accent">{w}: {n}</span>)}
@@ -200,7 +200,7 @@ export function Watermarks() {
           <Slider label="Allowed lateness after firing" value={late} min={0} max={4} step={0.5} onChange={setLate} fmt={(v) => `${v} min`} />
         </div>
         <SimControls sim={sim} stepLabel="+0.5 min" stepN={25} extra={<span className="num text-[12px] text-faint">processing time {t.toFixed(1)} · watermark {wm.toFixed(1)}</span>} />
-        <div className="overflow-x-auto rounded-xl border border-line bg-bg p-2">
+        <div className="well overflow-x-auto p-2">
           <svg viewBox={`0 0 ${W} 170`} style={{ width: "100%", minWidth: 520 }} role="img" aria-label="Event-time windows with arriving events and the watermark">
             {windows.map((wd) => (
               <g key={wd.w}>

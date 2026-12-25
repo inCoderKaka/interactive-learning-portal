@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Command } from "cmdk";
 import confetti from "canvas-confetti";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
@@ -26,6 +26,7 @@ import { Stage } from "./landscape/Stage";
 import { Pane, PlaceSwitch } from "./shell/Pane";
 import { usePlace } from "@/lib/landscape/here";
 import { LightMenu } from "./shell/Light";
+import { ControlsHost } from "./controls/Host";
 import { useLook } from "@/lib/look";
 import { goIn, readVisit, useVisit } from "@/lib/visit";
 import { useLoadOptions, useOptions } from "@/lib/looks";
@@ -39,38 +40,40 @@ function Palette({ open, setOpen }: { open: boolean; setOpen: (b: boolean) => vo
   const router = useRouter();
   const blind = useStore((s) => s.settings.blind), admin = useOptions((s) => s.admin);
   const go = (href: string) => { setOpen(false); router.push(href); };
+  // the best match is first, so each new letter starts the list from the top again
+  const list = useRef<HTMLDivElement>(null), top = () => setTimeout(() => list.current?.scrollTo(0, 0), 30);
   return (
     <AnimatePresence>
       {open && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] bg-black/60 p-4 pt-[12vh] backdrop-blur-sm" onClick={() => setOpen(false)}>
-          <motion.div initial={{ y: -12, scale: 0.98 }} animate={{ y: 0, scale: 1 }} exit={{ y: -12, scale: 0.98 }} onClick={(e) => e.stopPropagation()} className="card mx-auto max-w-xl overflow-hidden shadow-2xl">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="scrim fixed inset-0 z-[90] p-4 pt-[12vh]" onClick={() => setOpen(false)}>
+          <motion.div initial={{ y: -12, scale: 0.98 }} animate={{ y: 0, scale: 1 }} exit={{ y: -12, scale: 0.98 }} onClick={(e) => e.stopPropagation()} className="pop mx-auto max-w-xl overflow-hidden">
             <Command label="Search everything" loop>
               <div className="flex items-center gap-3 border-b border-line px-4">
                 <Search size={16} className="text-mute" />
-                <Command.Input autoFocus placeholder="Jump to a topic, problem or page…" className="h-12 w-full bg-transparent text-[15px] outline-none placeholder:text-faint" />
-                <kbd className="rounded border border-line px-1.5 text-[11px] text-faint">esc</kbd>
+                <Command.Input autoFocus onValueChange={top} placeholder="Jump to a topic, problem or page…" className="h-12 w-full bg-transparent text-[15px] outline-none placeholder:text-faint" />
+                <kbd className="text-[11px]">esc</kbd>
               </div>
-              <Command.List className="max-h-[50vh] overflow-y-auto p-2">
+              <Command.List ref={list} className="max-h-[50vh] overflow-y-auto p-2">
                 <Command.Empty className="px-3 py-8 text-center text-sm text-mute">Nothing matches. Try a LeetCode number or a pattern name.</Command.Empty>
                 <Command.Group heading="Pages" className="text-[13px] text-faint [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2">
                   {PAGES.map((n) => (
-                    <Command.Item key={n.href} value={`page ${n.label} ${n.in}`} onSelect={() => go(n.href)} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm normal-case tracking-normal text-text data-[selected=true]:bg-panel2">
+                    <Command.Item key={n.href} value={`page ${n.label} ${n.in}`} onSelect={() => go(n.href)} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm normal-case tracking-normal text-text">
                       <CornerDownRight size={15} className="text-mute" />{n.label}<span className="ml-auto text-[13px] text-faint">{n.in}</span>
                     </Command.Item>
                   ))}
-                  <Command.Item value="send feedback report a bug problem idea suggestion" onSelect={() => { setOpen(false); openFeedback(); }} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm normal-case tracking-normal text-text data-[selected=true]:bg-panel2">
+                  <Command.Item value="send feedback report a bug problem idea suggestion" onSelect={() => { setOpen(false); openFeedback(); }} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm normal-case tracking-normal text-text">
                     <MessageSquarePlus size={15} className="text-mute" />Send feedback
                   </Command.Item>
-                  <Command.Item value="page my feedback reports" onSelect={() => go("/feedback")} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm normal-case tracking-normal text-text data-[selected=true]:bg-panel2">
+                  <Command.Item value="page my feedback reports" onSelect={() => go("/feedback")} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm normal-case tracking-normal text-text">
                     <MessageSquarePlus size={15} className="text-mute" />Feedback reports
                   </Command.Item>
-                  {admin && <Command.Item value="page admin what others can choose looks designs palettes" onSelect={() => go("/admin")} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm normal-case tracking-normal text-text data-[selected=true]:bg-panel2">
-                    <Paint size={15} className="text-mute" />What others can choose<span className="ml-auto text-[13px] text-faint">Admin</span>
+                  {admin && <Command.Item value="page admin settings what others can choose looks designs palettes buttons" onSelect={() => go("/admin")} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm normal-case tracking-normal text-text">
+                    <Paint size={15} className="text-mute" />Admin settings<span className="ml-auto text-[13px] text-faint">Admin</span>
                   </Command.Item>}
                 </Command.Group>
                 <Command.Group heading="Curriculum" className="text-[13px] text-faint [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2">
                   {items.map((it) => (
-                    <Command.Item key={it.id} value={`${it.title} ${it.id.replace("p-", "lc ")} ${blind ? "" : it.topic}`} onSelect={() => go(it.href)} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm normal-case tracking-normal text-text data-[selected=true]:bg-panel2">
+                    <Command.Item key={it.id} value={`${it.title} ${it.id.replace("p-", "lc ")} ${blind ? "" : it.topic}`} onSelect={() => go(it.href)} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm normal-case tracking-normal text-text">
                       <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: areaOf(it.area).color }} />
                       <span className="truncate">{it.title}</span>
                       <span className="ml-auto shrink-0 text-[11px] text-faint">{it.kind}</span>
@@ -101,7 +104,7 @@ function Celebration() {
     <AnimatePresence>
       {show && (
         <motion.div key={show.key} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }} role="status"
-          className="fixed bottom-20 left-1/2 z-[80] flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-accent/40 bg-panel px-4 py-3 shadow-2xl lg:bottom-8">
+          className="pop is-on fixed bottom-20 left-1/2 z-[80] flex -translate-x-1/2 items-center gap-3 px-4 py-3 lg:bottom-8">
           <Sparkles size={18} className="text-accent" />
           <div className="text-sm"><span className="font-semibold text-accent">+{show.xp} XP</span><span className="ml-2 text-mute">{show.title}</span></div>
         </motion.div>
@@ -113,7 +116,7 @@ function Celebration() {
 /** the tabs of the menu page you're on */
 function PageTabs({ path }: { path: string }) {
   const nav = navOf(path), tabs = nav?.page.tabs, on = nav && tabOf(nav.page, path); if (!tabs) return null;
-  return <nav aria-label={nav!.page.label} className="pointer-events-auto flex min-w-0 gap-0.5 overflow-x-auto [scrollbar-width:none]">{tabs.map((t) => <Link key={t.href} href={t.href} aria-current={on === t ? "page" : undefined} className={cn("whitespace-nowrap rounded-xl px-3 py-2 text-[14.5px] font-medium transition-colors", on === t ? "bg-text/10 text-text" : "text-mute hover:text-text")}>{t.label}</Link>)}</nav>;
+  return <nav aria-label={nav!.page.label} className="seg bare pointer-events-auto flex min-w-0 gap-0.5 overflow-x-auto [scrollbar-width:none]">{tabs.map((t) => <Link key={t.href} href={t.href} aria-current={on === t ? "page" : undefined} className="whitespace-nowrap px-3 py-2 text-[14.5px] font-medium">{t.label}</Link>)}</nav>;
 }
 
 /** keeps the record of what was left over from each day, and of what is solved; renders nothing */
@@ -140,8 +143,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => { if (path !== "/" && !front && !alone) goIn(); }, [path, front, alone]);
   if (alone) return <>{children}</>;
   // Stage is the first child here and below, so the mountain stays put when a visitor goes in: only the camera moves
-  if (front) return <MotionConfig reducedMotion={reduced ? "always" : "user"}><Stage />{children}</MotionConfig>;
-  if (path === "/" && visit !== "in") return <MotionConfig reducedMotion={reduced ? "always" : "user"}><Stage /><div className="visit-new">{children}</div><div className="visit-in grid min-h-dvh place-items-center text-sm text-mute animate-pulse-soft">Loading your trail…</div></MotionConfig>;
+  if (front) return <MotionConfig reducedMotion={reduced ? "always" : "user"}><Stage />{children}<ControlsHost /></MotionConfig>;
+  if (path === "/" && visit !== "in") return <MotionConfig reducedMotion={reduced ? "always" : "user"}><Stage /><div className="visit-new">{children}</div><div className="visit-in grid min-h-dvh place-items-center text-sm text-mute animate-pulse-soft">Loading your trail…</div><ControlsHost /></MotionConfig>;
   const wide = /^\/career\/portfolio\/./.test(path), tabs = !!navOf(path)?.page.tabs;
   return (
     <MotionConfig reducedMotion={reduced ? "always" : "user"}>
@@ -191,6 +194,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {ready && <UsageTracker />}
       <Breather />
       <ReaderRoot />
+      <ControlsHost />
     </MotionConfig>
   );
 }

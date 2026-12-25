@@ -96,23 +96,23 @@ export function PeerRoom({ settings, custom, progress, kind, onSaved, onLeave }:
       <div className="flex items-center gap-2"><Users size={16} className="text-accent" /><div className="eyebrow">Peer mock: interview each other</div></div>
       <p className="text-[13px] leading-relaxed text-mute">A direct call between two browsers. The interviewer gets the question and a packet; the candidate gets a whiteboard and doc that the interviewer can see. Each browser transcribes its own microphone, and at the end an AI observer drafts the candidate&apos;s scorecard from the transcript, using the candidate&apos;s own AI key. Audio is not recorded.</p>
       <div className="grid gap-4 md:grid-cols-2">
-        <label className="block text-[13px] text-mute">Your name<input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-line bg-bg px-3 text-sm outline-none focus:border-accent/60" /></label>
-        <div><div className="mb-1 text-[13px] text-mute">Your role</div><div className="flex gap-2">{(["candidate", "interviewer"] as const).map((r) => <button key={r} onClick={() => setRole(r)} aria-pressed={role === r} className={cn("rounded-xl border px-3 py-1.5 text-[13px] capitalize", role === r ? "border-accent/60 bg-accent/10 text-accent" : "border-line text-mute")}>{r}</button>)}</div></div>
+        <label className="block text-[13px] text-mute">Your name<input value={name} onChange={(e) => setName(e.target.value)} className="field mt-1 h-9 w-full px-3 text-sm" /></label>
+        <div><div className="mb-1 text-[13px] text-mute">Your role</div><div className="flex gap-2">{(["candidate", "interviewer"] as const).map((r) => <button key={r} onClick={() => setRole(r)} aria-pressed={role === r} className={cn("chip px-3 py-1.5 text-[13px] capitalize", role === r ? "is-on text-accent" : "text-mute")}>{r}</button>)}</div></div>
       </div>
       {role === "interviewer" && (
         <div className="grid gap-4 md:grid-cols-2">
           <label className="block text-[13px] text-mute">Question
-            <select value={qid} onChange={(e) => setQid(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-line bg-bg px-2 text-sm"><option value="">Random {KINDS.find((k) => k.id === kind)!.label.toLowerCase()} question</option>{questions.map((q) => <option key={q.id} value={q.id}>{q.title}</option>)}</select>
+            <select value={qid} onChange={(e) => setQid(e.target.value)} className="field mt-1 h-9 w-full px-2 text-sm"><option value="">Random {KINDS.find((k) => k.id === kind)!.label.toLowerCase()} question</option>{questions.map((q) => <option key={q.id} value={q.id}>{q.title}</option>)}</select>
           </label>
           <label className="block text-[13px] text-mute">Length: {minutes} min<input type="range" min={15} max={60} step={5} value={minutes} onChange={(e) => setMinutes(+e.target.value)} className="mt-3 w-full" /></label>
         </div>
       )}
-      <label className="flex cursor-pointer items-start gap-2 text-[13px] text-mute"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-accent" />{CONSENT_TEXT}</label>
-      {err && <p role="alert" className="text-[13px] text-bad">{err}</p>}
+      <label className="flex cursor-pointer items-start gap-2 text-[13px] text-mute"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />{CONSENT_TEXT}</label>
+      {err && <p role="alert" className="notice is-bad px-3 py-2 text-[13px] text-bad">{err}</p>}
       <div className="flex flex-wrap items-end gap-3">
         <Button variant="primary" disabled={!consent || !name.trim()} onClick={() => void go(true)}>Create a room</Button>
         <span className="text-[12.5px] text-faint">or</span>
-        <input value={joinCode} onChange={(e) => setJoinCode(e.target.value)} placeholder="Room code" aria-label="Room code" className="h-9 w-36 rounded-lg border border-line bg-bg px-3 font-mono text-sm outline-none focus:border-accent/60" />
+        <input value={joinCode} onChange={(e) => setJoinCode(e.target.value)} placeholder="Room code" aria-label="Room code" className="field h-9 w-36 px-3 font-mono text-sm" />
         <Button disabled={!consent || !name.trim() || !joinCode.trim()} onClick={() => void go(false)}>Join</Button>
         <Button variant="ghost" onClick={onLeave}>Back</Button>
       </div>
@@ -130,8 +130,8 @@ export function PeerRoom({ settings, custom, progress, kind, onSaved, onLeave }:
       {role === "interviewer" && (
         <div className="card p-5">
           <div className="eyebrow">Your feedback for {v.peerName || "the candidate"}</div>
-          <div className="mt-3 flex flex-wrap gap-1.5">{DECISIONS.map((d) => <button key={d} onClick={() => setFb({ ...fb, decision: d })} aria-pressed={fb.decision === d} className={cn("rounded-xl border px-3 py-1.5 text-[12.5px]", fb.decision === d ? "border-accent/60 bg-accent/10 text-accent" : "border-line text-mute")}>{DECISION_LABEL[d]}</button>)}</div>
-          <textarea value={fb.notes} onChange={(e) => setFb({ ...fb, notes: e.target.value })} rows={6} placeholder={`What went well and what to improve, with moments. Rubric: ${dims.map((d) => d.label).join(", ")}.`} className="mt-3 w-full rounded-xl border border-line bg-bg p-3 text-[13.5px] outline-none focus:border-accent/60" />
+          <div className="mt-3 flex flex-wrap gap-1.5">{DECISIONS.map((d) => <button key={d} onClick={() => setFb({ ...fb, decision: d })} aria-pressed={fb.decision === d} className={cn("chip px-3 py-1.5 text-[12.5px]", fb.decision === d ? "is-on text-accent" : "text-mute")}>{DECISION_LABEL[d]}</button>)}</div>
+          <textarea value={fb.notes} onChange={(e) => setFb({ ...fb, notes: e.target.value })} rows={6} placeholder={`What went well and what to improve, with moments. Rubric: ${dims.map((d) => d.label).join(", ")}.`} className="field mt-3 w-full p-3 text-[13.5px]" />
           <div className="mt-2 flex gap-2"><Button variant="primary" disabled={sent || fb.notes.trim().length < 10} onClick={() => { session.sendFeedback(fb.decision, fb.notes); setSent(true); if (record) onSaved({ ...record, extra: { ...record.extra, peerFeedback: fb } }); }}>{sent ? "Sent" : "Send to the candidate"}</Button><Button variant="ghost" onClick={() => { void session.leave(); onLeave(); }}>Leave</Button></div>
         </div>
       )}
@@ -143,7 +143,7 @@ export function PeerRoom({ settings, custom, progress, kind, onSaved, onLeave }:
           <Button variant="ghost" onClick={() => { void session.leave(); onLeave(); }}>Leave</Button>
         </>
       )}
-      {err && <p role="alert" className="text-[13px] text-bad">{err}</p>}
+      {err && <p role="alert" className="notice is-bad px-3 py-2 text-[13px] text-bad">{err}</p>}
     </div>
   );
 
@@ -154,39 +154,39 @@ export function PeerRoom({ settings, custom, progress, kind, onSaved, onLeave }:
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Pill color="var(--color-accent)">Peer · you are the {role}</Pill>
-          <button onClick={() => void navigator.clipboard?.writeText(session.code)} className="flex items-center gap-1.5 rounded-full border border-line px-3 py-1 font-mono text-[12.5px] tracking-widest text-mute hover:text-text" title="Copy the room code"><Copy size={12} />{session.code}</button>
+          <button onClick={() => void navigator.clipboard?.writeText(session.code)} className="chip flex items-center gap-1.5 px-3 py-1 font-mono text-[12.5px] tracking-widest text-mute hover:text-text" title="Copy the room code"><Copy size={12} />{session.code}</button>
           <span className="text-[13px] text-mute">{v.peerName ? `with ${v.peerName} (${other})` : "waiting for your partner"}</span>
           {v.status && <span className="text-[12.5px] text-warn">{v.status}</span>}
         </div>
         <div className="flex items-center gap-2">
           <span className={cn("flex h-9 items-center gap-2 rounded-xl border px-3 text-[12.5px]", v.remoteSpeaking ? "border-hld/50 text-hld" : v.speaking ? "border-ok/50 text-ok" : "border-line text-faint")}>{v.remoteSpeaking ? `${v.peerName} is speaking` : v.speaking ? "You are speaking" : "Quiet"}</span>
-          {v.stage === "live" && <div className={cn("num flex h-9 items-center gap-2 rounded-xl border px-3 font-mono text-[13px]", left <= 300 ? "border-warn/50 text-warn" : "border-line text-mute")}><TimerReset size={14} />{fmtClock(left)}</div>}
+          {v.stage === "live" && <div className={cn("plate num flex h-9 items-center gap-2 px-3 font-mono text-[13px]", left <= 300 ? "is-warn text-warn" : "text-mute")}><TimerReset size={14} />{fmtClock(left)}</div>}
           <Button size="sm" onClick={() => session.mute(!v.muted)}>{v.muted ? <MicOff size={14} /> : <Mic size={14} />}{v.muted ? "Unmute" : "Mute"}</Button>
           {role === "interviewer" && v.stage === "ready" && q && <Button size="sm" variant="primary" onClick={() => session.start(q, v.minutes)}>Start the round</Button>}
           {role === "candidate" && v.stage === "live" && <Button size="sm" onClick={() => session.thinking(true)}><Brain size={14} />Minute to think</Button>}
           {v.stage === "live" && <Button size="sm" variant="danger" onClick={() => void session.end()}><Flag size={14} />End</Button>}
         </div>
       </div>
-      {(v.error || err) && <p role="alert" className="rounded-xl border border-bad/30 bg-bad/10 p-2.5 text-[13px] text-bad">{v.error || err}</p>}
+      {(v.error || err) && <p role="alert" className="notice is-bad p-2.5 text-[13px] text-bad">{v.error || err}</p>}
       {v.stage !== "live" && <div className="card p-5 text-[13.5px] text-mute">{v.peerName ? (role === "interviewer" ? `${v.peerName} has joined and agreed to the AI observer. Start the round when you are both ready.` : `${v.peerName} has joined. The interviewer will start the round.`) : <Spinner label={session.host ? `Waiting for your partner to join with code ${session.code}` : "Connecting"} />}</div>}
-      {v.stage === "live" && left > 0 && left <= 300 && <p className="rounded-xl border border-warn/30 bg-warn/10 p-2 text-[13px] text-warn">{Math.ceil(left / 60)} minute{left > 60 ? "s" : ""} left.</p>}
+      {v.stage === "live" && left > 0 && left <= 300 && <p className="notice is-warn p-2 text-[13px] text-warn">{Math.ceil(left / 60)} minute{left > 60 ? "s" : ""} left.</p>}
 
       {v.stage === "live" && (
         <div className={cn("grid gap-4", q?.kind !== "behavioral" && "xl:grid-cols-[minmax(320px,2fr)_3fr]")}>
           <section className="card flex h-[600px] flex-col overflow-hidden">
             <div className="flex-1 space-y-2.5 overflow-y-auto p-4" aria-live="polite">
-              {role === "candidate" && v.presented && <div className="rounded-xl border border-hld/30 bg-hld/5 p-3 text-[13.5px]"><div className="eyebrow mb-1">The question</div>{v.presented}</div>}
-              {v.lines.map((l) => <div key={l.seq} className={cn("max-w-[90%] rounded-2xl px-3.5 py-2 text-[13.5px] leading-relaxed", l.role === role ? "ml-auto border border-accent/25 bg-accent/10" : "border border-line bg-panel2")}><div className="mb-0.5 text-[10.5px] font-semibold text-faint">{l.role === role ? "You" : v.peerName}</div>{l.text}</div>)}
-              {(["interviewer", "candidate"] as const).map((r) => v.partial[r] ? <div key={r} className={cn("max-w-[90%] rounded-2xl border border-dashed px-3.5 py-2 text-[13.5px] italic text-mute", r === role ? "ml-auto border-accent/30" : "border-line")}>{v.partial[r]}</div> : null)}
+              {role === "candidate" && v.presented && <div className="plate is-on p-3 text-[13.5px] [--tone:var(--color-hld)]"><div className="eyebrow mb-1">The question</div>{v.presented}</div>}
+              {v.lines.map((l) => <div key={l.seq} className={cn("max-w-[90%] rounded-2xl px-3.5 py-2 text-[13.5px] leading-relaxed", l.role === role ? "plate is-on ml-auto" : "")}><div className="mb-0.5 text-[10.5px] font-semibold text-faint">{l.role === role ? "You" : v.peerName}</div>{l.text}</div>)}
+              {(["interviewer", "candidate"] as const).map((r) => v.partial[r] ? <div key={r} className={cn("max-w-[90%] rounded-2xl border border-dashed px-3.5 py-2 text-[13.5px] italic text-mute", r === role ? "is-on ml-auto" : "")}>{v.partial[r]}</div> : null)}
             </div>
             <div className="border-t border-line p-3">
-              <div className="flex gap-2"><input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") send(); }} placeholder="Type a line (if speech recognition missed it)" className="h-9 flex-1 rounded-lg border border-line bg-bg px-3 text-[13.5px] outline-none focus:border-accent/60" /><Button size="sm" onClick={send}><Send size={14} /></Button></div>
+              <div className="flex gap-2"><input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") send(); }} placeholder="Type a line (if speech recognition missed it)" className="field h-9 flex-1 px-3 text-[13.5px]" /><Button size="sm" onClick={send}><Send size={14} /></Button></div>
             </div>
           </section>
           {q?.kind !== "behavioral" && (
             <section className="card flex h-[600px] flex-col gap-3 overflow-hidden p-3">
               {role === "interviewer" && q && (
-                <div className="max-h-48 overflow-y-auto rounded-xl border border-line bg-panel2 p-3 text-[13px]">
+                <div className="plate max-h-48 overflow-y-auto p-3 text-[13px]">
                   <div className="flex items-center justify-between"><div className="eyebrow">Your packet: {q.title}</div><Button size="sm" variant="ghost" onClick={() => session.present()}><Presentation size={13} />Show the question</Button></div>
                   <p className="mt-1 leading-relaxed">{q.statement}</p>
                   {q.constraints && <p className="mt-1 text-mute">Numbers, if asked: {q.constraints}</p>}
@@ -207,8 +207,8 @@ export function PeerRoom({ settings, custom, progress, kind, onSaved, onLeave }:
                         ? <Whiteboard handle={(h) => (board.current = h)} onElements={(els) => session.shareBoard(els)} onDigest={(d, _s, els) => session.shareBoard(els, d)} />
                         : <Board elements={v.board} />)
                         : role === "candidate"
-                          ? <textarea value={notes} onChange={(e) => setNotes(e.target.value)} className="h-full w-full resize-none rounded-xl border border-line bg-bg p-3 font-mono text-[13px] outline-none" aria-label="Notes" />
-                          : <pre className="h-full overflow-auto whitespace-pre-wrap rounded-xl border border-line bg-bg p-3 font-mono text-[13px]">{v.notes || "The candidate's notes appear here."}</pre>}
+                          ? <textarea value={notes} onChange={(e) => setNotes(e.target.value)} className="field h-full w-full resize-none p-3 font-mono text-[13px]" aria-label="Notes" />
+                          : <pre className="well h-full overflow-auto whitespace-pre-wrap p-3 font-mono text-[13px]">{v.notes || "The candidate's notes appear here."}</pre>}
                     </div>
                   </div>
                 )}

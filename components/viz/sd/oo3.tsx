@@ -76,13 +76,13 @@ export function DecoratorOnion() {
         <Btn onClick={() => { setPlaying(false); setI(-1); }}>Reset</Btn>
       </div>
       <div className="mt-3 grid gap-3 lg:grid-cols-[1.1fr_1fr]">
-        <div className="rounded-xl border border-line bg-bg p-3">
+        <div className="well p-3">
           {[...order, "core" as const].map((k, j) => {
             const isCore = k === "core";
             const active = cur?.layer === j;
             const c = isCore ? "var(--color-lime)" : LAYER[k as LayerK].color;
             return (
-              <div key={k} className={cn("rounded-xl border p-2 transition-all", active && "shadow-[0_0_0_2px_color-mix(in srgb, var(--color-lime) 35%, transparent)]")} style={{ marginLeft: j * 14, marginTop: j ? 6 : 0, borderColor: active ? c : "var(--color-line)", background: active ? `${c}18` : undefined }}>
+              <div key={k} className={cn("plate p-2", active && "shadow-[0_0_0_2px_color-mix(in srgb, var(--color-lime) 35%, transparent)]")} style={{ marginLeft: j * 14, marginTop: j ? 6 : 0, borderColor: active ? c : "var(--color-line)", background: active ? `${c}18` : undefined }}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[12px] font-semibold" style={{ color: c }}>{isCore ? "RemotePriceClient (the real thing)" : LAYER[k as LayerK].name}</span>
                   {!isCore && <span className="flex gap-1"><button aria-label="Move outward" onClick={() => move(j, -1)} className="text-faint hover:text-text"><ArrowUp size={13} /></button><button aria-label="Move inward" onClick={() => move(j, 1)} className="text-faint hover:text-text"><ArrowDown size={13} /></button></span>}
@@ -99,7 +99,7 @@ export function DecoratorOnion() {
             <Stat k="Log lines" v={run.logLines} />
             <Stat k="Latency" v={`${run.ms} ms`} />
           </div>
-          <div className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-line bg-panel2/40 p-2 font-mono text-[11.5px] leading-relaxed">
+          <div className="plate mt-2 max-h-56 overflow-y-auto p-2 font-mono text-[11.5px] leading-relaxed">
             {run.evs.slice(0, i + 1).map((e, j) => <div key={j} className={e.tone === "bad" ? "text-bad" : e.tone === "ok" ? "text-ok" : "text-mute"}><span className="text-faint">{"  ".repeat(e.layer)}{e.layer === order.length ? "core" : order[e.layer]}: </span>{e.text}</div>)}
             {i < 0 && <span className="text-faint">Press Play.</span>}
           </div>
@@ -167,10 +167,10 @@ export function CompositeTree() {
       about="Click any folder to call size() on it. Highlighted rows are calls in progress; green rows have returned their total."
       foot="A file answers with its own size. A folder answers by asking each child the same question and adding the answers. The same recursive shape works for price of a bundle, salary of a department or rendering a UI tree.">
       <div className="grid gap-3 lg:grid-cols-[1.3fr_1fr]">
-        <div className="rounded-xl border border-line bg-bg p-2"><Row n={TREE} d={0} /></div>
+        <div className="well p-2"><Row n={TREE} d={0} /></div>
         <div className="space-y-2">
           <div className="grid grid-cols-2 gap-2"><Stat k="size() calls so far" v={calls} /><Stat k="Call-stack depth" v={depth} /></div>
-          <div className="rounded-xl border border-line bg-panel2/40 p-2.5 text-[12.5px] leading-relaxed">
+          <div className="plate p-2.5 text-[12.5px] leading-relaxed">
             {cur ? (cur.kind === "call"
               ? <><span className="font-mono text-accent">{find(TREE, cur.id)!.name}.size()</span> <span className="text-mute">{find(TREE, cur.id)!.kids ? "asks each child for its size" : "is a file: returns its own size"}</span></>
               : <><span className="font-mono text-ok">{find(TREE, cur.id)!.name} → {cur.val} KB</span> <span className="text-mute">{find(TREE, cur.id)!.kids ? "(sum of its children)" : ""}</span></>)
@@ -188,10 +188,10 @@ export function CompositeTree() {
 
 type Cmd = { label: string; apply: (t: string) => string; revert: (t: string) => string };
 const Stack = ({ title, xs, tone }: { title: string; xs: Cmd[]; tone: string }) => (
-  <div className="rounded-xl border border-line bg-bg p-2.5">
+  <div className="well p-2.5">
     <div className="text-[10.5px] uppercase tracking-wider" style={{ color: tone }}>{title}</div>
     <div className="mt-1 flex min-h-[120px] flex-col-reverse justify-start gap-1">
-      {xs.map((c, i) => <div key={i} className={cn("rounded-lg border px-2 py-1 font-mono text-[11.5px]", i === xs.length - 1 ? "text-text" : "text-mute")} style={{ borderColor: i === xs.length - 1 ? tone : "var(--color-line)" }}>{c.label}{i === xs.length - 1 && <span className="ml-1 text-faint">← top</span>}</div>)}
+      {xs.map((c, i) => <div key={i} className={cn("plate px-2 py-1 font-mono text-[11.5px]", i === xs.length - 1 ? "text-text" : "text-mute")} style={{ borderColor: i === xs.length - 1 ? tone : "var(--color-line)" }}>{c.label}{i === xs.length - 1 && <span className="ml-1 text-faint">← top</span>}</div>)}
       {!xs.length && <div className="text-[12px] text-faint">empty</div>}
     </div>
   </div>
@@ -226,7 +226,7 @@ export function UndoRedo() {
       about="Each action is a command object that knows how to apply and reverse itself. Watch the document and both stacks."
       foot="Undo pops the top command, reverses it and pushes it onto redo. Redo does the opposite. A brand-new action clears redo: the 'future' you undid no longer follows from the current text. The delete command remembered the text it removed, which is what makes its undo possible.">
       <div className="flex flex-wrap gap-1.5"><Btn onClick={type}>Type a word</Btn><Btn onClick={del}>Delete 3 chars</Btn><Btn onClick={doUndo} disabled={!undo.length}>Undo</Btn><Btn onClick={doRedo} disabled={!redo.length}>Redo</Btn><Btn onClick={() => { setText(""); setUndo([]); setRedo([]); setNote("Reset."); }}>Reset</Btn></div>
-      <div className="mt-3 rounded-xl border border-line bg-[#f7f7f5] px-3 py-2.5 font-mono text-[15px] text-[#1f1f1f]">{text || <span className="text-[#999]">(empty document)</span>}<span className="animate-pulse">|</span></div>
+      <div className="plate mt-3 bg-[#f7f7f5] px-3 py-2.5 font-mono text-[15px] text-[#1f1f1f]">{text || <span className="text-[#999]">(empty document)</span>}<span className="animate-pulse">|</span></div>
       <div className="mt-2 text-[12.5px] text-mute">{note}</div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2"><Stack title="Undo stack" xs={undo} tone="var(--color-hld)" /><Stack title="Redo stack" xs={redo} tone="var(--color-lld)" /></div>
     </Frame>

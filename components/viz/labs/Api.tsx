@@ -26,7 +26,7 @@ export default function Api() {
         <p className="text-[14.5px] leading-relaxed">{s.what}</p>
         <div data-trips className="space-y-3 font-mono text-[12.5px]">
           {s.trips.map((t, i) => (
-            <div key={t.ask} className="space-y-1.5 rounded-xl border border-line2 p-3">
+            <div key={t.ask} className="plate space-y-1.5 p-3">
               <div className="font-sans text-[12px] text-faint">Trip {i + 1}</div>
               <div className="flex gap-2"><span className="shrink-0 text-hld">phone →</span><span className="font-semibold [overflow-wrap:anywhere]">{t.ask}</span></div>
               <div className="flex gap-2"><span className="shrink-0 text-dsa">← server</span><span className="text-mute [overflow-wrap:anywhere]">{t.reply.split(new RegExp(`(${t.used.join("|")})`)).map((p, k) => <span key={k} className={cn(t.used.includes(p) && "rounded bg-lime/25 px-0.5 font-semibold text-text")}>{p}</span>)}</span></div>
@@ -34,7 +34,7 @@ export default function Api() {
           ))}
         </div>
         <p className="text-[12.5px] text-faint">Marked: what the screen really shows.</p>
-        <div className="grid gap-2 sm:grid-cols-3">{(Object.keys(STYLES) as Id[]).map((k) => { const b = STYLES[k].trips.reduce((a, t) => a + t.bytes, 0); return <button key={k} onClick={() => setId(k)} className={cn("rounded-xl border px-3 py-2 text-left", k === id ? "border-hld" : "border-line")}><span className="block text-[12.5px] font-semibold">{STYLES[k].label}</span><span className="block text-[12.5px] text-mute">{STYLES[k].trips.length} trip{STYLES[k].trips.length > 1 ? "s" : ""}, {b} bytes back</span><span className="mt-1.5 block h-1.5 rounded-full bg-hld" style={{ width: `${Math.max(5, (b / 330) * 100)}%`, maxWidth: "100%" }} /></button>; })}</div>
+        <div className="grid gap-2 sm:grid-cols-3">{(Object.keys(STYLES) as Id[]).map((k) => { const b = STYLES[k].trips.reduce((a, t) => a + t.bytes, 0); return <button key={k} onClick={() => setId(k)} className={cn("tile flex flex-col px-3 py-2 text-left", k === id ? "is-on [--tone:var(--color-hld)]" : "")}><span className="block text-[12.5px] font-semibold">{STYLES[k].label}</span><span className="block text-[12.5px] text-mute">{STYLES[k].trips.length} trip{STYLES[k].trips.length > 1 ? "s" : ""}, {b} bytes back</span><span className="mt-1.5 block h-1.5 rounded-full bg-hld" style={{ width: `${Math.max(5, (b / 330) * 100)}%`, maxWidth: "100%" }} /></button>; })}</div>
         <p className="text-[14px] leading-relaxed" aria-live="polite" data-total={total}>{s.note}</p>
       </div>
     </Frame>

@@ -17,7 +17,7 @@ function Frame({ title, about, children }: { title: string; about: string; child
   );
 }
 const Stat = ({ k, v, tone }: { k: string; v: ReactNode; tone?: string }) => (
-  <div className="rounded-xl border border-line bg-bg px-3 py-2">
+  <div className="well px-3 py-2">
     <div className="text-[11px] uppercase tracking-wider text-faint">{k}</div>
     <div className="num display text-lg font-semibold" style={{ color: tone }}>{v}</div>
   </div>
@@ -71,7 +71,7 @@ function ConsistentHash() {
           <div className="space-y-1.5">
             {nodes.map((n, i) => (
               <div key={n} className="flex items-center gap-2 text-[12.5px]"><span className="w-4 font-mono font-bold" style={{ color: colorOf(n) }}>{n}</span>
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-track"><motion.div className="h-full rounded-full" animate={{ width: `${(counts[i] / keys.length) * 100}%` }} style={{ background: colorOf(n) }} /></div>
+                <div className="bar h-2 flex-1"><motion.div className="h-full rounded-full" animate={{ width: `${(counts[i] / keys.length) * 100}%` }} style={{ background: colorOf(n) }} /></div>
                 <span className="num w-6 text-right text-mute">{counts[i]}</span></div>
             ))}
           </div>
@@ -145,7 +145,7 @@ function Quorum() {
               const inW = !dead && alive.indexOf(i) < w, inR = !dead && alive.slice().reverse().indexOf(i) < r;
               return (
                 <button key={i} onClick={() => setDown((d) => (dead ? d.filter((x) => x !== i) : [...d, i]))} aria-label={`Replica ${i + 1} ${dead ? "down" : "up"}`}
-                  className={cn("relative grid h-16 w-16 place-items-center rounded-2xl border-2 font-mono text-sm font-bold transition", dead ? "border-bad/40 bg-bad/10 text-bad line-through" : "border-line bg-panel2")}>
+                  className={cn("chip relative grid h-16 w-16 place-items-center font-mono text-sm font-bold", dead ? "is-bad text-bad line-through" : "")}>
                   R{i + 1}
                   {inW && <span className="absolute -top-2 left-1 rounded bg-lld px-1 text-[9px] font-bold text-ink">W</span>}
                   {inR && <span className="absolute -top-2 right-1 rounded bg-hld px-1 text-[9px] font-bold text-ink">R</span>}
@@ -187,14 +187,14 @@ function Bloom() {
   return (
     <Frame title="Bloom filter" about={`${M} bits, ${K} hash functions. Membership answers are "definitely not" or "probably yes". Add a few items, then test ones you never added.`}>
       <div className="flex flex-wrap gap-1.5">
-        {bits.map((b, i) => <motion.div key={i} animate={{ backgroundColor: b ? "color-mix(in srgb, var(--color-lime) 85%, transparent)" : "var(--color-panel2)", scale: probe?.idx.includes(i) ? 1.18 : 1 }} className={cn("grid h-8 w-8 place-items-center rounded-md border font-mono text-[11px] font-bold", probe?.idx.includes(i) ? "border-white" : "border-line", b ? "text-ink" : "text-faint")}>{b}</motion.div>)}
+        {bits.map((b, i) => <motion.div key={i} animate={{ backgroundColor: b ? "color-mix(in srgb, var(--color-lime) 85%, transparent)" : "var(--color-panel2)", scale: probe?.idx.includes(i) ? 1.18 : 1 }} className={cn("plate grid h-8 w-8 place-items-center font-mono text-[11px] font-bold", probe?.idx.includes(i) ? "border-white" : "", b ? "text-ink" : "text-faint")}>{b}</motion.div>)}
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <input value={word} onChange={(e) => setWord(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} aria-label="Item" className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 font-mono text-sm outline-none focus:border-accent/60" />
+        <input value={word} onChange={(e) => setWord(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} aria-label="Item" className="field h-10 min-w-0 flex-1 px-3 font-mono text-sm" />
         <Button variant="primary" onClick={add}>Add</Button><Button onClick={check}>Might contain?</Button>
         <Button variant="ghost" onClick={() => { setBits(Array(M).fill(0)); setAdded([]); setProbe(null); }}>Reset</Button>
       </div>
-      <div className="mt-2 flex flex-wrap gap-1.5">{["youtube.com", "maps.google.com", "example.org", "leetcode.com", "a.b", "zzz"].map((s) => <button key={s} onClick={() => setWord(s)} className="rounded-full border border-line px-2 py-0.5 font-mono text-[11px] text-mute hover:text-text">{s}</button>)}</div>
+      <div className="mt-2 flex flex-wrap gap-1.5">{["youtube.com", "maps.google.com", "example.org", "leetcode.com", "a.b", "zzz"].map((s) => <button key={s} onClick={() => setWord(s)} className="chip px-2 py-0.5 font-mono text-[11px] text-mute hover:text-text">{s}</button>)}</div>
       <p className="mt-4 min-h-6 text-[14px] font-medium" style={{ color: probe?.tone }} aria-live="polite">{probe?.verdict ?? " "}</p>
       <div className="mt-3 grid grid-cols-3 gap-2"><Stat k="Items" v={added.length} /><Stat k="Bits set" v={`${Math.round(fill * 100)}%`} /><Stat k="False-positive rate ≈" v={`${(Math.pow(fill, K) * 100).toFixed(1)}%`} tone="var(--color-warn)" /></div>
     </Frame>
@@ -226,7 +226,7 @@ function Estimator() {
           <Stat k="Write QPS (avg)" v={si(wqps)} tone="var(--color-lld)" /><Stat k="Write QPS (peak)" v={si(wqps * peak)} tone="var(--color-lld)" />
           <Stat k="New data per day" v={bytes(perDay)} /><Stat k={`${years} yr, 3× replicated`} v={bytes(total)} />
           <Stat k="Read bandwidth" v={`${bytes(rqps * objBytes)}/s`} /><Stat k="App servers at peak (10k QPS each)" v={servers} />
-          <div className="col-span-2 rounded-xl border border-accent/30 bg-accent/5 p-3 text-[13px] leading-relaxed text-text">
+          <div className="plate is-on col-span-2 p-3 text-[13px] leading-relaxed text-text">
             {total > 5e13 ? "Storage exceeds a single node by far: you must partition the data. " : "Storage fits on one replicated node: partitioning is optional for now. "}
             {rqps * peak > 50000 ? "Read load demands caching and replicas. " : "Read load is modest: a cache is a latency choice, not a necessity. "}
             {wqps * peak > 5000 ? "Write rate is beyond a single primary: shard writes or use an LSM/wide-column store." : "A single primary database can absorb these writes."}

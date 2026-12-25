@@ -8,7 +8,8 @@ import { useRouter } from "next/navigation";
 import { Check, Download, Inbox, LogOut, PlugZap, Trash2 } from "lucide-react";
 import { DEFAULT_VISUALS } from "@/components/viz/Frame";
 import { useStore } from "@/lib/store";
-import { useChoices, useOptions } from "@/lib/looks";
+import { useOffered } from "@/lib/looks";
+import { ask } from "@/lib/ask";
 import { HomeChoices, useHomePage } from "@/components/home/Head";
 import { chat, getKeys, setKeys, type Keys, type Provider } from "@/lib/ai";
 import { cloudEnabled } from "@/lib/supabase";
@@ -57,7 +58,7 @@ function AiKey() {
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" role="radiogroup" aria-label="AI provider">
           {PROVIDERS.map((p) => (
             <button key={p.id} role="radio" aria-checked={settings.provider === p.id} onClick={() => setSettings({ provider: p.id })}
-              className={cn("rounded-xl border p-3.5 text-left transition", settings.provider === p.id ? "border-accent/60 bg-accent/5" : "border-line bg-panel2 hover:border-line2")}>
+              className={cn("tile flex flex-col p-3.5 text-left", settings.provider === p.id ? "is-on" : "")}>
               <div className="flex items-center justify-between text-sm font-semibold">{p.name}{(p.id === "local" ? settings.localUrl && settings.localModel : keys[p.id]) ? <Check size={14} className="text-ok" /> : null}</div>
               <div className="mt-1 text-[12px] leading-snug text-mute">{p.note}</div>
             </button>
@@ -78,17 +79,17 @@ function AiKey() {
             <span className="mt-1 block text-[11.5px] text-faint">Stronger models catch more bugs; fast ones are fine for hints.</span>
           </div>
         </div>
-        {insecureLocal && <p className="mt-4 rounded-xl border border-warn/30 bg-warn/10 p-3 text-[13px] leading-relaxed text-warn">This page is served over HTTPS, so the browser will block a plain <code>http://</code> address unless it is <code>localhost</code>. Use the server&apos;s HTTPS address (for Tailscale, the <code>https://…ts.net</code> name), or run this portal locally.</p>}
+        {insecureLocal && <p className="notice is-warn mt-4 p-3 text-[13px] leading-relaxed text-warn">This page is served over HTTPS, so the browser will block a plain <code>http://</code> address unless it is <code>localhost</code>. Use the server&apos;s HTTPS address (for Tailscale, the <code>https://…ts.net</code> name), or run this portal locally.</p>}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Button variant="primary" disabled={test.state === "busy"} onClick={runTest}>{test.state === "busy" ? <Spinner label="Working" /> : <><PlugZap size={15} />Test connection</>}</Button>
         </div>
-        {test.msg && <p role="status" className={cn("mt-3 rounded-xl border p-3 text-[13px] leading-relaxed", test.state === "ok" ? "border-ok/30 bg-ok/10 text-ok" : "border-bad/30 bg-bad/10 text-bad")}>{test.msg}</p>}
+        {test.msg && <p role="status" className={cn("notice mt-3 p-3 text-[13px] leading-relaxed", test.state === "ok" ? "is-ok text-ok" : "is-bad text-bad")}>{test.msg}</p>}
     </>
   );
 }
 
 export default function SettingsPage() {
-  const s = useStore(), { settings, setSettings } = s, [confirmReset, setConfirmReset] = useState(false), router = useRouter(), admin = useOptions((x) => x.admin), homes = useChoices("home-page", useHomePage()).length > 1, ui = settings.ui, visuals = settings.visuals ?? DEFAULT_VISUALS;
+  const s = useStore(), { settings, setSettings } = s, router = useRouter(), homes = useOffered("home-page", useHomePage()).length > 1, ui = settings.ui, visuals = settings.visuals ?? DEFAULT_VISUALS;
   // links from before the settings were split still arrive in the right place
   useEffect(() => { const go = () => { const to = MOVED[location.hash.slice(1)]; if (to?.startsWith("/settings")) location.hash = to.split("#")[1]; else if (to) router.replace(to); }; go(); addEventListener("hashchange", go); return () => removeEventListener("hashchange", go); }, [router]);
   const exportData = () => {
@@ -108,7 +109,6 @@ export default function SettingsPage() {
       <Section id="look" title="Look" sub="How Ascent looks, day or night, and its colours. The same choices are in the menu.">
         <LookChoices className="max-w-md" />
         {homes && <div className="mt-6 max-w-md"><div className="mb-2 font-semibold">Home page</div><HomeChoices /></div>}
-        {admin && <p className="mt-4 text-[14px] text-mute">You see everything, because you are an admin. <Link href="/admin" className="font-medium text-accent underline underline-offset-2">Choose what others can pick</Link></p>}
         <div className="mt-5 grid gap-2">
           <Tick title="Keep the menu open" on={ui?.pane !== "auto"} onChange={(v) => setSettings({ ui: { ...ui, pane: v ? "open" : "auto" } })}>Off, only its icons stay. Point at them for their names, or left of them for the whole menu. The pin at the top of the menu does the same.</Tick>
           <Tick title="Reduce motion" on={visuals.motion === "reduced"} onChange={(v) => setSettings({ visuals: { ...visuals, motion: v ? "reduced" : "auto" } })}>Transitions jump instead of animating. Off follows your device setting.</Tick>
@@ -126,12 +126,12 @@ export default function SettingsPage() {
 
       <Section id="account" title="Account and data">
         {s.user ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-panel2 p-4">
+          <div className="plate flex flex-wrap items-center justify-between gap-3 p-4">
             <div><div className="text-sm font-semibold">{s.user.email}</div><div className="text-[12.5px] text-mute">{s.syncing ? "Syncing…" : s.syncError ? `Sync problem: ${s.syncError}` : "Progress, notes and reviews are saved to your account."}</div></div>
             <Button onClick={() => s.signOut()}><LogOut size={15} />Sign out</Button>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line p-4">
+          <div className="drop flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="text-[13.5px] text-mute">{cloudEnabled ? "You are in guest mode: everything is saved in this browser only." : "Cloud sync is not configured for this deployment. Everything is saved in this browser."}</div>
             {cloudEnabled && <Link href="/login"><Button variant="primary">Sign in to sync</Button></Link>}
           </div>
@@ -139,9 +139,7 @@ export default function SettingsPage() {
         <div className="mt-4 flex flex-wrap gap-2">
           {s.user && <Link href="/feedback" className={btnClass()}><Inbox size={15} />Feedback you&apos;ve sent</Link>}
           <Button onClick={exportData}><Download size={15} />Download a backup</Button>
-          {confirmReset ? (
-            <span className="flex items-center gap-2 text-[13px] text-bad">Erase all progress on this device{s.user ? " (your account copy stays)" : ""}?<Button size="sm" variant="danger" onClick={() => { s.resetAll(); setConfirmReset(false); }}>Yes, erase</Button><Button size="sm" variant="ghost" onClick={() => setConfirmReset(false)}>Keep it</Button></span>
-          ) : <Button variant="danger" onClick={() => setConfirmReset(true)}><Trash2 size={15} />Reset this device</Button>}
+          <Button variant="danger" onClick={async () => { if (await ask({ title: "Erase all progress on this device?", body: s.user ? "The copy in your account stays." : "You aren’t signed in, so there is no other copy.", yes: "Erase", danger: true })) s.resetAll(); }}><Trash2 size={15} />Reset this device</Button>
         </div>
       </Section>
     </SettingsFrame>

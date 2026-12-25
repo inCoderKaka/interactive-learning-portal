@@ -9,7 +9,7 @@ import { Copy, CopyPlus, Ellipsis, GitBranch, Link2, Loader2, Pencil, Plus, Spar
 import { useStore } from "@/lib/store";
 import { useFacts } from "@/lib/career/store";
 import { initDocs, useDocs, useVersions } from "@/lib/career/docs";
-import { toast } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 import { countItems } from "@/lib/portfolio/model";
 import { writePortfolio } from "@/lib/portfolio/write";
 import { defaultNow } from "@/lib/looks";
@@ -67,7 +67,7 @@ export function PortfolioList() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex gap-2">
-          <Link href="/design/portfolio" className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-panel px-3 py-2 text-[13px] text-mute hover:text-text">See the layouts</Link>
+          <Link href="/design/portfolio" className="chip inline-flex items-center gap-1.5 px-3 py-2 text-[13px] text-mute hover:text-text">See the layouts</Link>
           <Button variant="primary" onClick={() => void build()} disabled={!!stage}>{stage ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}{stage ? `${stage}…` : list.length ? "New portfolio" : "Build from my details"}</Button>
         </div>
       </div>
@@ -96,7 +96,7 @@ export function PortfolioList() {
                 <div className="flex items-start gap-1">
                   <div className="min-w-0 flex-1">
                     {naming === d.id
-                      ? <input autoFocus aria-label="Name" defaultValue={d.title} onFocus={(e) => e.target.select()} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { e.currentTarget.value = d.title; e.currentTarget.blur(); } }} onBlur={(e) => { renamePortfolio(d, e.target.value); setNaming(null); }} className="relative z-10 w-full rounded-md border border-accent/60 bg-bg px-1.5 py-0.5 text-[15px] font-semibold outline-none" />
+                      ? <input autoFocus aria-label="Name" defaultValue={d.title} onFocus={(e) => e.target.select()} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { e.currentTarget.value = d.title; e.currentTarget.blur(); } }} onBlur={(e) => { renamePortfolio(d, e.target.value); setNaming(null); }} className="field relative z-10 w-full border-accent/60 px-1.5 py-0.5 text-[15px] font-semibold" />
                       : <div className="truncate text-[15px] font-semibold" title={d.title}>{d.role === "variant" && <GitBranch size={13} className="mr-1 inline text-faint" aria-hidden />}{d.title}</div>}
                     <div className="text-[12px] text-mute" title={`Edited ${new Date(d.updated).toLocaleString()}. Links show v${pub?.n ?? 0}. ${countItems(d.draft)} entries.`}>{about}</div>
                   </div>

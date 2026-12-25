@@ -128,12 +128,12 @@ export function LbRace() {
         </div>
         <div className="grid gap-3 lg:grid-cols-2">
           {runs.map((run, k) => (
-            <div key={k} className="rounded-xl border border-line bg-bg p-3">
+            <div key={k} className="well p-3">
               <div className="mb-2 flex items-center justify-between"><span className="text-[13px] font-semibold">{NAME[run.algo]}</span><span className="text-[11px] text-faint">{k ? "right" : "left"}</span></div>
               <div className="space-y-1.5">
                 {run.srv.map((s, i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <button onClick={() => setSlow(i)} className={cn("w-[52px] shrink-0 rounded-md border px-1 py-0.5 text-left font-mono text-[11px]", i === slow && factor > 1 ? "border-warn/50 text-warn" : "border-transparent text-faint hover:text-mute")} title="Make this the slow server">
+                    <button onClick={() => setSlow(i)} className={cn("tile w-[52px] shrink-0 px-1 py-0.5 text-left font-mono text-[11px]", i === slow && factor > 1 ? "is-warn text-warn" : "text-faint hover:text-mute")} title="Make this the slow server">
                       s{i + 1}{i === slow && factor > 1 ? ` ×${factor}` : ""}
                     </button>
                     <span className={cn("grid h-4 w-4 shrink-0 place-items-center rounded-full border", s.cur ? "border-accent" : "border-line")}>{s.cur && <span className={cn("rounded-full bg-accent", s.cur.heavy ? "h-2.5 w-2.5" : "h-1.5 w-1.5")} />}</span>

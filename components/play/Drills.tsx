@@ -33,7 +33,7 @@ const optCls = (st: "idle" | "right" | "wrong" | "off") => cn(
   st === "wrong" && "animate-shake border-bad/60 bg-bad/10 text-bad",
   st === "off" && "border-line opacity-40",
 );
-const Kbd = ({ k }: { k: string }) => <kbd className="hidden h-5 min-w-5 shrink-0 place-items-center rounded-md border border-line px-1 font-mono text-[10.5px] text-faint sm:grid">{k}</kbd>;
+const Kbd = ({ k }: { k: string }) => <kbd className="hidden h-5 min-w-5 shrink-0 place-items-center text-[10.5px] sm:grid">{k}</kbd>;
 
 /* ---------- choose one: pick, blank, odd ---------- */
 function Choices({ options, answer, done, onPick, grid }: { options: string[]; answer: number; done: boolean; onPick: (i: number) => void; grid?: boolean }) {
@@ -100,7 +100,7 @@ function TrueFalse({ d, done, onAnswer }: DrillProps<Of<"tf">>) {
     <div className="space-y-4">
       <motion.div drag={done || pick !== null ? false : "x"} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.75} style={{ x, rotate, background: tint }}
         onDragEnd={(_, i) => { if (i.offset.x > 110) answer(true); else if (i.offset.x < -110) answer(false); }}
-        className={cn("relative cursor-grab touch-pan-y select-none rounded-2xl border border-line p-6 text-center active:cursor-grabbing sm:p-8", pick !== null && (pick === d.t ? "border-ok/50" : "animate-shake border-bad/50"))}>
+        className={cn("plate relative cursor-grab touch-pan-y select-none p-6 text-center active:cursor-grabbing sm:p-8", pick !== null && (pick === d.t ? "is-ok" : "is-bad animate-shake"))}>
         <p className="display text-[19px] font-medium leading-snug sm:text-[22px]">{d.s}</p>
         {!done && pick === null && <p className="mt-4 text-[11.5px] text-faint">Swipe right for true, left for false, or use the buttons</p>}
         {(done || pick !== null) && <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={cn("mx-auto mt-4 inline-flex rounded-full px-3 py-1 text-[12px] font-bold tracking-wider", d.t ? "bg-ok/15 text-ok" : "bg-bad/15 text-bad")}>{d.t ? "TRUE" : "FALSE"}</motion.div>}
@@ -140,7 +140,7 @@ function Order({ d, done, seed, onAnswer }: DrillProps<Of<"order">>) {
             <motion.button layout key={i} onClick={() => tap(i)} className={optCls("idle")}><Kbd k={KEY[k]} /><span className="flex-1">{d.steps[i]}</span></motion.button>
           ))}
           {!showFix && seq.length === 0 && <p className="text-[12px] text-faint">Pick the first step.</p>}
-          {showFix && <p className={cn("rounded-xl border px-3 py-2 text-[13px]", ok ? "border-ok/40 text-ok" : "border-bad/40 text-bad")}>{ok ? "Perfect sequence." : "Not quite: the right order is on the right."}</p>}
+          {showFix && <p className={cn("notice px-3 py-2 text-[13px]", ok ? "is-ok text-ok" : "is-bad text-bad")}>{ok ? "Perfect sequence." : "Not quite: the right order is on the right."}</p>}
         </div>
       </div>
       <div>
@@ -153,7 +153,7 @@ function Order({ d, done, seed, onAnswer }: DrillProps<Of<"order">>) {
             const right = showFix ? (ok ? true : seq[i] === s) : null;
             return (
               <motion.li layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} key={`${s}-${showFix}`}
-                className={cn("flex items-start gap-3 rounded-xl border px-3.5 py-2.5 text-[14px]", right === null ? "border-accent/40 bg-accent/5" : right ? "border-ok/50 bg-ok/10" : "border-warn/50 bg-warn/10")}>
+                className={cn("plate flex items-start gap-3 px-3.5 py-2.5 text-[14px]", right === null ? "is-on" : right ? "is-ok" : "is-warn")}>
                 <span className="num mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-text/10 text-[11px] font-bold">{i + 1}</span>
                 <span className="flex-1">{d.steps[s]}</span>
               </motion.li>
@@ -195,7 +195,7 @@ function Match({ d, done, seed, onAnswer }: DrillProps<Of<"match">>) {
     const bad = flash && (side === "l" ? flash.l === i : flash.r === i);
     return (
       <motion.button layout key={side + i} onClick={() => tap(side, i)} disabled={matched}
-        className={cn("w-full rounded-xl border px-3 py-2.5 text-left text-[13.5px] leading-snug transition", !matched && !isSel && "border-line bg-panel2 hover:border-line2", isSel && "border-accent bg-accent/10 shadow-[0_0_24px_-10px_var(--color-accent)]", bad && "animate-shake border-bad bg-bad/10")}
+        className={cn("tile w-full px-3 py-2.5 text-left text-[13.5px] leading-snug", !matched && !isSel && "", isSel && "is-on", bad && "is-bad animate-shake")}
         style={matched ? { borderColor: `color-mix(in srgb, ${c} 55%, transparent)`, background: `color-mix(in srgb, ${c} 12%, transparent)`, color: c } : undefined}>
         {text}
       </motion.button>
@@ -218,7 +218,7 @@ function Bug({ d, done, onAnswer }: DrillProps<Of<"bug">>) {
   const choose = (i: number) => { if (done || pick !== null) return; setPick(i); onAnswer(i === d.line); };
   const show = done || pick !== null;
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-code font-mono text-[12.5px] leading-[1.7] sm:text-[13px]">
+    <div className="well overflow-hidden bg-code font-mono text-[12.5px] leading-[1.7] sm:text-[13px]">
       {d.code.map((ln, i) => {
         const st = !show ? "idle" : i === d.line ? "right" : i === pick ? "wrong" : "off";
         return (
@@ -279,7 +279,7 @@ function Recall({ d, done, onAnswer }: DrillProps<Of<"recall">>) {
   });
   return (
     <div className="space-y-4">
-      <div className={cn("relative min-h-[96px] rounded-2xl border p-5 transition", shown ? "border-line bg-panel2" : "border-dashed border-line")}>
+      <div className={cn("plate relative min-h-[96px] p-5", shown ? "" : "border-dashed border-line")}>
         {shown ? <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}><div className="eyebrow mb-1.5 text-faint">Answer</div><Md plain className="text-[15px] leading-relaxed">{d.a}</Md></motion.div>
           : <button onClick={() => setOpen(true)} className="flex h-full min-h-[56px] w-full flex-col items-center justify-center gap-1.5 text-mute hover:text-text"><Eye size={18} /><span className="text-[13.5px] font-medium">Say your answer, then reveal</span><span className="text-[11px] text-faint">Space or Enter</span></button>}
       </div>

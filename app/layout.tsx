@@ -20,10 +20,10 @@ export const viewport: Viewport = { themeColor: "#12191b", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" data-accent="ember" data-look="mountain" data-pane="open" suppressHydrationWarning className={`${body.variable} ${code.variable} ${draft.variable} ${typed.variable} ${story.variable} antialiased`}>
+    <html lang="en" data-theme="dark" data-accent="ember" data-look="mountain" data-finish="soft" data-pane="open" suppressHydrationWarning className={`${body.variable} ${code.variable} ${draft.variable} ${typed.variable} ${story.variable} antialiased`}>
       <body className="min-h-dvh">
         {/* the saved look, before the first paint (lib/look works it out again once the app is running) */}
-        <script dangerouslySetInnerHTML={{ __html: `try{const l=JSON.parse(localStorage.getItem("ascent:look")||"{}"),d=document.documentElement.dataset;let t=l.theme;if(t==="device")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";if(t==="sun"){const n=new Date(),m=n.getHours()*60+n.getMinutes();t=l.sun?(m>=l.sun[0]&&m<l.sun[1]?"light":"dark"):l.now}if(t)d.theme=t;if(l.accent)d.accent=l.accent;if(l.look&&!/^\\/[pu]\\//.test(location.pathname))d.look=l.look;if(l.pane)d.pane=l.pane}catch{}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `try{const l=JSON.parse(localStorage.getItem("ascent:look")||"{}"),d=document.documentElement.dataset;let t=l.theme;if(t==="device")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";if(t==="sun"){const n=new Date(),m=n.getHours()*60+n.getMinutes();t=l.sun?(m>=l.sun[0]&&m<l.sun[1]?"light":"dark"):l.now}if(t)d.theme=t;if(l.accent)d.accent=l.accent;if(!/^\\/[pu]\\//.test(location.pathname)){if(l.look)d.look=l.look;if(l.finish)d.finish=l.finish}if(l.pane)d.pane=l.pane}catch{}` }} />
         {/* landing page or Today at "/", decided before the first paint (lib/visit.ts) */}
         <script dangerouslySetInnerHTML={{ __html: VISIT_SCRIPT }} />
         <Shell>{children}</Shell>

@@ -18,7 +18,7 @@ function Card({ j }: { j: Application }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: j.id });
   return (
     <div ref={setNodeRef} {...attributes} {...listeners} style={transform ? { transform: `translate(${transform.x}px, ${transform.y}px)` } : undefined}
-      className={cn("grid cursor-grab touch-none gap-1 rounded-lg border border-line bg-panel2 px-2.5 py-2 text-[12.5px] active:cursor-grabbing", isDragging && "z-50 opacity-80 shadow-2xl")}>
+      className={cn("pop grid cursor-grab touch-none gap-1 px-2.5 py-2 text-[12.5px] active:cursor-grabbing", isDragging && "z-50 opacity-80 shadow-2xl")}>
       <Link href={`/career/applications?job=${j.id}`} onPointerDown={(e) => e.stopPropagation()} className="truncate font-medium hover:text-accent">{j.company || j.role || "Untitled job"}</Link>
       {j.company && j.role && <span className="truncate text-mute">{j.role}</span>}
       <div onPointerDown={(e) => e.stopPropagation()}><NextChip j={j} empty="" /></div>
@@ -29,14 +29,14 @@ function Card({ j }: { j: Application }) {
 function Column({ s, jobs, folded, onFold }: { s: StateDef; jobs: Application[]; folded?: boolean; onFold?: () => void }) {
   const { setNodeRef, isOver } = useDroppable({ id: s.id });
   return (
-    <div ref={setNodeRef} className={cn("flex w-56 shrink-0 flex-col rounded-xl border bg-panel transition", isOver ? "border-accent/60" : "border-line", folded && "w-auto")}>
+    <div ref={setNodeRef} className={cn("plate flex w-56 shrink-0 flex-col", isOver ? "is-on" : "", folded && "w-auto")}>
       <button type="button" onClick={onFold} disabled={!onFold} className="flex items-center gap-2 px-3 py-2 text-left text-[12.5px] font-medium">
         <span className="h-2 w-2 rounded-full" style={{ background: s.color }} />
         <span className={cn(folded && "[writing-mode:vertical-rl]")}>{s.group === "saved" ? "Not applied yet" : s.label}</span>
         <span className="num text-faint">{jobs.length}</span>
         {onFold && <ChevronRight size={12} className={cn("ml-auto text-faint transition", !folded && "rotate-90")} />}
       </button>
-      {!folded && <div className="grid content-start gap-1.5 px-2 pb-2">{jobs.map((j) => <Card key={j.id} j={j} />)}{!jobs.length && <div className="rounded-lg border border-dashed border-line py-4 text-center text-[11.5px] text-faint">Drop here</div>}</div>}
+      {!folded && <div className="grid content-start gap-1.5 px-2 pb-2">{jobs.map((j) => <Card key={j.id} j={j} />)}{!jobs.length && <div className="drop py-4 text-center text-[11.5px] text-faint">Drop here</div>}</div>}
     </div>
   );
 }

@@ -42,7 +42,7 @@ export function SectionPresets({ place, settings, ai, save }: { place: Place; se
         </div>
         {own > 0 && <button onClick={clear} className="text-[12px] text-mute hover:text-text">Set every part to Overall</button>}
       </div>
-      <div className="overflow-hidden rounded-xl border border-line">
+      <div className="plate overflow-hidden">
         {parts.map((sec) => {
           const mine = ai.sections[sec.id];
           const eff = mine ?? ai.preset;
@@ -65,8 +65,8 @@ export function SectionPresets({ place, settings, ai, save }: { place: Place; se
                     const on = o.id === "overall" ? !mine : mine === o.id;
                     return (
                       <button key={o.id} role="radio" aria-checked={on} disabled={o.disabled} title={o.title} onClick={() => set(sec.id, o.id)}
-                        className={cn("rounded-lg border px-2.5 py-1 text-[12px] transition disabled:cursor-not-allowed disabled:opacity-40",
-                          on ? "border-accent/60 bg-accent/10 text-text" : "border-line bg-panel text-mute hover:border-line2 hover:text-text")}>
+                        className={cn("chip px-2.5 py-1 text-[12px] disabled:cursor-not-allowed disabled:opacity-40",
+                          on ? "is-on text-text" : "text-mute hover:text-text")}>
                         {o.label}
                       </button>
                     );
@@ -86,7 +86,7 @@ export function SectionPresets({ place, settings, ai, save }: { place: Place; se
               {isOpen && (
                 <ul className="mt-2 grid gap-2 sm:grid-cols-2">
                   {tasks.map((t) => (
-                    <li key={t.id} className="rounded-lg border border-line bg-panel px-3 py-2">
+                    <li key={t.id} className="plate px-3 py-2">
                       <div className="text-[12.5px] font-medium">{t.label}</div>
                       <div className="text-[12px] leading-relaxed text-mute">{t.what}</div>
                     </li>

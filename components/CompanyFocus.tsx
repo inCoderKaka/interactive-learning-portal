@@ -30,8 +30,8 @@ export function CompanyFocus() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
         <span className="num text-mute">{on.size} of {ALL.length} selected</span>
-        <button onClick={() => save(new Set(ALL))} className="rounded-lg border border-line px-2.5 py-1 text-mute hover:text-text">Select all</button>
-        <button onClick={() => save(new Set())} className="rounded-lg border border-line px-2.5 py-1 text-mute hover:text-text">Clear</button>
+        <button onClick={() => save(new Set(ALL))} className="chip px-2.5 py-1 text-mute hover:text-text">Select all</button>
+        <button onClick={() => save(new Set())} className="chip px-2.5 py-1 text-mute hover:text-text">Clear</button>
       </div>
       {GROUPS.map((g) => {
         const ids = g.list.map((c) => c.id), all = ids.every((id) => on.has(id));
@@ -46,7 +46,7 @@ export function CompanyFocus() {
                 const v = on.has(c.id);
                 return (
                   <button key={c.id} aria-pressed={v} onClick={() => toggle([c.id], !v)}
-                    className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] transition", v ? "border-accent/60 bg-accent/10 text-text" : "border-line text-faint hover:text-mute")}>
+                    className={cn("chip inline-flex items-center gap-1.5 px-3 py-1 text-[13px]", v ? "is-on text-text" : "text-faint hover:text-mute")}>
                     {v && <Check size={12} className="text-accent" />}{c.name}
                   </button>
                 );

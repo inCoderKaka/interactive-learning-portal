@@ -14,7 +14,7 @@ const STEP_NAME: Record<string, string> = { map: "Map to topics", extract: "Writ
 
 export function TopicSelect({ value, onChange, className }: { value: string | null; onChange: (v: string | null) => void; className?: string }) {
   return (
-    <select value={value ?? ""} onChange={(e) => onChange(e.target.value || null)} aria-label="Topic page" className={cn("h-8 min-w-0 rounded-lg border border-line bg-bg px-2 text-[12.5px] outline-none focus:border-accent/60", className)}>
+    <select value={value ?? ""} onChange={(e) => onChange(e.target.value || null)} aria-label="Topic page" className={cn("field h-8 min-w-0 px-2 text-[12.5px]", className)}>
       <option value="">General / unclassified</option>
       {AREAS.map((a) => <optgroup key={a.id} label={a.name}>{TOPICS.filter((t) => t.area === a.id).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}</optgroup>)}
     </select>
@@ -31,7 +31,7 @@ function Scope({ label, value, topics, set }: { label: string; value: "all" | st
           const tp = topicById.get(t);
           const c = tp ? areaOf(tp.area).color : "var(--color-mute)";
           return <button key={t} onClick={() => { const cur = value === "all" ? topics : value; set(on(t) ? cur.filter((x) => x !== t) : [...cur, t]); }}
-            className={cn("rounded-full border px-2.5 py-0.5 text-[11.5px] transition", on(t) ? "text-text" : "border-line text-faint")} style={on(t) ? { borderColor: `color-mix(in srgb, ${c} 50%, transparent)`, background: `color-mix(in srgb, ${c} 12%, transparent)` } : undefined}>{tp?.title ?? "General"}</button>;
+            className={cn("chip px-2.5 py-0.5 text-[11.5px]", on(t) ? "text-text" : "text-faint")} style={on(t) ? { borderColor: `color-mix(in srgb, ${c} 50%, transparent)`, background: `color-mix(in srgb, ${c} 12%, transparent)` } : undefined}>{tp?.title ?? "General"}</button>;
         })}
       </div>
     </div>
@@ -71,14 +71,14 @@ export function PlanReview({ run }: { run: RunRecord }) {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-line bg-panel/70 p-4"><div className="flex items-center gap-1.5 text-[11.5px] text-faint"><Coins size={12} />Estimated cost</div><div className="num mt-1 text-xl font-semibold">{usd(est.usd[0])}–{usd(est.usd[1])}</div><div className="text-[11.5px] text-faint">{Math.round(est.tokens / 1000).toLocaleString()}k tokens</div></div>
-        <div className="rounded-2xl border border-line bg-panel/70 p-4"><div className="flex items-center gap-1.5 text-[11.5px] text-faint"><Clock size={12} />Estimated time</div><div className="num mt-1 text-xl font-semibold">{dur(est.sec[0])}–{dur(est.sec[1])}</div><div className="text-[11.5px] text-faint">Runs in the background; keep studying</div></div>
-        <div className="rounded-2xl border border-line bg-panel/70 p-4"><div className="text-[11.5px] text-faint">Pages</div>
+        <div className="plate p-4"><div className="flex items-center gap-1.5 text-[11.5px] text-faint"><Coins size={12} />Estimated cost</div><div className="num mt-1 text-xl font-semibold">{usd(est.usd[0])}–{usd(est.usd[1])}</div><div className="text-[11.5px] text-faint">{Math.round(est.tokens / 1000).toLocaleString()}k tokens</div></div>
+        <div className="plate p-4"><div className="flex items-center gap-1.5 text-[11.5px] text-faint"><Clock size={12} />Estimated time</div><div className="num mt-1 text-xl font-semibold">{dur(est.sec[0])}–{dur(est.sec[1])}</div><div className="text-[11.5px] text-faint">Runs in the background; keep studying</div></div>
+        <div className="plate p-4"><div className="text-[11.5px] text-faint">Pages</div>
           <div className="mt-1.5 flex flex-wrap gap-1">{byTopic.slice(0, 8).map(([t, n]) => { const tp = topicById.get(t); return <span key={t} className="rounded-full px-2 py-0.5 text-[11px]" style={{ color: tp ? areaOf(tp.area).color : "var(--color-mute)", background: `color-mix(in srgb, ${tp ? areaOf(tp.area).color : "var(--color-mute)"} 12%, transparent)` }}>{tp?.title ?? "General"} · {n}</span>; })}{byTopic.length > 8 && <span className="text-[11px] text-faint">+{byTopic.length - 8}</span>}</div>
         </div>
       </div>
 
-      <details className="group rounded-2xl border border-line bg-panel/50">
+      <details className="plate group">
         <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-[13px] text-mute"><ChevronDown size={14} className="transition group-open:rotate-180" />Cost by step</summary>
         <div className="overflow-x-auto px-4 pb-3">
           <table className="w-full min-w-[520px] text-[12.5px]"><thead><tr className="text-left text-[11px] text-faint"><th className="py-1.5 font-medium">Step</th><th className="font-medium">Model</th><th className="text-right font-medium">Calls</th><th className="text-right font-medium">Tokens in → out</th><th className="text-right font-medium">Cost</th><th className="text-right font-medium">Time</th></tr></thead>
@@ -88,7 +88,7 @@ export function PlanReview({ run }: { run: RunRecord }) {
         </div>
       </details>
 
-      <div className="rounded-2xl border border-line bg-panel/50">
+      <div className="plate">
         <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
           <Filter size={13} className="text-faint" />
           {([["all", `All ${s.doc.sections.length}`], ["low", "Unsure"], ["general", "General"], ["skip", "Skipped"]] as const).map(([k, l]) => <button key={k} onClick={() => setFilter(k)} className={cn("rounded-full px-2.5 py-0.5 text-[12px]", filter === k ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{l}</button>)}
@@ -102,19 +102,19 @@ export function PlanReview({ run }: { run: RunRecord }) {
             return (
               <li key={x.id} className={cn("px-4 py-2.5 transition", p.skip && "opacity-55")}>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  {dev && <input type="checkbox" checked={!sel || sel.includes(x.id)} onChange={() => toggleSel(x.id)} aria-label={`Run ${x.title}`} className="accent-ai" />}
+                  {dev && <input type="checkbox" checked={!sel || sel.includes(x.id)} onChange={() => toggleSel(x.id)} aria-label={`Run ${x.title}`} />}
                   <button onClick={() => setPeek(peek === x.id ? null : x.id)} className="min-w-0 flex-1 text-left">
                     <div className="truncate text-[11px] text-faint">{x.path.slice(0, -1).join(" › ") || " "}</div>
                     <div className="flex items-center gap-2 text-[13.5px] font-medium"><span className="truncate">{x.title}</span><span className="num shrink-0 text-[11px] font-normal text-faint">{x.blocks.length} blocks</span>{peek === x.id ? <EyeOff size={12} className="shrink-0 text-faint" /> : <Eye size={12} className="shrink-0 text-faint" />}</div>
                   </button>
                   {!p.skip && (
                     <span className="flex items-center gap-2">
-                      <span className="h-1.5 w-12 overflow-hidden rounded-full bg-line" title={`${Math.round(p.conf * 100)}% confident${p.reason ? `: ${p.reason}` : ""}`}><span className="block h-full rounded-full" style={{ width: `${Math.max(6, p.conf * 100)}%`, background: p.conf >= 0.6 ? c : "var(--color-warn)" }} /></span>
+                      <span className="bar h-1.5 w-12" title={`${Math.round(p.conf * 100)}% confident${p.reason ? `: ${p.reason}` : ""}`}><span className="block h-full rounded-full" style={{ width: `${Math.max(6, p.conf * 100)}%`, background: p.conf >= 0.6 ? c : "var(--color-warn)" }} /></span>
                       <TopicSelect value={p.topic} onChange={(v) => edit(x.id, { topic: v, conf: 1, reason: "Chosen by you" })} className="w-[190px]" />
                     </span>
                   )}
                   <button onClick={() => edit(x.id, { skip: p.skip ? null : { kind: "user", why: "Skipped by you", by: "user" } })} title={p.skip ? `Skipped: ${p.skip.why}. Click to include.` : "Skip this section"}
-                    className={cn("inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-[12px]", p.skip ? "border-warn/40 bg-warn/10 text-warn" : "border-line text-faint hover:text-text")}>
+                    className={cn("chip inline-flex h-8 items-center gap-1 px-2 text-[12px]", p.skip ? "is-warn text-warn" : "text-faint hover:text-text")}>
                     {p.skip ? <><Ban size={12} />Skipped</> : <><Check size={12} />Include</>}
                   </button>
                 </div>
@@ -125,7 +125,7 @@ export function PlanReview({ run }: { run: RunRecord }) {
                     {!p.skip && p.alt && <button onClick={() => edit(x.id, { topic: p.alt, alt: p.topic })} className="hover:text-text">Or: {topicById.get(p.alt)?.title} →</button>}
                   </div>
                 )}
-                {peek === x.id && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 max-h-56 overflow-y-auto whitespace-pre-wrap rounded-xl border border-line bg-bg p-3 font-mono text-[11.5px] leading-relaxed text-mute">{x.blocks.map((b) => s.doc.blocks[b].kind === "image" ? `[image${s.doc.blocks[b].alt ? `: ${s.doc.blocks[b].alt}` : ""}]` : s.doc.blocks[b].md).join("\n\n")}</motion.div>}
+                {peek === x.id && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="well mt-2 max-h-56 overflow-y-auto whitespace-pre-wrap p-3 font-mono text-[11.5px] leading-relaxed text-mute">{x.blocks.map((b) => s.doc.blocks[b].kind === "image" ? `[image${s.doc.blocks[b].alt ? `: ${s.doc.blocks[b].alt}` : ""}]` : s.doc.blocks[b].md).join("\n\n")}</motion.div>}
               </li>
             );
           })}
@@ -134,18 +134,18 @@ export function PlanReview({ run }: { run: RunRecord }) {
       </div>
 
       {(config.steps.verify || config.steps.enrich) && topics.length > 1 && (
-        <div className="space-y-3 rounded-2xl border border-line bg-panel/50 p-4">
+        <div className="plate space-y-3 p-4">
           {config.steps.verify && <Scope label="Verify notes on" value={config.verifyTopics} topics={topics} set={(v) => setConfig({ ...config, verifyTopics: v })} />}
           {config.steps.enrich && <Scope label="Enrich notes on" value={config.enrichTopics} topics={topics} set={(v) => setConfig({ ...config, enrichTopics: v })} />}
         </div>
       )}
 
-      <div className="rounded-2xl border border-line bg-panel/50">
+      <div className="plate">
         <button onClick={() => setShowOpts((o) => !o)} className="flex w-full items-center gap-2 px-4 py-3 text-left text-[13px] text-mute"><ChevronDown size={14} className={cn("transition", showOpts && "rotate-180")} />Steps, approvals and checkpoints</button>
         {showOpts && <div className="px-2 pb-3"><Options config={config} set={setConfig} estimate={est} /></div>}
       </div>
 
-      <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-accent/30 bg-panel/95 p-3 shadow-2xl backdrop-blur">
+      <div className="pop is-on sticky bottom-3 z-10 flex flex-wrap items-center gap-3 p-3 backdrop-blur">
         <span className="text-[12.5px] text-mute">{live.length} sections · {usd(est.usd[0])}–{usd(est.usd[1])} · about {dur(est.sec[1])}</span>
         <Button variant="primary" className="ml-auto" onClick={() => resumeRun(run.id, { plan, config })}>Approve and write notes<ArrowRight size={15} /></Button>
       </div>

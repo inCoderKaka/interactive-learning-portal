@@ -42,7 +42,7 @@ export function ErrorBudget() {
           <Chips label="SLO" value={slo} options={[["0.99", "99%"], ["0.999", "99.9%"], ["0.9995", "99.95%"], ["0.9999", "99.99%"]]} onChange={setSlo} />
           <Chips label="Incident" value={inc} options={[["deploy", "Bad deploy: 5% errors for 2 h"], ["leak", "Slow leak: 0.3% for 10 days"], ["outage", "Outage: 50% errors for 1 h"]]} onChange={setInc} />
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-bg p-2">
+        <div className="well overflow-x-auto p-2">
           <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", minWidth: 520 }} role="img" aria-label="Error budget remaining over 30 days">
             {[1, 0.5, 0].map((v) => <g key={v}><line x1={34} x2={W - 10} y1={y(v)} y2={y(v)} stroke="var(--color-track)" /><text x={30} y={y(v) + 3} textAnchor="end" className="fill-faint text-[9px]">{v * 100}%</text></g>)}
             {[0, 7, 14, 21, 28].map((d) => <text key={d} x={x(d * 24)} y={H - 2} textAnchor="middle" className="fill-faint text-[9px]">day {d + 1}</text>)}
@@ -105,8 +105,8 @@ export function Breaker() {
           <Btn on={on} onClick={() => setOn(!on)}>Breaker {on ? "on" : "off"}</Btn>
           <SimControls sim={sim} stepLabel="+1 s" stepN={20} />
         </div>
-        {on && <div className="flex flex-wrap gap-1.5">{STATES.map(([k, label]) => <span key={k} className={cn("rounded-lg border px-2.5 py-1 text-[12px]", s.state === k ? (k === "closed" ? "border-ok/60 text-ok" : k === "open" ? "border-bad/60 text-bad" : "border-warn/60 text-warn") : "border-line text-faint")}>{label}</span>)}</div>}
-        <div className="rounded-xl border border-line bg-bg p-3">
+        {on && <div className="flex flex-wrap gap-1.5">{STATES.map(([k, label]) => <span key={k} className={cn("badge px-2.5 py-1 text-[12px]", s.state === k ? (k === "closed" ? "border-ok/60 text-ok" : k === "open" ? "border-bad/60 text-bad" : "border-warn/60 text-warn") : "border-line text-faint")}>{label}</span>)}</div>}
+        <div className="well p-3">
           <div className="mb-1.5 text-[10.5px] uppercase tracking-wider text-faint">Caller threads busy on this dependency ({s.inflight.length} / {POOL})</div>
           <div className="flex flex-wrap gap-1">{Array.from({ length: POOL }, (_, i) => <motion.span key={i} className="h-4 w-4 rounded-sm" animate={{ backgroundColor: i < s.inflight.length ? (s.inflight.length >= POOL ? "var(--color-bad)" : "var(--color-lld)") : "var(--color-track)" }} />)}</div>
         </div>
@@ -146,7 +146,7 @@ export function Gossip() {
           <Btn onClick={() => sim.reset()}>Reset</Btn>
           <Chips label="Peers per round" value={String(fan)} options={[["1", "1"], ["2", "2"], ["3", "3"]]} onChange={(v) => setFan(Number(v))} />
         </div>
-        <svg viewBox="0 0 320 300" className="mx-auto w-full max-w-[420px] rounded-xl border border-line bg-code" role="img" aria-label="Gossip spread across a cluster">
+        <svg viewBox="0 0 320 300" className="well mx-auto w-full max-w-[420px] bg-code" role="img" aria-label="Gossip spread across a cluster">
           {s.last.map(([a, b], i) => { const [x1, y1] = pos(a), [x2, y2] = pos(b); return <motion.line key={s.round + "-" + i} initial={{ opacity: 0.9 }} animate={{ opacity: 0.25 }} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--color-lime)" strokeWidth={1} />; })}
           {Array.from({ length: GN }, (_, i) => { const [x, y] = pos(i); const dead = i === s.dead, k = s.known.has(i); return (
             <g key={i}><circle cx={x} cy={y} r={9} fill={dead ? "color-mix(in srgb, var(--color-bad) 18%, var(--color-panel))" : k ? "color-mix(in srgb, var(--color-lime) 85%, transparent)" : "var(--color-panel2)"} stroke={dead ? "var(--color-bad)" : k ? "var(--color-lime)" : "var(--color-line2)"} />

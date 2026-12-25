@@ -78,11 +78,11 @@ function Timeline() {
         })}
       </svg>
       <AnimatePresence mode="wait">
-        <motion.div key={sel} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} className="mt-2 rounded-2xl border border-line bg-bg p-4">
+        <motion.div key={sel} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} className="well mt-2 p-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="num display text-2xl font-semibold" style={{ color: TAG[cur.tag].color }}>{cur.y}</span>
             <span className="display text-[16px] font-semibold">{cur.t}</span>
-            <span className="rounded-full border px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider" style={{ color: TAG[cur.tag].color, borderColor: `color-mix(in srgb, ${TAG[cur.tag].color} 35%, transparent)` }}>{TAG[cur.tag].label}</span>
+            <span className="badge px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider" style={{ color: TAG[cur.tag].color, borderColor: `color-mix(in srgb, ${TAG[cur.tag].color} 35%, transparent)` }}>{TAG[cur.tag].label}</span>
           </div>
           <p className="mt-2 text-[14px] leading-relaxed text-text">{cur.d}</p>
           <div className="mt-3 flex gap-2">
@@ -130,7 +130,7 @@ function Threshold() {
     { say: "Raise it to 0.75: predictions get pickier. Precision climbs, recall falls. There is no free lunch, only a trade-off you choose from the cost of each mistake.", act: () => setTau(0.75) },
     { say: "Now the accuracy trap. Switch to an imbalanced dataset, like fraud: 5 positives in 100. Push the threshold to the top and the model flags nothing, yet accuracy is still 95 percent. Recall is zero.", act: () => { setImb(true); setTau(0.99); }, settle: 500 },
   ];
-  const cell = (k: string, v: number, good: boolean) => <div className={cn("rounded-xl border px-2 py-2 text-center", good ? "border-ok/40 bg-ok/10" : "border-bad/40 bg-bad/10")}><div className="text-[10.5px] uppercase tracking-wider text-faint">{k}</div><div className="num display text-xl font-semibold">{v}</div></div>;
+  const cell = (k: string, v: number, good: boolean) => <div className={cn("notice px-2 py-2 text-center", good ? "is-ok" : "is-bad")}><div className="text-[10.5px] uppercase tracking-wider text-faint">{k}</div><div className="num display text-xl font-semibold">{v}</div></div>;
   return (
     <Frame title="Precision, recall and the threshold" about="Each dot is an example scored by a classifier; the colour is its true class. Slide the threshold and watch every metric move." drive={drive}>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -153,7 +153,7 @@ function Threshold() {
           </div>
         </div>
         <div>
-          <svg viewBox="0 0 200 200" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="ROC curve">
+          <svg viewBox="0 0 200 200" className="well w-full" role="img" aria-label="ROC curve">
             <line x1={20} y1={180} x2={180} y2={20} stroke="var(--color-line2)" strokeDasharray="4 4" />
             <path d={roc.pts.map(([fx, ty], i) => `${i ? "L" : "M"}${20 + fx * 160},${180 - ty * 160}`).join(" ")} fill="none" stroke={AI} strokeWidth={2} />
             <circle cx={20 + m.fpr * 160} cy={180 - m.rec * 160} r={5} fill="var(--color-lime)" />
@@ -204,7 +204,7 @@ function GradientDescent() {
   return (
     <Frame title="Gradient descent in a narrow valley" about="The loss is a long, thin bowl: steep across, shallow along. Pick an optimizer and a learning rate and watch the path to the minimum." drive={drive}>
       <Chips value={opt} onChange={setOpt} options={[{ id: "sgd", label: "SGD" }, { id: "momentum", label: "Momentum" }, { id: "adam", label: "Adam" }]} />
-      <svg viewBox="0 0 600 220" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Optimization path on a loss surface">
+      <svg viewBox="0 0 600 220" className="well mt-3 w-full" role="img" aria-label="Optimization path on a loss surface">
         {[0.3, 1, 2.2, 4, 6.5, 9.5].map((c) => <ellipse key={c} cx={300} cy={110} rx={Math.sqrt(2 * c) * 60} ry={Math.sqrt((2 * c) / 12) * 60} fill="none" stroke={AI} opacity={0.18 + 0.08 * (6 - c / 2)} />)}
         <circle cx={300} cy={110} r={4} fill="var(--color-lime)" />
         <polyline points={pts.slice(0, shown + 1).map((p) => `${sx(p[0])},${sy(p[1])}`).join(" ")} fill="none" stroke="var(--color-lld)" strokeWidth={1.8} />
@@ -278,7 +278,7 @@ function Convolution() {
         </div>
         <div className="self-center text-center">
           <div className="mb-1 text-[11px] uppercase tracking-wider text-faint">Kernel</div>
-          <div className="grid grid-cols-3 gap-1">{k.flat().map((w, i) => <div key={i} className="num grid h-8 w-8 place-items-center rounded-md border border-ai/40 bg-ai/10 font-mono text-[12px]">{w}</div>)}</div>
+          <div className="grid grid-cols-3 gap-1">{k.flat().map((w, i) => <div key={i} className="plate is-on num grid h-8 w-8 place-items-center font-mono text-[12px] [--tone:var(--color-ai)]">{w}</div>)}</div>
         </div>
         <div>
           <div className="mb-1 text-center text-[11px] uppercase tracking-wider text-faint">Output {O}×{O}</div>
@@ -290,7 +290,7 @@ function Convolution() {
           </svg>
         </div>
       </div>
-      <div className="mt-4 rounded-xl border border-line bg-bg px-3 py-2 text-center font-mono text-[12.5px] text-mute">
+      <div className="well mt-4 px-3 py-2 text-center font-mono text-[12.5px] text-mute">
         O = ⌊(I − K + 2P) / S⌋ + 1 = ⌊({IMG.length} − 3 + {2 * pad}) / {stride}⌋ + 1 = <span className="font-semibold text-accent">{O}</span>
       </div>
     </Frame>
@@ -323,7 +323,7 @@ function EmbeddingSpace() {
     <Frame title="Meaning as geometry" about="A toy 2-D map of word vectors (real ones have hundreds of dimensions). Build an analogy and see where the arithmetic lands." drive={drive}>
       <Chips value={an} onChange={setAn} options={ANALOGIES.map(([x, y, z], i) => ({ id: i, label: `${x} − ${y} + ${z}` }))} />
       <div className="mt-3 grid gap-4 md:grid-cols-[1fr_210px]">
-        <svg viewBox="0 0 520 300" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Word vectors">
+        <svg viewBox="0 0 520 300" className="well w-full" role="img" aria-label="Word vectors">
           <defs><marker id="emb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--color-lime)" /></marker></defs>
           <line x1={X(-6)} x2={X(6)} y1={Y(0)} y2={Y(0)} stroke="var(--color-track)" /><line x1={X(0)} x2={X(0)} y1={Y(4.2)} y2={Y(-4)} stroke="var(--color-track)" />
           <motion.line animate={{ x1: X(WORDS[a][0]), y1: Y(WORDS[a][1]), x2: X(WORDS[a][0] - WORDS[b][0]), y2: Y(WORDS[a][1] - WORDS[b][1]) }} stroke="var(--color-lld)" strokeWidth={1.5} strokeDasharray="4 4" />
@@ -335,8 +335,8 @@ function EmbeddingSpace() {
           <motion.circle animate={{ cx: X(target[0]), cy: Y(target[1]) }} r={11} fill="none" stroke="var(--color-lime)" strokeDasharray="3 3" />
         </svg>
         <div className="space-y-3">
-          <div className="rounded-xl border border-line bg-bg p-3"><div className="text-[11px] uppercase tracking-wider text-faint">Nearest to the result</div><div className="display mt-1 text-xl font-semibold text-accent">{ranked[0].w}</div><div className="text-[12px] text-mute">{a} − {b} + {c} ≈ {ranked[0].w}</div></div>
-          <div className="rounded-xl border border-line bg-bg p-3">
+          <div className="well p-3"><div className="text-[11px] uppercase tracking-wider text-faint">Nearest to the result</div><div className="display mt-1 text-xl font-semibold text-accent">{ranked[0].w}</div><div className="text-[12px] text-mute">{a} − {b} + {c} ≈ {ranked[0].w}</div></div>
+          <div className="well p-3">
             <div className="text-[11px] uppercase tracking-wider text-faint">Cosine similarity to <span className="text-hld">{focus}</span></div>
             <div className="mt-2 space-y-1.5">{sims.map((x) => <div key={x.w} className="flex items-center gap-2 text-[12px]"><span className="w-14 truncate">{x.w}</span><div className="h-1.5 flex-1 rounded-full bg-track"><motion.div className="h-full rounded-full bg-hld" animate={{ width: `${Math.max(0, x.s) * 100}%` }} /></div><span className="num w-9 text-right text-mute">{x.s.toFixed(2)}</span></div>)}</div>
             <div className="mt-2 text-[11px] text-faint">Click any word to compare.</div>
@@ -391,7 +391,7 @@ function Bpe() {
         ))}
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]">
-        <div className="rounded-xl border border-line bg-bg p-3">
+        <div className="well p-3">
           <div className="text-[11px] uppercase tracking-wider text-faint">Merge rules learned</div>
           <div className="mt-1.5 flex flex-wrap gap-1.5">{st.merges.length ? st.merges.map((m, i) => <span key={i} className="rounded-md bg-panel2 px-2 py-0.5 font-mono text-[11.5px] text-mute"><span className="text-faint">{i + 1}.</span> {m.pair} <span className="text-faint">({m.count})</span></span>) : <span className="text-[12px] text-faint">None yet: every character is its own token.</span>}</div>
         </div>
@@ -495,7 +495,7 @@ function Sampling() {
         {probs.map((x) => (
           <div key={x.w} className={cn("flex items-center gap-2 text-[12.5px]", !x.kept && "opacity-35")}>
             <span className="w-20 truncate text-right font-mono">{x.w}</span>
-            <div className="relative h-3.5 flex-1 overflow-hidden rounded-full bg-track">
+            <div className="bar h-3.5 flex-1">
               <motion.div className="absolute inset-y-0 left-0 rounded-full bg-line2" animate={{ width: pct(x.raw) }} />
               <motion.div className="absolute inset-y-0 left-0 rounded-full" style={{ background: AI }} animate={{ width: pct(x.v) }} />
             </div>
@@ -507,7 +507,7 @@ function Sampling() {
         <Button size="sm" onClick={() => setSeed((s) => s + 1)}><RotateCcw size={14} />Sample 16 again</Button>
         <span className="text-[12px] text-faint">{kept} candidate{kept === 1 ? "" : "s"} survive. Greedy would always pick “{probs.reduce((a, b) => (b.raw > a.raw ? b : a)).w}”.</span>
       </div>
-      <div className="mt-2 flex flex-wrap gap-1.5">{draws.map((d, i) => <motion.span key={`${seed}-${i}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }} className="rounded-lg border border-line bg-panel2 px-2 py-0.5 font-mono text-[12px]">{d}</motion.span>)}</div>
+      <div className="mt-2 flex flex-wrap gap-1.5">{draws.map((d, i) => <motion.span key={`${seed}-${i}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }} className="plate px-2 py-0.5 font-mono text-[12px]">{d}</motion.span>)}</div>
     </Frame>
   );
 }
@@ -591,9 +591,9 @@ function ContextBudget() {
     <Frame title="Pack the context window" about="Everything the model sees competes for one budget. Add tools, history and documents; see what fits and what it costs." drive={drive}>
       <div className="flex flex-wrap items-center gap-3">
         <Chips label="Window" value={win} onChange={setWin} options={WINDOWS} />
-        <button onClick={() => setCompact((c) => !c)} aria-pressed={compact} className={cn("rounded-full border px-2.5 py-1 text-[12px] font-medium", compact ? "border-accent/50 bg-accent/10 text-accent" : "border-line text-mute")}>Compaction {compact ? "on" : "off"}</button>
+        <button onClick={() => setCompact((c) => !c)} aria-pressed={compact} className={cn("chip px-2.5 py-1 text-[12px] font-medium", compact ? "is-on text-accent" : "text-mute")}>Compaction {compact ? "on" : "off"}</button>
       </div>
-      <div className="mt-4 h-9 overflow-hidden rounded-xl border border-line bg-bg">
+      <div className="well mt-4 h-9 overflow-hidden">
         <div className="flex h-full">
           {parts.map((p) => <motion.div key={p.k} title={`${p.k}: ${p.v.toLocaleString()} tokens`} animate={{ width: `${(Math.min(p.v, cap) / Math.max(cap, total)) * 100}%` }} className="h-full border-r border-bg" style={{ background: p.c, opacity: 0.85 }} />)}
         </div>
@@ -611,7 +611,7 @@ function ContextBudget() {
         <Stat k="Per 1M requests" v={`$${Math.round((total - 4000) * 1.25).toLocaleString()}`} tone={AI} />
         <Stat k="Prefill time (rough)" v={`${((total / 1000) * 0.03).toFixed(1)} s`} sub="≈30 ms per 1K tokens" />
       </div>
-      <AnimatePresence>{warns.map((w) => <motion.p key={w} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="mt-2 rounded-xl border border-warn/30 bg-warn/10 px-3 py-2 text-[12.5px] text-warn">{w}</motion.p>)}</AnimatePresence>
+      <AnimatePresence>{warns.map((w) => <motion.p key={w} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="notice is-warn mt-2 px-3 py-2 text-[12.5px] text-warn">{w}</motion.p>)}</AnimatePresence>
     </Frame>
   );
 }

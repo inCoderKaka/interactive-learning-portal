@@ -54,8 +54,8 @@ export function Insights({ jobs, show }: { jobs: Application[]; show: Show }) {
     <div className="grid grid-cols-1 gap-4">
       <Review jobs={jobs} ctx={ctx} docTitle={docTitle} />
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex gap-1 rounded-lg border border-line p-1 text-[12.5px]" role="radiogroup" aria-label="Range">
-          {(Object.keys(RANGE_LABEL) as Range[]).map((r) => <button key={r} role="radio" aria-checked={range === r} onClick={() => setRange(r)} className={cn("rounded-md px-2.5 py-1", range === r ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{RANGE_LABEL[r]}</button>)}
+        <div className="seg flex gap-1 p-1 text-[12.5px]" role="radiogroup" aria-label="Range">
+          {(Object.keys(RANGE_LABEL) as Range[]).map((r) => <button key={r} role="radio" aria-checked={range === r} onClick={() => setRange(r)} className="px-2.5 py-1">{RANGE_LABEL[r]}</button>)}
         </div>
         <button onClick={download} className="ml-auto inline-flex items-center gap-1.5 text-[12.5px] text-mute hover:text-text"><ArrowDownToLine size={13} />Download CSV</button>
       </div>
@@ -91,13 +91,13 @@ function Review({ jobs, ctx, docTitle }: { jobs: Application[]; ctx: Ctx; docTit
         <span className={cn("ml-auto text-[13.5px]", r.target && r.done >= r.target ? "text-ok" : "text-text")}><b className="num">{r.done}</b> of {r.target} applications</span>
       </div>
       {r.moves.length > 0 && <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-mute">{r.moves.map((m) => <span key={m.id}><span className="num text-text">{m.n}</span> moved to <span style={{ color: m.color }}>{m.label}</span></span>)}</div>}
-      {r.suggestions.length ? <ul className="grid gap-1.5">{r.suggestions.map((x) => <li key={x} className="rounded-lg border border-accent/25 bg-accent/5 px-3 py-2 text-[13px]">{x}</li>)}</ul> : <p className="text-[12.5px] text-faint">No suggestions yet: they appear once there&apos;s enough data to stand on (5 or more jobs per comparison).</p>}
+      {r.suggestions.length ? <ul className="grid gap-1.5">{r.suggestions.map((x) => <li key={x} className="plate is-on px-3 py-2 text-[13px]">{x}</li>)}</ul> : <p className="text-[12.5px] text-faint">No suggestions yet: they appear once there&apos;s enough data to stand on (5 or more jobs per comparison).</p>}
       <div className="flex flex-wrap items-center gap-3 text-[12.5px] text-mute">
         {r.dueNext > 0 && <span>{r.dueNext} step{r.dueNext === 1 ? "" : "s"} come due next week.</span>}
         {aiReady(settings) && <button disabled={busy} onClick={run} className="inline-flex items-center gap-1 text-accent hover:underline disabled:opacity-50">{busy ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}Summarise with AI</button>}
       </div>
       {ai && <p className="rounded-lg bg-panel2 px-3 py-2 text-[13px] leading-relaxed">{ai}</p>}
-      {err && <p role="alert" className="text-[12px] text-bad">{err}</p>}
+      {err && <p role="alert" className="notice is-bad px-3 py-2 text-[12px] text-bad">{err}</p>}
     </section>
   );
 }
@@ -156,7 +156,7 @@ function Works({ jobs, ctx, range, show, docTitle }: { jobs: Application[]; ctx:
   const rows = useMemo(() => responsesBy(jobs, ctx, range, by, docTitle), [jobs, ctx, range, by]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Card title="What gets responses" sub="Share of applications that reached a screen, an assessment, interviews or an offer within 30 days.">
-      <div className="flex flex-wrap gap-1 text-[12px]">{(Object.keys(BY_LABEL) as By[]).map((b) => <button key={b} onClick={() => setBy(b)} className={cn("rounded-md border px-2 py-0.5", by === b ? "border-accent/50 bg-accent/10 text-text" : "border-line text-mute hover:text-text")}>{BY_LABEL[b]}</button>)}</div>
+      <div className="flex flex-wrap gap-1 text-[12px]">{(Object.keys(BY_LABEL) as By[]).map((b) => <button key={b} onClick={() => setBy(b)} className={cn("chip px-2 py-0.5", by === b ? "is-on text-text" : "text-mute hover:text-text")}>{BY_LABEL[b]}</button>)}</div>
       {!rows.length ? <p className="text-[12.5px] text-faint">{by === "timing" ? "Shows once jobs have a posted date (Find jobs adds it)." : "No applications in this range."}</p> : (
         <ul className="grid gap-1.5">
           {rows.slice(0, 8).map((g) => (
@@ -176,7 +176,7 @@ function SpeedCard({ jobs, ctx, show }: { jobs: Application[]; ctx: Ctx; show: S
   const sp = useMemo(() => speed(jobs, ctx), [jobs, ctx]);
   return (
     <Card title="Speed" sub="Median days in each state, and how long companies take to answer.">
-      <div className="flex flex-wrap gap-1.5">{sp.perState.map((s) => <span key={s.id} className="rounded-lg border border-line px-2 py-1 text-[12px]"><span style={{ color: s.color }}>{s.label}</span> <b className="num">{s.median ?? "—"}</b>{s.median !== null && <span className="text-faint"> d</span>}</span>)}</div>
+      <div className="flex flex-wrap gap-1.5">{sp.perState.map((s) => <span key={s.id} className="badge px-2 py-1 text-[12px]"><span style={{ color: s.color }}>{s.label}</span> <b className="num">{s.median ?? "—"}</b>{s.median !== null && <span className="text-faint"> d</span>}</span>)}</div>
       <p className="text-[12.5px] text-mute">First answer after applying: {sp.firstResponse !== null ? <b className="text-text">{sp.firstResponse} days</b> : <NotEnough n={sp.firstN} />}{sp.overdue > 0 && <> · <span className="text-bad">{sp.overdue} step{sp.overdue === 1 ? "" : "s"} overdue</span></>}</p>
       {sp.aging.length > 0 && (
         <div className="grid gap-1">
@@ -199,7 +199,7 @@ function InterviewCard({ jobs }: { jobs: Application[] }) {
           {iv.weak.length > 0 && (
             <div className="grid gap-1">
               <span className="text-[12px] text-mute">Topics to practise</span>
-              <div className="flex flex-wrap gap-1.5">{iv.weak.map((w) => { const href = hrefOfKey(w.topic); const t = facetTitle(w.topic); return href ? <Link key={w.topic} href={href} className="inline-flex items-center gap-1 rounded-md border border-bad/30 bg-bad/5 px-2 py-0.5 text-[12px] hover:border-bad/60"><BookOpen size={11} />{t} <span className="text-faint">×{w.low}</span></Link> : <span key={w.topic} className="rounded-md border border-line px-2 py-0.5 text-[12px]">{t} ×{w.low}</span>; })}</div>
+              <div className="flex flex-wrap gap-1.5">{iv.weak.map((w) => { const href = hrefOfKey(w.topic); const t = facetTitle(w.topic); return href ? <Link key={w.topic} href={href} className="chip is-bad inline-flex items-center gap-1 px-2 py-0.5 text-[12px]"><BookOpen size={11} />{t} <span className="text-faint">×{w.low}</span></Link> : <span key={w.topic} className="badge px-2 py-0.5 text-[12px]">{t} ×{w.low}</span>; })}</div>
             </div>
           )}
         </>
@@ -212,7 +212,7 @@ function Pipeline({ jobs, ctx, show }: { jobs: Application[]; ctx: Ctx; show: Sh
   const p = useMemo(() => pipeline(jobs, ctx.states), [jobs, ctx]);
   return (
     <Card title="Pipeline" sub="Open jobs by state right now.">
-      <div className="flex flex-wrap gap-2">{p.map((s) => <div key={s.id} className="grid min-w-[84px] gap-0.5 rounded-lg border border-line px-3 py-2"><span className="text-[11.5px]" style={{ color: s.color }}>{s.label}</span><Num ids={s.ids} label={`Now in ${s.label}`} show={show} className="text-xl font-semibold">{s.ids.length}</Num></div>)}</div>
+      <div className="flex flex-wrap gap-2">{p.map((s) => <div key={s.id} className="plate grid min-w-[84px] gap-0.5 px-3 py-2"><span className="text-[11.5px]" style={{ color: s.color }}>{s.label}</span><Num ids={s.ids} label={`Now in ${s.label}`} show={show} className="text-xl font-semibold">{s.ids.length}</Num></div>)}</div>
     </Card>
   );
 }

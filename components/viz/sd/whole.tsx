@@ -35,7 +35,7 @@ export function WholeSystem() {
     <Frame title="Break a whole system" q="What gives way first, and why does adding servers sometimes change nothing?" about="Set the traffic, then click any server, the cache or the database to break it. Click again to mend it." readRef={readRef}>
       <div className="space-y-3">
         <Predict q="The cache goes down at 2,000 requests a second. The database can do 600. What helps?" options={["Add more servers", "Turn some people away early", "Restart the load balancer"]} answer={1} why="More servers only bring more waiting to the same database. Until the cache is back, answering some people well beats answering everyone too late." />
-        <div ref={box} className="rounded-xl border border-line bg-code">
+        <div ref={box} className="well bg-code">
           <svg viewBox={`0 0 ${VW} ${VH}`} className="block w-full" role="group" aria-label="People, load balancer, servers, cache and database">
             {flow(`M${at.people[0] + 30} ${at.people[1]}H${at.lb[0] - 24}`, true, c(tone), "a")}
             {Array.from({ length: k.servers }, (_, i) => <g key={i}>{flow(way(from, inn(i)), s.gone[i] < SPOT, b.down[i] ? c("bad") : "var(--color-hld)", "l")}{flow(way(out(i), to(at.cache)), !b.down[i] && !b.cache, "var(--color-dsa)", "c")}{flow(way(out(i), to(at.db)), !b.down[i], s.dbUse > 0.95 ? c("bad") : "var(--color-hld)", "d")}</g>)}
@@ -51,7 +51,7 @@ export function WholeSystem() {
             {part(at.db[0], at.db[1], "Database", b.slow, () => { hurt({ slow: !b.slow }); sim.setPlaying(true); }, <Thing kind="store" on={s.dbUse > 0.95 ? c("bad") : s.dbUse > 0.8 ? c("warn") : undefined} />, `${b.slow ? "slow, " : ""}${Math.round(s.dbUse * 100)}% busy`, s.dbUse > 0.95 ? c("bad") : undefined)}
           </svg>
         </div>
-        <p aria-live="polite" className="flex min-h-[52px] items-center gap-2.5 rounded-xl border border-line bg-bg px-3.5 py-2.5 text-[14.5px] leading-relaxed"><i className="h-2 w-2 shrink-0 rounded-full" style={{ background: c(tone) }} />{line}</p>
+        <p aria-live="polite" className="well flex min-h-[52px] items-center gap-2.5 px-3.5 py-2.5 text-[14.5px] leading-relaxed"><i className="h-2 w-2 shrink-0 rounded-full" style={{ background: c(tone) }} />{line}</p>
         <div className="flex flex-wrap items-center gap-1.5">
           <SimControls sim={{ ...sim, reset }} stepLabel="Half a second" stepN={10} />
         </div>

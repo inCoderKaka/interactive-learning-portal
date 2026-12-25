@@ -1,6 +1,7 @@
 "use client";
 // Settings → Privacy (req6 plan §3.4.3, §3.10; U8, U15, U27): the settings, what is stored, who can see each part,
 // hidden items, export, and delete everything.
+import { ask } from "@/lib/ask";
 import { useState } from "react";
 import { Download, Eye, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -24,7 +25,6 @@ export function PrivacyPanel({ model }: { model: ProfileModel }) {
   const marks = useMarks((s) => s.rows);
   const facts = useFacts((s) => s.facts);
   const user = useStore((s) => s.user);
-  const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const hidden = Object.values(marks).filter((m) => m.hidden);
 
@@ -42,7 +42,7 @@ export function PrivacyPanel({ model }: { model: ProfileModel }) {
     a.click();
     URL.revokeObjectURL(a.href);
   };
-  const wipe = async () => { setBusy(true); try { await wipeProfile(); } finally { setBusy(false); setConfirm(false); } };
+  const wipe = async () => { setBusy(true); try { await wipeProfile(); } finally { setBusy(false); } };
 
   return (
     <div className="grid gap-7">
@@ -64,7 +64,7 @@ export function PrivacyPanel({ model }: { model: ProfileModel }) {
         <section className="border-t border-line pt-6">
           <h3 className="text-[16px] font-semibold">Hidden</h3>
           <p className="mt-0.5 text-[12.5px] text-mute">Hidden items are left out of every view. Their evidence is kept.</p>
-          <ul className="mt-3 flex flex-wrap gap-1.5">{hidden.map((m) => <li key={m.id}><button onClick={() => hideFacet(m.id, false)} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-[12.5px] text-mute hover:text-text"><Eye size={12} />{facetTitle(m.id)} · show</button></li>)}</ul>
+          <ul className="mt-3 flex flex-wrap gap-1.5">{hidden.map((m) => <li key={m.id}><button onClick={() => hideFacet(m.id, false)} className="chip inline-flex items-center gap-1.5 px-2.5 py-1 text-[12.5px] text-mute hover:text-text"><Eye size={12} />{facetTitle(m.id)} · show</button></li>)}</ul>
         </section>
       )}
 
@@ -73,12 +73,7 @@ export function PrivacyPanel({ model }: { model: ProfileModel }) {
         <p className="mt-0.5 text-[12.5px] text-mute">Download everything the profile holds as one JSON file, or delete the profile&apos;s own records.</p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Button onClick={exportAll}><Download size={15} />Download my profile</Button>
-          {confirm ? (
-            <span className="flex flex-wrap items-center gap-2 text-[13px] text-bad">
-              Delete stored answers, corrections and choices{user ? " here and in your account" : ""}? Your reviews, attempts, mocks and career details stay (delete those where they live).
-              <Button size="sm" variant="danger" disabled={busy} onClick={wipe}>Yes, delete</Button><Button size="sm" variant="ghost" onClick={() => setConfirm(false)}>Keep</Button>
-            </span>
-          ) : <Button variant="danger" onClick={() => setConfirm(true)}><Trash2 size={15} />Delete profile records</Button>}
+          <Button variant="danger" disabled={busy} onClick={async () => { if (await ask({ title: "Delete your profile records?", body: `Stored answers, corrections and choices go${user ? ", here and in your account" : ""}. Your reviews, attempts, mocks and career details stay: delete those where they live.`, yes: "Delete", danger: true })) await wipe(); }}><Trash2 size={15} />Delete profile records</Button>
         </div>
       </section>
     </div>

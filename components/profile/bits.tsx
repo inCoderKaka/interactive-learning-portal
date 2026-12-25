@@ -1,6 +1,7 @@
 "use client";
 // Small shared pieces of the Profile page: origin tags, skill labels with their range, "why?" evidence, and the
 // per-facet actions (this is wrong, hide, forget, audience).
+import { ask } from "@/lib/ask";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ChevronDown, EyeOff, Lock, Trash2, Users } from "lucide-react";
@@ -18,7 +19,7 @@ const ORIGIN_HINT: Record<Origin, string> = {
   guessed: "Inferred, not confirmed. Other features don't use it until you confirm it.",
 };
 export function OriginTag({ o }: { o: Origin }) {
-  return <span title={ORIGIN_HINT[o]} className={cn("rounded-full border px-1.5 py-px text-[10.5px]", o === "guessed" ? "border-dashed border-faint italic text-faint" : "border-line text-faint")}>{ORIGIN_TEXT[o]}</span>;
+  return <span title={ORIGIN_HINT[o]} className={cn("badge px-1.5 py-px text-[10.5px]", o === "guessed" ? "border-dashed border-faint italic text-faint" : "border-line text-faint")}>{ORIGIN_TEXT[o]}</span>;
 }
 
 export function LabelChip({ est }: { est: SkillEstimate }) {
@@ -69,7 +70,7 @@ const AUD: { id: Audience; label: string; icon: typeof Lock }[] = [
 export function AudiencePick({ facet, marks }: { facet: string; marks: Parameters<typeof audienceOf>[1] }) {
   const cur = audienceOf(facet, marks);
   return (
-    <select aria-label="Who can see this" value={cur} onChange={(e) => setAudience(facet, e.target.value as Audience)} className="rounded-md border border-line bg-panel2 px-1.5 py-0.5 text-[12px] text-mute">
+    <select aria-label="Who can see this" value={cur} onChange={(e) => setAudience(facet, e.target.value as Audience)} className="field px-1.5 py-0.5 text-[12px] text-mute">
       {AUD.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
     </select>
   );
@@ -78,9 +79,8 @@ export function AudiencePick({ facet, marks }: { facet: string; marks: Parameter
 /** One skill row: title, label, range, and on open: why, and what you can do about it. */
 export function SkillRow({ n, ev, marks }: { n: SkillNode; ev: Evidence[]; marks: Parameters<typeof audienceOf>[1] }) {
   const [open, setOpen] = useState(false);
-  const [confirmForget, setConfirmForget] = useState(false);
   return (
-    <li className="rounded-xl border border-line">
+    <li className="plate">
       <button onClick={() => setOpen(!open)} aria-expanded={open} className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-3.5 py-2.5 text-left sm:grid-cols-[minmax(0,1fr)_7rem_10rem_auto]">
         <span className="min-w-0 truncate text-[13.5px] font-medium">{n.title}</span>
         <span className="justify-self-end sm:justify-self-start"><LabelChip est={n.est} /></span>
@@ -92,15 +92,13 @@ export function SkillRow({ n, ev, marks }: { n: SkillNode; ev: Evidence[]; marks
           <p className="text-[12.5px] text-mute">About {Math.round(n.est.estimate * 100)}% right, likely between {Math.round(n.est.lo * 100)}% and {Math.round(n.est.hi * 100)}%, from {n.est.n} piece{n.est.n === 1 ? "" : "s"} of evidence. Newer answers count more; old ones fade over about a month.</p>
           <div><div className="eyebrow mb-1.5">Why Ascent thinks this</div><WhyList ev={ev} /></div>
           <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
-            {n.href && <Link href={n.href} className="rounded-lg border border-accent/40 px-2.5 py-1 text-accent hover:bg-accent/10">Practise this</Link>}
+            {n.href && <Link href={n.href} className="chip is-on px-2.5 py-1 text-accent">Practise this</Link>}
             <span className="text-faint">This is wrong:</span>
-            <button onClick={() => correctSkill(n.key, true)} className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-mute hover:text-text"><ArrowUp size={12} />I&apos;m stronger</button>
-            <button onClick={() => correctSkill(n.key, false)} className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-mute hover:text-text"><ArrowDown size={12} />I&apos;m weaker</button>
+            <button onClick={() => correctSkill(n.key, true)} className="chip inline-flex items-center gap-1 px-2 py-1 text-mute hover:text-text"><ArrowUp size={12} />I&apos;m stronger</button>
+            <button onClick={() => correctSkill(n.key, false)} className="chip inline-flex items-center gap-1 px-2 py-1 text-mute hover:text-text"><ArrowDown size={12} />I&apos;m weaker</button>
             <span className="mx-1 h-4 w-px bg-line" />
             <button onClick={() => hideFacet(n.key)} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-mute hover:text-text" title="Hide from every view; the evidence stays"><EyeOff size={12} />Hide</button>
-            {confirmForget
-              ? <span className="inline-flex items-center gap-1.5 text-bad">Forget all evidence here?<button onClick={() => { void forgetFacet(n.key); setConfirmForget(false); }} className="rounded-md border border-bad/50 px-2 py-0.5">Forget</button><button onClick={() => setConfirmForget(false)} className="text-faint">Keep</button></span>
-              : <button onClick={() => setConfirmForget(true)} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-mute hover:text-bad" title="Delete the evidence behind this"><Trash2 size={12} />Forget</button>}
+            <button onClick={async () => { if (await ask({ title: "Forget all evidence here?", body: "This view starts again from what you do next.", yes: "Forget", danger: true })) void forgetFacet(n.key); }} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-mute hover:text-bad" title="Delete the evidence behind this"><Trash2 size={12} />Forget</button>
             <span className="ml-auto"><AudiencePick facet={n.key} marks={marks} /></span>
           </div>
         </div>

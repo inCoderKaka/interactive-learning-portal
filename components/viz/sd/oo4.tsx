@@ -66,7 +66,7 @@ export function CoresLab() {
         <Chips label="Cores" value={cores} onChange={setCores} options={[["1", "1"], ["2", "2"], ["4", "4"]]} />
         <Chips label="Threads" value={threads} onChange={setThreads} options={[["1", "1 thread"], ["4", "4 threads"]]} />
       </div>
-      <div className="mt-3 space-y-1.5 overflow-x-auto rounded-xl border border-line bg-bg p-3">
+      <div className="well mt-3 space-y-1.5 overflow-x-auto p-3">
         {rows.map((r, i) => (
           <div key={i} className="flex items-center gap-2">
             <span className="w-14 shrink-0 font-mono text-[11.5px] text-mute">task {i + 1}</span>
@@ -157,7 +157,7 @@ export function Interleave() {
       </div>
       <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_1fr_0.9fr]">
         {[0, 1].map((t) => (
-          <div key={t} className="rounded-xl border border-line bg-bg p-3">
+          <div key={t} className="well p-3">
             <div className="flex items-center justify-between"><span className="font-mono text-[12.5px] font-semibold">Thread T{t + 1}</span><Btn onClick={() => step(t)} disabled={!canStep(t)}>Run next step</Btn></div>
             <ol className="mt-2 space-y-1 font-mono text-[12px]">
               {full.map((s, i) => <li key={i} className={cn("rounded px-1.5 py-0.5", i < pc[t] ? "text-faint line-through" : i === pc[t] ? (canStep(t) ? "bg-accent/15 text-accent" : "bg-bad/15 text-bad") : "text-mute")}>{s}{i === pc[t] && !canStep(t) && pc[t] < full.length ? "   (waiting for lock)" : ""}</li>)}
@@ -168,7 +168,7 @@ export function Interleave() {
         <div className="space-y-2">
           <Stat k={prog === "count" ? "Shared count" : "Seat owner"} v={prog === "count" ? count : owner ?? "free"} tone={bad ? "var(--color-bad)" : done ? "var(--color-ok)" : undefined} sub={prog === "count" ? "expected 2 after both" : `booked by: ${booked.join(", ") || "nobody yet"}`} />
           {locked && <Stat k="Lock held by" v={holder === null ? "nobody" : `T${holder + 1}`} />}
-          <div className={cn("rounded-xl border p-2 text-[12.5px]", bad ? "border-bad/40 text-bad" : done ? "border-ok/40 text-ok" : "border-line text-faint")}>
+          <div className={cn("plate p-2 text-[12.5px]", bad ? "is-bad text-bad" : done ? "is-ok text-ok" : "text-faint")}>
             {bad ? (prog === "count" ? "Lost update: two increments, count = " + count : "Double booking: both threads saw the seat free") : done ? "Correct result" : "Keep stepping…"}
           </div>
           <div className="max-h-32 overflow-y-auto font-mono text-[11px] text-mute">{log.map((l, i) => <div key={i}>{l}</div>)}</div>
@@ -223,7 +223,7 @@ export function LockLab() {
         <div className="w-48"><Slider label="Reads" value={reads} min={10} max={100} step={10} onChange={setReads} fmt={(v) => `${v}%`} /></div>
       </div>
       <div className="mt-2"><SimControls sim={sim} /></div>
-      <div className="mt-3 space-y-1 rounded-xl border border-line bg-bg p-3">
+      <div className="well mt-3 space-y-1 p-3">
         {s.ths.map((t, i) => (
           <div key={i} className="flex items-center gap-2"><span className="w-10 font-mono text-[11px] text-mute">T{i + 1}</span><div className="flex">{t.hist.map((h, k) => <span key={k} className="h-3 w-[7px] border-r border-bg" style={{ background: C[h] }} />)}</div></div>
         ))}
@@ -267,7 +267,7 @@ export function DeadlockLab() {
     setPc(ordered ? [1, 0] : [1, 1]);
   };
   const lockBox = (k: string) => (
-    <div className={cn("rounded-xl border p-3 text-center", owner[k] === null ? "border-line" : "border-accent/60 bg-accent/10")}>
+    <div className={cn("plate p-3 text-center", owner[k] === null ? "" : "is-on")}>
       <div className="text-[11px] uppercase tracking-wider text-faint">Account {k} lock</div>
       <div className="mt-1 font-mono text-[14px] font-semibold">{owner[k] === null ? "free" : `held by T${owner[k]! + 1}`}</div>
       {[0, 1].filter((t) => want(t) === k && blocked(t)).map((t) => <div key={t} className="mt-1 text-[12px] text-bad">T{t + 1} waiting</div>)}
@@ -283,14 +283,14 @@ export function DeadlockLab() {
       </div>
       <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_0.8fr_1fr]">
         {[0, 1].map((t) => (
-          <div key={t} className={cn("rounded-xl border bg-bg p-3", t === 1 && "lg:order-3")}>
+          <div key={t} className={cn("well p-3", t === 1 && "lg:order-3")}>
             <div className="flex items-center justify-between"><span className="font-mono text-[12.5px] font-semibold">T{t + 1}: transfer({t === 0 ? "A, B" : "B, A"})</span><Btn onClick={() => step(t)} disabled={finished(t) || blocked(t)}>Next step</Btn></div>
             <ol className="mt-2 space-y-1 font-mono text-[12px]">{progs[t].map((s, i) => <li key={i} className={cn("rounded px-1.5 py-0.5", i < pc[t] ? "text-faint line-through" : i === pc[t] ? (blocked(t) ? "bg-bad/15 text-bad" : "bg-accent/15 text-accent") : "text-mute")}>{s}</li>)}</ol>
             {finished(t) && <div className="mt-2 text-[12px] text-ok">finished</div>}
           </div>
         ))}
         <div className="space-y-2 lg:order-2">{lockBox("A")}{lockBox("B")}
-          <div className={cn("rounded-xl border p-2 text-center text-[12.5px] font-semibold", deadlock ? "border-bad/50 text-bad" : "border-line text-faint")}>{deadlock ? "DEADLOCK: T1 waits for T2, T2 waits for T1" : finished(0) && finished(1) ? "Both transfers done" : "no cycle"}</div>
+          <div className={cn("plate p-2 text-center text-[12.5px] font-semibold", deadlock ? "is-bad text-bad" : "text-faint")}>{deadlock ? "DEADLOCK: T1 waits for T2, T2 waits for T1" : finished(0) && finished(1) ? "Both transfers done" : "no cycle"}</div>
         </div>
       </div>
     </Frame>
@@ -345,7 +345,7 @@ export function CasLab() {
       </div>
       <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
         {s.ths.map((t, i) => (
-          <div key={i} className="rounded-lg border border-line bg-bg px-2 py-1.5 font-mono text-[11px]">
+          <div key={i} className="well px-2 py-1.5 font-mono text-[11px]">
             <div className="flex justify-between"><span>T{i + 1}</span><span className={t.phase === "done" ? "text-ok" : t.phase === "cas" ? "text-accent" : "text-mute"}>{adder ? (t.phase === "done" ? "done" : "add") : t.phase}</span></div>
             <div className="text-faint">{adder ? `cell = ${t.cell}` : `saw ${t.seen} · ✓${t.made} ✗${t.fails}`}</div>
           </div>
@@ -395,7 +395,7 @@ export function BufferLab() {
         {!unbounded && <Chips label="When full" value={policy} onChange={setPolicy} options={[["put", "put(): block"], ["offer", "offer(): drop"]]} />}
       </div>
       <div className="mt-2"><SimControls sim={sim} /></div>
-      <div className="mt-3 rounded-xl border border-line bg-bg p-3">
+      <div className="well mt-3 p-3">
         <div className="flex flex-wrap gap-1">
           {Array.from({ length: shown }, (_, i) => <span key={i} className={cn("h-6 w-6 rounded border text-center text-[10px] leading-6", i < s.q.length ? "border-accent/60 bg-accent/20 text-accent" : "border-line text-faint")}>{i < s.q.length ? s.q[i] % 100 : ""}</span>)}
           {unbounded && s.q.length > shown && <span className="text-[12px] text-bad">+{s.q.length - shown} more…</span>}
@@ -456,7 +456,7 @@ export function PoolLab() {
       </div>
       <div className="mt-2"><SimControls sim={sim} /></div>
       <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_1.2fr]">
-        <div className="rounded-xl border border-line bg-bg p-3">
+        <div className="well p-3">
           <div className="text-[11px] uppercase tracking-wider text-faint">Threads ({s.workers.length} of max {MAX}; core {CORE})</div>
           <div className="mt-1.5 space-y-1">
             {Array.from({ length: MAX }, (_, i) => { const w = s.workers[i]; return (
@@ -469,9 +469,9 @@ export function PoolLab() {
             <div className="flex items-center gap-2 font-mono text-[11.5px]"><span className="w-16 text-warn">caller</span>{s.callerBusy ? <div className="h-3 flex-1 rounded bg-panel2"><div className="h-3 rounded bg-warn/70" style={{ width: `${((WORK - s.callerBusy) / WORK) * 100}%` }} /></div> : <span className="text-faint">submitting</span>}</div>
           </div>
         </div>
-        <div className="rounded-xl border border-line bg-bg p-3">
+        <div className="well p-3">
           <div className="text-[11px] uppercase tracking-wider text-faint">Work queue ({s.queue.length}{queueCap === "inf" ? "" : ` / ${queueCap}`})</div>
-          <div className="mt-1.5 flex flex-wrap gap-1">{s.queue.slice(0, 48).map((id) => <span key={id} className="rounded border border-accent/50 bg-accent/10 px-1 font-mono text-[10px] text-accent">#{id}</span>)}{s.queue.length > 48 && <span className="text-[11px] text-bad">+{s.queue.length - 48}</span>}</div>
+          <div className="mt-1.5 flex flex-wrap gap-1">{s.queue.slice(0, 48).map((id) => <span key={id} className="badge bg-accent/10 px-1 font-mono text-[10px] text-accent">#{id}</span>)}{s.queue.length > 48 && <span className="text-[11px] text-bad">+{s.queue.length - 48}</span>}</div>
         </div>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -529,11 +529,11 @@ export function TimingWheel() {
           <text x={C} y={C + 4} textAnchor="middle" fontSize="11" fill="var(--color-text)">tick {s.tick}</text>
         </svg>
         <div className="space-y-2">
-          <div className="rounded-xl border border-line bg-bg p-2.5">
+          <div className="well p-2.5">
             <div className="text-[11px] uppercase tracking-wider text-faint">Pending timers (click to cancel)</div>
-            <div className="mt-1 flex flex-wrap gap-1">{s.timers.length ? s.timers.map((t) => <button key={t.id} onClick={() => cancel(t.id)} className="rounded border border-warn/40 px-1.5 py-0.5 font-mono text-[11px] text-warn hover:bg-warn/10">{t.label} · slot {t.slot}{t.rounds ? ` · rounds ${t.rounds}` : ""}</button>) : <span className="text-[12px] text-faint">none</span>}</div>
+            <div className="mt-1 flex flex-wrap gap-1">{s.timers.length ? s.timers.map((t) => <button key={t.id} onClick={() => cancel(t.id)} className="chip is-warn px-1.5 py-0.5 font-mono text-[11px] text-warn">{t.label} · slot {t.slot}{t.rounds ? ` · rounds ${t.rounds}` : ""}</button>) : <span className="text-[12px] text-faint">none</span>}</div>
           </div>
-          <div className="min-h-[90px] rounded-xl border border-line bg-panel2/40 p-2 font-mono text-[11.5px] text-ok">{s.fired.length ? s.fired.map((f, i) => <div key={i} className={f.includes("cancel") ? "text-mute" : ""}>{f}</div>) : <span className="text-faint">Add a few timers, then press Play.</span>}</div>
+          <div className="plate min-h-[90px] p-2 font-mono text-[11.5px] text-ok">{s.fired.length ? s.fired.map((f, i) => <div key={i} className={f.includes("cancel") ? "text-mute" : ""}>{f}</div>) : <span className="text-faint">Add a few timers, then press Play.</span>}</div>
         </div>
       </div>
     </Frame>

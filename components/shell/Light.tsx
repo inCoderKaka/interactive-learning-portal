@@ -1,11 +1,11 @@
 "use client";
 // Day or night, and the colour of the light on the mountain.
-import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
 import { lookOf } from "@/lib/looks/palettes";
-import { useAccent, useLight, useSiteLook, sharePosition, useTheme, type ThemeChoice } from "@/lib/look";
-import { useChoices } from "@/lib/looks";
+import { useAccent, useFinish, useLight, useSiteLook, sharePosition, useTheme, type ThemeChoice } from "@/lib/look";
+import { useOffered } from "@/lib/looks";
+import { FinishPicture } from "@/components/controls/Finish";
 import { cn } from "@/components/ui";
 
 /** a small picture of the mountain. own: a palette's page colour, its far land and its one loud colour, shown as the sun */
@@ -67,14 +67,20 @@ function Why({ choice }: { choice: ThemeChoice }) {
 
 /** day, night or automatic, and the accent: in the menu and on the settings page */
 export function LookChoices({ className }: { className?: string }) {
-  const ui = useStore((s) => s.settings.ui), set = useStore((s) => s.setSettings), choice = (ui?.theme ?? "dark") as ThemeChoice, dark = useTheme() === "dark", accent = useAccent(), look = useSiteLook(), looks = useChoices("site-look", look), offered = useChoices("site-palette", accent), id = useId(), theme = dark ? "dark" : "light", hidden = [...offered, ...looks].some((o) => !o.on), star = (on: boolean) => !on && <span className="text-mute" title="Not offered to others"> *</span>;
-  const tile = (on: boolean) => cn("rounded-2xl border-2 p-1 pb-1.5 text-center text-[13.5px] font-medium leading-[18px]", on ? "border-accent bg-text/5" : "border-transparent hover:bg-text/5");
+  const ui = useStore((s) => s.settings.ui), set = useStore((s) => s.setSettings), choice = (ui?.theme ?? "dark") as ThemeChoice, dark = useTheme() === "dark", accent = useAccent(), look = useSiteLook(), looks = useOffered("site-look", look), finish = useFinish(), finishes = useOffered("site-finish", finish), offered = useOffered("site-palette", accent), id = useId(), theme = dark ? "dark" : "light";
+  const tile = (on: boolean) => cn("tile p-1.5 pb-2 text-center text-[13.5px] font-medium leading-[18px]", on && "is-on");
   return (
     <div className={className}>
       {looks.length > 1 && (
         <div role="group" aria-label="Site look" className="mb-4">
           <div className="font-semibold">Look</div>
-          <div className="mt-2 grid grid-cols-2 gap-2">{looks.map((o) => <button key={o.id} aria-pressed={look === o.id} title={o.hint} onClick={() => set({ ui: { ...ui, look: o.id } })} className={tile(look === o.id)}><LookPicture look={o.id} accent={accent} theme={theme} /><span className="mt-1 block">{o.name}{star(o.on)}</span></button>)}</div>
+          <div className="mt-2 grid grid-cols-2 gap-2">{looks.map((o) => <button key={o.id} aria-pressed={look === o.id} title={o.hint} onClick={() => set({ ui: { ...ui, look: o.id } })} className={tile(look === o.id)}><LookPicture look={o.id} accent={accent} theme={theme} /><span className="mt-1 block">{o.name}</span></button>)}</div>
+        </div>
+      )}
+      {finishes.length > 1 && (
+        <div role="group" aria-label="Buttons and cards" className="mb-4">
+          <div className="font-semibold">Buttons and cards</div>
+          <div className="mt-2 grid grid-cols-2 gap-2">{finishes.map((o) => <button key={o.id} aria-pressed={finish === o.id} title={o.hint} onClick={() => set({ ui: { ...ui, finish: o.id } })} className={tile(finish === o.id)}><FinishPicture id={o.id} /><span className="mt-1 block">{o.name}</span></button>)}</div>
         </div>
       )}
       <div className="font-semibold">Light</div>
@@ -83,10 +89,9 @@ export function LookChoices({ className }: { className?: string }) {
       {offered.length > 0 && (
         <div role="group" aria-label="Colour">
           <div className="mt-4 font-semibold">Colour</div>
-          <div className="mt-2 grid grid-cols-3 gap-2">{[...offered].sort((x, y) => Number(!!lookOf(x.id, theme).paper) - Number(!!lookOf(y.id, theme).paper)).map((o) => { const l = lookOf(o.id, theme, look); return <button key={o.id} aria-pressed={accent === l.id} title={o.hint} onClick={() => set({ ui: { ...ui, accent: l.id } })} className={tile(accent === l.id)}><Peak c={l.accent} dark={dark} own={l.paper && l} /><span className="mt-1 block">{o.name}{star(o.on)}</span></button>; })}</div>
+          <div className="mt-2 grid grid-cols-3 gap-2">{[...offered].sort((x, y) => Number(!!lookOf(x.id, theme).paper) - Number(!!lookOf(y.id, theme).paper)).map((o) => { const l = lookOf(o.id, theme, look); return <button key={o.id} aria-pressed={accent === l.id} title={o.hint} onClick={() => set({ ui: { ...ui, accent: l.id } })} className={tile(accent === l.id)}><Peak c={l.accent} dark={dark} own={l.paper && l} /><span className="mt-1 block">{o.name}</span></button>; })}</div>
         </div>
       )}
-      {hidden && <p className="mt-2 text-[13.5px] leading-[19px] text-mute">* Only admins see these. Offer them to everyone on the <Link href="/admin" className="font-medium text-accent underline underline-offset-2">admin page</Link>.</p>}
     </div>
   );
 }
@@ -95,7 +100,7 @@ export function LightMenu({ open, onClose, className, children }: { open: boolea
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!open) return; const out = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node) && !(e.target as HTMLElement).closest("[aria-expanded]")) onClose(); }, esc = (e: KeyboardEvent) => e.key === "Escape" && onClose(); addEventListener("pointerdown", out); addEventListener("keydown", esc); return () => { removeEventListener("pointerdown", out); removeEventListener("keydown", esc); }; }, [open, onClose]);
   return (
-    <div ref={box} role="dialog" aria-label="Light and colour" inert={!open} className={cn("absolute z-50 max-h-[calc(100dvh-100px)] w-[296px] overflow-y-auto origin-bottom rounded-[22px] border border-line bg-panel p-4 transition-[transform,opacity] duration-200 ease-[cubic-bezier(.23,1,.32,1)]", open ? "opacity-100" : "pointer-events-none scale-95 opacity-0", className)} style={{ boxShadow: "var(--lift)" }}>
+    <div ref={box} role="dialog" aria-label="Light and colour" inert={!open} className={cn("pop absolute z-50 max-h-[calc(100dvh-100px)] w-[296px] overflow-y-auto origin-bottom p-4 transition-[transform,opacity] duration-200 ease-[cubic-bezier(.23,1,.32,1)]", open ? "opacity-100" : "pointer-events-none scale-95 opacity-0", className)}>
       <LookChoices />
       {children}
     </div>

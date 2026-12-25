@@ -40,7 +40,7 @@ export function PasswordGate({ token, handle }: { token?: string; handle?: strin
       <h1 className="text-xl font-semibold">This portfolio is password-protected</h1>
       <form onSubmit={go} className="mt-5 grid gap-2.5">
         <label htmlFor="pf-pw" className="sr-only">Password</label>
-        <input id="pf-pw" type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password" className="h-11 rounded-xl border border-[#e6e3dc] bg-white px-3 text-[15px] outline-none focus:border-[#3d63dd]" />
+        <input id="pf-pw" type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password" className="field h-11 border-[#e6e3dc] bg-white px-3 text-[15px]" />
         {err && <p role="alert" className="text-[13px] text-[#b42318]">{err}</p>}
         <button disabled={busy || !pw} className="h-11 rounded-xl bg-[#1c1c1f] text-[14px] font-medium text-white disabled:opacity-50">{busy ? "Checking…" : "View portfolio"}</button>
       </form>

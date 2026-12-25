@@ -8,7 +8,7 @@ import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalList
 import { CSS } from "@dnd-kit/utilities";
 import { addItem, deleteItem, deleteSection, dropItem, dropSection, moveItem, moveSection, updateItem, updateSection } from "@/lib/portfolio/edit";
 import type { PortfolioContent } from "@/lib/portfolio/model";
-import { toast } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 
 export interface EditApi { c: PortfolioContent; set: (c: PortfolioContent) => void; folded?: Set<string>; fold?: (id: string) => void; zoom?: number }
 export const EditCtx = createContext<EditApi | null>(null);

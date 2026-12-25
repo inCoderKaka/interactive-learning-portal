@@ -66,7 +66,7 @@ export function InterviewsTab({ records }: { records: SessionRecord[] }) {
         </Card>
       </div>
       <Card title="Story bank" sub="Behavioural stories you keep in Interview Craft.">
-        {stories.length ? <div className="flex flex-wrap gap-1.5">{stories.map((s) => <span key={s} className="rounded-lg border border-line px-2.5 py-1 text-[12.5px]">{s}</span>)}</div> : none("No stories saved yet: add them on the behavioural chapter's story bank.")}
+        {stories.length ? <div className="flex flex-wrap gap-1.5">{stories.map((s) => <span key={s} className="badge px-2.5 py-1 text-[12.5px]">{s}</span>)}</div> : none("No stories saved yet: add them on the behavioural chapter's story bank.")}
         <p className="mt-2 text-[12px] text-faint">{pts.filter((p) => p.kind === "behavioral").length} behavioural mock{pts.filter((p) => p.kind === "behavioral").length === 1 ? "" : "s"} so far.</p>
       </Card>
     </div>
@@ -159,7 +159,7 @@ export function WellbeingCard() {
       {(w.lateShare > 0.3 || w.heavyDays > 3) && <p className="mt-3 text-[12.5px] text-warn">{w.lateShare > 0.3 ? "A lot of late nights lately: sleep helps memory more than one more hour. " : ""}{w.heavyDays > 3 ? "Several very long days: consider taking tomorrow lighter." : ""}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
         <span className="text-mute">How are you feeling about prep today?</span>
-        {[1, 2, 3, 4, 5].map((n) => <button key={n} aria-pressed={today === n} onClick={() => noteMood(n)} className={cn("h-8 w-8 rounded-full border text-[13px]", today === n ? "border-accent bg-accent/15" : "border-line hover:border-line2")}>{n}</button>)}
+        {[1, 2, 3, 4, 5].map((n) => <button key={n} aria-pressed={today === n} onClick={() => noteMood(n)} className={cn("chip h-8 w-8 text-[13px]", today === n ? "is-on" : "")}>{n}</button>)}
         <span className="text-[11.5px] text-faint">1 = rough, 5 = great</span>
       </div>
       {w.moods.length > 1 && <div className="mt-3"><Line values={w.moods.map((m) => m.mood)} max={5} /></div>}

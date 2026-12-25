@@ -2,7 +2,7 @@
 // Writes a portfolio from My details: with AI when a key is set (curator.ts), and always with a good version without it
 // (curate.ts). The AI's suggestions for each section are made in the same go (suggest.ts), and again when My details change.
 import { aiReady } from "@/lib/ai";
-import { toast } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 import type { Fact } from "@/lib/career/types";
 import { runTask } from "@/lib/interview/tasks";
 import { useStore } from "@/lib/store";

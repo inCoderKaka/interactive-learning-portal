@@ -87,7 +87,7 @@ function QuizBlock({ quiz, onDone }: { quiz: Quiz[]; onDone: (score: number) => 
                 const pick = answers[qi];
                 const st = pick === null ? "idle" : i === q.answer ? "right" : i === pick ? "wrong" : "off";
                 return <button key={i} data-opt={i} disabled={pick !== null} onClick={(e) => { if (i === q.answer) popFrom(e.currentTarget); const next = answers.map((a, k) => (k === qi ? i : a)); setAnswers(next); if (i === q.answer) addXp(XP.quiz); if (next.every((a) => a !== null)) onDone(Math.round((next.filter((a, k) => a === quiz[k].answer).length / quiz.length) * 100)); }}
-                  className={cn("rounded-xl border px-3.5 py-2.5 text-left text-[13.5px] transition", st === "idle" && "border-line bg-panel2 hover:border-line2", st === "right" && "border-ok/60 bg-ok/10 text-ok", st === "wrong" && "animate-shake border-bad/60 bg-bad/10 text-bad", st === "off" && "border-line opacity-45")}>{o}</button>;
+                  className={cn("tile px-3.5 py-2.5 text-left text-[13.5px]", st === "idle" && "", st === "right" && "is-ok text-ok", st === "wrong" && "is-bad animate-shake text-bad", st === "off" && "opacity-45")}>{o}</button>;
               })}
             </div>
             {answers[qi] !== null && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 text-[13px] leading-relaxed text-mute">{q.why}</motion.p>}
@@ -119,7 +119,7 @@ function Doubts({ doubts, math, color }: { doubts: [string, string][]; math?: bo
     <section data-camp="Common doubts" className="card p-5">
       <div className="eyebrow flex items-center gap-1.5" style={{ color }}><HelpCircle size={13} />Common doubts</div>
       <p className="mt-1 text-[13px] text-mute">The questions learners actually get stuck on. Try answering each before you open it.</p>
-      <div className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line">
+      <div className="plate mt-3 divide-y divide-line overflow-hidden">
         {doubts.map(([q, a], i) => (
           <div key={i} data-read-block data-read-text={`${q} ${a.replace(/[`*_#>]/g, "")}`}>
             <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="flex w-full items-start gap-3 px-4 py-3 text-left text-[14.5px] font-medium transition hover:bg-text/[0.03]">
@@ -249,8 +249,8 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
     <TreeLayout current={id} opening={
       <Opening read trail={[{ href: "/learn", label: "Journey" }, { href: `/learn#${t.area}`, label: a.name }, ...(chapter ? [{ href: `/learn/${chapter.id}`, label: chapter.title }] : [])]} title={t.title} sub={t.blurb} tall={isFolder ? 66 : 62}
         meta={<><Pill className="border-line text-mute">{t.tier === 1 ? "Must know" : t.tier === 2 ? "Expected" : "Stretch"}</Pill>{isFolder ? <Pill className="border-line text-mute">{subs.length} pages, {fmtMin(chapterMinutes(t.id))}</Pill> : <Pill className="border-line text-mute">{fmtMin(t.est)}</Pill>}{done && <Pill color="var(--color-ok)"><Check size={13} />Completed</Pill>}</>}
-        actions={<>{canRevise && <div className="inline-flex rounded-xl border border-line bg-panel/80 p-1" role="tablist" aria-label="Learn or revise">{(["learn", "revise"] as const).map((m) => (
-          <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={cn("flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[14.5px] font-medium transition", mode === m ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{m === "learn" ? <BookOpen size={15} /> : <NotebookPen size={15} />}{m === "learn" ? "Learn" : "Revise"}</button>))}</div>}<ListenButton /></>} />}>
+        actions={<>{canRevise && <div className="seg inline-flex p-1" role="tablist" aria-label="Learn or revise">{(["learn", "revise"] as const).map((m) => (
+          <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className="flex items-center gap-1.5 px-3.5 py-1.5 text-[14.5px] font-medium">{m === "learn" ? <BookOpen size={15} /> : <NotebookPen size={15} />}{m === "learn" ? "Learn" : "Revise"}</button>))}</div>}<ListenButton /></>} />}>
     <article data-walk className="space-y-6">
      <PageWalk page={id} color={a.color} />
       <TrailBar current={item.id} />
@@ -327,7 +327,7 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
 
       {!isFolder && t.pitfalls.length > 0 && <section data-read-block className="card p-5">
         <div className="eyebrow flex items-center gap-1.5 text-warn"><AlertTriangle size={13} />Where candidates slip</div>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">{t.pitfalls.map((p) => <li key={p} className="rounded-xl border border-line bg-panel2 px-3.5 py-2.5 text-[13.5px] leading-relaxed">{p}</li>)}</ul>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">{t.pitfalls.map((p) => <li key={p} className="plate px-3.5 py-2.5 text-[13.5px] leading-relaxed">{p}</li>)}</ul>
       </section>}
 
       {!isFolder && t.quiz.length > 0 && <QuizBlock key={t.id} quiz={t.quiz} onDone={(sc) => { setQuizScore(sc); patch(item.id, { score: sc, status: progress[item.id]?.status ?? "doing" }); }} />}
@@ -339,8 +339,8 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
         const rel = (t.featured ?? []).map((n) => problemById.get(`p-${n}`)).filter((p): p is Problem => !!p && p.sub !== t.id && p.topic !== chapterId);
         return rel.length > 0 && (
           <div data-read-skip className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
-            <span className="text-faint">Related practice on other pages:</span>
-            {rel.map((p) => <Link key={p.id} href={`/problem/${p.id}`} className="rounded-lg border border-line px-2.5 py-1 text-mute hover:border-accent/50 hover:text-text"><span className="num text-faint">{p.lc}.</span> {p.title}</Link>)}
+            <span className="aside text-mute">Related practice on other pages:</span>
+            {rel.map((p) => <Link key={p.id} href={`/problem/${p.id}`} className="chip px-2.5 py-1 text-mute hover:text-text"><span className="num text-faint">{p.lc}.</span> {p.title}</Link>)}
           </div>
         );
       })()}

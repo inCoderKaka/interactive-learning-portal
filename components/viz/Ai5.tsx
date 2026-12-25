@@ -60,7 +60,7 @@ function Calibration() {
         <Chips value={fix} onChange={setFix} options={[{ id: "raw", label: "Raw scores" }, { id: "temp", label: `Temperature T=${T.toFixed(2)}` }, { id: "iso", label: "Isotonic" }]} />
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-[260px_1fr]">
-        <svg viewBox="0 0 260 260" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Reliability diagram">
+        <svg viewBox="0 0 260 260" className="well w-full" role="img" aria-label="Reliability diagram">
           <line x1={P(0, 0)[0]} y1={P(0, 0)[1]} x2={P(1, 1)[0]} y2={P(1, 1)[1]} stroke={MUTE} strokeDasharray="4 4" />
           {bins.map((b, i) => b.n ? <motion.rect key={i} x={P(i / 10, 0)[0] + 2} width={18} animate={{ y: P(0, b.o)[1], height: b.o * 220 }} fill={AI} opacity={0.7} /> : null)}
           {bins.map((b, i) => b.n ? <circle key={`p${i}`} cx={P(b.p, 0)[0]} cy={P(0, b.p)[1]} r={3} fill={LIME} /> : null)}
@@ -113,7 +113,7 @@ function NdcgRanking() {
       <div className="mt-3 grid gap-3 md:grid-cols-[1.3fr_1fr]">
         <ol className="space-y-1.5">
           {items.map((it, i) => { const g = 2 ** it.r - 1, d = Math.log2(i + 2); return (
-            <motion.li layout key={it.t} className={cn("flex items-center gap-2 rounded-xl border px-3 py-2 text-[13px]", i < k ? "border-ai/40 bg-ai/5" : "border-line opacity-60")}>
+            <motion.li layout key={it.t} className={cn("plate flex items-center gap-2 px-3 py-2 text-[13px]", i < k ? "is-on [--tone:var(--color-ai)]" : "opacity-60")}>
               <span className="w-5 text-faint">{i + 1}</span>
               <span className="flex-1">{it.t}</span>
               <span className="flex gap-0.5">{[0, 1, 2].map((s) => <span key={s} className={cn("h-2.5 w-2.5 rounded-sm", s < it.r ? "bg-accent" : "bg-panel2")} />)}</span>
@@ -159,12 +159,12 @@ function Activations() {
   return (
     <Frame title="Activation functions and their gradients" about="Toggle functions and switch between the function and its derivative. The table shows what survives of a gradient after passing through ten such layers at the chosen input." drive={drive}>
       <div className="flex flex-wrap items-center gap-1.5">
-        {Object.keys(ACTS).map((k) => <button key={k} onClick={() => toggle(k)} className={cn("rounded-full border px-2.5 py-1 text-[12px]", on.includes(k) ? "border-ai/60 bg-ai/15 text-text" : "border-line text-mute")}><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: ACTS[k].col }} />{k}</button>)}
+        {Object.keys(ACTS).map((k) => <button key={k} onClick={() => toggle(k)} className={cn("chip px-2.5 py-1 text-[12px]", on.includes(k) ? "is-on text-text [--tone:var(--color-ai)]" : "text-mute")}><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: ACTS[k].col }} />{k}</button>)}
         <span className="ml-2"><Chips value={view} onChange={setView} options={[{ id: "f", label: "f(x)" }, { id: "d", label: "slope f′(x)" }]} /></span>
       </div>
       <Slider label="Input x" value={x} min={-5} max={5} step={0.1} onChange={setX} fmt={(v) => v.toFixed(1)} />
       <div className="mt-2 grid gap-3 md:grid-cols-[1.4fr_1fr]">
-        <svg viewBox="0 0 420 220" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Activation plot">
+        <svg viewBox="0 0 420 220" className="well w-full" role="img" aria-label="Activation plot">
           <line x1={20} x2={400} y1={120} y2={120} stroke={GRID} /><line x1={X(0)} x2={X(0)} y1={6} y2={214} stroke={GRID} />
           {on.map((k) => <path key={k} d={Array.from({ length: 201 }, (_, i) => -5 + i / 20).map((v, i) => `${i ? "L" : "M"}${X(v)},${Math.max(4, Math.min(216, Y(view === "f" ? ACTS[k].f(v) : ACTS[k].d(v))))}`).join("")} fill="none" stroke={ACTS[k].col} strokeWidth={2.2} />)}
           <line x1={X(x)} x2={X(x)} y1={6} y2={214} stroke="var(--color-text)" opacity={0.3} strokeDasharray="3 3" />
@@ -219,7 +219,7 @@ function BackpropSteps() {
         <Slider label="x" value={x} min={-3} max={3} step={0.1} onChange={setX} fmt={(v) => v.toFixed(1)} />
         <Slider label="target" value={t} min={0} max={1} step={1} onChange={setT} />
       </div>
-      <svg viewBox="0 0 560 240" className="mt-2 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Computational graph">
+      <svg viewBox="0 0 560 240" className="well mt-2 w-full" role="img" aria-label="Computational graph">
         {BE.map(([a, c]) => { const A = BN.find((n) => n.id === a)!, C = BN.find((n) => n.id === c)!; return <line key={a + c} x1={A.x + 22} y1={A.y} x2={C.x - 22} y2={C.y} stroke={GRID} strokeWidth={2} />; })}
         {BN.map((n) => (
           <g key={n.id}>
@@ -284,7 +284,7 @@ function LrSchedules() {
         <Slider label="Peak learning rate" value={peak} min={0.01} max={0.2} step={0.005} onChange={setPeak} fmt={(v) => v.toFixed(3)} />
         <Slider label="Warmup (share of steps)" value={warm} min={0.01} max={0.3} step={0.01} onChange={setWarm} fmt={(v) => pct(v)} />
       </div>
-      <svg viewBox="0 0 600 200" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Schedule and loss">
+      <svg viewBox="0 0 600 200" className="well mt-3 w-full" role="img" aria-label="Schedule and loss">
         <path d={Array.from({ length: n }, (_, i) => `${i ? "L" : "M"}${10 + (i / n) * 580},${80 - (lrAt(s, i, n, peak, warm) / 0.2) * 70}`).join("")} fill="none" stroke={LIME} strokeWidth={2} />
         <line x1={10} x2={590} y1={90} y2={90} stroke={GRID} />
         <path d={sim.losses.map((l, i) => (Number.isNaN(l) ? "" : `${i && !Number.isNaN(sim.losses[i - 1]) ? "L" : "M"}${10 + (i / n) * 580},${195 - Math.min(1, Math.log10(1 + l) / Math.log10(51)) * 100}`)).join("")} fill="none" stroke={AI} strokeWidth={1.6} />
@@ -356,7 +356,7 @@ function DepthStats({ title, about, defaults, focus }: { title: string; about: s
         <Chips label="LayerNorm" value={norm ? 1 : 0} onChange={(v) => setNorm(!!v)} options={[{ id: 0, label: "off" }, { id: 1, label: "on" }]} />
         <Chips label="Residual" value={res ? 1 : 0} onChange={(v) => setRes(!!v)} options={[{ id: 0, label: "off" }, { id: 1, label: "on" }]} />
       </div>
-      <svg viewBox="0 0 600 200" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Spread per layer">
+      <svg viewBox="0 0 600 200" className="well mt-3 w-full" role="img" aria-label="Spread per layer">
         {[-6, -3, 0, 3].map((e) => <g key={e}><line x1={40} x2={590} y1={95 - e * 13} y2={95 - e * 13} stroke={GRID} /><text x={4} y={98 - e * 13} className="fill-faint font-mono text-[9px]">1e{e}</text></g>)}
         {series.map((v, i) => { const y = 95 - Math.max(-6.5, Math.min(6.5, lg(v))) * 13; return <motion.rect key={i} x={46 + i * 27} width={20} animate={{ y, height: Math.max(1, 172 - y) }} fill={focus === "fwd" ? AI : RED} opacity={0.8} />; })}
         <text x={315} y={191} textAnchor="middle" className="fill-faint text-[10.5px]">layer 1 → 20 · bar = standard deviation of {focus === "fwd" ? "activations (forward)" : "gradients (backward)"}, log scale</text>
@@ -392,13 +392,13 @@ function LossDoctor() {
     <Frame title="Loss-curve doctor" about="Pick a symptom to see what the curves look like and what usually causes it." drive={drive}>
       <Chips value={k} onChange={setK} options={(Object.keys(SYMPTOMS) as (keyof typeof SYMPTOMS)[]).map((id) => ({ id, label: SYMPTOMS[id].label }))} />
       <div className="mt-3 grid gap-3 md:grid-cols-[1.3fr_1fr]">
-        <svg viewBox="0 0 600 200" className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Loss curves">
+        <svg viewBox="0 0 600 200" className="well w-full" role="img" aria-label="Loss curves">
           <line x1={20} x2={590} y1={190} y2={190} stroke={GRID} />
           <path d={pts(s.tr)} fill="none" stroke={LIME} strokeWidth={2} />
           <path d={pts(s.va)} fill="none" stroke={AI} strokeWidth={2} />
           <text x={26} y={18} className="fill-faint text-[10px]"><tspan fill={LIME}>training</tspan> · <tspan fill="var(--color-ai)">validation</tspan> loss over epochs</text>
         </svg>
-        <p className="rounded-xl border border-line bg-bg p-3 text-[13.5px] leading-relaxed text-mute">{s.dx}</p>
+        <p className="well p-3 text-[13.5px] leading-relaxed text-mute">{s.dx}</p>
       </div>
     </Frame>
   );
@@ -431,10 +431,10 @@ function Broadcasting() {
   ];
   return (
     <Frame title="Broadcasting: line shapes up from the right" about="Type two tensor shapes. Each axis must be equal, or one of them must be 1 (or missing), and size-1 axes are stretched to match." drive={drive}>
-      <div className="flex flex-wrap gap-1.5">{BPRE.map(([x, y, l]) => <button key={l} onClick={() => { setA(x); setB(y); }} className="rounded-full border border-line px-2.5 py-1 text-[12px] text-mute hover:text-text">{l}</button>)}</div>
+      <div className="flex flex-wrap gap-1.5">{BPRE.map(([x, y, l]) => <button key={l} onClick={() => { setA(x); setB(y); }} className="chip px-2.5 py-1 text-[12px] text-mute hover:text-text">{l}</button>)}</div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <label className="text-[12.5px] text-mute">Shape of A<input value={a} onChange={(e) => setA(e.target.value)} className="mt-1 w-full rounded-lg border border-line bg-bg px-3 py-2 font-mono text-[14px] text-text" /></label>
-        <label className="text-[12.5px] text-mute">Shape of B<input value={b} onChange={(e) => setB(e.target.value)} className="mt-1 w-full rounded-lg border border-line bg-bg px-3 py-2 font-mono text-[14px] text-text" /></label>
+        <label className="text-[12.5px] text-mute">Shape of A<input value={a} onChange={(e) => setA(e.target.value)} className="field mt-1 w-full px-3 py-2 font-mono text-[14px]" /></label>
+        <label className="text-[12.5px] text-mute">Shape of B<input value={b} onChange={(e) => setB(e.target.value)} className="field mt-1 w-full px-3 py-2 font-mono text-[14px]" /></label>
       </div>
       <table className="mt-3 w-full border-separate border-spacing-1 text-center font-mono text-[14px]">
         <tbody>
@@ -478,7 +478,7 @@ function Roofline() {
         <Slider label="Matrix size n" value={Math.log2(n)} min={6} max={14} onChange={(v) => setN(2 ** v)} fmt={() => `${n}`} />
         <Slider label="Decode batch size" value={Math.log2(batch)} min={0} max={9} onChange={(v) => setBatch(2 ** v)} fmt={() => `${batch}`} />
       </div>
-      <svg viewBox="0 0 600 205" className="mt-2 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Roofline">
+      <svg viewBox="0 0 600 205" className="well mt-2 w-full" role="img" aria-label="Roofline">
         <path d={`M${X(0.1)},${Y(0.1 * c.bw)} L${X(ridge)},${Y(c.tf)} L${X(1e5)},${Y(c.tf)}`} fill="none" stroke="var(--color-text)" strokeWidth={2} opacity={0.8} />
         <line x1={X(ridge)} x2={X(ridge)} y1={Y(c.tf)} y2={195} stroke={MUTE} strokeDasharray="3 3" />
         <text x={X(ridge) + 4} y={192} className="fill-faint font-mono text-[9.5px]">ridge ≈ {ridge.toFixed(0)} FLOP/byte</text>
@@ -508,12 +508,12 @@ function ReceptiveField() {
   return (
     <Frame title="How the receptive field grows" about="Build a stack of layers. The highlighted square is the patch of the input image that one output value in the last layer can see." drive={drive}>
       <div className="flex flex-wrap gap-1.5">
-        {LAYER_KINDS.map((l) => <button key={l.label} onClick={() => setLayers((x) => (x.length < 8 ? [...x, l] : x))} className="rounded-full border border-line px-2.5 py-1 text-[12px] text-mute hover:text-text">+ {l.label}</button>)}
+        {LAYER_KINDS.map((l) => <button key={l.label} onClick={() => setLayers((x) => (x.length < 8 ? [...x, l] : x))} className="chip px-2.5 py-1 text-[12px] text-mute hover:text-text">+ {l.label}</button>)}
         <Button size="sm" onClick={() => setLayers((x) => x.slice(0, -1))}>Remove last</Button>
         <Button size="sm" onClick={() => setLayers([])}><RotateCcw size={14} />Clear</Button>
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-[270px_1fr]">
-        <svg viewBox={`0 0 ${N * cell} ${N * cell}`} className="w-full rounded-xl border border-line bg-bg" role="img" aria-label="Receptive field on the input">
+        <svg viewBox={`0 0 ${N * cell} ${N * cell}`} className="well w-full" role="img" aria-label="Receptive field on the input">
           {Array.from({ length: N * N }, (_, i) => { const x = i % N, y = Math.floor(i / N), inside = Math.abs(x - c) <= half && Math.abs(y - c) <= half; return <rect key={i} x={x * cell + 0.4} y={y * cell + 0.4} width={cell - 0.8} height={cell - 0.8} fill={x === c && y === c ? LIME : inside ? AI : "var(--color-panel2)"} opacity={inside ? 0.75 : 1} />; })}
         </svg>
         <div>
@@ -573,7 +573,7 @@ function IouNms() {
         <Button size="sm" onClick={() => setStep((s) => Math.min(trace.length - 1, s + 1))}><StepForward size={14} />Next</Button>
         <Button size="sm" onClick={() => setStep(0)}><RotateCcw size={14} />Reset</Button>
       </div>
-      <svg viewBox="0 0 460 220" className="mt-3 w-full rounded-xl border border-line bg-bg" role="img" aria-label="Boxes">
+      <svg viewBox="0 0 460 220" className="well mt-3 w-full" role="img" aria-label="Boxes">
         {BOXES.map((b, i) => { const kept = st.keep.includes(i), gone = st.gone.includes(i); return (
           <g key={i} onClick={() => pick(i)} className="cursor-pointer">
             <motion.rect x={b.x1} y={b.y1} width={b.x2 - b.x1} height={b.y2 - b.y1} fill={sel.includes(i) ? "color-mix(in srgb, var(--color-text) 6%, transparent)" : "transparent"} animate={{ opacity: gone ? 0.15 : 1 }} stroke={kept ? LIME : st.cur === i ? "var(--color-text)" : AI} strokeWidth={kept ? 3 : sel.includes(i) ? 2.5 : 1.5} strokeDasharray={kept ? undefined : "4 3"} />

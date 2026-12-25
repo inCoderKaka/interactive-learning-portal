@@ -4,6 +4,7 @@
 // details and answers ready to copy, and a log of what you sent (the exact resume version is frozen). A job with an
 // interview lined up is a target role: its keywords also drive Online profiles and your profile's goals.
 
+import { ask } from "@/lib/ask";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -49,7 +50,8 @@ import { Rounds } from "./Debrief";
 import { openPeople, ReferralCard } from "./Referrals";
 import { QuickAdd } from "./QuickAdd";
 import { currentState, groupOf } from "@/lib/career/apply/states";
-import { logApplied, runRules, toast } from "@/lib/career/apply/actions";
+import { logApplied, runRules } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 
 export function Apply() {
   const params = useSearchParams();
@@ -64,7 +66,7 @@ function companyOf(name: string) {
 }
 
 const TargetBadge = () => (
-  <span title="An interview is lined up, so this is one of your target roles" className="inline-flex items-center gap-1 rounded-full border border-warn/40 bg-warn/10 px-2 py-px text-[11px] font-medium text-warn"><Star size={10} />Target role</span>
+  <span title="An interview is lined up, so this is one of your target roles" className="badge inline-flex items-center gap-1 bg-warn/10 px-2 py-px text-[11px] font-medium text-warn"><Star size={10} />Target role</span>
 );
 
 // ---------------------------------------------------------------- the list
@@ -118,28 +120,28 @@ function Jobs() {
         <>
           <div className="flex flex-wrap items-center gap-2">
             {view === "list" && only && (
-              <div className="flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/5 px-3 py-1.5 text-[12.5px]">
+              <div className="plate is-on flex items-center gap-2 px-3 py-1.5 text-[12.5px]">
                 Showing {only.ids.length} job{only.ids.length === 1 ? "" : "s"}: {only.label}
                 <button onClick={() => setOnly(null)} className="text-accent hover:underline">Show all</button>
                 <button onClick={() => { setOnly(null); setView("insights"); }} className="text-mute hover:text-text">Back to insights</button>
               </div>
             )}
             {view === "list" && !only && (
-              <div className="flex flex-wrap gap-1 rounded-xl border border-line bg-panel p-1" role="tablist" aria-label="Show">
+              <div className="seg flex flex-wrap gap-1 p-1" role="tablist" aria-label="Show">
                 {FILTERS.filter(([f]) => f === "all" || count(f) > 0).map(([f, label]) => (
-                  <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)} className={cn("rounded-md px-2.5 py-1 text-[12.5px]", filter === f ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{label}<span className="num ml-1.5 text-faint">{count(f)}</span></button>
+                  <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)} className="px-2.5 py-1 text-[12.5px]">{label}<span className="num ml-1.5 text-faint">{count(f)}</span></button>
                 ))}
               </div>
             )}
-            <button onClick={openPeople} title="People who could refer you" className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-line bg-panel px-2.5 py-2 text-[12.5px] text-mute hover:text-text"><Users size={13} />People</button>
-            <div className="flex gap-1 rounded-xl border border-line bg-panel p-1" role="tablist" aria-label="View">
+            <button onClick={openPeople} title="People who could refer you" className="chip ml-auto inline-flex items-center gap-1.5 px-2.5 py-2 text-[12.5px] text-mute hover:text-text"><Users size={13} />People</button>
+            <div className="seg flex gap-1 p-1" role="tablist" aria-label="View">
               {([["moves", "Moves", Route], ["list", "List", List], ["board", "Board", Columns3], ["insights", "Insights", BarChart3]] as const).map(([v, label, Icon]) => (
-                <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={cn("inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12.5px]", view === v ? "bg-panel2 text-text" : "text-mute hover:text-text")}><Icon size={13} />{label}</button>
+                <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[12.5px]"><Icon size={13} />{label}</button>
               ))}
             </div>
           </div>
           {view === "moves" ? <Moves jobs={all} /> : view === "insights" ? <Insights jobs={all} show={showIds} /> : view === "board" ? <Board jobs={all} /> : !shown.length ? <p className="text-sm text-mute">Nothing here.</p> : (
-            <div className="overflow-x-auto rounded-xl border border-line">
+            <div className="plate overflow-x-auto">
               <table className="w-full min-w-[900px] text-[13px]">
                 <thead><tr className="border-b border-line bg-panel text-left text-[11.5px] text-mute">
                   <th className="px-3 py-2 font-medium">Job</th><th className="min-w-[280px] px-2 py-2 font-medium">State</th><th className="px-2 py-2 font-medium">Next step</th><th className="px-2 py-2 font-medium">Interview</th><th className="px-2 py-2 font-medium">Resume sent</th><th className="px-2 py-2 font-medium">Prep</th>
@@ -179,8 +181,8 @@ function JobRow({ j, docs, target, closed }: { j: Job; docs: Record<string, Doc>
 function Prep({ co }: { co: ReturnType<typeof companyOf> }) {
   return (
     <div className="flex flex-wrap gap-1.5 text-[12px]">
-      {co && <Link href={`/learn/${co.qpage}`} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-mute hover:text-text"><BookOpen size={11} />{co.name} questions</Link>}
-      <Link href={`/mock?kind=coding${co ? `&company=${co.id}` : ""}`} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-mute hover:text-text"><Mic size={11} />Mock</Link>
+      {co && <Link href={`/learn/${co.qpage}`} className="chip inline-flex items-center gap-1 px-2 py-0.5 text-mute hover:text-text"><BookOpen size={11} />{co.name} questions</Link>}
+      <Link href={`/mock?kind=coding${co ? `&company=${co.id}` : ""}`} className="chip inline-flex items-center gap-1 px-2 py-0.5 text-mute hover:text-text"><Mic size={11} />Mock</Link>
     </div>
   );
 }
@@ -190,7 +192,7 @@ function InterviewDate({ j }: { j: Job }) {
   return (
     <input type="date" aria-label="Interview date" value={j.interviewAt ?? ""} title="Set when an interview is lined up: the job becomes a target role"
       onChange={(e) => { const at = e.target.value || undefined; saveJob({ ...j, interviewAt: at }); runRules(); }}
-      className="rounded-md border border-line bg-panel2 px-2 py-1 text-[12.5px] text-text" />
+      className="field px-2 py-1 text-[12.5px]" />
   );
 }
 
@@ -198,7 +200,7 @@ function OfferDeadline({ j }: { j: Job }) {
   return (
     <input type="date" aria-label="Offer deadline" value={j.offerDeadline ?? ""} title="When you must answer the offer: a decide step comes 2 days before"
       onChange={(e) => saveJob({ ...j, offerDeadline: e.target.value || undefined })}
-      className="rounded-md border border-line bg-panel2 px-2 py-1 text-[12.5px] text-text" />
+      className="field px-2 py-1 text-[12.5px]" />
   );
 }
 
@@ -234,7 +236,7 @@ function JobForm({ job, onSave, submit }: { job?: Job; onSave: (v: { link: strin
       <label className="grid gap-1 text-[12.5px] text-mute">Job description
         <textarea rows={12} className={inputClass} placeholder="Paste the full job posting. Its keywords come from this text." value={jd} onChange={(e) => setJd(e.target.value)} />
       </label>
-      {err && <p role="alert" className="text-[12.5px] text-bad">{err}</p>}
+      {err && <p role="alert" className="notice is-bad px-3 py-2 text-[12.5px] text-bad">{err}</p>}
       {jd.trim() && jd.trim().length <= 40 && <p className="text-[12px] text-warn">That&apos;s too short to find keywords in. Paste the whole posting.</p>}
       <div><Button type="submit" variant="primary" disabled={!company.trim() && !role.trim()}>{submit}</Button></div>
     </form>
@@ -274,18 +276,18 @@ function JobView({ id }: { id: string }) {
     <div className="grid gap-5">
       <div className="grid gap-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <Link href="/career/applications" className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-line bg-panel px-3 py-2 text-[13.5px] text-mute hover:text-text"><ArrowLeft size={14} />All jobs</Link>
+          <Link href="/career/applications" className="chip inline-flex w-fit items-center gap-1.5 px-3 py-2 text-[13.5px] text-mute hover:text-text"><ArrowLeft size={14} />All jobs</Link>
           {isTargetRole(j, todayISO()) && <TargetBadge />}
           {j.link && <a href={j.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12.5px] text-faint hover:text-text"><ExternalLink size={12} />Posting</a>}
-          <div className="ml-auto flex gap-1.5 rounded-xl border border-line bg-panel p-0.5">
+          <div className="ml-auto flex gap-1.5">
             <Button size="sm" variant="ghost" onClick={edit}><Pencil size={13} />Edit</Button>
-            <Button size="sm" variant="ghost" aria-label="Delete job" onClick={() => { if (confirm(`Delete the job “${jobTitle(j)}”?`)) { saveJob({ ...j, deleted: Date.now() }); router.replace("/career/applications"); } }}><Trash2 size={13} /></Button>
+            <Button size="sm" variant="ghost" aria-label="Delete job" onClick={async () => { if (await ask({ title: `Delete “${jobTitle(j)}”?`, body: "Its rounds, notes and moves go with it.", yes: "Delete", danger: true })) { saveJob({ ...j, deleted: Date.now() }); router.replace("/career/applications"); } }}><Trash2 size={13} /></Button>
           </div>
         </div>
         <div className="card flex flex-wrap items-center gap-3 p-3 text-[13px] text-mute">
           <StateControl j={j} />
           <span className="flex items-center gap-1.5">Next <NextChip j={j} empty="Set a step" /></span>
-          <label className="flex items-center gap-1.5">Interview <InterviewDate j={j} />{j.interviewAt && <button aria-label="Add the interview to your calendar" title="Add to calendar" onClick={() => calendarFile(j, "Interview", j.interviewAt!)} className="rounded p-1 text-faint hover:text-text"><CalendarPlus size={13} /></button>}</label>
+          <label className="flex items-center gap-1.5">Interview <InterviewDate j={j} />{j.interviewAt && <button aria-label="Add the interview to your calendar" title="Add to calendar" onClick={() => calendarFile(j, "Interview", j.interviewAt!)} className="icn p-1 text-faint hover:text-text"><CalendarPlus size={13} /></button>}</label>
           {groupOf(currentState(j, cfg.states), cfg.states) === "won" && <label className="flex items-center gap-1.5">Answer by <OfferDeadline j={j} /></label>}
           {j.appliedOn && <span>Applied {j.appliedOn}</span>}
           <Prep co={co} />
@@ -305,7 +307,7 @@ function JobView({ id }: { id: string }) {
               <JobKeywordsSection j={j} />
               <section className="grid gap-1">
                 <button onClick={() => setShowJd(!showJd)} className="w-fit text-[12.5px] text-mute hover:text-text">{showJd ? "Hide" : "Show"} the job description</button>
-                {showJd && <pre className="max-h-[50vh] overflow-auto whitespace-pre-wrap rounded-xl border border-line bg-panel px-4 py-3 font-sans text-[12.5px] text-mute">{j.jd}</pre>}
+                {showJd && <pre className="plate max-h-[50vh] overflow-auto whitespace-pre-wrap px-4 py-3 font-sans text-[12.5px] text-mute">{j.jd}</pre>}
               </section>
             </>
           )}
@@ -377,7 +379,7 @@ function JobKeywordsSection({ j }: { j: Job }) {
         <span className="text-[12px] text-faint">{keywords.length} found</span>
         {aiReady(settings) && cfg.keywordMethod !== "wordlist" && <Button size="sm" variant="ghost" className="ml-auto" disabled={busy} onClick={runAi}>{busy ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}{kw.ai ? "Refresh AI keywords" : "Find more with AI"}</Button>}
       </div>
-      {err && <p role="alert" className="text-[13px] text-bad">{err}</p>}
+      {err && <p role="alert" className="notice is-bad px-3 py-2 text-[13px] text-bad">{err}</p>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-mute">
         <span className="inline-flex items-center gap-1"><Check size={13} className="text-ok" />in it</span>
         <span className="inline-flex items-center gap-1"><CircleDot size={13} className="text-hld" />missing, but your details back it: add it</span>
@@ -386,7 +388,7 @@ function JobKeywordsSection({ j }: { j: Job }) {
       </div>
       {!cols.length && <p className="text-[13px] text-warn">Add a resume in the Resumes tab (make one or upload yours) to see where each keyword appears.</p>}
       {!keywords.length ? <p className="text-[13px] text-mute">No known keywords in this description. Add your own below{aiReady(settings) ? ", or find more with AI" : ""}.</p> : (
-        <div className="overflow-x-auto rounded-xl border border-line">
+        <div className="plate overflow-x-auto">
           <table className="w-full min-w-[560px] text-[13px]">
             <thead>
               <tr className="border-b border-line bg-panel text-left text-[11.5px] text-mute">
@@ -404,7 +406,7 @@ function JobKeywordsSection({ j }: { j: Job }) {
                     <div className="font-medium">{k.term}</div>
                     <div className="text-[11px] text-faint">{k.source === "you" ? "added by you" : k.category === "other" ? "from the AI" : CATEGORY_LABEL[k.category]}{k.count > 1 ? ` · said ${k.count}×` : ""}</div>
                   </td>
-                  <td className="px-2 py-2"><button title="Change weight" onClick={() => setImp(k)} className={cn("rounded-full border px-2 py-px text-[10.5px] font-medium", IMP[k.importance].cls)}>{IMP[k.importance].label}</button></td>
+                  <td className="px-2 py-2"><button title="Change weight" onClick={() => setImp(k)} className={cn("chip px-2 py-px text-[10.5px] font-medium", IMP[k.importance].cls)}>{IMP[k.importance].label}</button></td>
                   {cols.map((c) => {
                     const cell = cells[c.id];
                     return (
@@ -421,7 +423,7 @@ function JobKeywordsSection({ j }: { j: Job }) {
                       : learn.length ? <span className="inline-flex flex-wrap items-center gap-1">{learn.some((l) => l.studied) ? "Practised: " : <><BookOpen size={12} />Learn it: </>}{learn.slice(0, 2).map((l) => <Link key={l.topicId} href={l.href} className="underline decoration-line underline-offset-2 hover:text-text">{l.title}</Link>)}</span>
                       : <span className="text-faint">None yet</span>}
                   </td>
-                  <td className="px-2 py-2"><button aria-label={`Remove ${k.term}`} className="rounded p-1 text-faint hover:text-bad" onClick={() => save({ removed: [...kw.removed, k.term] })}><X size={13} /></button></td>
+                  <td className="px-2 py-2"><button aria-label={`Remove ${k.term}`} className="icn p-1 text-faint hover:text-bad" onClick={() => save({ removed: [...kw.removed, k.term] })}><X size={13} /></button></td>
                 </tr>
               ))}
             </tbody>
@@ -506,8 +508,8 @@ function SendSection({ j }: { j: Job }) {
           <ul className="grid gap-1.5">
             {(kws.length ? ranked : resumes.map((d) => ({ id: d.id, title: resumeLabel(d, resumes), pct: 0, missing: [] as string[], covered: 0, total: 0 }))).map((r, i) => (
               <li key={r.id}>
-                <label className={cn("flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-[13px]", chosenId === r.id ? "border-accent/50 bg-accent/5" : "border-line")}>
-                  <input type="radio" name="resume" className="accent-accent" checked={chosenId === r.id} onChange={() => setPick(r.id)} />
+                <label className={cn("chip flex cursor-pointer items-center gap-2.5 px-3 py-2 text-[13px]", chosenId === r.id ? "is-on" : "")}>
+                  <input type="radio" name="resume" checked={chosenId === r.id} onChange={() => setPick(r.id)} />
                   <span className="min-w-0 flex-1">
                     {r.title}
                     {docs[r.id]?.upload && <span className="ml-1.5 text-[11px] text-faint">uploaded</span>}
@@ -526,13 +528,13 @@ function SendSection({ j }: { j: Job }) {
               : chosen?.upload && <Link href={`/career/resumes?doc=${chosen.id}`} className="inline-flex items-center gap-1 px-2 text-[12.5px] text-accent hover:underline"><GitBranch size={13} />Edit it in Ascent to make variants (keeps your design)</Link>}
             {chosen && <Link href={`/career/resumes?doc=${chosen.id}&job=${j.id}`} className="inline-flex items-center gap-1 px-2 text-[12.5px] text-mute hover:text-text">Open it</Link>}
           </div>
-          {err && <p role="alert" className="text-[12.5px] text-bad">{err}</p>}
+          {err && <p role="alert" className="notice is-bad px-3 py-2 text-[12.5px] text-bad">{err}</p>}
         </>
       )}
       <div className="grid gap-2 border-t border-line pt-3">
         {liveLinks.length > 0 && (
           <label className="grid gap-1 text-[12.5px] text-mute">Portfolio link sent (optional)
-            <select value={plink} onChange={(e) => setPlink(e.target.value)} className="rounded-lg border border-line bg-panel2 px-2.5 py-1.5 text-[13px] text-text">
+            <select value={plink} onChange={(e) => setPlink(e.target.value)} className="field px-2.5 py-1.5 text-[13px]">
               <option value="">None</option>
               {liveLinks.map((l) => <option key={l.id} value={l.id}>{docs[l.document_id]?.title}{l.label ? ` · ${l.label}` : ""}</option>)}
             </select>
@@ -594,7 +596,7 @@ function Answers({ jd, company, aiOn }: { jd: string; company: string; aiOn: boo
       {!saved.length && <p className="text-[12.5px] text-faint">None yet. Add them in My details, or draft one below.</p>}
       <ul className="grid gap-1.5">
         {shown.map((a) => (
-          <li key={a.id} className="rounded-lg border border-line px-3 py-2">
+          <li key={a.id} className="plate px-3 py-2">
             <div className="flex items-start gap-2"><span className="min-w-0 flex-1 text-[13px] font-medium">{a.data.question}</span><CopyButton text={a.data.answer} /></div>
             <p className="mt-0.5 whitespace-pre-line text-[12.5px] text-mute">{a.data.answer}</p>
           </li>

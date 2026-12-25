@@ -4,7 +4,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, Lightbulb, Loader2, Minus, Pencil, Plus, RefreshCw, X } from "lucide-react";
 import { aiReady } from "@/lib/ai";
-import { toast } from "@/lib/career/apply/actions";
+import { toast } from "@/lib/toast";
 import { useFacts } from "@/lib/career/store";
 import { tidied } from "@/lib/portfolio/curate";
 import { applyIdea, ideasFor, printOf, type Idea, type IdeaStore } from "@/lib/portfolio/ideas";
@@ -52,8 +52,8 @@ function Tip({ i, api }: { i: Idea; api: IdeaApi }) {
         <p className="mt-0.5 text-[11.5px] text-faint">{i.fresh ? <span className="font-medium text-accent">{i.why}</span> : i.why}</p>
       </div>
       <div className="flex items-center gap-0.5">
-        <button onClick={() => api.take([i])} aria-label={`${verb}: ${i.label}`} className="rounded-md border border-line bg-panel px-2 py-0.5 text-[12px] font-medium text-text transition hover:border-accent/60 active:scale-[.97]">{verb}</button>
-        <button onClick={() => api.drop(i)} aria-label={`Dismiss: ${i.label}`} title="Dismiss" className="rounded-md p-1 text-faint hover:bg-text/5 hover:text-text"><X size={13} /></button>
+        <button onClick={() => api.take([i])} aria-label={`${verb}: ${i.label}`} className="chip px-2 py-0.5 text-[12px] font-medium text-text">{verb}</button>
+        <button onClick={() => api.drop(i)} aria-label={`Dismiss: ${i.label}`} title="Dismiss" className="icn p-1 text-faint hover:text-text"><X size={13} /></button>
       </div>
     </li>
   );
@@ -62,7 +62,7 @@ function Tip({ i, api }: { i: Idea; api: IdeaApi }) {
 /** Skills: names in their groups, each one a tap. */
 function SkillTips({ list, api }: { list: Idea[]; api: IdeaApi }) {
   const add = list.filter((i) => i.act === "add"), off = list.filter((i) => i.act === "remove"), groups = [...new Set(add.map((i) => i.group ?? "More"))];
-  const chip = "inline-flex items-center gap-1 rounded-md border border-line bg-panel px-2 py-0.5 text-[12px] transition active:scale-[.97]";
+  const chip = "chip inline-flex items-center gap-1 px-2 py-0.5 text-[12px]";
   return (
     <div className="grid gap-2.5 py-1">
       {add.length > 0 && <div className="grid gap-2"><div className="flex items-baseline justify-between text-[11.5px] text-faint"><span>Tap to add</span><button onClick={() => api.take(add)} className="font-medium text-accent hover:underline">Add all {add.length}</button></div>
@@ -95,7 +95,7 @@ export function TipsToggle({ list, open, onClick }: { list: Idea[]; open: boolea
 /** The line at the top of the Content panel. */
 export function TipsSummary({ api, open, onToggle }: { api: IdeaApi; open: boolean; onToggle: () => void }) {
   return (
-    <div className="flex items-start gap-2.5 rounded-xl border border-line bg-panel2 px-3 py-2.5">
+    <div className="plate flex items-start gap-2.5 px-3 py-2.5">
       <Lightbulb size={15} className="mt-0.5 shrink-0 text-accent" />
       <div className="min-w-0 flex-1">
         <p className="text-[13px] font-semibold">{api.list.length ? many(api.list.length, "suggestion") : "Nothing to suggest right now"}</p>
@@ -114,8 +114,8 @@ export function MissingSections({ groups, api, open, onToggle }: { groups: [stri
   if (!groups.length) return null;
   return (
     <div className="grid gap-2">{groups.map(([k, list]) => (
-      <div key={k} className="rounded-xl border border-dashed border-line px-2.5 py-2">
-        <div className="flex items-center gap-2"><span className="min-w-0 flex-1 truncate pl-1 text-[13.5px] font-semibold text-mute">{k === "custom" ? "Languages" : SECTION_TITLE[k as SectionKind] ?? k}</span><TipsToggle list={list} open={open(k)} onClick={() => onToggle(k)} />{list.length > 0 && <button onClick={() => api.take(list)} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-[12px] font-medium hover:border-accent/60"><Check size={12} />Add section</button>}</div>
+      <div key={k} className="drop px-2.5 py-2">
+        <div className="flex items-center gap-2"><span className="min-w-0 flex-1 truncate pl-1 text-[13.5px] font-semibold text-mute">{k === "custom" ? "Languages" : SECTION_TITLE[k as SectionKind] ?? k}</span><TipsToggle list={list} open={open(k)} onClick={() => onToggle(k)} />{list.length > 0 && <button onClick={() => api.take(list)} className="chip inline-flex items-center gap-1 px-2 py-0.5 text-[12px] font-medium"><Check size={12} />Add section</button>}</div>
         {open(k) && <div className="mt-2"><Tips list={list} api={api} area={k} /></div>}
       </div>
     ))}</div>

@@ -182,7 +182,7 @@ export function QuickPlay({ entries, mode, color = "var(--color-accent)", topicI
     <div data-read-skip className="relative">
       {/* header: progress, combo, clock */}
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-semibold" style={{ color, borderColor: `color-mix(in srgb, ${color} 40%, transparent)`, background: `color-mix(in srgb, ${color} 10%, transparent)` }}><Icon size={13} />{KIND_LABEL[cur.d.kind]}</span>
+        <span className="badge inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px] font-semibold" style={{ color, borderColor: `color-mix(in srgb, ${color} 40%, transparent)`, background: `color-mix(in srgb, ${color} 10%, transparent)` }}><Icon size={13} />{KIND_LABEL[cur.d.kind]}</span>
         {total ? (
           <div className="flex min-w-[120px] flex-1 items-center gap-1" aria-label={`Question ${i + 1} of ${total}`}>
             {deck.map((_, k) => <span key={k} className={cn("h-1.5 flex-1 rounded-full transition-colors duration-300", res[k] === true ? "bg-ok" : res[k] === false ? "bg-bad" : k === i ? "bg-text/60" : "bg-track")} />)}
@@ -202,7 +202,7 @@ export function QuickPlay({ entries, mode, color = "var(--color-accent)", topicI
       </div>
 
       {ghost && ghost.length > 0 && <GhostBar you={correct} ghost={ghost.filter((t) => t <= now - t0).length} best={ghost.length} color={color} />}
-      {mode === "boss" && total && <div className="mb-4"><div className="mb-1 flex justify-between text-[11px] font-semibold text-faint"><span>Boss</span><span className="num">{total - correct} HP</span></div><div className="h-2.5 overflow-hidden rounded-full bg-track"><motion.div className="h-full rounded-full bg-bad" animate={{ width: `${((total - correct) / total) * 100}%` }} transition={{ type: "spring", stiffness: 160, damping: 18 }} /></div></div>}
+      {mode === "boss" && total && <div className="mb-4"><div className="mb-1 flex justify-between text-[11px] font-semibold text-faint"><span>Boss</span><span className="num">{total - correct} HP</span></div><div className="bar h-2.5"><motion.div className="h-full rounded-full bg-bad" animate={{ width: `${((total - correct) / total) * 100}%` }} transition={{ type: "spring", stiffness: 160, damping: 18 }} /></div></div>}
       <AnimatePresence mode="wait">
         <motion.div key={`${runSeed}-${i}`} initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -28 }} transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}>
           {t && !blind && t.id !== topicId && (cur.d.kind === "recall" || cur.src === "quiz") && <div className="mb-1.5 flex items-center gap-1.5 text-[11.5px] text-faint"><span className="h-1.5 w-1.5 rounded-full" style={{ background: areaOf(t.area).color }} />{t.title}</div>}
@@ -212,7 +212,7 @@ export function QuickPlay({ entries, mode, color = "var(--color-accent)", topicI
 
           <AnimatePresence>
             {answered && (
-              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("mt-4 flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center", ok ? "border-ok/30 bg-ok/[0.06]" : "border-bad/30 bg-bad/[0.06]")}>
+              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("notice mt-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-center", ok ? "is-ok" : "is-bad")}>
                 <div className="min-w-0 flex-1">
                   <div className={cn("text-[13px] font-bold", ok ? "text-ok" : "text-bad")}>{ok ? (combo >= 5 ? `On fire: ${combo} in a row!` : combo >= 3 ? `${combo} in a row` : cur.d.kind === "recall" ? "Remembered" : "Correct") : cur.d.kind === "recall" ? "Added to your mistakes deck: it comes back tomorrow" : "Not this time"}</div>
                   {why && <p className="mt-1 text-[13.5px] leading-relaxed text-text">{why}</p>}
@@ -233,7 +233,7 @@ function GhostBar({ you, ghost, best, color }: { you: number; ghost: number; bes
   const max = Math.max(best, you, 1);
   const ahead = you > ghost, tied = you === ghost;
   return (
-    <div className="mb-4 rounded-xl border border-line bg-panel2 px-3 py-2" aria-label={`You ${you}, ghost ${ghost}`}>
+    <div className="plate mb-4 px-3 py-2" aria-label={`You ${you}, ghost ${ghost}`}>
       <div className="mb-1.5 flex justify-between text-[11px] font-semibold"><span style={{ color }}>You {you}</span><span className={ahead ? "text-ok" : tied ? "text-faint" : "text-warn"}>{ahead ? `Ahead by ${you - ghost}` : tied ? "Neck and neck" : `Ghost ahead by ${ghost - you}`}</span><span className="text-faint">Ghost {ghost} / best {best}</span></div>
       <div className="relative h-2 rounded-full bg-track">
         <motion.span className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed border-faint bg-panel" animate={{ left: `${(ghost / max) * 100}%` }} title="Your best run at this second" />
@@ -261,7 +261,7 @@ function Summary({ r, color, onAgain, onExit, best, extra }: { r: Result; color:
       <div className="display mt-4 text-2xl font-semibold">{head}</div>
       {r.newBest && r.mode === "topic" && <div className="mt-1 text-[13px] text-accent">New best on this topic</div>}
       <div className="mx-auto mt-5 grid max-w-md grid-cols-3 gap-2" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
-        {stats.map((s) => <div key={s.label} className="rounded-xl border border-line bg-panel2 px-2 py-3"><s.icon size={15} className="mx-auto text-mute" /><div className="num mt-1 text-lg font-semibold">{s.v}</div><div className="text-[11px] text-faint">{s.label}</div></div>)}
+        {stats.map((s) => <div key={s.label} className="plate px-2 py-3"><s.icon size={15} className="mx-auto text-mute" /><div className="num mt-1 text-lg font-semibold">{s.v}</div><div className="text-[11px] text-faint">{s.label}</div></div>)}
       </div>
       {r.newBest && (r.mode === "lightning" || r.mode === "survival") && <div className="mt-1 text-[13px] text-accent">Your ghost now replays this run</div>}
       {extra}

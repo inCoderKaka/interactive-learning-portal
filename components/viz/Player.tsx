@@ -59,10 +59,10 @@ export default function Player({ id }: { id: string }) {
         <div className="flex items-center gap-1.5">
           <button aria-label="Restart" onClick={() => { setI(0); setPlaying(false); }} className="grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-text/5 hover:text-text"><RotateCcw size={15} /></button>
           <button aria-label="Previous step" onClick={() => setI((x) => Math.max(0, x - 1))} className="grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-text/5 hover:text-text"><ChevronLeft size={17} /></button>
-          <button aria-label={playing ? "Pause" : "Play"} onClick={() => { if (i >= steps.length - 1) setI(0); setPlaying((p) => !p); }} className="grid h-9 w-9 place-items-center rounded-xl bg-fill text-onfill">{playing ? <Pause size={16} /> : <Play size={16} />}</button>
+          <button aria-label={playing ? "Pause" : "Play"} onClick={() => { if (i >= steps.length - 1) setI(0); setPlaying((p) => !p); }} className="btn-main grid h-9 w-9 place-items-center">{playing ? <Pause size={16} /> : <Play size={16} />}</button>
           <button aria-label="Next step" onClick={next} className="grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-text/5 hover:text-text"><ChevronRight size={17} /></button>
           <button aria-label="Playback speed" onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 0.5 : 1))} className="num h-8 rounded-lg px-2 text-[12px] font-semibold text-mute hover:bg-text/5 hover:text-text">{speed}×</button>
-          {hasAsk && <button aria-pressed={predict} onClick={() => setPredict((p) => !p)} title="Predict mode: guess what happens next before the animation shows it" className={cn("h-8 rounded-lg border px-2 text-[11.5px] font-semibold", predict ? "border-accent/50 text-accent" : "border-line text-faint hover:text-mute")}>Predict</button>}
+          {hasAsk && <button aria-pressed={predict} onClick={() => setPredict((p) => !p)} title="Predict mode: guess what happens next before the animation shows it" className={cn("chip h-8 px-2 text-[11.5px] font-semibold", predict ? "is-on text-accent" : "text-faint hover:text-mute")}>Predict</button>}
         </div>
       </div>
       <div className="@container">
@@ -96,7 +96,7 @@ export default function Player({ id }: { id: string }) {
             {st.vars && (
               <div className="flex flex-wrap gap-1.5">
                 {Object.entries(st.vars).map(([k, v]) => (
-                  <div key={k} className="rounded-lg border border-line bg-bg px-2.5 py-1 text-[12.5px]"><span className="text-faint">{k} </span><span className="font-mono font-semibold text-text">{String(v)}</span></div>
+                  <div key={k} className="well px-2.5 py-1 text-[12.5px]"><span className="text-faint">{k} </span><span className="font-mono font-semibold text-text">{String(v)}</span></div>
                 ))}
               </div>
             )}
@@ -104,13 +104,13 @@ export default function Player({ id }: { id: string }) {
           {algo.code && <Code code={algo.code} at={st.at} />}
         </div>
         {predict && st.ask && (
-          <div className="mt-3 rounded-xl border border-accent/30 bg-accent/[0.05] p-3.5">
+          <div className="plate is-on mt-3 p-3.5">
             <div className="text-[13px] font-semibold text-accent">Predict: {st.ask.q}</div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {st.ask.options.map((o, k) => {
                 const g = guess[i];
                 const state = g === undefined ? "idle" : k === st.ask!.answer ? "right" : k === g ? "wrong" : "off";
-                return <button key={k} disabled={g !== undefined} onClick={() => setGuess((m) => ({ ...m, [i]: k }))} className={cn("rounded-lg border px-2.5 py-1 text-[12.5px] transition", state === "idle" && "border-line hover:border-accent/50", state === "right" && "border-ok/60 bg-ok/10 text-ok", state === "wrong" && "border-bad/60 bg-bad/10 text-bad", state === "off" && "border-line opacity-40")}>{o}</button>;
+                return <button key={k} disabled={g !== undefined} onClick={() => setGuess((m) => ({ ...m, [i]: k }))} className={cn("chip px-2.5 py-1 text-[12.5px]", state === "idle" && "", state === "right" && "is-ok text-ok", state === "wrong" && "is-bad text-bad", state === "off" && "opacity-40")}>{o}</button>;
               })}
             </div>
             {guess[i] !== undefined && <p className="mt-2 text-[12.5px] text-mute">{guess[i] === st.ask.answer ? "Right. " : "Not quite. "}{st.ask.why ?? "Step forward to see it happen."}</p>}

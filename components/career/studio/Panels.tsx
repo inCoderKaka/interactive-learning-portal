@@ -1,6 +1,7 @@
 "use client";
 // Studio side panels, each opened in the Career drawer: design, history, ATS check, base updates, rename.
 
+import { ask } from "@/lib/ask";
 import { useEffect, useMemo, useState } from "react";
 import { Check, History, Lock, RotateCcw, Snowflake, Tag } from "lucide-react";
 import { TEMPLATES } from "@/lib/career/resume/templates";
@@ -29,7 +30,7 @@ export function DesignPanel({ content, set }: { content: ResumeContent; set: (c:
         <h3 className="eyebrow">{content.pinned || content.design ? "Or an Ascent template" : "Template"}</h3>
         <div className="grid grid-cols-2 gap-2">
           {TEMPLATES.map((t) => (
-            <button key={t.id} onClick={() => upd({}, t.id)} className={cn("rounded-xl border px-3 py-2.5 text-left transition", content.template === t.id && !content.render ? "border-accent/60 bg-accent/10" : "border-line hover:border-line2")}>
+            <button key={t.id} onClick={() => upd({}, t.id)} className={cn("tile flex flex-col px-3 py-2.5 text-left", content.template === t.id && !content.render ? "is-on" : "")}>
               <span className="block text-sm font-medium">{t.name}</span><span className="text-[11.5px] text-mute">{t.hint}</span>
             </button>
           ))}
@@ -38,7 +39,7 @@ export function DesignPanel({ content, set }: { content: ResumeContent; set: (c:
       </section>
       <section className="grid gap-2">
         <h3 className="eyebrow">Text size · {st.size} pt</h3>
-        <input type="range" min={9} max={12} step={0.5} value={st.size} onChange={(e) => upd({ size: Number(e.target.value) })} className="accent-accent" />
+        <input type="range" min={9} max={12} step={0.5} value={st.size} onChange={(e) => upd({ size: Number(e.target.value) })} />
       </section>
       <section className="grid gap-2">
         <h3 className="eyebrow">Margins</h3>
@@ -56,9 +57,9 @@ export function DesignPanel({ content, set }: { content: ResumeContent; set: (c:
         <h3 className="eyebrow">Accent colour {content.template !== "accent" && <span className="normal-case tracking-normal text-faint">(used by Accent)</span>}</h3>
         <div className="flex items-center gap-2">
           {["#1f4e79", "#0f766e", "#7c3aed", "#b91c1c", "#c2410c", "#111827"].map((c) => (
-            <button key={c} aria-label={`Accent ${c}`} onClick={() => upd({ accent: c })} className={cn("h-7 w-7 rounded-full border-2", st.accent === c ? "border-text" : "border-transparent")} style={{ background: c }} />
+            <button key={c} aria-label={`Accent ${c}`} onClick={() => upd({ accent: c })} className={cn("chip h-7 w-7", st.accent === c ? "border-text" : "")} style={{ background: c }} />
           ))}
-          <input type="color" aria-label="Custom accent" value={st.accent} onChange={(e) => upd({ accent: e.target.value })} className="h-7 w-9 cursor-pointer rounded border border-line bg-transparent" />
+          <input type="color" aria-label="Custom accent" value={st.accent} onChange={(e) => upd({ accent: e.target.value })} className="field h-7 w-9 cursor-pointer bg-transparent" />
         </div>
       </section>
     </div>
@@ -67,8 +68,8 @@ export function DesignPanel({ content, set }: { content: ResumeContent; set: (c:
 
 function Seg<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
-    <div className="flex gap-1 rounded-lg border border-line p-1">
-      {options.map(([v, l]) => <button key={v} onClick={() => onChange(v)} className={cn("flex-1 rounded-md px-2 py-1 text-[12.5px]", value === v ? "bg-panel2 text-text" : "text-mute hover:text-text")}>{l}</button>)}
+    <div className="seg flex gap-1 p-1">
+      {options.map(([v, l]) => <button key={v} onClick={() => onChange(v)} aria-pressed={value === v} className="flex-1 px-2 py-1 text-[12.5px]">{l}</button>)}
     </div>
   );
 }
@@ -119,19 +120,19 @@ export function HistoryPanel({ docId }: { docId: string }) {
       )}
       <ul className="grid gap-1.5">
         {vs.map((v) => (
-          <li key={v.id} className="rounded-xl border border-line px-3 py-2">
+          <li key={v.id} className="plate px-3 py-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="num text-sm font-medium">v{v.n}</span>
               {v.label && <span className="text-sm">{v.label}</span>}
               {v.upload && !v.label?.includes(v.upload.name) && <span className="text-[12px] text-mute">{v.upload.name}</span>}
               <span className="text-[12px] text-faint">{v.cause === "auto" ? "autosave" : v.cause === "seed" ? "created" : v.cause === "base-update" ? "base updates" : v.cause === "restore" ? "restore" : "saved"} · {ago(v.created)}</span>
-              {v.frozen && <span title={v.frozen.note} className="inline-flex items-center gap-1 rounded-full border border-hld/30 px-2 py-px text-[11px] text-hld"><Snowflake size={11} />Frozen</span>}
+              {v.frozen && <span title={v.frozen.note} className="badge inline-flex items-center gap-1 px-2 py-px text-[11px] text-hld"><Snowflake size={11} />Frozen</span>}
             </div>
             {v.frozen?.note && <div className="text-[12px] text-mute">{v.frozen.note}</div>}
             {form && form.id === v.id ? (form.kind === "name" ? inline("e.g. sent to Razorpay", "Save") : inline("Where did it go? e.g. Razorpay, Backend SDE 2", "Freeze")) : (
               <div className="mt-1.5 flex flex-wrap gap-3 text-[12px]">
                 <button className="text-mute hover:text-text" onClick={() => setCompare(v.id)}><History size={12} className="mr-1 inline" />Compare with now</button>
-                <button className="text-mute hover:text-text" onClick={() => { if (confirm(`Restore v${v.n}? Your current draft is kept as a version first.`)) { snapshot(useDocs.getState().rows[docId], "auto"); restore(useDocs.getState().rows[docId], v); } }}><RotateCcw size={12} className="mr-1 inline" />Restore</button>
+                <button className="text-mute hover:text-text" onClick={async () => { if (await ask({ title: `Go back to v${v.n}?`, body: "Your current draft is kept as a version first.", yes: "Restore" })) { snapshot(useDocs.getState().rows[docId], "auto"); restore(useDocs.getState().rows[docId], v); } }}><RotateCcw size={12} className="mr-1 inline" />Restore</button>
                 <button className="text-mute hover:text-text" onClick={() => { setForm({ kind: "name", id: v.id }); setLabel(v.label ?? ""); }}><Tag size={12} className="mr-1 inline" />Name</button>
                 {v.frozen
                   ? <button className="text-mute hover:text-text" onClick={() => setVersion(v, { frozen: undefined })}><Lock size={12} className="mr-1 inline" />Unfreeze</button>
@@ -160,7 +161,7 @@ export function AtsPanel({ pdf }: { pdf: Uint8Array | null }) {
     <div className="grid gap-4">
       <ul className="grid gap-1.5">
         {res.checks.map((c) => (
-          <li key={c.id} className="flex gap-2.5 rounded-lg border border-line px-3 py-2">
+          <li key={c.id} className="plate flex gap-2.5 px-3 py-2">
             <span className={cn("mt-1 h-2 w-2 shrink-0 rounded-full", c.level === "good" ? "bg-ok" : c.level === "warn" ? "bg-warn" : "bg-bad")} />
             <span><span className="block text-[13px] font-medium">{c.title}</span><span className="text-[12.5px] text-mute">{c.detail}</span></span>
           </li>
@@ -169,7 +170,7 @@ export function AtsPanel({ pdf }: { pdf: Uint8Array | null }) {
       <section>
         <h3 className="eyebrow mb-1.5">What an ATS sees</h3>
         <p className="mb-2 text-[12px] text-faint">The plain text read from your PDF, in reading order. If it reads in the right order here, a parser can follow it.</p>
-        <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-panel2 p-3 font-mono text-[11.5px] leading-relaxed text-mute">{res.text}</pre>
+        <pre className="plate max-h-96 overflow-auto whitespace-pre-wrap p-3 font-mono text-[11.5px] leading-relaxed text-mute">{res.text}</pre>
       </section>
       <p className="text-[12px] text-faint">A guide, not a guarantee: each company&apos;s system differs. Keyword coverage for a job is in Career → Applications, on the job. Turn rules on or off, or change their limits, in <a href="/career/settings#ats" className="text-accent hover:underline">Career settings</a>.</p>
     </div>
@@ -201,17 +202,17 @@ export function BaseUpdatesPanel({ docId }: { docId: string }) {
       <p className="text-sm text-mute">The base resume changed since this variant was made (v{then?.n ?? "?"} → v{now.n}). Changes you haven&apos;t touched here are ticked; where you edited the same item, pick which to keep.</p>
       <ul className="grid gap-1.5">
         {changes.map((c: BaseChange) => (
-          <li key={c.key} className="rounded-xl border border-line px-3 py-2">
+          <li key={c.key} className="plate px-3 py-2">
             {c.conflict ? (
               <>
-                <div className="text-[13px]">{c.label} <span className="ml-1 rounded-full border border-warn/30 px-2 py-px text-[10.5px] text-warn">you edited this too</span></div>
+                <div className="text-[13px]">{c.label} <span className="badge ml-1 px-2 py-px text-[10.5px] text-warn">you edited this too</span></div>
                 <div className="mt-1.5 flex gap-1.5">
-                  {[false, true].map((t) => <button key={String(t)} onClick={() => setTake({ ...take, [c.key]: t })} className={cn("rounded-lg border px-2.5 py-1 text-[12px]", !!take[c.key] === t ? "border-accent/50 bg-accent/10" : "border-line text-mute")}>{t ? "Use the base's" : "Keep mine"}</button>)}
+                  {[false, true].map((t) => <button key={String(t)} onClick={() => setTake({ ...take, [c.key]: t })} className={cn("chip px-2.5 py-1 text-[12px]", !!take[c.key] === t ? "is-on" : "text-mute")}>{t ? "Use the base's" : "Keep mine"}</button>)}
                 </div>
               </>
             ) : (
               <label className="flex cursor-pointer items-center gap-2 text-[13px]">
-                <input type="checkbox" className="accent-accent" checked={take[c.key] !== false} onChange={(e) => setTake({ ...take, [c.key]: e.target.checked })} />
+                <input type="checkbox" checked={take[c.key] !== false} onChange={(e) => setTake({ ...take, [c.key]: e.target.checked })} />
                 {c.label} <span className="text-[11.5px] text-faint">({c.sectionTitle})</span>
               </label>
             )}

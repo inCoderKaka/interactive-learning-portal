@@ -24,7 +24,7 @@ function FlipCard({ card, flip, onFlip }: { card: Card; flip: boolean; onFlip: (
   const face = "col-start-1 row-start-1 grid place-items-center p-5";
   return (
     <button onClick={onFlip} aria-label="Flip card" aria-pressed={flip} className="mt-3 block w-full" style={{ perspective: 1000 }}>
-      <motion.div animate={{ rotateX: flip ? 180 : 0 }} transition={{ type: "spring", stiffness: 180, damping: 20 }} className="grid min-h-[170px] rounded-2xl border border-line bg-panel2" style={{ transformStyle: "preserve-3d" }}>
+      <motion.div animate={{ rotateX: flip ? 180 : 0 }} transition={{ type: "spring", stiffness: 180, damping: 20 }} className="plate grid min-h-[170px]" style={{ transformStyle: "preserve-3d" }}>
         <div className={face} style={{ backfaceVisibility: "hidden" }}>
           <div className="text-center text-[15px] font-medium leading-snug">
             {kind && <span className="mb-2 block text-[10.5px] font-semibold " style={{ color: KIND[kind].color }}>{KIND[kind].label}</span>}
@@ -118,7 +118,7 @@ export function FlashDeck({ topics, started }: { topics: Topic[]; started?: Read
   if (!withCards.length) return <Empty title="No flashcards yet">Flashcards appear here as topics gain them.</Empty>;
 
   const cur = deck[Math.min(i, deck.length - 1)];
-  const chip = (on: boolean) => cn("flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12.5px] font-medium transition", on ? "border-accent/60 bg-accent/10 text-accent" : "border-line text-mute hover:text-text");
+  const chip = (on: boolean) => cn("chip flex items-center gap-1.5 px-3 py-1 text-[12.5px] font-medium", on ? "is-on text-accent" : "text-mute hover:text-text");
   return (
     <section className="card p-5">
       <div role="tablist" aria-label="Flashcard area" className="flex flex-wrap items-center gap-2">
@@ -134,13 +134,13 @@ export function FlashDeck({ topics, started }: { topics: Topic[]; started?: Read
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <select aria-label="Topic" value={topic} onChange={(e) => { setTopic(e.target.value); reset(); }} className="h-8 min-w-0 max-w-full flex-1 rounded-xl border border-line bg-panel2 px-2.5 text-[13px] text-text sm:max-w-[22rem] sm:flex-none">
+        <select aria-label="Topic" value={topic} onChange={(e) => { setTopic(e.target.value); reset(); }} className="field h-8 min-w-0 max-w-full flex-1 px-2.5 text-[13px] sm:max-w-[22rem] sm:flex-none">
           <option value="all">{area === "all" ? "All topics" : `All ${DECK_LABEL[area]} topics`} ({count(inArea)})</option>
           {inArea.map((t) => <option key={t.id} value={t.id}>{t.title} ({t.cards?.length ?? 0})</option>)}
         </select>
         {started && (
           <label className="ml-auto flex cursor-pointer select-none items-center gap-2 text-[12.5px] text-mute">
-            <input type="checkbox" checked={mine} onChange={(e) => { setMine(e.target.checked); setTopic("all"); reset(); }} className="accent-accent" />
+            <input type="checkbox" checked={mine} onChange={(e) => { setMine(e.target.checked); setTopic("all"); reset(); }} />
             Started topics only
           </label>
         )}

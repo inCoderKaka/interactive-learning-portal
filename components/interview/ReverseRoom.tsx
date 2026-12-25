@@ -63,15 +63,15 @@ export function ReverseRoom({ session, settings, onDone }: { session: ReverseSes
       <div className="card p-5">
         <div className="eyebrow">Your feedback on {session.name}</div>
         <p className="mt-1 text-[13px] text-mute">Write it as you would for a hiring committee: name what went wrong with specific moments. The AI candidate made a few mistakes on purpose; after you submit you will see which ones you caught.</p>
-        <div className="mt-4 flex flex-wrap gap-1.5">{DECISIONS.map((d) => <button key={d} onClick={() => setFb({ ...fb, decision: d })} aria-pressed={fb.decision === d} className={cn("rounded-xl border px-3 py-1.5 text-[12.5px]", fb.decision === d ? "border-accent/60 bg-accent/10 text-accent" : "border-line text-mute hover:text-text")}>{DECISION_LABEL[d]}</button>)}</div>
+        <div className="mt-4 flex flex-wrap gap-1.5">{DECISIONS.map((d) => <button key={d} onClick={() => setFb({ ...fb, decision: d })} aria-pressed={fb.decision === d} className={cn("chip px-3 py-1.5 text-[12.5px]", fb.decision === d ? "is-on text-accent" : "text-mute hover:text-text")}>{DECISION_LABEL[d]}</button>)}</div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">{dims.map((d) => (
-          <div key={d.key} className="rounded-xl border border-line bg-panel2 p-3">
-            <div className="flex items-center justify-between text-[13px]"><span className="font-semibold">{d.label}</span><span className="flex gap-1">{[1, 2, 3, 4].map((n) => <button key={n} onClick={() => setFb({ ...fb, scores: { ...fb.scores, [d.key]: n } })} aria-pressed={fb.scores[d.key] === n} className={cn("h-7 w-7 rounded-lg border text-[12px]", fb.scores[d.key] === n ? "border-accent/60 bg-accent/10 text-accent" : "border-line text-mute")}>{n}</button>)}</span></div>
+          <div key={d.key} className="plate p-3">
+            <div className="flex items-center justify-between text-[13px]"><span className="font-semibold">{d.label}</span><span className="flex gap-1">{[1, 2, 3, 4].map((n) => <button key={n} onClick={() => setFb({ ...fb, scores: { ...fb.scores, [d.key]: n } })} aria-pressed={fb.scores[d.key] === n} className={cn("chip h-7 w-7 text-[12px]", fb.scores[d.key] === n ? "is-on text-accent" : "text-mute")}>{n}</button>)}</span></div>
             <div className="mt-1 text-[11.5px] text-faint">{d.what}</div>
           </div>
         ))}</div>
         <textarea value={fb.notes} onChange={(e) => setFb({ ...fb, notes: e.target.value })} rows={8} placeholder={"What went well, what went wrong, with specific moments.\ne.g. 'Said the solution was O(n) but it has a nested loop.'"} aria-label="Your written feedback"
-          className="mt-4 w-full resize-y rounded-xl border border-line bg-bg p-3 text-[13.5px] leading-relaxed outline-none focus:border-accent/60" />
+          className="field mt-4 w-full resize-y p-3 text-[13.5px] leading-relaxed" />
         <div className="mt-3 flex justify-end"><Button variant="primary" disabled={grading || fb.notes.trim().length < 20} onClick={() => void submit()}>{grading ? <Spinner label="Checking your feedback" /> : "Submit feedback"}</Button></div>
       </div>
       <Transcript lines={lines} name={session.name} />
@@ -90,24 +90,24 @@ export function ReverseRoom({ session, settings, onDone }: { session: ReverseSes
         </div>
         <div className="flex items-center gap-2">
           {voice && <span className={cn("flex h-9 items-center gap-2 rounded-xl border px-3 text-[12.5px]", v.aiSpeaking ? "border-hld/50 text-hld" : v.youSpeaking ? "border-ok/50 text-ok" : "border-line text-faint")}>{v.aiSpeaking ? `${session.name} is speaking` : v.youSpeaking ? "Listening" : v.generating ? "Thinking" : "Your turn"}</span>}
-          <div className="num flex h-9 items-center gap-2 rounded-xl border border-line px-3 font-mono text-[13px] text-mute"><TimerReset size={14} />{fmtClock(left)}</div>
+          <div className="plate num flex h-9 items-center gap-2 px-3 font-mono text-[13px] text-mute"><TimerReset size={14} />{fmtClock(left)}</div>
           {voice && <Button size="sm" onClick={() => session.mute(!v.muted)}>{v.muted ? <MicOff size={14} /> : <Mic size={14} />}{v.muted ? "Unmute" : "Mute"}</Button>}
           <Button variant="danger" size="sm" onClick={() => void session.stop()}><Flag size={14} />End and write feedback</Button>
         </div>
       </div>
-      {v.error && <p role="alert" className="rounded-xl border border-bad/30 bg-bad/10 p-2.5 text-[13px] text-bad">{v.error}</p>}
+      {v.error && <p role="alert" className="notice is-bad p-2.5 text-[13px] text-bad">{v.error}</p>}
       <div className="grid gap-4 xl:grid-cols-[minmax(340px,2fr)_3fr]">
         <section className="card flex h-[640px] flex-col overflow-hidden">
           <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
             {!lines.length && <p className="text-[13px] text-mute">Open the interview: introduce yourself and present the question in your own words, as an interviewer would.</p>}
             {lines.map((m) => <Bubble key={m.seq} me={m.who === "you"} name={session.name} text={m.text} />)}
-            {v.aiPartial && <div className="max-w-[90%] rounded-2xl border border-line bg-panel2 px-4 py-2.5 text-[14px] text-mute">{v.aiPartial}</div>}
-            {v.generating && !v.aiPartial && <div className="w-fit rounded-2xl border border-line bg-panel2 px-4 py-3 text-[13px] text-mute"><Spinner label={`${session.name} is thinking`} /></div>}
+            {v.aiPartial && <div className="plate max-w-[90%] px-4 py-2.5 text-[14px] text-mute">{v.aiPartial}</div>}
+            {v.generating && !v.aiPartial && <div className="plate w-fit px-4 py-3 text-[13px] text-mute"><Spinner label={`${session.name} is thinking`} /></div>}
             {v.youPartial && <div className="ml-auto max-w-[90%] rounded-2xl border border-dashed border-accent/30 px-4 py-2.5 text-[14px] italic text-mute">{v.youPartial}</div>}
           </div>
           <div className="border-t border-line p-3">
             <textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} rows={voice ? 1 : 3} placeholder={voice ? "Speak, or type here" : "Ask your question. ↵ to send"} aria-label="Your question"
-              className="w-full resize-none rounded-xl border border-line bg-bg p-3 text-[14px] outline-none focus:border-accent/60" />
+              className="field w-full resize-none p-3 text-[14px]" />
             <div className="mt-2 flex justify-end"><Button size="sm" variant="primary" disabled={!input.trim()} onClick={send}><Send size={14} />Send</Button></div>
           </div>
         </section>
@@ -133,7 +133,7 @@ export function ReverseRoom({ session, settings, onDone }: { session: ReverseSes
 
 function Bubble({ me, name, text }: { me: boolean; name: string; text: string }) {
   return (
-    <div className={cn("max-w-[90%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed", me ? "ml-auto border border-accent/25 bg-accent/12" : "border border-line bg-panel2")}>
+    <div className={cn("max-w-[90%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed", me ? "plate is-on ml-auto" : "")}>
       <div className="mb-0.5 text-[10.5px] font-semibold text-faint">{me ? "You (interviewer)" : `${name} (candidate)`}</div>{text}
     </div>
   );
@@ -160,7 +160,7 @@ export function ReverseDebrief({ name, kind, feedback, grade, planted }: { name:
         {grade.caught.map((c) => {
           const m = byId.get(c.id);
           return (
-            <div key={c.id} className={cn("flex gap-3 rounded-xl border p-3", c.caught ? "border-ok/30 bg-ok/5" : "border-bad/30 bg-bad/5")}>
+            <div key={c.id} className={cn("notice flex gap-3 p-3", c.caught ? "is-ok" : "is-bad")}>
               {c.caught ? <Check size={16} className="mt-0.5 shrink-0 text-ok" /> : <X size={16} className="mt-0.5 shrink-0 text-bad" />}
               <div className="text-[13.5px] leading-relaxed"><b>{m?.label ?? c.id}</b>{c.caught && c.evidence && <div className="text-[12.5px] text-mute">You wrote: “{c.evidence}”</div>}{!c.caught && <div className="text-[12.5px] text-mute">{name} did this on purpose. Next time, listen for it and probe with a question.</div>}</div>
             </div>

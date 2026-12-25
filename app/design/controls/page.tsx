@@ -1,0 +1,35 @@
+"use client";
+// Every control on one page, in each finish (app/controls.css): for checking a change in all of them at once.
+import { useState } from "react";
+import { Bell, Check, Pencil, Play, Search, Trash2, Upload, X } from "lucide-react";
+import { CATALOGUE } from "@/lib/looks/catalogue";
+import { ask } from "@/lib/ask";
+import { toast } from "@/lib/toast";
+import { Bar, Button, PageHead, Pill, Ring, Tabs } from "@/components/ui";
+import { Menu, MenuItem } from "@/components/portfolio/Menu";
+
+const FINISHES = CATALOGUE["site-finish"];
+function All({ id, name }: { id: string; name: string }) {
+  const [on, setOn] = useState(true), [tab, setTab] = useState("week"), [tile, setTile] = useState(0), [n, setN] = useState(60), [tick, setTick] = useState(true), [chips, setChips] = useState<string[]>(["Go"]);
+  return (
+    <section data-finish={id} className="card grid gap-5 p-6" aria-label={name}>
+      <h2 className="display text-[21px] font-semibold">{name}</h2>
+      <div className="flex flex-wrap items-center gap-2.5"><Button variant="primary">Start</Button><Button>Review</Button><Button variant="ghost">Skip</Button><Button variant="danger"><Trash2 size={15} />Delete</Button><Button variant="primary" disabled>Saving</Button><Button size="sm" variant="primary">Small</Button><Button size="sm">Small</Button><button aria-label="Play" className="btn-main grid h-11 w-11 place-items-center"><Play size={18} /></button><button aria-label="Alerts" title="Alerts" className="btn-soft grid h-11 w-11 place-items-center"><Bell size={18} /></button></div>
+      <div className="flex flex-wrap items-center gap-2 text-[13.5px]">{["Go", "Python", "Java", "Rust"].map((c) => <button key={c} aria-pressed={chips.includes(c)} onClick={() => setChips(chips.includes(c) ? chips.filter((x) => x !== c) : [...chips, c])} className="chip px-3 py-1.5">{c}</button>)}<span className="chip is-ok px-3 py-1.5 text-ok">Right</span><span className="chip is-bad px-3 py-1.5 text-bad">Wrong</span></div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="field flex h-11 items-center gap-2 px-3"><Search size={16} className="text-mute" /><input placeholder="Search topics" className="w-full bg-transparent outline-none" /></label>
+        <select aria-label="Language" defaultValue="go" className="field h-11 px-3"><option value="go">Go</option><option value="py">Python</option><option value="java">Java</option><option value="rust" disabled>Rust (soon)</option></select>
+        <textarea aria-label="Notes" rows={2} placeholder="What did you learn?" className="field px-3 py-2" /><input aria-label="Email" type="email" aria-invalid defaultValue="not an email" className="field h-11 px-3" />
+      </div>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3"><Tabs tabs={[{ id: "day", label: "Day" }, { id: "week", label: "Week" }, { id: "month", label: "Month" }]} value={tab} onChange={setTab} /><button role="switch" aria-checked={on} aria-label="Reminders" onClick={() => setOn(!on)} className="switch"><i /></button><button role="switch" aria-checked={!on} aria-label="Sounds" onClick={() => setOn(!on)} className="switch small"><i /></button><label className="flex items-center gap-2"><input type="checkbox" checked={tick} onChange={(e) => setTick(e.target.checked)} />Tick</label>{["A", "B"].map((x) => <label key={x} className="flex items-center gap-2"><input type="radio" name={`r-${id}`} defaultChecked={x === "A"} />{x}</label>)}<input type="range" aria-label="Minutes" value={n} onChange={(e) => setN(+e.target.value)} className="w-40" /><span className="num text-mute">{n}</span></div>
+      <div className="grid gap-3 sm:grid-cols-3">{["Quick", "Normal", "Deep"].map((t, i) => <button key={t} aria-pressed={tile === i} onClick={() => setTile(i)} className="tile flex flex-col items-start p-4 text-left"><span className="block font-semibold">{t}</span><span className="text-[14px] text-mute">{(i + 1) * 20} minutes a day</span></button>)}</div>
+      <div className="grid gap-3 sm:grid-cols-2"><div className="plate p-4 text-[14px]">A plate lies on the card.</div><div className="well p-4 text-[14px]">A well is cut into it.</div><p className="notice is-ok flex items-center gap-2 p-3 text-[14px] text-ok"><Check size={16} />Connected.</p><p className="notice is-warn p-3 text-[14px] text-warn">This key has no credit left.</p></div>
+      <div className="flex flex-wrap items-center gap-2.5"><Button onClick={async () => { if (await ask({ title: "Delete this resume?", body: "Its versions are deleted too.", yes: "Delete", danger: true })) toast("Resume deleted", () => toast("It’s back")); }}>Ask a question</Button><Button onClick={() => toast("Moved to Applied", () => toast("Put back"))}>Say something</Button><Menu label={`More, ${name}`} icon={<Bell size={17} />}><MenuItem icon={<Check size={15} />} onClick={() => {}}>Mark as done</MenuItem><MenuItem bad icon={<Trash2 size={15} />} onClick={() => {}}>Delete</MenuItem></Menu></div>
+      <div className="flex flex-wrap items-center gap-4 text-[13.5px]"><Bar value={0.62} className="!w-40" /><Bar value={1} color="var(--color-ok)" className="!w-24" /><Ring value={0.7} size={44}><span className="num text-[11px]">70</span></Ring><Pill>New</Pill><Pill color="var(--color-ok)">Easy</Pill><Pill color="var(--color-bad)">Hard</Pill><span className="flex items-center gap-1"><kbd>Ctrl</kbd><kbd>K</kbd></span><span className="flex gap-1"><button aria-label="Edit" className="icn p-1.5 text-mute hover:text-text"><Pencil size={15} /></button><button aria-label="Remove" className="icn p-1.5 text-mute hover:text-bad"><X size={15} /></button></span></div>
+      <div className="grid items-start gap-3 sm:grid-cols-2"><button className="drop flex items-center gap-3 px-4 py-4 text-left text-[13.5px] text-mute"><Upload size={16} />Drop a file here, or choose one</button><details className="plate px-4 py-3 text-[13.5px]"><summary className="cursor-pointer font-medium">What happens to my file?</summary><p className="pt-2 text-mute">It is read in this browser and nothing is sent until you press Save.</p></details>
+        <div className="flex flex-wrap items-center gap-2"><input type="date" aria-label="Day" defaultValue="2027-01-15" className="field h-11 px-3" /><input type="number" aria-label="Rounds" defaultValue={3} className="field h-11 w-20 px-3" /><input type="color" aria-label="Colour" defaultValue="#e86a2c" className="h-9 w-12" /></div><input type="file" aria-label="A file" className="text-[13px] text-mute" /></div>
+      <div className="md text-[14px]"><table><thead><tr><th>Structure</th><th>Look up</th><th>Insert</th></tr></thead><tbody><tr><td>Hash table</td><td><code>O(1)</code></td><td><code>O(1)</code></td></tr><tr><td>Sorted array</td><td><code>O(log n)</code></td><td><code>O(n)</code></td></tr></tbody></table></div>
+    </section>
+  );
+}
+export default function Controls() { return <><PageHead tall={30} title="Controls" sub="Everything you can press, type into or read on, in each finish." /><div className="grid items-start gap-6 xl:grid-cols-2">{FINISHES.map((f) => <All key={f.id} {...f} />)}</div></>; }

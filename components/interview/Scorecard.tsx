@@ -16,7 +16,7 @@ export function PredictDecision({ onPick }: { onPick: (d: Decision | undefined) 
       <div className="display text-[17px] font-semibold">Before you see the feedback: what would the committee decide?</div>
       <p className="mt-1 text-[13px] text-mute">Your guess is compared with the scorecard. Over time this shows whether you read your own performance accurately.</p>
       <div className="mt-4 flex flex-wrap gap-2">
-        {DECISIONS.map((d) => <button key={d} onClick={() => onPick(d)} className="rounded-xl border border-line bg-panel2 px-3 py-2 text-[13px] font-medium hover:border-accent/50">{DECISION_LABEL[d]}</button>)}
+        {DECISIONS.map((d) => <button key={d} onClick={() => onPick(d)} className="chip px-3 py-2 text-[13px] font-medium">{DECISION_LABEL[d]}</button>)}
         <button onClick={() => onPick(undefined)} className="px-3 py-2 text-[13px] text-faint hover:text-mute">Skip</button>
       </div>
     </div>
@@ -55,7 +55,7 @@ export function ScorecardView({ r }: { r: SessionRecord }) {
         </div>
 
         {gap !== null && (
-          <div className={cn("flex items-start gap-2.5 rounded-xl border p-3 text-[13px]", gap === 0 ? "border-ok/30 bg-ok/5 text-ok" : "border-hld/30 bg-hld/5 text-text")}>
+          <div className={cn("notice flex items-start gap-2.5 p-3 text-[13px]", gap === 0 ? "is-ok text-ok" : "is-on text-text [--tone:var(--color-hld)]")}>
             <Gauge size={16} className="mt-0.5 shrink-0" />
             <span>You predicted <b>{DECISION_LABEL[r.predicted!]}</b>. {gap === 0 ? "Exactly right: you read the room well." : gap > 0 ? `You rated yourself ${gap} step${gap > 1 ? "s" : ""} higher than the committee. Candidates who overrate themselves stop preparing too early.` : `You rated yourself ${-gap} step${gap < -1 ? "s" : ""} lower than the committee. You are doing better than you think.`}</span>
           </div>
@@ -65,7 +65,7 @@ export function ScorecardView({ r }: { r: SessionRecord }) {
           {c.ratings.map((rt, i) => {
             const d = dims.find((x) => x.key === rt.dimension);
             return (
-              <div key={rt.dimension} className="rounded-xl border border-line bg-panel2 p-3.5">
+              <div key={rt.dimension} className="plate p-3.5">
                 <button className="w-full text-left" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}>
                   <div className="mb-1.5 flex justify-between text-[13px]"><span className="font-semibold">{d?.label ?? rt.dimension}</span><span className="num font-semibold">{rt.score}/4</span></div>
                   <Bar value={rt.score / 4} color={rt.score >= 3 ? "var(--color-ok)" : rt.score >= 2 ? "var(--color-warn)" : "var(--color-bad)"} />
@@ -105,7 +105,7 @@ export function ScorecardView({ r }: { r: SessionRecord }) {
               ["You cut in", `${st.interruptionsByCandidate}×`],
               ["Curveballs", `${st.curveballs}`],
               ["Length", `${Math.round(st.minutes)} min`],
-            ].map(([k, val]) => <div key={k} className="rounded-xl border border-line bg-panel2 p-2.5"><div className="text-faint">{k}</div><div className="num mt-0.5 font-semibold">{val}</div></div>)}
+            ].map(([k, val]) => <div key={k} className="plate p-2.5"><div className="text-faint">{k}</div><div className="num mt-0.5 font-semibold">{val}</div></div>)}
           </div>
         </div>
         {r.log.some((x) => x.e.type === "curveball.fired") && <p className="text-[12px] text-faint">Curveballs used: {r.log.flatMap((x) => (x.e.type === "curveball.fired" ? [curveballById.get(x.e.id)?.label ?? x.e.id] : [])).join(", ")}.</p>}

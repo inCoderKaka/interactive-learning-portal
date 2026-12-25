@@ -4,25 +4,13 @@
 // states.ts, next.ts, pace.ts.
 
 import { useEffect } from "react";
-import { create } from "zustand";
 import { useStore } from "@/lib/store";
 import { XP } from "@/lib/gamify";
+import { toast } from "@/lib/toast";
 import { careerConfig } from "../config";
 import { saveJob, useApplications, type Application } from "./store";
 import { applyRuleMove, currentState, evaluateRules, groupOf, move, stateDef, type Move, type MoveOpts } from "./states";
 import type { MoveBy } from "./types";
-
-// ---------------------------------------------------------------- undo toast
-
-interface Toast { id: number; text: string; undo?: () => void }
-export const useToast = create<{ t: Toast | null }>(() => ({ t: null }));
-let timer: ReturnType<typeof setTimeout> | undefined;
-export function toast(text: string, undo?: () => void, ms = 10_000) {
-  clearTimeout(timer);
-  useToast.setState({ t: { id: Date.now(), text, undo } });
-  timer = setTimeout(() => useToast.setState({ t: null }), ms);
-}
-export const dropToast = () => { clearTimeout(timer); useToast.setState({ t: null }); };
 
 /** Save a changed job with Undo (puts the previous version back). */
 export function saveWithUndo(before: Application, after: Application, text: string) {

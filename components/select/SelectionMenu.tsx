@@ -90,15 +90,15 @@ export function SelectionMenu() {
         {p && (
           <motion.div key="menu" data-select-menu initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}
             onMouseDown={(e) => { if (!(e.target as Element).closest("textarea")) e.preventDefault(); }}
-            className="fixed z-[70] rounded-2xl border border-line bg-panel/95 p-1 shadow-2xl backdrop-blur" style={{ top: saved ? Math.max(8, p.rect.top - 140) : top, left }}>
+            className="pop fixed z-[70] p-1 backdrop-blur" style={{ top: saved ? Math.max(8, p.rect.top - 140) : top, left }}>
             {saved ? (
               <div className="w-[300px] space-y-2 p-2">
                 <div className="flex items-center gap-1.5 text-[13px] font-semibold text-ok"><Check size={14} />Saved to your notes</div>
                 <textarea autoFocus value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) keepNote(); if (e.key === "Escape") close(); }} rows={2} placeholder="Add a note (optional)"
-                  className="block w-full resize-none rounded-lg border border-line bg-bg px-2.5 py-1.5 text-[13px] outline-none focus:border-accent/60" />
+                  className="field block w-full resize-none px-2.5 py-1.5 text-[13px]" />
                 <div className="flex items-center justify-between text-[12px]">
                   <button onClick={() => { close(); router.push("/notes"); }} className="text-faint hover:text-text">Open Notes</button>
-                  <button onClick={keepNote} className="h-7 rounded-lg bg-fill px-3 font-semibold text-onfill">{note.trim() ? "Save note" : "Done"}</button>
+                  <button onClick={keepNote} className="btn-main h-7 px-3 font-semibold">{note.trim() ? "Save note" : "Done"}</button>
                 </div>
               </div>
             ) : (

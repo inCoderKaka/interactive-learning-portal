@@ -35,7 +35,7 @@ export function RlRace() {
       foot="The fixed window counts 0–10 s and 10–20 s separately, so a burst across the boundary gets the full limit twice. Sliding approaches and the token bucket cap any 10-second span near 10; the leaky bucket accepts a few into its queue and releases them at a steady 1 per second.">
       <div className="space-y-3">
         <Predict q="Which limiter allows the most requests within the 10-second span around the boundary?" options={["Sliding log", "Fixed window", "Token bucket"]} answer={1} why="Its counter resets at 10 s, so 8 requests just before and 8 just after are both within 'their' window's limit." />
-        <div className="overflow-x-auto rounded-xl border border-line bg-bg p-2">
+        <div className="well overflow-x-auto p-2">
           <svg viewBox={`0 0 ${W} ${res.length * 34 + 26}`} style={{ width: "100%", minWidth: 540 }} role="img" aria-label="Accepted and rejected requests per rate limiter">
             {[0, 10, 20, 30].map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={6} y2={res.length * 34 + 8} stroke="var(--color-line2)" strokeDasharray={t % 10 === 0 ? "3 3" : undefined} /><text x={x(t)} y={res.length * 34 + 20} textAnchor="middle" className="fill-faint text-[9px]">{t} s</text></g>)}
             {res.map((a, i) => {
@@ -105,8 +105,8 @@ export function RetryStorm() {
         <Chips value={mode} options={(Object.keys(MNAME) as Mode[]).map((k) => [k, MNAME[k]])} onChange={setMode} />
         <SimControls sim={sim} stepLabel="+1 s" stepN={10} extra={<span className="num text-[12px] text-faint">t = {s.t.toFixed(1)} s {s.t >= 5 && s.t < 12 ? "· SPIKE" : ""}</span>} />
         <div className="grid gap-3 md:grid-cols-2">
-          <div className="rounded-xl border border-line bg-bg p-3"><div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Offered load per second (dashed: capacity)</div><Spark data={s.series.o} max={top} line={CAPS} color="var(--color-warn)" h={70} label="Offered load over time" /></div>
-          <div className="rounded-xl border border-line bg-bg p-3"><div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Goodput per second</div><Spark data={s.series.g} max={top} line={CAPS} color="var(--color-ok)" h={70} label="Goodput over time" /></div>
+          <div className="well p-3"><div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Offered load per second (dashed: capacity)</div><Spark data={s.series.o} max={top} line={CAPS} color="var(--color-warn)" h={70} label="Offered load over time" /></div>
+          <div className="well p-3"><div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Goodput per second</div><Spark data={s.series.g} max={top} line={CAPS} color="var(--color-ok)" h={70} label="Goodput over time" /></div>
         </div>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
           <Stat k="Offered (last s)" v={lastO} tone={lastO > CAPS ? "var(--color-bad)" : undefined} />

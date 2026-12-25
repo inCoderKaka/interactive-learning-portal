@@ -27,7 +27,7 @@ export function Frame({ title, q, about, children, foot, readRef }: { title: str
 }
 
 export const Stat = ({ k, v, tone, sub }: { k: string; v: ReactNode; tone?: string; sub?: ReactNode }) => (
-  <div className="min-w-0 rounded-xl border border-line bg-bg px-3 py-2">
+  <div className="well min-w-0 px-3 py-2">
     <div className="text-[11px] leading-snug text-faint">{k}</div>
     <div className="num display break-words text-[17px] leading-snug font-semibold" style={{ color: tone }}>{v}</div>
     {sub && <div className="text-[11px] leading-snug text-faint">{sub}</div>}
@@ -47,7 +47,7 @@ export function Chips<T extends string>({ value, options, onChange, label }: { v
       {label && <span className="mr-1 text-[12px] text-faint">{label}</span>}
       {options.map(([k, name]) => (
         <button key={k} role="radio" aria-checked={value === k} onClick={() => onChange(k)}
-          className={cn("rounded-lg border px-2.5 py-1 text-[12.5px] transition", value === k ? "border-accent/60 bg-accent/10 font-semibold text-accent" : "border-line text-mute hover:text-text")}>{name}</button>
+          className={cn("chip px-2.5 py-1 text-[12.5px]", value === k ? "is-on font-semibold text-accent" : "text-mute hover:text-text")}>{name}</button>
       ))}
     </div>
   );
@@ -55,8 +55,8 @@ export function Chips<T extends string>({ value, options, onChange, label }: { v
 
 export const Btn = ({ children, onClick, on, disabled, title, tone }: { children: ReactNode; onClick: () => void; on?: boolean; disabled?: boolean; title?: string; tone?: "bad" | "ok" }) => (
   <button onClick={onClick} disabled={disabled} title={title}
-    className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] font-medium transition disabled:opacity-40",
-      on ? "border-accent/60 bg-accent/10 text-accent" : tone === "bad" ? "border-bad/40 text-bad hover:bg-bad/10" : tone === "ok" ? "border-ok/40 text-ok hover:bg-ok/10" : "border-line text-mute hover:text-text")}>{children}</button>
+    className={cn("chip inline-flex h-8 items-center gap-1.5 px-2.5 text-[12.5px] font-medium disabled:opacity-40",
+      on ? "is-on text-accent" : tone === "bad" ? "is-bad text-bad" : tone === "ok" ? "is-ok text-ok" : "text-mute hover:text-text")}>{children}</button>
 );
 
 /** mulberry32: small, fast, seedable. */
@@ -128,13 +128,13 @@ export function Spark({ data, max, color = "var(--color-hld)", h = 40, label, li
 export function Predict({ q, options, answer, why }: { q: string; options: string[]; answer: number; why: string }) {
   const [pick, setPick] = useState<number | null>(null);
   return (
-    <div className="rounded-xl border border-accent/25 bg-accent/[0.04] p-3">
+    <div className="plate is-on p-3">
       <div className="text-[12px] font-semibold uppercase tracking-wider text-accent">Predict first</div>
       <div className="mt-1 text-[13.5px]">{q}</div>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {options.map((o, i) => (
           <button key={o} disabled={pick !== null} onClick={() => setPick(i)}
-            className={cn("rounded-lg border px-2.5 py-1 text-[12.5px] transition", pick === null ? "border-line text-mute hover:text-text" : i === answer ? "border-ok/60 text-ok" : i === pick ? "border-bad/60 text-bad" : "border-line text-faint")}>{o}</button>
+            className={cn("chip px-2.5 py-1 text-[12.5px]", pick === null ? "text-mute hover:text-text" : i === answer ? "is-ok text-ok" : i === pick ? "is-bad text-bad" : "text-faint")}>{o}</button>
         ))}
       </div>
       {pick !== null && <p className="mt-2 text-[13px] leading-relaxed text-mute"><span className={pick === answer ? "text-ok" : "text-warn"}>{pick === answer ? "Right. " : "Not quite. "}</span>{why} Now run it and watch.</p>}

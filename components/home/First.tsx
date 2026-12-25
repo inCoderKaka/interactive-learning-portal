@@ -30,7 +30,7 @@ export default function First({ h }: { h: HomeData }) {
           ) : (
             <div className="mt-6 grid gap-x-12 gap-y-6 md:grid-cols-2">
               <div className="grid content-start gap-6">
-                {aim === "date" ? <label className="block"><span className="text-[16px] font-medium">When is it?</span><input type="date" value={date} min={addDays(h.today, 1)} onChange={(e) => setDate(e.target.value)} className="mt-2 block h-11 w-full max-w-[260px] rounded-xl border border-line bg-panel2 px-3 text-[16px]" /></label> : <PaceWeeks pace={pace} set={setPace} />}
+                {aim === "date" ? <label className="block"><span className="text-[16px] font-medium">When is it?</span><input type="date" value={date} min={addDays(h.today, 1)} onChange={(e) => setDate(e.target.value)} className="field mt-2 block h-11 w-full max-w-[260px] px-3 text-[16px]" /></label> : <PaceWeeks pace={pace} set={setPace} />}
                 <PaceHours pace={pace} set={setPace} />
               </div>
               <div className="flex flex-col">{aim === "date" && !date ? <p className="text-[16.5px] leading-[26px] text-mute">Pick the day, and the plan puts what matters most before it.</p> : <PaceSays plan={plan} />}<div className="mt-4"><button onClick={save} disabled={aim === "date" && !date} className={btnClass("primary")}>{chosen ? "Use this plan instead" : "Use this plan"}</button></div>{saved && <p role="status" className="mt-3 text-[15px] text-mute">Saved. {first ? `It starts with ${first.title}, ${fmtMin(first.item.est)}.` : "Your first stops are below."}</p>}</div>

@@ -20,8 +20,8 @@ export function PixelLab() {
     const id = setInterval(() => { const a = ms.current; if (a.length) setCost(a.reduce((x, y) => x + y, 0) / a.length); ms.current = []; }, 1000);
     return () => { ro.disconnect(); clearInterval(id); };
   }, []);
-  const btn = (on: boolean) => cn("rounded-md border px-2 py-0.5", on ? "border-accent/60 bg-accent/10 text-text" : "border-line text-mute hover:text-text");
-  const tick = (label: string, on: boolean, set: (v: boolean) => void) => <label className="flex items-center gap-2 text-mute"><input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} className="accent-[var(--color-accent)]" />{label}</label>;
+  const btn = (on: boolean) => cn("chip px-2 py-0.5", on ? "is-on text-text" : "text-mute hover:text-text");
+  const tick = (label: string, on: boolean, set: (v: boolean) => void) => <label className="flex items-center gap-2 text-mute"><input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} />{label}</label>;
   return (
     <section className="mb-14" id="pixel">
       <h2 className="display mb-3 text-2xl font-semibold">Pixel art</h2>
@@ -31,7 +31,7 @@ export function PixelLab() {
         <span className="flex items-center gap-1.5 text-mute">Size {(["s", "m", "l"] as const).map((k) => <button key={k} className={btn(size === k)} onClick={() => setSize(k)}>{k === "s" ? "Small" : k === "m" ? "Medium" : "Large"}</button>)}</span>
         {tick("Auto (equal chances)", auto, setAuto)}{tick("Slow motion (¼ speed)", slow, setSlow)}{tick("Reduced motion", reduced, setReduced)}
       </div>
-      <div ref={box} className="overflow-hidden rounded-2xl border border-line" style={{ background: dark ? "#0d0d10" : "#fbfaf7", color: dark ? "#ececef" : "#1c1c1f" }}>
+      <div ref={box} className="plate overflow-hidden" style={{ background: dark ? "#0d0d10" : "#fbfaf7", color: dark ? "#ececef" : "#1c1c1f" }}>
         {w > 0 && <PixelStage ref={stage} fur={fur} width={w} size={PIXEL_SIZE[size]} height={260} behaviours={PIXEL_BEHAVIOURS} auto={auto} slow={slow} reduced={reduced} dark={dark} onBehaviour={setNow} onFrameMs={(x) => ms.current.push(x)} />}
       </div>
       <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-[12px] text-mute">
