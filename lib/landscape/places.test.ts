@@ -20,7 +20,7 @@ for (const place of ["learn", "career"] as const) {
   });
   test(`${place}: more to do means a longer trail`, () => { for (const a of ids) for (const b of ids) if (pages[place][a] > pages[place][b]) assert.ok(flat(trails[a]) > flat(trails[b]), `${a} should be longer than ${b}`); });
   test(`${place}: every page has one place, and no two share it`, () => {
-    const hrefs = [...SITE[place].flatMap((p) => [p.href, ...(p.tabs ?? []).map((t) => t.href)]), SETTINGS[place].href, "/settings", "/notes", "/feedback"].filter((h) => !["/", "/learn", "/career/journey"].includes(h)), seen = new Map<string, string>();
+    const hrefs = [...SITE[place].flatMap((p) => [p.href, ...(p.tabs ?? []).map((t) => t.href)]), SETTINGS[place].href, "/settings", "/notes", "/feedback"].filter((h) => !["/learn", "/career/journey", "/learn/today", "/career/today"].includes(h)), seen = new Map<string, string>();
     for (const h of new Set(hrefs)) { const w = whereIs(h, place); assert.ok(w, `${h} has no place`); assert.ok(w.at || (w.trail && w.trail in trails), `${h} is on the other mountain`); const k = JSON.stringify([w.at ?? [w.trail, w.t]]); assert.ok(!seen.has(k), `${h} and ${seen.get(k)} share a place`); seen.set(k, h); }
   });
 }

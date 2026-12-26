@@ -10,7 +10,7 @@ import { inFocus, useFocus, useHidden } from "@/lib/focus";
 import { GAMES } from "@/lib/games";
 import { fmtMin } from "@/components/ui";
 import { Head } from "../Head";
-import { Ask, NeedsYou, Panel, Trail, dayName } from "../parts";
+import { Ask, Doors, NeedsYou, Panel, dayName } from "../parts";
 import type { HomeData } from "../useHome";
 
 const KEY = "ascent:home-turn";
@@ -38,7 +38,8 @@ export default function Daily({ h }: { h: HomeData }) {
           <ul aria-live="polite">{l.map((x) => <li key={x.what.split(",")[0]}><Link href={x.href} className="hm-row !items-start"><x.icon size={20} strokeWidth={1.9} className="mt-6" /><span className="t"><small className="!mt-0">{x.what}</small><b>{x.title}</b><small className="line-clamp-2!">{x.sub}</small></span></Link></li>)}</ul>
         </Panel>
       </div>
-      <div className="hm-two is-even"><NeedsYou h={h} show={4} /><Trail h={h} /></div>
+      <Doors h={h} />
+      <NeedsYou needs={h.needs} show={4} />
     </div>
   );
 }

@@ -33,7 +33,7 @@ import { useLoadOptions, useOptions } from "@/lib/looks";
 import { cn } from "./ui";
 
 /** every page you can jump to from search: the menu, its tabs, and the pages that live outside it */
-const PAGES = [{ href: HOME.href, label: HOME.label, in: "Both" }, ...(["learn", "career"] as const).flatMap((pl) => SITE[pl].filter((p) => p !== HOME).flatMap((p) => [{ href: p.href, label: p.label, in: pl === "learn" ? "Learn" : "Career" }, ...(p.tabs ?? []).filter((t) => t.href !== p.href).map((t) => ({ href: t.href, label: t.label, in: p.label }))])), { href: "/interviews", label: "Design questions in course order", in: "Mock interviews" }, { href: "/notes", label: "Notes", in: "You" }, { href: "/welcome", label: "About Ascent", in: "The introduction" }, ...Object.values(SETTINGS).flatMap((g) => [{ href: g.href, label: g.label, in: "Settings" }, ...g.sections.map((x) => ({ href: `${g.href}#${x.id}`, label: x.label, in: g.label }))])];
+const PAGES = [{ href: HOME.href, label: HOME.label, in: "Learn and Career" }, ...(["learn", "career"] as const).flatMap((pl) => SITE[pl].flatMap((p) => [{ href: p.href, label: p.label, in: pl === "learn" ? "Learn" : "Career" }, ...(p.tabs ?? []).filter((t) => t.href !== p.href).map((t) => ({ href: t.href, label: t.label, in: p.label }))])), { href: "/interviews", label: "Design questions in course order", in: "Mock interviews" }, { href: "/notes", label: "Notes", in: "You" }, { href: "/welcome", label: "About Ascent", in: "The introduction" }, ...Object.values(SETTINGS).flatMap((g) => [{ href: g.href, label: g.label, in: "Settings" }, ...g.sections.map((x) => ({ href: `${g.href}#${x.id}`, label: x.label, in: g.label }))])];
 
 function Palette({ open, setOpen }: { open: boolean; setOpen: (b: boolean) => void }) {
   const items = useItems();
@@ -179,7 +179,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
       <div className="glass fixed inset-x-2.5 bottom-2.5 z-40 rounded-[26px] px-2.5 py-2 lg:hidden">
         <div className="flex items-center gap-2"><Link href={HOME.href} aria-label={HOME.label} aria-current={path === HOME.href ? "page" : undefined} className="grid h-[42px] w-[46px] flex-none place-items-center rounded-2xl text-mute aria-[current]:bg-text/10 aria-[current]:text-accent"><House size={20} /></Link><div className="min-w-0 flex-1"><PlaceSwitch place={place} path={path} /></div></div>
-        <nav aria-label="Pages" className="mt-1 flex">{SITE[place].filter((n) => n !== HOME).map((n) => <Link key={n.href} href={n.href} aria-current={navOf(path)?.page === n ? "page" : undefined} className={cn("flex-1 py-2 text-center text-[13.5px] font-medium tracking-[-.01em]", navOf(path)?.page === n ? "text-accent" : "text-mute")}>{n.label}</Link>)}</nav>
+        {path !== HOME.href && <nav aria-label="Pages" className="mt-1 flex">{SITE[place].map((n) => <Link key={n.href} href={n.href} aria-current={navOf(path)?.page === n ? "page" : undefined} className={cn("flex-auto py-2 text-center text-[clamp(11.5px,3.3vw,13.5px)] font-medium tracking-[-.01em]", navOf(path)?.page === n ? "text-accent" : "text-mute")}>{n.label}</Link>)}</nav>}
       </div>
 
       <Palette open={palette} setOpen={setPalette} />

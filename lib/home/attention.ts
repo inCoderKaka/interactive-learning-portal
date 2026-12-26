@@ -11,7 +11,7 @@ const s = (n: number) => (n === 1 ? "" : "s"), time = (m: number) => (m < 60 ? `
 export interface LearnState {
   hour: number; streak: { cur: number; doneToday: boolean };
   /** cards due, how many fit one session, and how long the oldest has waited */ due: number; session: number; waited: number;
-  retry: number; /** the plan's last day has passed with things still open */ planOver: boolean;
+  retry: number; /** the plan's last day has passed with things still open */ planOver: boolean; /** the plan had to change, and you haven't been told */ planNews: boolean;
   weak: { title: string; why: string; href: string } | null; mistake: { title: string; times: number; href: string } | null;
   roundDone: boolean; roundStreak: number; /** finished things that exist only in this browser */ unsaved: number;
 }
@@ -19,6 +19,7 @@ export function learnNeeds(o: LearnState): Need[] {
   const out: Need[] = [], n = Math.min(o.due, o.session);
   if (o.streak.cur >= 2 && !o.streak.doneToday && o.hour >= 17) out.push({ id: "streak", at: AT.streak, mark: "streak", title: `Keep your ${o.streak.cur}-day run going`, sub: "Ten minutes, or one finished stop, before midnight", href: "/play", go: "Play a round" });
   if (o.planOver) out.push({ id: "plan", at: AT.plan, mark: "plan", title: "Your plan has reached its last day", sub: "There is still material left. Give it more weeks, or start a new one", href: "/roadmap", go: "Change the plan" });
+  else if (o.planNews) out.push({ id: "news", at: AT.plan, mark: "plan", title: "Your plan has changed", sub: "Some things were left over, and it has made room for them", href: "/learn/today", go: "See how" });
   if (n) out.push({ id: "review", at: AT.review, mark: "review", title: `${n} card${s(n)} to review`, sub: `About ${time(n * 3)}${o.waited > 0 ? `. The oldest has waited ${o.waited} day${s(o.waited)}` : ""}`, href: "/review", go: "Review" });
   if (o.retry) out.push({ id: "retry", at: AT.retry, mark: "retry", title: `${o.retry} question${s(o.retry)} you missed, ready to try again`, sub: "Get one right twice and it’s gone", href: "/play", go: "Try again" });
   if (o.weak) out.push({ id: "weak", at: AT.weak, mark: "weak", title: `${o.weak.title} needs another look`, sub: o.weak.why, href: o.weak.href, go: "Open it" });

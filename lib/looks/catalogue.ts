@@ -12,7 +12,7 @@ export interface Choice { id: string; name: string; hint?: string; swatch?: stri
 
 export const CATALOGUE: Record<Kind, Choice[]> = {
   "home-page": [
-    { id: "pickup", name: "Pick up", hint: "Your next stop first, then your numbers, what needs you, and a way into every part of Ascent." },
+    { id: "pickup", name: "Pick up", hint: "How today stands in Learn and in Career first, then your numbers, what needs you, and a way into every part of Ascent." },
     { id: "climb", name: "Progress", hint: "How far you’ve come: your climb as a ridge, with the plan’s way ahead, a calendar of your days and what you’re close to." },
     { id: "places", name: "Launchpad", hint: "Every part of both mountains by name, with what is going on in each. Few numbers." },
     { id: "daily", name: "Something new", hint: "A question, a lesson, a company and a game you haven’t opened, different every day." },

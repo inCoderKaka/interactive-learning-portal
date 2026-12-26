@@ -1,14 +1,15 @@
 "use client";
-// The blocks the home pages are built from. Each answers one question; the versions put them in a different order.
+// The blocks Home and the two Today pages are built from. Each answers one question; the versions put them in a different order.
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
-import { BarChart3, Briefcase, CalendarClock, Check, Clock, CloudUpload, EyeOff, Flame, Gamepad2, Handshake, RefreshCw, Repeat, RotateCcw, Route, Target, type LucideIcon } from "lucide-react";
+import { ArrowRight, BarChart3, Briefcase, CalendarClock, Check, Clock, CloudUpload, EyeOff, Flame, Gamepad2, GraduationCap, Handshake, RefreshCw, Repeat, RotateCcw, Route, Target, type LucideIcon } from "lucide-react";
 import { AREAS, TOPICS, areaOf } from "@/content";
 import { XP } from "@/lib/gamify";
 import type { Mark, Need } from "@/lib/home/attention";
 import { CAREER, SIDES, type Side } from "@/lib/landscape/career";
 import { SIDE_NAME } from "@/lib/landscape/places";
 import { REVIEW_SESSION } from "@/lib/hooks";
+import { TODAY } from "@/lib/sitemap";
 import { useLandscape } from "@/lib/landscape/store";
 import { useStore } from "@/lib/store";
 import type { Quiz } from "@/lib/types";
@@ -24,15 +25,25 @@ export function Panel({ title, aside, children, className, id }: { title: ReactN
 
 const ICON: Record<Mark, LucideIcon> = { interview: CalendarClock, offer: Handshake, step: Clock, pace: Target, report: BarChart3, lead: Briefcase, streak: Flame, review: RefreshCw, retry: RotateCcw, plan: Route, weak: EyeOff, mistake: Repeat, round: Gamepad2, account: CloudUpload };
 const Row = ({ n }: { n: Need }) => { const I = ICON[n.mark]; return <li><Link href={n.href} className={cn("hm-row", n.hard && "is-hard")}><I size={20} strokeWidth={1.9} /><span className="t"><b>{n.title}</b><small>{n.sub}</small></span><span className="go">{n.go}</span></Link></li>; };
-/** everything that is waiting, from both mountains, most pressing first */
-export function NeedsYou({ h, show = 5 }: { h: HomeData; show?: number }) {
-  const [all, setAll] = useState(false), l = all ? h.needs : h.needs.slice(0, show), more = h.needs.length - show;
+/** what is waiting, most pressing first: from both places on Home, from its own on a Today page */
+export function NeedsYou({ needs, show = 5 }: { needs: Need[]; show?: number }) {
+  const [all, setAll] = useState(false), l = all ? needs : needs.slice(0, show), more = needs.length - show;
   return (
-    <Panel id="needs" title="Needs you" aside={h.needs.length > 0 && <span>{h.needs.length} thing{s(h.needs.length)}</span>}>
+    <Panel id="needs" title="Needs you" aside={needs.length > 0 && <span>{needs.length} thing{s(needs.length)}</span>}>
       {l.length ? <ul>{l.map((n) => <Row key={n.id} n={n} />)}</ul> : <p className="border-t border-line px-6 py-6 text-[15.5px] text-mute">Nothing is waiting on you.</p>}
       {more > 0 && <button onClick={() => setAll(!all)} aria-expanded={all} className="hm-row w-full text-[14.5px] font-medium text-accent">{all ? "Show fewer" : `Show ${more} more`}</button>}
     </Panel>
   );
+}
+
+/** the two places side by side, each with how its day stands: the way in to its Today page */
+export function Doors({ h }: { h: HomeData }) {
+  const reached = useLandscape((x) => x.reached), { stops, next, finishedToday: n, career: c, hunt } = h, todo = SIDES.map((x) => ({ x, i: reached?.[x].indexOf(false) ?? -1 })).find((y) => y.i >= 0);
+  const doors = [
+    { id: "learn", I: GraduationCap, name: "Learn", href: TODAY.learn, say: !stops.length ? (h.day?.rest ? "A rest day" : "Nothing planned today") : next ? `${stops.length - n} stop${s(stops.length - n)} to go today` : "Today’s trail is done", sub: next ? `Next: ${next.title}, ${fmtMin(next.item.est)}` : h.learn[0]?.title ?? "Anything from here is extra" },
+    { id: "career", I: Briefcase, name: "Career", href: TODAY.career, say: !h.huntReady ? " " : c.length ? `${c.length} thing${s(c.length)} need${c.length === 1 ? "s" : ""} you` : hunt.sent || hunt.saved ? "Nothing needs you today" : "Not started yet", sub: !h.huntReady ? " " : c[0]?.title ?? (hunt.waiting ? `${hunt.waiting} application${s(hunt.waiting)} waiting to hear` : todo ? `Next: ${CAREER[todo.x].camps[todo.i].todo.replace(/^./, (y) => y.toLowerCase())}` : "Every step is done") },
+  ];
+  return <nav aria-label="Today in each place" className="hm-two is-even">{doors.map((d) => <Link key={d.id} href={d.href} className="card hm-door"><span className="n"><d.I size={18} strokeWidth={1.9} />{d.name}<span className="go">Open today<ArrowRight size={16} /></span></span><b>{d.say}</b><small>{d.sub}</small></Link>)}</nav>;
 }
 
 /** today's stops, in order */
@@ -46,10 +57,10 @@ export function Trail({ h }: { h: HomeData }) {
   );
 }
 
-const Num = ({ name, value, pic, children }: { name: string; value: ReactNode; pic?: ReactNode; children: ReactNode }) => <div className="hm-num"><dt>{name}</dt><dd className="v">{value}</dd><dd className="pic">{pic}</dd><dd className="s">{children}</dd></div>;
-const Share = ({ of }: { of: number }) => <div className="hm-bar mb-3"><i style={{ width: `${Math.max(of > 0 ? 2 : 0, Math.min(1, of) * 100)}%` }} /></div>;
+export const Num = ({ name, value, pic, children }: { name: string; value: ReactNode; pic?: ReactNode; children: ReactNode }) => <div className="hm-num"><dt>{name}</dt><dd className="v">{value}</dd><dd className="pic">{pic}</dd><dd className="s">{children}</dd></div>;
+export const Share = ({ of }: { of: number }) => <div className="hm-bar mb-3"><i style={{ width: `${Math.max(of > 0 ? 2 : 0, Math.min(1, of) * 100)}%` }} /></div>;
 /** how it is going, in numbers that each say what they are measured against */
-export function Numbers({ h }: { h: HomeData }) {
+export function Numbers({ h, only }: { h: HomeData; /** leaves the job hunt out */ only?: "learn" }) {
   const { week: w, streak: r, core: c, fresh: f, hunt } = h, more = w.min - w.before.min, top = Math.max(h.target, ...w.days.map((d) => d.min)), date = (iso: string) => dayName(iso, { day: "numeric", month: "long", ...(iso.slice(0, 4) !== h.today.slice(0, 4) ? { year: "numeric" } : {}) });
   return (
     <section className="card overflow-hidden" aria-label="How it is going">
@@ -58,7 +69,7 @@ export function Numbers({ h }: { h: HomeData }) {
         <Num name="Days in a row" value={r.cur} pic={<Share of={r.best ? r.cur / r.best : 0} />}>{!r.cur ? (r.best ? `Your longest was ${r.best}. Ten minutes starts a new one` : "Ten minutes, or one finished stop, counts as a day") : r.cur === r.best ? "Your longest run yet" : `Your longest was ${r.best}`}{r.cur > 0 && !r.doneToday && ". Today isn’t in it yet"}</Num>
         <Num name="Must-know covered" value={`${Math.round(c.share * 100)}%`} pic={<Share of={c.share} />}>{c.by ? `${c.done} of ${c.total} items. At this pace, all of it by ${date(c.by)}` : `${c.done} of ${c.total} items`}</Num>
         {f.total > 0 && <Num name="Still fresh in your memory" value={`${Math.round((f.fresh / f.total) * 100)}%`} pic={<Share of={f.fresh / f.total} />}>{f.total === f.fresh ? "Nothing you’ve finished is due for review" : `${f.total - f.fresh} of ${f.total} finished things are due for review`}</Num>}
-        {hunt.sent > 0 && <Num name="Applications sent" value={hunt.sent} pic={hunt.target > 0 && <Share of={hunt.week / hunt.target} />}>{[hunt.target > 0 && `${hunt.week} of ${hunt.target} this week`, hunt.live > 0 && `${hunt.live} in interviews`, hunt.waiting > 0 && `${hunt.waiting} waiting to hear`].filter(Boolean).join(", ")}</Num>}
+        {!only && hunt.sent > 0 && <Num name="Applications sent" value={hunt.sent} pic={hunt.target > 0 && <Share of={hunt.week / hunt.target} />}>{[hunt.target > 0 && `${hunt.week} of ${hunt.target} this week`, hunt.live > 0 && `${hunt.live} in interviews`, hunt.waiting > 0 && `${hunt.waiting} waiting to hear`].filter(Boolean).join(", ")}</Num>}
       </dl>
     </section>
   );

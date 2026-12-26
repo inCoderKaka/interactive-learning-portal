@@ -1,5 +1,5 @@
 "use client";
-// How a home page opens: hello, one sentence, the next thing to do, and the choice of home page itself.
+// How Home and Learn's Today page open: a title, one sentence, the next thing to do and, on Home, the choice of home page.
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, LayoutTemplate } from "lucide-react";
@@ -54,10 +54,16 @@ export function nextLine(h: HomeData): ReactNode {
   if (!next) return "That’s today’s trail done. Anything from here is extra.";
   return <>{away >= 3 ? `It’s been ${away} days, and the plan has moved everything along for you. Next: ` : finishedToday || h.log.min ? "Next up: " : "First today: "}<b className="font-semibold">{next.title}</b>, {next.item.est < 60 ? `${next.item.est} minutes` : fmtMin(next.item.est)}.</>;
 }
-export function Head({ h, title, sub, tall }: { h: HomeData; title: ReactNode; sub?: ReactNode; tall: number }) {
+/** how the day stands in both places, in a sentence */
+export function dayLine(h: HomeData): string {
+  const { stops, day, finishedToday, career: c, hunt } = h, n = stops.length - finishedToday, learn = !stops.length ? (day?.rest ? "It’s a rest day from learning" : "Nothing to learn is planned today") : n ? `${n} stop${n === 1 ? "" : "s"} to learn today` : "Today’s learning is done", things = `${c.length} thing${c.length === 1 ? "" : "s"}`;
+  return `${learn}${c.length ? `, and ${things} waiting in your job hunt` : hunt.sent || hunt.saved ? ", and nothing is waiting in your job hunt" : ""}.`;
+}
+/** today: Learn's own page, with the reviews beside the next stop and no choice of page */
+export function Head({ h, title, sub, tall, today }: { h: HomeData; title: ReactNode; sub?: ReactNode; tall: number; today?: boolean }) {
   const { next, due } = h, n = Math.min(REVIEW_SESSION, due);
   return (
-    <PageHead tall={tall} title={title} sub={sub ?? nextLine(h)} right={<>{next && <Link href={next.href} className={btnClass("primary")}>{h.finishedToday || h.log.min ? "Carry on" : "Start"}<ArrowRight size={16} /></Link>}{n > 0 && <Link href="/review" className={btnClass()}>Review {n} card{n === 1 ? "" : "s"}</Link>}<Change /></>}>
+    <PageHead tall={tall} title={title} sub={sub ?? (today ? nextLine(h) : dayLine(h))} right={<>{next && <Link href={next.href} className={btnClass("primary")}>{h.finishedToday || h.log.min ? "Carry on" : "Start"}{!today && " learning"}<ArrowRight size={16} /></Link>}{today && n > 0 && <Link href="/review" className={btnClass()}>Review {n} card{n === 1 ? "" : "s"}</Link>}{!today && <Change />}</>}>
       <TearOff />
     </PageHead>
   );

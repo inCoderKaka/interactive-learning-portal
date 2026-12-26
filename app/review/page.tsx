@@ -122,7 +122,7 @@ export default function Review() {
                 <p className="mt-3 max-w-md text-[14px] leading-relaxed text-mute">Memory is fresh. Complete lessons and problems and they will queue up here on their own schedule.</p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Button onClick={() => start(true)} disabled={!items.some((it) => progress[it.id]?.status === "done")}><Shuffle size={15} />Drill my 10 weakest anyway</Button>
-                  <Link href="/"><Button variant="ghost">Back to today</Button></Link>
+                  <Link href="/learn/today"><Button variant="ghost">Back to today</Button></Link>
                 </div>
               </>
             )}
@@ -150,7 +150,7 @@ export default function Review() {
     return (
       <Empty title={tally.length ? "Session complete" : "Nothing to review"}>
         {tally.length > 0 && <p>{good} of {tally.length} recalled solidly. {tally.length - good > 0 ? `${tally.length - good} will return within a day or two.` : "Clean session."}</p>}
-        <div className="mt-5 flex justify-center gap-2"><Button onClick={() => setQueue(null)}>Done</Button><Link href="/"><Button variant="primary">Back to today</Button></Link></div>
+        <div className="mt-5 flex justify-center gap-2"><Button onClick={() => setQueue(null)}>Done</Button><Link href="/learn/today"><Button variant="primary">Back to today</Button></Link></div>
       </Empty>
     );
   }

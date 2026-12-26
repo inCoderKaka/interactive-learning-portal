@@ -1,16 +1,16 @@
 "use client";
-// Draws nothing. Reads the job hunt and tells the home page (lib/home/hunt.ts) what is waiting there and how it is going.
+// Draws nothing. Reads the job hunt and tells Home and Career's Today page (lib/home/hunt.ts) what is waiting there and how it is going.
 import { useEffect, useMemo } from "react";
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { useApplications } from "@/lib/career/apply/store";
 import { useLeads } from "@/lib/career/find/leads";
-import { dueSteps } from "@/lib/career/apply/next";
+import { dueSteps, nextStep } from "@/lib/career/apply/next";
 import { inLoops, paceStatus } from "@/lib/career/apply/pace";
 import { currentState, groupOf } from "@/lib/career/apply/states";
 import { reviewNudgeDay, reviewWeekFor } from "@/lib/career/apply/insights";
 import { COMPANY_LIST } from "@/content/companies/registry";
 import { AT, type Need } from "@/lib/home/attention";
-import { useHunt } from "@/lib/home/hunt";
+import { useHunt, type Coming } from "@/lib/home/hunt";
 import { daysBetween, todayISO } from "@/lib/srs";
 import CareerMarks from "@/components/landscape/CareerMarks";
 
@@ -30,6 +30,14 @@ export default function HuntFeed() {
       const late = daysBetween(step.due, today); if (step.kind === "prep" && needs.some((n) => n.id === `interview-${job.id}`)) continue; // the interview's own row says it already
       needs.push({ id: `step-${job.id}`, at: late > 0 ? AT.late : AT.due, mark: "step", title: `${step.label}: ${job.company || job.role}`, sub: `${job.company ? job.role : ""}${job.company && job.role ? ", " : ""}${late > 0 ? `${late === 1 ? "a day" : `${late} days`} late` : "due today"}`, href: `/career/applications?job=${job.id}`, go: "Open" });
     }
+    // the next week, once today's are dealt with: interviews too far off to be pressing yet, and steps with a later date
+    const coming: Coming[] = [], soon = (d: string) => { const n = daysBetween(today, d); return n > 0 && n <= 7; };
+    for (const a of live) {
+      const href = `/career/applications?job=${a.id}`, d = a.interviewAt ? daysBetween(today, a.interviewAt) : -1, st = nextStep(a, cfg.states, cfg.rules, Date.now());
+      if (d > cfg.countdownDays && d <= 21) coming.push({ id: `i-${a.id}`, on: a.interviewAt!, title: `Interview at ${a.company || a.role}`, sub: a.company ? a.role : "", href });
+      if (st && soon(st.due) && !(st.kind === "prep" && d >= 0)) coming.push({ id: `s-${a.id}`, on: st.due, title: `${st.label}: ${a.company || a.role}`, sub: a.company ? a.role : "", href });
+    }
+    coming.sort((a, b) => a.on.localeCompare(b.on));
     // the pace and the review only speak up once you've started applying
     const sent = live.filter((a) => a.appliedOn), p = paceStatus(live, cfg.weeklyTarget, today, cfg.weekStart);
     if (sent.length) {
@@ -39,7 +47,8 @@ export default function HuntFeed() {
     const leads = Object.values(found).filter((l) => !l.deleted && l.status === "new").sort((a, b) => (b.postedAt ?? "").localeCompare(a.postedAt ?? ""));
     if (leads.length) needs.push({ id: "leads", at: AT.lead, mark: "lead", title: `${leads.length} new job${leads.length === 1 ? "" : "s"} to look at`, sub: leads.slice(0, 2).map(where).join("; "), href: "/career/find", go: "Look" });
     const open = (a: (typeof live)[number]) => groupOf(currentState(a, cfg.states), cfg.states);
-    return { needs, lead: leads[0] ? { title: leads[0].role, sub: [leads[0].company, leads[0].location].filter(Boolean).join(", ") } : null, numbers: { sent: sent.length, week: p.done, target: cfg.weeklyTarget, live: inLoops(live, cfg.states), waiting: sent.filter((a) => open(a) === "open").length, saved: live.filter((a) => !a.appliedOn && open(a) === "saved").length } };
+    const posts = leads.map((l) => ({ id: l.id, title: l.role, sub: [l.company, l.location].filter(Boolean).join(", ") }));
+    return { needs, coming, leads: posts.slice(0, 4), lead: posts[0] ?? null, numbers: { sent: sent.length, week: p.done, target: cfg.weeklyTarget, live: inLoops(live, cfg.states), waiting: sent.filter((a) => open(a) === "open").length, saved: live.filter((a) => !a.appliedOn && open(a) === "saved").length } };
   }, [apps, found, cfg]);
   useEffect(() => { if (ready) useHunt.setState({ ready, ...hunt }); }, [ready, hunt]);
   return <CareerMarks />;
