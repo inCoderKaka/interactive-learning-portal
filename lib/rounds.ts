@@ -6,6 +6,7 @@ import { subsOf, topicById } from "@/content";
 import { autoGraded, chapterOf, type Q } from "./bank";
 import { hash, rng, shuffle } from "./drills";
 import { addDays, todayISO } from "./srs";
+import { revisedOn } from "./stage";
 import type { PlayState } from "./play";
 import type { Progress } from "./types";
 
@@ -67,7 +68,8 @@ export function bossRound(qs: Q[], seen: Seen, ch: string, today = todayISO()): 
 export function recentPages(progress: Record<string, Progress>, days = 3, today = todayISO()): string[] {
   const from = Date.parse(addDays(today, -days) + "T00:00:00");
   return Object.entries(progress)
-    .filter(([k, v]) => k.startsWith("t-") && v.status === "done" && v.updated >= from && topicById.has(k.slice(2)))
+    .filter(([k, v]) => k.startsWith("t-") && v.status === "done" && v.updated >= from && !!revisedOn(v) && // what came in with your notes wasn't just finished
+      topicById.has(k.slice(2)))
     .sort((a, b) => b[1].updated - a[1].updated).map(([k]) => k.slice(2));
 }
 /** The chapters to load for a warm-up over these pages. */

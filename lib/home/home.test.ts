@@ -24,6 +24,7 @@ test("the core's finish date follows the pace of the last weeks, and is left out
 });
 test("work done long ago doesn't count as today's pace", () => { const items = Array.from({ length: 30 }, (_, i) => item(`i${i}`)); assert.equal(coreOf(items, Object.fromEntries(items.slice(0, 20).map((i) => [i.id, done("2026-08-01")])), T, "2027-01-01").by, null); });
 test("fresh: due today is no longer fresh, and unfinished or never-reviewed things don't count", () => assert.deepEqual(freshOf([item("a"), item("b"), item("c"), item("d")], { a: done(T, { due: T }), b: done(T, { due: addDays(T, 1) }), c: done(T), d: { status: "doing", due: addDays(T, 3), updated: 0 } }, T), { total: 2, fresh: 1 }));
+test("fresh: what came in with your notes and was never gone over here is not counted", () => assert.deepEqual(freshOf([item("a"), item("b")], { a: done(T, { from: "notes", revisedOn: null, due: addDays(T, 9), ivl: 1 }), b: done(T, { from: "notes", revisedOn: T, due: addDays(T, 9), ivl: 9 }) }, T), { total: 1, fresh: 1 }));
 test("the climb: what is completed and revised, what is only completed, and the plan carrying both to the top", () => {
   const items = [item("a"), item("b"), item("c"), item("d")], note = { status: "done", from: "notes", revisedOn: null, due: addDays(T, 1), ivl: 1, updated: 0, doneOn: addDays(T, -2) } as Progress;
   const plan = { days: [{ date: T, items: [items[2]] }, { date: addDays(T, 1), items: [items[3]] }] } as unknown as Plan, c = climbOf(items, { a: note, b: done(T, { revisedOn: T, due: addDays(T, 1), ivl: 1 }) }, plan, T);

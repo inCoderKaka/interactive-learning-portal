@@ -29,7 +29,8 @@ export function coreOf(items: Item[], progress: P, today: string, planEnd: strin
 }
 
 /** of what you finished and will be asked again, how much isn't due yet */
-export function freshOf(items: Item[], progress: P, today: string) { const l = items.filter((i) => !i.overview && isDone(progress, i) && progress[i.id].due); return { total: l.length, fresh: l.filter((i) => progress[i.id].due! > today).length }; }
+/** only what was gone over here can be fresh: what came in with your notes hasn't been checked yet */
+export function freshOf(items: Item[], progress: P, today: string) { const l = items.filter((i) => !i.overview && isDone(progress, i) && progress[i.id].due && revisedOn(progress[i.id])); return { total: l.length, fresh: l.filter((i) => progress[i.id].due! > today).length }; }
 
 /** `rev`: completed and revised, `done`: completed, revised or not. Both are shares (0–1) of everything the plan leads to */
 export interface Point { date: string; rev: number; done: number }
