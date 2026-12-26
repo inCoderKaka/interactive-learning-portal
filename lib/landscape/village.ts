@@ -86,7 +86,7 @@ in vec2 q; in float a; in float far; uniform float Puff; out vec4 o; void main()
 /** the lane: pale and dotted where you haven't been, warm where you have */
 export const LANE_F = (head: string) => head + `
 in vec2 t; in float far, hw; out vec4 o; uniform sampler2D Lit; uniform float Row, Steps, Show, Ghost, Len, Dim, Dot, Veil;
-void main(){ if(t.x>Show) discard; float px=1.3/max(hw,1.), e=abs(t.y), w=step(.15,texture(Lit,vec2(t.x,Row)).r), near=smoothstep(4.,9.,hw), wide=mix(.24,.36,w), lane=1.-smoothstep(wide,wide+px,e), rim=1.-smoothstep(wide+.13,wide+.13+px,e), dash=mix(smoothstep(.38,.30,abs(fract(t.x*Len*1.2)-.5)),1.,w);
+void main(){ if(t.x>Show) discard; float px=1.3/max(hw,1.), e=abs(t.y), k=texture(Lit,vec2(t.x,Row)).r, w=step(.15,k)*mix(.3,1.,k), near=smoothstep(4.,9.,hw), wide=mix(.24,.36,w), lane=1.-smoothstep(wide,wide+px,e), rim=1.-smoothstep(wide+.13,wide+.13+px,e), dash=mix(smoothstep(.38,.30,abs(fract(t.x*Len*1.2)-.5)),1.,w);
   vec3 plain=mix(${C("#8fb0ad")},${C("#fff4d8")},Day), warm=mix(mix(Acc,${C("#ffd894")},.35),mix(Acc,${C("#ffd894")},.12),Day), edge=mix(${C("#12303a")},mix(${C("#5d8a66")},vec3(1.),w*.85),Day), c=mix(edge,mix(plain,warm,w),lane); float a=max(lane,rim*mix(.55,.85,w))*dash;
   float glow=pow(1.-clamp(e,0.,1.),2.)*w*(1.-Day)*.30; c=mix(c,Acc,glow*(1.-rim)); a=max(a,glow); a*=mix(.42,1.,Dim)*mix(1.,.20,step(Ghost,.9))*(1.-Cloud)*(1.-Veil*.85); o=vec4(flatc(c)*a,a); }`;
 

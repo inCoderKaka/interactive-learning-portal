@@ -124,6 +124,7 @@ function subOf(p: Problem): string | undefined {
 }
 
 export const PROBLEMS: Problem[] = RAW_PROBLEMS.map(withLinks).map((p) => ({ ...p, sub: subOf(p) }));
+const CORE_IDS = new Set(PROBLEMS.map((p) => p.id));
 
 /**
  * Video-backed LeetCode pages for every problem a tracked channel has solved that the curated set lacks.
@@ -153,7 +154,7 @@ export const designById = new Map(DESIGNS.map((d) => [d.id, d]));
 const DIFF_MIN = { E: 20, M: 35, H: 50 } as const;
 
 export function problemItem(p: Problem): Item {
-  return { id: p.id, kind: "problem", area: "dsa", topic: p.topic, title: p.title, tier: p.tier, est: DIFF_MIN[p.diff], href: `/problem/${p.id}` };
+  return { id: p.id, kind: "problem", area: "dsa", topic: p.topic, title: p.title, tier: p.tier, est: DIFF_MIN[p.diff], href: `/problem/${p.id}`, page: p.sub ?? p.topic };
 }
 
 /** Curriculum order: each chapter, its subtopic pages, then its problems / designs. Extra problems join once started. */
@@ -183,8 +184,10 @@ export const CHECKPOINT_GROUPS: CheckpointGroup[] = (() => {
 })();
 const CK_AT = new Map(CHECKPOINT_GROUPS.map((g) => [g.page, g]));
 
+/** `custom` problems may also have a page here (imported before the page existed): the page wins, so nothing is counted twice. */
 export function buildItems(custom: Problem[] = [], started: Problem[] = []): Item[] {
-  const out: Item[] = [];
+  const out: Item[] = [], have = new Set([...PROBLEMS, ...started].map((p) => p.id));
+  started = started.filter((p) => !CORE_IDS.has(p.id)); custom = custom.filter((p) => !have.has(p.id));
   const afterPage = (page: string, chapter: string, area: Area) => {
     const g = CK_AT.get(page);
     if (!g) return;

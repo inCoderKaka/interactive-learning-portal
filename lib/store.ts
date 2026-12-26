@@ -2,6 +2,7 @@
 import { create } from "zustand";
 import type { Attempt, DayLog, Feedback, Item, Note, Problem, Progress, Rating, Settings } from "./types";
 import { nextReview, todayISO } from "./srs";
+import { fromNotes } from "./stage";
 import { supabase } from "./supabase";
 import { xpFor, XP } from "./gamify";
 import { GEMINI_DEFAULT, upgradeGeminiModel } from "./models";
@@ -287,8 +288,9 @@ export const useStore = create<State>()((set, get) => ({
   complete(item, rating, extra) {
     const cur = get().progress[item.id];
     const first = cur?.status !== "done";
-    get().patch(item.id, { ...extra, status: "done", ...nextReview(cur, rating) });
-    const day = todayISO();
+    const day = todayISO(), notes = fromNotes(cur);
+    // blanking on something you had finished means it needs another go; anything else counts as gone over today
+    get().patch(item.id, { ...extra, status: "done", ...nextReview(cur, rating), revisedOn: rating === 0 && !first ? null : day, ...(notes && { from: "notes" as const, ...(!cur?.revisedOn && { refreshed: day }) }) });
     const log = get().activity[day] ?? { min: 0, xp: 0, done: 0 };
     const gained = first ? xpFor(item) + rating * 5 : XP.review;
     const nl = { ...log, xp: log.xp + gained, done: log.done + 1 };

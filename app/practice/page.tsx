@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { ArrowRight, Building2, Code2, Gamepad2, Layers, Mic, Workflow } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { pct } from "@/lib/stage";
 import { REVIEW_SESSION, useDue, useItems, useMockLabels } from "@/lib/hooks";
 import { counts, topicById } from "@/content";
 import { CHECKPOINTS } from "@/lib/interviews";
@@ -25,7 +26,7 @@ export default function PracticePage() {
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <section className="card px-6 py-3 sm:px-7">
           <Way href="/review" icon={Layers} title="Review cards" text="Pages and problems come back just before you'd forget them" note={n ? `${n} today` : "None today"} />
-          <Way href="/practice/questions" icon={Code2} title="Questions" text="Every coding problem and design exercise, by topic, difficulty or company" note={`${solved} of ${problems} solved`} />
+          <Way href="/practice/questions" icon={Code2} title="Questions" text="Every coding problem and design exercise, by topic, difficulty or company" note={solved ? `${pct(solved / problems)} solved` : undefined} />
           <Way href="/practice/companies" icon={Building2} title="By company" text="What each company asks, recent experiences, and a mock in its style" note={`${cos.length} companies`} />
           <Way href="/mock" icon={Mic} title="Mock interviews" text="By voice or text: one round, a full loop, a friend, or swap seats" />
           <Way href="/interviews" icon={Workflow} title="Design questions in course order" text="Each one opens when you've read the pages it needs" note={`${CHECKPOINTS.length} checkpoints`} />

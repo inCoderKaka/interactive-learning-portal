@@ -11,6 +11,7 @@ import { useHidden } from "@/lib/focus";
 import { PAGE_COUNT, SIDE_NAME, STEPS, spotOf, type Step } from "@/lib/landscape/places";
 import { lastHere } from "@/lib/landscape/here";
 import { useLandscape, useStage, type Flag, type Scene } from "@/lib/landscape/store";
+import { pct, stageOf } from "@/lib/stage";
 import type { Area } from "@/lib/types";
 
 const isArea = (id: string): id is Area => id in SIDE_NAME;
@@ -31,7 +32,7 @@ export default function JourneyPage() {
 
   const flags = useMemo<Flag[]>(() => {
     const steps = (id: string) => { const s = spotOf(id)!; return STEPS[s.area].slice(s.step - 1, s.step - 1 + Math.round((s.to - s.from) * s.of)); };
-    const side = (a: Area, o: Partial<Flag> = {}): Flag => { const l = STEPS[a], d = l.filter((s) => done(s.id)).length; return { key: a, trail: a, t: 0.42, label: SIDE_NAME[a], sub: `${d} of ${l.length} pages`, state: d === l.length ? "done" : d ? "now" : "todo", pri: l.length, onClick: () => pick(a), ...o }; };
+    const side = (a: Area, o: Partial<Flag> = {}): Flag => { const l = STEPS[a], d = l.filter((s) => done(s.id)).length; return { key: a, trail: a, t: 0.42, label: SIDE_NAME[a], sub: d ? `${pct(d / l.length)} completed` : "Not started", state: d === l.length ? "done" : d ? "now" : "todo", pri: l.length, onClick: () => pick(a), ...o }; };
     const chapter = (id: string, o: Partial<Flag> = {}): Flag => { const s = spotOf(id)!, l = steps(id), d = l.filter((x) => done(x.id)).length, next = l.some((x) => x.id === STEPS[s.area].find((y) => !done(y.id))?.id); return { key: id, trail: s.trail, t: (s.from + s.to) / 2, label: topicById.get(id)!.title.split(/[:(]/)[0].trim(), sub: d === l.length ? undefined : d ? `${d} of ${l.length} read` : next ? "Next" : undefined, state: d === l.length ? "done" : next ? "now" : "todo", pri: next ? 50 : d && d < l.length ? 30 : 10, onClick: () => pick(id), ...o }; };
     const page = (s: Step, o: Partial<Flag> = {}): Flag => { const p = spotOf(s.id)!, next = STEPS[p.area].find((y) => !done(y.id))?.id === s.id; return { key: s.id, trail: p.trail, t: p.t, label: short(s.title), sub: next ? "Next" : undefined, state: done(s.id) ? "done" : next ? "next" : "todo", href: `/learn/${s.id}`, pri: next ? 50 : 10, ...o }; };
     let out: Flag[];
@@ -44,13 +45,13 @@ export default function JourneyPage() {
   }, [look, hidden, done, pick, hot, sight]);
   useStage(flags, scene);
 
-  const read = AREAS.reduce((k, a) => k + STEPS[a.id].filter((s) => done(s.id)).length, 0), at = look.area ?? was ?? "dsa", next = STEPS[at].find((s) => !done(s.id)) ?? AREAS.flatMap((a) => STEPS[a.id]).find((s) => !done(s.id));
+  const revised = AREAS.reduce((k, a) => k + STEPS[a.id].filter((s) => stageOf(progress[`t-${s.id}`]) === "revised").length, 0), read = AREAS.reduce((k, a) => k + STEPS[a.id].filter((s) => done(s.id)).length, 0), at = look.area ?? was ?? "dsa", next = STEPS[at].find((s) => !done(s.id)) ?? AREAS.flatMap((a) => STEPS[a.id]).find((s) => !done(s.id));
   const crumbs = [{ label: "Journey", go: () => pick(null) }, ...(look.area ? [{ label: SIDE_NAME[look.area], go: () => pick(look.area) }] : []), ...(look.chapter ? [{ label: short(topicById.get(look.chapter)!.title.split(/[:(]/)[0].trim()), go: () => pick(look.chapter) }] : [])];
   return (
     <>
       <MountainMap label="The Learn mountain" crumbs={crumbs} onHome={() => pick(null)} away={!!picked || !!sight} />
       <Beside>
-        <TopicTree picked={picked ?? undefined} lit={look.chapter ?? look.area ?? undefined} start={was ?? undefined} onPick={pick} heading={<JourneyTop done={read} of={PAGE_COUNT} what="pages" next={next && { href: `/learn/${next.id}`, label: next.title, sub: `Next in ${SIDE_NAME[spotOf(next.id)!.area].replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}` }} />} />
+        <TopicTree picked={picked ?? undefined} lit={look.chapter ?? look.area ?? undefined} start={was ?? undefined} onPick={pick} heading={<JourneyTop done={revised} known={read} of={PAGE_COUNT} what="pages" next={next && { href: `/learn/${next.id}`, label: next.title, sub: `Next in ${SIDE_NAME[spotOf(next.id)!.area].replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}` }} />} />
       </Beside>
     </>
   );

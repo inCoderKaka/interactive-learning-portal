@@ -45,7 +45,7 @@ void main(){
 export const TRAIN_ROAD_F = (head: string) => head + `
 in vec2 t; in float far, hw; out vec4 o; uniform sampler2D Lit; uniform float Row, Steps, Show, Ghost, Len, Dim, Dot, Veil; uniform vec4 Train; const float CAR=.150, CARS=5.;
 float bar(float x, float at, float wide, float px){ return 1.-smoothstep(wide,wide+px,abs(x-at)); }
-void main(){ if(t.x>Show) discard; float px=1.3/max(hw,1.), e=abs(t.y), run=t.x*Train.w, w=step(.15,texture(Lit,vec2(t.x,Row)).r), fine=fwidth(run)*1.2;
+void main(){ if(t.x>Show) discard; float px=1.3/max(hw,1.), e=abs(t.y), run=t.x*Train.w, k=texture(Lit,vec2(t.x,Row)).r, w=step(.15,k)*mix(.3,1.,k), fine=fwidth(run)*1.2;
   // two rails and their sleepers close by, one line from far away
   float near=smoothstep(9.,15.,hw), rails=mix(bar(e,0.,mix(.13,.22,w),px),bar(e,.26,.045,px),near), tie=near*(1.-smoothstep(.42,.42+px,e))*bar(fract(run*22.),.5,.10,fine*22.)*.45, dash=mix(mix(smoothstep(.36,.30,abs(fract(t.x*Len)-.5)),1.,near),1.,w);
   float line=max(rails,tie)*dash, under=1.-smoothstep(.36,.62,e); vec3 K=mix(Gnd*.3,Ink*.5,Day), off=mix(mix(Gnd,Ink,.62),mix(Ink,Gnd,.78),Day), c=mix(off,mix(Acc,vec3(1.),.10*(1.-Day)),w); float a=max(line*mix(.85,1.,w),under*.62); c=mix(K,c,line/max(a,1e-4));

@@ -15,6 +15,7 @@ import { useItems, useProblem, useStopwatch, useTrackTime } from "@/lib/hooks";
 import { aiReady, generateTwists, hint as aiHint, reviewCode } from "@/lib/ai";
 import { areaOf, lcLink, problemItem, topicById } from "@/content";
 import { CodeEditor, ConfidencePick, FeedbackView, LANGS, NeedAI, RatingBar, Spinner } from "@/components/Work";
+import { StagePill } from "@/components/StagePill";
 import { Button, DIFF, Empty, Pill, Tabs, cn, fmtClock, btnClass } from "@/components/ui";
 import { Opening } from "@/components/landscape/Opening";
 import { NextInChapter, PastSolutions } from "@/components/practice";
@@ -141,7 +142,7 @@ export default function ProblemPage() {
   return (
     <TreeLayout current={pageOfProblem(p.id) ?? p.topic} wide opening={
       <Opening tall={56} title={p.title} trail={blind ? [{ href: "/practice", label: "Practice" }, { href: "/practice/questions", label: "Questions" }] : [{ href: "/learn", label: "Journey" }, { href: `/learn/${p.topic}`, label: topic?.title ?? "Chapter" }, ...(sub ? [{ href: `/learn/${sub.id}`, label: sub.title }] : [])]}
-        meta={<><Pill color={DIFF[p.diff].color}>{DIFF[p.diff].label}</Pill>{p.tier === 1 && <Pill className="border-line text-mute">Core</Pill>}{prog?.status === "done" && <Pill color="var(--color-ok)"><Check size={13} />Done</Pill>}</>}
+        meta={<><Pill color={DIFF[p.diff].color}>{DIFF[p.diff].label}</Pill>{p.tier === 1 && <Pill className="border-line text-mute">Core</Pill>}<StagePill id={id} /></>}
         actions={<>{!p.custom && <Link href={`/mock?kind=coding&q=${p.id}&from=/problem/${p.id}`} className={btnClass("primary")}><Mic size={16} />Mock interview on this</Link>}{!blind && <Link href={`/learn/${sub?.id ?? p.topic}`} className={btnClass()}><BookOpen size={16} />Read the lesson</Link>}<Link href="/practice/questions" className={btnClass()}>All questions</Link></>} />}>
     <div className="space-y-5">
       <TrailBar current={item.id} />
@@ -166,7 +167,7 @@ export default function ProblemPage() {
               {p.custom && <Pill className="border-line text-mute">From your notes</Pill>}
               {p.extra && <Pill className="border-line text-mute">Extra practice</Pill>}
               {p.company && <Pill className="border-line text-mute">Company question</Pill>}
-              {prog?.status === "done" && <Pill color="var(--color-ok)"><Check size={12} />Done</Pill>}
+              
               {p.lc && <LcLink lc={p.lc} href={p.extra || p.company ? p.url : undefined} prem={p.extra || p.company ? p.premium : undefined} />}
             </div>
             {!blind && <AskedAt refId={p.company && !p.lc ? p.id : p.lc ? `lc${p.lc}` : p.id} lc={p.lc} className="mt-2" />}
@@ -265,7 +266,7 @@ export default function ProblemPage() {
           {fb && <FeedbackView f={fb} predicted={conf} />}
           <PastSolutions key={id} id={id} load={(c) => { setCode(c); document.getElementById("your-code")?.scrollIntoView({ block: "center", behavior: "smooth" }); }} />
 
-          <RatingBar done={prog?.status === "done"} suggested={fb ? ratingFor(fb) : undefined} solved={autoRated}
+          <RatingBar item={id} done={prog?.status === "done"} suggested={fb ? ratingFor(fb) : undefined} solved={autoRated}
             onRate={(r) => {
               // a different answer to the same try: schedule it from where it was, not as a second review
               if (before.current) { patch(id, nextReview(before.current.p, r)); setAutoRated(r); return; }

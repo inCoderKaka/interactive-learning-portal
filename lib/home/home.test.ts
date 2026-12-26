@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { Item, Progress } from "../types.ts";
 import type { Plan } from "../schedule.ts";
-import { calendarOf, cheerOf, climbOf, coreOf, freshOf, mondayOf, nearlyOf, weekOf } from "./stats.ts";
+import { calendarOf, campOf, cheerOf, climbOf, gainOf, coreOf, freshOf, mondayOf, nearlyOf, weekOf } from "./stats.ts";
 import { AT, inOrder, learnNeeds, type LearnState } from "./attention.ts";
 import { addDays } from "../srs.ts";
 
@@ -24,10 +24,16 @@ test("the core's finish date follows the pace of the last weeks, and is left out
 });
 test("work done long ago doesn't count as today's pace", () => { const items = Array.from({ length: 30 }, (_, i) => item(`i${i}`)); assert.equal(coreOf(items, Object.fromEntries(items.slice(0, 20).map((i) => [i.id, done("2026-08-01")])), T, "2027-01-01").by, null); });
 test("fresh: due today is no longer fresh, and unfinished or never-reviewed things don't count", () => assert.deepEqual(freshOf([item("a"), item("b"), item("c"), item("d")], { a: done(T, { due: T }), b: done(T, { due: addDays(T, 1) }), c: done(T), d: { status: "doing", due: addDays(T, 3), updated: 0 } }, T), { total: 2, fresh: 1 }));
-test("the climb: every finished thing is counted once, and the plan carries on from there", () => {
-  const items = [item("a"), item("b"), item("c"), item("d")], plan = { days: [{ date: T, items: [items[1], items[2]] }, { date: addDays(T, 1), items: [items[3]] }] } as unknown as Plan, c = climbOf(items, { a: done(addDays(T, -2)), b: done(T) }, plan, T);
-  assert.deepEqual(c.past.map((x) => x.n), [1, 1, 2]); assert.deepEqual(c.ahead.map((x) => x.n), [2, 4]);
-  assert.deepEqual(climbOf(items, {}, plan, T).past, [{ date: T, n: 0 }]);
+test("the climb: what is completed and revised, what is only completed, and the plan carrying both to the top", () => {
+  const items = [item("a"), item("b"), item("c"), item("d")], note = { status: "done", from: "notes", revisedOn: null, due: addDays(T, 1), ivl: 1, updated: 0, doneOn: addDays(T, -2) } as Progress;
+  const plan = { days: [{ date: T, items: [items[2]] }, { date: addDays(T, 1), items: [items[3]] }] } as unknown as Plan, c = climbOf(items, { a: note, b: done(T, { revisedOn: T, due: addDays(T, 1), ivl: 1 }) }, plan, T);
+  assert.equal(c.of, 4); assert.deepEqual(c.past.map((x) => [x.rev, x.done]), [[0, 0.25], [0, 0.25], [0.25, 0.5]]); assert.deepEqual(c.ahead.map((x) => [x.rev, x.done]), [[0.25, 0.5], [1, 1]]); // today's open stop is part of tomorrow's height
+  assert.equal(gainOf(c), 0.25); assert.deepEqual(campOf(c), { n: 3, of: 10, share: 0.5, by: addDays(T, 1) });
+  assert.deepEqual(climbOf(items, {}, plan, T).past, [{ date: T, rev: 0, done: 0 }]);
+});
+test("a refresher in the plan lifts the climb without adding to what it is made of", () => {
+  const a = item("a"), note = { status: "done", from: "notes", revisedOn: null, due: T, ivl: 1, updated: 0, doneOn: T } as Progress, plan = { days: [{ date: addDays(T, 1), items: [{ ...a, refresher: true }] }] } as unknown as Plan, c = climbOf([a], { a: note }, plan, T);
+  assert.equal(c.of, 1); assert.deepEqual(c.ahead.map((x) => [x.rev, x.done]), [[0, 1], [1, 1]]);
 });
 test("nearly finished: over half done, three or fewer to go, the closest first", () => {
   const ch = (t: string, n: number) => Array.from({ length: n }, (_, i) => item(`${t}${i}`, { topic: t })), items = [...ch("x", 8), ...ch("y", 4), ...ch("z", 9), ...ch("w", 2)], p = Object.fromEntries([...items.filter((i) => i.topic === "x").slice(0, 6), ...items.filter((i) => i.topic === "y").slice(0, 3), ...items.filter((i) => i.topic === "z").slice(0, 5), ...items.filter((i) => i.topic === "w")].map((i) => [i.id, done(T)]));
@@ -35,9 +41,9 @@ test("nearly finished: over half done, three or fewer to go, the closest first",
 });
 test("the calendar ends with this week, and days to come are empty", () => { const c = calendarOf({ [T]: day(12) }, T, 4); assert.equal(c.length, 4); assert.equal(c[3][3]?.min, 12); assert.equal(c[3][4], null); assert.equal(c[0][0]?.date, "2026-11-30"); });
 test("the sentence is only said when it is true", () => {
-  const base = { streak: { cur: 0, best: 0, doneToday: false }, week: weekOf({}, T), nearly: [], finished: 0, hours: 0, since: null, today: T }; assert.equal(cheerOf(base), null);
+  const base = { streak: { cur: 0, best: 0, doneToday: false }, week: weekOf({}, T), nearly: [], climbed: 0, hours: 0, since: null, today: T }; assert.equal(cheerOf(base), null);
   assert.match(cheerOf({ ...base, streak: { cur: 5, best: 5, doneToday: true } })!, /longest run so far/); assert.match(cheerOf({ ...base, streak: { cur: 5, best: 6, doneToday: true } })!, /^2 more days/);
-  assert.match(cheerOf({ ...base, finished: 12, hours: 1, since: "2026-12-01" })!, /12 things finished and 1 hour put in since 1 December/);
+  assert.match(cheerOf({ ...base, climbed: 0.12, hours: 1, since: "2026-12-01" })!, /12% of the climb behind you and 1 hour put in since 1 December/);
 });
 
 const quiet: LearnState = { hour: 10, streak: { cur: 5, doneToday: false }, due: 0, session: 20, waited: 0, retry: 0, planOver: false, planNews: false, weak: null, mistake: null, roundDone: true, roundStreak: 0, unsaved: 0 };

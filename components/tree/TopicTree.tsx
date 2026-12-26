@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronsDownUp, Search, X } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { useItems } from "@/lib/hooks";
+import { useItems, useToday } from "@/lib/hooks";
+import { SHADE, stageOf } from "@/lib/stage";
 import { useHidden } from "@/lib/focus";
 import { chapterMinutes, counts, topicById } from "@/content";
 import { SIDE_NAME } from "@/lib/landscape/places";
@@ -22,14 +23,14 @@ const rowId = (n: TNode) => n.id.replace(/^[acp]:/, "");
 
 /** the curriculum with what you've done. Mock interviews and their questions sit between the pages, off the trail */
 function useCurriculum(): [Twig[], Map<string, TNode>] {
-  const progress = useStore((s) => s.progress), hidden = useHidden(), items = useItems(), base = useMemo(() => pruneTree(tree(), hidden), [hidden]);
+  const progress = useStore((s) => s.progress), hidden = useHidden(), items = useItems(), today = useToday(), base = useMemo(() => pruneTree(tree(), hidden), [hidden]);
   const byId = useMemo(() => { const m = new Map<string, TNode>(), walk = (n: TNode) => { m.set(rowId(n), n); n.children?.forEach(walk); }; base.forEach(walk); return m; }, [base]);
   const work = useMemo(() => { const m = new Map<string, number>(); for (const i of items) if (counts(i) && (i.kind === "problem" || i.kind === "design")) m.set(i.topic, (m.get(i.topic) ?? 0) + 1); return m; }, [items]);
   const rows = useMemo(() => {
     const state = (key: string): Twig["state"] => { const s = progress[key]?.status; return s === "done" || s === "doing" ? s : "todo"; };
-    const extra = (n: TNode): Twig => { const kids = n.children?.map(extra); return { id: n.id, kind: "extra", label: n.label, href: n.href, state: state(n.key!), ...(kids?.length ? { children: [{ id: `o:${n.id}`, kind: "extra", label: "Open the interview", note: "", href: n.href, state: "todo" }, ...kids], of: [kids.filter((k) => k.state === "done").length, kids.length] } : {}) }; };
+    const extra = (n: TNode): Twig => { const kids = n.children?.map(extra); return { id: n.id, kind: "extra", label: n.label, href: n.href, state: state(n.key!), soft: stageOf(progress[n.key!], today) === "completed", ...(kids?.length ? { children: [{ id: `o:${n.id}`, kind: "extra", label: "Open the interview", note: "", href: n.href, state: "todo" }, ...kids], of: [kids.filter((k) => k.state === "done").length, kids.length] } : {}) }; };
     return base.map((a): Twig => {
-      const all: boolean[] = []; let next = true; const stop = (id: string) => { const s = state(`t-${id}`), n = next && s !== "done"; if (n) next = false; all.push(s === "done"); return { state: s, next: n }; };
+      const all: number[] = []; let next = true; const stop = (id: string) => { const s = state(`t-${id}`), n = next && s !== "done"; if (n) next = false; const st = stageOf(progress[`t-${id}`], today); all.push(s === "done" ? SHADE[st] : 0); return { state: s, next: n, soft: st === "completed" }; };
       const children = (a.children ?? []).map((c): Twig => {
         const id = c.page!, t = topicById.get(id)!, ex = work.get(id) ?? 0, note = [TIER[t.tier], fmtMin(chapterMinutes(id)), ex ? `${ex} exercise${ex === 1 ? "" : "s"}` : ""].filter(Boolean).join(", "), pages = c.children?.filter((n) => n.kind === "page") ?? [];
         if (!c.children?.length) return { id, kind: "page", label: c.label, href: c.href, revise: c.revisable, ...stop(id) };
@@ -39,7 +40,7 @@ function useCurriculum(): [Twig[], Map<string, TNode>] {
       });
       const d = all.filter(Boolean).length; return { id: a.area, kind: "side", label: SIDE_NAME[a.area], state: d === all.length ? "done" : d ? "doing" : "todo", of: [d, all.length], ridge: all, children };
     });
-  }, [base, progress, work]);
+  }, [base, progress, work, today]);
   return useMemo(() => { const long = Math.max(...rows.map((r) => r.of![1])); return [rows.map((r) => ({ ...r, scale: 0.34 + (0.66 * r.of![1]) / long })), byId]; }, [rows, byId]);
 }
 

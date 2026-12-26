@@ -78,7 +78,7 @@ export default function Welcome() {
             <h1 className="sky">The climb to your next software job</h1>
             <p className="wl-p">Lessons, practice, mock interviews and the job hunt itself, on one trail from the first lesson to the offer.</p>
             <div className="mt-7 flex flex-wrap items-center gap-2.5"><button onClick={() => start()} className={btnClass("primary", "md", "wl-big")}>{enter}</button><button onClick={() => jump("try")} className={btnClass("soft", "md", "wl-big")}>Try one question</button></div>
-            <p className="wl-p !mt-4 !text-[15.5px]">{known && !user && finished ? `Your ${finished === 1 ? "finished lesson is" : `${finished} finished lessons and exercises are`} saved in this browser.` : user ? "You’re signed in." : "No account needed."}</p>
+            <p className="wl-p !mt-4 !text-[15.5px]">{known && !user && finished ? `What you’ve finished is saved in this browser.` : user ? "You’re signed in." : "No account needed."}</p>
           </div></div>
         </section>
         <Question at={ask} setAt={setAsk} picks={picks} onPick={answer} onGo={go} />

@@ -3,7 +3,9 @@
 // has a ridge, practice lives around the lake, and the plan is the lookout hill across the water; on Career's, each part of
 // the job hunt has a side. Settings, notes and feedback are huts at base camp, by the lake of whichever mountain you're on.
 import { AREAS, TOPICS, designById, problemById, subsOf, topicById } from "@/content";
-import type { Area } from "@/lib/types";
+import type { Area, Progress } from "@/lib/types";
+import { SHADE, stageOf } from "@/lib/stage";
+import { todayISO } from "@/lib/srs";
 import type { Place } from "@/lib/sitemap";
 import type { TrailId } from "./scene";
 import { CAREER, SIDES, campOf, type Side } from "./career";
@@ -31,9 +33,13 @@ export function spotOfPath(path: string): Spot | null {
   const [, kind, id] = path.split("/"); if (!id) return null; const x = decodeURIComponent(id);
   return kind === "learn" ? spotOf(x) : kind === "problem" ? spotOfProblem(x) : kind === "design" ? spotOfDesign(x) : null;
 }
-/** what you've walked on an area's trail, page by page: finished, or started */
-export function walkedSteps(area: Area, progress: Record<string, { status: string } | undefined>): [number, number, number][] {
-  const l = STEPS[area], n = l.length; return l.flatMap((s, i): [number, number, number][] => { const st = progress[`t-${s.id}`]?.status; return st === "done" || st === "doing" ? [[i / n, (i + 1) / n, st === "done" ? 1 : 0.45]] : []; });
+type Rows = Record<string, Progress | undefined>;
+/** the pages whose problems you've done something with, from the progress itself */
+const touched = (progress: Rows) => { const s = new Set<string>(); for (const id in progress) if (id.startsWith("p-") && progress[id]!.status !== "todo") { const p = problemById.get(id); if (p) s.add(p.sub ?? p.topic); } return s; };
+/** what you've walked on an area's trail, page by page: strongest where it is completed and revised, lighter where it is only
+ *  completed, faint where you've started, with the lesson or with a problem on its page */
+export function walkedSteps(area: Area, progress: Rows, today = todayISO()): [number, number, number][] {
+  const l = STEPS[area], n = l.length, near = touched(progress); return l.flatMap((s, i): [number, number, number][] => { let st = stageOf(progress[`t-${s.id}`], today); if (st === "new" && near.has(s.id)) st = "started"; return st === "new" ? [] : [[i / n, (i + 1) / n, SHADE[st]]]; });
 }
 const titleOf = (path: string) => { const [, kind, raw] = path.split("/"), id = decodeURIComponent(raw ?? ""); return (kind === "learn" ? topicById.get(id)?.title : kind === "problem" ? problemById.get(id)?.title : designById.get(id)?.title) ?? ""; };
 

@@ -20,6 +20,8 @@ import { GlossaryArea } from "@/components/Glossary";
 import { ReviseView } from "@/components/Revise";
 import { useDeepTopic } from "@/lib/deep";
 import { TreeLayout } from "@/components/tree/TreeRail";
+import { StagePill } from "@/components/StagePill";
+import { stageOf } from "@/lib/stage";
 import { Button, DIFF, Empty, Md, Pill, cn, fmtMin } from "@/components/ui";
 import { Lesson } from "@/components/Lesson";
 import { Opening } from "@/components/landscape/Opening";
@@ -248,7 +250,7 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
     <ReadScope>
     <TreeLayout current={id} opening={
       <Opening read trail={[{ href: "/learn", label: "Journey" }, { href: `/learn#${t.area}`, label: a.name }, ...(chapter ? [{ href: `/learn/${chapter.id}`, label: chapter.title }] : [])]} title={t.title} sub={t.blurb} tall={isFolder ? 66 : 62}
-        meta={<><Pill className="border-line text-mute">{t.tier === 1 ? "Must know" : t.tier === 2 ? "Expected" : "Stretch"}</Pill>{isFolder ? <Pill className="border-line text-mute">{subs.length} pages, {fmtMin(chapterMinutes(t.id))}</Pill> : <Pill className="border-line text-mute">{fmtMin(t.est)}</Pill>}{done && <Pill color="var(--color-ok)"><Check size={13} />Completed</Pill>}</>}
+        meta={<><Pill className="border-line text-mute">{t.tier === 1 ? "Must know" : t.tier === 2 ? "Expected" : "Stretch"}</Pill>{isFolder ? <Pill className="border-line text-mute">{subs.length} pages, {fmtMin(chapterMinutes(t.id))}</Pill> : <Pill className="border-line text-mute">{fmtMin(t.est)}</Pill>}{isFolder ? done && <Pill color="var(--color-ok)"><Check size={13} />Completed</Pill> : <StagePill id={item.id} />}</>}
         actions={<>{canRevise && <div className="seg inline-flex p-1" role="tablist" aria-label="Learn or revise">{(["learn", "revise"] as const).map((m) => (
           <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className="flex items-center gap-1.5 px-3.5 py-1.5 text-[14.5px] font-medium">{m === "learn" ? <BookOpen size={15} /> : <NotebookPen size={15} />}{m === "learn" ? "Learn" : "Revise"}</button>))}</div>}<ListenButton /></>} />}>
     <article data-walk className="space-y-6">
@@ -268,10 +270,10 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
           <h2 className="display mb-3 text-xl font-semibold">In this chapter</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {subs.map((s, k) => {
-              const d = progress[`t-${s.id}`]?.status === "done";
+              const st = stageOf(progress[`t-${s.id}`]), d = st === "completed" || st === "revised";
               return (
                 <Link key={s.id} href={`/learn/${s.id}`} className="card card-hover group flex gap-3 p-4">
-                  <span className={cn("num grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-[13px] font-semibold", d ? "border-ok bg-ok text-ink" : "border-line text-mute")} style={d ? undefined : { color: a.color }}>{d ? <Check size={14} /> : k + 1}</span>
+                  <span className={cn("num grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-[13px] font-semibold", st === "revised" ? "border-ok bg-ok text-ink" : d ? "border-ok/50 bg-ok/20 text-ok" : "border-line text-mute")} style={d ? undefined : { color: a.color }} title={d ? (st === "revised" ? "Completed and revised" : "Completed") : undefined}>{d ? <Check size={14} /> : k + 1}</span>
                   <span className="min-w-0"><span className="block font-semibold leading-snug">{s.title}</span><span className="mt-1 line-clamp-2 block text-[12.5px] text-mute">{s.blurb}</span><span className="mt-1.5 block text-[11px] text-faint">{fmtMin(s.est)}{s.tier === 3 ? " · stretch" : ""}</span></span>
                 </Link>
               );
@@ -345,7 +347,7 @@ function TopicBody({ id, t: raw }: { id: string; t: Topic | undefined }) {
         );
       })()}
 
-      {!isFolder && <div data-read-skip><RatingBar done={done} suggested={quizScore === null ? undefined : quizScore >= 100 ? 2 : quizScore >= 50 ? 1 : 0} onRate={(r) => { complete(item, r, quizScore === null ? {} : { score: quizScore }); setSummit(true); }} /></div>}
+      {!isFolder && <div data-read-skip><RatingBar item={item.id} done={done} suggested={quizScore === null ? undefined : quizScore >= 100 ? 2 : quizScore >= 50 ? 1 : 0} onRate={(r) => { complete(item, r, quizScore === null ? {} : { score: quizScore }); setSummit(true); }} /></div>}
       {summit && done && <Summit page={id} title={t.title} right={quizScore === null ? undefined : Math.round((quizScore / 100) * t.quiz.length)} of={t.quiz.length} chapter={chapter?.title} done={chapter ? subsOf(chapter.id).filter((s) => progress[`t-${s.id}`]?.status === "done").length : 1} total={chapter ? subsOf(chapter.id).length : 1} next={next && { href: `/learn/${next.id}`, title: next.title }} />}
       </>}
 

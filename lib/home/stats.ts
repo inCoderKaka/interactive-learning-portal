@@ -2,13 +2,12 @@
 // what it is compared with, so nothing on the page is a score that can't be explained. Pure module.
 import type { Area, DayLog, Item, Progress } from "../types.ts";
 import type { Plan } from "../schedule.ts";
-import { addDays, daysBetween, todayISO } from "../srs.ts";
+import { addDays, daysBetween } from "../srs.ts";
+import { finishedOn, fromNotes, pct, revisedOn, stageOf, stopDone } from "../stage.ts";
 
 type P = Record<string, Progress>;
 type A = Record<string, DayLog>;
 const isDone = (p: P, i: Pick<Item, "id">) => p[i.id]?.status === "done";
-/** the day something was first finished; rows from before that was kept fall back to their last change */
-export const finishedOn = (p: Progress) => p.doneOn ?? todayISO(new Date(p.updated));
 export const mondayOf = (iso: string) => addDays(iso, -((new Date(iso + "T12:00:00").getDay() + 6) % 7));
 
 export interface Week { days: { date: string; min: number; done: number; ahead: boolean }[]; min: number; done: number; /** last week, up to the same weekday */ before: { min: number; done: number }; studied: number }
@@ -21,7 +20,7 @@ export function weekOf(activity: A, today: string): Week {
 export interface Core { done: number; total: number; share: number; /** when the last one would be finished at the pace of the past four weeks; null when there is too little to go on */ by: string | null; /** days after (+) or before (-) the plan's end */ late: number | null }
 /** the must-know material (tier 1), and when it would be finished at the current pace */
 export function coreOf(items: Item[], progress: P, today: string, planEnd: string): Core {
-  const core = items.filter((i) => i.tier === 1), done = core.filter((i) => isDone(progress, i)), left = core.length - done.length, days = done.map((i) => finishedOn(progress[i.id])).sort();
+  const core = items.filter((i) => i.tier === 1), done = core.filter((i) => isDone(progress, i)), left = core.length - done.length, days = done.filter((i) => !fromNotes(progress[i.id])).map((i) => finishedOn(progress[i.id])).sort(); // what came in with notes says nothing about your pace here
   const out: Core = { done: done.length, total: core.length, share: core.length ? done.length / core.length : 0, by: null, late: null };
   if (!days.length || !left) return out;
   const window = Math.min(28, Math.max(7, daysBetween(days[0], today) + 1)), lately = days.filter((d) => d > addDays(today, -window)).length;
@@ -32,15 +31,39 @@ export function coreOf(items: Item[], progress: P, today: string, planEnd: strin
 /** of what you finished and will be asked again, how much isn't due yet */
 export function freshOf(items: Item[], progress: P, today: string) { const l = items.filter((i) => !i.overview && isDone(progress, i) && progress[i.id].due); return { total: l.length, fresh: l.filter((i) => progress[i.id].due! > today).length }; }
 
-export interface Point { date: string; n: number }
-/** things finished, day by day since the first one, then what the plan has ahead up to its last day */
-export function climbOf(items: Item[], progress: P, plan: Plan, today: string): { past: Point[]; ahead: Point[] } {
-  const per = new Map<string, number>(); for (const i of items) if (isDone(progress, i)) { const d = finishedOn(progress[i.id]); per.set(d > today ? today : d, (per.get(d > today ? today : d) ?? 0) + 1); }
-  const first = [...per.keys()].sort()[0] ?? today, past: Point[] = []; let n = 0;
-  for (let d = first; d <= today; d = addDays(d, 1)) { n += per.get(d) ?? 0; past.push({ date: d, n }); }
-  const ahead: Point[] = [{ date: today, n }]; for (const d of plan.days) { n += d.items.filter((i) => !isDone(progress, i)).length; if (d.date > today) ahead.push({ date: d.date, n }); }
-  return { past, ahead };
+/** `rev`: completed and revised, `done`: completed, revised or not. Both are shares (0–1) of everything the plan leads to */
+export interface Point { date: string; rev: number; done: number }
+export interface Climb { past: Point[]; ahead: Point[]; /** how many things the whole climb is made of */ of: number }
+/** What you've completed and revised, day by day, then where the plan takes it by its last day. Reviews are part of the way
+ *  ahead: a day's session brings `session` completed things back to revised, the longest waiting first. */
+export function climbOf(items: Item[], progress: P, plan: Plan, today: string, session = 20): Climb {
+  const add = (m: Map<string, number>, d: string) => m.set(d > today ? today : d, (m.get(d > today ? today : d) ?? 0) + 1), done = new Map<string, number>(), rev = new Map<string, number>(), again: string[] = [];
+  const planned = new Set(plan.days.flatMap((d) => d.items.map((i) => i.id)));
+  for (const i of items) {
+    const p = progress[i.id]; if (p?.status !== "done") continue;
+    add(done, finishedOn(p));
+    if (stageOf(p, today) === "revised") add(rev, fromNotes(p) ? p.refreshed ?? revisedOn(p)! : finishedOn(p)); else if (!planned.has(i.id)) again.push(p.due ?? today);
+  }
+  const mine = new Set(items.map((i) => i.id)), first = [...done.keys()].sort()[0] ?? today, past: { date: string; r: number; n: number }[] = []; let n = 0, r = 0;
+  for (let d = first; d <= today; d = addDays(d, 1)) { n += done.get(d) ?? 0; r += rev.get(d) ?? 0; past.push({ date: d, r, n }); }
+  const ahead: { date: string; r: number; n: number }[] = [{ date: today, r, n }]; again.sort(); let k = 0;
+  for (const d of plan.days) {
+    const open = d.items.filter((i) => mine.has(i.id) && !stopDone(i, progress[i.id])); n += open.filter((i) => !i.refresher).length; r += open.length;
+    if (!d.rest) for (let q = 0; q < session && k < again.length && again[k] <= d.date; q++, k++) r++;
+    if (d.date > today) ahead.push({ date: d.date, r, n });
+  }
+  const of = Math.max(1, n), share = (l: typeof past): Point[] => l.map((x) => ({ date: x.date, rev: Math.min(x.r, x.n) / of, done: x.n / of }));
+  return { past: share(past), ahead: share(ahead), of };
 }
+
+/** The climb in camps, one every tenth, so that the next one is always close */
+export interface Camp { n: number; of: number; /** 0–1 of the way from the last camp */ share: number; /** when the plan gets there */ by: string | null }
+export function campOf(c: Climb): Camp {
+  const now = c.past[c.past.length - 1].rev, n = Math.min(10, Math.floor(now * 10 + 1e-9) + 1);
+  return { n, of: 10, share: Math.max(0, Math.min(1, now * 10 - (n - 1))), by: c.ahead.find((p) => p.rev >= n / 10 - 1e-9)?.date ?? null };
+}
+/** how much today added to the climb */
+export const gainOf = (c: Climb) => { const l = c.past; return l[l.length - 1].rev - (l.length > 1 ? l[l.length - 2].rev : 0); };
 
 export interface Nearly { chapter: string; area: Area; done: number; total: number; next: Item }
 /** chapters you've done more than half of, with three things or fewer to go: the closest first */
@@ -56,12 +79,12 @@ export function calendarOf(activity: A, today: string, weeks = 16): ({ date: str
 
 const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 /** one true sentence worth reading before you start, or null when there is nothing to say yet */
-export function cheerOf(o: { streak: { cur: number; best: number; doneToday: boolean }; week: Week; nearly: (Nearly & { title: string })[]; finished: number; hours: number; since: string | null; today: string }): string | null {
+export function cheerOf(o: { streak: { cur: number; best: number; doneToday: boolean }; week: Week; nearly: (Nearly & { title: string })[]; climbed: number; hours: number; since: string | null; today: string }): string | null {
   const { streak: s, week: w } = o, more = w.min - w.before.min, near = o.nearly[0];
   if (s.cur >= 3 && s.doneToday && s.cur === s.best) return `${s.cur} days in a row, your longest run so far.`;
   if (s.cur >= 2 && s.best > s.cur && s.best - s.cur <= 3) return `${plural(s.best - s.cur + 1, "more day")} and you beat your longest run of ${s.best}.`;
   if (near && near.total - near.done === 1) return `One more and you’ve finished all of ${near.title}.`;
   if (w.before.min >= 30 && more >= 30) return `You’re ${more >= 60 ? plural(Math.floor(more / 60), "hour") : `${more} minutes`} ahead of this point last week.`;
-  if (o.finished >= 10 && o.since && daysBetween(o.since, o.today) >= 14) return `${o.finished} things finished and ${plural(o.hours, "hour")} put in since ${new Date(o.since + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.`;
+  if (o.climbed >= 0.01 && o.since && daysBetween(o.since, o.today) >= 14) return `${pct(o.climbed)} of the climb behind you and ${plural(o.hours, "hour")} put in since ${new Date(o.since + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.`;
   return null;
 }

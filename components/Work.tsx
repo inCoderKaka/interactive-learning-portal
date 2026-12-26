@@ -12,6 +12,8 @@ import { AlertTriangle, Check, CircleSlash, Gauge, Lightbulb, MessageCircleQuest
 import type { Feedback, Settings } from "@/lib/types";
 import { RATINGS } from "@/lib/srs";
 import { verdictOf } from "@/lib/solve";
+import { fromNotes, stageOf } from "@/lib/stage";
+import { useStore } from "@/lib/store";
 import { Bar, Button, cn } from "./ui";
 
 const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, loading: () => <div className="h-[320px] animate-pulse-soft rounded-xl bg-code" /> });
@@ -114,11 +116,12 @@ export function ConfidencePick({ value, onChange }: { value?: number; onChange: 
   );
 }
 
-export function RatingBar({ onRate, done, suggested, solved }: { onRate: (r: 0 | 1 | 2 | 3) => void; done?: boolean; suggested?: number; /** the review just finished it with this rating */ solved?: number }) {
+export function RatingBar({ item, onRate, done, suggested, solved }: { item?: string; onRate: (r: 0 | 1 | 2 | 3) => void; done?: boolean; suggested?: number; /** the review just finished it with this rating */ solved?: number }) {
+  const p = useStore((s) => (item ? s.progress[item] : undefined)), stage = stageOf(p), notes = stage === "completed" && fromNotes(p);
   return (
     <div className="card p-5">
-      <div className="display text-[17px] font-semibold">{solved !== undefined ? "Solved, and marked as done" : done ? "Rate it again" : "How did it really go?"}</div>
-      <p className="mt-1 text-[13px] text-mute">{solved !== undefined && <>Rated <b className="text-text">{RATINGS[solved].label}</b>{solved === suggested && " from the review. Change it if it went differently"}. </>}Be honest: this sets when the item returns for spaced review. A harsh rating costs nothing; a generous one costs you in the interview.</p>
+      <div className="display text-[17px] font-semibold">{solved !== undefined ? "Solved, and marked as done" : notes ? "You know this from your notes. How much came back?" : stage === "completed" ? "Been a while. How much came back?" : done ? "Rate it again" : "How did it really go?"}</div>
+      <p className="mt-1 text-[13px] text-mute">{solved !== undefined && <>Rated <b className="text-text">{RATINGS[solved].label}</b>{solved === suggested && " from the review. Change it if it went differently"}. </>}{stage === "completed" && solved === undefined && "Rating it counts it as revised, which moves you up the climb. "}Be honest: this sets when the item returns for spaced review. A harsh rating costs nothing; a generous one costs you in the interview.</p>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {RATINGS.map((r) => (
           <button key={r.r} onClick={() => onRate(r.r)} className={cn("tile flex flex-col p-3 text-left", suggested === r.r ? "is-on" : "")}>

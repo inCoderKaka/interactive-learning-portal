@@ -10,6 +10,7 @@ import { studiesWeekends, weekHours } from "@/lib/schedule";
 import { AimChoice, PlanChanges, PlanNotice } from "@/components/PlanNotice";
 import { leftFrom } from "@/components/TodayTrail";
 import { AREAS, areaOf } from "@/content";
+import { pct, stopDone } from "@/lib/stage";
 import { Bar, PageHead, Pill, cn, fmtMin } from "@/components/ui";
 import type { Area } from "@/lib/types";
 
@@ -18,7 +19,7 @@ export default function Roadmap() {
   const setSettings = useStore((s) => s.setSettings);
   const progress = useStore((s) => s.progress);
   const plan = usePlan(), weekend = settings.weekendHours ?? settings.hoursPerDay;
-  const waiting = plan.days.find((d) => d.date === todayISO())?.items.filter((i) => plan.since[i.id] && progress[i.id]?.status !== "done").length ?? 0;
+  const waiting = plan.days.find((d) => d.date === todayISO())?.items.filter((i) => plan.since[i.id] && !stopDone(i, progress[i.id])).length ?? 0;
   const mockLabels = useMockLabels();
   const today = todayISO();
   const weeks = useMemo(() => {
@@ -75,11 +76,11 @@ export default function Roadmap() {
             <div className="flex items-center justify-between"><div className="eyebrow">Coverage</div><span className="num display text-2xl font-semibold" style={{ color: fits ? "var(--color-ok)" : "var(--color-warn)" }}>{Math.round(plan.coverage * 100)}%</span></div>
             <Bar className="mt-3" value={plan.coverage} color={fits ? "var(--color-ok)" : "var(--color-warn)"} />
             <p className="mt-3 text-[13px] leading-relaxed text-mute">
-              {fmtMin(plan.totalMin)} of material left; {fmtMin(plan.capacityMin)} available before {new Date(plan.endDate + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}. One fifth of each day is kept free for spaced reviews.{settings.areas.craft && " Craft (behavioural rounds, negotiation) waits for the last part of the plan."}{waiting > 0 && ` ${waiting} unfinished from earlier ${waiting === 1 ? "is" : "are"} first in line today.`}
+              {fmtMin(plan.totalMin)} of material left; {fmtMin(plan.capacityMin)} available before {new Date(plan.endDate + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}. One fifth of each day is kept free for spaced reviews.{settings.areas.craft && " Craft (behavioural rounds, negotiation) waits for the last part of the plan."}{waiting > 0 && " What was left from earlier is first in line today."}
             </p>
             {!fits && (
               <p className="notice is-warn mt-3 flex gap-2 p-3 text-[13px] leading-relaxed"><AlertTriangle size={15} className="mt-0.5 shrink-0 text-warn" />
-                <span>{plan.overflow.length} lower-priority items do not fit. Must-know items are scheduled first, so nothing essential is dropped. To fit everything:</span></p>
+                <span>Some lower-priority items do not fit. Must-know items are scheduled first, so nothing essential is dropped. To fit everything:</span></p>
             )}
             {!fits && <div className="mt-3"><PlanChanges /></div>}
           </div>
@@ -87,7 +88,7 @@ export default function Roadmap() {
 
         <div className="space-y-3">
           {weeks.map(([w, days]) => {
-            const its = days.flatMap((d) => d.items), done = its.filter((i) => progress[i.id]?.status === "done").length;
+            const its = days.flatMap((d) => d.items), done = its.filter((i) => stopDone(i, progress[i.id])).length;
             const isOpen = openWeek === w, hasToday = days.some((d) => d.date === today);
             const mix = AREAS.map((a) => ({ a, m: its.filter((i) => i.area === a.id).reduce((x, i) => x + i.est, 0) })).filter((x) => x.m);
             const totalM = mix.reduce((x, y) => x + y.m, 0) || 1;
@@ -99,7 +100,7 @@ export default function Roadmap() {
                     <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">Week {w}</span>{hasToday && <Pill color="var(--color-accent)">this week</Pill>}{w === plan.weeks && <Pill color="var(--color-craft)"><Flag size={11} />final</Pill>}</div>
                     <div className="bar mt-1.5 flex h-1.5 w-full max-w-xs">{mix.map(({ a, m }) => <div key={a.id} style={{ width: `${(m / totalM) * 100}%`, background: a.color }} />)}</div>
                   </div>
-                  <span className="num text-[13px] text-mute">{its.length} items · {fmtMin(its.reduce((x, i) => x + i.est, 0))}{done ? ` · ${done} done` : ""}</span>
+                  <span className="num text-[13px] text-mute">{fmtMin(its.reduce((x, i) => x + i.est, 0))}{done ? ` · ${pct(done / its.length)} done` : ""}</span>
                   <ChevronDown size={18} className={cn("shrink-0 text-faint transition", isOpen && "rotate-180")} />
                 </button>
                 {isOpen && (
@@ -110,10 +111,10 @@ export default function Roadmap() {
                         <div className="flex flex-wrap gap-1.5">
                           {d.rest && <span className="flex items-center gap-1.5 text-[13px] text-faint"><Moon size={13} />Rest day</span>}
                           {d.items.map((it) => {
-                            const dn = progress[it.id]?.status === "done";
+                            const dn = stopDone(it, progress[it.id]);
                             const ml = it.kind === "mock" && !dn ? mockLabels.get(it.id) : undefined, left = dn ? undefined : plan.since[it.id];
                             return <Link key={it.id} href={ml?.href ?? it.href} title={ml?.reason ?? (left ? `Left from ${leftFrom(left)}` : undefined)} className={cn("chip flex max-w-full items-center gap-1.5 px-2.5 py-1 text-[12.5px]", dn && "opacity-55", left && "is-on")}>
-                              {dn ? <Check size={12} className="text-ok" /> : <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: areaOf(it.area).color }} />}<span className="truncate">{ml?.title ?? it.title}</span>{left && <span className="shrink-0 text-[11.5px] text-accent">from {leftFrom(left)}</span>}</Link>;
+                              {dn ? <Check size={12} className="text-ok" /> : <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: areaOf(it.area).color }} />}<span className="truncate">{ml?.title ?? it.title}</span>{it.refresher && !dn && <span className="shrink-0 text-[11.5px] text-faint">refresher</span>}{left && <span className="shrink-0 text-[11.5px] text-accent">from {leftFrom(left)}</span>}</Link>;
                           })}
                           {!d.rest && !d.items.length && <span className="text-[13px] text-faint">Buffer: reviews and catch-up</span>}
                         </div>

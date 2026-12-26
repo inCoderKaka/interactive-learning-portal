@@ -2,6 +2,7 @@
 // would quietly move to wherever the new plan puts it. One small record per account: the last planned day, what was on
 // it, and how long each leftover has been waiting. Pure, so it can be tested; lib/hooks.ts keeps the record.
 import type { Progress } from "./types";
+import { isRefresher } from "./stage.ts";
 
 export interface TrailLog {
   day: string; // the last study day that was planned
@@ -12,7 +13,7 @@ export interface TrailLog {
   before?: { day: string; end?: string; over?: number }; // the study day before that one, to tell what changed
 }
 
-const open = (p: Progress | undefined, today: string) => p?.status !== "done" || p.doneOn === today;
+const open = (id: string, p: Progress | undefined, today: string) => p?.status !== "done" || p.doneOn === today || isRefresher({ kind: id.startsWith("t-") ? "topic" : "problem" }, p, today);
 
 /** Leftovers for `today`, longest waiting first, with the day each was first planned. */
 export function leftovers(log: TrailLog | undefined, progress: Record<string, Progress>, today: string): Record<string, string> {
@@ -20,7 +21,7 @@ export function leftovers(log: TrailLog | undefined, progress: Record<string, Pr
   const since: Record<string, string> = { ...log.since };
   // a later day: whatever was planned then and is still open joins the ones already waiting
   if (log.day < today) for (const id of log.ids) since[id] ??= log.day;
-  return Object.fromEntries(Object.entries(since).filter(([id]) => open(progress[id], today)).sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)));
+  return Object.fromEntries(Object.entries(since).filter(([id]) => open(id, progress[id], today)).sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)));
 }
 
 /** The record to keep once today is planned; the same object when nothing changed. A rest day keeps the old one. */

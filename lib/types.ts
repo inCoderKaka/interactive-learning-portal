@@ -168,6 +168,8 @@ export interface Item {
   est: number;
   href: string;
   optional?: boolean; // reachable and tracked, but outside the study plan (e.g. interview questions beyond a checkpoint's one)
+  page?: string; // problems: the lesson page it sits on
+  refresher?: boolean; // a lesson known from notes, kept short in the plan (lib/stage.ts)
   overview?: boolean; // a folder page (chapter with subtopic pages): done when its pages are, never rated or reviewed
 }
 
@@ -186,6 +188,9 @@ export interface Progress {
   paths?: string[]; // interview questions: ids of interview-path nodes covered across mock attempts
   mocks?: number; // interview questions: completed mock interviews
   doneOn?: string; // ISO date the item was first finished: keeps it on that day's trail instead of pulling a new one in
+  from?: "notes"; // finished before Ascent, and known from an imported document (lib/stage.ts)
+  revisedOn?: string | null; // ISO date it was last gone over here; null = it was, and then blanked in a review
+  refreshed?: string; // ISO date a lesson known from notes was first gone over here: keeps it on that day's trail
   updated: number;
 }
 export interface Note {
