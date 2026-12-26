@@ -509,6 +509,7 @@ export function buildImportGraph(env: ImportEnv) {
       let skip: SkipMark | null = null;
       const prior = priorHashes.get(sec.hash);
       if (prior) skip = { kind: "imported", why: `Already imported on ${new Date(prior.at).toLocaleDateString()}`, by: "rule" };
+      else if (s.config.words === "mine") skip = null; // your own words: a repeated passage stays with each question it is under
       else if (seen.has(sec.hash)) skip = { kind: "duplicate", why: `Same text as “${s.doc.sections.find((x) => x.id === seen.get(sec.hash))?.title}”`, by: "rule" };
       else if (sec.blocks.every((b) => plain(s.doc.blocks[b].md).length < 3 && s.doc.blocks[b].kind !== "image" && s.doc.blocks[b].kind !== "code")) skip = { kind: "empty", why: "No content", by: "rule" };
       seen.set(sec.hash, sec.id);

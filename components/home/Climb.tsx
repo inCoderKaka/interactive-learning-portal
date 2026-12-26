@@ -18,7 +18,7 @@ export function Ridge({ h }: { h: HomeData }) {
   const { past, ahead } = h.climb, all = useMemo(() => [...past, ...ahead.slice(1)], [past, ahead]), from = all[0].date, span = Math.max(1, daysBetween(from, all[all.length - 1].date)), now = past[past.length - 1], end = all[all.length - 1], top = Math.max(0.02, end.done, end.rev) * 1.24, [at, setAt] = useState<number | null>(null);
   const x = (d: string) => daysBetween(from, d) / span, y = (n: number) => 1 - n / top, line = (l: typeof past, k: "rev" | "done") => l.map((p, i) => `${i ? "L" : "M"}${(x(p.date) * W).toFixed(1)} ${(y(p[k]) * H).toFixed(1)}`).join(""), nx = x(now.date), on = at === null ? null : all[at];
   const near = (px: number) => { let b = 0; all.forEach((p, i) => { if (Math.abs(x(p.date) - px) < Math.abs(x(all[b].date) - px)) b = i; }); return b; };
-  const months = useMemo(() => all.filter((p, i) => i > 0 && p.date.slice(8) === "01"), [all]), step = Math.ceil(months.length / 6) || 1, isAhead = on && on.date > now.date, side = nx > 0.72 ? { right: `${(1 - nx) * 100}%`, textAlign: "right" as const } : { left: `${nx * 100}%` };
+  const months = useMemo(() => all.filter((p, i) => i > 0 && p.date.slice(8) === "01"), [all]), step = Math.ceil(months.length / 6) || 1, isAhead = on && on.date > now.date, side = nx > 0.3 ? { right: `calc(${(1 - nx) * 100}% + 4px)`, textAlign: "right" as const } : { left: `${nx * 100}%` };
   const gap = now.done - now.rev > 0.005, apart = (now.done - now.rev) / top > 0.24, c = h.camp;
   return (
     <Panel id="ridge" title="Your climb" aside={<Link href="/roadmap">See the plan</Link>}>

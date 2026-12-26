@@ -54,7 +54,7 @@ export function questionOf(h: DocBlock, find: (o: { lc?: number; title: string; 
 export const shapeOf = (t: string) => t.toLowerCase().replace(/\bo\s*\([^)]*\)+/g, " ").replace(/[^\p{L}\s]/gu, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 7).join(" ");
 
 const BUILT_IN: [RegExp, PieceKind][] = [
-  [/\b(clarif\w*|questions? to ask|clarifying)\b/, "clarify"], [/\b(edge|base) (cases?|conditions?)|corner cases?|test ?cases\b/, "edge"],
+  [/\b(clarif\w*|questions? to ask|clarifying|(possible|follow ?up) (qs|questions?))\b/, "clarify"], [/\b(edge|base) (cases?|conditions?)|corner cases?|test ?cases\b/, "edge"],
   [/\b(mistakes?|avoid|pitfalls?|missed|forgot\w*|learnings?|watch out)\b/, "mistake"],
   [/\b(submitted|tried|my attempts?|attempts?|wrong|tle|mle|not working|very close|brute ?force|naive|worst)\b/, "attempt"],
   [/\bnot solved|to be solved|unsolved\b/, "todo"], [/\b(solutions?|soln|correct|optimal|optimi[sz]ed|working|best|after all)\b/, "solution"],

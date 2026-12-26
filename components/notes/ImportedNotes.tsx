@@ -47,7 +47,7 @@ export function ImportedNotes({ topicId, color }: { topicId: string; color: stri
       <Some n={12} className="relative mt-4 space-y-2.5">
         {notes.map((n) => (
           <div key={`${n.id}:${expandAll}`} className={cn("rounded-2xl transition", flash === n.id && "ring-2 ring-offset-2 ring-offset-bg")} style={flash === n.id ? { ["--tw-ring-color" as string]: color } : undefined}>
-            <NoteCard n={n} showWhere={false} collapsible defaultOpen={flash === n.id || (expandAll ?? notes.length <= 3)} />
+            <NoteCard n={n} showWhere={!!n.page} collapsible defaultOpen={flash === n.id || (expandAll ?? notes.length <= 3)} />
           </div>
         ))}
       </Some>

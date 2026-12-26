@@ -51,7 +51,7 @@ export const withRefreshers = (items: Item[], progress: Record<string, Progress>
 /** is this stop of the plan behind you? A refresher only is once you've been through it here */
 export const stopDone = (it: Pick<Item, "refresher">, p: Row | undefined) => p?.status === "done" && (!it.refresher || !!p.revisedOn);
 /** done today: planned as if still open, so today's list is the one the day started with */
-export const doneToday = (it: Pick<Item, "refresher">, p: Row | undefined, today: string) => stopDone(it, p) && (it.refresher ? p!.refreshed === today : p!.doneOn === today);
+export const doneToday = (it: Pick<Item, "refresher">, p: Row | undefined, today: string) => stopDone(it, p) && (it.refresher ? p!.refreshed === today : p!.doneOn === today && !(fromNotes(p) && !p!.revisedOn)); // importing notes is not doing them
 
 /** revised things whose hold ends within `days`: a short review keeps them */
 export function slipping<T extends Pick<Item, "id">>(items: T[], progress: Record<string, Progress>, today: string, days = 3): T[] {

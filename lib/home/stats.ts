@@ -79,8 +79,9 @@ export function calendarOf(activity: A, today: string, weeks = 16): ({ date: str
 
 const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 /** one true sentence worth reading before you start, or null when there is nothing to say yet */
-export function cheerOf(o: { streak: { cur: number; best: number; doneToday: boolean }; week: Week; nearly: (Nearly & { title: string })[]; climbed: number; hours: number; since: string | null; today: string }): string | null {
+export function cheerOf(o: { streak: { cur: number; best: number; doneToday: boolean }; week: Week; nearly: (Nearly & { title: string })[]; climbed: number; /** completed, revised or not */ once?: number; hours: number; since: string | null; today: string }): string | null {
   const { streak: s, week: w } = o, more = w.min - w.before.min, near = o.nearly[0];
+  if (o.climbed < 0.1 && (o.once ?? 0) - o.climbed > 0.2) return `You’ve been over ${pct(o.once!)} of it once already. Revising is what moves you up now, and it goes faster.`;
   if (s.cur >= 3 && s.doneToday && s.cur === s.best) return `${s.cur} days in a row, your longest run so far.`;
   if (s.cur >= 2 && s.best > s.cur && s.best - s.cur <= 3) return `${plural(s.best - s.cur + 1, "more day")} and you beat your longest run of ${s.best}.`;
   if (near && near.total - near.done === 1) return `One more and you’ve finished all of ${near.title}.`;

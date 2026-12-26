@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { Item, Progress } from "./types.ts";
+import { leftovers } from "./trail.ts";
 import { doneToday, fromNotes, heldUntil, pct, slipping, stageOf, stopDone, withRefreshers } from "./stage.ts";
 import { knownLessons, studyOrder } from "./known.ts";
 import { streakOf } from "./gamify.ts";
@@ -46,4 +47,11 @@ test("a run survives one missed day a week and planned rest days, not two missed
   assert.equal(streakOf(days(0, 1, 2), T).cur, 3); const s = streakOf(days(0, 1, 3, 4, 5), T); assert.equal(s.cur, 5); assert.ok(s.bridged);
   assert.equal(streakOf(days(0, 1, 4, 5), T).cur, 2); assert.equal(streakOf(days(0, 2, 4, 5), T).cur, 2); // a second miss within the week
   assert.equal(streakOf(days(1, 2), T).cur, 2); assert.equal(streakOf(days(3, 4), T).cur, 0); assert.equal(streakOf(days(10, 11, 12), T).best, 3); assert.equal(streakOf({}, T).best, 0);
+});
+
+test("importing notes is not today's work, and what you know from them is never left over", () => {
+  const T = "2030-05-10", row = { status: "done" as const, from: "notes" as const, revisedOn: null, doneOn: T, updated: 1 };
+  assert.ok(!doneToday({}, row, T)); assert.ok(doneToday({}, { ...row, revisedOn: T }, T)); assert.ok(doneToday({}, { status: "done", doneOn: T, updated: 1 }, T));
+  const log = { day: "2030-05-09", ids: ["t-a", "p-b", "p-c"], since: {} };
+  assert.deepEqual(Object.keys(leftovers(log, { "t-a": row, "p-b": row }, T)), ["p-c"]);
 });
