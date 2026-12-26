@@ -429,7 +429,7 @@ export function work(s: ImportState, env: Pick<ImportEnv, "pageOf">): { place: {
 function cut(s: ImportState, env: ImportEnv): Pick<ImportState, "drafts" | "questions" | "seq" | "sorted" | "checked"> {
   const { pieces, questions } = piecesOf(s.doc, s.rules!, env.find ?? (() => undefined)), drafts: Record<string, Draft> = {}, secOf = new Map(s.doc.sections.flatMap((x) => x.blocks.map((b) => [b, x.id] as const)));
   for (const p of pieces) {
-    const home = p.question ? env.pageOf?.(p.question) ?? null : null, text = p.title.replace(/\\/g, "").trim();
+    const home = p.question ? env.pageOf?.(p.question) ?? null : null, text = p.title.replace(/\\/g, "").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").trim();
     drafts[p.id] = { id: p.id, section: p.blocks.map((b) => secOf.get(b)).find(Boolean) ?? "", topic: home, pages: home ? [home] : [], question: p.question, piece: p.kind, title: text || kindName(p.kind), md: pieceMd(s.doc, p, (h) => !!p.question && !!env.pageOf?.(p.question) && /^\s*#*\s*\[(\\.|[^\]])*\]\([^)]*leetcode\.com[^)]*\)\s*$/.test(h.md) && questionOf(h, env.find ?? (() => undefined))?.key === p.question), covers: p.blocks, origin: "sort", accepted: true };
   }
   return { drafts, questions, seq: pieces.length, sorted: [], checked: [] };
