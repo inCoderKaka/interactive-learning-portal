@@ -1,5 +1,6 @@
 import type { Area, Item, Progress, Settings } from "./types";
 import { addDays, daysBetween, todayISO } from "./srs.ts";
+import { doneToday as isDoneToday, stopDone } from "./stage.ts";
 import { mockDays } from "./interview/core/recommender.ts";
 
 export interface PlanDay {
@@ -74,16 +75,16 @@ export function buildPlan(items: Item[], progress: Record<string, Progress>, s: 
 
   // Items finished today are planned as if still open, so today's trail is the one the day started with: finishing
   // an item ticks it off instead of pulling the next one in. Anywhere but today they are dropped after planning.
-  const doneToday = (id: string) => progress[id]?.status === "done" && progress[id]?.doneOn === today;
-  const open = (id: string) => progress[id]?.status !== "done" || doneToday(id);
-  const pending = items.filter((it) => !it.optional && s.areas[it.area] && open(it.id));
+  const doneToday = (it: Item) => isDoneToday(it, progress[it.id], today);
+  const open = (it: Item) => !stopDone(it, progress[it.id]) || doneToday(it);
+  const pending = items.filter((it) => !it.optional && s.areas[it.area] && open(it));
   const queues: Record<Area, Item[]> = { dsa: [], hld: [], lld: [], craft: [], ai: [] };
   pending
     .map((it, i) => ({ it, i, t: eff(it) }))
     .sort((a, b) => a.t - b.t || a.i - b.i)
     .forEach(({ it }) => queues[it.area].push(it));
 
-  const mocks = mockSlots(s.weeks).filter((m) => open(m.id));
+  const mocks = mockSlots(s.weeks).filter((m) => open(m));
   // leftovers leave their queues and wait in line of their own; ones no longer in the plan (a track turned off) are dropped
   const left: Item[] = [];
   for (const id of carry) {
@@ -102,7 +103,7 @@ export function buildPlan(items: Item[], progress: Record<string, Progress>, s: 
   const mockOn = new Set(mockDays(workIdx.length, mocks.length).map((i) => workIdx[i]));
   const days: PlanDay[] = [];
   const spent: Record<Area, number> = { dsa: 0, hld: 0, lld: 0, craft: 0, ai: 0 };
-  const totalMin = pending.reduce((a, b) => a + (doneToday(b.id) ? 0 : b.est), 0);
+  const totalMin = pending.reduce((a, b) => a + (doneToday(b) ? 0 : b.est), 0);
   let capacityMin = 0;
 
   for (let d = 0; d < nDays; d++) {
@@ -155,17 +156,17 @@ export function buildPlan(items: Item[], progress: Record<string, Progress>, s: 
 
   for (const day of days) {
     if (day.date === today) continue;
-    const gone = day.items.filter((it) => doneToday(it.id));
+    const gone = day.items.filter((it) => doneToday(it));
     if (!gone.length) continue;
-    day.items = day.items.filter((it) => !doneToday(it.id));
+    day.items = day.items.filter((it) => !doneToday(it));
     day.minutes -= gone.reduce((a, b) => a + b.est, 0);
   }
-  const overflow = [...left.filter((i) => i.kind !== "mock"), ...(Object.keys(queues) as Area[]).flatMap((a) => queues[a])].filter((it) => !doneToday(it.id));
+  const overflow = [...left.filter((i) => i.kind !== "mock"), ...(Object.keys(queues) as Area[]).flatMap((a) => queues[a])].filter((it) => !doneToday(it));
   const fitMin = totalMin - overflow.reduce((a, b) => a + b.est, 0);
   const workDays = days.filter((d) => !d.rest).length || 1;
   return {
     days, overflow, endDate, weeks: s.weeks, totalMin, capacityMin,
     coverage: totalMin ? fitMin / totalMin : 1,
-    neededHoursPerDay: Math.round(((totalMin + mocks.filter((m) => !doneToday(m.id)).length * 60) / workDays / (1 - REVIEW_SHARE) / 60) * 10) / 10,
+    neededHoursPerDay: Math.round(((totalMin + mocks.filter((m) => !doneToday(m)).length * 60) / workDays / (1 - REVIEW_SHARE) / 60) * 10) / 10,
   };
 }

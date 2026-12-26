@@ -11,6 +11,8 @@ import { ArrowRight, CalendarCheck2, Check, ChevronDown, Flag, MapPin, RefreshCw
 import { useStore } from "@/lib/store";
 import { useMockLabels, usePlan } from "@/lib/hooks";
 import { todayISO } from "@/lib/srs";
+import { pct, stopDone } from "@/lib/stage";
+import { useClimb } from "@/lib/home/useClimb";
 import { TODAY } from "@/lib/sitemap";
 import { areaOf } from "@/content";
 import { AreaPill, btnClass, cn, fmtMin } from "@/components/ui";
@@ -18,8 +20,8 @@ import type { Item } from "@/lib/types";
 
 const SESSION_KEY = "ascent:trail-session";
 
-export const kindLabel = (k: Item["kind"]) =>
-  k === "topic" ? "concept lesson" : k === "mock" ? "mock interview" : k === "checkpoint" ? "interview checkpoint" : k === "design" ? "design exercise" : "problem";
+export const kindLabel = (k: Item["kind"], refresher?: boolean) =>
+  refresher ? "short refresher" : k === "topic" ? "concept lesson" : k === "mock" ? "mock interview" : k === "checkpoint" ? "interview checkpoint" : k === "design" ? "design exercise" : "problem";
 
 export interface TrailStep { item: Item; title: string; href: string; reason?: string; done: boolean; since?: string }
 
@@ -34,11 +36,12 @@ export function useTodayTrail() {
   return useMemo(() => {
     const day = plan.days.find((d) => d.date === todayISO());
     const steps: TrailStep[] = (day?.items ?? []).map((it) => {
-      const done = progress[it.id]?.status === "done";
+      const done = stopDone(it, progress[it.id]);
       const ml = it.kind === "mock" && !done ? mockLabels.get(it.id) : undefined;
       return { item: it, title: ml?.title ?? it.title, href: ml?.href ?? it.href, reason: ml?.reason, done, since: done ? undefined : plan.since[it.id] };
     });
-    return { steps, minutes: day?.minutes ?? 0, done: steps.filter((s) => s.done).length };
+    const after = plan.days.find((d) => d.date > todayISO() && d.items.length), first = after?.items.find((i) => i.kind !== "mock") ?? after?.items[0];
+    return { steps, minutes: day?.minutes ?? 0, done: steps.filter((s) => s.done).length, /** what the next study day starts with */ tomorrow: first };
   }, [plan, progress, mockLabels]);
 }
 
@@ -107,7 +110,7 @@ export function TrailBar({ current, className }: { current?: string; className?:
                     <span className={cn("num grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[11px] font-semibold", s.done ? "border-ok bg-ok text-ink" : me ? "border-accent text-accent" : "border-line text-faint")}>{s.done ? <Check size={12} /> : i + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className={cn("block truncate text-[13.5px] font-medium", s.done && "text-mute line-through decoration-faint")}>{s.title}</span>
-                      <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-faint"><span className="h-1.5 w-1.5 rounded-full" style={{ background: a.color }} />{a.short} · {kindLabel(s.item.kind)} · {fmtMin(s.item.est)}{s.since && <span className="text-accent">· left from {leftFrom(s.since)}</span>}</span>
+                      <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-faint"><span className="h-1.5 w-1.5 rounded-full" style={{ background: a.color }} />{a.short} · {kindLabel(s.item.kind, s.item.refresher)} · {fmtMin(s.item.est)}{s.since && <span className="text-accent">· left from {leftFrom(s.since)}</span>}</span>
                     </span>
                     {me ? <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-accent"><MapPin size={12} />You are here</span> : <ArrowRight size={14} className="shrink-0 text-faint transition group-hover:translate-x-0.5 group-hover:text-accent" />}
                   </Link>
@@ -120,6 +123,13 @@ export function TrailBar({ current, className }: { current?: string; className?:
       </AnimatePresence>
     </div>
   );
+}
+
+/** what today added to the climb */
+function Gain() {
+  const { gain, climbed, camp } = useClimb();
+  if (gain <= 0) return null;
+  return <p className="mt-3 text-[15.5px] font-medium">You climbed {pct(gain)} today, to {pct(climbed)}.{camp.n < camp.of && <span className="font-normal text-mute"> {pct(camp.share)} of the way to camp {camp.n}.</span>}</p>;
 }
 
 /** The card at the bottom of an item page: the next item on today's trail, whatever its area. */
@@ -140,7 +150,8 @@ export function TrailNext({ current, className }: { current?: string; className?
       <section data-read-skip className={cn("card p-5", className)}>
         {head}
         <div className="mt-3"><Segments steps={t.steps} idx={t.idx} /></div>
-        <p className="mt-3 text-[14px] leading-relaxed text-mute">{finished ? "Today's trail is done. Reviews keep it from fading." : here ? "This is the last item on today's trail. Rate it above to finish the day." : "Everything else on today's trail is done."}</p>
+        {finished && <Gain />}
+        <p className="mt-3 text-[14px] leading-relaxed text-mute">{finished ? <>Today&apos;s trail is done. Reviews keep it from fading.{t.tomorrow && <> Your next study day starts with <b className="font-semibold text-text">{t.tomorrow.title}</b>, {fmtMin(t.tomorrow.est)}.</>}</> : here ? "This is the last item on today's trail. Rate it above to finish the day." : "Everything else on today's trail is done."}</p>
         {finished && (
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href="/review" className={btnClass("primary", "sm")}><RefreshCw size={14} />Spaced review</Link>
@@ -163,7 +174,7 @@ export function TrailNext({ current, className }: { current?: string; className?
           <span className="num grid h-9 w-9 shrink-0 place-items-center rounded-full border border-accent text-[13px] font-semibold text-accent">{t.steps.indexOf(nx) + 1}</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[15.5px] font-semibold">{nx.title}</span>
-            <span className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-faint"><AreaPill area={nx.item.area} />{kindLabel(nx.item.kind)} · {fmtMin(nx.item.est)}{nx.since && <span className="text-accent">· left from {leftFrom(nx.since)}</span>}{switching && <span style={{ color: a.color }}>· switches to {a.short}</span>}</span>
+            <span className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-faint"><AreaPill area={nx.item.area} />{kindLabel(nx.item.kind, nx.item.refresher)} · {fmtMin(nx.item.est)}{nx.since && <span className="text-accent">· left from {leftFrom(nx.since)}</span>}{switching && <span style={{ color: a.color }}>· switches to {a.short}</span>}</span>
           </span>
           <ArrowRight size={18} className="shrink-0 text-accent transition group-hover:translate-x-1" />
         </Link>

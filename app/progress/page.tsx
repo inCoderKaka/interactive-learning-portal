@@ -11,6 +11,8 @@ import { AREA_WEIGHTS, weekHours } from "@/lib/schedule";
 import type { Area } from "@/lib/types";
 import { AREAS, TOPICS, areaOf, counts } from "@/content";
 import { useHidden } from "@/lib/focus";
+import { useClimb } from "@/lib/home/useClimb";
+import { pct } from "@/lib/stage";
 import { Bar, PageHead, Pill, Ring, cn, fmtMin } from "@/components/ui";
 
 function Stat({ icon: Icon, label, value, sub, color }: { icon: typeof Award; label: string; value: React.ReactNode; sub?: string; color: string }) {
@@ -33,7 +35,7 @@ export default function ProgressPage() {
   const hidden = useHidden();
   const today = todayISO();
 
-  const lvl = levelOf(xp), streak = streakOf(activity);
+  const lvl = levelOf(xp), streak = streakOf(activity, today, settings.daysPerWeek), { climbed, done: known } = useClimb();
   const totalMin = Object.values(activity).reduce((a, d) => a + (d.min || 0), 0);
   const active = items.filter((i) => settings.areas[i.area] && counts(i));
   const done = active.filter((i) => progress[i.id]?.status === "done");
@@ -94,7 +96,7 @@ export default function ProgressPage() {
         </div>
         <Stat icon={Flame} label="Streak" value={<>{streak.cur}<span className="text-base text-mute"> days</span></>} sub={`Best ${streak.best} · ${streak.doneToday ? "today counted" : "nothing logged today yet"}`} color="var(--color-lld)" />
         <Stat icon={Clock} label="Time on task" value={fmtMin(totalMin)} sub="Only counted while the tab is visible" color="var(--color-hld)" />
-        <Stat icon={Target} label="Completed" value={<>{done.length}<span className="text-base text-mute"> / {active.length}</span></>} sub={`${core.length - coreLeft.length} of ${core.length} must-know items`} color="var(--color-accent)" />
+        <Stat icon={Target} label="Completed and revised" value={pct(climbed)} sub={`${pct(known)} completed · ${pct(1 - coreLeft.length / Math.max(1, core.length))} of what matters most`} color="var(--color-accent)" />
       </div>
 
       <section className="card p-5">
@@ -144,7 +146,7 @@ export default function ProgressPage() {
             ))}
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[12px]">
-            {[["Easy", easy, "var(--color-ok)"], ["Medium", med, "var(--color-warn)"], ["Hard", hard, "var(--color-bad)"]].map(([l, v, c]) => { const x = v as { n: number; d: number }; return <div key={l as string} className="plate py-2"><div className="num text-base font-semibold" style={{ color: c as string }}>{x.d}/{x.n}</div><div className="text-faint">{l as string}</div></div>; })}
+            {[["Easy", easy, "var(--color-ok)"], ["Medium", med, "var(--color-warn)"], ["Hard", hard, "var(--color-bad)"]].map(([l, v, c]) => { const x = v as { n: number; d: number }; return <div key={l as string} className="plate py-2"><div className="num text-base font-semibold" style={{ color: c as string }}>{pct(x.d / Math.max(1, x.n))}</div><div className="text-faint">{l as string}</div></div>; })}
           </div>
           {avoidHard && <p className="mt-3 text-[13px] text-warn">You are finishing easy problems far faster than hard ones. Google rounds sit at medium to hard: schedule one hard problem next.</p>}
         </section>
@@ -160,7 +162,7 @@ export default function ProgressPage() {
               const d = rows.reduce((n, x) => n + x.done, 0), n = rows.reduce((m, x) => m + x.total, 0);
               return (
                 <details key={a.id} open={d > 0} className="group/area rounded-xl border border-line">
-                  <summary className="flex cursor-pointer items-center gap-3 px-4 py-2.5 text-[13px]"><span className="font-semibold" style={{ color: a.color }}>{a.short}</span><Bar className="flex-1" value={d / Math.max(1, n)} color={a.color} /><span className="num shrink-0 text-faint">{d}/{n}</span></summary>
+                  <summary className="flex cursor-pointer items-center gap-3 px-4 py-2.5 text-[13px]"><span className="font-semibold" style={{ color: a.color }}>{a.short}</span><Bar className="flex-1" value={d / Math.max(1, n)} color={a.color} /><span className="num shrink-0 text-faint">{pct(d / Math.max(1, n))}</span></summary>
                   <div className="grid gap-x-6 gap-y-3 border-t border-line px-4 py-3 sm:grid-cols-2">
                     {rows.map(({ t, total, done: dn, avg }) => (
                       <Link key={t.id} href={`/learn/${t.id}`} className="group block">
@@ -178,11 +180,11 @@ export default function ProgressPage() {
         <div className="space-y-6">
           <section className="card p-5">
             <div className="eyebrow flex items-center gap-1.5 text-accent"><ShieldCheck size={13} />Coverage audit</div>
-            <div className="display mt-2 text-xl font-semibold">{coreLeft.length ? `${coreLeft.length} must-know item${coreLeft.length > 1 ? "s" : ""} open` : "Every must-know item is covered"}</div>
+            <div className="display mt-2 text-xl font-semibold">{coreLeft.length ? `${pct(1 - coreLeft.length / core.length)} of the must-know items covered` : "Every must-know item is covered"}</div>
             <ul className="mt-3 space-y-1.5">
               {coreLeft.slice(0, 6).map((i) => <li key={i.id}><Link href={i.href} className="flex items-center gap-2 text-[13.5px] text-mute hover:text-text"><span className="h-1.5 w-1.5 rounded-full" style={{ background: areaOf(i.area).color }} /><span className="truncate">{i.title}</span></Link></li>)}
             </ul>
-            {coreLeft.length > 6 && <Link href="/roadmap" className="mt-2 block text-[12.5px] text-accent">and {coreLeft.length - 6} more on the roadmap →</Link>}
+            {coreLeft.length > 6 && <Link href="/roadmap" className="mt-2 block text-[12.5px] text-accent">See the rest on the roadmap →</Link>}
           </section>
           {weakest.length > 0 && (
             <section className="card p-5">

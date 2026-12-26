@@ -9,13 +9,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, NotebookPen } from "lucide-react";
 import { Ridge } from "@/components/landscape/Climb";
 import { useLandscape } from "@/lib/landscape/store";
+import { pct } from "@/lib/stage";
 import { cn } from "../ui";
 
 export interface Twig {
   id: string; /** side: a whole side of the mountain. group: a chapter. page: one stop. extra: part of the chapter but not a stop on the trail */
   kind: "side" | "group" | "page" | "extra"; label: string; href?: string; note?: string;
-  state: "done" | "doing" | "todo"; next?: boolean; /** finished and total, for rows with rows inside */ of?: [number, number];
-  /** side only: every stop, for its profile, and how long its trail is next to the longest */ ridge?: boolean[]; scale?: number; beads?: boolean;
+  state: "done" | "doing" | "todo"; next?: boolean; /** finished, but not revised lately */ soft?: boolean; /** finished and total, for rows with rows inside */ of?: [number, number];
+  /** side only: every stop, for its profile, and how long its trail is next to the longest */ ridge?: (boolean | number)[]; scale?: number; beads?: boolean;
   /** the revision sheet can be opened from here */ revise?: boolean; children?: Twig[];
 }
 interface Acts { open: Set<string>; focus: string; current?: string; picked?: string; query: string; still: boolean; toggle: (t: Twig) => void; focusOn: (id: string) => void; revise?: (t: Twig) => void; go?: () => void }
@@ -45,8 +46,8 @@ function Ring({ d, t, x, next }: { d: number; t: number; x: number; next?: boole
     </svg>
   );
 }
-function Dot({ state, next, x, extra }: { state: Twig["state"]; next?: boolean; x: number; extra: boolean }) {
-  return <i aria-hidden className={cn("absolute top-1/2 h-[9px] w-[9px] -translate-y-1/2 border-2", extra ? "rotate-45 rounded-[2px]" : "rounded-full", state === "done" ? "border-accent bg-accent" : state === "doing" || next ? "border-accent bg-panel" : "border-line2 bg-panel")} style={{ left: x - 4.5, boxShadow: next ? "0 0 0 4px color-mix(in srgb, var(--color-accent) 22%, transparent)" : undefined }} />;
+function Dot({ state, soft, next, x, extra }: { state: Twig["state"]; soft?: boolean; next?: boolean; x: number; extra: boolean }) {
+  return <i aria-hidden className={cn("absolute top-1/2 h-[9px] w-[9px] -translate-y-1/2 border-2", extra ? "rotate-45 rounded-[2px]" : "rounded-full", state === "done" ? (soft ? "border-accent/60 bg-accent/40" : "border-accent bg-accent") : state === "doing" || next ? "border-accent bg-panel" : "border-line2 bg-panel")} style={{ left: x - 4.5, boxShadow: next ? "0 0 0 4px color-mix(in srgb, var(--color-accent) 22%, transparent)" : undefined }} />;
 }
 function Label({ text, q }: { text: string; q: string }) {
   const i = q ? text.toLowerCase().indexOf(q) : -1; if (i < 0) return <>{text}</>;
@@ -55,10 +56,10 @@ function Label({ text, q }: { text: string; q: string }) {
 
 const Row = memo(function Row({ t, level, from, first, tail, carry }: { t: Twig; level: number; from: number; first: boolean; /** nothing comes after this row and what is in it */ tail: boolean; /** for rows the trail only passes by: is it walked here? */ carry: boolean }) {
   const a = useContext(Ctx), kids = !!t.children?.length, opened = kids && a.open.has(t.id), hot = useLandscape((s) => s.hot === t.id), side = t.kind === "side", x = level <= 2 ? X.group : level === 3 ? X.page : X.deep, [d, n] = t.of ?? [0, 0], on = a.current === t.id, stop = t.kind !== "extra";
-  const word = side || !kids ? "" : `, ${d} of ${n} done`, said = `${t.label}${word}${!kids && t.state === "done" ? ", done" : ""}${t.next ? ", next" : ""}`;
+  const word = side || !kids ? "" : `, ${d} of ${n} done`, said = `${t.label}${word}${!kids && t.state === "done" ? (t.soft ? ", completed" : ", completed and revised") : ""}${t.next ? ", next" : ""}`;
   const body = side ? (
     <>
-      <span className="flex items-baseline gap-2"><span className={cn("display min-w-0 text-[16px] font-semibold leading-[22px]", opened && "text-accent")}><Label text={t.label} q={a.query} /></span><span className="num ml-auto shrink-0 text-[13.5px] text-mute">{d} of {n}</span><ChevronRight size={15} aria-hidden className={cn("shrink-0 translate-y-0.5 self-center text-faint transition-transform duration-200", opened && "rotate-90")} /></span>
+      <span className="flex items-baseline gap-2"><span className={cn("display min-w-0 text-[16px] font-semibold leading-[22px]", opened && "text-accent")}><Label text={t.label} q={a.query} /></span><span className="num ml-auto shrink-0 text-[13.5px] text-mute">{n > 20 ? pct(d / n) : `${d} of ${n}`}</span><ChevronRight size={15} aria-hidden className={cn("shrink-0 translate-y-0.5 self-center text-faint transition-transform duration-200", opened && "rotate-90")} /></span>
       {t.ridge && !a.query && <span className="mt-1 block pr-7"><Ridge id={t.id} done={t.ridge} scale={t.scale ?? 1} beads={t.beads} slim /></span>}
     </>
   ) : (
@@ -75,7 +76,7 @@ const Row = memo(function Row({ t, level, from, first, tail, carry }: { t: Twig;
       <div className={cn("group/row relative rounded-xl transition-colors duration-150", side && opened && "sticky top-0 z-[2] bg-panel", hot || on || (a.picked === t.id && !side) ? "bg-text/7" : "hover:bg-text/5", "[li:focus-visible>&]:ring-2 [li:focus-visible>&]:ring-accent")}
         onPointerEnter={(e) => { if (e.pointerType !== "touch") useLandscape.setState({ hot: t.id }); }} onPointerLeave={() => { if (useLandscape.getState().hot === t.id) useLandscape.setState({ hot: null }); }}>
         {!side && <Rail x={stop ? x : from} from={from} first={first} last={tail && !opened} walked={stop ? (kids ? d > 0 : t.state === "done") : carry} share={kids && !opened && d < n ? d / n : undefined} />}
-        {!side && (kids && stop ? <Ring d={d} t={n} x={x} next={t.next && !opened} /> : t.note === undefined || !t.id.startsWith("o:") ? <Dot state={t.state} next={t.next} x={x} extra={!stop} /> : null)}
+        {!side && (kids && stop ? <Ring d={d} t={n} x={x} next={t.next && !opened} /> : t.note === undefined || !t.id.startsWith("o:") ? <Dot state={t.state} soft={t.soft} next={t.next} x={x} extra={!stop} /> : null)}
         {t.href && !kids ? <Link href={t.href} tabIndex={-1} onClick={a.go} className={cls} style={pad}>{body}</Link> : <button tabIndex={-1} onClick={() => a.toggle(t)} className={cls} style={pad}>{body}</button>}
         {t.revise && a.revise && <button tabIndex={-1} onClick={() => a.revise!(t)} title={kids ? `Go through every revision sheet in “${t.label}”` : `Open the revision sheet for “${t.label}”`} aria-label={`Revise ${t.label}`} className={cn("absolute top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg bg-panel2 text-mute opacity-0 transition-opacity hover:text-accent group-hover/row:opacity-100", kids ? "right-[86px]" : "right-1.5", t.next && !kids && "right-12")}><NotebookPen size={14} /></button>}
       </div>

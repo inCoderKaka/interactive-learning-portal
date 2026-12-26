@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, ChevronRight, Eye, EyeOff, Flag, Radar, RotateCcw, ScrollText, X } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { fromNotes } from "@/lib/stage";
 import { topicById } from "@/content";
 import { RatingBar } from "./Work";
 import { RUN_KEY } from "./tree/TopicTree";
@@ -159,7 +160,7 @@ export function ReviseView({ t, item }: { t: Topic; item: Item }) {
         </section>
       )}
 
-      <div data-read-skip><RatingBar done={done} onRate={(r) => (done ? review(item, r) : complete(item, r))} /></div>
+      <div data-read-skip><RatingBar item={item.id} done={done} onRate={(r) => (done && !fromNotes(useStore.getState().progress[item.id]) ? review(item, r) : complete(item, r))} /></div>
       {next && <Link data-read-skip href={`/learn/${next.id}#revise`} className="card card-hover flex items-center justify-between p-4"><span><span className="block text-[11.5px] text-faint">Next sheet</span><span className="font-semibold">{next.title}</span></span><ArrowRight size={16} className="text-accent" /></Link>}
     </div>
   );

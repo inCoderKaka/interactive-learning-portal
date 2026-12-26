@@ -1,5 +1,6 @@
 import type { DayLog, Item, Progress } from "./types";
-import { addDays, todayISO } from "./srs";
+import { addDays, daysBetween, todayISO } from "./srs.ts";
+import { isRest } from "./schedule.ts";
 
 export const XP = { topic: 40, E: 30, M: 50, H: 80, design: 100, mock: 150, review: 15, quiz: 5, apply: 30 };
 
@@ -20,20 +21,25 @@ export function levelOf(xp: number) {
   return { level, rank: RANKS[Math.min(RANKS.length - 1, Math.floor((level - 1) / 2))], cur, next, pct: (xp - cur) / (next - cur) };
 }
 
-export function streakOf(activity: Record<string, DayLog>, today = todayISO()) {
+/** Days in a row. A planned rest day doesn't end a run, and neither does one missed day in seven: missing a day happens,
+ *  and a run that is lost over it is a reason to stop. Only days you studied are counted. */
+export function streakOf(activity: Record<string, DayLog>, today = todayISO(), daysPerWeek = 7) {
   const active = (d: string) => (activity[d]?.done ?? 0) > 0 || (activity[d]?.min ?? 0) >= 10;
-  let cur = 0;
-  let d = active(today) ? today : addDays(today, -1);
-  while (active(d)) { cur++; d = addDays(d, -1); }
-  let best = 0, run = 0;
-  const days = Object.keys(activity).filter(active).sort();
-  let prev = "";
-  for (const day of days) {
-    run = prev && addDays(prev, 1) === day ? run + 1 : 1;
-    best = Math.max(best, run);
-    prev = day;
-  }
-  return { cur, best: Math.max(best, cur), doneToday: active(today) };
+  const run = (from: string, floor: string) => {
+    let n = 0, d = from, missed: string | null = null, bridged = false;
+    for (; d >= floor; d = addDays(d, -1)) {
+      if (active(d)) { n++; if (missed) bridged = true; continue; }
+      if (isRest(d, daysPerWeek)) continue;
+      if (missed && daysBetween(d, missed) < 7) break;
+      if (!active(addDays(d, -1)) && !isRest(addDays(d, -1), daysPerWeek)) break; // two in a row end it
+      missed = d;
+    }
+    return { n, end: d, bridged };
+  };
+  const days = Object.keys(activity).filter(active).sort(), floor = days[0] ?? today, doneToday = active(today);
+  const now = run(doneToday ? today : addDays(today, -1), floor);
+  let best = now.n; for (let i = days.length - 1; i >= 0; i--) { const r = run(days[i], floor); best = Math.max(best, r.n); while (i > 0 && days[i - 1] > r.end) i--; }
+  return { cur: now.n, best, doneToday, /** a missed day was forgiven in this run */ bridged: now.bridged };
 }
 
 /** n of `of`: how far along it is; reached once n gets there */

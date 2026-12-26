@@ -2,7 +2,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { loadHistory, type SessionRecord } from "@/lib/interview/results";
-import { sigByKey, type Signature } from "@/content/mistakes";
+import { SIGNATURES, sigByKey, sigKey, type Signature } from "@/content/mistakes";
+import { evidenceFromNotes } from "@/lib/notes/filed";
+import { useNotes } from "@/lib/notes/store";
 import { buildModel, applyMarks, type ProfileModel } from "./model";
 import { fromAttempts, fromInterviews, fromProgress } from "./derive";
 import { mistakesFromAttempts, mistakesFromEvents, mistakesFromInterviews } from "./mistakes";
@@ -10,6 +12,8 @@ import { classify, type MistakeStatus } from "./classify";
 import { useProfileConfig } from "@/lib/career/useConfig";
 import { initProfile, useEvents, useMarks } from "./store";
 import type { Evidence, Origin } from "./types";
+
+const sigKeys = new Map(SIGNATURES.map((s) => [s.id, sigKey(s)]));
 
 export interface MistakeRow { key: string; sig: Signature | null; title: string; status: MistakeStatus; ev: Evidence[]; origin: Origin; hidden: boolean }
 
@@ -24,6 +28,7 @@ export function useProfile(): { model: ProfileModel; mistakes: MistakeRow[]; rea
   const cfg = useProfileConfig();
   const [interviews, setInterviews] = useState<SessionRecord[]>([]);
   useEffect(() => { initProfile(); try { setInterviews(loadHistory()); } catch { /* none */ } }, []);
+  const notes = useNotes((s) => s.notes);
   const stored = useMemo(() => Object.values(events), [events]);
   const model = useMemo(() => buildModel([...fromProgress(progress), ...fromAttempts(attempts), ...fromInterviews(interviews), ...stored.filter((e) => e.facet.startsWith("skill:"))], marks, progress), [progress, attempts, interviews, stored, marks]);
 
@@ -34,6 +39,7 @@ export function useProfile(): { model: ProfileModel; mistakes: MistakeRow[]; rea
       ...mistakesFromEvents(stored),
       ...mistakesFromAttempts(attempts, aiMapped),
       ...mistakesFromInterviews(interviews),
+      ...evidenceFromNotes(Object.values(notes), (id) => sigKeys.get(id)),
     ], marks);
     const by = new Map<string, Evidence[]>();
     for (const e of all) { const l = by.get(e.facet); if (l) l.push(e); else by.set(e.facet, [e]); }
@@ -46,7 +52,7 @@ export function useProfile(): { model: ProfileModel; mistakes: MistakeRow[]; rea
       return { key, sig, title, status: classify(ev, cfg.mistakeRule, now), ev, origin, hidden: !!marks[key]?.hidden } as MistakeRow;
     }).filter((m) => !marks[m.key]?.rejected && m.status.times > 0)
       .sort((a, b) => b.status.faded - a.status.faded || b.status.last - a.status.last);
-  }, [stored, attempts, interviews, marks, cfg.mistakeRule]);
+  }, [stored, attempts, interviews, notes, marks, cfg.mistakeRule]);
 
   return { model, mistakes, ready, interviews };
 }

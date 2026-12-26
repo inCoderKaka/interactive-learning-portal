@@ -9,6 +9,8 @@ import { solvedButOpen } from "./solve";
 import { leftovers, nextLog } from "./trail";
 import { recommendMocks } from "./interview/core/recommender";
 import { isDue, todayISO } from "./srs";
+import { studyOrder } from "./known";
+import { slipping, withRefreshers } from "./stage";
 import type { Item, Problem } from "./types";
 
 /** Extra (video-backed) problems the learner has opened or rated: from then on they count like any other. */
@@ -31,8 +33,8 @@ export function useItems(): Item[] {
 
 export function useProblem(id: string): Problem | undefined {
   const custom = useStore((s) => s.custom);
-  // curated first, then the learner's own imported problems, then the video-backed extra page
-  return useMemo(() => { const p = problemById.get(id); return p && !p.extra ? p : custom.find((c) => c.id === id) ?? p; }, [id, custom]);
+  // a page of the portal first; the learner's own imported problems are the ones it has no page for
+  return useMemo(() => problemById.get(id) ?? custom.find((c) => c.id === id), [id, custom]);
 }
 
 const onDayTick = (f: () => void) => {
@@ -43,9 +45,15 @@ const onDayTick = (f: () => void) => {
 /** Today's date, kept right in a tab that stays open past midnight. */
 export const useToday = () => useSyncExternalStore(onDayTick, () => todayISO(), () => todayISO());
 
+/** What the plan is made of: in an order that fits what you already know, with those lessons cut down to refreshers. */
+export function usePlanItems(): Item[] {
+  const items = useItems(), today = useToday(), progress = useStore((s) => s.progress);
+  return useMemo(() => withRefreshers(studyOrder(items, progress), progress, today), [items, progress, today]);
+}
+
 /** The study plan, with what was left over from earlier days placed first. `since`: leftover id → the day it was planned. */
 export function usePlan() {
-  const items = useItems(), today = useToday();
+  const items = usePlanItems(), today = useToday();
   const progress = useStore((s) => s.progress);
   const settings = useStore((s) => s.settings);
   return useMemo(() => {
@@ -85,7 +93,9 @@ export function useDue(): Item[] {
   const progress = useStore((s) => s.progress);
   return useMemo(() => {
     // folder overviews are never reviewed (older versions let you rate them, so some carry a due date)
-    return items.filter((i) => !i.overview && isDue(progress[i.id], today)).sort((a, b) => (progress[a.id].due! < progress[b.id].due! ? -1 : 1));
+    // what is still revised but about to slip comes first: it costs the least to keep. Then whatever has waited longest
+    const l = items.filter((i) => !i.overview && isDue(progress[i.id], today)), soon = new Map(slipping(l, progress, today).map((i, k) => [i.id, k]));
+    return l.sort((a, b) => (soon.get(a.id) ?? 1e6) - (soon.get(b.id) ?? 1e6) || (progress[a.id].due! < progress[b.id].due! ? -1 : 1));
   }, [items, progress, today]);
 }
 

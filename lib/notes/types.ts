@@ -1,6 +1,7 @@
 // Portal notes: ad hoc (sticky) notes the learner pins anywhere, notes saved from a text selection, and notes
 // imported from a document. One shape for all so the Notes tab, sync and search treat them alike.
 import type { Area } from "@/lib/types";
+import type { PieceKind } from "./import/sort";
 import type { SelectionRef } from "./selection";
 
 /** "adhoc": a sticky note pinned anywhere (stored as "sticky" before req4); "selection": saved from selected text. */
@@ -47,6 +48,9 @@ export interface Verification {
   original?: string; // the text before an automatic fix, so it can be restored
 }
 
+/** a mistake an imported note owns up to: one the portal knows by name (`sig`, a signature id), or `name`d in a few words */
+export interface NoteMistake { text: string; sig?: string; name?: string }
+
 export interface NoteSource {
   run: string;        // import run id
   doc: string;        // document name
@@ -59,7 +63,7 @@ export interface NoteSource {
 export interface PortalNote {
   id: string;
   kind: NoteKind;
-  page: string;        // route the note lives on, e.g. "/learn/sliding-window"; "" for imported
+  page: string;        // route the note lives on, e.g. "/learn/sliding-window"; imported: its question's page, or ""
   topic: string | null; // topic id for the hierarchy; null = general / unclassified
   // classification (req4), filled for every note by normalizeNote
   area?: Area | null;
@@ -68,6 +72,10 @@ export interface PortalNote {
   articleKind?: "article" | "problem" | "design" | "page" | null;
   user?: string;       // owner's user id, set when synced
   sel?: SelectionRef & { changed?: boolean }; // selection notes: the exact passage; changed = it can't be found any more
+  /** imported, in your own words: what it is, and every other lesson page it belongs on */
+  piece?: PieceKind;
+  pages?: string[];
+  mistakes?: NoteMistake[];
   title?: string;
   blocks: NoteBlock[];
   color: NoteColor;

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { CalendarCheck2, ListChecks, Route, Undo2 } from "lucide-react";
-import { usePlan, useItems, useToday } from "@/lib/hooks";
+import { usePlan, usePlanItems, useToday } from "@/lib/hooks";
 import { changes, planNews, type Change } from "@/lib/plan-fit";
 import { useStore } from "@/lib/store";
 import type { Settings } from "@/lib/types";
@@ -27,7 +27,7 @@ export function AimChoice({ onPick }: { onPick?: (before: Partial<Settings>) => 
 
 /** The changes that would make everything fit, one press each. */
 export function PlanChanges({ away = 0, onPick }: { away?: number; onPick?: (before: Partial<Settings>, c: Change) => void }) {
-  const items = useItems(), today = useToday(), plan = usePlan(), progress = useStore((s) => s.progress), settings = useStore((s) => s.settings), set = useStore((s) => s.setSettings);
+  const items = usePlanItems(), today = useToday(), plan = usePlan(), progress = useStore((s) => s.progress), settings = useStore((s) => s.settings), set = useStore((s) => s.setSettings);
   const list = useMemo(() => changes(items, progress, settings, today, Object.keys(plan.since), away), [items, progress, settings, today, plan.since, away]);
   if (!list.length) return null;
   return (

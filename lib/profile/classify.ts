@@ -20,12 +20,13 @@ export interface MistakeStatus {
 }
 
 const DAY = 86_400_000;
+// Notes are imported on one day but were written over many: there, each question stands for a day of its own.
 const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 function meets(occ: Evidence[], rule: MistakeRule, at: number) {
   const inWin = occ.filter((e) => e.at <= at && e.at > at - rule.windowDays * DAY);
   const faded = inWin.reduce((n, e) => n + Math.pow(0.5, (at - e.at) / (rule.halfLifeDays * DAY)), 0);
-  const days = new Set(inWin.map((e) => dayOf(e.at))).size;
+  const days = new Set(inWin.map((e) => (e.source === "import" ? `${dayOf(e.at)}:${e.ref}` : dayOf(e.at)))).size;
   const questions = new Set(inWin.map((e) => e.ref ?? e.id)).size;
   // the raw count in the window must reach the rule; the faded count (half-life) must keep at least half of it, so an
   // old burst near the edge of the window stops counting before it drops out

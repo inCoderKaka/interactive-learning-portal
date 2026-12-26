@@ -21,6 +21,7 @@ import { interviewById, isUnlocked, missing, mockHref } from "@/lib/interviews";
 import { Mic } from "lucide-react";
 import { TrailBar, TrailNext } from "@/components/TodayTrail";
 import { ConfidencePick, FeedbackView, NeedAI, RatingBar, Spinner } from "@/components/Work";
+import { StagePill } from "@/components/StagePill";
 import { Button, Empty, Md, Pill, btnClass, cn, fmtClock, fmtMin } from "@/components/ui";
 import { Levels } from "@/components/learn/Levels";
 import { Opening } from "@/components/landscape/Opening";
@@ -105,7 +106,7 @@ export default function DesignPage() {
   return (
     <GlossaryArea area={d.area}>
     <Opening tall={56} title={d.title} trail={from ? [{ href: "/practice", label: "Practice" }, { href: from, label: "Back to where you were" }] : [{ href: "/learn", label: "Journey" }, { href: `/learn#${d.area}`, label: a.name }, ...(topic ? [{ href: `/learn/${topic.id}`, label: topic.title }] : [])]}
-      meta={<><Pill className="border-line text-mute">{d.tier === 1 ? "Must know" : d.tier === 2 ? "Expected" : "Stretch"}</Pill><Pill className="border-line text-mute">{fmtMin(d.est)}</Pill>{prog?.status === "done" && <Pill color="var(--color-ok)"><Check size={13} />Done</Pill>}</>}
+      meta={<><Pill className="border-line text-mute">{d.tier === 1 ? "Must know" : d.tier === 2 ? "Expected" : "Stretch"}</Pill><Pill className="border-line text-mute">{fmtMin(d.est)}</Pill><StagePill id={d.id} /></>}
       actions={<>{interviewById.get(d.id) && <Link href={mockHref(d, from)} className={btnClass("primary")}><Mic size={16} />{(progressAll[d.id]?.mocks ?? 0) > 0 ? "Mock interview, another path" : "Mock interview on this"}</Link>}{topic && <Link href={`/learn/${topic.id}`} className={btnClass()}><BookOpen size={16} />Read the lesson</Link>}</>} />
     <div className="space-y-5">
       <TrailBar current={item.id} />
@@ -261,7 +262,7 @@ export default function DesignPage() {
         </aside>
       </div>
 
-      <RatingBar done={prog?.status === "done"} suggested={avg === null ? undefined : avg >= 90 ? 3 : avg >= 70 ? 2 : avg >= 45 ? 1 : 0}
+      <RatingBar item={item.id} done={prog?.status === "done"} suggested={avg === null ? undefined : avg >= 90 ? 3 : avg >= 70 ? 2 : avg >= 45 ? 1 : 0}
         onRate={(r) => { save(); complete(item, r, { conf, time: (prog?.time ?? 0) + sec, ...(avg !== null ? { score: avg } : {}) }); }} />
       <NextInChapter id={item.id} />
       <TrailNext current={item.id} />

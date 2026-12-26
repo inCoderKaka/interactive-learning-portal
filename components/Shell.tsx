@@ -123,8 +123,9 @@ function PageTabs({ path }: { path: string }) {
 function TrailLog() { useTrailLog(); useSolvedRepair(); return null; }
 
 export default function Shell({ children }: { children: React.ReactNode }) {
+  const perWeek = useStore((s) => s.settings.daysPerWeek);
   const path = usePathname(), init = useStore((s) => s.init), ready = useStore((s) => s.ready), syncError = useStore((s) => s.syncError), activity = useStore((s) => s.activity);
-  const [palette, setPalette] = useState(false), [light, setLight] = useState(false), streak = useMemo(() => streakOf(activity), [activity]), place = usePlace(path);
+  const [palette, setPalette] = useState(false), [light, setLight] = useState(false), streak = useMemo(() => streakOf(activity, undefined, perWeek), [activity, perWeek]), place = usePlace(path);
   useLoadOptions();
   useLook(/^\/[pu]\//.test(path));
   useEffect(() => init(), [init]);
@@ -157,7 +158,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <button onClick={() => setPalette(true)} title="Search everything (⌘K)" className="flex h-[38px] items-center gap-2 rounded-xl px-3 text-[14.5px] font-medium hover:bg-text/8"><Search size={17} /><span className="hidden xl:inline">Search</span></button>
             <Link href="/notes" title="Notes" className="flex h-[38px] items-center gap-2 rounded-xl px-3 text-[14.5px] font-medium hover:bg-text/8"><NotebookPen size={17} /><span className="hidden xl:inline">Notes</span></Link>
             <FeedbackButton />
-            <div title={`Study streak: ${streak.cur} day${streak.cur === 1 ? "" : "s"} in a row with at least 10 minutes or one finished item. Best: ${streak.best}.`} className={cn("num hidden h-[38px] items-center gap-1.5 rounded-xl px-2.5 text-[14.5px] font-semibold sm:flex", streak.doneToday ? "text-accent" : "text-mute")}><Flame size={17} />{streak.cur}</div>
+            <div title={`Study streak: ${streak.cur} day${streak.cur === 1 ? "" : "s"} in a row with at least 10 minutes or one finished item. One missed day a week doesn’t end it. Best: ${streak.best}.`} className={cn("num hidden h-[38px] items-center gap-1.5 rounded-xl px-2.5 text-[14.5px] font-semibold sm:flex", streak.doneToday ? "text-accent" : "text-mute")}><Flame size={17} />{streak.cur}</div>
             <FocusChip />
             <button onClick={() => setLight((x) => !x)} aria-expanded={light} aria-label="Look and settings" className="icon-b lg:!hidden"><Paint size={18} /></button>
           </div>

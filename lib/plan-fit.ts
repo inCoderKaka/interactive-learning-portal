@@ -5,6 +5,7 @@ import type { Item, Progress, Settings } from "./types";
 import { buildPlan, isRest, studiesWeekends, type Plan } from "./schedule.ts";
 import { addDays, daysBetween } from "./srs.ts";
 import type { TrailLog } from "./trail.ts";
+import { stopDone } from "./stage.ts";
 
 export const MAX_WEEKS = 104, MAX_HOURS = 12, REAL_EXTRA = 3;
 type Build = (s: Settings, carry?: string[]) => Plan;
@@ -69,8 +70,8 @@ export function planNews(log: TrailLog | undefined, plan: Plan, since: Record<st
   const before = !log ? undefined : log.day < today ? log : log.day === today ? log.before : undefined;
   if (!before) return null;
   // only what the plan still holds: a track that was turned off takes its leftovers with it
-  const held = new Set([...plan.days.flatMap((d) => d.items), ...plan.overflow].map((i) => i.id));
-  const open = Object.entries(since).filter(([id]) => held.has(id) && progress[id]?.status !== "done"), away = daysBetween(before.day, today);
+  const held = new Map([...plan.days.flatMap((d) => d.items), ...plan.overflow].map((i) => [i.id, i]));
+  const open = Object.entries(since).filter(([id]) => held.has(id) && !stopDone(held.get(id)!, progress[id])), away = daysBetween(before.day, today);
   let missed = 0; for (let i = 1; i < away; i++) if (!isRest(addDays(before.day, i), s.daysPerWeek)) missed++;
   const facts: string[] = [], day1 = plan.days.find((d) => d.date === today), placed = open.filter(([id]) => day1?.items.some((i) => i.id === id)).length;
   if (open.length) facts.push(day1?.rest ? "Today is a rest day, so what is left comes first on your next study day." : placed === open.length ? (placed === 1 ? "It comes first today." : "They come first today.") : placed ? `${placed} of them ${placed === 1 ? "comes" : "come"} first today, the rest on the next days.` : "They are planned for the next days.");

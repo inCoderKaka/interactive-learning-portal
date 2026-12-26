@@ -13,6 +13,7 @@ export interface LearnState {
   /** cards due, how many fit one session, and how long the oldest has waited */ due: number; session: number; waited: number;
   retry: number; /** the plan's last day has passed with things still open */ planOver: boolean; /** the plan had to change, and you haven't been told */ planNews: boolean;
   weak: { title: string; why: string; href: string } | null; mistake: { title: string; times: number; href: string } | null;
+  /** of those, how many are still revised but won't be in a few days */ slipping?: number;
   roundDone: boolean; roundStreak: number; /** finished things that exist only in this browser */ unsaved: number;
 }
 export function learnNeeds(o: LearnState): Need[] {
@@ -20,11 +21,11 @@ export function learnNeeds(o: LearnState): Need[] {
   if (o.streak.cur >= 2 && !o.streak.doneToday && o.hour >= 17) out.push({ id: "streak", at: AT.streak, mark: "streak", title: `Keep your ${o.streak.cur}-day run going`, sub: "Ten minutes, or one finished stop, before midnight", href: "/play", go: "Play a round" });
   if (o.planOver) out.push({ id: "plan", at: AT.plan, mark: "plan", title: "Your plan has reached its last day", sub: "There is still material left. Give it more weeks, or start a new one", href: "/roadmap", go: "Change the plan" });
   else if (o.planNews) out.push({ id: "news", at: AT.plan, mark: "plan", title: "Your plan has changed", sub: "Some things were left over, and it has made room for them", href: "/learn/today", go: "See how" });
-  if (n) out.push({ id: "review", at: AT.review, mark: "review", title: `${n} card${s(n)} to review`, sub: `About ${time(n * 3)}${o.waited > 0 ? `. The oldest has waited ${o.waited} day${s(o.waited)}` : ""}`, href: "/review", go: "Review" });
+  if (n) out.push({ id: "review", at: AT.review, mark: "review", title: `${n} card${s(n)} to review`, sub: `About ${time(n * 3)}. ${o.slipping ? `${o.slipping === 1 ? "One is" : `${Math.min(n, o.slipping)} are`} about to slip back from revised` : "Each one you remember moves you up the climb"}`, href: "/review", go: "Review" });
   if (o.retry) out.push({ id: "retry", at: AT.retry, mark: "retry", title: `${o.retry} question${s(o.retry)} you missed, ready to try again`, sub: "Get one right twice and it’s gone", href: "/play", go: "Try again" });
   if (o.weak) out.push({ id: "weak", at: AT.weak, mark: "weak", title: `${o.weak.title} needs another look`, sub: o.weak.why, href: o.weak.href, go: "Open it" });
   if (o.mistake) out.push({ id: "mistake", at: AT.mistake, mark: "mistake", title: `A mistake that keeps coming back: ${o.mistake.title.toLowerCase()}`, sub: `${o.mistake.times} times lately. A short round on it helps`, href: o.mistake.href, go: "Practise it" });
-  if (o.unsaved >= 3) out.push({ id: "account", at: AT.account, mark: "account", title: `${o.unsaved} finished things are only in this browser`, sub: "A free account keeps them, and lets you carry on from another device", href: "/login?new", go: "Create one" });
+  if (o.unsaved >= 3) out.push({ id: "account", at: AT.account, mark: "account", title: "What you’ve finished is only in this browser", sub: "A free account keeps them, and lets you carry on from another device", href: "/login?new", go: "Create one" });
   if (!o.roundDone) out.push({ id: "round", at: AT.round, mark: "round", title: "Today’s quick round", sub: o.roundStreak ? `7 questions, 2 minutes. You’ve played ${o.roundStreak} day${s(o.roundStreak)} running` : "7 questions, 2 minutes", href: "/play", go: "Play" });
   return out;
 }

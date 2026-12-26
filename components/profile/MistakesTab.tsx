@@ -41,7 +41,7 @@ function Row({ m }: { m: MistakeRow }) {
     <li className="plate">
       <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-3.5 py-2.5 text-left">
         <span className="min-w-0 flex-1 text-[13.5px] font-medium">{m.title} {m.origin === "guessed" && <OriginTag o="guessed" />}</span>
-        <span className="num text-[12px] text-mute">{s.times}× · {s.days} day{s.days === 1 ? "" : "s"} · last {ago(s.last)}</span>
+        <span className="num text-[12px] text-mute">{s.times}× · {m.ev.every((e) => e.source === "import") ? `${s.questions} question${s.questions === 1 ? "" : "s"}` : `${s.days} day${s.days === 1 ? "" : "s"}`} · last {ago(s.last)}</span>
         <Spark data={s.weekly} color={STATE_COLOR[s.state]} />
         <ChevronDown size={14} className={cn("text-faint transition", open && "rotate-180")} />
       </button>
@@ -90,7 +90,7 @@ export function MistakesTab({ mistakes }: { mistakes: MistakeRow[] }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-xl">
             <h2 className="display text-[17px] font-semibold">Your mistakes</h2>
-            <p className="mt-0.5 text-[12.5px] text-mute">Collected from quick-play answers, AI feedback on your code and designs, mock interviews, and what you tell us. A mistake is common when it shows up {ruleSentence(cfg.mistakeRule)} (<Link href="/learn/settings#mistakes" className="text-accent hover:underline">change the rule</Link>).</p>
+            <p className="mt-0.5 text-[12.5px] text-mute">Collected from quick-play answers, AI feedback on your code and designs, mock interviews, the notes you imported, and what you tell us. A mistake is common when it shows up {ruleSentence(cfg.mistakeRule)} (<Link href="/learn/settings#mistakes" className="text-accent hover:underline">change the rule</Link>).</p>
           </div>
           {unmapped.length > 0 && aiReady(settings) && <Button size="sm" disabled={busy} onClick={runAi}>{busy ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}Name my mistakes with AI ({unmapped.length})</Button>}
         </div>

@@ -4,11 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { AlertTriangle, ArrowUpRight, Check, ChevronDown, FileText, Globe, Image as ImageIcon, Mic, Pencil, RotateCcw, Sparkles, StickyNote, TextQuote, Trash2, Undo2, Wand2 } from "lucide-react";
-import { AREAS, TOPICS, areaOf, topicById } from "@/content";
+import { areaOf, topicById } from "@/content";
 import { useNotes } from "@/lib/notes/store";
 import { pageInfo } from "@/lib/notes/hierarchy";
 import { colorHex, type NoteBlock, type PortalNote } from "@/lib/notes/types";
 import { Md, cn } from "@/components/ui";
+import { kindName } from "@/lib/notes/import/sort";
+import { PageOptions } from "./PageOptions";
 import { NoteBody } from "./NoteBody";
 
 export const ago = (t: number) => {
@@ -30,7 +32,8 @@ export const noteTitle = (n: PortalNote) => {
 
 export function where(n: PortalNote): { crumbs: string[]; href: string } {
   const t = n.topic ? topicById.get(n.topic) : undefined;
-  if (n.kind === "imported") return { crumbs: t ? [areaOf(t.area).short, t.title, "Imported notes"] : ["General", "Unclassified"], href: t ? `/learn/${t.id}#imported-notes` : "/notes" };
+  if (n.kind === "imported" && n.page) { const info = pageInfo(n.page); return { crumbs: [...(t ? [areaOf(t.area).short] : []), info.label, ...(n.piece ? [kindName(n.piece)] : [])], href: n.page }; }
+  if (n.kind === "imported") return { crumbs: t ? [areaOf(t.area).short, t.title, n.piece ? kindName(n.piece) : "Imported notes"] : ["General", n.piece ? kindName(n.piece) : "Unclassified"], href: t ? `/learn/${t.id}#imported-notes` : "/notes" };
   const info = pageInfo(n.page);
   return { crumbs: t ? [areaOf(t.area).short, t.title, ...(info.kind === "article" ? [] : [info.label])] : [info.label], href: n.page };
 }
@@ -76,7 +79,7 @@ function Editor({ n, onDone }: { n: PortalNote; onDone: () => void }) {
   const [texts, setTexts] = useState<Record<string, string>>(() => Object.fromEntries(n.blocks.filter((b) => b.t === "text").map((b) => [b.id, b.t === "text" ? b.md : ""])));
   const [topic, setTopic] = useState<string>(n.topic ?? "");
   const save = () => {
-    patch(n.id, { title: n.kind === "imported" ? title.trim() || undefined : n.title, topic: n.kind === "imported" ? topic || null : n.topic, blocks: n.blocks.map((b) => (b.t === "text" ? { ...b, md: texts[b.id] ?? b.md } : b)) });
+    patch(n.id, { title: n.kind === "imported" ? title.trim() || undefined : n.title, ...(n.kind === "imported" && { topic: topic || null, ...(n.pages && { pages: topic ? [topic, ...n.pages.filter((x) => x !== topic && x !== n.topic)] : [] }) }), blocks: n.blocks.map((b) => (b.t === "text" ? { ...b, md: texts[b.id] ?? b.md } : b)) });
     onDone();
   };
   return (
@@ -89,7 +92,7 @@ function Editor({ n, onDone }: { n: PortalNote; onDone: () => void }) {
       {n.kind === "imported" && (
         <select value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Topic page" className="field h-9 w-full px-2 text-[13px]">
           <option value="">General / unclassified</option>
-          {AREAS.map((a) => <optgroup key={a.id} label={a.name}>{TOPICS.filter((t) => t.area === a.id).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}</optgroup>)}
+          <PageOptions />
         </select>
       )}
       <div className="flex justify-end gap-2"><button onClick={onDone} className="h-8 rounded-lg px-3 text-[12.5px] text-mute hover:text-text">Cancel</button><button onClick={save} className="btn-main h-8 px-3 text-[12.5px] font-semibold">Save</button></div>
@@ -134,6 +137,7 @@ export function NoteCard({ n, showWhere = true, collapsible = false, defaultOpen
                   </blockquote>
                 )}
                 {editing ? <Editor n={n} onDone={() => setEditing(false)} /> : n.kind === "selection" && !n.blocks.some((b) => b.t !== "text" || b.md.trim()) ? <button onClick={() => setEditing(true)} className="text-[12.5px] text-faint hover:text-text">+ Add a note</button> : <NoteBody blocks={n.blocks} color={color} />}
+                {!editing && !!n.mistakes?.length && <ul className="notice is-warn space-y-1 px-3 py-2 text-[12.5px]">{n.mistakes.map((m, i) => <li key={i}>{m.text}</li>)}</ul>}
                 {!editing && n.web && <WebAdditions web={n.web} />}
                 {!editing && n.verify?.state === "fixed" && n.verify.original && (
                   <details className="text-[12px] text-faint"><summary className="cursor-pointer hover:text-mute">What the check changed</summary><div className="well mt-1.5 p-2.5 font-mono text-[11.5px] leading-relaxed text-mute whitespace-pre-wrap">{n.verify.original}</div>
@@ -147,7 +151,7 @@ export function NoteCard({ n, showWhere = true, collapsible = false, defaultOpen
                   {n.deleted ? (
                     <button onClick={() => restore(n.id)} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-text/5 hover:text-text"><RotateCcw size={12} />Restore</button>
                   ) : (<>
-                    {showWhere && <button onClick={go} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-text/5 hover:text-text"><ArrowUpRight size={12} />{n.kind === "adhoc" ? "Open on page" : n.kind === "selection" ? "Show passage" : n.topic ? "Open in article" : "Open"}</button>}
+                    {showWhere && <button onClick={go} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-text/5 hover:text-text"><ArrowUpRight size={12} />{n.kind === "adhoc" ? "Open on page" : n.kind === "selection" ? "Show passage" : n.page ? "Open the question" : n.topic ? "Open in article" : "Open"}</button>}
                     <button onClick={() => { setOpen(true); setEditing(true); }} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-text/5 hover:text-text"><Pencil size={12} />Edit</button>
                     <button onClick={() => remove(n.id)} aria-label="Delete note" className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-bad/10 hover:text-bad"><Trash2 size={12} /></button>
                   </>)}

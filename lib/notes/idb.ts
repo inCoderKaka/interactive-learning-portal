@@ -2,8 +2,8 @@
 // A tiny IndexedDB wrapper. Notes, media blobs and import runs are too large for localStorage.
 
 const DB = "ascent-notes";
-const VERSION = 1;
-export type StoreName = "notes" | "media" | "runs";
+const VERSION = 2;
+export type StoreName = "notes" | "media" | "runs" | "imports";
 
 let dbp: Promise<IDBDatabase> | null = null;
 function db(): Promise<IDBDatabase> {
@@ -13,7 +13,7 @@ function db(): Promise<IDBDatabase> {
     const req = indexedDB.open(DB, VERSION);
     req.onupgradeneeded = () => {
       const d = req.result;
-      for (const s of ["notes", "media", "runs"]) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s);
+      for (const s of ["notes", "media", "runs", "imports"]) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s);
     };
     req.onsuccess = () => ok(req.result);
     req.onerror = () => fail(req.error);

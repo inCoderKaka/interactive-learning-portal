@@ -6,6 +6,7 @@ import { create } from "zustand";
 import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
 import { saveCloud } from "@/lib/cloud-retry";
+import { allRows } from "@/lib/rows";
 import { idbAll, idbClear, idbPut, idbPutMany } from "./idb";
 import { uploadMedia } from "./media";
 import { normalizeNote } from "./hierarchy";
@@ -53,10 +54,10 @@ async function flushPush() {
   for (const n of batch) for (const b of n.blocks) if (b.t !== "text") void uploadMedia(b.media);
 }
 
-async function syncNotes() {
+export async function syncNotes() {
   const sb = supabase(), u = useStore.getState().user?.id;
   if (!sb || !u) return;
-  const { data, error } = await sb.from("portal_notes").select("id, data").eq("user_id", u);
+  const { data, error } = await allRows<{ id: string; data: PortalNote }>((a, b) => sb.from("portal_notes").select("id, data").eq("user_id", u).order("id").range(a, b), 500);
   if (error) {
     if (/portal_notes|relation|schema cache/i.test(error.message)) useNotes.setState({ cloudMissing: true });
     return;
@@ -88,7 +89,8 @@ export const useNotes = create<NotesState>()((set, get) => ({
     idbAll<PortalNote>("notes")
       .then((all) => {
         const norm = all.map(normalizeNote), changed = norm.filter((n, i) => n !== all[i]);
-        set({ notes: Object.fromEntries(norm.map((n) => [n.id, n])), ready: true });
+        // the cloud can answer before this device's own copy is read: never let an older copy cover what already arrived
+        set((s) => { const notes = { ...s.notes }; for (const n of norm) if (!notes[n.id] || notes[n.id].updated <= n.updated) notes[n.id] = n; return { notes, ready: true }; });
         if (changed.length) { void idbPutMany("notes", changed.map((n) => [n.id, n])); schedulePush(changed); }
       })
       .catch(() => set({ ready: true }));

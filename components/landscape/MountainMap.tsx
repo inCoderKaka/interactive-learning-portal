@@ -8,6 +8,7 @@ import { ArrowRight, ChevronRight, Map as MapIcon, Minus, Mountain, Plus, Scan }
 import { useLandscape } from "@/lib/landscape/store";
 import { trailsOf, type TrailId } from "@/lib/landscape/scene";
 import type { Place } from "@/lib/sitemap";
+import { pct } from "@/lib/stage";
 import { mapCentre } from "./Stage";
 import { useSiteLook } from "@/lib/look";
 
@@ -75,11 +76,11 @@ export function Beside({ children }: { children: ReactNode }) {
   return <section data-sky aria-label="Contents" className="plate beside relative z-[4] mt-[calc(62vh-118px)] flex flex-col overflow-hidden lg:fixed lg:bottom-4 lg:left-[var(--pl)] lg:top-4 lg:mt-0 lg:w-[392px] lg:rounded-[28px]">{children}</section>;
 }
 /** the head of the contents: how far you are, and what comes next */
-export function JourneyTop({ done, of, what, next }: { done: number; of: number; what: string; next?: { href: string; label: string; sub: string } | null }) {
+export function JourneyTop({ done, known, of, what, next }: { done: number; /** Learn: completed pages, revised or not. `done` then holds the revised ones */ known?: number; of: number; what: string; next?: { href: string; label: string; sub: string } | null }) {
   return (
     <header className="px-5 pb-4 pt-5">
-      <h1 className="display text-[clamp(22px,6.6vw,29px)] font-semibold leading-[1.15]"><span className="num">{Math.round((done / of) * 100)}%</span> of your journey done</h1>
-      <p className="mt-1 text-[15px] text-mute"><span className="num">{done}</span> of <span className="num">{of}</span> {what}</p>
+      <h1 className="display text-[clamp(22px,6.6vw,29px)] font-semibold leading-[1.15]"><span className="num">{pct(done / of)}</span> {known === undefined ? "of your journey done" : "completed and revised"}</h1>
+      <p className="mt-1 text-[15px] text-mute">{known === undefined ? <><span className="num">{done}</span> of <span className="num">{of}</span> {what}</> : known > done ? <><span className="num">{pct(known / of)}</span> completed: the lighter part of the trail turns full once you revise it</> : "Every page you finish lights more of the trail"}</p>
       {next && (
         <Link href={next.href} className="group mt-4 flex items-center gap-3 rounded-2xl bg-text/6 py-2.5 pl-4 pr-2.5 transition-colors hover:bg-text/10">
           <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] leading-[18px] text-mute">{next.sub}</span><span className="block truncate text-[15.5px] font-semibold leading-[21px]">{next.label}</span></span>
