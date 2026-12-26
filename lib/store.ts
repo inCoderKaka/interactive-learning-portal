@@ -42,6 +42,8 @@ interface Core {
   attempts: Attempt[];
   prefStamps: Stamps; // per-preference local edit time (ms); see lib/prefs/sync.ts
   customUpdated: number;
+  /** the stamp of the list the cloud also has: when it is `customUpdated`, nothing here is waiting to be sent */
+  customSynced?: number;
 }
 interface State extends Core {
   notes: Record<string, Note>;
@@ -76,7 +78,7 @@ const withCurrentModels = (s: Settings): Settings => ({ ...s, geminiModel: upgra
 
 const CORE_KEY = "ascent:core:v1";
 const NOTES_KEY = "ascent:notes:v1";
-const emptyCore = (): Core => ({ settings: defaultSettings(), progress: {}, activity: {}, custom: [], attempts: [], prefStamps: {}, customUpdated: 0 });
+const emptyCore = (): Core => ({ settings: defaultSettings(), progress: {}, activity: {}, custom: [], attempts: [], prefStamps: {}, customUpdated: 0, customSynced: undefined });
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -109,7 +111,8 @@ const cloud = {
   /** Custom problems. Preferences live in user_prefs; profiles.settings is legacy and no longer written. */
   profile: () => cloud.save("profile", (sb, uid) => {
     const { custom, customUpdated } = useStore.getState();
-    return sb.from("profiles").upsert({ id: uid, custom, updated_at: new Date(customUpdated || Date.now()).toISOString() });
+    const at = customUpdated || Date.now();
+    return sb.from("profiles").upsert({ id: uid, custom, updated_at: new Date(at).toISOString() }).then((r) => { if (!r.error) useStore.setState({ customSynced: at, ...(!customUpdated && { customUpdated: at }) }); return r; });
   }),
   /** One entry per preference, so a later edit of one replaces only its own waiting write. */
   prefs: (keys: PrefKey[]) => Promise.all(keys.map((k) => cloud.save(`pref:${k}`, (sb, uid) => {
@@ -193,16 +196,19 @@ async function pullAll(sb: NonNullable<ReturnType<typeof supabase>>, uid: string
       if (remoteAt >= st.customUpdated) {
         const rc = (prof.data.custom as Problem[]) ?? [];
         const ids = new Set(rc.map((p) => p.id));
-        custom = [...rc, ...st.custom.filter((p) => !ids.has(p.id))];
+        // one that is missing there was taken out on another device, unless it was added here and never sent. Lists from
+        // before that was kept: only what the first importer wrote (its successor files those under the real question) goes
+        const kept = (p: Problem) => !ids.has(p.id) && (st.customSynced === undefined ? !p.statement?.startsWith("Imported from your practice notes.") : st.customSynced !== st.customUpdated);
+        custom = [...rc, ...st.custom.filter(kept)];
         customUpdated = remoteAt;
         pushProfile = custom.length !== rc.length;
-      }
+      } else pushProfile = true; // changed here since: also when the last one was taken out
     }
     const attempts: Attempt[] = (att.data ?? []).map(toAttempt);
     const seen = new Set(attempts.map((a) => a.id));
     const localOnly = st.attempts.filter((a) => !seen.has(a.id));
 
-    useStore.setState({ progress, notes: noteMap, activity, settings, prefStamps, custom, customUpdated, attempts: [...localOnly, ...attempts].sort((a, b) => b.at - a.at).slice(0, 200), settled: true });
+    useStore.setState({ progress, notes: noteMap, activity, settings, prefStamps, custom, customUpdated, ...(!pushProfile && { customSynced: customUpdated }), attempts: [...localOnly, ...attempts].sort((a, b) => b.at - a.at).slice(0, 200), settled: true });
 
     const chunk = <T,>(a: T[], n = 200) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
     const sent: { error: { message: string } | null }[] = [];
@@ -255,7 +261,7 @@ export const useStore = create<State>()((set, get) => ({
     // persist slices separately so large notes are not rewritten on every tick
     useStore.subscribe((s, prev) => {
       if (s.settings !== prev.settings || s.prefStamps !== prev.prefStamps || s.progress !== prev.progress || s.activity !== prev.activity || s.custom !== prev.custom || s.attempts !== prev.attempts)
-        save(CORE_KEY, { settings: s.settings, progress: s.progress, activity: s.activity, custom: s.custom, attempts: s.attempts.slice(0, 60), prefStamps: s.prefStamps, customUpdated: s.customUpdated });
+        save(CORE_KEY, { settings: s.settings, progress: s.progress, activity: s.activity, custom: s.custom, attempts: s.attempts.slice(0, 60), prefStamps: s.prefStamps, customSynced: s.customSynced, customUpdated: s.customUpdated });
       if (s.notes !== prev.notes) save(NOTES_KEY, s.notes);
     });
 

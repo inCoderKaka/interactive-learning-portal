@@ -9,7 +9,7 @@ import { aiReady } from "@/lib/ai";
 import { llmCostUsd } from "@/lib/interview/core/usage";
 import { TOPICS, topicById } from "@/content";
 import { idbAll, idbDel, idbPut } from "../idb";
-import { useNotes } from "../store";
+import { syncNotes, useNotes } from "../store";
 import { dataUriToBlob, putMedia } from "../media";
 import { uid, type NoteBlock, type NoteColor, type PortalNote } from "../types";
 import type { Checkpoint } from "./graph";
@@ -202,14 +202,18 @@ export async function loadLogs() {
 }
 const rows = () => { const s = useStore.getState(); return { progress: s.progress, notes: s.notes, custom: s.custom }; };
 /** Take an import back: its notes go to the trash, and everything it changed returns to what it was, except what you've worked on since */
-export function undoRun(id: string) {
-  const { notes, upsertMany } = useNotes.getState(), log = useImports.getState().logs[id], at = Date.now(), mine = new Set(log?.notes ?? []);
+/** on a device that has only just signed in, its notes may still be on their way */
+const arrived = async (log?: ImportLog) => { const have = useNotes.getState().notes; if (log?.notes.some((n) => !have[n])) await syncNotes(); };
+export async function undoRun(id: string) {
+  const log = useImports.getState().logs[id]; await arrived(log);
+  const { notes, upsertMany } = useNotes.getState(), at = Date.now(), mine = new Set(log?.notes ?? []);
   upsertMany(Object.values(notes).filter((n) => (n.src?.run === id || mine.has(n.id)) && !n.deleted).map((n) => ({ ...n, deleted: at, updated: at })));
   if (log && !log.undone) { useStore.getState().applyImport(undoOf(log, rows(), at)); saveLog({ ...log, undone: at }); }
   setRun(id, { undone: true }, "now");
 }
-export function redoRun(id: string) {
-  const { notes, upsertMany } = useNotes.getState(), log = useImports.getState().logs[id], at = Date.now(), mine = new Set(log?.notes ?? []);
+export async function redoRun(id: string) {
+  const log = useImports.getState().logs[id]; await arrived(log);
+  const { notes, upsertMany } = useNotes.getState(), at = Date.now(), mine = new Set(log?.notes ?? []);
   upsertMany(Object.values(notes).filter((n) => (n.src?.run === id || mine.has(n.id)) && n.deleted).map((n) => ({ ...n, deleted: undefined, updated: at })));
   if (log?.undone) { useStore.getState().applyImport(redoOf(log, rows(), at)); saveLog({ ...log, undone: undefined, at, stamp: at }); }
   setRun(id, { undone: false }, "now");
