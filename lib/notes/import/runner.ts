@@ -8,7 +8,7 @@ import { useStore } from "@/lib/store";
 import { aiReady } from "@/lib/ai";
 import { llmCostUsd } from "@/lib/interview/core/usage";
 import { TOPICS, topicById } from "@/content";
-import { idbAll, idbDel, idbPut } from "../idb";
+import { idbClear, idbAll, idbDel, idbPut } from "../idb";
 import { syncNotes, useNotes } from "../store";
 import { dataUriToBlob, putMedia } from "../media";
 import { uid, type NoteBlock, type NoteColor, type PortalNote } from "../types";
@@ -194,7 +194,14 @@ function saveLog(log: ImportLog) {
   useImports.setState((s) => ({ logs: { ...s.logs, [log.id]: log } })); void idbPut("imports", log.id, log);
   const sb = supabase(), u = useStore.getState().user?.id; if (sb && u) void saveCloud(`import:${log.id}`, () => sb.from("note_imports").upsert({ user_id: u, id: log.id, data: log, updated_at: new Date(log.undone ?? log.at).toISOString() }));
 }
+let watching = false;
 export async function loadLogs() {
+  if (!watching) {
+    watching = true;
+    // signed out: the next person must not be able to see or take back this one's imports. The account keeps them
+    let prev = useStore.getState().user?.id;
+    useStore.subscribe((s) => { const cur = s.user?.id; if (prev && !cur) { useImports.setState({ logs: {} }); void idbClear("imports"); } else if (cur && cur !== prev) void loadLogs(); prev = cur; });
+  }
   const mine = await idbAll<ImportLog>("imports").catch(() => []); useImports.setState((s) => ({ logs: { ...Object.fromEntries(mine.map((l) => [l.id, l])), ...s.logs } }));
   const sb = supabase(), u = useStore.getState().user?.id; if (!sb || !u) return;
   const { data } = await allRows<{ id: string; data: ImportLog }>((a, b) => sb.from("note_imports").select("id, data").eq("user_id", u).order("id").range(a, b), 20); if (!data) return;

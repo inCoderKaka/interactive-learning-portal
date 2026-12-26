@@ -1,29 +1,37 @@
 "use client";
 // A tiny IndexedDB wrapper. Notes, media blobs and import runs are too large for localStorage.
 
-const DB = "ascent-notes";
-const VERSION = 2;
+// Never raise a version here to add a store: a tab still open on an older build holds the old version, and the upgrade then
+// waits for it for as long as it stays open, with every read and write behind it. A new store gets a database of its own.
+const HOME = { notes: "ascent-notes", media: "ascent-notes", runs: "ascent-notes", imports: "ascent-note-imports" } as const;
 export type StoreName = "notes" | "media" | "runs" | "imports";
 
-let dbp: Promise<IDBDatabase> | null = null;
-function db(): Promise<IDBDatabase> {
-  if (dbp) return dbp;
-  dbp = new Promise((ok, fail) => {
+const open = new Map<string, Promise<IDBDatabase>>();
+function db(store: StoreName): Promise<IDBDatabase> {
+  const name = HOME[store], had = open.get(name);
+  if (had) return had;
+  const p = new Promise<IDBDatabase>((ok, fail) => {
     if (typeof indexedDB === "undefined") return fail(new Error("IndexedDB is not available in this browser."));
-    const req = indexedDB.open(DB, VERSION);
+    const req = indexedDB.open(name); // no version: whichever one this browser has
     req.onupgradeneeded = () => {
       const d = req.result;
-      for (const s of ["notes", "media", "runs", "imports"]) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s);
+      for (const s of Object.keys(HOME) as StoreName[]) if (HOME[s] === name) d.createObjectStore(s);
     };
-    req.onsuccess = () => ok(req.result);
+    req.onsuccess = () => {
+      const d = req.result, gone = () => { if (open.get(name) === p) open.delete(name); };
+      d.onversionchange = () => { d.close(); gone(); }; // step aside for a newer build, or for site data being cleared
+      d.onclose = gone;
+      ok(d);
+    };
     req.onerror = () => fail(req.error);
   });
-  dbp.catch(() => { dbp = null; });
-  return dbp;
+  open.set(name, p);
+  p.catch(() => open.delete(name));
+  return p;
 }
 
 function tx<T>(store: StoreName, mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T> | void): Promise<T | undefined> {
-  return db().then((d) => new Promise<T | undefined>((ok, fail) => {
+  return db(store).then((d) => new Promise<T | undefined>((ok, fail) => {
     const t = d.transaction(store, mode);
     const r = fn(t.objectStore(store));
     t.oncomplete = () => ok(r ? (r.result as T) : undefined);

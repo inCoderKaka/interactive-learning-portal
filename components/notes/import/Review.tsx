@@ -93,7 +93,7 @@ export function DraftsReview({ run, phase }: { run: RunRecord; phase: "first" | 
   const final = phase === "final", mine = s.config.words === "mine";
   const lists: Record<Tab, Draft[]> = useMemo(() => ({
     pages: all.filter((d) => !d.dupOf && (d.accepted || !final)),
-    look: all.filter((d) => !d.dupOf && (d.verify?.state === "flagged" || d.origin === "verbatim" || (s.plan[d.section]?.conf ?? 1) < 0.6 || !d.accepted || (d.piece && !d.topic))),
+    look: all.filter((d) => !d.dupOf && (d.verify?.state === "flagged" || (d.origin === "verbatim" && s.config.words !== "mine") || (s.plan[d.section]?.conf ?? 1) < 0.6 || !d.accepted || (d.piece && !d.topic))),
     dups: all.filter((d) => d.dupOf),
     left: [],
     failed: [],
