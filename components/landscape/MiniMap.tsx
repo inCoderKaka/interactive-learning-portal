@@ -1,6 +1,7 @@
 "use client";
 // The mountain you are on, from straight above, always in the menu: its trails, what you've walked, and a red dot where
-// you are now. This is the only place the red dot appears. It opens that mountain's Journey page.
+// you are now. This is the only place the red dot appears. It opens that mountain's Journey page. On Home you are on neither,
+// so the menu shows both, by name and without a dot.
 import Link from "next/link";
 import { useEffect, useMemo, useRef } from "react";
 import { useStore } from "@/lib/store";
@@ -17,7 +18,7 @@ import type { Place } from "@/lib/sitemap";
 const VW = 208, VH = 198;
 const JOURNEY: Record<Place, string> = { learn: "/learn", career: "/career/journey" };
 
-export function MiniMap({ place }: { place: Place }) {
+export function MiniMap({ place, home }: { place: Place; home?: boolean }) {
   const G = useLandscape((s) => s.grounds[place]), reached = useLandscape((s) => s.reached), upTo = useLandscape((s) => s.upTo), progress = useStore((s) => s.progress), theme = useTheme(), accent = useAccent(), look = useSiteLook(), paper = lookOf(accent, theme, look).paper, light = paper ? theme + accent + look : theme, cv = useRef<HTMLCanvasElement>(null), here = useHere(place), drawn = useRef<{ c: HTMLCanvasElement; theme: string } | null>(null), old = useRef<HTMLCanvasElement | null>(null);
   const [X0, Y0, X1, Y1] = MAPS[place].crop, px = ([u, v]: [number, number]) => [((u - X0) / (X1 - X0)) * VW, ((v - Y0) / (Y1 - Y0)) * VH] as const;
   useEffect(() => { // contour lines from the real heights
@@ -39,9 +40,9 @@ export function MiniMap({ place }: { place: Place }) {
     else for (const s of SIDES) { join(s, s === "jobs" && upTo !== null ? [[0, upTo, 1]] : walkedOf(s, reached?.[s])); CAREER[s].camps.forEach((c, i) => { if (s === "jobs" && upTo !== null ? c.t <= upTo + 1e-6 : reached?.[s][i]) beads.push(at(s, c.t)); }); }
     return { at, all: trailsOf(place).map((id) => line(id)), walked, beads };
   }, [G, place, progress, reached, upTo]); // eslint-disable-line react-hooks/exhaustive-deps
-  const dot = here && (here.at ? px(here.at) : draw && here.trail && G?.trails[here.trail] ? draw.at(here.trail, here.t ?? 0) : null), n = place === "learn" ? AREAS.reduce((s, a) => s + STEPS[a.id].filter((x) => progress[`t-${x.id}`]?.status === "done").length, 0) : SIDES.reduce((s, x) => s + (reached?.[x].filter(Boolean).length ?? 0), 0), of = place === "learn" ? PAGE_COUNT : CAMP_COUNT;
+  const dot = !home && here && (here.at ? px(here.at) : draw && here.trail && G?.trails[here.trail] ? draw.at(here.trail, here.t ?? 0) : null), n = place === "learn" ? AREAS.reduce((s, a) => s + STEPS[a.id].filter((x) => progress[`t-${x.id}`]?.status === "done").length, 0) : SIDES.reduce((s, x) => s + (reached?.[x].filter(Boolean).length ?? 0), 0), of = place === "learn" ? PAGE_COUNT : CAMP_COUNT;
   return (
-    <Link href={JOURNEY[place]} aria-label={`You are at ${here?.name ?? "the foot"} on the ${place === "learn" ? "Learn" : "Career"} mountain, ${n} of ${of} ${place === "learn" ? "pages" : "steps"} done. Open your journey`} className="mini">
+    <Link href={JOURNEY[place]} aria-label={`${home ? `The ${place === "learn" ? "Learn" : "Career"} mountain` : `You are at ${here?.name ?? "the foot"} on the ${place === "learn" ? "Learn" : "Career"} mountain`}, ${n} of ${of} ${place === "learn" ? "pages" : "steps"} done. Open your journey`} className="mini">
       <span className="relative block"><canvas ref={cv} key={place} style={{ width: "100%", aspectRatio: `${VW} / ${VH}` }} />
         <svg viewBox={`0 0 ${VW} ${VH}`} aria-hidden>
           {draw?.all.map((d, i) => <path key={i} d={d} fill="none" stroke="var(--color-text)" strokeOpacity=".5" strokeWidth="1.1" strokeDasharray=".1 2.8" strokeLinecap="round" />)}
@@ -49,7 +50,7 @@ export function MiniMap({ place }: { place: Place }) {
           {draw?.beads.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={place === "learn" ? 1.5 : 2.1} fill="var(--color-bg)" stroke="var(--color-accent)" strokeWidth={place === "learn" ? 1.2 : 1.5} />)}
           {dot && <g key={place} style={{ transform: `translate(${dot[0]}px,${dot[1]}px)`, transition: "transform .9s cubic-bezier(.77,0,.175,1)" }}><circle r="5" className="here-ping" /><circle r="5" fill="var(--here)" stroke="#fff" strokeWidth="1.8" /></g>}
         </svg></span>
-      <span className="flex items-baseline gap-2 px-3 py-2 text-[13.5px] leading-[18px]"><span className="min-w-0 truncate font-semibold">{here?.name ?? "At the foot"}</span><span className="num ml-auto shrink-0 text-mute">{n} of {of}</span></span>
+      <span className="flex items-baseline gap-2 px-3 py-2 text-[13.5px] leading-[18px]"><span className="min-w-0 truncate font-semibold">{home ? (place === "learn" ? "Learn" : "Career") : here?.name ?? "At the foot"}</span><span className="num ml-auto shrink-0 text-mute">{n} of {of}</span></span>
     </Link>
   );
 }

@@ -9,7 +9,7 @@ const ORDER = new Map(TOPICS.map((t, i) => [t.id, i]));
 export interface PageInfo { topic: string | null; label: string; kind: "article" | "problem" | "design" | "page" }
 
 const PAGES: Record<string, string> = {
-  "/": "Home", "/roadmap": "Roadmap", "/learn": "Learn journey", "/review": "Review", "/play": "Play",
+  "/": "Home", "/learn/today": "Learn today", "/career/today": "Career today", "/roadmap": "Roadmap", "/learn": "Learn journey", "/review": "Review", "/play": "Play",
   "/mock": "Mock interviews", "/progress": "Progress", "/settings": "Settings", "/learn/settings": "Learn settings", "/career/settings": "Career settings", "/career/journey": "Career journey", "/notes": "Notes", "/feedback": "Feedback",
 };
 

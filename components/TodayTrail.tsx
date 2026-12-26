@@ -7,10 +7,11 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Check, ChevronDown, Flag, Home, MapPin, RefreshCw, Target } from "lucide-react";
+import { ArrowRight, CalendarCheck2, Check, ChevronDown, Flag, MapPin, RefreshCw, Target } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useMockLabels, usePlan } from "@/lib/hooks";
 import { todayISO } from "@/lib/srs";
+import { TODAY } from "@/lib/sitemap";
 import { areaOf } from "@/content";
 import { AreaPill, btnClass, cn, fmtMin } from "@/components/ui";
 import type { Item } from "@/lib/types";
@@ -113,7 +114,7 @@ export function TrailBar({ current, className }: { current?: string; className?:
                 </li>
               );
             })}
-            <li><Link href="/" className="flex items-center gap-1.5 px-4 py-2.5 text-[12.5px] text-mute hover:text-text"><Home size={13} />Open Today</Link></li>
+            <li><Link href={TODAY.learn} className="flex items-center gap-1.5 px-4 py-2.5 text-[12.5px] text-mute hover:text-text"><CalendarCheck2 size={13} />Open Today</Link></li>
           </motion.ol>
         )}
       </AnimatePresence>
@@ -143,7 +144,7 @@ export function TrailNext({ current, className }: { current?: string; className?
         {finished && (
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href="/review" className={btnClass("primary", "sm")}><RefreshCw size={14} />Spaced review</Link>
-            <Link href="/" className={btnClass("soft", "sm")}><Home size={14} />Back to Home</Link>
+            <Link href={TODAY.learn} className={btnClass("soft", "sm")}><CalendarCheck2 size={14} />Back to Today</Link>
           </div>
         )}
       </section>

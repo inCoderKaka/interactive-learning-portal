@@ -40,7 +40,8 @@ test("the sentence is only said when it is true", () => {
   assert.match(cheerOf({ ...base, finished: 12, hours: 1, since: "2026-12-01" })!, /12 things finished and 1 hour put in since 1 December/);
 });
 
-const quiet: LearnState = { hour: 10, streak: { cur: 5, doneToday: false }, due: 0, session: 20, waited: 0, retry: 0, planOver: false, weak: null, mistake: null, roundDone: true, roundStreak: 0, unsaved: 0 };
+const quiet: LearnState = { hour: 10, streak: { cur: 5, doneToday: false }, due: 0, session: 20, waited: 0, retry: 0, planOver: false, planNews: false, weak: null, mistake: null, roundDone: true, roundStreak: 0, unsaved: 0 };
 test("nothing waiting, nothing listed; the run is only mentioned in the evening", () => { assert.deepEqual(learnNeeds(quiet), []); assert.deepEqual(learnNeeds({ ...quiet, hour: 19 }).map((n) => n.id), ["streak"]); assert.deepEqual(learnNeeds({ ...quiet, hour: 19, streak: { cur: 5, doneToday: true } }), []); });
+test("a changed plan is told once, and not on top of one that is over", () => { assert.deepEqual(learnNeeds({ ...quiet, planNews: true }).map((n) => n.id), ["news"]); assert.deepEqual(learnNeeds({ ...quiet, planNews: true, planOver: true }).map((n) => n.id), ["plan"]); });
 test("reviews name one session, not the whole pile", () => assert.match(learnNeeds({ ...quiet, due: 42, waited: 3 })[0].title, /^20 cards/));
 test("a fixed date comes before everything, a nudge comes last", () => { const l = learnNeeds({ ...quiet, due: 3, roundDone: false, unsaved: 9 }); assert.deepEqual(inOrder([...l, { id: "i", at: AT.interview + 2, mark: "interview", title: "", sub: "", href: "", go: "", hard: true }]).map((n) => n.id), ["i", "review", "account", "round"]); });

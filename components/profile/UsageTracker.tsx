@@ -48,7 +48,7 @@ export function UsageTracker() {
       const sec = (Date.now() - prev.start) / 1000;
       if (id && sec > 20 && prev.depth < 0.7 && progress[`t-${id}`]?.status !== "done") noteDropoff(id, prev.depth, sec);
     }
-    page.current = path.startsWith("/learn/") ? { path, start: Date.now(), depth: 0 } : null;
+    page.current = /^\/learn\/(?!(today|settings)$)/.test(path) ? { path, start: Date.now(), depth: 0 } : null;
     // progress is read at navigation time only
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, on]);

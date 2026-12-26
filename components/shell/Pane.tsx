@@ -2,39 +2,40 @@
 // The menu. Pinned, it stays open. Unpinned, only its icons stay, and they stay exactly where they are when it is open: it is
 // the same menu with the rest faded out, so nothing moves under the pointer. Point at an icon and the names appear, with a way
 // to the other place (Learn or Career) above them. The rest opens left of the icons, beside them, after a while on one, or
-// from the button at the top.
+// from the button at the top. Home is above both places and in neither: on it, the menu lists the two instead of the pages of one.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeftRight, Briefcase, Dumbbell, FileText, Globe, House, Menu, Moon, Mountain, Palette, Pin, Route, Settings as Cog, SlidersHorizontal, Sun, UserRound, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Briefcase, CalendarCheck2, Dumbbell, FileText, Globe, GraduationCap, House, Menu, Moon, Mountain, Palette, Pin, Route, Settings as Cog, SlidersHorizontal, Sun, UserRound, type LucideIcon } from "lucide-react";
 import { useStore, selectXp } from "@/lib/store";
 import { levelOf } from "@/lib/gamify";
 import { REVIEW_SESSION, useDue } from "@/lib/hooks";
-import { HOME, SETTINGS, SITE, navOf, type NavPage, type Place } from "@/lib/sitemap";
+import { HOME, SETTINGS, SITE, TODAY, navOf, type NavPage, type Place } from "@/lib/sitemap";
 import { usePlace } from "@/lib/landscape/here";
 import { MiniMap } from "@/components/landscape/MiniMap";
 import { LightMenu } from "./Light";
 import { useTheme } from "@/lib/look";
 import { cn } from "@/components/ui";
 
-const ICON: Record<NavPage["icon"], LucideIcon> = { home: House, mountain: Mountain, dumbbell: Dumbbell, route: Route, briefcase: Briefcase, file: FileText, globe: Globe, user: UserRound };
+const ICON: Record<NavPage["icon"], LucideIcon> = { home: House, today: CalendarCheck2, mountain: Mountain, dumbbell: Dumbbell, route: Route, briefcase: Briefcase, file: FileText, globe: Globe, user: UserRound };
 const ROW = 54;
-/** a place's own first page: Home belongs to both */
-const FIRST: Record<Place, string> = { learn: SITE.learn[1].href, career: SITE.career[1].href };
 const lastKey = (p: Place) => `ascent:last:${p}`;
 
 /** remembers the last page opened in each place, so switching brings you back to it */
 function useLast(path: string, place: Place) {
-  const [last, setLast] = useState<Record<Place, string>>(FIRST);
-  useEffect(() => { if (navOf(path) && path !== HOME.href) sessionStorage.setItem(lastKey(place), path); setLast({ learn: sessionStorage.getItem(lastKey("learn")) ?? FIRST.learn, career: sessionStorage.getItem(lastKey("career")) ?? FIRST.career }); }, [path, place]);
+  const [last, setLast] = useState<Record<Place, string>>(TODAY);
+  useEffect(() => { if (navOf(path)) sessionStorage.setItem(lastKey(place), path); setLast({ learn: sessionStorage.getItem(lastKey("learn")) ?? TODAY.learn, career: sessionStorage.getItem(lastKey("career")) ?? TODAY.career }); }, [path, place]);
   return last;
 }
 
+const NAME: Record<Place, string> = { learn: "Learn", career: "Career" }, PLACES = ["learn", "career"] as const;
+/** Learn or Career. On Home you are in neither, so none is marked and each opens on its own Today page */
 export function PlaceSwitch({ place, path }: { place: Place; path: string }) {
-  const last = useLast(path, place);
-  return <div className="pane-sw" data-at={place}><span />{(["learn", "career"] as const).map((p) => <Link key={p} href={p === place && path !== HOME.href ? FIRST[p] : last[p]} aria-current={p === place ? "true" : undefined}>{p === "learn" ? "Learn" : "Career"}</Link>)}</div>;
+  const last = useLast(path, place), home = path === HOME.href;
+  return <div className="pane-sw" data-at={home ? "none" : place}><span />{PLACES.map((p) => <Link key={p} href={home || p === place ? TODAY[p] : last[p]} aria-current={!home && p === place ? "true" : undefined}>{NAME[p]}</Link>)}</div>;
 }
-const NAME: Record<Place, string> = { learn: "Learn", career: "Career" };
+/** what the menu lists on Home */
+const DOORS = [{ href: TODAY.learn, label: NAME.learn, I: GraduationCap }, { href: TODAY.career, label: NAME.career, I: Briefcase }];
 /** the other place in one click, for when the menu is tucked away */
 function Swap({ place, path }: { place: Place; path: string }) {
   const last = useLast(path, place), to = place === "learn" ? "career" : "learn";
@@ -61,14 +62,14 @@ export function Pane() {
     if (!tucked || e.pointerType === "touch" || e.buttons) return; const c = clicked.current; if (c) { if (Math.hypot(e.clientX - c[0], e.clientY - c[1]) < 8) return; clicked.current = null; at.current = ""; } // just went somewhere: don't open over the new page
     const part = e.clientX <= EDGE ? "edge" : (e.target as Element).closest<HTMLElement>("[data-in]")?.dataset.in ?? "gap"; if (part === at.current) return; at.current = part; drop("open"); if (part in OPEN_AFTER) wait("open", show, OPEN_AFTER[part as keyof typeof OPEN_AFTER]);
   };
-  const items = SITE[place], idx = items.findIndex((x) => x === nav?.page), count = Math.min(REVIEW_SESSION, due.length), toggle = () => { setSettings({ ui: { ...ui, pane: auto ? "open" : "auto" } }); hide(); };
+  const home = path === HOME.href, items = home ? DOORS : SITE[place].map((x) => ({ href: x.href, label: x.label, I: ICON[x.icon] })), idx = items.findIndex((x) => x.href === nav?.page.href), count = Math.min(REVIEW_SESSION, due.length), toggle = () => { setSettings({ ui: { ...ui, pane: auto ? "open" : "auto" } }); hide(); };
   const wave = items.map((_, i) => 27 + i * ROW), d = wave.reduce((s, y, i) => s + (i ? `S${i % 2 ? 14 : 34} ${(y + wave[i - 1]) / 2} 24 ${y}` : `M24 ${y}`), "");
   return (
     <div ref={box} onPointerEnter={(e) => { over.current = e.pointerType !== "touch"; if (!auto || e.pointerType === "touch") return; drop("shut"); if (!e.buttons && !peek) wait("near", () => setNear(true), 40); }} onPointerLeave={(e) => { over.current = false; if (!auto || e.pointerType === "touch") return; drop("near", "open"); at.current = ""; clicked.current = null; shut(peek ? 280 : 200); }} onPointerMove={move}
       onPointerDown={(e) => { touch.current = e.pointerType === "touch"; }} onClick={(e) => { if (!auto || !(e.target as Element).closest("a")) return; drop("open"); clicked.current = [e.clientX, e.clientY]; if (touch.current) hide(); }}
       onFocus={(e) => { if (auto && e.target.matches(":focus-visible")) { drop("shut"); setNear(true); } }} onBlur={() => { if (auto && !peek && !over.current) shut(80); }}>
       <div className="pane-zone" aria-hidden />
-      <aside className={cn("pane", near && "is-near", peek && "is-peek")} aria-label="Menu">
+      <aside className={cn("pane", near && "is-near", peek && "is-peek")} data-at={home ? "home" : place} style={{ "--rows": items.length } as React.CSSProperties} aria-label="Menu">
         <div className="pane-bg glass" aria-hidden />
         <div className="relative mb-4 h-9">
           <div className="pane-part flex h-full items-center pl-2" inert={tucked}>
@@ -77,16 +78,20 @@ export function Pane() {
           </div>
           <button ref={more} onClick={() => { show(); setTimeout(() => pin.current?.focus()); }} inert={!tucked} data-in="swap" aria-label="Open the menu" title="Open the menu" aria-expanded={peek} className="pane-more"><Menu size={19} /></button>
         </div>
-        <div className="relative h-[42px]"><div className="pane-part" inert={tucked}><PlaceSwitch place={place} path={path} /></div><div className="contents" inert={!tucked}><Swap place={place} path={path} /></div></div>
-        <nav key={place} aria-label="Pages" data-in="page" className="pane-nav mt-4">
+        <nav aria-label="Home" data-in="page" className="pane-nav pane-home">
+          <b className="pane-cap" /><span className="pane-disc" style={{ opacity: home ? 1 : 0 }} />
+          <Link href={HOME.href} aria-current={home ? "page" : undefined}><i><House size={19} strokeWidth={1.9} /></i><span className="lbl">{HOME.label}</span></Link>
+        </nav>
+        {!home && <div className="relative mt-3 h-[42px]"><div className="pane-part" inert={tucked}><PlaceSwitch place={place} path={path} /></div><div className="contents" inert={!tucked}><Swap place={place} path={path} /></div></div>}
+        <nav key={home ? "home" : place} aria-label={home ? "Learn and Career" : "Pages"} data-in="page" className="pane-nav mt-4">
           <b className="pane-cap" />
           <svg className="tr" width="48" viewBox={`0 0 48 ${items.length * ROW}`} preserveAspectRatio="none" style={{ height: `calc(var(--row) * ${items.length})` }} aria-hidden><path d={d} fill="none" stroke="var(--color-line2)" strokeWidth="2" strokeDasharray="1 7" strokeLinecap="round" /></svg>
           <span className="pane-disc" style={{ transform: `translateY(calc(var(--row) * ${Math.max(0, idx)}))`, opacity: idx < 0 ? 0 : 1 }} />
-          {items.map((x) => { const I = ICON[x.icon]; return <Link key={x.href} href={x.href} aria-current={x === nav?.page ? "page" : undefined}><i><I size={19} strokeWidth={1.9} /></i><span className="lbl">{x.label}</span>{x.href === "/practice" && count > 0 && <span title={`${count} cards to review today`} className="lbl num ml-auto mr-1 rounded-full bg-text/8 px-2 text-[13px] leading-6">{count}</span>}</Link>; })}
+          {items.map((x, i) => <Link key={x.href} href={x.href} aria-current={i === idx ? "page" : undefined}><i><x.I size={19} strokeWidth={1.9} /></i><span className="lbl">{x.label}</span>{x.href === "/practice" && count > 0 && <span title={`${count} cards to review today`} className="lbl num ml-auto mr-1 rounded-full bg-text/8 px-2 text-[13px] leading-6">{count}</span>}</Link>)}
         </nav>
         <div className="pane-part flex min-h-0 flex-1 flex-col" inert={tucked}>
-          <Link href={SETTINGS[place].href} aria-current={path === SETTINGS[place].href ? "page" : undefined} className="pane-set"><SlidersHorizontal size={17} />{SETTINGS[place].label}</Link>
-          <div className="mt-auto pt-3"><MiniMap place={place} /></div>
+          {!home && <Link href={SETTINGS[place].href} aria-current={path === SETTINGS[place].href ? "page" : undefined} className="pane-set"><SlidersHorizontal size={17} />{SETTINGS[place].label}</Link>}
+          {home ? <div className="is-both mt-auto grid gap-2.5 pt-3">{PLACES.map((p) => <MiniMap key={p} place={p} home />)}</div> : <div className="mt-auto pt-3"><MiniMap place={place} /></div>}
           <div className="mt-3 flex items-center gap-0.5 pl-1">
             <Link href={user ? "/profile" : "/login"} title={`Level ${lvl.level}, ${lvl.rank}. ${xp} XP, ${lvl.next - xp} to the next level`} className="mr-auto flex min-w-0 items-center gap-2.5 py-1"><span className="num grid h-8 w-8 shrink-0 place-items-center rounded-full bg-fill text-[13px] font-bold text-onfill">{lvl.level}</span><span className="min-w-0 truncate text-[14.5px] font-semibold">{user ? name || lvl.rank : "Sign in"}</span></Link>
             <button onClick={() => setSettings({ ui: { ...ui, theme: dark ? "light" : "dark" } })} title={dark ? "Switch to day" : "Switch to night"} aria-label={dark ? "Switch to day" : "Switch to night"} className="icon-b">{dark ? <Sun size={18} /> : <Moon size={18} />}</button>

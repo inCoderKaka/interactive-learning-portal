@@ -14,7 +14,7 @@ export interface Where { title: string; area: Area | null; chapter: string | nul
 /** The page a route is about: a learn page, or the page a problem / design belongs to. */
 export function whereOf(path: string): Where {
   const [, seg, id] = path.split("?")[0].split("/");
-  if (seg === "learn") { const t = topicById.get(id); return { title: t?.title ?? id, area: t?.area ?? null, chapter: t ? t.chapter ?? t.id : null, article: id, page: id }; }
+  const t = seg === "learn" ? topicById.get(id) : undefined; if (t) return { title: t.title, area: t.area, chapter: t.chapter ?? t.id, article: id, page: id }; // Today and the settings are under /learn too, and are no lesson
   if (seg === "problem") { const p = problemById.get(id); return { title: p?.title ?? id, area: "dsa", chapter: p?.topic ?? null, article: id, page: p?.sub ?? p?.topic ?? null }; }
   if (seg === "design") { const d = designById.get(id); return { title: d?.title ?? id, area: d?.area ?? null, chapter: d?.topic ?? null, article: id, page: d?.topic ?? null }; }
   return { title: path, area: null, chapter: null, article: null, page: null };

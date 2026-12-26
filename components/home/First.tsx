@@ -26,7 +26,7 @@ export default function First({ h }: { h: HomeData }) {
         <div className="px-6 pb-6 max-sm:px-[18px]">
           <div className="hm-aim" role="group" aria-labelledby="aim">{AIMS.map((a) => <button key={a.id} aria-pressed={aim === a.id} onClick={() => setAim(a.id)} className="hm-pick">{a.name}</button>)}</div>
           {aim === "jobs" ? (
-            <div className="mt-6 max-w-[640px] text-[16.5px] leading-[26px]"><p>Start with your resume. Your details are read from it once, and every resume, application and portfolio here is filled in from them. Then add the jobs you’re after, and Home tells you when one of them needs you.</p><div className="mt-5 flex flex-wrap gap-2"><Link href="/career" className={btnClass("primary")}>Bring in your resume</Link><Link href="/career/applications" className={btnClass()}>Add a job</Link></div></div>
+            <div className="mt-6 max-w-[640px] text-[16.5px] leading-[26px]"><p>Start with your resume. Your details are read from it once, and every resume, application and portfolio here is filled in from them. Then add the jobs you’re after, and Home and Career’s Today page tell you when one of them needs you.</p><div className="mt-5 flex flex-wrap gap-2"><Link href="/career" className={btnClass("primary")}>Bring in your resume</Link><Link href="/career/applications" className={btnClass()}>Add a job</Link></div></div>
           ) : (
             <div className="mt-6 grid gap-x-12 gap-y-6 md:grid-cols-2">
               <div className="grid content-start gap-6">

@@ -1,12 +1,12 @@
 // The site's structure in one place: the menu, the section tabs, the breadcrumbs and the landscape all read it.
 export type Place = "learn" | "career";
-export interface NavPage { href: string; label: string; icon: "home" | "mountain" | "dumbbell" | "route" | "briefcase" | "file" | "globe" | "user"; match: string[]; tabs?: { href: string; label: string; match?: string[] }[] }
+export interface NavPage { href: string; label: string; icon: "home" | "today" | "mountain" | "dumbbell" | "route" | "briefcase" | "file" | "globe" | "user"; match: string[]; tabs?: { href: string; label: string; match?: string[] }[] }
 
-/** above both places: it is the first line of either menu, and opening it keeps you in the place you were in */
+/** on its own, above both places and in neither: the Ascent name opens it, and so does its line at the top of the menu */
 export const HOME: NavPage = { href: "/", label: "Home", icon: "home", match: ["/"] };
 export const SITE: Record<Place, NavPage[]> = {
   learn: [
-    HOME,
+    { href: "/learn/today", label: "Today", icon: "today", match: ["/learn/today"] },
     { href: "/learn", label: "Journey", icon: "mountain", match: ["/learn", "/problem", "/design"] },
     { href: "/practice", label: "Practice", icon: "dumbbell", match: ["/practice", "/review", "/play", "/mock", "/interviews"], tabs: [
       { href: "/practice", label: "Overview" }, { href: "/review", label: "Review cards" }, { href: "/practice/questions", label: "Questions" }, { href: "/practice/companies", label: "By company" }, { href: "/mock", label: "Mock interviews", match: ["/mock", "/interviews"] }, { href: "/play", label: "Quick play" },
@@ -16,7 +16,7 @@ export const SITE: Record<Place, NavPage[]> = {
     ] },
   ],
   career: [
-    HOME,
+    { href: "/career/today", label: "Today", icon: "today", match: ["/career/today"] },
     { href: "/career/applications", label: "Jobs", icon: "briefcase", match: ["/career/applications", "/career/apply", "/career/find", "/career/keywords"], tabs: [
       { href: "/career/applications", label: "Applications" }, { href: "/career/find", label: "Find jobs" },
     ] },
@@ -40,8 +40,10 @@ export const SETTINGS: Record<Place | "common", SettingsPage> = {
 export const MOVED: Record<string, string> = { companies: "/learn/settings#companies", chat: "/learn/settings#chat", community: "/learn/settings#community", voice: "/learn/settings#voice", visuals: "/learn/settings#lessons", career: "/career/settings", ats: "/career/settings#ats", profile: "/settings#privacy" };
 
 const under = (path: string, m: string) => (m === "/" || m === "/career" ? path === m : path === m || path.startsWith(m + "/"));
+/** the first page of each place: its own day */
+export const TODAY: Record<Place, string> = { learn: "/learn/today", career: "/career/today" };
 /** which of the two places a path is in; home, common settings, notes, feedback and sign-in are in neither */
-export const placeOf = (path: string): Place | null => path === HOME.href ? null : navOf(path)?.place ?? (path === SETTINGS.learn.href ? "learn" : under(path, "/career/settings") ? "career" : null);
+export const placeOf = (path: string): Place | null => navOf(path)?.place ?? (path === SETTINGS.learn.href ? "learn" : under(path, "/career/settings") ? "career" : null);
 /** which menu page a path belongs to */
 export function navOf(path: string): { place: Place; page: NavPage } | null {
   if (path === SETTINGS.learn.href || path === SETTINGS.career.href) return null;

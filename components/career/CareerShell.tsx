@@ -1,6 +1,6 @@
 "use client";
 // The Career area frame (req5 §2.1): one header, the tabs as sub-routes (each tab loads only its own code) and the
-// single drawer. What to do first is on the Journey page (app/career/journey).
+// single drawer. What to do first is on the Today page (app/career/today).
 // Keywords live inside Apply since req7 (one list per job).
 
 import { usePathname } from "next/navigation";
@@ -34,8 +34,8 @@ export function CareerShell({ children }: { children: ReactNode }) {
   const init = useFacts((s) => s.init);
   useEffect(() => { init(); initDocs(); return watchTargetMigration(); }, [init]);
   useRuleRunner();
-  // the portfolio editor takes the whole width, and settings and the journey bring their own opening
-  if (/^\/career\/(portfolio\/.|settings$|journey$)/.test(path)) return <>{children}<CareerDrawer /></>;
+  // the portfolio editor takes the whole width, and settings, today and the journey bring their own opening
+  if (/^\/career\/(portfolio\/.|settings$|journey$|today$)/.test(path)) return <>{children}<CareerDrawer /></>;
   const tabs = TABS.filter((t) => careerConfig().visibleTabs.includes(t.id));
   const active = tabs.find((t) => (t.href === "/career" ? path === "/career" : path.startsWith(t.href)))?.id;
   return (
