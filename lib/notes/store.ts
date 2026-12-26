@@ -6,6 +6,7 @@ import { create } from "zustand";
 import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
 import { saveCloud } from "@/lib/cloud-retry";
+import { allRows } from "@/lib/rows";
 import { idbAll, idbClear, idbPut, idbPutMany } from "./idb";
 import { uploadMedia } from "./media";
 import { normalizeNote } from "./hierarchy";
@@ -56,7 +57,7 @@ async function flushPush() {
 async function syncNotes() {
   const sb = supabase(), u = useStore.getState().user?.id;
   if (!sb || !u) return;
-  const { data, error } = await sb.from("portal_notes").select("id, data").eq("user_id", u);
+  const { data, error } = await allRows<{ id: string; data: PortalNote }>((a, b) => sb.from("portal_notes").select("id, data").eq("user_id", u).order("id").range(a, b), 500);
   if (error) {
     if (/portal_notes|relation|schema cache/i.test(error.message)) useNotes.setState({ cloudMissing: true });
     return;

@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { parseMarkdown } from "./doc.ts";
 import { containment, jaccard, shingles } from "./text.ts";
 import { StateGraph, END } from "./graph.ts";
-import { DEFAULT_CONFIG, backgroundConfig, buildImportGraph, initialState, ledger, renderDraft, type ImportEnv, type ImportState, type LlmCall } from "./pipeline.ts";
+import { DEFAULT_CONFIG as MINE, backgroundConfig, buildImportGraph, initialState, ledger, renderDraft, type ImportEnv, type ImportState, type LlmCall } from "./pipeline.ts";
+
+// these runs rewrite the document into tidy notes; keeping your own words is tested in sort.test.ts
+const DEFAULT_CONFIG = { ...MINE, words: "tidy" as const };
 
 const DOC = `# Sliding window
 

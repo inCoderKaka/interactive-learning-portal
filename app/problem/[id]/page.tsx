@@ -15,6 +15,7 @@ import { useItems, useProblem, useStopwatch, useTrackTime } from "@/lib/hooks";
 import { aiReady, generateTwists, hint as aiHint, reviewCode } from "@/lib/ai";
 import { areaOf, lcLink, problemItem, topicById } from "@/content";
 import { CodeEditor, ConfidencePick, FeedbackView, LANGS, NeedAI, RatingBar, Spinner } from "@/components/Work";
+import { BeenHere, QuestionNotes, useQuestionNotes } from "@/components/notes/QuestionNotes";
 import { StagePill } from "@/components/StagePill";
 import { Button, DIFF, Empty, Pill, Tabs, cn, fmtClock, btnClass } from "@/components/ui";
 import { Opening } from "@/components/landscape/Opening";
@@ -73,7 +74,7 @@ export default function ProblemPage() {
   const note = useStore((s) => s.notes[id]?.body ?? "");
   const extra = useStore((s) => s.notes[`${id}:gen`]?.body);
   const { setNote, patch, complete, addAttempt } = useStore.getState();
-  const attempts = useStore((s) => s.attempts);
+  const attempts = useStore((s) => s.attempts), filed = useQuestionNotes(id);
   const lastAttempt = attempts.find((a) => a.item === id && a.kind === "code");
   const solved = isSolved(id, prog, attempts);
   // blind is about recognising the pattern of a question you haven't solved; the button changes it for this question only
@@ -183,12 +184,13 @@ export default function ProblemPage() {
                 <p className="well mt-4 p-3 text-[12.5px] leading-relaxed text-mute">This statement is underspecified on purpose, as it would be in the room. Start by asking the clarifying questions <i>you</i> think matter, then compare with the list below.</p>
               </>
             )}
+            <BeenHere id={id} onOpen={() => setTab("notes")} />
           </section>
 
           <section className="card p-5">
             <Tabs value={tab} onChange={setTab} tabs={[
               { id: "clarify", label: "Clarify" }, { id: "hints", label: "Hints" }, { id: "approaches", label: "Approaches" },
-              { id: "twists", label: "Twists & follow-ups" }, { id: "notes", label: <span className="flex items-center gap-1">Notes{note && <span className="h-1.5 w-1.5 rounded-full bg-accent" />}</span> },
+              { id: "twists", label: "Twists & follow-ups" }, { id: "notes", label: <span className="flex items-center gap-1">Notes{(note || filed.notes.length > 0) && <span className="h-1.5 w-1.5 rounded-full bg-accent" />}</span> },
             ]} />
             <div className="mt-4">
               {tab === "clarify" && <><p className="mb-3 text-[13px] text-mute">Write your own questions first. Then reveal what a strong candidate asks.</p><Reveal items={[...p.clarify, ...(gen?.clarify ?? [])]} label="question" icon={HelpCircle} color="var(--color-hld)" /></>}
@@ -230,7 +232,8 @@ export default function ProblemPage() {
               )}
               {tab === "notes" && (
                 <div>
-                  <p className="mb-2 flex items-center gap-1.5 text-[13px] text-mute"><NotebookPen size={14} />Private to your account. Imported practice notes appear here.</p>
+                  <QuestionNotes id={id} />
+                  <p className="mb-2 flex items-center gap-1.5 text-[13px] text-mute"><NotebookPen size={14} />{filed.notes.length ? "Add your own. Private to your account." : "Private to your account."}</p>
                   <textarea value={noteDraft ?? note} onChange={(e) => setNoteDraft(e.target.value)} onBlur={() => noteDraft !== null && noteDraft !== note && setNote(id, noteDraft)} placeholder="Key insight, the bug you made, what you would say differently next time…" aria-label="Notes"
                     className="field h-72 w-full resize-y p-3.5 font-mono text-[12.5px] leading-relaxed" />
                   <div className="mt-1 text-[11.5px] text-faint">Saved when you click away.</div>

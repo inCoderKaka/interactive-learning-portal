@@ -13,7 +13,7 @@ export type TaskId =
   | "interviewer.turn" | "interviewer.judge" | "summarise" | "vision.describe" | "question.generate" | "scorecard"
   | "code.review" | "stage.grade" | "recall.grade" | "twists" | "hint"
   | "candidate.turn" | "reverse.grade" | "committee" | "reader.explain" | "selection.chat"
-  | "notes.map" | "notes.extract" | "notes.dedup" | "notes.verify" | "notes.enrich" | "notes.coverage"
+  | "notes.rules" | "notes.sort" | "notes.mistakes" | "notes.map" | "notes.extract" | "notes.dedup" | "notes.verify" | "notes.enrich" | "notes.coverage"
   | "paths.tag"
   | "career.extract" | "career.keywords" | "career.tailor" | "career.selection" | "career.profiles" | "career.answer"
   | "career.followup" | "career.review" | "career.outreach"
@@ -49,6 +49,9 @@ export const TASKS: AiTask[] = [
   { id: "selection.chat", section: "lessons", label: "Explain and Doubt", what: "Select any text in a lesson: Explain says what it means and why it matters there, Doubt answers your own question about it. Replies appear as they are written.", latency: "high" },
   { id: "reader.explain", section: "lessons", label: "Read-aloud narration", what: "When the read-aloud narrator reaches code, a table or a formula, explains it in spoken words instead of reading symbols out.", latency: "medium" },
   // Notes import
+  { id: "notes.rules", section: "notes", label: "Learn how a document is laid out", what: "Looks once at every kind of heading in your document and works out what marks a question, an attempt, a mistake or a concept.", latency: "low" },
+  { id: "notes.sort", section: "notes", label: "File every piece", what: "Decides which lesson pages each piece of your notes belongs on, without changing a word.", latency: "low" },
+  { id: "notes.mistakes", section: "notes", label: "Find the mistakes in your notes", what: "Reads your comments, compares attempts that failed with what worked, and names what went wrong.", latency: "low" },
   { id: "notes.map", section: "notes", label: "Sort sections into topics", what: "Decides which topic page each section of your document belongs on, and suggests what to skip, such as a table of contents.", latency: "low" },
   { id: "notes.extract", section: "notes", label: "Write the notes", what: "Turns each section into clean notes for its topic page, keeping every fact from your document.", latency: "low" },
   { id: "notes.dedup", section: "notes", label: "Spot repeated notes", what: "When a new note looks like one you already have, decides whether they say the same thing.", latency: "low" },
@@ -202,6 +205,9 @@ const RECOMMENDED: Record<TaskId, TaskProfile> = {
   // follow-up questions resend the same lesson context: cache it (Claude)
   "selection.chat": P("", "", { temperature: 0.4, maxOutputTokens: 1000, reasoning: "off", promptCaching: true }, { timeoutMs: 45000, retries: 0 }),
   "reader.explain": P("", "tier:small", { temperature: 0.3, maxOutputTokens: 900, json: true, reasoning: "off" }, { timeoutMs: 25000, retries: 0 }),
+  "notes.rules": P("", "", { temperature: 0, maxOutputTokens: 12000, json: true, reasoning: "low" }, { timeoutMs: 180000, retries: 2 }),
+  "notes.sort": P("", "", { temperature: 0, maxOutputTokens: 6000, json: true, reasoning: "off" }, { timeoutMs: 180000, retries: 2 }),
+  "notes.mistakes": P("", "", { temperature: 0, maxOutputTokens: 8000, json: true, reasoning: "low" }, { timeoutMs: 180000, retries: 2 }),
   "notes.map": P("", "tier:small", { temperature: 0.1, maxOutputTokens: 4000, json: true, reasoning: "off" }, { timeoutMs: 90000 }),
   "notes.extract": P("", "", { temperature: 0.2, maxOutputTokens: 8000, json: true, reasoning: "off", promptCaching: true }, { timeoutMs: 180000, retries: 2 }),
   "notes.dedup": P("", "tier:small", { temperature: 0, maxOutputTokens: 1500, json: true, reasoning: "off" }, { timeoutMs: 60000 }),

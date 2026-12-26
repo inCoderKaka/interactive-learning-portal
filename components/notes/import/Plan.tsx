@@ -2,21 +2,23 @@
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Ban, Check, ChevronDown, Clock, Coins, Eye, EyeOff, Filter } from "lucide-react";
-import { AREAS, TOPICS, areaOf, topicById } from "@/content";
+import { areaOf, topicById } from "@/content";
 import { useStore } from "@/lib/store";
 import { getAi } from "@/lib/interview/tasks";
-import { estimateFor, resumeRun, type RunRecord } from "@/lib/notes/import/runner";
+import { estimateFor, kindsIn, recutFor, resumeRun, type RunRecord } from "@/lib/notes/import/runner";
+import { PIECE_KINDS, kindName, type PieceKind, type Rules } from "@/lib/notes/import/sort";
 import type { ImportConfig, SectionPlan } from "@/lib/notes/import/pipeline";
 import { Button, cn } from "@/components/ui";
+import { PageOptions } from "../PageOptions";
 import { Options, dur, usd } from "./parts";
 
-const STEP_NAME: Record<string, string> = { map: "Map to topics", extract: "Write notes", dedup: "Duplicate judge", verify: "Verify", enrich: "Enrich from the web", coverage: "Missing-content check" };
+const STEP_NAME: Record<string, string> = { rules: "Learn the layout", sort: "Sort every piece", mistakes: "Find your mistakes", map: "Map to topics", extract: "Write notes", dedup: "Duplicate judge", verify: "Verify", enrich: "Enrich from the web", coverage: "Missing-content check" };
 
 export function TopicSelect({ value, onChange, className }: { value: string | null; onChange: (v: string | null) => void; className?: string }) {
   return (
     <select value={value ?? ""} onChange={(e) => onChange(e.target.value || null)} aria-label="Topic page" className={cn("field h-8 min-w-0 px-2 text-[12.5px]", className)}>
       <option value="">General / unclassified</option>
-      {AREAS.map((a) => <optgroup key={a.id} label={a.name}>{TOPICS.filter((t) => t.area === a.id).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}</optgroup>)}
+      <PageOptions />
     </select>
   );
 }
@@ -33,6 +35,56 @@ function Scope({ label, value, topics, set }: { label: string; value: "all" | st
           return <button key={t} onClick={() => { const cur = value === "all" ? topics : value; set(on(t) ? cur.filter((x) => x !== t) : [...cur, t]); }}
             className={cn("chip px-2.5 py-0.5 text-[11.5px]", on(t) ? "text-text" : "text-faint")} style={on(t) ? { borderColor: `color-mix(in srgb, ${c} 50%, transparent)`, background: `color-mix(in srgb, ${c} 12%, transparent)` } : undefined}>{tp?.title ?? "General"}</button>;
         })}
+      </div>
+    </div>
+  );
+}
+
+const Costs = ({ est, children }: { est: ReturnType<typeof estimateFor>; children: React.ReactNode }) => (
+  <div className="grid gap-3 sm:grid-cols-3">
+    <div className="plate p-4"><div className="flex items-center gap-1.5 text-[11.5px] text-faint"><Coins size={12} />Estimated cost</div><div className="num mt-1 text-xl font-semibold">{usd(est.usd[0])}–{usd(est.usd[1])}</div><div className="text-[11.5px] text-faint">{Math.round(est.tokens / 1000).toLocaleString()}k tokens</div></div>
+    <div className="plate p-4"><div className="flex items-center gap-1.5 text-[11.5px] text-faint"><Clock size={12} />Estimated time</div><div className="num mt-1 text-xl font-semibold">{dur(est.sec[0])}–{dur(est.sec[1])}</div><div className="text-[11.5px] text-faint">Runs in the background; keep studying</div></div>
+    <div className="plate p-4">{children}</div>
+  </div>
+);
+
+/** Your own words: the rules worked out from your document, which you can correct before anything is filed */
+export function RulesReview({ run }: { run: RunRecord }) {
+  const s = run.cp.state, [rules, setRules] = useState<Rules>(s.rules!), [config, setConfig] = useState<ImportConfig>(s.config), [showOpts, setShowOpts] = useState(false), [only, setOnly] = useState<PieceKind | "none" | "all">("all");
+  const shapes = useMemo(() => kindsIn(s.doc), [s.doc]), cut = useMemo(() => recutFor(s, rules), [s, rules]), est = useMemo(() => estimateFor(cut, config), [cut, config]);
+  const qs = Object.values(cut.questions ?? {}), open = qs.filter((q) => !q.solved).length, own = qs.filter((q) => !q.id).length, pieces = Object.values(cut.drafts), n = new Map<string, number>(); for (const d of pieces) n.set(d.piece!, (n.get(d.piece!) ?? 0) + 1);
+  const rows = shapes.filter((x) => only === "all" || (rules.shapes[x.shape] ?? "none") === only);
+  return (
+    <div className="space-y-5">
+      <div>
+        <div className="eyebrow text-accent">Check the rules</div>
+        <h2 className="display mt-1 text-2xl font-semibold">{pieces.length} pieces, {qs.length} question{qs.length === 1 ? "" : "s"}</h2>
+        <p className="mt-1 text-[13.5px] text-mute">This is how your document will be cut up. Every word stays as you wrote it. {qs.length > 0 && <>{qs.length - open} questions count as completed and still to be revised{open ? `, ${open} as not solved yet` : ""}{own ? `. ${own} aren’t in Ascent and get a page of their own` : ""}.</>}</p>
+      </div>
+      <Costs est={est}><div className="text-[11.5px] text-faint">What’s in it</div><div className="mt-1.5 flex flex-wrap gap-1">{PIECE_KINDS.filter((k) => n.get(k.id)).map((k) => <span key={k.id} className="badge px-2 py-0.5 text-[11px]">{k.name} <span className="num text-faint">{n.get(k.id)}</span></span>)}</div></Costs>
+      {!!rules.said?.length && <div className="plate p-4"><h3 className="text-[13.5px] font-semibold">How you write your notes</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-mute">{rules.said.map((r, i) => <li key={i}>{r}</li>)}</ul></div>}
+      {!!shapes.length && (
+        <div className="plate">
+          <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5 text-[13px]"><span className="font-semibold">What each heading stands for</span>
+            <select value={only} onChange={(e) => setOnly(e.target.value as PieceKind)} aria-label="Show headings" className="field ml-auto h-8 px-2 text-[12.5px]"><option value="all">All {shapes.length}</option><option value="none">Only group others</option>{PIECE_KINDS.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></div>
+          <ul className="max-h-[46vh] divide-y divide-line/60 overflow-y-auto">
+            {rows.map((x) => (
+              <li key={x.shape} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2 text-[13px]">
+                <span className="min-w-0 flex-1 basis-52 truncate">{x.example}{x.n > 1 && <span className="num ml-2 text-[11.5px] text-faint">{x.n}×</span>}</span>
+                <select value={rules.shapes[x.shape] ?? ""} onChange={(e) => setRules({ ...rules, shapes: { ...rules.shapes, [x.shape]: (e.target.value || null) as PieceKind | null } })} aria-label={`What “${x.example}” stands for`} className="field h-8 w-[190px] px-2 text-[12.5px]"><option value="">Only groups others</option>{PIECE_KINDS.map((k) => <option key={k.id} value={k.id}>{kindName(k.id)}</option>)}</select>
+              </li>
+            ))}
+            {!rows.length && <li className="px-4 py-6 text-center text-[13px] text-faint">Nothing here.</li>}
+          </ul>
+        </div>
+      )}
+      <div className="plate">
+        <button onClick={() => setShowOpts((o) => !o)} aria-expanded={showOpts} className="flex w-full items-center gap-2 px-4 py-3 text-left text-[13px] text-mute"><ChevronDown size={14} className={cn("transition", showOpts && "rotate-180")} />Steps and approvals</button>
+        {showOpts && <div className="px-2 pb-3"><Options config={config} set={setConfig} estimate={est} fixed /></div>}
+      </div>
+      <div className="pop is-on sticky bottom-3 z-10 flex flex-wrap items-center gap-3 p-3 backdrop-blur">
+        <span className="text-[12.5px] text-mute">{pieces.length} pieces · {usd(est.usd[0])}–{usd(est.usd[1])} · about {dur(est.sec[1])}</span>
+        <Button variant="primary" className="ml-auto" onClick={() => resumeRun(run.id, { rules, config })}>Looks right, sort them<ArrowRight size={15} /></Button>
       </div>
     </div>
   );
@@ -70,13 +122,7 @@ export function PlanReview({ run }: { run: RunRecord }) {
         <p className="mt-1 text-[13.5px] text-mute">Check where each section goes. Nothing is written until you approve, and nothing is spent beyond the mapping so far ({usd(s.usage.usd)}).</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="plate p-4"><div className="flex items-center gap-1.5 text-[11.5px] text-faint"><Coins size={12} />Estimated cost</div><div className="num mt-1 text-xl font-semibold">{usd(est.usd[0])}–{usd(est.usd[1])}</div><div className="text-[11.5px] text-faint">{Math.round(est.tokens / 1000).toLocaleString()}k tokens</div></div>
-        <div className="plate p-4"><div className="flex items-center gap-1.5 text-[11.5px] text-faint"><Clock size={12} />Estimated time</div><div className="num mt-1 text-xl font-semibold">{dur(est.sec[0])}–{dur(est.sec[1])}</div><div className="text-[11.5px] text-faint">Runs in the background; keep studying</div></div>
-        <div className="plate p-4"><div className="text-[11.5px] text-faint">Pages</div>
-          <div className="mt-1.5 flex flex-wrap gap-1">{byTopic.slice(0, 8).map(([t, n]) => { const tp = topicById.get(t); return <span key={t} className="rounded-full px-2 py-0.5 text-[11px]" style={{ color: tp ? areaOf(tp.area).color : "var(--color-mute)", background: `color-mix(in srgb, ${tp ? areaOf(tp.area).color : "var(--color-mute)"} 12%, transparent)` }}>{tp?.title ?? "General"} · {n}</span>; })}{byTopic.length > 8 && <span className="text-[11px] text-faint">+{byTopic.length - 8}</span>}</div>
-        </div>
-      </div>
+      <Costs est={est}><div className="text-[11.5px] text-faint">Pages</div><div className="mt-1.5 flex flex-wrap gap-1">{byTopic.slice(0, 8).map(([t, n]) => { const tp = topicById.get(t), c = tp ? areaOf(tp.area).color : "var(--color-mute)"; return <span key={t} className="rounded-full px-2 py-0.5 text-[11px]" style={{ color: c, background: `color-mix(in srgb, ${c} 12%, transparent)` }}>{tp?.title ?? "General"} {n}</span>; })}{byTopic.length > 8 && <span className="px-1 text-[11px] text-faint">+{byTopic.length - 8}</span>}</div></Costs>
 
       <details className="plate group">
         <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-[13px] text-mute"><ChevronDown size={14} className="transition group-open:rotate-180" />Cost by step</summary>

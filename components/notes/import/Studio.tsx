@@ -9,12 +9,12 @@ import { getAi } from "@/lib/interview/tasks";
 import { areaOf, topicById } from "@/content";
 import { ACCEPT, readFile, readPaste } from "@/lib/notes/import/read";
 import { parseMarkdown, type ParsedDoc } from "@/lib/notes/import/doc";
-import { DEFAULT_CONFIG, initialState, type ImportConfig } from "@/lib/notes/import/pipeline";
+import { DEFAULT_CONFIG, expand, initialState, type ImportConfig } from "@/lib/notes/import/pipeline";
 import { backgroundRun, cancelRun, deleteRun, estimateFor, loadRuns, pauseRun, redoRun, resumeRun, startRun, undoRun, useImports, type RunRecord } from "@/lib/notes/import/runner";
 import { Button, cn } from "@/components/ui";
 import { ago } from "../NoteCard";
 import { Options, Rail, Ribbon, Trace, contentCount, dur, isBackground, usd } from "./parts";
-import { PlanReview } from "./Plan";
+import { PlanReview, RulesReview } from "./Plan";
 import { DraftsReview } from "./Review";
 
 /** The saved import choices (settings.importConfig, synced with the account); topic and section picks are per document. */
@@ -75,7 +75,7 @@ function Prepare({ doc, warning, onBack, onStart }: { doc: ParsedDoc; warning?: 
   const kinds = useMemo(() => { const m = new Map<string, number>(); for (const id of doc.order) m.set(doc.blocks[id].kind, (m.get(doc.blocks[id].kind) ?? 0) + 1); return m; }, [doc]);
   const save = (c: ImportConfig) => {
     setConfig(c);
-    useStore.getState().setSettings({ importConfig: { steps: c.steps, approvals: c.approvals, checkpoints: c.checkpoints, dev: { tune: c.dev.tune, sections: null } } });
+    useStore.getState().setSettings({ importConfig: { words: c.words, replace: c.replace, steps: c.steps, approvals: c.approvals, checkpoints: c.checkpoints, dev: { tune: c.dev.tune, sections: null } } });
   };
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -108,9 +108,9 @@ function Prepare({ doc, warning, onBack, onStart }: { doc: ParsedDoc; warning?: 
       <aside className="space-y-4">
         <div className="plate is-on p-4">
           <div className="flex items-baseline justify-between"><span className="text-[12px] text-faint">First estimate</span><span className="num text-[15px] font-semibold">{usd(est.usd[0])}–{usd(est.usd[1])}</span></div>
-          <div className="mt-0.5 text-right text-[11.5px] text-faint">about {dur(est.sec[1])} · refined after mapping</div>
+          <div className="mt-0.5 text-right text-[11.5px] text-faint">about {dur(est.sec[1])} · worked out again once it’s read</div>
           {!ready && <p className="mt-3 text-[12.5px] text-warn">Add an AI key in <Link href="/settings" className="underline">Settings</Link> first. Imports run in your browser with your own key.</p>}
-          <Button variant="primary" disabled={!ready} className="mt-3 w-full" onClick={() => onStart(config)}>{isBackground(config) ? <><Zap size={15} />Import in the background</> : <>Start: read and map<ArrowRight size={15} /></>}</Button>
+          <Button variant="primary" disabled={!ready} className="mt-3 w-full" onClick={() => onStart(config)}>{isBackground(config) ? <><Zap size={15} />Import in the background</> : <>Start reading<ArrowRight size={15} /></>}</Button>
         </div>
         <div className="plate p-3"><Options config={config} set={save} estimate={est} /></div>
       </aside>
@@ -120,7 +120,7 @@ function Prepare({ doc, warning, onBack, onStart }: { doc: ParsedDoc; warning?: 
 
 function Live({ run }: { run: RunRecord }) {
   const s = run.cp.state;
-  const recent = Object.values(s.drafts).slice(-5).reverse();
+  const recent = (s.config.words === "mine" ? (s.sorted ?? []).slice(-5).map((id) => s.drafts[id]).filter(Boolean) : Object.values(s.drafts).slice(-5)).reverse();
   const calls = run.calls.slice(-4).reverse();
   return (
     <div className="space-y-5">
@@ -133,10 +133,10 @@ function Live({ run }: { run: RunRecord }) {
               <motion.div key={d.id} layout initial={{ opacity: 0, y: -8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} className="plate relative overflow-hidden py-2.5 pl-4 pr-3">
                 <span className="absolute inset-y-0 left-0 w-[3px]" style={{ background: c }} />
                 <div className="flex items-center gap-2"><span className="truncate text-[13.5px] font-medium">{d.title}</span><span className="ml-auto shrink-0 text-[11px]" style={{ color: c }}>{tp?.title ?? "General"}</span></div>
-                <div className="line-clamp-1 text-[12px] text-faint">{d.md.replace(/\[\[b\d+\]\]/g, "▣").slice(0, 160)}</div>
+                <div className="line-clamp-1 text-[12px] text-faint">{expand(s, d.md).slice(0, 160)}</div>
               </motion.div>); })}
           </AnimatePresence>
-          {!recent.length && <div className="drop px-4 py-6 text-center text-[13px] text-faint">{s.steps.map?.status === "running" ? "Filing sections under topic pages…" : "Notes will appear here as they are written."}</div>}
+          {!recent.length && <div className="drop px-4 py-6 text-center text-[13px] text-faint">{s.steps.rules?.status === "running" ? "Working out how your document is laid out…" : s.steps.map?.status === "running" ? "Filing sections under topic pages…" : "Notes will appear here as they are written."}</div>}
         </div>
       </div>
       {!!calls.length && (
@@ -152,14 +152,15 @@ function Live({ run }: { run: RunRecord }) {
 function Done({ run }: { run: RunRecord }) {
   const s = run.cp.state;
   const ids = new Set(s.committed ?? []);
-  const byTopic = new Map<string, number>();
+  const log = useImports((x) => x.logs[run.id]), byTopic = new Map<string, number>();
   for (const d of Object.values(s.drafts)) if (d.accepted && !d.dupOf) byTopic.set(d.topic ?? "general", (byTopic.get(d.topic ?? "general") ?? 0) + 1);
   return (
     <div className="space-y-5">
       <div>
         <div className="eyebrow text-ok">Imported</div>
         <h2 className="display mt-1 text-2xl font-semibold">{ids.size} notes added to {byTopic.size} page{byTopic.size === 1 ? "" : "s"}</h2>
-        <p className="mt-1 text-[13.5px] text-mute">They sit in an Imported notes section on each topic page, and in your Notes library. Spent {usd(s.usage.usd)} over {s.usage.calls} calls.</p>
+        {log && <p className="mt-2 max-w-2xl text-[14px]">{log.said.questions} questions and {log.said.lessons} lessons now count as completed and come back for revision a few a day.{log.said.mistakes > 0 && <> {log.said.mistakes} mistakes are gathered under <Link href="/notes?tab=mistakes" className="text-accent hover:underline">Mistakes</Link>.</>}{log.said.replaced > 0 && <> {log.said.replaced} older imported notes were replaced{log.said.kept ? `; ${log.said.kept} that this document doesn’t hold were kept` : ""}.</>}</p>}
+        <p className="mt-1 text-[13.5px] text-mute">They sit on each question’s page, in an Imported notes section on each lesson page, and in your Notes library. Spent {usd(s.usage.usd)} over {s.usage.calls} calls.</p>
       </div>
       {s.ledger && <div className="plate p-4"><Ribbon state={s} /></div>}
       <div className="grid gap-2 sm:grid-cols-2">
@@ -171,6 +172,7 @@ function Done({ run }: { run: RunRecord }) {
       </div>
       <div className="flex flex-wrap gap-2">
         {run.undone ? <Button onClick={() => redoRun(run.id)}><Redo2 size={14} />Restore these notes</Button> : <Button variant="danger" onClick={() => undoRun(run.id)}><Undo2 size={14} />Undo this import</Button>}
+        {log && <span className="self-center text-[12.5px] text-faint">{run.undone ? "Puts the notes and the completed marks back." : "Everything goes back to how it was, except what you’ve worked on since."}</span>}
       </div>
     </div>
   );
@@ -213,6 +215,7 @@ function RunView({ run, onClose }: { run: RunRecord; onClose: () => void }) {
       <div className="min-w-0">
         {dev && <div className="mb-4 flex gap-1.5">{(["run", "trace"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={cn("chip px-3 py-1 text-[12.5px]", tab === t ? "is-on text-text [--tone:var(--color-ai)]" : "text-mute")}>{t === "run" ? "Run" : `Calls · ${run.calls.length}`}</button>)}</div>}
         {tab === "trace" && dev ? <Trace runId={run.id} calls={run.calls} />
+          : waiting && payload?.kind === "plan" && s.config.words === "mine" ? <RulesReview key={run.updated} run={run} />
           : waiting && payload?.kind === "plan" ? <PlanReview key={run.updated} run={run} />
           : waiting && payload?.kind === "review" ? <DraftsReview key={`r${run.cp.step}`} run={run} phase={payload.phase ?? "extract"} />
           : waiting && payload?.kind === "final" ? <DraftsReview key={`f${run.cp.step}`} run={run} phase="final" />
@@ -224,7 +227,8 @@ function RunView({ run, onClose }: { run: RunRecord; onClose: () => void }) {
 }
 
 function History({ runs, open }: { runs: RunRecord[]; open: (id: string) => void }) {
-  if (!runs.length) return null;
+  const logs = useImports((s) => s.logs), away = Object.values(logs).filter((l) => !runs.some((r) => r.id === l.id)).sort((a, b) => b.at - a.at);
+  if (!runs.length && !away.length) return null;
   return (
     <div>
       <h3 className="mb-2 text-[12px] font-semibold text-faint">Your imports</h3>
@@ -244,6 +248,12 @@ function History({ runs, open }: { runs: RunRecord[]; open: (id: string) => void
             </li>
           );
         })}
+        {away.map((l) => (
+          <li key={l.id} className="flex items-center gap-3 px-4 py-3">
+            <div className="min-w-0 flex-1"><div className="truncate text-[14px] font-medium">{l.name}{l.undone && <span className="ml-2 text-[11px] text-faint">undone</span>}</div><div className="text-[12px] text-faint">{ago(l.at)} · {l.said.notes} notes · imported on another device</div></div>
+            <button onClick={() => (l.undone ? redoRun(l.id) : undoRun(l.id))} className={cn("text-[12px] text-mute", l.undone ? "hover:text-text" : "hover:text-bad")}>{l.undone ? "Restore" : "Undo"}</button>
+          </li>
+        ))}
       </ul>
     </div>
   );
@@ -261,7 +271,7 @@ export function ImportStudio({ runId, setRunId }: { runId: string | null; setRun
     <div className="mx-auto max-w-3xl space-y-8">
       <Drop onDoc={(d, warning) => setDoc({ d, warning })} />
       <div className="grid gap-3 text-[12.5px] text-mute sm:grid-cols-3">
-        {[["Faithful", "Your wording, facts and code, cleaned up. Nothing invented; web additions are separate and cited."], ["Complete", "Every block of the document is tracked to a note, a skip you chose, or kept as written."], ["In your control", "Approve the plan, check in at checkpoints, or let it run hands-off. Undo any import."]].map(([t, d]) => (
+        {[["Your words", "Sorted onto the pages they belong to, exactly as you wrote them. Or let the AI tidy them up."], ["Complete", "Every line ends up in a note. What can’t be placed goes to General, never away."], ["In your control", "Check the rules and the result, or let it run hands-off. Undo any import, from any device."]].map(([t, d]) => (
           <div key={t} className="plate p-4"><div className="text-[13.5px] font-semibold text-text">{t}</div><p className="mt-1 leading-relaxed">{d}</p></div>
         ))}
       </div>

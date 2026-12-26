@@ -7,7 +7,6 @@ import { ArrowRight, FileUp } from "lucide-react";
 import { DEFAULT_VISUALS } from "@/components/viz/Frame";
 import { vizTitle } from "@/components/viz";
 import { useStore } from "@/lib/store";
-import { parsePractice, type ImportResult } from "@/lib/importer";
 import { LANGS } from "@/components/Work";
 import { AiParts, VoiceSettings } from "@/components/interview/AiSettingsPanel";
 import { CompanyFocus } from "@/components/CompanyFocus";
@@ -42,43 +41,6 @@ function LessonSettings() {
         </div>
       )}
     </Section>
-  );
-}
-
-function ImportPractice() {
-  const s = useStore(), [imp, setImp] = useState<{ res: ImportResult; name: string } | null>(null), [impDone, setImpDone] = useState(""), file = useRef<HTMLInputElement>(null);
-  const onFile = async (f?: File) => {
-    if (!f) return;
-    setImpDone("");
-    setImp({ res: parsePractice(await f.text()), name: f.name });
-  };
-  const doImport = () => {
-    if (!imp) return;
-    s.importPractice(imp.res.notes, imp.res.custom, imp.res.known);
-    setImpDone(`Imported ${imp.res.known.length} practised problems. They are queued for review today, because having solved something once is not the same as being able to solve it now. Problems under a “to be solved” heading were added as new.`);
-    setImp(null);
-  };
-  return (
-    <>
-        <input ref={file} type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
-        <button onClick={() => file.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); onFile(e.dataTransfer.files?.[0]); }}
-          className="drop grid w-full place-items-center px-6 py-9 text-center">
-          <FileUp size={22} className="text-accent" /><span className="mt-2 text-sm font-medium">Choose a Markdown file or drop it here</span><span className="mt-1 text-[12px] text-faint">Parsed in your browser. Embedded images are skipped.</span>
-        </button>
-        {imp && (
-          <div className="plate is-on mt-4 p-4">
-            <div className="text-sm font-semibold">{imp.name}</div>
-            {imp.res.known.length || imp.res.custom.length ? (
-              <>
-                <div className="mt-2 flex flex-wrap gap-2"><Pill color="var(--color-accent)">{imp.res.known.length} practised problems</Pill><Pill color="var(--color-dsa)">{imp.res.matched} match the curriculum</Pill><Pill color="var(--color-lld)">{imp.res.custom.length} new</Pill><Pill className="border-line text-mute">{Object.keys(imp.res.notes).length} with notes</Pill></div>
-                <div className="mt-3 flex gap-2"><Button variant="primary" onClick={doImport}>Import</Button><Button variant="ghost" onClick={() => setImp(null)}>Cancel</Button></div>
-              </>
-            ) : <p className="mt-1 text-[13px] text-mute">No problem headings were found in this file. Each problem needs a heading that is a link, for example <code>## [200: Number of Islands](https://…)</code>.</p>}
-          </div>
-        )}
-        {impDone && <p role="status" className="notice is-ok mt-4 p-3 text-[13px] text-ok">{impDone}</p>}
-        {s.custom.length > 0 && <p className="mt-3 text-[12.5px] text-faint">{s.custom.length} of your own problems are in the curriculum.</p>}
-    </>
   );
 }
 
@@ -120,8 +82,8 @@ export default function LearnSettingsPage() {
         <AiParts place="learn" />
       </Section>
 
-      <Section id="import" title="Import practice notes" sub="Upload a Markdown file of problems you have already practised (headings like “## [200: Number of Islands](link)”). Matching problems get your notes attached; others are added as your own problems under the closest topic.">
-        <ImportPractice />
+      <Section id="import" title="Import your notes" sub="Bring a document of notes and questions you’ve practised. Each piece goes to the page it belongs to, solved questions count as completed, and you can undo the whole import.">
+        <Link href="/notes?tab=import" className="btn-main inline-flex items-center gap-2 px-4 py-2 text-[13.5px] font-semibold">Import a document</Link>
       </Section>
     </SettingsFrame>
   );

@@ -26,7 +26,7 @@ function stepOn(id: StepId, c: ImportConfig): boolean {
 }
 
 export function Rail({ state, running, color = "var(--color-accent)" }: { state: ImportState; running: boolean; color?: string }) {
-  const steps = STEPS.filter((s) => !s.checkpoint || stepOn(s.id, state.config) || state.steps[s.id]?.status === "done");
+  const steps = STEPS.filter((s) => !s.only || s.only === state.config.words).filter((s) => !s.checkpoint || stepOn(s.id, state.config) || state.steps[s.id]?.status === "done");
   const doneIdx = steps.reduce((a, s, i) => (["done", "skipped"].includes(state.steps[s.id]?.status ?? "") ? i : a), -1);
   return (
     <ol className="relative">
@@ -99,7 +99,7 @@ export function Ribbon({ state, live = false }: { state: ImportState; live?: boo
       </div>
       <div className="mt-1.5 flex min-h-[34px] items-start justify-between gap-4 text-[11.5px]">
         {h ? <span className="line-clamp-2 text-mute"><span className="text-faint">{h.sec.path.join(" › ")} · </span>{state.doc.blocks[h.b].text.slice(0, 160) || state.doc.blocks[h.b].kind}</span>
-          : <span className="flex flex-wrap gap-x-3 gap-y-1 text-faint">{([["covered", "In a note"], ["weak", live ? "Being written" : "Partly covered"], ["missing", "Missing"], ["dropped", "Left out by the model"], ["skipped", "Skipped"]] as const).map(([k, l]) => <span key={k} className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm" style={{ background: k === "skipped" ? "repeating-linear-gradient(135deg, var(--color-mute) 0 1px, transparent 1px 3px)" : RIBBON[k] }} />{l}</span>)}</span>}
+          : <span className="flex flex-wrap gap-x-3 gap-y-1 text-faint">{([["covered", "In a note"], ["weak", live ? "Being written" : "Partly covered"], ["missing", "Missing"], ["dropped", "Left out by the model"], ["skipped", "Skipped"]] as const).filter(([k]) => cells.some((c) => c.st === k)).map(([k, l]) => <span key={k} className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm" style={{ background: k === "skipped" ? "repeating-linear-gradient(135deg, var(--color-mute) 0 1px, transparent 1px 3px)" : RIBBON[k] }} />{l}</span>)}</span>}
       </div>
     </div>
   );
@@ -124,17 +124,22 @@ export function isBackground(c: ImportConfig) {
   return !c.approvals.plan && !c.approvals.final && !Object.values(c.checkpoints).some(Boolean);
 }
 
-export function Options({ config, set, estimate, compact }: { config: ImportConfig; set: (c: ImportConfig) => void; estimate?: Estimate | null; compact?: boolean }) {
+export function Options({ config, set, estimate, compact, fixed }: { config: ImportConfig; set: (c: ImportConfig) => void; estimate?: Estimate | null; compact?: boolean; /** already under way: your words or tidied can't change now */ fixed?: boolean }) {
   const settings = useStore((s) => s.settings);
   const dev = getAi(settings).devMode;
   const cost = (step: AiStep) => { const r = estimate?.steps.find((x) => x.step === step); return r ? `≈ ${usd(r.usd)}` : undefined; };
   const st = (k: keyof ImportConfig["steps"], v: boolean) => set({ ...config, steps: { ...config.steps, [k]: v } });
   const ap = (k: keyof ImportConfig["approvals"], v: boolean) => set({ ...config, approvals: { ...config.approvals, [k]: v } });
   const cp = (k: keyof ImportConfig["checkpoints"], v: boolean) => set({ ...config, checkpoints: { ...config.checkpoints, [k]: v } });
-  const bg = isBackground(config);
+  const bg = isBackground(config), mine = config.words === "mine";
   const enrichProvider = stepTarget(settings, config, "enrich").provider;
   return (
     <div className="space-y-5">
+      {!fixed && <div role="radiogroup" aria-label="How your words are kept" className="space-y-1.5">
+        {([["mine", "Keep my words", "Nothing is reworded. Each piece is sorted onto its question and lesson pages."], ["tidy", "Tidy them up", "The AI rewrites the document into clean, short notes. Costs more."]] as const).map(([id, t, d]) => (
+          <button key={id} role="radio" aria-checked={config.words === id} onClick={() => set({ ...config, words: id })} className={cn("tile w-full px-3 py-2.5 text-left", config.words === id && "is-on")}><span className="block text-[13.5px] font-semibold">{t}</span><span className="block text-[12px] leading-snug text-faint">{d}</span></button>
+        ))}
+      </div>}
       <div className="well grid grid-cols-2 gap-1 p-1">
         {[{ id: false, icon: Hand, t: "Guided", d: "Approve the plan and the result" }, { id: true, icon: Zap, t: "Hands-off", d: "Runs in the background to the end" }].map((m) => (
           <button key={String(m.id)} onClick={() => set(m.id ? backgroundConfig(config) : { ...config, approvals: { plan: true, final: true }, checkpoints: { ...config.checkpoints, firstBatch: true } })}
@@ -148,20 +153,23 @@ export function Options({ config, set, estimate, compact }: { config: ImportConf
 
       <div>
         <div className="mb-1 px-2.5 text-[11px] font-semibold text-faint">Steps</div>
-        <Toggle on={config.steps.skip} set={(v) => st("skip", v)} label="Suggest what to skip" sub="Tables of contents, boilerplate, off-topic text. You confirm each one in the plan." />
+        {mine && <><Toggle on={config.steps.mistakes} set={(v) => st("mistakes", v)} label="Find my mistakes" sub="From your comments, your notes to yourself, and attempts that failed." cost={cost("mistakes")} />
+          <Toggle on={config.replace} set={(v) => set({ ...config, replace: v })} label="Take the place of an earlier import" sub="Older imported notes that this document holds word for word are swapped for the sorted ones. Undo brings them back." /></>}
+        {!mine && <><Toggle on={config.steps.skip} set={(v) => st("skip", v)} label="Suggest what to skip" sub="Tables of contents, boilerplate, off-topic text. You confirm each one in the plan." />
         <Toggle on={config.steps.dedup} set={(v) => st("dedup", v)} label="Remove duplicates" sub="Within the document and against your earlier imports. Duplicates are set aside, not deleted." cost={cost("dedup")} />
         {config.steps.dedup && !compact && <div className="ml-11"><Toggle on={config.steps.aiDedup} set={(v) => st("aiDedup", v)} label="Let the model judge near-duplicates" /></div>}
         <Toggle on={config.steps.verify} set={(v) => st("verify", v)} label="Verify every note" sub="Every sentence reads well and says only what your document says." cost={cost("verify")} />
-        {config.steps.verify && !compact && <div className="ml-11"><Toggle on={config.steps.autoFix} set={(v) => st("autoFix", v)} label="Fix problems automatically" sub="The original wording is kept, so you can restore it." /></div>}
+        {config.steps.verify && !compact && <div className="ml-11"><Toggle on={config.steps.autoFix} set={(v) => st("autoFix", v)} label="Fix problems automatically" sub="The original wording is kept, so you can restore it." /></div>}</>}
         <Toggle on={config.steps.enrich} set={(v) => st("enrich", v)} label="Enrich from the web" sub="Cited additions and corrections, kept apart from your own text." cost={cost("enrich")} disabled={!webAvailable(enrichProvider) && "Needs Claude, Gemini or OpenAI: a local host has no web search."} />
-        <Toggle on={config.steps.deepCoverage} set={(v) => st("deepCoverage", v)} label="Ask the model what is missing" sub="On top of the block-by-block check, which always runs." cost={cost("coverage")} />
+        {!mine && <Toggle on={config.steps.deepCoverage} set={(v) => st("deepCoverage", v)} label="Ask the model what is missing" sub="On top of the block-by-block check, which always runs." cost={cost("coverage")} />}
+        <p className="px-2.5 pt-1.5 text-[12px] leading-snug text-faint">Whatever you choose, nothing is lost: anything skipped, left out or failed is kept word for word under General.</p>
       </div>
 
       <div>
         <div className="mb-1 px-2.5 text-[11px] font-semibold text-faint">Approvals and checkpoints</div>
-        <Toggle on={config.approvals.plan} set={(v) => ap("plan", v)} label="Approve the plan" sub="Mapping, skips and the cost estimate, before anything is written." />
-        <Toggle on={config.checkpoints.firstBatch} set={(v) => cp("firstBatch", v)} label="Look at the first notes" sub="Pause after the first batch, before the rest are written." />
-        {!compact && <>
+        <Toggle on={config.approvals.plan} set={(v) => ap("plan", v)} label={mine ? "Check the rules" : "Approve the plan"} sub={mine ? "How your document is cut up, and what it will cost, before anything is sorted." : "Mapping, skips and the cost estimate, before anything is written."} />
+        {!mine && <Toggle on={config.checkpoints.firstBatch} set={(v) => cp("firstBatch", v)} label="Look at the first notes" sub="Pause after the first batch, before the rest are written." />}
+        {!compact && !mine && <>
           <Toggle on={config.checkpoints.afterExtract} set={(v) => cp("afterExtract", v)} label="Checkpoint after writing" />
           <Toggle on={config.checkpoints.afterVerify} set={(v) => cp("afterVerify", v)} disabled={!config.steps.verify && "Verification is off"} label="Checkpoint after verification" />
           <Toggle on={config.checkpoints.afterEnrich} set={(v) => cp("afterEnrich", v)} disabled={!config.steps.enrich && "Enrichment is off"} label="Checkpoint after enrichment" />
@@ -175,7 +183,7 @@ export function Options({ config, set, estimate, compact }: { config: ImportConf
 
 // ---------- developer mode: per-step tuning ----------
 
-const AI_STEPS: { id: AiStep; label: string }[] = [{ id: "map", label: "Map to topics" }, { id: "extract", label: "Write notes" }, { id: "dedup", label: "Duplicate judge" }, { id: "verify", label: "Verify" }, { id: "enrich", label: "Enrich" }, { id: "coverage", label: "Missing-content check" }];
+const AI_STEPS: { id: AiStep; label: string }[] = [{ id: "rules", label: "Learn the layout" }, { id: "sort", label: "Sort every piece" }, { id: "mistakes", label: "Find your mistakes" }, { id: "map", label: "Map to topics" }, { id: "extract", label: "Write notes" }, { id: "dedup", label: "Duplicate judge" }, { id: "verify", label: "Verify" }, { id: "enrich", label: "Enrich" }, { id: "coverage", label: "Missing-content check" }];
 
 function DevTune({ config, set }: { config: ImportConfig; set: (c: ImportConfig) => void }) {
   const settings = useStore((s) => s.settings);

@@ -3,6 +3,7 @@ import { create } from "zustand";
 import type { Attempt, DayLog, Feedback, Item, Note, Problem, Progress, Rating, Settings } from "./types";
 import { nextReview, todayISO } from "./srs";
 import { fromNotes } from "./stage";
+import { allRows } from "./rows";
 import { supabase } from "./supabase";
 import { xpFor, XP } from "./gamify";
 import { GEMINI_DEFAULT, upgradeGeminiModel } from "./models";
@@ -64,7 +65,8 @@ interface State extends Core {
   fetchAttempts: (item: string) => Promise<void>;
   logMinutes: (min: number) => void;
   addXp: (xp: number, title?: string) => void;
-  importPractice: (notes: Record<string, string>, custom: Problem[], known: string[]) => void;
+  /** many rows at once, from an import or from taking one back. A row that has to go is set to "todo", so that other devices hear about it */
+  applyImport: (c: { progress: Record<string, Progress | null>; notes: Record<string, Note>; custom: Problem[] }) => void;
   resetAll: () => void;
   signOut: () => Promise<void>;
 }
@@ -148,8 +150,8 @@ async function pullAll(sb: NonNullable<ReturnType<typeof supabase>>, uid: string
     const [prefs, prof, prog, notes, act, att] = await Promise.all([
       sb.from("user_prefs").select("key, value, version, updated_at").eq("user_id", uid),
       sb.from("profiles").select("custom, updated_at").eq("id", uid).maybeSingle(),
-      sb.from("progress").select("item_id, data").eq("user_id", uid),
-      sb.from("notes").select("item_id, body, updated_at").eq("user_id", uid),
+      allRows<{ item_id: string; data: Progress }>((a, b) => sb.from("progress").select("item_id, data").eq("user_id", uid).order("item_id").range(a, b)),
+      allRows<{ item_id: string; body: string; updated_at: string }>((a, b) => sb.from("notes").select("item_id, body, updated_at").eq("user_id", uid).order("item_id").range(a, b)),
       sb.from("activity").select("day, data").eq("user_id", uid),
       sb.from("attempts").select(ATTEMPT_COLS).eq("user_id", uid).order("created_at", { ascending: false }).limit(200),
     ]);
@@ -348,16 +350,11 @@ export const useStore = create<State>()((set, get) => ({
     cloud.activity(day, nl);
   },
 
-  importPractice(noteBodies, custom, known) {
-    const now = Date.now();
-    const notes = { ...get().notes };
-    for (const [id, body] of Object.entries(noteBodies)) notes[id] = { body, updated: now };
-    const ids = new Set(custom.map((p) => p.id));
-    const progress = { ...get().progress };
-    // previously practised ≠ mastered: mark as done but due for review today so recall gets tested
-    for (const id of known) if (!progress[id]) progress[id] = { status: "done", due: todayISO(), ivl: 1, ease: 2.3, reps: 1, updated: now };
-    set((s) => ({ notes, progress, custom: [...s.custom.filter((p) => !ids.has(p.id)), ...custom], customUpdated: now }));
-    if (get().user) setTimeout(syncDown, 0);
+  applyImport(c) {
+    const now = Date.now(), progress = { ...get().progress };
+    for (const [id, p] of Object.entries(c.progress)) progress[id] = p ?? { status: "todo", updated: now };
+    set((s) => ({ progress, notes: { ...s.notes, ...c.notes }, custom: c.custom, customUpdated: now }));
+    if (get().user) { void cloud.profile(); setTimeout(syncDown, 0); }
   },
 
   resetAll() {

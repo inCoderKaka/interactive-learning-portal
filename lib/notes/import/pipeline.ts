@@ -1,6 +1,13 @@
 // The document-import graph. Pure orchestration: every model call goes through `env.llm` and every
 // side effect through `env`, so the whole flow runs in tests with a fake model.
 //
+// Two ways through. By default your own words stay as they are: the AI only learns how the document is laid out, says where
+// each piece belongs and names the mistakes in it:
+//
+//   read → rules → estimate → approve → sort → mistakes → (enrich) → coverage → final → commit
+//
+// or it rewrites the document into tidy notes, with every check after it:
+//
 //   read → map → skip → estimate → approve ─→ extract ─→ review1 → dedup → verify → review2
 //                                     ▲          │ (recover)                              │
 //                                     │          ▼                                        ▼
@@ -12,33 +19,37 @@
 // Approvals (approve, final) and checkpoints (review1-3) are interrupts the learner can switch off,
 // so the whole import can run in the background. Optional steps (skip suggestions, AI duplicate
 // judging, verification, web enrichment, the AI missing-content check) can be turned off. The
-// coverage ledger is never optional: every content block ends up in a note, skipped by the learner,
-// or kept verbatim as a last resort.
+// coverage check is never optional, and neither is the last one inside commit: whatever no note holds by then, because it
+// was skipped, dropped, switched off or lost to a failed call, goes to the general notes word for word.
 
 import type { TaskId } from "@/lib/interview/tasks";
-import type { Enrichment, Verification, WebSource } from "../types";
+import type { Enrichment, NoteMistake, Verification, WebSource } from "../types";
 import { StateGraph, type NodeCtx } from "./graph.ts";
 import { isContent, type DocBlock, type DocSection, type ParsedDoc } from "./doc.ts";
+import { builtInRules, commentsOf, isCue, isKind, kindName, leftOut, pieceMd, piecesOf, PIECE_KINDS, questionOf, shapesOf, type PieceKind, type Question, type Rules } from "./sort.ts";
 import { containment, fnv, jaccard, plain, shingles, tokensOf } from "./text.ts";
 
 // ---------- types ----------
 
-export type StepId = "read" | "map" | "skip" | "estimate" | "approve" | "extract" | "review1" | "dedup" | "verify" | "review2" | "enrich" | "review3" | "coverage" | "final" | "commit";
-export type AiStep = "map" | "extract" | "dedup" | "verify" | "enrich" | "coverage";
+export type StepId = "rules" | "sort" | "mistakes" | "read" | "map" | "skip" | "estimate" | "approve" | "extract" | "review1" | "dedup" | "verify" | "review2" | "enrich" | "review3" | "coverage" | "final" | "commit";
+export type AiStep = "rules" | "sort" | "mistakes" | "map" | "extract" | "dedup" | "verify" | "enrich" | "coverage";
 
-export const STEP_TASK: Record<AiStep, TaskId> = { map: "notes.map", extract: "notes.extract", dedup: "notes.dedup", verify: "notes.verify", enrich: "notes.enrich", coverage: "notes.coverage" };
+export const STEP_TASK: Record<AiStep, TaskId> = { rules: "notes.rules", sort: "notes.sort", mistakes: "notes.mistakes", map: "notes.map", extract: "notes.extract", dedup: "notes.dedup", verify: "notes.verify", enrich: "notes.enrich", coverage: "notes.coverage" };
 
-export const STEPS: { id: StepId; label: string; what: string; optional?: keyof ImportConfig["steps"]; gate?: "plan" | "final"; checkpoint?: keyof ImportConfig["checkpoints"]; ai?: AiStep }[] = [
+export const STEPS: { id: StepId; label: string; what: string; optional?: keyof ImportConfig["steps"]; gate?: "plan" | "final"; checkpoint?: keyof ImportConfig["checkpoints"]; ai?: AiStep; /** only when the words stay yours, or only when they are tidied */ only?: ImportConfig["words"] }[] = [
   { id: "read", label: "Read the structure", what: "Headings, paragraphs, lists, code, tables and images, each numbered so it can be accounted for." },
-  { id: "map", label: "Map to topics", what: "Each section is filed under the topic page it belongs to, or General.", ai: "map" },
-  { id: "skip", label: "Suggest skips", what: "Tables of contents, boilerplate, empty or already-imported sections.", optional: "skip" },
+  { id: "rules", label: "Learn how it's laid out", what: "Reads every kind of heading once and works out the rules: what marks a question, an attempt, a mistake, a concept.", ai: "rules", only: "mine" },
+  { id: "map", label: "Map to topics", what: "Each section is filed under the topic page it belongs to, or General.", ai: "map", only: "tidy" },
+  { id: "skip", label: "Suggest skips", what: "Tables of contents, boilerplate, empty or already-imported sections.", optional: "skip", only: "tidy" },
   { id: "estimate", label: "Estimate time and cost", what: "Tokens, dollars and minutes for each step, before anything is spent." },
   { id: "approve", label: "Approve the plan", what: "Check the mapping, skips and steps, then start.", gate: "plan" },
-  { id: "extract", label: "Write notes", what: "Faithful notes from each section, one idea each, code and images kept as they are.", ai: "extract" },
-  { id: "review1", label: "Checkpoint: first notes", what: "See the first notes before the rest are written.", checkpoint: "afterExtract" },
-  { id: "dedup", label: "Remove duplicates", what: "Within this document and against notes you imported before.", optional: "dedup", ai: "dedup" },
-  { id: "verify", label: "Verify every note", what: "Each sentence reads well and says only what the source says.", optional: "verify", ai: "verify" },
-  { id: "review2", label: "Checkpoint: verified", what: "Review fixes and flags.", checkpoint: "afterVerify" },
+  { id: "sort", label: "Sort every piece", what: "Each piece goes to its question's page and to every lesson page it helps with. Unsure ones go to General.", ai: "sort", only: "mine" },
+  { id: "mistakes", label: "Find your mistakes", what: "Reads your comments, and compares attempts that failed with what worked.", optional: "mistakes", ai: "mistakes", only: "mine" },
+  { id: "extract", label: "Write notes", what: "Faithful notes from each section, one idea each, code and images kept as they are.", ai: "extract", only: "tidy" },
+  { id: "review1", label: "Checkpoint: first notes", what: "See the first notes before the rest are written.", checkpoint: "afterExtract", only: "tidy" },
+  { id: "dedup", label: "Remove duplicates", what: "Within this document and against notes you imported before.", optional: "dedup", ai: "dedup", only: "tidy" },
+  { id: "verify", label: "Verify every note", what: "Each sentence reads well and says only what the source says.", optional: "verify", ai: "verify", only: "tidy" },
+  { id: "review2", label: "Checkpoint: verified", what: "Review fixes and flags.", checkpoint: "afterVerify", only: "tidy" },
   { id: "enrich", label: "Enrich from the web", what: "Cited, current facts your notes lack; contradictions flagged.", optional: "enrich", ai: "enrich" },
   { id: "review3", label: "Checkpoint: enriched", what: "Review the web additions.", checkpoint: "afterEnrich" },
   { id: "coverage", label: "Check for missing content", what: "Every block of the document is accounted for; anything missed is recovered.", ai: "coverage" },
@@ -60,7 +71,11 @@ export interface Tune {
 }
 
 export interface ImportConfig {
-  steps: { skip: boolean; dedup: boolean; aiDedup: boolean; verify: boolean; autoFix: boolean; enrich: boolean; deepCoverage: boolean };
+  /** mine: every word stays as you wrote it. tidy: the AI rewrites the document into clean notes */
+  words: "mine" | "tidy";
+  /** the notes this import takes the place of: ones an earlier import wrote, never ones changed since */
+  replace: boolean;
+  steps: { mistakes: boolean; skip: boolean; dedup: boolean; aiDedup: boolean; verify: boolean; autoFix: boolean; enrich: boolean; deepCoverage: boolean };
   approvals: { plan: boolean; final: boolean };
   checkpoints: { firstBatch: boolean; afterExtract: boolean; afterVerify: boolean; afterEnrich: boolean };
   verifyTopics: "all" | string[];  // topic ids; "general" = unclassified
@@ -69,7 +84,9 @@ export interface ImportConfig {
 }
 
 export const DEFAULT_CONFIG: ImportConfig = {
-  steps: { skip: true, dedup: true, aiDedup: true, verify: true, autoFix: true, enrich: false, deepCoverage: true },
+  words: "mine",
+  replace: true,
+  steps: { mistakes: true, skip: true, dedup: true, aiDedup: true, verify: true, autoFix: true, enrich: false, deepCoverage: true },
   approvals: { plan: true, final: true },
   checkpoints: { firstBatch: true, afterExtract: false, afterVerify: false, afterEnrich: false },
   verifyTopics: "all",
@@ -84,7 +101,7 @@ export type SkipKind = "empty" | "toc" | "boilerplate" | "offtopic" | "admin" | 
 export interface SkipMark { kind: SkipKind; why: string; by: "rule" | "ai" | "user" }
 export interface SectionPlan { topic: string | null; conf: number; alt: string | null; reason: string; skip: SkipMark | null; edited?: boolean }
 
-export type DraftOrigin = "extract" | "recover" | "deep" | "verbatim";
+export type DraftOrigin = "sort" | "extract" | "recover" | "deep" | "verbatim";
 export interface Draft {
   id: string;
   section: string;
@@ -93,6 +110,10 @@ export interface Draft {
   md: string;            // markdown; [[bN]] tokens stand for code, tables and images kept verbatim
   covers: string[];
   kind?: string;
+  /** what it is, when the words stay yours */ piece?: PieceKind;
+  /** the question it is about: a key of state.questions */ question?: string | null;
+  /** every lesson page it belongs on, `topic` first */ pages?: string[];
+  mistakes?: NoteMistake[];
   origin: DraftOrigin;
   accepted: boolean;
   dupOf?: string | null; // another draft id, or "note:<id>" for a note imported before
@@ -116,6 +137,10 @@ export interface ImportState {
   config: ImportConfig;
   steps: Partial<Record<StepId, StepState>>;
   plan: Record<string, SectionPlan>;
+  rules?: Rules | null;
+  questions?: Record<string, Question>;
+  sorted?: string[];                // drafts placed
+  checked?: string[];               // questions looked through for mistakes
   estimate: Estimate | null;
   drafts: Record<string, Draft>;
   dropped: Record<string, string>;  // block → why the model left it out
@@ -149,6 +174,10 @@ export interface ImportEnv {
   prior: PriorNote[];
   models: (step: AiStep) => { provider: string; model: string; tier: "small" | "default" | "strong"; webUsd: number; price: (inTok: number, outTok: number) => number; concurrency: number; batchChars: number };
   commit: (s: ImportState) => Promise<string[]>;
+  /** the portal's own question for a number, a link or a title */ find?: Parameters<typeof questionOf>[1];
+  /** the lesson page a question sits on */ pageOf?: (id: string) => string | null;
+  /** every lesson page, chapters' own pages included */ pages?: { id: string; area: string; title: string; chapter: string }[];
+  /** the mistakes the portal knows by name */ mistakes?: { id: string; area: string; name: string }[];
   log?: (msg: string) => void;
 }
 
@@ -161,6 +190,24 @@ export function initialState(runId: string, doc: ParsedDoc, config: ImportConfig
 // ---------- prompts (developer mode can replace each system prompt) ----------
 
 export const PROMPTS: Record<AiStep, string> = {
+  rules: `You are given every kind of heading in a learner's own study document: how often it occurs, an example, and what comes right under it. Headings that are questions are already recognised and left out.
+Work out how this learner writes, and say what each kind of heading stands for, using these kinds:
+KINDS
+Use null for a heading that only groups others (a topic name with questions under it), or that says how something is solved rather than what it is (a technique's name above code). A technique's name with prose under it is a concept, or an approach when it is inside a question.
+"unsolved": headings under which questions are listed that the learner has not solved yet.
+"cues": words or short phrases this learner uses to own up to a mistake, seen in the examples.
+"rules": up to 6 short sentences for the learner, in plain words, saying how you will cut the document up.`,
+  sort: `You file pieces of a learner's own study notes in an interview-preparation portal. You never rewrite them.
+For each piece give:
+- "kind": what it is, from this list. The suggested kind comes from the heading; change it when the text says otherwise.
+KINDS
+- "pages": the lesson pages it belongs on, best first, at most 4. A piece may help on several pages: name each one a learner would want to see it on. A piece about one question already goes to that question's page: give lesson pages for it only when it teaches something that holds beyond that question. For a piece marked NEEDS PAGE, name the one lesson page the question itself belongs on.
+- "confidence": how likely a careful person would file it on that first page. When no page fits, or you are guessing, give [] and a low confidence: it then goes to the general notes, which is fine.
+Never invent a page id. Answer for every piece.`,
+  mistakes: `You read a learner's own notes on coding questions and name the mistakes they made, so they can stop repeating them.
+You get, per question: comments they left in their code, notes to themselves, and sometimes an attempt that failed next to one that worked.
+Report a mistake when the learner says so (wrote, forgot, used the wrong thing, should have), or when the failed attempt clearly differs from the working one in what broke it. A comment that only explains the code is not a mistake. Never guess: a question may have none.
+For each: "text" says in one plain sentence what went wrong, at most 25 words, starting with a verb in the past tense ("Marked the node visited only when popping it"). "id" is the best match from the list of known mistakes, or null; with null give "name", two to five words that would also fit the same slip on another question. "from" is the piece id it was found in.`,
   map: `You file the sections of a learner's study document under the pages of an interview-preparation portal.
 Choose the page by what the section actually teaches, not by a stray keyword. Use null when no page fits well: the section then goes to General.
 Never invent a page id. Confidence is your probability that a careful human would choose the same page.`,
@@ -185,6 +232,9 @@ For each missing item write a short note in markdown that states it faithfully, 
 };
 
 const SHAPES: Record<AiStep, string> = {
+  rules: `Return ONLY JSON: {"shapes":[{"n":0,"kind":"mistake"},{"n":1,"kind":null}],"unsolved":[4],"cues":["..."],"rules":["..."]}. "n" is the number in front of the heading. List every heading.`,
+  sort: `Return ONLY JSON: {"pieces":[{"id":"d1","kind":"concept","pages":["page-id"],"confidence":0.0}]}`,
+  mistakes: `Return ONLY JSON: {"mistakes":[{"from":"d1","id":"known mistake id or null","name":"only when id is null","text":"..."}]}`,
   map: `Return ONLY JSON: {"sections":[{"id":"s1","topic":"page id or null","alt":"second-best page id or null","confidence":0.0,"reason":"at most 12 words"SKIP}]}`,
   extract: `Return ONLY JSON: {"notes":[{"section":"s1","title":"...","md":"...","covers":["b3","b4"],"kind":"concept|technique|pitfall|example|question|comparison|reference"}],"dropped":[{"block":"b9","why":"..."}]}`,
   dedup: `Return ONLY JSON: {"pairs":[{"a":"d1","b":"d7","same":true,"keep":"d1","merged":null}]}`,
@@ -194,7 +244,7 @@ const SHAPES: Record<AiStep, string> = {
 };
 
 export const systemFor = (step: AiStep, cfg: ImportConfig) => {
-  const base = cfg.dev.tune[step]?.prompt?.trim() || PROMPTS[step];
+  const base = (cfg.dev.tune[step]?.prompt?.trim() || PROMPTS[step]).replace("KINDS", PIECE_KINDS.map((k) => `  ${k.id}: ${k.what}`).join("\n"));
   const shape = step === "map" ? SHAPES.map.replace("SKIP", cfg.steps.skip ? `,"skip":null or {"kind":"empty|toc|boilerplate|offtopic|admin","why":"at most 12 words"}` : "") : SHAPES[step];
   const skipRule = step === "map" && cfg.steps.skip ? `\nSuggest "skip" only for sections with nothing worth keeping: a table of contents, a link list, administrative text (dates, to-do lists about the document itself), boilerplate, or content unrelated to software interviews. When unsure, do not skip.` : "";
   return `${base}${skipRule}\n\n${shape}`;
@@ -230,6 +280,7 @@ const topicKey = (t: string | null) => t ?? "general";
 const sectionOf = (s: ImportState, block: string) => s.doc.sections.find((x) => x.blocks.includes(block));
 const activeSections = (s: ImportState) => s.doc.sections.filter((x) => !s.plan[x.id]?.skip && (!s.config.dev.sections || s.config.dev.sections.includes(x.id)));
 const inScope = (scope: "all" | string[], t: string | null) => scope === "all" || scope.includes(topicKey(t));
+const sectionPath = (s: ImportState, d: Draft) => s.doc.sections.find((x) => x.id === d.section)?.path.join(" › ") ?? d.title;
 const tokens = (md: string) => [...md.matchAll(/\[\[(b\d+)\]\]/g)].map((m) => m[1]);
 
 function blockForPrompt(b: DocBlock): string {
@@ -317,6 +368,15 @@ export function estimate(s: ImportState, env: ImportEnv): Estimate {
     const sec = calls ? (Math.ceil(calls / m.concurrency) * 2.5) + outTok / SPEED[m.tier] / Math.min(m.concurrency, calls) : 0;
     rows.push({ step, calls, inTok, outTok, searches, usd, sec, provider: m.provider, model: m.model });
   };
+  if (c.words === "mine") {
+    const { place, look } = work(s, env), size = (l: { chars: number }[]) => tokensOf(l.reduce((a, x) => a + x.chars, 0)), pagesTok = tokensOf((env.pages ?? []).reduce((a, p) => a + p.id.length + p.title.length + 6, 0)), pc = Math.ceil(place.length / SORT_BATCH), lc = batches(look, LOOK_CHARS).length;
+    if (!s.rules) add("rules", 1, 9000, 4000);
+    if (pc) add("sort", pc, size(place) + pc * (pagesTok + 700), place.length * 40);
+    if (c.steps.mistakes && lc) add("mistakes", lc, size(look) + lc * 1300, look.length * 70);
+    if (c.steps.enrich) { const e = size(place); add("enrich", Math.ceil(e / 2500) || 1, e * 2, (Math.ceil(e / 2500) || 1) * 900, (Math.ceil(e / 2500) || 1) * 3); }
+    const usd = rows.reduce((a, r) => a + r.usd, 0), sec = rows.reduce((a, r) => a + r.sec, 0);
+    return { steps: rows, usd: [usd * 0.7, usd * 1.5], sec: [sec * 0.7, sec * 1.6], tokens: rows.reduce((a, r) => a + r.inTok + r.outTok, 0) };
+  }
   const nSec = s.doc.sections.length;
   const mapCalls = Math.ceil(nSec / 25);
   add("map", mapCalls, mapCalls * (catalogTok + 350) + tokensOf(s.doc.sections.reduce((a, x) => a + Math.min(700, x.chars) + 60, 0)), nSec * 45);
@@ -330,6 +390,71 @@ export function estimate(s: ImportState, env: ImportEnv): Estimate {
   if (c.steps.deepCoverage) { const calls = batchSections(secs, 9000).length; add("coverage", calls, Math.round(ct * 2) + calls * 300, Math.round(ct * 0.08)); }
   const usd = rows.reduce((a, r) => a + r.usd, 0), sec = rows.reduce((a, r) => a + r.sec, 0);
   return { steps: rows, usd: [usd * 0.7, usd * 1.5], sec: [sec * 0.7, sec * 1.6], tokens: rows.reduce((a, r) => a + r.inTok + r.outTok, 0) };
+}
+
+// ---------- your own words: what the AI is asked about (pure) ----------
+
+const SORT_BATCH = 35, LOOK_CHARS = 26000, SURE_AT = 0.6;
+const batches = <T extends { chars: number }>(l: T[], max: number): T[][] => { const out: T[][] = []; let cur: T[] = [], n = 0; for (const x of l) { if (cur.length && n + x.chars > max) { out.push(cur); cur = []; n = 0; } cur.push(x); n += x.chars; } if (cur.length) out.push(cur); return out; };
+const isCode = (s: ImportState, d: Draft) => d.piece === "solution" || d.piece === "attempt" || d.piece === "template" || d.covers.every((b) => s.doc.blocks[b].kind === "code" || s.doc.blocks[b].kind === "heading");
+
+/** `place`: pieces the AI has to file. `look`: questions with a comment, a note or a failed attempt that may own up to a mistake */
+export function work(s: ImportState, env: Pick<ImportEnv, "pageOf">): { place: { d: Draft; need: boolean; body: string; chars: number }[]; look: { q: string; body: string; chars: number }[] } {
+  const all = Object.values(s.drafts).filter((d) => d.origin === "sort"), homeless = new Set<string>(), place: { d: Draft; need: boolean; body: string; chars: number }[] = [], look: { q: string; body: string; chars: number }[] = [];
+  for (const d of all) {
+    // a question without a page here still needs a lesson page to live on: asked once, with its first piece
+    const q = d.question ?? null, need = !!q && !env.pageOf?.(q) && !homeless.has(q); if (need) homeless.add(q!);
+    if (q && !need && (isCode(s, d) || d.piece === "reference" || d.piece === "clarify")) continue;
+    const body = expand(s, d.md).slice(0, isCode(s, d) ? 500 : 2400); place.push({ d, need, body, chars: body.length + 120 });
+  }
+  const byQ = new Map<string, Draft[]>(); for (const d of all) { const k = d.question ?? `:${d.id}`; const l = byQ.get(k); if (l) l.push(d); else byQ.set(k, [d]); }
+  for (const [q, ds] of byQ) {
+    const parts: string[] = [], tried = ds.some((d) => d.piece === "attempt"); let any = false;
+    for (const d of ds) {
+      const text = expand(s, d.md);
+      if (d.piece === "mistake") { any = true; parts.push(`[${d.id}] note to self: ${text.slice(0, 1800)}`); continue; }
+      if (!isCode(s, d)) { if (isCue(text, s.rules?.cues)) { any = true; parts.push(`[${d.id}] note: ${text.slice(0, 1200)}`); } continue; }
+      const cues = commentsOf(text).filter((c) => isCue(c, s.rules?.cues));
+      if (d.piece === "attempt") { any = true; parts.push(`[${d.id}] ATTEMPT THAT FAILED${d.title ? ` (${d.title})` : ""}:\n${text.slice(0, 3600)}`); }
+      else if (tried && !parts.some((x) => x.includes("WHAT WORKED"))) parts.push(`[${d.id}] WHAT WORKED${d.title ? ` (${d.title})` : ""}:\n${text.slice(0, 3200)}`);
+      else if (cues.length) parts.push(`[${d.id}] comments in the code:\n${cues.map((c) => `- ${c.slice(0, 260)}`).join("\n")}`);
+      if (cues.length) any = true;
+    }
+    if (any) { const body = parts.join("\n"); look.push({ q, body, chars: body.length + 60 }); }
+  }
+  return { place, look };
+}
+
+/** Cut the document by the rules: one draft per piece, on its question's page and that question's lesson page until the AI says more */
+function cut(s: ImportState, env: ImportEnv): Pick<ImportState, "drafts" | "questions" | "seq" | "sorted" | "checked"> {
+  const { pieces, questions } = piecesOf(s.doc, s.rules!, env.find ?? (() => undefined)), drafts: Record<string, Draft> = {}, secOf = new Map(s.doc.sections.flatMap((x) => x.blocks.map((b) => [b, x.id] as const)));
+  for (const p of pieces) {
+    const home = p.question ? env.pageOf?.(p.question) ?? null : null, text = p.title.replace(/\\/g, "").trim();
+    drafts[p.id] = { id: p.id, section: p.blocks.map((b) => secOf.get(b)).find(Boolean) ?? "", topic: home, pages: home ? [home] : [], question: p.question, piece: p.kind, title: text || kindName(p.kind), md: pieceMd(s.doc, p, (h) => !!p.question && !!env.pageOf?.(p.question) && /^\s*#*\s*\[(\\.|[^\]])*\]\([^)]*leetcode\.com[^)]*\)\s*$/.test(h.md) && questionOf(h, env.find ?? (() => undefined))?.key === p.question), covers: p.blocks, origin: "sort", accepted: true };
+  }
+  return { drafts, questions, seq: pieces.length, sorted: [], checked: [] };
+}
+export const recut = (s: ImportState, env: ImportEnv, rules: Rules): ImportState => { const next = { ...s, rules }; return { ...next, ...cut(next, env) }; };
+
+/** Everything no kept note holds, grouped by where it stood. Settings, skips, drops and failures make no difference here */
+export function rescue(s: ImportState): { section: string; title: string; md: string; covers: string[] }[] {
+  const kept = Object.values(s.drafts).filter((d) => d.accepted && !d.dupOf), out: { section: string; title: string; md: string; covers: string[] }[] = [];
+  let lost: string[];
+  if (s.config.words === "mine") lost = leftOut(s.doc, kept.map((d) => `${d.title}\n${s.questions?.[d.question ?? ""]?.title ?? ""}\n${d.md.replace(/\[\[(b\d+)\]\]/g, (m, id: string) => (s.doc.blocks[id]?.kind === "image" ? m : s.doc.blocks[id]?.md ?? ""))}`)).filter((id) => !(s.doc.blocks[id].kind === "heading" && kept.some((d) => d.covers.includes(id))));
+  else {
+    // reworded text can't be found word for word: go by the ledger, where only what is already in the portal counts as skipped
+    const by = ledger(s).byBlock, had = (sec: DocSection) => ["imported", "duplicate"].includes(s.plan[sec.id]?.skip?.kind ?? "");
+    lost = s.doc.sections.flatMap((sec) => (had(sec) ? [] : sec.blocks.filter((b) => by[b] === "missing" || by[b] === "dropped" || by[b] === "skipped")));
+    // a heading with nothing under it has no section, so nothing else would carry it
+    const bare = (t: string) => t.toLowerCase().replace(/\]\([^)]*\)/g, "").replace(/[^\p{L}\p{N}]/gu, ""), titled = new Set(s.doc.sections.flatMap((x) => x.path.map(bare)));
+    lost.push(...s.doc.order.filter((id) => { const b = s.doc.blocks[id], t = b.kind === "heading" ? bare(b.md) : ""; return t && !titled.has(t) && !kept.some((d) => d.covers.includes(id)); }));
+  }
+  const gone = new Set(lost), secOf = new Map(s.doc.sections.flatMap((x) => x.blocks.map((b) => [b, x] as const))); let at: DocSection | undefined;
+  for (const id of s.doc.order) {
+    at = secOf.get(id) ?? at; if (!gone.has(id)) continue; const b = s.doc.blocks[id], sec = secOf.get(id) ?? at, last = out[out.length - 1], md = b.kind === "heading" ? `#### ${b.md.replace(/^\s*#+\s*/, "")}` : `[[${id}]]`;
+    if (last && last.section === (sec?.id ?? "") && last.md.length < 6000) { last.md += `\n\n${md}`; last.covers.push(id); } else out.push({ section: sec?.id ?? "", title: sec?.title ?? s.doc.name, md, covers: [id] });
+  }
+  return out;
 }
 
 // ---------- coverage ledger (pure) ----------
@@ -392,7 +517,22 @@ export function buildImportGraph(env: ImportEnv) {
     ctx.save({ plan });
   }, { note: (s) => `${s.doc.sections.length} sections · ${s.doc.order.filter((id) => isContent(s.doc.blocks[id])).length} blocks${s.doc.images ? ` · ${s.doc.images} images` : ""}` });
 
-  // 2. map sections to topic pages (and collect skip suggestions in the same pass)
+  // 2a. your own words: learn how the document is laid out, from one look at every kind of heading, and cut it up by that
+  step("rules", async (s, ctx) => {
+    const shapes = shapesOf(s.doc, env.find ?? (() => undefined)), rules = builtInRules(shapes), asked = shapes.slice(0, 420);
+    if (asked.length) try {
+      const { data } = await callJson<{ shapes?: { n: number; kind?: string | null }[]; unsolved?: number[]; cues?: string[]; rules?: string[] }>(env, ctx, {
+        step: "rules", json: true, label: `Read ${asked.length} kinds of heading`, system: systemFor("rules", s.config),
+        user: `DOCUMENT: "${s.doc.name}"\nNUMBER | how often | inside a question | heading | right under it\n${asked.map((x, i) => `${i} | ${x.n} | ${x.inQuestion ? "yes" : "no"} | ${x.example} | ${x.under}`).join("\n")}`,
+      });
+      for (const r of data.shapes ?? []) { const x = asked[r.n]; if (x && (r.kind === null || isKind(r.kind))) rules.shapes[x.shape] = r.kind; }
+      for (const n of data.unsolved ?? []) if (asked[n]) rules.unsolved.push(asked[n].shape);
+      rules.cues = (data.cues ?? []).filter((c) => typeof c === "string" && c.trim().length > 2).map((c) => c.toLowerCase().trim()).slice(0, 20); rules.said = (data.rules ?? []).filter((r) => typeof r === "string").slice(0, 6); rules.by = "ai";
+    } catch (e) { fail(ctx, "rules", [], e); }
+    ctx.save({ rules }); ctx.save(cut(ctx.state(), env));
+  }, { skipIf: (s) => s.config.words !== "mine", note: (s) => `${Object.keys(s.drafts).length} pieces · ${Object.keys(s.questions ?? {}).length} questions` });
+
+  // 2b. or: map sections to topic pages (and collect skip suggestions in the same pass)
   step("map", async (s, ctx) => {
     const ids = new Set(env.catalog.map((t) => t.id));
     const catalog = env.catalog.map((t) => `${t.id} | ${t.area} | ${t.title} | ${t.blurb.slice(0, 110)}`).join("\n");
@@ -429,7 +569,7 @@ export function buildImportGraph(env: ImportEnv) {
       done += batch.length;
       mark(ctx, "map", { done });
     }, ctx.signal);
-  }, { note: (s) => { const p = Object.values(s.plan); return `${p.filter((x) => x.topic).length} to topics · ${p.filter((x) => !x.topic).length} to General`; } });
+  }, { skipIf: (s) => s.config.words === "mine", note: (s) => { const p = Object.values(s.plan); return `${p.filter((x) => x.topic).length} to topics · ${p.filter((x) => !x.topic).length} to General`; } });
 
   // 3. skip suggestions were gathered by read (rules) and map (model); this step reports or clears them
   step("skip", (s, ctx) => {
@@ -437,7 +577,7 @@ export function buildImportGraph(env: ImportEnv) {
     const plan = { ...s.plan };
     for (const [id, p] of Object.entries(plan)) if (p.skip?.by === "ai") plan[id] = { ...p, skip: null };
     ctx.save({ plan });
-  }, { note: (s) => { const n = Object.values(s.plan).filter((p) => p.skip).length; return n ? `${n} suggested` : "Nothing to skip"; } });
+  }, { skipIf: (s) => s.config.words === "mine", note: (s) => { const n = Object.values(s.plan).filter((p) => p.skip).length; return n ? `${n} suggested` : "Nothing to skip"; } });
 
   // 4. estimate
   step("estimate", (s, ctx) => { ctx.save({ estimate: estimate(s, env) }); }, { note: (s) => (s.estimate ? (s.estimate.usd[1] < 0.01 ? `Under a cent · ${Math.round(s.estimate.tokens / 1000)}k tokens` : `≈ $${s.estimate.usd[0].toFixed(2)}–${s.estimate.usd[1].toFixed(2)}`) : "") });
@@ -445,13 +585,61 @@ export function buildImportGraph(env: ImportEnv) {
   // 5. approve the plan (the learner may edit mapping, skips, steps and scopes)
   step("approve", (s, ctx) => {
     mark(ctx, "approve", { status: "waiting" });
-    const v = ctx.interrupt<{ plan?: Record<string, SectionPlan>; config?: ImportConfig } | undefined>({ kind: "plan" });
+    const v = ctx.interrupt<{ plan?: Record<string, SectionPlan>; config?: ImportConfig; rules?: Rules } | undefined>({ kind: "plan" });
     const patch: Partial<ImportState> = {};
     if (v?.plan) patch.plan = v.plan;
     if (v?.config) patch.config = v.config;
     ctx.save(patch);
+    if (v?.rules) { ctx.save({ rules: v.rules }); ctx.save(cut(ctx.state(), env)); }
     ctx.save({ estimate: estimate(ctx.state(), env) });
   }, { skipIf: (s) => !s.config.approvals.plan });
+
+  // your own words: file every piece, then look for mistakes
+  step("sort", async (s, ctx) => {
+    const pages = new Map((env.pages ?? []).map((p) => [p.id, p])), list = (env.pages ?? []).map((p) => `${p.id} | ${p.area} | ${p.chapter === p.title ? p.title : `${p.chapter}: ${p.title}`}`).join("\n");
+    const todo = work(ctx.state(), env).place.filter((x) => !ctx.state().sorted!.includes(x.d.id)), chunks = Array.from({ length: Math.ceil(todo.length / SORT_BATCH) }, (_, i) => todo.slice(i * SORT_BATCH, (i + 1) * SORT_BATCH)); let done = 0;
+    mark(ctx, "sort", { done, total: chunks.length });
+    await pool(chunks, env.models("sort").concurrency, async (chunk) => {
+      try {
+        const { data } = await callJson<{ pieces?: { id: string; kind?: string; pages?: string[]; confidence?: number }[] }>(env, ctx, {
+          step: "sort", json: true, label: `File ${chunk.length} pieces`, system: systemFor("sort", s.config),
+          user: `LESSON PAGES (id | area | title):\n${list}\n\nPIECES:\n\n${chunk.map(({ d, need, body }) => `[${d.id}]${need ? " NEEDS PAGE" : ""} suggested kind: ${d.piece}${d.question ? ` · question: ${s.questions?.[d.question]?.title}${d.topic ? ` (on page ${d.topic})` : ""}` : ` · under: ${sectionPath(s, d)}`}\n${body}`).join("\n\n---\n\n")}`,
+        });
+        const got = new Map((data.pieces ?? []).map((r) => [r.id, r])), p: Record<string, Partial<Draft>> = {}, home = new Map<string, string>();
+        for (const { d, need } of chunk) {
+          const r = got.get(d.id); if (!r) continue; const ok = [...new Set((r.pages ?? []).filter((x) => pages.has(x)))].slice(0, 4), conf = Number(r.confidence) || 0;
+          if (need && ok[0]) home.set(d.question!, ok[0]);
+          const kept = conf >= SURE_AT ? ok : [], kind = isKind(r.kind) && !isCode(s, d) && !(d.piece === "todo") ? r.kind : d.piece, all = [...new Set([...(d.pages ?? []), ...kept])];
+          p[d.id] = { piece: kind, pages: all, topic: all[0] ?? null };
+        }
+        patchDrafts(ctx, p);
+        if (home.size) { const now = ctx.state().drafts, q: Record<string, Partial<Draft>> = {}; for (const d of Object.values(now)) { const h = d.question && home.get(d.question); if (h) { const all = [...new Set([h, ...(d.pages ?? [])])]; q[d.id] = { pages: all, topic: h }; } } patchDrafts(ctx, q); }
+        ctx.save({ sorted: [...ctx.state().sorted!, ...chunk.map((x) => x.d.id)] });
+      } catch (e) { fail(ctx, "sort", chunk.map((x) => x.d.id), e); }
+      mark(ctx, "sort", { done: ++done });
+    }, ctx.signal);
+  }, { skipIf: (s) => s.config.words !== "mine", note: (s) => { const l = live(s); return `${l.filter((d) => d.question).length} to questions · ${l.filter((d) => !d.question && d.topic).length} to lessons · ${l.filter((d) => !d.topic && !d.question).length} to General`; } });
+
+  step("mistakes", async (s, ctx) => {
+    const known = new Set((env.mistakes ?? []).map((m) => m.id)), list = (env.mistakes ?? []).map((m) => `${m.id}: ${m.name}`).join("\n"), todo = work(ctx.state(), env).look.filter((x) => !ctx.state().checked!.includes(x.q)), chunks = batches(todo, LOOK_CHARS); let done = 0;
+    mark(ctx, "mistakes", { done, total: chunks.length });
+    await pool(chunks, env.models("mistakes").concurrency, async (chunk) => {
+      try {
+        const { data } = await callJson<{ mistakes?: { from: string; id?: string | null; name?: string; text?: string }[] }>(env, ctx, {
+          step: "mistakes", json: true, label: `Look for mistakes in ${chunk.length} questions`, system: systemFor("mistakes", s.config),
+          user: `KNOWN MISTAKES (id: name):\n${list}\n\n${chunk.map((x) => `### ${s.questions?.[x.q]?.title ?? "General notes"}\n${x.body}`).join("\n\n")}`,
+        });
+        const drafts = ctx.state().drafts, p: Record<string, Partial<Draft>> = {}, asked = new Set(chunk.map((x) => x.q));
+        for (const m of data.mistakes ?? []) {
+          const d = drafts[m.from]; if (!d || !m.text?.trim() || !asked.has(d.question ?? `:${d.id}`)) continue; const sig = m.id && known.has(m.id) ? m.id : undefined, name = sig ? undefined : (m.name ?? "").trim().slice(0, 50) || undefined;
+          const l = p[d.id]?.mistakes ?? []; if (!l.some((x) => x.text === m.text)) p[d.id] = { mistakes: [...l, { text: m.text.trim().slice(0, 240), ...(sig ? { sig } : { name }) }] };
+        }
+        patchDrafts(ctx, p); ctx.save({ checked: [...ctx.state().checked!, ...chunk.map((x) => x.q)] });
+      } catch (e) { fail(ctx, "mistakes", chunk.map((x) => x.q), e); }
+      mark(ctx, "mistakes", { done: ++done });
+    }, ctx.signal);
+  }, { skipIf: (s) => s.config.words !== "mine" || !s.config.steps.mistakes, note: (s) => { const n = Object.values(s.drafts).reduce((a, d) => a + (d.mistakes?.length ?? 0), 0); return n ? `${n} found` : "None found"; } });
+  g.addConditionalEdges("approve", (s) => (s.config.words === "mine" ? "sort" : "extract"));
 
   // 6. extract notes (also the recovery path for blocks the coverage check found missing)
   step("extract", async (s0, ctx) => {
@@ -570,7 +758,7 @@ export function buildImportGraph(env: ImportEnv) {
 
   // 9. enrich from the web, cited, kept apart from the learner's text
   step("enrich", async (s, ctx) => {
-    const todo = live(ctx.state()).filter((d) => !ctx.state().enriched.includes(d.id) && inScope(s.config.enrichTopics, d.topic) && d.origin !== "verbatim");
+    const todo = live(ctx.state()).filter((d) => !ctx.state().enriched.includes(d.id) && inScope(s.config.enrichTopics, d.topic) && d.origin !== "verbatim" && !(d.origin === "sort" && isCode(ctx.state(), d)));
     const groups = new Map<string, Draft[]>();
     for (const d of todo) groups.set(topicKey(d.topic), [...(groups.get(topicKey(d.topic)) ?? []), d]);
     const chunks: Draft[][] = [];
@@ -607,6 +795,7 @@ export function buildImportGraph(env: ImportEnv) {
 
   // 10. coverage: AI comparison once, then the deterministic ledger; missing blocks loop back to extract
   step("coverage", async (s, ctx) => {
+    if (s.config.words === "mine") { for (const r of rescue(ctx.state())) newDraft(ctx, { ...r, topic: null, pages: [], piece: "other", origin: "verbatim", accepted: true }); ctx.save({ ledger: ledger(ctx.state()), recover: null, recovering: false }); return; }
     if (s.config.steps.deepCoverage && !ctx.state().recovering) {
       const secs = activeSections(ctx.state()).filter((x) => !ctx.state().deepChecked.includes(x.id) && ctx.state().extracted.includes(x.id));
       const batches = batchSections(secs, 9000, 4);
@@ -667,6 +856,8 @@ export function buildImportGraph(env: ImportEnv) {
       if (v.rerun === "map") patch.plan = Object.fromEntries(Object.entries(st.plan).map(([k, p]) => [k, secs?.has(k) || (!secs && failed.has(k)) ? { ...p, reason: "", edited: false } : p]));
       if (v.rerun === "extract" && secs) patch.drafts = Object.fromEntries(Object.entries(st.drafts).filter(([, d]) => !secs.has(d.section) || d.edited));
       if (v.rerun === "dedup") patch.dedupDone = false;
+      if (v.rerun === "sort") patch.sorted = (st.sorted ?? []).filter((d) => !(secs ? touch(st.drafts[d]?.section) : failed.has(d)));
+      if (v.rerun === "mistakes") patch.checked = (st.checked ?? []).filter((q) => !failed.has(q));
       ctx.save(patch);
     } else ctx.save({ rerun: null });
   }, { skipIf: (s) => !s.config.approvals.final });
@@ -676,10 +867,12 @@ export function buildImportGraph(env: ImportEnv) {
   step("commit", async (s, ctx) => {
     ctx.save({ rerun: null });
     if (ctx.state().committed) return;
+    // the last word: whatever no note holds, for whatever reason, is kept as it was written, under General
+    for (const r of rescue(ctx.state())) newDraft(ctx, { ...r, title: `Left out of your notes: ${r.title}`, topic: null, pages: [], piece: "other", origin: "verbatim", accepted: true });
     ctx.save({ committed: await env.commit(ctx.state()) });
   }, { note: (s) => (s.committed ? `${s.committed.length} note${s.committed.length === 1 ? "" : "s"} added` : "") });
 
-  g.addEdge("read", "map").addEdge("map", "skip").addEdge("skip", "estimate").addEdge("estimate", "approve").addEdge("approve", "extract")
+  g.addEdge("read", "rules").addEdge("rules", "map").addEdge("map", "skip").addEdge("skip", "estimate").addEdge("estimate", "approve").addEdge("sort", "mistakes").addEdge("mistakes", "enrich")
     .addEdge("review1", "dedup").addEdge("dedup", "verify").addEdge("verify", "review2").addEdge("review2", "enrich").addEdge("enrich", "review3").addEdge("review3", "coverage")
     .setEntry("read");
   // a re-run of map has to pass the plan through approval again

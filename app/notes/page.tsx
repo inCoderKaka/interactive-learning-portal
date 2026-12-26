@@ -11,6 +11,9 @@ import { TOPICS, topicById } from "@/content";
 import { Empty, PageHead, Tabs, cn } from "@/components/ui";
 import { useChats } from "@/lib/chat/store";
 import { NoteCard } from "@/components/notes/NoteCard";
+import { MistakeBoard, useSlips } from "@/components/notes/MistakeBoard";
+import { Some } from "@/components/notes/Some";
+import { PIECE_KINDS, type PieceKind } from "@/lib/notes/import/sort";
 import { ImportStudio } from "@/components/notes/import/Studio";
 
 type Filter = "all" | "adhoc" | "selection" | "imported" | "voice" | "image" | "web" | "flagged";
@@ -43,7 +46,7 @@ function Library({ initialScope }: { initialScope: Scope }) {
   const [scope, setScope] = useState<Scope>(initialScope);
   const [trash, setTrash] = useState(false);
   const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>("all"), [piece, setPiece] = useState<PieceKind | "">("");
   const [openAreas, setOpenAreas] = useState<Set<string>>(new Set(initialScope.k === "topic" ? [topicById.get(initialScope.topic)?.area ?? ""] : []));
   const [openTopics, setOpenTopics] = useState<Set<string>>(new Set());
   const live = useMemo(() => Object.values(all).filter((n) => !n.deleted), [all]);
@@ -53,8 +56,9 @@ function Library({ initialScope }: { initialScope: Scope }) {
   const shown = useMemo(() => (trash ? deleted : live)
     .filter((n) => trash || inScope(n, scope))
     .filter(FILTERS.find((f) => f.id === filter)!.test)
+    .filter((n) => !piece || n.piece === piece)
     .filter((n) => !ql || noteText(n).toLowerCase().includes(ql) || n.src?.doc.toLowerCase().includes(ql))
-    .sort((a, b) => b.updated - a.updated), [trash, deleted, live, scope, filter, ql]);
+    .sort((a, b) => b.updated - a.updated), [trash, deleted, live, scope, filter, piece, ql]);
   const groups = useMemo(() => {
     if (scope.k === "topic" || scope.k === "page" || trash) return [["", shown]] as [string, PortalNote[]][];
     const m = new Map<string, PortalNote[]>();
@@ -123,13 +127,14 @@ function Library({ initialScope }: { initialScope: Scope }) {
         <div className="mb-5 flex flex-wrap gap-1.5">
           {FILTERS.map((f) => { const n = (trash ? deleted : live).filter((x) => trash || inScope(x, scope)).filter(f.test).length; if (f.id !== "all" && !n) return null; return (
             <button key={f.id} onClick={() => setFilter(f.id)} className={cn("chip inline-flex items-center gap-1.5 px-3 py-1 text-[12.5px]", filter === f.id ? "is-on text-text" : "text-mute hover:text-text")}><f.icon size={12} />{f.label}<span className="num text-faint">{n}</span></button>); })}
+          {live.some((n) => n.piece) && <select value={piece} onChange={(e) => setPiece(e.target.value as PieceKind)} aria-label="Kind of note" className="field h-[30px] px-2 text-[12.5px]"><option value="">Every kind</option>{PIECE_KINDS.filter((k) => live.some((n) => n.piece === k.id)).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select>}
         </div>
         {!shown.length ? <p className="drop px-6 py-12 text-center text-[13.5px] text-faint">{q ? "No note matches that search." : "No notes here yet."}</p> : (
           <div className="space-y-7">
             {groups.map(([k, ns]) => (
               <div key={k || "flat"}>
                 {k && <div className="mb-2.5 flex items-center gap-2 text-[12px] font-semibold text-faint">{k === "general" ? "General / unclassified" : k === "elsewhere" ? "Elsewhere" : topicById.get(k)?.title}<span className="num font-normal">{ns.length}</span></div>}
-                <div className="columns-1 gap-3 xl:columns-2 [&>*]:mb-3 [&>*]:break-inside-avoid">{ns.map((n) => <NoteCard key={n.id} n={n} />)}</div>
+                <Some n={k ? 6 : 30} className="columns-1 gap-3 xl:columns-2 [&>*]:mb-3 [&>*]:break-inside-avoid">{ns.map((n) => <NoteCard key={n.id} n={n} />)}</Some>
               </div>
             ))}
           </div>
@@ -142,24 +147,25 @@ function Library({ initialScope }: { initialScope: Scope }) {
 function NotesPage() {
   const sp = useSearchParams();
   const router = useRouter();
-  const tab = sp.get("tab") === "import" ? "import" : "library";
+  const tab = sp.get("tab") === "import" ? "import" : sp.get("tab") === "mistakes" ? "mistakes" : "library";
   const runId = sp.get("run");
   const topic = sp.get("topic");
   const initialScope: Scope = topic && topicById.has(topic) ? { k: "topic", topic } : sp.get("scope") === "general" ? { k: "general" } : { k: "all" };
   const runs = useImports((s) => s.runs);
   const live = useNotes((s) => s.notes);
   useEffect(() => { void loadRuns(); }, []);
-  const act = activeRun(runs);
+  const act = activeRun(runs), slips = useSlips();
   const count = Object.values(live).filter((n) => !n.deleted).length;
-  const go = (t: string, run?: string | null) => router.replace(`/notes${t === "import" ? `?tab=import${run ? `&run=${run}` : ""}` : ""}`, { scroll: false });
+  const go = (t: string, run?: string | null) => router.replace(`/notes${t === "import" ? `?tab=import${run ? `&run=${run}` : ""}` : t === "mistakes" ? "?tab=mistakes" : ""}`, { scroll: false });
   return (
     <div className="space-y-6">
       <PageHead eyebrow="Your notes" title="Notes" sub="Sticky notes from every page, passages you saved, and notes imported from your documents, by topic." right={<button onClick={() => useChats.setState({ list: true, open: null, draft: null })} className="chip inline-flex h-9 items-center gap-1.5 px-3 text-[13px] text-mute hover:text-text"><MessageSquare size={14} />My chats</button>} />
       <div className="w-fit max-w-full"><Tabs value={tab} onChange={(id) => go(id, id === "import" ? act?.id : null)} tabs={[
         { id: "library", label: <span className="flex items-center gap-2"><LibraryIcon size={15} />Library<span className="num text-[11.5px] text-faint">{count}</span></span> },
+        ...(slips.length || tab === "mistakes" ? [{ id: "mistakes" as const, label: <span className="flex items-center gap-2"><TriangleAlert size={15} />Mistakes<span className="num text-[11.5px] text-faint">{slips.length}</span></span> }] : []),
         { id: "import", label: <span className="flex items-center gap-2"><FileUp size={15} />Import a document{act && <span className={cn("h-2 w-2 rounded-full", act.status === "waiting" ? "animate-pulse bg-warn" : act.status === "running" ? "animate-pulse bg-accent" : "bg-mute")} />}</span> },
       ]} /></div>
-      {tab === "library" ? <Library key={topic ?? sp.get("scope") ?? "all"} initialScope={initialScope} /> : <ImportStudio runId={runId} setRunId={(id) => go("import", id)} />}
+      {tab === "library" ? <Library key={topic ?? sp.get("scope") ?? "all"} initialScope={initialScope} /> : tab === "mistakes" ? <MistakeBoard /> : <ImportStudio runId={runId} setRunId={(id) => go("import", id)} />}
     </div>
   );
 }

@@ -2,6 +2,7 @@
 // numbered blocks and heading-delimited sections. Every later step refers to these block ids, and
 // the coverage check accounts for each one, so nothing in the document can silently go missing.
 
+import { fenceCode } from "./fence.ts";
 import { fnv, plain } from "./text.ts";
 
 export type BlockKind = "heading" | "para" | "list" | "code" | "table" | "image" | "quote" | "rule";
@@ -50,7 +51,7 @@ export function parseMarkdown(md: string, name = "Document"): ParsedDoc {
   // Google Docs exports reference-style images: ![][image1] … [image1]: <data:image/png;base64,…>
   const refs = new Map<string, string>();
   const body = src.replace(/^\[([^\]]+)\]:\s*<?(\S+?)>?\s*$/gm, (_, k: string, v: string) => { refs.set(k.toLowerCase(), v); return ""; });
-  const lines = body.split("\n");
+  const lines = fenceCode(body).split("\n");
   const blocks: Record<string, DocBlock> = {};
   const order: string[] = [];
   let n = 0;
