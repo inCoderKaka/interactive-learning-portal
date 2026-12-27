@@ -2,6 +2,8 @@
 // Question sources: the curriculum, the learner's imported problems, and AI-generated questions.
 
 import { DESIGNS, PROBLEMS } from "@/content";
+import type { DesignHead } from "@/content/designs/head";
+import { loadDesign } from "@/lib/designs";
 import type { Design, Problem, Progress, Settings } from "@/lib/types";
 import { isDue, todayISO } from "@/lib/srs";
 import type { InterviewQuestion, Kind, PoolFilter, Selection } from "./core/types";
@@ -10,7 +12,7 @@ import { runTask } from "./tasks";
 
 const AREA: Record<Kind, Design["area"]> = { coding: "dsa", hld: "hld", lld: "lld", ml: "ai", mlcode: "ai", behavioral: "craft" };
 /** The interview round a design question is asked in. ML coding questions (d-mlc-*) get the ML coding room. */
-export const kindOfDesign = (d: Design): Kind => d.id.startsWith("d-mlc-") ? "mlcode" : d.area === "ai" ? "ml" : d.area === "hld" ? "hld" : d.area === "lld" ? "lld" : "behavioral";
+export const kindOfDesign = (d: DesignHead): Kind => d.id.startsWith("d-mlc-") ? "mlcode" : d.area === "ai" ? "ml" : d.area === "hld" ? "hld" : d.area === "lld" ? "lld" : "behavioral";
 
 function fromProblem(p: Problem): InterviewQuestion {
   return {
@@ -39,15 +41,17 @@ function fromDesign(d: Design): InterviewQuestion {
   };
 }
 
-export function allQuestions(kind: Kind, custom: Problem[]): InterviewQuestion[] {
-  if (kind === "coding") return [...PROBLEMS, ...custom.filter((p) => p.approaches.length)].filter((p) => p.diff !== "E").map(fromProblem);
-  return DESIGNS.filter((d) => d.area === AREA[kind] && kindOfDesign(d) === kind).map(fromDesign);
+/** What choosing a question needs of it. The whole question comes from questionById. */
+export type QuestionHead = Pick<InterviewQuestion, "id" | "title" | "topic" | "source">;
+export function allQuestions(kind: Kind, custom: Problem[]): QuestionHead[] {
+  if (kind === "coding") return [...PROBLEMS, ...custom.filter((p) => p.approaches.length)].filter((p) => p.diff !== "E").map((p) => ({ id: p.id, title: p.title, topic: p.topic, source: p.custom ? "imported" : "curriculum" }));
+  return DESIGNS.filter((d) => d.area === AREA[kind] && kindOfDesign(d) === kind).map((d) => ({ id: d.id, title: d.title, topic: d.topic, source: "curriculum" }));
 }
 
-export function questionById(id: string, custom: Problem[]): InterviewQuestion | undefined {
+export async function questionById(id: string, custom: Problem[]): Promise<InterviewQuestion | undefined> {
   const p = PROBLEMS.find((x) => x.id === id) ?? custom.find((x) => x.id === id);
   if (p) return fromProblem(p);
-  const d = DESIGNS.find((x) => x.id === id);
+  const d = await loadDesign(id);
   return d && fromDesign(d);
 }
 
@@ -59,7 +63,7 @@ function statusOf(p: Progress | undefined): ("unseen" | "due" | "weak" | "done")
   return out;
 }
 
-export function filterPool(qs: InterviewQuestion[], f: PoolFilter, progress: Record<string, Progress>): InterviewQuestion[] {
+export function filterPool(qs: QuestionHead[], f: PoolFilter, progress: Record<string, Progress>): QuestionHead[] {
   return qs.filter((q) => {
     if (f.topics?.length && !f.topics.includes(q.topic ?? "")) return false;
     if (f.sources?.length && !f.sources.includes(q.source)) return false;
@@ -72,16 +76,16 @@ export function filterPool(qs: InterviewQuestion[], f: PoolFilter, progress: Rec
   });
 }
 
-export function drawQuestion(kind: Kind, sel: Selection, custom: Problem[], progress: Record<string, Progress>, seed: number): InterviewQuestion | null {
+export async function drawQuestion(kind: Kind, sel: Selection, custom: Problem[], progress: Record<string, Progress>, seed: number): Promise<InterviewQuestion | null> {
   const all = allQuestions(kind, custom);
-  if (sel.mode === "exact") return questionById(sel.questionId, custom) ?? null;
+  if (sel.mode === "exact") return (await questionById(sel.questionId, custom)) ?? null;
   let pool = sel.mode === "random-pool" ? filterPool(all, sel.pool, progress) : all;
   if (sel.mode === "random-all" && sel.preferUnseen) {
     const fresh = pool.filter((q) => progress[q.id]?.status !== "done");
     if (fresh.length) pool = fresh;
   }
   if (!pool.length) return null;
-  return pool[Math.floor(rng(seed)() * pool.length)];
+  return (await questionById(pool[Math.floor(rng(seed)() * pool.length)].id, custom)) ?? null;
 }
 
 /** Out-of-curriculum curveball: a new question not in Ascent's content, validated before use. */

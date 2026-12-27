@@ -1,8 +1,9 @@
 // What a quick check shows and asks, put together from what is already written: a lesson's revise sheet and quiz, a problem's
 // approaches, a design's follow-up questions. No AI, so it is instant and free. The same day gives the same check; `turn` a new one.
-import { PROBLEMS, designById, problemById, topicById } from "@/content";
+import { PROBLEMS, problemById, topicById } from "@/content";
 import { qid, quizDrill, recallLines } from "./bank";
 import { loadDeepFile } from "./deep";
+import { loadDesign, loadDesigns } from "./designs";
 import type { Focus } from "./focus";
 import { dice, factMulti, factPick, plain, type Fact } from "./keep";
 import { shuffle } from "./drills";
@@ -51,15 +52,15 @@ function problemQs(p: Problem, r: () => number): Drill[] {
   if (best && cost(best)) { const right = plain(best.time), wrong = shuffle(COSTS.filter((c) => tight(c) !== tight(right)), r).slice(0, 3), options = shuffle([right, ...wrong], r); out.push({ kind: "pick", q: `How long does “${plain(best.name)}” take?`, options, answer: options.indexOf(right), why: "" }); }
   return out;
 }
-function designQs(d: Design, r: () => number): Drill[] {
-  const steer = shuffle(d.steer, r), more = shuffle([...designById.values()].filter((x) => x.area === d.area && x.id !== d.id && x.topic !== d.topic), r).slice(0, 12).flatMap((x) => x.steer), many = factMulti(steer, r);
+function designQs(d: Design, all: Design[], r: () => number): Drill[] {
+  const steer = shuffle(d.steer, r), more = shuffle(all.filter((x) => x.area === d.area && x.id !== d.id && x.topic !== d.topic), r).slice(0, 12).flatMap((x) => x.steer), many = factMulti(steer, r);
   const picks = compact(steer.map((s) => factPick(s, [...d.steer.filter((x) => x !== s), ...(d.steer.length < 4 ? more : [])], r))); return [...picks.slice(0, many ? 2 : 3), ...(many ? [many] : [])];
 }
 
 export async function checkOf(item: Item, custom: Problem[], today: string, turn = 0, f: Focus = null): Promise<Check> {
-  const r = dice(`${item.id}:${today}:${turn}`), design = item.kind === "design" ? designById.get(item.id) : undefined, problem = item.kind === "problem" ? custom.find((x) => x.id === item.id) ?? problemById.get(item.id) : undefined;
+  const r = dice(`${item.id}:${today}:${turn}`), design = item.kind === "design" ? await loadDesign(item.id) : undefined, problem = item.kind === "problem" ? custom.find((x) => x.id === item.id) ?? problemById.get(item.id) : undefined;
   let lead: string | undefined, facts: Fact[] = [], trap: string | undefined, ds: Drill[] = [], page = item.kind === "topic" ? item.id.slice(2) : problem?.sub ?? item.page ?? item.topic;
-  if (design) { lead = design.prompt; facts = design.steer; trap = design.pitfalls[0]; ds = designQs(design, r); page = design.topic; }
+  if (design) { lead = design.prompt; facts = design.steer; trap = design.pitfalls[0]; ds = designQs(design, await loadDesigns(), r); page = design.topic; }
   else {
     if (problem) {
       lead = problem.statement ? problem.statement.split("\n\n")[0] : undefined; ds = problemQs(problem, r);

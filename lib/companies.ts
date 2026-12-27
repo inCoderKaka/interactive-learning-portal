@@ -8,7 +8,8 @@ import { DESIGNS, designById, problemById } from "@/content";
 import { COMPANY_LIST, companyById } from "@/content/companies/registry";
 import { CO_QS, type CoQ } from "@/content/companies/questions";
 import { homePage } from "./interviews";
-import type { Design, Problem } from "./types";
+import type { DesignHead } from "@/content/designs/head";
+import type { Problem } from "./types";
 
 /** [LeetCode number, recency bucket (0 = last 30 days, 1 = 3 months, 2 = 6 months, 3 = older), frequency 0–100]. */
 export type LcRow = [lc: number, bucket: 0 | 1 | 2 | 3, freq: number];
@@ -68,7 +69,7 @@ export function problemOfRef(ref: string): Problem | undefined {
 }
 
 /** Design questions whose practice home is a page and that companies ask (or that were written for companies). */
-export function companyDesignsOn(page: string): Design[] {
+export function companyDesignsOn(page: string): DesignHead[] {
   return DESIGNS.filter((d) => homePage(d) === page && (d.extra || companiesOfRef(d.id).length > 0));
 }
 

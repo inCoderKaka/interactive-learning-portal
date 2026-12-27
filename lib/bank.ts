@@ -20,33 +20,17 @@ import { TRIVIA } from "@/content/games/trivia";
 import { subsOf, topicById } from "@/content";
 import type { Deep } from "@/content/deep/types";
 import { DEEP_FILES } from "@/content/deep/files";
-import { hash } from "./drills";
+import { chapterOf, drillKey, qid, type Src } from "./question-id";
 import { focusText, type Focus } from "./focus";
 import { patternDrills } from "./games";
 import type { Card, Drill, Quiz } from "./types";
 
-export type Src = "drill" | "quiz" | "recall" | "card" | "game";
+export { chapterOf, drillKey, qid, type Src };
 /** A bank question. `topic` is the page it comes from (a chapter id for chapter-level content). */
 export interface Q { id: string; d: Drill; topic: string; chapter: string; src: Src }
 
 export const SRC_LABEL: Record<Src, string> = { drill: "Drills", quiz: "Quiz questions", recall: "Recall prompts", card: "Flashcards", game: "Game rounds" };
 
-/** Text that identifies a drill's content (not its option order). */
-export function drillKey(d: Drill): string {
-  switch (d.kind) {
-    case "tf": return `tf|${d.s}`;
-    case "pick": return `pick|${d.q}|${d.options[d.answer]}`;
-    case "order": return `order|${d.q}|${d.steps.join("|")}`;
-    case "match": return `match|${d.q}|${d.pairs.map((p) => p.join("=")).join("|")}`;
-    case "odd": return `odd|${d.q}|${d.items[d.odd]}`;
-    case "blank": return `blank|${d.text}`;
-    case "bug": return `bug|${d.q}|${d.code.join("\n")}`;
-    case "guess": return `guess|${d.q}`;
-    case "multi": return `multi|${[...d.options].sort().join("|")}`;
-    case "recall": return `recall|${d.q}`;
-  }
-}
-export const qid = (page: string, d: Drill) => `${page}~${hash(drillKey(d)).toString(36)}`;
 const mk = (d: Drill, topic: string, chapter: string, src: Src): Q => ({ id: qid(topic, d), d, topic, chapter, src });
 
 export const quizDrill = (q: Quiz): Drill => ({ kind: "pick", q: q.q, options: q.options, answer: q.answer, why: q.why });
@@ -57,9 +41,6 @@ export function recallLines(revise: string, f: Focus = null): Drill[] {
   return focusText(revise, f).split("\n").flatMap((l) => { const m = RECALL.exec(l.trim()); return m ? [{ kind: "recall", q: m[1], a: m[2] } as Drill] : []; });
 }
 export const autoGraded = (q: { d: Drill }) => q.d.kind !== "recall";
-
-/** Which chapter a page belongs to (a chapter is its own). */
-export const chapterOf = (page: string) => topicById.get(page)?.chapter ?? page;
 
 /** The part of a chapter's bank that is in the bundle already: drills, chapter quiz, flashcards, game items. */
 export function eagerBank(chapter: string): Q[] {

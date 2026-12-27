@@ -1,22 +1,22 @@
-import type { Area, Design, Item, Problem, Ref, Tier, Topic } from "@/lib/types";
+import type { Area, Item, Problem, Ref, Tier, Topic } from "@/lib/types";
 import { COMPANY_PROBLEMS as COMPANY_RAW } from "./companies/problems";
 import { PREP_EXTRA } from "./prep-extra";
 import { topics1, problems1 } from "./dsa1";
 import { topics2, problems2 } from "./dsa2";
 import { topics3, problems3 } from "./dsa3";
 import { hldTopics } from "./hld-concepts";
-import { hldDesigns } from "./hld-problems";
-import { applyDesignPatches } from "./designs";
-import { lldTopics, lldDesigns } from "./lld";
-import { craftTopics, behavioralPrompts } from "./craft";
+import type { DesignHead } from "./designs/head";
+import HEADS from "./designs/heads.json";
+import { lldTopics } from "./lld";
+import { craftTopics } from "./craft";
 import { dsaExtra, dsaNewTopics } from "./extra-dsa";
 import { designExtra, designNewTopics } from "./extra-design";
-import { extraDesigns, extraProblems } from "./extra-exercises";
-import { DESIGN_REFS, LC, PROBLEM_VIDEO, TOPIC_REFS } from "./refs";
+import { extraProblems } from "./extra-exercises";
+import { LC, PROBLEM_VIDEO, TOPIC_REFS } from "./refs";
 import { REF_DROP, REF_HOMES } from "./ref-homes";
 import type { Extra } from "./h";
 import { CARDS } from "./cards";
-import { AI_REFS, aiDesigns, aiTopics } from "./ai";
+import { AI_REFS, aiTopics } from "./ai";
 import { OUTLINE, CHAPTER_OF } from "./outline";
 import { HLD_OVERVIEWS } from "./deep/hld/overviews";
 import { LLD_OVERVIEWS } from "./deep/lld/overviews";
@@ -143,7 +143,8 @@ export const EXTRA_PROBLEMS: Problem[] = EXTRA_ROWS.flatMap(([lc, slug, title, d
     url: `https://leetcode.com/problems/${slug}/`, premium: !!premium,
   } satisfies Problem];
 });
-export const DESIGNS: Design[] = applyDesignPatches([...hldDesigns, ...lldDesigns, ...behavioralPrompts, ...extraDesigns, ...aiDesigns].map((d) => ({ ...d, refs: DESIGN_REFS[d.id] })));
+/** Design questions by name only. Their text is big and few pages read it: lib/designs.ts loads it. */
+export const DESIGNS = HEADS as DesignHead[];
 
 export const topicById = new Map([...TOPICS, ...SUBTOPICS].map((t) => [t.id, t]));
 /** Coding problems reported at companies that had no page here (content/companies/problems.ts): outside the plan until started. */
@@ -166,7 +167,7 @@ export function problemItem(p: Problem): Item {
 const COURSE_ORDER = TOPICS.flatMap((t) => { const subs = subsOf(t.id); return subs.length ? subs.map((s) => s.id) : [t.id]; });
 const COURSE_POS = new Map(COURSE_ORDER.map((p, i) => [p, i]));
 const CHECKPOINT_AREAS = new Set<Area>(["hld", "lld", "ai"]);
-const unlockAt = (d: Design) => (CHECKPOINT_AREAS.has(d.area) && d.prereqs?.length && !d.extra ? [...d.prereqs].sort((a, b) => (COURSE_POS.get(a) ?? -1) - (COURSE_POS.get(b) ?? -1)).at(-1) : undefined);
+const unlockAt = (d: DesignHead) => (CHECKPOINT_AREAS.has(d.area) && d.prereqs?.length && !d.extra ? [...d.prereqs].sort((a, b) => (COURSE_POS.get(a) ?? -1) - (COURSE_POS.get(b) ?? -1)).at(-1) : undefined);
 const tierOfPage = (id: string) => (SUBTOPICS.find((s) => s.id === id) ?? TOPICS.find((t) => t.id === id))?.tier ?? 2;
 
 /**
@@ -175,7 +176,7 @@ const tierOfPage = (id: string) => (SUBTOPICS.find((s) => s.id === id) ?? TOPICS
  */
 export interface CheckpointGroup { page: string; chapter: string; area: Area; opens: string[] }
 export const CHECKPOINT_GROUPS: CheckpointGroup[] = (() => {
-  const by = new Map<string, Design[]>();
+  const by = new Map<string, DesignHead[]>();
   for (const d of DESIGNS) { const p = unlockAt(d); if (!p) continue; const ch = CHAPTER_OF[p] ?? p; by.set(ch, [...(by.get(ch) ?? []), d]); }
   return [...by].map(([chapter, ds]) => {
     const page = ds.map((d) => unlockAt(d)!).sort((a, b) => (COURSE_POS.get(a) ?? -1) - (COURSE_POS.get(b) ?? -1)).at(-1)!;

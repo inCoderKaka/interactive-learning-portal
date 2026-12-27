@@ -12,8 +12,8 @@ import type { Place } from "@/lib/sitemap";
 export type TrailId = keyof typeof LEARN_TRAILS | keyof typeof CAREER_TRAILS;
 /** the two mountains, and the part of each map worth showing in the menu: [left, top, right, bottom] */
 export const MAPS: Record<Place, { src: string; summit: [number, number]; lake: [number, number]; trails: Partial<Record<TrailId, [number, number][]>>; crop: [number, number, number, number] }> = {
-  learn: { src: "/landscape/learn.png", summit: LEARN_SUMMIT, lake: LEARN_LAKE, trails: LEARN_TRAILS, crop: [0.08, 0.06, 0.98, 0.92] },
-  career: { src: "/landscape/career.png", summit: CAREER_SUMMIT, lake: CAREER_LAKE, trails: CAREER_TRAILS, crop: [0.05, 0.10, 0.96, 0.965] },
+  learn: { src: "/landscape/learn.webp", summit: LEARN_SUMMIT, lake: LEARN_LAKE, trails: LEARN_TRAILS, crop: [0.08, 0.06, 0.98, 0.92] },
+  career: { src: "/landscape/career.webp", summit: CAREER_SUMMIT, lake: CAREER_LAKE, trails: CAREER_TRAILS, crop: [0.05, 0.10, 0.96, 0.965] },
 };
 export const trailsOf = (p: Place) => Object.keys(MAPS[p].trails) as TrailId[];
 export const TRAIL_IDS: TrailId[] = [...trailsOf("learn"), ...trailsOf("career")];
@@ -259,7 +259,7 @@ export class Landscape {
   /** Fetch one of the mountains; asking again returns the same one. `quiet` prepares it a little at a time, between frames, for later; asking without it hurries that along */
   load(id: Place, quiet = false): Promise<Ground | null> {
     if (!this.ok) return Promise.resolve(null); if (!quiet) this.wanted.add(id);
-    return (this.coming[id] ??= new Promise<HTMLImageElement>((ok, fail) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => { delete this.coming[id]; fail(new Error("The landscape could not be loaded.")); }; im.src = MAPS[id].src; }).then((im) => this.work(id, this.make(id, im)))).then((g) => (g && (!this.style || this.style === "mountain") ? this.clothe(id).then(() => g) : g));
+    return (this.coming[id] ??= new Promise<HTMLImageElement>((ok, fail) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => { delete this.coming[id]; fail(new Error("The landscape could not be loaded.")); }; im.fetchPriority = "low"; /* the page itself comes first */ im.src = MAPS[id].src; }).then((im) => this.work(id, this.make(id, im)))).then((g) => (g && (!this.style || this.style === "mountain") ? this.clothe(id).then(() => g) : g));
   }
   private clothing: Partial<Record<Place, Promise<unknown>>> = {};
   /** snow, rock and trees for a mountain that has its shape already */

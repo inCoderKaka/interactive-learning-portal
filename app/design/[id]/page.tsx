@@ -8,7 +8,8 @@ import { ArrowLeft, AlertTriangle, ArrowRight, BookOpen, Check, ChevronDown, Com
 import { useStore } from "@/lib/store";
 import { useItems, useStopwatch, useTrackTime } from "@/lib/hooks";
 import { aiReady, gradeStage } from "@/lib/ai";
-import { areaOf, designById, topicById } from "@/content";
+import { areaOf, topicById } from "@/content";
+import { useDesign } from "@/lib/designs";
 import { GlossaryArea } from "@/components/Glossary";
 import { References } from "@/components/References";
 import { DesignVideos } from "@/components/VideoLibrary";
@@ -22,7 +23,8 @@ import { Mic } from "lucide-react";
 import { TrailBar, TrailNext } from "@/components/TodayTrail";
 import { ConfidencePick, FeedbackView, NeedAI, RatingBar, Spinner } from "@/components/Work";
 import { StagePill } from "@/components/StagePill";
-import { Button, Empty, Md, Pill, btnClass, cn, fmtClock, fmtMin } from "@/components/ui";
+import { Button, Empty, Pill, btnClass, cn, fmtClock, fmtMin } from "@/components/ui";
+import { Md } from "@/components/Md";
 import { Levels } from "@/components/learn/Levels";
 import { Opening } from "@/components/landscape/Opening";
 import { NextInChapter } from "@/components/practice";
@@ -34,7 +36,7 @@ const ClassDiagram = dynamic(() => import("@/components/Diagrams").then((m) => m
 
 export default function DesignPage() {
   const { id } = useParams<{ id: string }>();
-  const d = designById.get(id);
+  const d = useDesign(id);
   const focus = useFocus();
   const items = useItems();
   const item = useMemo(() => items.find((i) => i.id === id), [items, id]);
@@ -69,6 +71,7 @@ export default function DesignPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
+  if (d === null) return <div className="grid h-[60vh] place-items-center text-sm text-mute animate-pulse-soft">Opening the question…</div>;
   if (!d || !item) return <Empty title="Exercise not found"><Link href="/learn" className="text-accent underline">Back to the map</Link></Empty>;
 
   const a = areaOf(d.area);
@@ -228,7 +231,7 @@ export default function DesignPage() {
             </ul>
           </section>
 
-          {interviewById.get(d.id) && <PathsMap d={d} progress={progressAll} attempted={(progressAll[d.id]?.mocks ?? 0) > 0} />}
+          {interviewById.get(d.id) && <PathsMap id={d.id} progress={progressAll} attempted={(progressAll[d.id]?.mocks ?? 0) > 0} />}
 
           {!!d.variants?.length && (
             <section className="card p-5">

@@ -4,7 +4,8 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Brain, Copy, Flag, Mic, MicOff, Presentation, Send, TimerReset, Users } from "lucide-react";
-import { Button, Md, Pill, cn, fmtClock } from "@/components/ui";
+import { Button, Pill, cn, fmtClock } from "@/components/ui";
+import { Md } from "@/components/Md";
 import { Spinner } from "@/components/Work";
 import type { Problem, Progress, Settings } from "@/lib/types";
 import { CONSENT_TEXT, normaliseCode, roomCode, validCode, type PeerRole } from "@/lib/interview/core/peer";
@@ -12,7 +13,7 @@ import { DECISIONS, DECISION_LABEL, DIMENSIONS } from "@/lib/interview/core/scor
 import { initBrain } from "@/lib/interview/core/brain";
 import type { Kind, SessionConfig } from "@/lib/interview/core/types";
 import { PeerSession, type PeerView } from "@/lib/interview/peer-session";
-import { allQuestions, drawQuestion } from "@/lib/interview/questions";
+import { allQuestions, drawQuestion, questionById } from "@/lib/interview/questions";
 import { makeRecord, scoreSession, type SessionRecord } from "@/lib/interview/results";
 import { getAi, providerReady } from "@/lib/interview/tasks";
 import { cloudEnabled } from "@/lib/supabase";
@@ -63,7 +64,7 @@ export function PeerRoom({ settings, custom, progress, kind, onSaved, onLeave }:
     setErr("");
     const c = host ? roomCode() : normaliseCode(joinCode);
     if (!host && !validCode(c)) { setErr("That code doesn't look right: it is six letters and digits."); return; }
-    const q = role === "interviewer" ? (questions.find((x) => x.id === qid) ?? drawQuestion(kind, { mode: "random-all", preferUnseen: false }, custom, progress, Date.now() % 100000)) : undefined;
+    const q = role === "interviewer" ? ((qid && await questionById(qid, custom)) || await drawQuestion(kind, { mode: "random-all", preferUnseen: false }, custom, progress, Date.now() % 100000)) : undefined;
     const s = new PeerSession({ role, code: c, host, name, lang, question: q ?? undefined, minutes });
     try { await s.join(); setSession(s); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
   };

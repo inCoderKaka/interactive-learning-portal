@@ -8,7 +8,8 @@ import { fromNotes } from "@/lib/stage";
 import { topicById } from "@/content";
 import { RatingBar } from "./Work";
 import { RUN_KEY } from "./tree/TopicTree";
-import { Button, Md, cn } from "./ui";
+import { Button, cn } from "./ui";
+import { Md } from "./Md";
 import type { Item, Topic } from "@/lib/types";
 
 export { parseRevise } from "@/lib/revise-parse";

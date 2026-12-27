@@ -9,7 +9,8 @@ import { AlertTriangle, ArrowRight, BookOpenCheck, CheckCheck, CircleHelp, Headp
 import { areaOf } from "@/content";
 import { GlossaryArea } from "@/components/Glossary";
 import { DrillView, promptOf } from "@/components/play/Drills";
-import { Button, Empty, Md, PageHead, Pill, btnClass, cn } from "@/components/ui";
+import { Button, Empty, PageHead, Pill, btnClass, cn } from "@/components/ui";
+import { Md } from "@/components/Md";
 import { hash } from "@/lib/drills";
 import { useFocus } from "@/lib/focus";
 import { XP } from "@/lib/gamify";

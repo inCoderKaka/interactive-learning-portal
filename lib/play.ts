@@ -3,10 +3,8 @@ import { sharedKey } from "./tabs.ts";
 import { useSyncExternalStore } from "react";
 import type { Area, Drill, Progress } from "./types";
 import { addDays, daysBetween, todayISO } from "./srs";
-import { chapterOf, qid, type Src } from "./bank";
-import { hash, rng, shuffle } from "./drills";
-import { DRILLS } from "@/content/drills";
-import { TOPICS, topicById } from "@/content";
+import { chapterOf, qid, type Src } from "./question-id";
+import { topicById } from "@/content";
 
 /**
  * Quick-play records, kept in this browser only (they are a per-device convenience, not progress):
@@ -148,24 +146,4 @@ export function inScope(topic: string, sc: Scope): boolean {
   const t = topicById.get(topic);
   if (!t || !sc.areas.has(t.area) || sc.hidden?.has(topic) || (t.chapter && sc.hidden?.has(t.chapter))) return false;
   return !sc.covered || sc.covered.has(topic);
-}
-
-/** Every drill in scope, tagged with its topic. */
-export function pool(sc: Scope): Entry[] {
-  return TOPICS.filter((t) => inScope(t.id, sc)).flatMap((t) => (DRILLS[t.id] ?? []).map((d) => ({ d, topic: t.id })));
-}
-export const topicEntries = (id: string): Entry[] => (DRILLS[id] ?? []).map((d) => ({ d, topic: id }));
-
-/** Today's round: 7 drills from your scope, fixed for the day (it changes only if you change the filters). */
-export function dailyRound(sc: Scope, date = todayISO()): Entry[] {
-  const key = [...sc.areas].sort().join(",") + (sc.covered ? `|${[...sc.covered].sort().join(",")}` : "|all");
-  const r = rng(hash(`daily:${date}:${key}`));
-  const byArea = new Map<Area, Entry[]>();
-  for (const e of shuffle(pool(sc), r)) {
-    const a = topicById.get(e.topic)!.area;
-    byArea.set(a, [...(byArea.get(a) ?? []), e]);
-  }
-  const lanes = shuffle([...byArea.values()], r), out: Entry[] = [];
-  for (let i = 0; out.length < 7 && lanes.some((l) => l.length > i); i++) for (const l of lanes) if (l[i] && out.length < 7) out.push(l[i]);
-  return out;
 }

@@ -3,7 +3,8 @@
 // mistakes you caught.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Flag, Mic, MicOff, Send, TimerReset, X } from "lucide-react";
-import { Button, Md, Pill, cn, fmtClock } from "@/components/ui";
+import { Button, Pill, cn, fmtClock } from "@/components/ui";
+import { Md } from "@/components/Md";
 import { Spinner } from "@/components/Work";
 import type { Settings } from "@/lib/types";
 import { DECISIONS, DECISION_LABEL, DIMENSIONS, type Decision } from "@/lib/interview/core/scoring";

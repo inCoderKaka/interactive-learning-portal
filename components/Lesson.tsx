@@ -3,7 +3,8 @@ import "katex/dist/katex.min.css";
 import { AlertTriangle, BookOpen, Lightbulb, MousePointerClick, Newspaper, Quote, Sparkles, Target, type LucideIcon, BookA } from "lucide-react";
 import Viz from "@/components/viz";
 import { VideoEmbed } from "./References";
-import { Md, cn } from "./ui";
+import { cn } from "./ui";
+import { Md } from "./Md";
 
 /**
  * A lesson body: markdown with optional maths, plus two extensions used by the AI lessons.

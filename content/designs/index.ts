@@ -1,6 +1,6 @@
 import type { Design } from "@/lib/types";
 import { H } from "../hld-problems";
-import { L } from "../lld";
+import { L } from "../lld-designs";
 import { AI, ML, MLC } from "../ai/designs";
 import { PATCHES } from "./files";
 import type { DesignPatch } from "./types";

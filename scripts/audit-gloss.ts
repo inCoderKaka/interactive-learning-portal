@@ -3,7 +3,8 @@
 //   node scripts/ts.mjs scripts/audit-gloss.ts dsa edge,key   only these, with whole lines
 // Use it after adding a term or a page: a word that means something else there needs `not` phrases or an `area`.
 import { DEEP } from "@/content/deep";
-import { DESIGNS, TOPICS, topicById } from "@/content";
+import { ALL_DESIGNS } from "@/content/designs/all";
+import { TOPICS, topicById } from "@/content";
 import { findTerms } from "@/lib/glossary";
 import type { Area } from "@/lib/types";
 
@@ -16,7 +17,7 @@ const collect = (v: unknown, key = "") => {
 };
 for (const [id, d] of Object.entries(DEEP)) if (topicById.get(id)?.area === area) collect(d);
 for (const t of TOPICS) if (t.area === area) collect(t);
-for (const d of DESIGNS) if (d.area === area) collect(d);
+for (const d of ALL_DESIGNS) if (d.area === area) collect(d);
 const uses = new Map<string, Map<string, number>>();
 for (const t of texts) for (const line of t.replace(/```[\s\S]*?```/g, "\n").replace(/\$\$?[^$\n]+\$\$?/g, " ").split("\n")) {
   if (/^#{1,4} /.test(line)) continue;

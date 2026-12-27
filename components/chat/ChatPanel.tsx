@@ -10,7 +10,8 @@ import { resolveSelection } from "@/lib/notes/selection";
 import { aiReady } from "@/lib/ai";
 import { useStore } from "@/lib/store";
 import type { AiChat, ChatTurn } from "@/lib/chat/types";
-import { Md, cn } from "@/components/ui";
+import { cn } from "@/components/ui";
+import { Md } from "@/components/Md";
 import { unshareChat, useCrowd } from "@/lib/chat/crowd";
 import { CommunityList, CrowdLayer, ShareBar, SharedView } from "./Crowd";
 

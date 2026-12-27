@@ -9,7 +9,8 @@ import { CalendarClock, Cloud, Download, History, Repeat2, Trash2 } from "lucide
 import { useStore } from "@/lib/store";
 import { useItems, usePlan, useTrackTime } from "@/lib/hooks";
 import { mockSlots } from "@/lib/schedule";
-import { Button, Md, PageHead, Pill, fmtClock } from "@/components/ui";
+import { Button, PageHead, Pill, fmtClock } from "@/components/ui";
+import { Md } from "@/components/Md";
 import { RatingBar, Spinner } from "@/components/Work";
 import { Setup, engineWithinBudget, type StartOpts } from "@/components/interview/Setup";
 import { Room } from "@/components/interview/Room";
@@ -28,6 +29,7 @@ import { committeeDecision, committeePrompt, defaultLoop, parseCommittee, roundC
 import type { ReverseFeedback, ReverseGrade } from "@/lib/interview/core/reverse";
 import { InterviewSession } from "@/lib/interview/session";
 import { ReverseSession } from "@/lib/interview/reverse-session";
+import { loadDesign } from "@/lib/designs";
 import { drawQuestion, generateQuestion, kindOfDesign } from "@/lib/interview/questions";
 import { loadHistory, makeRecord, mergeHistory, saveRecord, scoreSession, scorecardProvenance, toFeedback, transcriptText, type SessionRecord } from "@/lib/interview/results";
 import { deliveryStats } from "@/lib/interview/core/analytics";
@@ -124,7 +126,9 @@ export default function Mock() {
     setReady(true);
     return () => { void sessionRef.current?.stop("error"); void recorderRef.current?.stop(); };
   }, []);
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  // only a countdown needs every second; the round itself keeps its own time, so nothing here is drawn again while you talk
+  const every = stage === "lobby" || stage === "loop-break" ? 1000 : stage === "setup" ? 5000 : 0;
+  useEffect(() => { if (!every) return; setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), every); return () => clearInterval(t); }, [every]);
 
   // a booking link (or an open lobby window) opens the lobby
   useEffect(() => {
@@ -162,7 +166,7 @@ export default function Mock() {
   const pickQuestion = async (cfg: SessionConfig, outOfCurriculum: boolean): Promise<InterviewQuestion> => {
     const q = outOfCurriculum
       ? await generateQuestion(settings, cfg.kind, cfg.level, items.filter((i) => progress[i.id]?.status === "done").map((i) => i.title))
-      : drawQuestion(cfg.kind, cfg.selection, custom, progress, cfg.seed);
+      : await drawQuestion(cfg.kind, cfg.selection, custom, progress, cfg.seed);
     if (!q) throw new Error("No question matches. Change the pool.");
     return q;
   };
@@ -174,7 +178,7 @@ export default function Mock() {
       const within = engineWithinBudget(cfg, eff);
       if (within.note) setNotice(within.note);
       const q = fixed ?? (await pickQuestion(cfg, outOfCurriculum));
-      const design = interviewById.get(q.id);
+      const design = interviewById.has(q.id) ? await loadDesign(q.id) : undefined;
       const full = { ...cfg, engine: within.engine, coachNotes: cfg.mode === "coach" ? coachNotes(cfg.kind, history) : undefined, steer: design && !cfg.redo ? steerText(design, coverage(design, useStore.getState().progress).covered) : undefined };
       const s = new InterviewSession(full, q, eff);
       sessionRef.current = s;
@@ -256,10 +260,11 @@ export default function Mock() {
 
   /** Course checkpoints: tag which interview paths this round covered, and clear the checkpoint once one path is complete. */
   const recordPaths = async (r: SessionRecord, s: InterviewSession, eff: typeof settings) => {
-    const d = interviewById.get(r.question.id);
-    if (!d?.paths?.length) return;
+    if (!interviewById.has(r.question.id)) return;
     setTagging(true);
     try {
+      const d = await loadDesign(r.question.id);
+      if (!d?.paths?.length) return;
       const ids = await tagPaths(eff, d, s.log);
       const st = useStore.getState();
       const prev = st.progress[d.id];
@@ -270,8 +275,8 @@ export default function Mock() {
         // credit the checkpoint the learner came from, else the earliest open one this question belongs to
         const pr = useStore.getState().progress;
         const from = ret.ck ? checkpointById.get(ret.ck) : undefined;
-        const ck = from && pr[from.id]?.status !== "done" && questionsAt(from).includes(d) ? from
-          : CHECKPOINTS.find((c) => pr[c.id]?.status !== "done" && pr[`t-${c.page}`]?.status === "done" && questionsAt(c).includes(d));
+        const ck = from && pr[from.id]?.status !== "done" && questionsAt(from).some((x) => x.id === d.id) ? from
+          : CHECKPOINTS.find((c) => pr[c.id]?.status !== "done" && pr[`t-${c.page}`]?.status === "done" && questionsAt(c).some((x) => x.id === d.id));
         if (ck) st.patch(ck.id, { status: "done" });
       }
       setRecord((cur) => { if (!cur || cur.id !== r.id) return cur; const next = { ...cur, extra: { ...cur.extra, paths: ids } }; saveRecord(next); return next; });
@@ -506,7 +511,7 @@ export default function Mock() {
           : card ? <ScorecardView r={{ ...record, predicted: predicted ?? undefined }} />
           : <div className="card p-5 text-[13.5px] text-mute">{record.log.filter((x) => x.e.type === "turn.candidate").length < 2 ? "Too short to score: the interviewer needs at least two of your replies." : providerReady(settings, settings.provider) ? <>This round has no scorecard yet (scoring failed or no AI was connected). <Button size="sm" className="ml-1 align-middle" onClick={() => rescore(record)}>Score this round</Button></> : "No AI provider is connected, so there is no scorecard."} Rate yourself below, at least as strictly as an interviewer would.</div>)}
         {stage === "review" && interviewById.get(record.question.id) && (tagging ? <div className="card p-5 text-[14px] text-mute"><Spinner label="Working out which interview paths this round covered" /></div>
-          : <PathsMap d={interviewById.get(record.question.id)!} progress={progress} attempted recent={new Set((record.extra?.paths as string[] | undefined) ?? [])} />)}
+          : <PathsMap id={record.question.id} progress={progress} attempted recent={new Set((record.extra?.paths as string[] | undefined) ?? [])} />)}
         {stage === "review" && <WhatYouWrote record={record} />}
         {stage === "review" && <AfterMock id={record.question.id} from={ret.from} />}
         {stage === "review" && record.log.length > 0 && <Replay record={record} media={media} onRedo={record.cfg.redo || rev || record.cfg.format === "peer" ? undefined : (seq) => redo(record, seq)} />}
