@@ -2,7 +2,8 @@
 import { create } from "zustand";
 import type { Attempt, DayLog, Feedback, Item, Note, Problem, Progress, Rating, Settings } from "./types";
 import { nextReview, todayISO } from "./srs";
-import { fromNotes } from "./stage";
+import { finishedOn, fromNotes, revisedOn } from "./stage";
+import { keepsTo, logged } from "./keep";
 import { allRows } from "./rows";
 import { supabase } from "./supabase";
 import { xpFor, XP } from "./gamify";
@@ -60,6 +61,8 @@ interface State extends Core {
   patch: (id: string, p: Partial<Progress>) => void;
   complete: (item: Item, rating: Rating, extra?: Partial<Progress>) => void;
   review: (item: Item, rating: Rating) => void;
+  /** a quick check: passed, read through, or not passed (which costs nothing). See lib/keep.ts */
+  keep: (id: string, how: "pass" | "read" | "miss") => void;
   uncomplete: (id: string) => void;
   setNote: (id: string, body: string) => void;
   addAttempt: (item: string, kind: string, input: string, feedback: Feedback | null) => void;
@@ -298,7 +301,7 @@ export const useStore = create<State>()((set, get) => ({
     const first = cur?.status !== "done";
     const day = todayISO(), notes = fromNotes(cur);
     // blanking on something you had finished means it needs another go; anything else counts as gone over today
-    get().patch(item.id, { ...extra, status: "done", ...nextReview(cur, rating), revisedOn: rating === 0 && !first ? null : day, ...(notes && { from: "notes" as const, ...(!cur?.revisedOn && { refreshed: day }) }) });
+    get().patch(item.id, { ...extra, status: "done", ...nextReview(cur, rating), revisedOn: rating === 0 && !first ? null : day, ...(rating === 0 && { heldTo: undefined }), log: logged(cur, day, rating), ...(notes && { from: "notes" as const, ...(!cur?.revisedOn && { refreshed: day }) }) });
     const log = get().activity[day] ?? { min: 0, xp: 0, done: 0 };
     const gained = first ? xpFor(item) + rating * 5 : XP.review;
     const nl = { ...log, xp: log.xp + gained, done: log.done + 1 };
@@ -308,6 +311,11 @@ export const useStore = create<State>()((set, get) => ({
 
   review(item, rating) {
     get().complete(item, rating);
+  },
+
+  keep(id, how) {
+    const cur = get().progress[id], day = todayISO(); if (!revisedOn(cur)) return; // only something revised before can be kept
+    get().patch(id, { doneOn: finishedOn(cur), revisedOn: revisedOn(cur), log: logged(cur, day, how), ...(how !== "miss" && { heldTo: keepsTo(cur, how, day), checkedOn: day }) });
   },
 
   uncomplete(id) {

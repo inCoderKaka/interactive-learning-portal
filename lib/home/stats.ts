@@ -3,7 +3,8 @@
 import type { Area, DayLog, Item, Progress } from "../types.ts";
 import type { Plan } from "../schedule.ts";
 import { addDays, daysBetween } from "../srs.ts";
-import { finishedOn, fromNotes, pct, revisedOn, stageOf, stopDone } from "../stage.ts";
+import { WINDOW, quota } from "../keep.ts";
+import { HOLD_DAYS, NEVER, finishedOn, fromNotes, heldUntil, pct, revisedOn, stageOf, stopDone } from "../stage.ts";
 
 type P = Record<string, Progress>;
 type A = Record<string, DayLog>;
@@ -35,22 +36,31 @@ export function freshOf(items: Item[], progress: P, today: string) { const l = i
 /** `rev`: completed and revised, `done`: completed, revised or not. Both are shares (0–1) of everything the plan leads to */
 export interface Point { date: string; rev: number; done: number }
 export interface Climb { past: Point[]; ahead: Point[]; /** how many things the whole climb is made of */ of: number }
-/** What you've completed and revised, day by day, then where the plan takes it by its last day. Reviews are part of the way
- *  ahead: a day's session brings `session` completed things back to revised, the longest waiting first. */
+/** What you've completed and revised, day by day, then where the plan takes it by its last day. The way ahead counts what will fade
+ *  as well as what is added: a day's reviews bring `session` completed things up to revised, the longest waiting first, and the
+ *  day's quick checks (lib/keep.ts) hold on to what is about to fade. */
 export function climbOf(items: Item[], progress: P, plan: Plan, today: string, session = 20): Climb {
   const add = (m: Map<string, number>, d: string) => m.set(d > today ? today : d, (m.get(d > today ? today : d) ?? 0) + 1), done = new Map<string, number>(), rev = new Map<string, number>(), again: string[] = [];
   const planned = new Set(plan.days.flatMap((d) => d.items.map((i) => i.id)));
+  /** for each revised thing, the last day it holds, counted from today; null once it has faded */ let holds: (number | null)[] = [];
   for (const i of items) {
     const p = progress[i.id]; if (p?.status !== "done") continue;
-    add(done, finishedOn(p));
-    if (stageOf(p, today) === "revised") add(rev, fromNotes(p) ? p.refreshed ?? revisedOn(p)! : finishedOn(p)); else if (!planned.has(i.id)) again.push(p.due ?? today);
+    add(done, finishedOn(p)); const to = heldUntil(p);
+    if (stageOf(p, today) === "revised") { add(rev, fromNotes(p) ? p.refreshed ?? revisedOn(p)! : finishedOn(p)); if (to !== NEVER) holds.push(daysBetween(today, to!)); }
+    else if (to) holds.push(null); else if (!planned.has(i.id)) again.push(p.due ?? today);
   }
   const mine = new Set(items.map((i) => i.id)), first = [...done.keys()].sort()[0] ?? today, past: { date: string; r: number; n: number }[] = []; let n = 0, r = 0;
   for (let d = first; d <= today; d = addDays(d, 1)) { n += done.get(d) ?? 0; r += rev.get(d) ?? 0; past.push({ date: d, r, n }); }
   const ahead: { date: string; r: number; n: number }[] = [{ date: today, r, n }]; again.sort(); let k = 0;
   for (const d of plan.days) {
-    const open = d.items.filter((i) => mine.has(i.id) && !stopDone(i, progress[i.id])); n += open.filter((i) => !i.refresher).length; r += open.length;
-    if (!d.rest) for (let q = 0; q < session && k < again.length && again[k] <= d.date; q++, k++) r++;
+    const at = Math.max(0, daysBetween(today, d.date)), open = d.items.filter((i) => mine.has(i.id) && !stopDone(i, progress[i.id]));
+    holds = holds.map((h) => { if (h === null || h >= at) return h; r--; return null; });
+    if (!d.rest) {
+      const all = holds.map((h, i) => ({ i, left: h === null ? 6 : h - at })), near = all.filter((x) => x.left < WINDOW).sort((a, b) => a.left - b.left);
+      for (const { i } of near.slice(0, quota(all.map((x) => x.left)))) { if (holds[i] === null) r++; holds[i] = at + HOLD_DAYS; }
+      for (let q = 0; q < session && k < again.length && again[k] <= d.date; q++, k++) { r++; holds.push(at + HOLD_DAYS); }
+    }
+    n += open.filter((i) => !i.refresher).length; r += open.length; for (const i of open) if (i.kind !== "mock" && i.kind !== "checkpoint") holds.push(at + HOLD_DAYS);
     if (d.date > today) ahead.push({ date: d.date, r, n });
   }
   const of = Math.max(1, n), share = (l: typeof past): Point[] => l.map((x) => ({ date: x.date, rev: Math.min(x.r, x.n) / of, done: x.n / of }));

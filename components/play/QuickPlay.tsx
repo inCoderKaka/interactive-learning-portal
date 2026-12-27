@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import confetti from "canvas-confetti";
-import { ArrowRight, Brain, Bug, CheckCheck, CircleHelp, Flame, Gauge, Heart, ListOrdered, Puzzle, RotateCcw, Shapes, Shuffle, SpellCheck, Timer, ToggleLeft, Trophy, Volume2, VolumeX, X, Zap, type LucideIcon } from "lucide-react";
+import { ArrowRight, Brain, Bug, CheckCheck, CircleHelp, Flame, Gauge, Heart, ListChecks, ListOrdered, Puzzle, RotateCcw, Shapes, Shuffle, SpellCheck, Timer, ToggleLeft, Trophy, Volume2, VolumeX, X, Zap, type LucideIcon } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { KIND_LABEL, drillXp, hash, shuffle } from "@/lib/drills";
 import { sfx } from "@/lib/sfx";
@@ -18,7 +18,7 @@ import { DrillView, promptOf } from "./Drills";
 export type Mode = "topic" | "daily" | "lightning" | "survival" | "mistakes" | "warmup" | "boss" | "challenge";
 export interface Result { mode: Mode; correct: number; answered: number; bestCombo: number; xp: number; newBest: boolean; ms: number; lost?: boolean }
 
-export const KIND_ICON: Record<DrillKind, LucideIcon> = { tf: ToggleLeft, pick: CircleHelp, order: ListOrdered, match: Puzzle, odd: Shapes, blank: SpellCheck, bug: Bug, guess: Gauge, recall: Brain };
+export const KIND_ICON: Record<DrillKind, LucideIcon> = { tf: ToggleLeft, pick: CircleHelp, order: ListOrdered, match: Puzzle, odd: Shapes, blank: SpellCheck, bug: Bug, guess: Gauge, recall: Brain, multi: ListChecks };
 const LIGHTNING_S = 60, LIVES = 3;
 
 const burst = (x = 0.5, y = 0.6, n = 40) => {

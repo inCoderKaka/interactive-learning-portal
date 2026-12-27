@@ -341,7 +341,7 @@ export const problems1: Problem[] = [
     ["Why max(l, last[c] + 1) and not just last[c] + 1?"],
     ["Track where each character was last seen.", "The left pointer must never move backwards."]),
   P("sliding-window", 76, "Minimum Window Substring", "H", 1, "Smallest substring of s containing every character of t (with multiplicity).",
-    ["Window with need counts|Expand until 'formed == required', then shrink while valid|O(|s| + |t|)|O(Σ)"],
+    ["Window with need counts|Expand until 'formed == required', then shrink while valid|O(n + m)|O(Σ)"],
     ["Do duplicates in t count?", "Tie-breaking: first or any minimum window?"],
     ["t must appear as a subsequence in order (LC 727: DP / two-pointer scan-back)", "Smallest window containing all distinct chars of s itself", "Words instead of characters (Substring with Concatenation of All Words)"],
     ["How do you avoid re-scanning 26 counts on each step?", "What if s is a stream?"],
