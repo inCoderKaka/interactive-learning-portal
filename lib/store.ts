@@ -1,4 +1,5 @@
 "use client";
+import { sharedKey } from "./tabs";
 import { create } from "zustand";
 import type { Attempt, DayLog, Feedback, Item, Note, Problem, Progress, Rating, Settings } from "./types";
 import { nextReview, todayISO } from "./srs";
@@ -91,9 +92,9 @@ function load<T>(key: string, fallback: T): T {
     return fallback;
   }
 }
-function save(key: string, value: unknown) {
+function save(to: ReturnType<typeof sharedKey>, value: unknown) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    to.save(JSON.stringify(value));
   } catch {
     /* quota or private mode: state still lives in memory and the cloud */
   }
@@ -261,11 +262,24 @@ export const useStore = create<State>()((set, get) => ({
     const adopted = adoptLegacyPrefs(core.settings, core.prefStamps);
     set({ ...core, settings: adopted.settings, prefStamps: adopted.stamps, notes: load<Record<string, Note>>(NOTES_KEY, {}), ready: true });
 
+    // what another tab saved becomes this tab's too, so that the next change here is made on top of it (lib/tabs.ts)
+    let taking = false;
+    const take = (f: () => void) => { taking = true; try { f(); } catch { /* unreadable: keep ours */ } finally { taking = false; } };
+    const coreFile = sharedKey(CORE_KEY, (raw) => raw && take(() => {
+      const c = { ...emptyCore(), ...(JSON.parse(raw) as Partial<Core>) };
+      // storage holds only the newest attempts: the older ones this tab has loaded stay
+      const oldest = c.attempts.at(-1)?.at ?? Infinity, ids = new Set(c.attempts.map((a) => a.id));
+      const older = c.attempts.length ? get().attempts.filter((a) => a.at <= oldest && !ids.has(a.id)) : [];
+      set({ ...c, settings: fillSettings(c.settings), attempts: [...c.attempts, ...older] });
+    }));
+    const notesFile = sharedKey(NOTES_KEY, (raw) => raw && take(() => set({ notes: JSON.parse(raw) as Record<string, Note> })));
+
     // persist slices separately so large notes are not rewritten on every tick
     useStore.subscribe((s, prev) => {
+      if (taking) return;
       if (s.settings !== prev.settings || s.prefStamps !== prev.prefStamps || s.progress !== prev.progress || s.activity !== prev.activity || s.custom !== prev.custom || s.attempts !== prev.attempts)
-        save(CORE_KEY, { settings: s.settings, progress: s.progress, activity: s.activity, custom: s.custom, attempts: s.attempts.slice(0, 60), prefStamps: s.prefStamps, customSynced: s.customSynced, customUpdated: s.customUpdated });
-      if (s.notes !== prev.notes) save(NOTES_KEY, s.notes);
+        save(coreFile, { settings: s.settings, progress: s.progress, activity: s.activity, custom: s.custom, attempts: s.attempts.slice(0, 60), prefStamps: s.prefStamps, customSynced: s.customSynced, customUpdated: s.customUpdated });
+      if (s.notes !== prev.notes) save(notesFile, s.notes);
     });
 
     const sb = supabase();

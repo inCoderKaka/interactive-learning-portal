@@ -1,6 +1,7 @@
 "use client";
 // Explain / Doubt chats: kept in this browser (works signed out) and mirrored to Supabase `ai_chats` when signed in.
 // Newest `updated` wins on merge; deletions are tombstones. Signing out clears this device's copy.
+import { newerRows, sharedKey } from "@/lib/tabs";
 import { create } from "zustand";
 import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
@@ -23,10 +24,11 @@ interface ChatState {
   setDraft: (c: AiChat | null) => void;
 }
 
+let file: ReturnType<typeof sharedKey> | undefined;
 function persist(chats: Record<string, AiChat>) {
   try {
     const list = Object.values(chats).sort((a, b) => b.updated - a.updated).slice(0, MAX_LOCAL);
-    localStorage.setItem(KEY, JSON.stringify(list));
+    if (file) file.save(JSON.stringify(list)); else localStorage.setItem(KEY, JSON.stringify(list));
   } catch { /* quota or private mode */ }
 }
 
@@ -75,6 +77,9 @@ export const useChats = create<ChatState>()((set, get) => ({
     if (started || typeof window === "undefined") return;
     started = true;
     try { const list = JSON.parse(localStorage.getItem(KEY) || "[]") as AiChat[]; set({ chats: Object.fromEntries(list.map((c) => [c.id, c])) }); } catch { /* corrupt: start empty */ }
+    file = sharedKey(KEY, (raw) => {
+      try { const list = JSON.parse(raw || "[]") as AiChat[], have = get().chats; const more = newerRows(raw ? have : {}, list); if (more || !raw) set({ chats: more ?? {} }); } catch { /* unreadable: keep ours */ }
+    });
     let prev = useStore.getState().user?.id;
     if (prev) setTimeout(sync, 0);
     useStore.subscribe((s) => {

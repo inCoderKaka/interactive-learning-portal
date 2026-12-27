@@ -1,4 +1,5 @@
 "use client";
+import { sharedKey } from "./tabs.ts";
 import { useSyncExternalStore } from "react";
 import type { Area, Drill, Progress } from "./types";
 import { addDays, daysBetween, todayISO } from "./srs";
@@ -36,16 +37,19 @@ const empty = (): PlayState => ({ best: {}, daily: {}, topics: {}, played: 0, se
 
 let state: PlayState = empty();
 let loaded = false;
+let file: ReturnType<typeof sharedKey> | undefined;
 const subs = new Set<() => void>();
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
-  try { const raw = localStorage.getItem(KEY); if (raw) state = { ...empty(), ...JSON.parse(raw) }; } catch { /* private mode: in-memory only */ }
+  const read = (raw: string | null) => { try { if (raw) state = { ...empty(), ...JSON.parse(raw) }; } catch { /* unreadable: keep ours */ } };
+  try { read(localStorage.getItem(KEY)); } catch { /* private mode: in-memory only */ }
+  file = sharedKey(KEY, (raw) => { read(raw); subs.forEach((s) => s()); });
 }
 export function updatePlay(f: (s: PlayState) => PlayState) {
   load();
   state = f(state);
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* quota or private mode */ }
+  try { file?.save(JSON.stringify(state)); } catch { /* quota or private mode */ }
   subs.forEach((s) => s());
 }
 const subscribe = (cb: () => void) => { subs.add(cb); return () => subs.delete(cb); };

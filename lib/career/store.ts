@@ -3,6 +3,7 @@
 // Rows are merged one by one: the newer `updated` wins. Removed facts stay as tombstones so deletes reach other devices.
 // Signing out clears the local copy (the next person on this browser must not see it), as notes do.
 
+import { newerRows, sharedRows } from "@/lib/tabs";
 import { create } from "zustand";
 import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
@@ -33,7 +34,8 @@ async function idb<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRe
   });
 }
 const idbAll = () => idb<Fact[]>("readonly", (s) => s.getAll()).then((x) => x ?? []);
-const idbPut = (fs: Fact[]) => idb("readwrite", (s) => { for (const f of fs) s.put(f, f.id); });
+const tell = sharedRows<Fact>("career:facts", ({ rows }) => { const next = rows && newerRows(useFacts.getState().facts, rows); if (next) useFacts.setState({ facts: next }); });
+const idbPut = (fs: Fact[]) => idb("readwrite", (s) => { for (const f of fs) s.put(f, f.id); }).then(() => tell({ rows: fs }));
 const idbClear = () => idb("readwrite", (s) => { s.clear(); });
 
 // ---- cloud ----
@@ -86,7 +88,7 @@ export const useFacts = create<FactsState>()((set) => ({
   init() {
     if (started || typeof window === "undefined") return;
     started = true;
-    idbAll().then((all) => set({ facts: Object.fromEntries(all.map((f) => [f.id, f])), ready: true })).catch(() => set({ ready: true }));
+    idbAll().then((all) => set((s) => ({ facts: { ...Object.fromEntries(all.map((f) => [f.id, f])), ...s.facts }, ready: true }))).catch(() => set({ ready: true }));
     let prev = useStore.getState().user?.id;
     if (prev) setTimeout(pull, 0);
     useStore.subscribe((s) => {
