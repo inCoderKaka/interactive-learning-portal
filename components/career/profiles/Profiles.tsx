@@ -3,6 +3,7 @@
 // with fixes as paste-ready text within each site's limits. Your current text comes from the LinkedIn import or what
 // you paste here; no app can read or edit your live LinkedIn profile.
 
+import { answer, reach } from "@/lib/net";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -22,6 +23,7 @@ import type { PortfolioContent, PSection } from "@/lib/portfolio/model";
 import { checkGithub, checkLinkedIn, checkNaukri, checkPortfolioHtml, githubFromFacts, LI, linkedinFromFacts, score, type LinkedInSnapshot, type NaukriSnapshot, type Platform, type ProfileCheck } from "@/lib/career/profiles/checks";
 import { saveProfile, useProfiles, type OnlineProfile } from "@/lib/career/apply/store";
 import { Button, Ring, cn } from "@/components/ui";
+import { ListInput } from "@/components/NumberField";
 import { inputClass } from "../FactForm";
 import { CopyButton } from "../Copy";
 
@@ -137,7 +139,7 @@ function LinkedInView({ keywords, backed }: { keywords: Keyword[]; backed: (k: K
         <Field label="Headline" value={snap.headline} limit={LI.headline} onChange={(v) => set({ headline: v })} />
         <Field label="About" value={snap.about} rows={6} limit={LI.about} onChange={(v) => set({ about: v })} />
         <Field label={`Current role${cur ? `: ${cur.title}` : ""} (description)`} value={cur?.description ?? ""} rows={4} limit={LI.positionDescription} onChange={(v) => set({ positions: cur ? snap.positions.map((x) => (x === cur ? { ...x, description: v } : x)) : [{ title: "Current role", company: "", description: v, current: true }] })} />
-        <Field label="Skills (comma separated)" value={snap.skills.join(", ")} onChange={(v) => set({ skills: v.split(",").map((x) => x.trim()).filter(Boolean) })} />
+        <label className="grid gap-1 text-[12.5px] text-mute">Skills (comma separated)<ListInput className={inputClass} value={snap.skills} onChange={(skills) => set({ skills })} /></label>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Location" value={snap.location} onChange={(v) => set({ location: v })} />
           <Field label="Profile URL" value={snap.url} hint="linkedin.com/in/your-name" onChange={(v) => set({ url: v })} />
@@ -171,7 +173,7 @@ function NaukriView({ keywords, backed }: { keywords: Keyword[]; backed: (k: Key
       <section className="card grid content-start gap-3 p-4">
         <div><h3 className="font-medium">Your Naukri profile now</h3><p className="text-[12.5px] text-mute">Paste each section from your Naukri profile.</p></div>
         <Field label="Resume headline" value={snap.headline} limit={250} onChange={(v) => set({ headline: v })} />
-        <Field label="Key skills (comma separated)" value={snap.keySkills.join(", ")} onChange={(v) => set({ keySkills: v.split(",").map((x) => x.trim()).filter(Boolean) })} />
+        <label className="grid gap-1 text-[12.5px] text-mute">Key skills (comma separated)<ListInput className={inputClass} value={snap.keySkills} onChange={(keySkills) => set({ keySkills })} /></label>
         <Field label="Profile summary" value={snap.summary} rows={5} onChange={(v) => set({ summary: v })} />
         <AiDraft label="Draft a summary with AI" run={() => draftProfileText(settings, { kind: "naukri-summary", facts: factList, keywords: keywords.filter(backed).slice(0, 8).map((k) => k.term), cfg: careerConfig(), limit: 1000 })} />
       </section>
@@ -221,8 +223,8 @@ function PortfolioView({ keywords }: { keywords: Keyword[] }) {
   const run = async () => {
     setBusy(true); setErr(""); setChecks(null);
     try {
-      const res = await fetch("/api/career/fetch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
-      const j = await res.json() as { html?: string; error?: string };
+      const res = await reach("/api/career/fetch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
+      const j = await answer<{ html?: string; error?: string }>(res);
       if (!res.ok || !j.html) throw new Error(j.error ?? `Fetch failed (${res.status}).`);
       setChecks(checkPortfolioHtml(j.html, keywords, name));
       saveProfile({ id: "portfolio", portfolioUrl: url } as OnlineProfile);

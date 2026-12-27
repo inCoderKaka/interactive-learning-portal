@@ -4,6 +4,7 @@
 // details and answers ready to copy, and a log of what you sent (the exact resume version is frozen). A job with an
 // interview lined up is a target role: its keywords also drive Online profiles and your profile's goals.
 
+import { answer, reach } from "@/lib/net";
 import { ask } from "@/lib/ask";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -128,7 +129,7 @@ function Jobs() {
             )}
             {view === "list" && !only && (
               <div className="seg flex flex-wrap gap-1 p-1" role="tablist" aria-label="Show">
-                {FILTERS.filter(([f]) => f === "all" || count(f) > 0).map(([f, label]) => (
+                {FILTERS.filter(([f]) => f === "all" || f === filter || count(f) > 0).map(([f, label]) => (
                   <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)} className="px-2.5 py-1 text-[12.5px]">{label}<span className="num ml-1.5 text-faint">{count(f)}</span></button>
                 ))}
               </div>
@@ -140,7 +141,7 @@ function Jobs() {
               ))}
             </div>
           </div>
-          {view === "moves" ? <Moves jobs={all} /> : view === "insights" ? <Insights jobs={all} show={showIds} /> : view === "board" ? <Board jobs={all} /> : !shown.length ? <p className="text-sm text-mute">Nothing here.</p> : (
+          {view === "moves" ? <Moves jobs={all} /> : view === "insights" ? <Insights jobs={all} show={showIds} /> : view === "board" ? <Board jobs={all} /> : !shown.length ? <p className="flex flex-wrap items-center gap-3 text-sm text-mute">{only ? "Those jobs aren't in your list any more." : "No job is in this group now."}<Button size="sm" onClick={() => { setOnly(null); setFilter("all"); }}>Show all jobs</Button></p> : (
             <div className="plate overflow-x-auto">
               <table className="w-full min-w-[900px] text-[13px]">
                 <thead><tr className="border-b border-line bg-panel text-left text-[11.5px] text-mute">
@@ -207,8 +208,8 @@ function OfferDeadline({ j }: { j: Job }) {
 // ---------------------------------------------------------------- adding and editing a job
 
 async function fetchJob(link: string): Promise<{ jd: string; title: string }> {
-  const res = await fetch("/api/career/fetch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: link }) });
-  const j = await res.json() as { html?: string; error?: string };
+  const res = await reach("/api/career/fetch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: link }) });
+  const j = await answer<{ html?: string; error?: string }>(res);
   if (!res.ok || !j.html) throw new Error(j.error ?? "Could not fetch the page.");
   const md = htmlToMarkdown(j.html);
   if (md.length < 300) throw new Error("The job page returned little text (it's probably built with JavaScript). Paste the job description instead.");
@@ -365,6 +366,13 @@ function JobKeywordsSection({ j }: { j: Job }) {
   }), [keywords, factList, cfg, progress, cols]);
   const shown = all ? rows : rows.slice(0, cfg.keywordsShown);
   const save = (patch: Partial<typeof kw>) => saveJob({ ...j, kw: { ...kw, ...patch } });
+  const addWord = () => {
+    const term = add.trim(), have = keywords.find((k) => k.term.toLowerCase() === term.toLowerCase() || k.aliases.some((a) => a.toLowerCase() === term.toLowerCase()));
+    if (!term) return;
+    if (!have) save({ added: [...kw.added.filter((k) => k.term.toLowerCase() !== term.toLowerCase()), { term, category: "other", importance: "nice", share: 0, count: 0, aliases: [term], source: "you" }], removed: kw.removed.filter((r) => r.toLowerCase() !== term.toLowerCase()) });
+    // a new word goes last, which can be past the rows shown: show them all, and say what happened
+    setAll(true); setAdd(""); toast(have ? `${have.term} is already in this list` : `Added: ${term}`);
+  };
 
   const runAi = async () => {
     setBusy(true); setErr(null);
@@ -432,7 +440,7 @@ function JobKeywordsSection({ j }: { j: Job }) {
       )}
       <div className="flex flex-wrap items-center gap-2">
         {rows.length > cfg.keywordsShown && <Button size="sm" variant="ghost" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${rows.length}`}</Button>}
-        <form className="flex gap-1.5" onSubmit={(e) => { e.preventDefault(); const term = add.trim(); if (term) { save({ added: [...kw.added, { term, category: "other", importance: "nice", share: 0, count: 0, aliases: [term], source: "you" }], removed: kw.removed.filter((r) => r.toLowerCase() !== term.toLowerCase()) }); setAdd(""); } }}>
+        <form className="flex gap-1.5" onSubmit={(e) => { e.preventDefault(); addWord(); }}>
           <input className={cn(inputClass, "h-8 w-48 py-1")} placeholder="Add a keyword" value={add} onChange={(e) => setAdd(e.target.value)} />
           <Button size="sm" type="submit" disabled={!add.trim()}>Add</Button>
         </form>
@@ -594,6 +602,7 @@ function Answers({ jd, company, aiOn }: { jd: string; company: string; aiOn: boo
       <h3 className="font-medium">Saved answers</h3>
       {saved.length > 3 && <div className="relative"><Search size={13} className="absolute left-3 top-2.5 text-faint" /><input className={cn(inputClass, "pl-8")} placeholder="Find an answer" value={find} onChange={(e) => setFind(e.target.value)} /></div>}
       {!saved.length && <p className="text-[12.5px] text-faint">None yet. Add them in My details, or draft one below.</p>}
+      {saved.length > 0 && !shown.length && <p className="text-[12.5px] text-faint">No saved answer matches. <button className="text-accent hover:underline" onClick={() => setFind("")}>Show all</button></p>}
       <ul className="grid gap-1.5">
         {shown.map((a) => (
           <li key={a.id} className="plate px-3 py-2">
@@ -617,7 +626,7 @@ function Answers({ jd, company, aiOn }: { jd: string; company: string; aiOn: boo
             <textarea rows={5} className={inputClass} value={draft} placeholder="Your answer" onChange={(e) => setDraft(e.target.value)} />
             <div className="flex gap-2">
               <CopyButton text={draft} />
-              <Button size="sm" disabled={!draft.trim() || !q.trim()} onClick={() => { write([addFact("answer", { question: q.trim(), answer: draft.trim(), tags: [] })]); setQ(""); setDraft(""); }}>Save for next time</Button>
+              <Button size="sm" disabled={!draft.trim() || !q.trim()} onClick={() => { write([addFact("answer", { question: q.trim(), answer: draft.trim(), tags: [] })]); setQ(""); setDraft(""); setFind(""); toast("Answer saved"); }}>Save for next time</Button>
             </div>
           </>
         )}

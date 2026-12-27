@@ -135,6 +135,9 @@ function Better({ field, current, onUse }: { field: BasicAsk; current: string; o
   );
 }
 
+/** Remove an item, with a way back. */
+const takeOut = (f: Fact, name: string) => { const { write } = useFacts.getState(); write([removeFact(f)]); toast(`Removed “${name.length > 60 ? `${name.slice(0, 58)}…` : name}”`, () => write([{ ...f, updated: Date.now() }])); };
+
 /** Basics and apply facts: one fact per field, edited in place. */
 function FieldCard({ section, fields, labels, title, sub }: { section: "basics" | "apply"; fields: readonly string[]; labels: Record<string, string>; title: string; sub?: string }) {
   const cfg = useCareerConfig();
@@ -229,7 +232,7 @@ function ListBlock({ section, sub, hideEmpty }: { section: ListSection; sub?: st
             <Tag f={f} />
             <div className="flex shrink-0 gap-0.5 opacity-60 transition group-hover:opacity-100 group-focus-within:opacity-100">
               <button aria-label="Edit" className="icn p-1.5 text-mute hover:text-text" onClick={() => setEditing(f.id)}><Pencil size={14} /></button>
-              <button aria-label="Remove" className="icn p-1.5 text-mute hover:text-bad" onClick={() => write([removeFact(f)])}><Trash2 size={14} /></button>
+              <button aria-label="Remove" className="icn p-1.5 text-mute hover:text-bad" onClick={() => takeOut(f, titleOf(section, f.data) || SECTION_LABEL[section])}><Trash2 size={14} /></button>
             </div>
           </div>
         ))}
@@ -252,10 +255,10 @@ function SkillsBlock() {
   }, [list]);
   return (
     <section>
-      <SectionHead title="Skills" count={list.length} onAdd={() => setAdding(true)} />
+      <SectionHead title="Skills" count={list.length} onAdd={() => { setEditing(null); setAdding(true); }} />
       {(adding || editing) && (
         <div className="card mb-2 p-4">
-          <FactForm section="skill" initial={editing ? editing.data : emptyData("skill") as SectionData["skill"]} saveLabel={editing ? "Save" : "Add"}
+          <FactForm key={editing?.id ?? "new"} section="skill" initial={editing ? editing.data : emptyData("skill") as SectionData["skill"]} saveLabel={editing ? "Save" : "Add"}
             onCancel={() => { setAdding(false); setEditing(null); }}
             onSave={(d) => { write(editing ? editFact(editing, d) : [addFact("skill", d)]); setAdding(false); setEditing(null); }} />
         </div>
@@ -270,7 +273,7 @@ function SkillsBlock() {
                 <span key={f.id} className="plate group inline-flex max-w-full items-center gap-1.5 py-1 pl-2.5 pr-1 text-[13px]" title={`From ${f.sourceLabel ?? SOURCE_LABEL[f.source]}`}>
                   <button className="min-w-0 text-left [overflow-wrap:anywhere] hover:text-accent" onClick={() => setEditing(f)}>{f.data.name}</button>
                   {f.data.level && <span className="text-[11px] text-faint">{f.data.level}</span>}
-                  <button aria-label={`Remove ${f.data.name}`} className="icn p-0.5 text-faint opacity-0 hover:text-bad group-hover:opacity-100 focus:opacity-100" onClick={() => write([removeFact(f)])}><X size={12} /></button>
+                  <button aria-label={`Remove ${f.data.name}`} className="icn p-0.5 text-faint opacity-0 hover:text-bad group-hover:opacity-100 focus:opacity-100" onClick={() => takeOut(f, f.data.name)}><X size={12} /></button>
                 </span>
               ))}
             </div>

@@ -95,6 +95,7 @@ export default function Mock() {
   const [loop, setLoop] = useState<LoopState | null>(null);
   const [lobby, setLobby] = useState<Booking | null>(null);
   const [now, setNow] = useState(0);
+  const [pastShown, setPastShown] = useState(15);
   const back = () => { setStage("setup"); setRecord(null); setMedia(undefined); setViewing(false); setDrill(null); setReverse(null); };
   const sessionRef = useRef<InterviewSession | null>(null);
   const recorderRef = useRef<RoundRecorder | null>(null);
@@ -543,7 +544,7 @@ export default function Mock() {
       {all.length > 0 && (
         <section className="card mt-6 overflow-hidden">
           <div className="flex items-center gap-2 border-b border-line px-5 py-3"><History size={15} className="text-mute" /><div className="eyebrow">Past rounds</div>{remote.length > 0 && <span className="text-[11.5px] text-faint">including {remote.length} from your other devices</span>}</div>
-          <ul className="divide-y divide-line/60">{all.slice(0, 15).map((h) => (
+          <ul className="divide-y divide-line/60">{all.slice(0, pastShown).map((h) => (
             <li key={h.id}><button disabled={busy} className="flex w-full items-center gap-3 px-5 py-3 text-left text-[13.5px] hover:bg-text/[0.035]" onClick={() => void open(h)}>
               <span className="min-w-0 flex-1 truncate">{h.question.title}</span>
               {h.remote && <Cloud size={13} className="text-faint" aria-label="from the cloud" />}
@@ -557,6 +558,7 @@ export default function Mock() {
               <span className="num w-24 text-right text-[12px] text-faint">{new Date(h.at).toLocaleDateString()}</span>
             </button></li>
           ))}</ul>
+          {all.length > pastShown && <button onClick={() => setPastShown((n) => n + 30)} className="w-full border-t border-line py-2.5 text-[12.5px] text-mute hover:text-text">Show {Math.min(30, all.length - pastShown)} more of {all.length - pastShown}</button>}
         </section>
       )}
     </div>

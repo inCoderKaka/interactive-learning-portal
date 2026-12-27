@@ -14,7 +14,7 @@ import { useContacts } from "@/lib/career/contactsStore";
 import { contactsAt } from "@/lib/career/referrals";
 import { useStore } from "@/lib/store";
 import { useCareerConfig } from "@/lib/career/useConfig";
-import type { CareerPrefs, FindPrefs } from "@/lib/career/config";
+import { cleanRoles, MAX_ROLES, type CareerPrefs, type FindPrefs } from "@/lib/career/config";
 import { useFacts } from "@/lib/career/store";
 import { initDocs, useDocs } from "@/lib/career/docs";
 import { addJob, useApplications, type Application } from "@/lib/career/apply/store";
@@ -32,6 +32,7 @@ import { BOARDS, defaultRoles, linkedinCompanyUrl, PLACES, type PlaceId, type Se
 import { CAT_LABEL, COMPANIES, companySourceById, type CompanyCat } from "@/content/career/sources";
 import { companyById } from "@/content/companies/registry";
 import { Button, cn } from "@/components/ui";
+import { NumberField } from "@/components/NumberField";
 import { inputClass } from "../FactForm";
 import { QuickAdd } from "../apply/QuickAdd";
 import { Menu, StatePill } from "../apply/State";
@@ -46,6 +47,9 @@ function useFind() {
   return { f: cfg.find, set, cfg };
 }
 
+/** both lists the queue is made of have been read from this device */
+function useListsRead() { const leads = useLeads((s) => s.ready), jobs = useApplications((s) => s.ready); return leads && jobs; }
+
 export function Find() {
   const params = useSearchParams(), router = useRouter();
   const { f } = useFind();
@@ -56,7 +60,11 @@ export function Find() {
   useEffect(() => { void runFeeds(); }, [f.follow]);
   const queued = Object.values(leads).filter((l) => !l.deleted && (l.status === "new" || (l.status === "snoozed" && (l.snoozeUntil ?? "") <= dayOf(Date.now())))).length
     + Object.values(jobs).filter((j) => !j.deleted && groupOf(currentState(j, cfg.states), cfg.states) === "saved").length;
-  const view = (params.get("view") as View) ?? (queued || f.follow.length ? "next" : "search");
+  // with no view in the address, open where there is something to do. Decided once, when the lists have been read, and then
+  // kept: skipping the last role in the queue must not swap the page under you.
+  const ready = useListsRead(), [first, setFirst] = useState<View | null>(null);
+  if (ready && !first) setFirst(queued || f.follow.length ? "next" : "search");
+  const asked = params.get("view"), view: View | null = asked === "next" || asked === "search" || asked === "companies" ? asked : first;
   const go = (v: View) => router.replace(`/career/find?view=${v}`, { scroll: false });
   const tabs: [View, string, number | undefined][] = [["next", "Up next", queued || undefined], ["search", "Searches", undefined], ["companies", "Companies", f.follow.length || undefined]];
   return (
@@ -69,7 +77,7 @@ export function Find() {
         </div>
         <WeekChip />
       </div>
-      {view === "next" ? <UpNext onCompanies={() => go("companies")} onSearch={() => go("search")} /> : view === "search" ? <Searches /> : <Companies />}
+      {view === "next" ? <UpNext onCompanies={() => go("companies")} onSearch={() => go("search")} /> : view === "search" ? <Searches /> : view === "companies" ? <Companies /> : <div className="grid h-40 place-items-center text-sm text-faint animate-pulse-soft">Loading…</div>}
     </div>
   );
 }
@@ -124,15 +132,26 @@ function UpNext({ onCompanies, onSearch }: { onCompanies: () => void; onSearch: 
   const [only, setOnly] = useState<"all" | "lead" | "job">("all");
   const [sort, setSort] = useState<"best" | "new">("best");
   const today = dayOf(Date.now());
-  const [kept, setKept] = useState<{ day: string; keys: string[] } | undefined>();
-  useEffect(() => { try { setKept(JSON.parse(localStorage.getItem(PICKS_KEY) ?? "null") ?? undefined); } catch { /* none */ } }, []);
-  const picks = useMemo(() => dailyPicks(items, today, f.dailyPicks, kept), [items, today, f.dailyPicks, kept]);
-  useEffect(() => { if (picks.length && kept !== undefined && JSON.stringify(picks) !== JSON.stringify(kept?.keys)) localStorage.setItem(PICKS_KEY, JSON.stringify({ day: today, keys: picks })); }, [picks, kept, today]);
+  const ready = useListsRead();
+  // null = nothing picked yet today. Read once; written only when both lists are in, so a half-loaded page can't pick.
+  const [kept, setKept] = useState<{ day: string; keys: string[] } | null>(() => { try { return JSON.parse(localStorage.getItem(PICKS_KEY) ?? "null"); } catch { return null; } });
+  const picks = useMemo(() => dailyPicks(items, today, f.dailyPicks, kept ?? undefined), [items, today, f.dailyPicks, kept]);
+  useEffect(() => {
+    if (!ready || !picks.length || (kept?.day === today && JSON.stringify(picks) === JSON.stringify(kept.keys))) return;
+    const now = { day: today, keys: picks };
+    setKept(now);
+    try { localStorage.setItem(PICKS_KEY, JSON.stringify(now)); } catch { /* storage full or blocked: they stay for this visit */ }
+  }, [ready, picks, kept, today]);
   const byKey = new Map(items.map((i) => [i.key, i]));
+  const queue = useMemo(() => ranked(items, today).filter((i) => !picks.includes(i.key)), [items, picks, today]);
+  const count = (v: typeof only) => (v === "all" ? queue.length : queue.filter((i) => i.kind === v).length);
   const rest = useMemo(() => {
-    const r = ranked(items, today).filter((i) => !picks.includes(i.key) && (only === "all" || i.kind === only));
+    const r = queue.filter((i) => only === "all" || i.kind === only);
     return sort === "new" ? r.sort((a, b) => (b.postedAt ?? "").localeCompare(a.postedAt ?? "")) : r;
-  }, [items, picks, only, sort, today]);
+  }, [queue, only, sort]);
+  const [shown, setShown] = useState(QUEUE_PAGE);
+  const show = (v: typeof only) => { setOnly(v); setShown(QUEUE_PAGE); };
+  const picked = (v: "lead" | "job") => picks.filter((k) => byKey.get(k)?.kind === v).length;
 
   return (
     <div className="grid grid-cols-1 gap-5">
@@ -154,23 +173,40 @@ function UpNext({ onCompanies, onSearch }: { onCompanies: () => void; onSearch: 
             <div className="flex flex-wrap items-baseline gap-x-2"><h2 className="display text-lg font-semibold">Today&apos;s picks</h2><span className="text-[12.5px] text-mute">best fit, freshest, companies you want most. They stay put until you act on them.</span></div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">{picks.map((k) => byKey.get(k)).filter((i): i is Item => !!i).map((i) => <PickCard key={i.key} i={i} today={today} />)}</div>
           </section>
-          {rest.length > 0 && (
+          {(queue.length > 0 || only !== "all") && (
             <section className="grid grid-cols-1 gap-2" aria-label="The queue">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-medium">The queue</h3><span className="num text-[12px] text-faint">{rest.length}</span>
+                <h3 className="font-medium">The queue</h3>
                 <div className="seg ml-auto flex gap-1 p-1 text-[12px]">
-                  {([["all", "All"], ["lead", "From companies"], ["job", "Saved by you"]] as const).map(([v, l]) => <button key={v} onClick={() => setOnly(v)} aria-pressed={only === v} className="px-2 py-0.5">{l}</button>)}
+                  {([["all", "All"], ["lead", "From companies"], ["job", "Saved by you"]] as const).map(([v, l]) => <button key={v} onClick={() => show(v)} aria-pressed={only === v} className="px-2 py-0.5">{l}<span className="num ml-1 text-faint">{count(v)}</span></button>)}
                 </div>
                 <div className="seg flex gap-1 p-1 text-[12px]">
                   {([["best", "Best match"], ["new", "Newest"]] as const).map(([v, l]) => <button key={v} onClick={() => setSort(v)} aria-pressed={sort === v} className="px-2 py-0.5">{l}</button>)}
                 </div>
               </div>
-              <ul className="card divide-y divide-line/60">{rest.slice(0, 60).map((i) => <QueueRow key={i.key} i={i} today={today} />)}</ul>
-              {rest.length > 60 && <p className="text-[12px] text-faint">Showing the best 60.</p>}
+              {rest.length > 0 ? <ul className="card divide-y divide-line/60">{rest.slice(0, shown).map((i) => <QueueRow key={i.key} i={i} today={today} />)}</ul>
+                : <EmptyQueue only={only} picked={only === "all" ? 0 : picked(only)} onAll={queue.length ? () => show("all") : undefined} onCompanies={onCompanies} />}
+              {rest.length > shown && <button onClick={() => setShown((n) => n + QUEUE_PAGE)} className="chip w-fit px-3 py-1.5 text-[12.5px] text-mute hover:text-text">Show {Math.min(QUEUE_PAGE, rest.length - shown)} more of {rest.length - shown}</button>}
             </section>
           )}
         </>
       )}
+    </div>
+  );
+}
+
+const QUEUE_PAGE = 60;
+
+/** A filter with nothing behind it: why it's empty, and the way out. The filters above it stay. */
+function EmptyQueue({ only, picked, onAll, onCompanies }: { only: "all" | "lead" | "job"; picked: number; onAll?: () => void; onCompanies: () => void }) {
+  const them = picked === 1 ? "is" : "are";
+  return (
+    <div className="card flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-4 text-[13px] text-mute">
+      <span>{only === "job" ? (picked ? `No other saved jobs: the ${picked === 1 ? "one" : picked} you saved ${them} in Today's picks above.` : "You haven't saved any jobs yet. Paste a job link above and choose “Save for later”.")
+        : only === "lead" ? (picked ? `No other postings from companies: ${picked === 1 ? "the one there is" : `all ${picked}`} ${them} in Today's picks above.` : "No postings from companies right now.")
+        : "Nothing else is waiting."}</span>
+      {only === "lead" && !picked && <Button size="sm" onClick={onCompanies}><Star size={13} />Follow companies</Button>}
+      {onAll && <Button size="sm" onClick={onAll}>Show all</Button>}
     </div>
   );
 }
@@ -214,7 +250,7 @@ function applyTo(i: Item) {
 function Actions({ i, big }: { i: Item; big?: boolean }) {
   const router = useRouter();
   const today = dayOf(Date.now());
-  const snooze = () => { if (i.lead) { saveLead({ ...i.lead, status: "snoozed", snoozeUntil: new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10) }); toast("Snoozed 3 days", () => saveLead(i.lead!)); } };
+  const snooze = () => { if (i.lead) { saveLead({ ...i.lead, status: "snoozed", snoozeUntil: dayOf(Date.now() + 3 * 86_400_000) }); toast("Snoozed 3 days", () => saveLead(i.lead!)); } };
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {i.link && <a href={i.link} target="_blank" rel="noreferrer" className={cn("chip inline-flex items-center gap-1 px-2 py-1 text-[12.5px] text-mute hover:text-text", big && "px-2.5")}><ExternalLink size={12} />Posting</a>}
@@ -301,9 +337,17 @@ function Searches() {
   const { f, set } = useFind();
   const years = useYears();
   const roles = f.roles.length ? f.roles : defaultRoles(years);
-  const [role, setRole] = useState(0);
+  const [role, setRole] = useState("");
   const [add, setAdd] = useState("");
-  const r = roles[Math.min(role, roles.length - 1)];
+  const r = roles.includes(role) ? role : roles[0], full = roles.length >= MAX_ROLES;
+  // the role you add is the one you want to search for now, so it's picked; one you already have is just picked
+  const addRole = () => {
+    const v = add.trim(), have = roles.find((x) => x.toLowerCase() === v.toLowerCase());
+    if (!v || (full && !have)) return;
+    if (!have) set({ roles: cleanRoles([...roles, v]) });
+    setRole(have ?? v); setAdd("");
+    if (have) toast(`${have} is already in your list`);
+  };
   const places = PLACES.filter((p) => f.places.includes(p.id));
   const q = (place: PlaceId): SearchQuery => ({ role: r, place, years, days: f.days, easyApply: f.easyApply });
   return (
@@ -312,16 +356,17 @@ function Searches() {
         <div className="grid grid-cols-1 gap-1.5">
           <div className="text-[12.5px] font-medium text-mute">Roles you search for{!f.roles.length && <span className="font-normal text-faint"> (suggested from {years} years of experience; add your own)</span>}</div>
           <div className="flex flex-wrap items-center gap-1.5">
-            {roles.map((x, k) => (
-              <span key={x} className={cn("badge inline-flex items-center gap-1 px-2.5 py-1 text-[12.5px]", k === role ? "border-accent/60 bg-accent/10" : "border-line text-mute")}>
-                <button onClick={() => setRole(k)}>{x}</button>
-                {f.roles.length > 0 && <button aria-label={`Remove ${x}`} onClick={() => { set({ roles: f.roles.filter((y) => y !== x) }); setRole(0); }} className="text-faint hover:text-bad"><X size={11} /></button>}
+            {roles.map((x) => (
+              <span key={x} className={cn("badge inline-flex items-center gap-1 px-2.5 py-1 text-[12.5px]", x === r ? "border-accent/60 bg-accent/10" : "border-line text-mute")}>
+                <button aria-pressed={x === r} onClick={() => setRole(x)}>{x}</button>
+                {f.roles.length > 0 && <button aria-label={`Remove ${x}`} onClick={() => set({ roles: f.roles.filter((y) => y !== x) })} className="text-faint hover:text-bad"><X size={11} /></button>}
               </span>
             ))}
-            <form className="flex gap-1" onSubmit={(e) => { e.preventDefault(); const v = add.trim(); if (v) { set({ roles: [...(f.roles.length ? f.roles : roles), v].slice(0, 6) }); setAdd(""); } }}>
+            <form className="flex gap-1" onSubmit={(e) => { e.preventDefault(); addRole(); }}>
               <input aria-label="Add a role" className={cn(inputClass, "h-8 w-44 py-1 text-[12.5px]")} placeholder="Add a role (SDE 2…)" value={add} onChange={(e) => setAdd(e.target.value)} />
-              <Button size="sm" type="submit" disabled={!add.trim()}><Plus size={13} /></Button>
+              <Button size="sm" type="submit" aria-label="Add this role" disabled={!add.trim() || full}><Plus size={13} /></Button>
             </form>
+            {full && <span className="text-[12px] text-warn">{MAX_ROLES} roles is the most. Remove one to add another.</span>}
           </div>
         </div>
         <div className="grid grid-cols-1 gap-1.5">
@@ -329,7 +374,7 @@ function Searches() {
           <Chips label="Places" items={PLACES.map((p) => ({ id: p.id, label: p.label, on: f.places.includes(p.id) }))} on={(id) => set({ places: [...f.places, id as PlaceId] })} off={(id) => set({ places: f.places.filter((x) => x !== id) })} />
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-mute">
-          <label className="flex items-center gap-1.5">Experience<input type="number" min={0} max={40} className={cn(inputClass, "h-8 w-16 py-1 text-center")} value={years} onChange={(e) => set({ years: Number(e.target.value) })} />years</label>
+          <label className="flex items-center gap-1.5">Experience<NumberField min={0} max={40} className={cn(inputClass, "h-8 w-16 py-1 text-center")} value={Math.round(years)} onChange={(n) => set({ years: n })} />years</label>
           <div className="seg flex gap-1 p-1" role="radiogroup" aria-label="Posted within">
             {([[1, "Past 24 hours"], [7, "Past week"], [30, "Past month"]] as const).map(([d, l]) => <button key={d} role="radio" aria-checked={f.days === d} onClick={() => set({ days: d })} className="px-2 py-0.5">{l}</button>)}
           </div>
@@ -396,7 +441,7 @@ function Companies() {
         <label className="flex items-center gap-1.5 text-[12.5px] text-mute"><input type="checkbox" checked={feedOnly} onChange={(e) => setFeedOnly(e.target.checked)} />Live feed only</label>
         {focusIds.length > 0 && <Button size="sm" variant="ghost" className="ml-auto" onClick={() => set({ follow: [...f.follow, ...focusIds] })}><Star size={13} />Follow my {focusIds.length} focus companies</Button>}
       </div>
-      {!shown.length ? <p className="text-sm text-mute">{cat === "following" ? "You don't follow any company yet. Pick some under All." : "No company matches."}</p> : groups.map(([k, list]) => (
+      {!shown.length ? <p className="text-sm text-mute">{cat === "following" ? (f.follow.length ? "None of the companies you follow match." : "You don't follow any company yet. Pick some under All.") : "No company matches."}</p> : groups.map(([k, list]) => (
         <section key={k} className="grid grid-cols-1 gap-1.5">
           <h3 className="eyebrow">{CAT_LABEL[k]}</h3>
           <ul className="card divide-y divide-line/60">

@@ -10,6 +10,7 @@ import { PROMPTS, STEPS, backgroundConfig, type AiStep, type BlockState, type Es
 import { isContent } from "@/lib/notes/import/doc";
 import { topicById, areaOf } from "@/content";
 import { cn } from "@/components/ui";
+import { OptionalNumber } from "@/components/NumberField";
 
 export const usd = (v: number) => (v < 0.01 ? `$${v.toFixed(v < 0.001 ? 4 : 3)}` : `$${v.toFixed(2)}`);
 export const dur = (s: number) => (s < 60 ? `${Math.max(1, Math.round(s))}s` : s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`);
@@ -189,7 +190,6 @@ function DevTune({ config, set }: { config: ImportConfig; set: (c: ImportConfig)
   const settings = useStore((s) => s.settings);
   const [open, setOpen] = useState<AiStep | null>(null);
   const tune = (step: AiStep, p: Partial<NonNullable<ImportConfig["dev"]["tune"][AiStep]>>) => set({ ...config, dev: { ...config.dev, tune: { ...config.dev.tune, [step]: { ...config.dev.tune[step], ...p } } } });
-  const num = (v: string) => (v === "" ? undefined : Number(v));
   return (
     <div className="drop border-ai/40 bg-ai/[0.04] p-3">
       <div className="flex items-center gap-1.5 px-1 text-[11px] font-semibold text-ai"><Sparkles size={11} />Developer mode · per-step tuning</div>
@@ -213,12 +213,12 @@ function DevTune({ config, set }: { config: ImportConfig; set: (c: ImportConfig)
                       <option value="">Task default</option><option value="gemini">Gemini</option><option value="claude">Claude</option><option value="openai">OpenAI</option><option value="local">Local host</option>
                     </select></label>
                   <label className="space-y-1"><span className="text-faint">Model</span><input value={t.model ?? ""} placeholder={r.model} onChange={(e) => tune(s.id, { model: e.target.value })} className="field h-8 w-full px-2 font-mono" /></label>
-                  <label className="space-y-1"><span className="text-faint">Temperature</span><input type="number" step={0.05} min={0} max={2} value={t.temperature ?? ""} placeholder={String(r.params.temperature ?? "")} onChange={(e) => tune(s.id, { temperature: num(e.target.value) })} className="field h-8 w-full px-2" /></label>
-                  <label className="space-y-1"><span className="text-faint">Max output tokens</span><input type="number" step={256} min={256} value={t.maxOutputTokens ?? ""} placeholder={String(r.params.maxOutputTokens ?? "")} onChange={(e) => tune(s.id, { maxOutputTokens: num(e.target.value) })} className="field h-8 w-full px-2" /></label>
+                  <label className="space-y-1"><span className="text-faint">Temperature</span><OptionalNumber decimal step={0.05} min={0} max={2} value={t.temperature} placeholder={String(r.params.temperature ?? "")} onChange={(temperature) => tune(s.id, { temperature })} className="field h-8 w-full px-2" /></label>
+                  <label className="space-y-1"><span className="text-faint">Max output tokens</span><OptionalNumber step={256} min={256} value={t.maxOutputTokens} placeholder={String(r.params.maxOutputTokens ?? "")} onChange={(maxOutputTokens) => tune(s.id, { maxOutputTokens })} className="field h-8 w-full px-2" /></label>
                   <label className="space-y-1"><span className="text-faint">Reasoning</span>
                     <select value={t.reasoning ?? ""} onChange={(e) => tune(s.id, { reasoning: (e.target.value || undefined) as "low" })} className="field h-8 w-full px-2"><option value="">Default ({r.params.reasoning ?? "n/a"})</option><option value="off">Off</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
                   <label className="space-y-1"><span className="text-faint">Batch size (chars) · concurrency</span>
-                    <span className="flex gap-2"><input type="number" step={500} min={1000} value={t.batchChars ?? ""} placeholder={String(r.batchChars)} onChange={(e) => tune(s.id, { batchChars: num(e.target.value) })} className="field h-8 w-full px-2" /><input type="number" min={1} max={8} value={t.concurrency ?? ""} placeholder={String(r.concurrency)} onChange={(e) => tune(s.id, { concurrency: num(e.target.value) })} className="field h-8 w-20 px-2" /></span></label>
+                    <span className="flex gap-2"><OptionalNumber step={500} min={1000} value={t.batchChars} placeholder={String(r.batchChars)} onChange={(batchChars) => tune(s.id, { batchChars })} className="field h-8 w-full px-2" /><OptionalNumber min={1} max={8} value={t.concurrency} placeholder={String(r.concurrency)} onChange={(concurrency) => tune(s.id, { concurrency })} className="field h-8 w-20 px-2" /></span></label>
                   <label className="space-y-1 sm:col-span-2"><span className="flex items-center justify-between text-faint">System prompt{t.prompt ? <button onClick={() => tune(s.id, { prompt: undefined })} className="inline-flex items-center gap-1 text-mute hover:text-text"><RotateCcw size={11} />Reset</button> : null}</span>
                     <textarea value={t.prompt ?? PROMPTS[s.id]} onChange={(e) => tune(s.id, { prompt: e.target.value === PROMPTS[s.id] ? undefined : e.target.value })} rows={6} className="field w-full resize-y px-2.5 py-2 font-mono text-[11.5px] leading-relaxed" /></label>
                   {r.provider === "local" && <p className="text-[11px] text-faint sm:col-span-2">A local host takes only temperature, top-p, seed, stop and max tokens today; reasoning and JSON mode are not sent, and the reply is validated here.</p>}

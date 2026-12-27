@@ -2,6 +2,7 @@
 // Shared pieces of logging a job (req8 feature 2): read a job link through the server's page fetcher, pick the resume
 // that fits best, and freeze the exact version sent, so quick add, the extension and the job page log the same way.
 
+import { answer, reach } from "@/lib/net";
 import { careerConfig } from "../config";
 import { docText, latestVersion, resumeLabel, resumesOf, setVersion, snapshot, useDocs, useVersions } from "../docs";
 import { jobKeywords, emptyKw } from "../keywords/job";
@@ -11,8 +12,8 @@ import { fromUrl, parsePosting, type Posting } from "./posting";
 /** Fetch a job page and read it. Pages built only with JavaScript give little: the result says so with source "none". */
 export async function readJobLink(link: string): Promise<Posting & { finalUrl: string; error?: string }> {
   try {
-    const res = await fetch("/api/career/fetch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: link }) });
-    const j = await res.json() as { html?: string; finalUrl?: string; error?: string };
+    const res = await reach("/api/career/fetch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: link }) });
+    const j = await answer<{ html?: string; finalUrl?: string; error?: string }>(res);
     if (!res.ok || !j.html) throw new Error(j.error ?? "Could not open the page.");
     return { ...parsePosting(j.html, j.finalUrl ?? link), finalUrl: j.finalUrl ?? link };
   } catch (e) {

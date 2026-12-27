@@ -125,11 +125,11 @@ function Library({ initialScope }: { initialScope: Scope }) {
           </label>
         </div>
         <div className="mb-5 flex flex-wrap gap-1.5">
-          {FILTERS.map((f) => { const n = (trash ? deleted : live).filter((x) => trash || inScope(x, scope)).filter(f.test).length; if (f.id !== "all" && !n) return null; return (
+          {FILTERS.map((f) => { const n = (trash ? deleted : live).filter((x) => trash || inScope(x, scope)).filter(f.test).length; if (f.id !== "all" && f.id !== filter && !n) return null; return (
             <button key={f.id} onClick={() => setFilter(f.id)} className={cn("chip inline-flex items-center gap-1.5 px-3 py-1 text-[12.5px]", filter === f.id ? "is-on text-text" : "text-mute hover:text-text")}><f.icon size={12} />{f.label}<span className="num text-faint">{n}</span></button>); })}
-          {live.some((n) => n.piece) && <select value={piece} onChange={(e) => setPiece(e.target.value as PieceKind)} aria-label="Kind of note" className="field h-[30px] px-2 text-[12.5px]"><option value="">Every kind</option>{PIECE_KINDS.filter((k) => live.some((n) => n.piece === k.id)).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select>}
+          {(piece || live.some((n) => n.piece)) && <select value={piece} onChange={(e) => setPiece(e.target.value as PieceKind)} aria-label="Kind of note" className="field h-[30px] px-2 text-[12.5px]"><option value="">Every kind</option>{PIECE_KINDS.filter((k) => k.id === piece || live.some((n) => n.piece === k.id)).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select>}
         </div>
-        {!shown.length ? <p className="drop px-6 py-12 text-center text-[13.5px] text-faint">{q ? "No note matches that search." : "No notes here yet."}</p> : (
+        {!shown.length ? <p className="drop px-6 py-12 text-center text-[13.5px] text-faint">{q || filter !== "all" || piece ? <>No note here matches. <button className="text-accent hover:underline" onClick={() => { setQ(""); setFilter("all"); setPiece(""); }}>Clear the filters</button></> : trash ? "The trash is empty." : "No notes here yet."}</p> : (
           <div className="space-y-7">
             {groups.map(([k, ns]) => (
               <div key={k || "flat"}>

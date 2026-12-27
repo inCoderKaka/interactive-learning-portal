@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_ATS, pdfFileName, resolveCareer } from "./config.ts";
+import { cleanRoles, DEFAULT_ATS, MAX_ROLES, pdfFileName, resolveCareer } from "./config.ts";
 import { atsRules } from "./resume/ats.ts";
 import { MISTAKE_PRESETS, resolveProfile } from "../profile/config.ts";
 
@@ -66,4 +66,11 @@ test("profile prefs: defaults and mistake presets", () => {
   const c = resolveProfile({ mistakePreset: "custom", mistakeCustom: { times: 0, windowDays: 30 } }).mistakeRule;
   assert.equal(c.times, 1);
   assert.equal(c.windowDays, 30);
+});
+
+test("roles to search for: trimmed, none twice, kept up to the most allowed", () => {
+  assert.deepEqual(cleanRoles([" SDE 2 ", "sde 2", "", 7, "Backend engineer"]), ["SDE 2", "Backend engineer"]);
+  const many = Array.from({ length: MAX_ROLES + 5 }, (_, i) => `Role ${i + 1}`);
+  assert.equal(cleanRoles(many).length, MAX_ROLES);
+  assert.deepEqual(resolveCareer({ find: { roles: many.slice(0, 12) } } as Parameters<typeof resolveCareer>[0]).find.roles, many.slice(0, 12));
 });

@@ -113,7 +113,7 @@ function Pace({ jobs, ctx, show }: { jobs: Application[]; ctx: Ctx; show: Show }
         {ctx.weeklyTarget > 0 && <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-accent/50" style={{ bottom: `${(ctx.weeklyTarget / max) * 100}%` }} />}
         {g.weeks.map((w) => (
           <button key={w.start} onClick={() => show(Object.entries(g.ids).filter(([d]) => d >= w.start && d < new Date(Date.parse(`${w.start}T12:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10)).flatMap(([, x]) => x), `Applied in the week of ${w.start}`)}
-            title={`Week of ${w.start}: ${w.total}`} className="flex flex-1 flex-col items-center justify-end">
+            title={`Week of ${w.start}: ${w.total}`} disabled={!w.total} className="flex flex-1 flex-col items-center justify-end">
             <div className={cn("w-full rounded-t", w.total >= ctx.weeklyTarget && ctx.weeklyTarget ? "bg-ok/70" : "bg-accent/50")} style={{ height: `${(w.total / max) * 100}%`, minHeight: w.total ? 3 : 0 }} />
           </button>
         ))}
@@ -152,20 +152,21 @@ function Funnel({ jobs, ctx, range, show }: { jobs: Application[]; ctx: Ctx; ran
 }
 
 function Works({ jobs, ctx, range, show, docTitle }: { jobs: Application[]; ctx: Ctx; range: Range; show: Show; docTitle: (id: string) => string }) {
-  const [by, setBy] = useState<By>("resume");
+  const [by, setBy] = useState<By>("resume"), [all, setAll] = useState(false);
   const rows = useMemo(() => responsesBy(jobs, ctx, range, by, docTitle), [jobs, ctx, range, by]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Card title="What gets responses" sub="Share of applications that reached a screen, an assessment, interviews or an offer within 30 days.">
       <div className="flex flex-wrap gap-1 text-[12px]">{(Object.keys(BY_LABEL) as By[]).map((b) => <button key={b} onClick={() => setBy(b)} className={cn("chip px-2 py-0.5", by === b ? "is-on text-text" : "text-mute hover:text-text")}>{BY_LABEL[b]}</button>)}</div>
       {!rows.length ? <p className="text-[12.5px] text-faint">{by === "timing" ? "Shows once jobs have a posted date (Find jobs adds it)." : "No applications in this range."}</p> : (
         <ul className="grid gap-1.5">
-          {rows.slice(0, 8).map((g) => (
+          {(all ? rows : rows.slice(0, 8)).map((g) => (
             <li key={g.label} className="grid grid-cols-[minmax(0,1fr)_96px_92px] items-center gap-2 text-[12.5px]">
               <span className="truncate" title={g.label}>{g.label}</span>
               <div className="h-2.5 overflow-hidden rounded bg-text/[0.04]">{g.rate !== null && <div className="h-full rounded bg-ok/70" style={{ width: `${g.rate * 100}%` }} />}</div>
               <span className="text-right">{g.rate !== null ? <><b>{pct(g.rate)}</b> <Num ids={g.yesIds} label={`${g.label}: responses`} show={show} className="text-[11px] text-mute">{g.yes}</Num><span className="text-[11px] text-faint">/<Num ids={g.ids} label={g.label} show={show}>{g.n}</Num></span></> : <NotEnough n={g.n} />}</span>
             </li>
           ))}
+          {rows.length > 8 && <li><button onClick={() => setAll(!all)} className="text-[12px] text-faint hover:text-text">{all ? "Show fewer" : `Show ${rows.length - 8} more`}</button></li>}
         </ul>
       )}
     </Card>

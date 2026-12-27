@@ -122,7 +122,7 @@ function HandleRow({ l, reload }: { l: ShareLink; reload: () => void }) {
     );
   }
   const checked = state.h === h && !state.checking;
-  const status = !h ? "Pick a short name, like your own (arun-k)." : problem ?? (h === l.handle ? "This is the current address." : !checked ? "Checking…" : state.taken ? "That address is taken. Try another." : "Available");
+  const status = !h ? "Pick a short name, like your own (arun-k)." : problem ?? (h === l.handle ? "This is the current address." : !checked ? "Checking…" : state.taken ? "That address is taken. Try another." : state.taken === false ? "Available" : "Couldn't check this address. Look at your connection, then change a letter to try again.");
   const ok = !!h && !problem && h !== l.handle && checked && state.taken === false;
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (ok) void save(h); }} className="grid gap-1">

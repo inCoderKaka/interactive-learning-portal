@@ -2,6 +2,7 @@
 // One entry point for every Career import source (req5 C3–C5): read the input, turn it into candidate facts, report
 // how it was read. The caller then plans the merge (lib/career/merge.ts) and shows the review.
 
+import { reach } from "@/lib/net";
 import type { Settings } from "@/lib/types";
 import { aiReady } from "@/lib/ai";
 import { resolved, runTask } from "@/lib/interview/tasks";
@@ -46,7 +47,7 @@ export async function readImport(input: ImportInput, s: Settings, cfg: CareerCon
       return { candidates: r.candidates, source: "linkedin-zip", label: input.file.name, method: "structured", notes: [`Read ${r.files.length} profile file${r.files.length === 1 ? "" : "s"} from the export.`] };
     }
     case "portfolio": {
-      const res = await fetch("/api/career/fetch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: input.url }), signal });
+      const res = await reach("/api/career/fetch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: input.url }), signal });
       const j = (await res.json().catch(() => ({}))) as { html?: string; finalUrl?: string; error?: string };
       if (!res.ok || !j.html) throw new Error(j.error ?? `The page could not be fetched (${res.status}).`);
       const md = htmlToMarkdown(j.html);

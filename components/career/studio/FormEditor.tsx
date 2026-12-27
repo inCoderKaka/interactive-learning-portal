@@ -2,7 +2,7 @@
 // Form mode (Career → Resumes): edit a resume without touching code. Sections and items come from My details; each
 // item can be hidden, reordered, edited for this resume only, or updated when it changed in My details.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Eye, EyeOff, Pencil, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { useFacts } from "@/lib/career/store";
 import { rid, SECTION_TITLES, type ResumeContent, type ResumeItem, type ResumeSection, type ResumeSectionKind } from "@/lib/career/resume/model";
@@ -10,6 +10,8 @@ import { titleOf, type ListSection } from "@/lib/career/forms";
 import type { Fact, FactSection, SectionData } from "@/lib/career/types";
 import { FactForm, inputClass } from "../FactForm";
 import { Button, cn } from "@/components/ui";
+import { ListInput } from "@/components/NumberField";
+import { toast } from "@/lib/toast";
 
 type SetContent = (c: ResumeContent) => void;
 
@@ -26,6 +28,15 @@ const move = <T,>(a: T[], i: number, d: -1 | 1) => { const b = [...a]; const j =
 export function FormEditor({ content, set, onAi }: { content: ResumeContent; set: SetContent; onAi?: (sectionId: string, itemId: string) => void }) {
   const facts = useFacts((s) => s.facts);
   const upd = (f: (c: ResumeContent) => void) => { const c = structuredClone(content); f(c); set(c); };
+  // Undo puts the thing back into the resume as it is by then, so edits made since the removal stay
+  const latest = useRef({ content, set });
+  useEffect(() => { latest.current = { content, set }; });
+  const putBack = (f: (c: ResumeContent) => void) => () => { const c = structuredClone(latest.current.content); f(c); latest.current.set(c); };
+  const dropSection = (s: ResumeSection, si: number) => { upd((c) => { c.sections.splice(si, 1); }); toast(`Removed the section “${s.title}”`, putBack((c) => { c.sections.splice(si, 0, s); })); };
+  const dropItem = (s: ResumeSection, it: ResumeItem, ii: number, name: string) => {
+    upd((c) => { const x = c.sections.find((y) => y.id === s.id); if (x) x.items = x.items.filter((y) => y.id !== it.id); });
+    toast(`Removed “${name}” from this resume`, putBack((c) => { c.sections.find((y) => y.id === s.id)?.items.splice(ii, 0, it); }));
+  };
   const missingKinds = (Object.keys(SECTION_TITLES) as ResumeSectionKind[]).filter((k) => !content.sections.some((s) => s.kind === k));
   return (
     <div className="grid gap-4">
@@ -34,7 +45,7 @@ export function FormEditor({ content, set, onAi }: { content: ResumeContent; set
         <SectionCard key={s.id} s={s} facts={facts} onAi={onAi}
           onMove={(d) => upd((c) => { c.sections = move(c.sections, si, d); })}
           onChange={(ns) => upd((c) => { c.sections[si] = ns; })}
-          onRemove={() => upd((c) => { c.sections.splice(si, 1); })} first={si === 0} last={si === content.sections.length - 1} />
+          onRemove={() => dropSection(s, si)} onDrop={(it, ii, name) => dropItem(s, it, ii, name)} first={si === 0} last={si === content.sections.length - 1} />
       ))}
       {missingKinds.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-mute">
@@ -63,8 +74,8 @@ function HeaderCard({ content, upd }: { content: ResumeContent; upd: (f: (c: Res
             </label>
           ))}
           <label className="grid gap-1 text-[12.5px] text-mute sm:col-span-2">Links (one per line)
-            <textarea rows={3} className={inputClass} value={h.links.map((l) => l.url).join("\n")}
-              onChange={(e) => upd((c) => { c.header.links = e.target.value.split("\n").map((u) => ({ label: "", url: u.trim() })).filter((l) => l.url); })} />
+            <ListInput lines className={inputClass} value={h.links.map((l) => l.url)}
+              onChange={(l) => upd((c) => { c.header.links = l.map((url) => c.header.links.find((x) => x.url === url) ?? { label: "", url }); })} />
           </label>
         </div>
       )}
@@ -72,7 +83,7 @@ function HeaderCard({ content, upd }: { content: ResumeContent; upd: (f: (c: Res
   );
 }
 
-function SectionCard({ s, facts, onMove, onChange, onRemove, first, last, onAi }: { s: ResumeSection; facts: Record<string, Fact>; onMove: (d: -1 | 1) => void; onChange: (s: ResumeSection) => void; onRemove: () => void; first: boolean; last: boolean; onAi?: (sectionId: string, itemId: string) => void }) {
+function SectionCard({ s, facts, onMove, onChange, onRemove, onDrop, first, last, onAi }: { s: ResumeSection; facts: Record<string, Fact>; onMove: (d: -1 | 1) => void; onChange: (s: ResumeSection) => void; onRemove: () => void; onDrop: (it: ResumeItem, i: number, name: string) => void; first: boolean; last: boolean; onAi?: (sectionId: string, itemId: string) => void }) {
   const [open, setOpen] = useState(s.kind === "experience");
   const [editing, setEditing] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -118,7 +129,7 @@ function SectionCard({ s, facts, onMove, onChange, onRemove, first, last, onAi }
                   <button aria-label="Move down" disabled={ii === s.items.length - 1} className="icn p-1 text-mute hover:text-text disabled:opacity-30" onClick={() => setItems(move(s.items, ii, 1))}><ArrowDown size={13} /></button>
                   {onAi && (s.kind === "experience" || s.kind === "project") && <button aria-label="Improve bullets with AI" title="Improve bullets with AI" className="icn p-1 text-mute hover:text-accent" onClick={() => onAi(s.id, it.id)}><Sparkles size={13} /></button>}
                   <button aria-label="Edit for this resume" title="Edit for this resume only" className="icn p-1 text-mute hover:text-text" onClick={() => setEditing(it.id)}><Pencil size={13} /></button>
-                  <button aria-label="Remove from this resume" className="icn p-1 text-mute hover:text-bad" onClick={() => setItems(s.items.filter((x) => x.id !== it.id))}><Trash2 size={13} /></button>
+                  <button aria-label="Remove from this resume" className="icn p-1 text-mute hover:text-bad" onClick={() => onDrop(it, ii, (s.kind === "summary" ? "Summary" : titleOf(s.kind as FactSection, it.data)) || "(untitled)")}><Trash2 size={13} /></button>
                 </div>
               </div>
             );
@@ -128,7 +139,7 @@ function SectionCard({ s, facts, onMove, onChange, onRemove, first, last, onAi }
             {s.kind === "summary" && !s.items.length && <Button size="sm" variant="ghost" onClick={() => setItems([{ id: rid("i"), data: { text: "" } } as ResumeItem])}><Plus size={13} />Write a summary</Button>}
             {available.length > 0 && <Button size="sm" variant="ghost" onClick={() => setAdding(!adding)}><Plus size={13} />Add from My details ({available.length})</Button>}
           </div>
-          {adding && (
+          {adding && available.length > 0 && (
             <div className="plate grid gap-1 p-2">
               {available.map((f) => (
                 <button key={f.id} className="rounded-md px-2 py-1 text-left text-[13px] hover:bg-panel2" onClick={() => { setItems([...s.items, { id: rid("i"), factId: f.id, data: structuredClone(f.data) } as ResumeItem]); }}>

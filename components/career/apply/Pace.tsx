@@ -2,7 +2,7 @@
 // The weekly line above the job list (req8 feature 1): "4 of 10 this week · 6 to go, 3 days left · streak 3 weeks ·
 // 2 in interviews", the target editable in place; and the chip for moves the time rules suggest.
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Flame, Sparkles, Target } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useCareerConfig } from "@/lib/career/useConfig";
@@ -12,13 +12,14 @@ import { moveJob, suggestedMoves } from "@/lib/career/apply/actions";
 import { toast } from "@/lib/toast";
 import { saveJob, useApplications, type Application } from "@/lib/career/apply/store";
 import { Button, cn } from "@/components/ui";
+import { settleNumber } from "@/lib/number-field";
 import { openDrawer } from "../Drawer";
 
 export function PaceLine({ jobs }: { jobs: Application[] }) {
   const cfg = useCareerConfig();
   const prefs = useStore((s) => s.settings.career) ?? {};
   const setSettings = useStore((s) => s.setSettings);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(false), dropped = useRef(false); // Escape leaves the target as it was
   const today = dayOf(Date.now());
   const p = useMemo(() => paceStatus(jobs, cfg.weeklyTarget, today, cfg.weekStart), [jobs, cfg.weeklyTarget, cfg.weekStart, today]);
   const streak = useMemo(() => weeklyStreak(jobs, cfg.weeklyTarget, today, cfg.weekStart), [jobs, cfg.weeklyTarget, cfg.weekStart, today]);
@@ -33,10 +34,10 @@ export function PaceLine({ jobs }: { jobs: Application[] }) {
           <b className="num">{p.done}</b> of{" "}
           {editing ? (
             <input type="number" min={0} max={100} autoFocus aria-label="Applications a week" defaultValue={cfg.weeklyTarget}
-              onBlur={(e) => { setSettings({ career: { ...prefs, weeklyTarget: Number(e.target.value) || 0 } }); setEditing(false); }}
-              onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") setEditing(false); }}
+              onBlur={(e) => { const n = settleNumber(e.target.value, 0, 100); if (n !== null && !dropped.current) setSettings({ career: { ...prefs, weeklyTarget: n } }); setEditing(false); }}
+              onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") { dropped.current = true; setEditing(false); } }}
               className="field h-6 w-12 px-1 text-center text-[13px]" />
-          ) : <button onClick={() => setEditing(true)} title="Change your weekly target" className="num font-semibold underline decoration-dotted decoration-faint underline-offset-4 hover:decoration-text">{cfg.weeklyTarget}</button>}{" "}
+          ) : <button onClick={() => { dropped.current = false; setEditing(true); }} title="Change your weekly target" className="num font-semibold underline decoration-dotted decoration-faint underline-offset-4 hover:decoration-text">{cfg.weeklyTarget}</button>}{" "}
           this week
         </span>
         <div className="bar h-1.5 w-24" aria-hidden><div className={cn("h-full rounded-full transition-all", pct >= 1 ? "bg-ok" : p.behindBy > 0 ? "bg-warn" : "bg-accent")} style={{ width: `${pct * 100}%` }} /></div>

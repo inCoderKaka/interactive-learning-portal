@@ -235,7 +235,7 @@ export interface Settings {
   mockBookings?: MockBooking[]; // scheduled mocks (MI-X-4); synced with the profile
   reader?: Partial<ReaderPrefs>; // read-aloud narrator: voice, speed, follow, quiz handling
   ui?: UiPrefs; // small remembered layout choices
-  mockPresets?: MockPreset[]; // saved mock-interview setups (newest first, at most 8)
+  mockPresets?: MockPreset[]; // saved mock-interview setups (newest first)
   importConfig?: Partial<ImportConfig>; // document import: which steps, approvals and checkpoints to use
   career?: CareerPrefs; // Career settings approved 2026-12-12 (lib/career/config.ts resolves them over the defaults)
   profile?: ProfilePrefs; // Profile → Privacy settings (lib/profile/config.ts)

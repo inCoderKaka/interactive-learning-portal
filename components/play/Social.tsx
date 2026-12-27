@@ -9,6 +9,7 @@ import { todayISO } from "@/lib/srs";
 import { ANON, challengeUrl, createChallenge, displayName, fmtMs, leaveBoard, loadBoard, myChallenges, postDaily, type BoardRow, type Challenge } from "@/lib/social";
 import type { Result } from "./QuickPlay";
 import { Button, cn } from "@/components/ui";
+import { Some } from "@/components/notes/Some";
 
 export const BOARD_EVENT = "ascent:board";
 /** Post a finished daily round if the player joined the board. Call from the daily round's onDone. */
@@ -126,11 +127,11 @@ export function MyChallenges() {
   return (
     <div className="mt-3 space-y-1">
       <div className="text-[11.5px] font-semibold text-faint">Challenges you sent</div>
-      {list.slice(0, 5).map((c) => (
+      <Some n={5} step={10} className="space-y-1">{list.map((c) => (
         <Link key={c.id} href={`/play/c/${c.id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[12.5px] hover:bg-text/[0.04]">
           <Crown size={13} className="text-faint" /><span className="min-w-0 flex-1 truncate">{c.title}</span><span className="num text-faint">{Math.max(0, c.plays - 1)} {c.plays - 1 === 1 ? "friend" : "friends"} played</span>
         </Link>
-      ))}
+      ))}</Some>
     </div>
   );
 }
