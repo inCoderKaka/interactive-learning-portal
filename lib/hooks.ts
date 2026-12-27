@@ -10,7 +10,8 @@ import { leftovers, nextLog } from "./trail";
 import { recommendMocks } from "./interview/core/recommender";
 import { isDue, todayISO } from "./srs";
 import { studyOrder } from "./known";
-import { slipping, withRefreshers } from "./stage";
+import { withRefreshers } from "./stage";
+import { toKeep, type Keep } from "./keep";
 import type { Item, Problem } from "./types";
 
 /** Extra (video-backed) problems the learner has opened or rated: from then on they count like any other. */
@@ -93,10 +94,15 @@ export function useDue(): Item[] {
   const progress = useStore((s) => s.progress);
   return useMemo(() => {
     // folder overviews are never reviewed (older versions let you rate them, so some carry a due date)
-    // what is still revised but about to slip comes first: it costs the least to keep. Then whatever has waited longest
-    const l = items.filter((i) => !i.overview && isDue(progress[i.id], today)), soon = new Map(slipping(l, progress, today).map((i, k) => [i.id, k]));
-    return l.sort((a, b) => (soon.get(a.id) ?? 1e6) - (soon.get(b.id) ?? 1e6) || (progress[a.id].due! < progress[b.id].due! ? -1 : 1));
+    // whatever has waited longest comes first; what is about to fade is a quick check's job (useKeep)
+    return items.filter((i) => !i.overview && isDue(progress[i.id], today)).sort((a, b) => (progress[a.id].due! < progress[b.id].due! ? -1 : 1));
   }, [items, progress, today]);
+}
+
+/** Revised things that are about to fade, or just did: a quick check each keeps them. Only the areas you study count, as in the climb */
+export function useKeep(): Keep<Item> {
+  const items = useItems(), today = useToday(), progress = useStore((s) => s.progress), areas = useStore((s) => s.settings.areas);
+  return useMemo(() => toKeep(items.filter((i) => !i.overview && areas[i.area]), progress, today), [items, areas, progress, today]);
 }
 
 /** Count-up stopwatch in seconds that pauses when the tab is hidden. */

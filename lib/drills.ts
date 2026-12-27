@@ -44,13 +44,14 @@ export function checkDrill(d: Drill): string[] {
       if (d.log && d.min <= 0) e.push("log scale needs min > 0");
       if (d.tol <= 0) e.push("tolerance must be positive");
       break;
+    case "multi": if (d.options.length < 3 || !d.right.length || d.right.some((i) => !d.options[i]) || new Set(d.options).size < d.options.length) e.push("multi needs three or more different options and at least one right one"); break;
     case "recall": if (!d.q.trim() || !d.a.trim()) e.push("recall needs a prompt and an answer"); break;
   }
   return e;
 }
 
 /* ---------- play-time helpers ---------- */
-export const KIND_LABEL: Record<DrillKind, string> = { tf: "True or false", pick: "Quick pick", order: "Put in order", match: "Match up", odd: "Odd one out", blank: "Fill the gap", bug: "Spot the bug", guess: "Estimate", recall: "Recall" };
+export const KIND_LABEL: Record<DrillKind, string> = { tf: "True or false", pick: "Quick pick", order: "Put in order", match: "Match up", odd: "Odd one out", blank: "Fill the gap", bug: "Spot the bug", guess: "Estimate", recall: "Recall", multi: "Tick all that fit" };
 
 /** Small deterministic PRNG (mulberry32) so the daily round is the same for everyone on a given day. */
 export function rng(seed: number) {

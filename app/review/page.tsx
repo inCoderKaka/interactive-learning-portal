@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Check, Eye, RefreshCw, Shuffle, Sparkles } from "lucide-react";
+import { ArrowRight, Check, CheckCheck, Eye, RefreshCw, Shuffle, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { REVIEW_SESSION, useDue, useItems } from "@/lib/hooks";
+import { REVIEW_SESSION, useDue, useItems, useKeep } from "@/lib/hooks";
 import { RATINGS, addDays, todayISO } from "@/lib/srs";
 import { aiReady, gradeRecall } from "@/lib/ai";
 import { TOPICS, problemById, areaOf, designById, topicById } from "@/content";
@@ -59,6 +59,7 @@ function AllCards({ items }: { items: Item[] }) {
 
 export default function Review() {
   const due = useDue();
+  const keep = useKeep();
   const items = useItems();
   const progress = useStore((s) => s.progress);
   const settings = useStore((s) => s.settings);
@@ -107,6 +108,13 @@ export default function Review() {
     return (
       <div>
         <PageHead eyebrow="Spaced review" title={due.length ? `${Math.min(REVIEW_SESSION, due.length)} card${due.length > 1 ? "s" : ""} to review today` : "Nothing due today"} sub={`Each completed item returns just before you would forget it. Cards are shuffled across topics and shown without their pattern label, because in the interview nobody tells you which technique to use.${due.length > REVIEW_SESSION ? ` ${due.length - REVIEW_SESSION} more are overdue; they come back in later sessions, most overdue first, so one session a day is enough.` : ""}`} />
+        {keep.all.length > 0 && (
+          <Link href="/review/quick" className="card card-hover mb-6 flex items-center gap-4 p-5">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-ok/15 text-ok"><CheckCheck size={20} /></span>
+            <span className="min-w-0 flex-1"><span className="display block text-[17px] font-semibold">{keep.today.length ? `${keep.today.length} quick check${keep.today.length > 1 ? "s" : ""} for today` : "Quick checks"}</span><span className="mt-0.5 block text-[14px] text-mute">{keep.today.length ? "A minute each keeps what you’ve revised from fading. You can also just listen" : "Nothing is fading today. You can do a few early, or listen to the notes"}</span></span>
+            <ArrowRight size={16} className="shrink-0 text-accent" />
+          </Link>
+        )}
         <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
           <section className="card relative overflow-hidden p-7">
             <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent/10 blur-3xl" />

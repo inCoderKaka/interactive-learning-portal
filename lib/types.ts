@@ -190,6 +190,9 @@ export interface Progress {
   doneOn?: string; // ISO date the item was first finished: keeps it on that day's trail instead of pulling a new one in
   from?: "notes"; // finished before Ascent, and known from an imported document (lib/stage.ts)
   revisedOn?: string | null; // ISO date it was last gone over here; null = it was, and then blanked in a review
+  heldTo?: string; // ISO date a quick check made its revision last to (lib/keep.ts)
+  checkedOn?: string; // ISO date of its last quick check
+  log?: string[]; // every time it was gone over, oldest first: "2026-12-27:2" (a rating), ":pass", ":read" or ":miss" (a quick check). What FSRS will learn from
   refreshed?: string; // ISO date a lesson known from notes was first gone over here: keeps it on that day's trail
   updated: number;
 }
@@ -325,5 +328,6 @@ export type Drill =
   | { kind: "blank"; text: string; options: string[]; answer: number; why: string }
   | { kind: "bug"; q: string; code: string[]; line: number; why: string }
   | { kind: "guess"; q: string; min: number; max: number; answer: number; tol: number; unit?: string; log?: boolean; why: string }
+  | { kind: "multi"; q: string; options: string[]; right: number[]; why: string } // tick every right one
   | { kind: "recall"; q: string; a: string };
 export type DrillKind = Drill["kind"];

@@ -8,13 +8,14 @@
 // How long a revision holds is `heldUntil`. A better memory model (FSRS, say) only has to replace that one function: work the
 // date out from its own stability instead of the interval, and everything that reads a stage follows.
 import type { Item, Progress } from "./types";
-import { addDays, daysBetween, todayISO } from "./srs.ts";
+import { addDays, todayISO } from "./srs.ts";
 
 export type Stage = "new" | "started" | "completed" | "revised";
 type Row = Pick<Progress, "status" | "updated"> & Partial<Progress>;
 
-/** a revision holds at least this many days, and twice as long as the review interval once that is longer */
-export const HOLD_DAYS = 14;
+/** a revision holds at least this many days, and twice as long as the review interval once that is longer. Long enough that most
+ *  of a plan is still standing when it ends; a quick check (lib/keep.ts) carries the rest over */
+export const HOLD_DAYS = 90;
 /** a lesson you know from your notes comes back as a refresher this long */
 export const REFRESH_MIN = 10;
 
@@ -29,10 +30,13 @@ export function revisedOn(p: Row | undefined): string | null {
   if (p.revisedOn === null || fromNotes(p)) return null;
   return p.due && p.ivl ? addDays(p.due, -p.ivl) : finishedOn(p); // from before the day was kept: a review sets due = that day + interval
 }
+/** what never comes up for review (a mock interview) doesn't wear off */
+export const NEVER = "9999-12-31";
 /** the last day its revision still counts */
 export function heldUntil(p: Row | undefined): string | null {
   const on = revisedOn(p); if (!on) return null;
-  return p!.due ? addDays(on, Math.max(HOLD_DAYS, 2 * (p!.ivl ?? 0))) : "9999-12-31"; // what never comes up for review (a mock interview) doesn't wear off
+  if (!p!.due) return NEVER;
+  const to = addDays(on, Math.max(HOLD_DAYS, 2 * (p!.ivl ?? 0))); return p!.heldTo && p!.heldTo > to ? p!.heldTo : to;
 }
 
 export function stageOf(p: Row | undefined, today = todayISO()): Stage {
@@ -52,11 +56,6 @@ export const withRefreshers = (items: Item[], progress: Record<string, Progress>
 export const stopDone = (it: Pick<Item, "refresher">, p: Row | undefined) => p?.status === "done" && (!it.refresher || !!p.revisedOn);
 /** done today: planned as if still open, so today's list is the one the day started with */
 export const doneToday = (it: Pick<Item, "refresher">, p: Row | undefined, today: string) => stopDone(it, p) && (it.refresher ? p!.refreshed === today : p!.doneOn === today && !(fromNotes(p) && !p!.revisedOn)); // importing notes is not doing them
-
-/** revised things whose hold ends within `days`: a short review keeps them */
-export function slipping<T extends Pick<Item, "id">>(items: T[], progress: Record<string, Progress>, today: string, days = 3): T[] {
-  return items.map((i) => ({ i, d: heldUntil(progress[i.id]) })).filter((x) => x.d && x.d >= today && daysBetween(today, x.d) < days).sort((a, b) => (a.d! < b.d! ? -1 : 1)).map((x) => x.i);
-}
 
 /** a share as a percentage. Small ones keep a decimal, so a day's work still moves the number */
 export function pct(x: number): string {

@@ -14,3 +14,7 @@ Q3 (Claude): Your account still has the 16 November import of this document: 336
 A (me): "Replace, undo restores (Recommended)"
 Q4 (Claude): The import uses the live site in your Chrome with the Gemini key saved there, which sends the document's text to Google. How much may I spend on that key in total, tests included? (Up to $5 / up to $10 / don't use my key)
 A (me): "the lesser the better, max limit is $5, use such models that might help with the price but also not compromise on our requirements."
+
+
+[2026-12-27]
+"If revised will only last 14 days, any plan that is more > 14 days, it will never make the whole mountain complete... rather increase the no of days revised lasts and also bring in some easy common, single/multi choice questions/revision notes for a single read/listen through to last that revision... we will also introduce FSRS for this purpose soon."

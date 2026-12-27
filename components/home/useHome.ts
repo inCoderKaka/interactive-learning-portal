@@ -9,7 +9,7 @@ import { badges, streakOf } from "@/lib/gamify";
 import { inOrder, learnNeeds } from "@/lib/home/attention";
 import { useHunt } from "@/lib/home/hunt";
 import { campOf, cheerOf, climbOf, gainOf, coreOf, freshOf, nearlyOf, weekOf } from "@/lib/home/stats";
-import { REVIEW_SESSION, useDue, useItems, useMockLabels, usePlan } from "@/lib/hooks";
+import { REVIEW_SESSION, useDue, useItems, useKeep, useMockLabels, usePlan } from "@/lib/hooks";
 import { spotOf, spotOfDesign, spotOfProblem } from "@/lib/landscape/places";
 import type { Flag, Scene } from "@/lib/landscape/store";
 import { dailyStreak, deckOf, usePlay } from "@/lib/play";
@@ -17,12 +17,12 @@ import { useProfile } from "@/lib/profile/useProfile";
 import { planNews } from "@/lib/plan-fit";
 import { hoursOn } from "@/lib/schedule";
 import { daysBetween, todayISO } from "@/lib/srs";
-import { slipping, stopDone } from "@/lib/stage";
+import { stopDone } from "@/lib/stage";
 import { useStore } from "@/lib/store";
 import { fmtMin } from "@/components/ui";
 
 export function useHome() {
-  const s = useStore(), items = useItems(), hidden = useHidden(), plan = usePlan(), labels = useMockLabels(), due = useDue(), play = usePlay(), hunt = useHunt(), { model, mistakes } = useProfile();
+  const s = useStore(), items = useItems(), hidden = useHidden(), plan = usePlan(), labels = useMockLabels(), due = useDue(), keep = useKeep(), play = usePlay(), hunt = useHunt(), { model, mistakes } = useProfile();
   useBriefSync(model, mistakes);
   const today = todayISO(), hour = new Date().getHours(), { progress, activity, settings } = s;
   const mine = useMemo(() => items.filter((i) => settings.areas[i.area] && counts(i)), [items, settings.areas]);
@@ -47,11 +47,10 @@ export function useHome() {
   }, [mine, progress, settings.areas, hidden]);
 
   const round = play.daily[today], roundStreak = dailyStreak(play.daily, today), slip = mistakes.find((m) => m.status.state === "common" && m.origin !== "guessed" && m.sig?.lesson);
-  const slip3 = useMemo(() => slipping(due, progress, today).length, [due, progress, today]);
   const changed = useMemo(() => s.settled && settings.planSeen !== today && !!planNews(settings.trail, plan, plan.since, progress, settings, today), [s.settled, settings, plan, progress, today]);
   const learn = inOrder(learnNeeds({
     hour, streak: n.streak, due: due.length, session: REVIEW_SESSION, waited: due[0] ? daysBetween(progress[due[0].id].due!, today) : 0, retry: deckOf(play.miss, today).due.length, planOver: plan.endDate < today && plan.overflow.length + (plan.totalMin > 0 ? 1 : 0) > 0, planNews: changed,
-    weak, mistake: slip ? { title: slip.title, times: slip.status.times, href: `/play/${slip.sig!.lesson}` } : null, roundDone: !!round, roundStreak, unsaved: s.user ? 0 : n.finished, slipping: slip3,
+    weak, mistake: slip ? { title: slip.title, times: slip.status.times, href: `/play/${slip.sig!.lesson}` } : null, roundDone: !!round, roundStreak, unsaved: s.user ? 0 : n.finished, keep: keep.today.length,
   })), needs = inOrder([...hunt.needs, ...learn]);
 
   const flags = useMemo<Flag[]>(() => stops.flatMap(({ item: it, done, href }, i): Flag[] => { const sp = it.kind === "topic" ? spotOf(it.id.slice(2)) : it.kind === "problem" ? spotOfProblem(it.id) : it.kind === "design" ? spotOfDesign(it.id) : null, on = it === next?.item; return sp ? [{ key: it.id, trail: sp.trail, t: sp.t, label: it.title.length > 32 ? it.title.slice(0, 30).trimEnd() + "…" : it.title, sub: `${areaOf(it.area).short}, ${fmtMin(it.est)}`, state: done ? "done" : on ? "next" : "todo", here: on, href, pri: on ? 20 : 10 - i }] : []; }), [stops, next]);

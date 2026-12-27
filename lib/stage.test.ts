@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { Item, Progress } from "./types.ts";
 import { leftovers } from "./trail.ts";
-import { doneToday, fromNotes, heldUntil, pct, slipping, stageOf, stopDone, withRefreshers } from "./stage.ts";
+import { doneToday, fromNotes, heldUntil, pct, stageOf, stopDone, withRefreshers } from "./stage.ts";
 import { knownLessons, studyOrder } from "./known.ts";
 import { streakOf } from "./gamify.ts";
 import { addDays } from "./srs.ts";
@@ -14,8 +14,8 @@ const it = (id: string, o: Partial<Item> = {}): Item => ({ id, kind: "problem", 
 
 test("notes are completed, work done here is completed and revised, and that wears off", () => {
   assert.equal(stageOf(undefined, T), "new"); assert.equal(stageOf(row({ status: "doing" }), T), "started"); assert.equal(stageOf(note(), T), "completed");
-  const p = row({ revisedOn: T, due: addDays(T, 3), ivl: 3 }); assert.equal(stageOf(p, addDays(T, 14)), "revised"); assert.equal(stageOf(p, addDays(T, 15)), "completed");
-  assert.equal(heldUntil(row({ revisedOn: T, due: addDays(T, 40), ivl: 40 })), addDays(T, 80)); // a long interval holds longer
+  const p = row({ revisedOn: T, due: addDays(T, 3), ivl: 3 }); assert.equal(stageOf(p, addDays(T, 90)), "revised"); assert.equal(stageOf(p, addDays(T, 91)), "completed");
+  assert.equal(heldUntil(row({ revisedOn: T, due: addDays(T, 60), ivl: 60 })), addDays(T, 120)); // a long interval holds longer
   assert.equal(stageOf(note({ revisedOn: T }), T), "revised"); assert.equal(stageOf(row({ revisedOn: null, due: T, ivl: 1 }), T), "completed"); // blanked
 });
 test("rows from before the day was kept: the review says when, and the old importer's rows are recognised", () => {
@@ -26,9 +26,6 @@ test("a refresher is short, opens the revision sheet, and is done once it has be
   const l = it("t-a", { kind: "topic", est: 40 }), [r] = withRefreshers([l], { "t-a": note() }, T); assert.deepEqual([r.est, r.refresher, r.href], [10, true, "/x/t-a#revise"]);
   assert.ok(!stopDone(r, note())); const after = note({ revisedOn: T, refreshed: T }), [again] = withRefreshers([l], { "t-a": after }, T); assert.ok(again.refresher && stopDone(again, after) && doneToday(again, after, T));
   assert.ok(!withRefreshers([l], { "t-a": after }, addDays(T, 1))[0].refresher); assert.ok(!withRefreshers([it("p-1")], { "p-1": note() }, T)[0].refresher);
-});
-test("slipping: only what ends within days, the soonest first", () => {
-  const p = { a: row({ revisedOn: addDays(T, -12), due: T, ivl: 1 }), b: row({ revisedOn: addDays(T, -14), due: T, ivl: 1 }), c: row({ revisedOn: T, due: T, ivl: 1 }), d: note() }; assert.deepEqual(slipping([it("a"), it("b"), it("c"), it("d")], p, T).map((i) => i.id), ["b", "a"]);
 });
 test("percentages never round a start down to nothing, or almost up to all", () => assert.deepEqual([0, 0.0002, 0.013, 0.314, 0.998, 1].map(pct), ["0%", "0.1%", "1.3%", "31%", "99%", "100%"]));
 

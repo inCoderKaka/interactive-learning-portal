@@ -42,6 +42,7 @@ export function drillKey(d: Drill): string {
     case "blank": return `blank|${d.text}`;
     case "bug": return `bug|${d.q}|${d.code.join("\n")}`;
     case "guess": return `guess|${d.q}`;
+    case "multi": return `multi|${[...d.options].sort().join("|")}`;
     case "recall": return `recall|${d.q}`;
   }
 }

@@ -24,7 +24,7 @@ export function P(
     tier,
     statement,
     approaches: approaches.map((a) => {
-      const [name, idea, time, space] = a.split("|");
+      const parts = a.split("|"), name = parts[0], idea = parts.slice(1, -2).join("|"), [time, space] = parts.slice(-2); // an idea may contain "|" itself
       return { name, idea, time, space };
     }),
     clarify,

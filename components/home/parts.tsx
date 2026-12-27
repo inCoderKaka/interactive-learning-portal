@@ -2,7 +2,7 @@
 // The blocks Home and the two Today pages are built from. Each answers one question; the versions put them in a different order.
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
-import { ArrowRight, BarChart3, Briefcase, CalendarClock, Check, Clock, CloudUpload, EyeOff, Flame, Gamepad2, GraduationCap, Handshake, RefreshCw, Repeat, RotateCcw, Route, Target, type LucideIcon } from "lucide-react";
+import { ArrowRight, BarChart3, Briefcase, CalendarClock, Check, CheckCheck, Clock, CloudUpload, EyeOff, Flame, Gamepad2, GraduationCap, Handshake, RefreshCw, Repeat, RotateCcw, Route, Target, type LucideIcon } from "lucide-react";
 import { AREAS, TOPICS, areaOf } from "@/content";
 import { XP } from "@/lib/gamify";
 import type { Mark, Need } from "@/lib/home/attention";
@@ -24,7 +24,7 @@ export const s = (n: number) => (n === 1 ? "" : "s");
 export const dayName = (iso: string, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" }) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", o);
 export function Panel({ title, aside, children, className, id }: { title: ReactNode; aside?: ReactNode; children: ReactNode; className?: string; id: string }) { return <section className={cn("card overflow-hidden", className)} aria-labelledby={id}><div className="hm-h"><h2 id={id}>{title}</h2>{aside}</div>{children}</section>; }
 
-const ICON: Record<Mark, LucideIcon> = { interview: CalendarClock, offer: Handshake, step: Clock, pace: Target, report: BarChart3, lead: Briefcase, streak: Flame, review: RefreshCw, retry: RotateCcw, plan: Route, weak: EyeOff, mistake: Repeat, round: Gamepad2, account: CloudUpload };
+const ICON: Record<Mark, LucideIcon> = { interview: CalendarClock, offer: Handshake, step: Clock, pace: Target, report: BarChart3, lead: Briefcase, streak: Flame, review: RefreshCw, keep: CheckCheck, retry: RotateCcw, plan: Route, weak: EyeOff, mistake: Repeat, round: Gamepad2, account: CloudUpload };
 const Row = ({ n }: { n: Need }) => { const I = ICON[n.mark]; return <li><Link href={n.href} className={cn("hm-row", n.hard && "is-hard")}><I size={20} strokeWidth={1.9} /><span className="t"><b>{n.title}</b><small>{n.sub}</small></span><span className="go">{n.go}</span></Link></li>; };
 /** what is waiting, most pressing first: from both places on Home, from its own on a Today page */
 export function NeedsYou({ needs, show = 5 }: { needs: Need[]; show?: number }) {

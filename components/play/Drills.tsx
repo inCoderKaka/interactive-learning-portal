@@ -59,6 +59,30 @@ function Pick({ d, done, onAnswer }: DrillProps<Of<"pick">>) {
   return <Choices options={d.options} answer={d.answer} done={done} onPick={(i) => onAnswer(i === d.answer, i)} />;
 }
 
+/* ---------- tick every right one ---------- */
+function Multi({ d, done, onAnswer }: DrillProps<Of<"multi">>) {
+  const [on, setOn] = useState<number[]>([]), [sent, setSent] = useState(false), over = done || sent;
+  const flip = (i: number) => { if (!over) setOn((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i])); };
+  const send = () => { if (over || !on.length) return; setSent(true); onAnswer(on.length === d.right.length && on.every((i) => d.right.includes(i))); };
+  useKeys(!over, (e) => { const i = KEY.indexOf(e.key); if (i >= 0 && i < d.options.length) { e.preventDefault(); flip(i); } else if (e.key === "Enter" && !(e.target as HTMLElement)?.closest?.("button")) { e.preventDefault(); send(); } });
+  return (
+    <div className="space-y-3">
+      <div className="grid gap-2">
+        {d.options.map((o, i) => {
+          const good = d.right.includes(i), mine = on.includes(i), st = !over ? "idle" : good ? "right" : mine ? "wrong" : "off";
+          return (
+            <button key={o} role="checkbox" aria-checked={mine} disabled={over} onClick={() => flip(i)} className={cn(optCls(st), !over && mine && "border-accent/60 bg-accent/10")}>
+              <Kbd k={KEY[i]} /><span className={cn("grid h-5 w-5 shrink-0 place-items-center rounded-md border", mine ? (over ? "border-current" : "border-accent bg-accent text-ink") : "border-line2")}>{mine && <Check size={13} strokeWidth={3} />}</span><span className="min-w-0 flex-1">{o}</span>
+              {over && <span className="shrink-0 text-[12px]">{good ? "Right" : "Mixed up"}</span>}
+            </button>
+          );
+        })}
+      </div>
+      {!over && <Button variant="primary" disabled={!on.length} onClick={send}><Check size={15} />Check</Button>}
+    </div>
+  );
+}
+
 function Odd({ d, done, onAnswer }: DrillProps<Of<"odd">>) {
   return <Choices grid options={d.items} answer={d.odd} done={done} onPick={(i) => onAnswer(i === d.odd, i)} />;
 }
@@ -295,7 +319,7 @@ function Recall({ d, done, onAnswer }: DrillProps<Of<"recall">>) {
 
 const PROMPT: Record<Drill["kind"], (d: Drill) => string> = {
   tf: () => "", pick: (d) => (d as Of<"pick">).q, order: (d) => (d as Of<"order">).q, match: (d) => (d as Of<"match">).q,
-  odd: (d) => (d as Of<"odd">).q, blank: () => "", bug: (d) => (d as Of<"bug">).q, guess: (d) => (d as Of<"guess">).q, recall: (d) => (d as Of<"recall">).q,
+  odd: (d) => (d as Of<"odd">).q, blank: () => "", bug: (d) => (d as Of<"bug">).q, guess: (d) => (d as Of<"guess">).q, recall: (d) => (d as Of<"recall">).q, multi: (d) => (d as Of<"multi">).q,
 };
 export const promptOf = (d: Drill) => PROMPT[d.kind](d);
 
@@ -310,6 +334,7 @@ export function DrillView(p: DrillProps) {
     case "blank": return <Blank {...p} d={d} />;
     case "bug": return <Bug {...p} d={d} />;
     case "guess": return <Guess {...p} d={d} />;
+    case "multi": return <Multi {...p} d={d} />;
     case "recall": return <Recall {...p} d={d} />;
   }
 }
