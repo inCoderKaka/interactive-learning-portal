@@ -5,7 +5,8 @@ import { ImagePlus, Mic, Minus, StickyNote as StickyIcon, Trash2, Image as Image
 import { compressImage, putMedia } from "@/lib/notes/media";
 import { NOTE_COLORS, colorHex, uid, type Anchor, type NoteBlock, type NoteColor, type PortalNote } from "@/lib/notes/types";
 import { anchorAt } from "@/lib/notes/anchor";
-import { Md, cn } from "@/components/ui";
+import { cn } from "@/components/ui";
+import { Md } from "@/components/Md";
 import { NoteImage } from "./NoteBody";
 import { VoicePlayer, VoiceRecorder } from "./Voice";
 import { useStore } from "@/lib/store";

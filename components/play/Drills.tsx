@@ -4,7 +4,8 @@ import { motion, useMotionValue, useTransform } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, Eye, RotateCcw, X } from "lucide-react";
 import { derange, fmtNum, guessOk, rng, shuffle } from "@/lib/drills";
 import type { Drill } from "@/lib/types";
-import { Button, Md, cn } from "@/components/ui";
+import { Button, cn } from "@/components/ui";
+import { Md } from "@/components/Md";
 
 type Of<K extends Drill["kind"]> = Extract<Drill, { kind: K }>;
 export interface DrillProps<D extends Drill = Drill> { d: D; done: boolean; seed: number; onAnswer: (ok: boolean, picked?: number) => void }

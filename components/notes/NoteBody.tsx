@@ -5,7 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { useMediaUrl } from "@/lib/notes/media";
 import type { NoteBlock } from "@/lib/notes/types";
-import { Md, cn } from "@/components/ui";
+import { cn } from "@/components/ui";
+import { Md } from "@/components/Md";
 import { VoicePlayer } from "./Voice";
 
 export function NoteImage({ media, alt, className, onRemove }: { media: string; alt?: string; className?: string; onRemove?: () => void }) {

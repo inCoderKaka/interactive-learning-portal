@@ -14,6 +14,8 @@ import { COMPANY_LIST, QUESTION_PAGES, EXPERIENCE_PAGES } from "@/content/compan
 import { OUTLINE } from "@/content/outline";
 import { DEEP } from "@/content/deep";
 import { parseRevise } from "@/lib/revise-parse";
+import { ALL_DESIGNS } from "../content/designs/all";
+import { headOf } from "../content/designs/head";
 import { buildBankCounts, buildMeta, buildTermPages } from "./deep-meta";
 import { DESIGN_REFS, LC, PROBLEM_VIDEO, TOPIC_REFS } from "@/content/refs";
 import { REF_HOMES } from "@/content/ref-homes";
@@ -144,7 +146,7 @@ for (const [page] of TRIVIA) if (!topicById.has(page)) err(`trivia: page ${page}
 
 // ---- designs ----
 const dids = new Set<string>();
-for (const d of DESIGNS) {
+for (const d of ALL_DESIGNS) {
   const at = `design ${d.id}`;
   if (dids.has(d.id)) err(`${at}: duplicate id`);
   dids.add(d.id);
@@ -234,7 +236,7 @@ for (const id of PLACED) if (topicById.get(id)?.chapter !== undefined || !topicB
 
 (async () => {
   // interview checkpoints (req3): every HLD and LLD design is placed by prerequisites and has an interview-path tree
-  for (const d of DESIGNS.filter((x) => x.area === "hld" || x.area === "lld" || x.area === "ai")) {
+  for (const d of ALL_DESIGNS.filter((x) => x.area === "hld" || x.area === "lld" || x.area === "ai")) {
     if (!d.prereqs?.length) { err(`${d.id}: no prereqs, so it has no checkpoint`); continue; }
     for (const p of d.prereqs) if (!topicById.has(p)) err(`${d.id}: prereq ${p} is not a page`);
     if (!d.paths?.length) err(`${d.id}: no interview paths`);
@@ -243,6 +245,7 @@ for (const id of PLACED) if (topicById.get(id)?.chapter !== undefined || !topicB
     walk(d.paths ?? []);
   }
   const fresh = JSON.stringify(await buildMeta()), stored = JSON.stringify(JSON.parse(readFileSync("content/deep/meta.json", "utf8")));
+  if (JSON.stringify(ALL_DESIGNS.map(headOf)) !== JSON.stringify(DESIGNS)) err("content/designs/heads.json is stale: run npm run design:heads");
   if (fresh !== stored) err("content/deep/meta.json is stale: run npm run deep:meta");
   if (JSON.stringify(await buildTermPages()) !== JSON.stringify(JSON.parse(readFileSync("content/games/term-pages.json", "utf8")))) err("content/games/term-pages.json is stale: run npm run deep:meta");
   if (JSON.stringify(await buildBankCounts()) !== JSON.stringify(JSON.parse(readFileSync("content/games/bank-counts.json", "utf8")))) err("content/games/bank-counts.json is stale: run npm run deep:meta");

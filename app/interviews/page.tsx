@@ -7,15 +7,22 @@ import { topicById } from "@/content";
 import { CHECKPOINTS, INTERVIEWS, INTERVIEW_AREAS, checkpointByPage, coverage, coursePos, isSolved, isUnlocked, missing, mockHref, questionsAt, unlockPage } from "@/lib/interviews";
 import { MockWays } from "@/components/interview/MockWays";
 import { PageHead, Pill, Tabs, btnClass } from "@/components/ui";
-import type { Area, Design } from "@/lib/types";
+import { useDesign } from "@/lib/designs";
+import type { DesignHead } from "@/content/designs/head";
+import type { Area } from "@/lib/types";
 
 const titleOf = (page: string) => topicById.get(page)?.title ?? page;
 /** The chapter whose checkpoint offers a question. */
 const CHAPTER_OF_Q = new Map(CHECKPOINTS.flatMap((c) => c.opens.map((id) => [id, c.chapter] as const)));
 
-function QuestionCard({ d, from, ck }: { d: Design; from?: string; ck?: string }) {
+/** how much of its interview tree your mocks have been through; needs the question's text, so only after a first mock */
+function Explored({ id }: { id: string }) {
+  const progress = useStore((s) => s.progress), d = useDesign(id); if (!d) return null;
+  const cov = coverage(d, progress); return <Pill className="border-line text-mute">{cov.complete} of {cov.chains} directions explored</Pill>;
+}
+
+function QuestionCard({ d, from, ck }: { d: DesignHead; from?: string; ck?: string }) {
   const progress = useStore((s) => s.progress);
-  const cov = coverage(d, progress);
   const solved = isSolved(d, progress), open = isUnlocked(d, progress);
   const miss = missing(d, progress);
   const practise = `/design/${d.id}${from ? `?from=${encodeURIComponent(from)}` : ""}`;
@@ -27,7 +34,7 @@ function QuestionCard({ d, from, ck }: { d: Design; from?: string; ck?: string }
           <div className="text-[14.5px] font-semibold leading-snug">{d.title}</div>
           <div className="mt-0.5 text-[12px] text-faint">{solved ? "Done" : open ? "Ready: you've finished every page it needs" : `Needs ${miss.length} more page${miss.length === 1 ? "" : "s"}`}</div>
         </div>
-        {(progress[d.id]?.mocks ?? 0) > 0 && <Pill className="border-line text-mute">{cov.complete} of {cov.chains} directions explored</Pill>}
+        {(progress[d.id]?.mocks ?? 0) > 0 && <Explored id={d.id} />}
       </div>
       <p className="line-clamp-2 text-[13px] text-mute">{d.prompt}</p>
       {!open && <p className="text-[12px] text-faint">Still to finish: {miss.slice(0, 3).map(titleOf).join(", ")}{miss.length > 3 ? ` and ${miss.length - 3} more` : ""}. You can still try it now.</p>}
@@ -39,7 +46,7 @@ function QuestionCard({ d, from, ck }: { d: Design; from?: string; ck?: string }
   );
 }
 
-function Grid({ list, from, ck }: { list: Design[]; from?: string; ck?: string }) {
+function Grid({ list, from, ck }: { list: DesignHead[]; from?: string; ck?: string }) {
   return <ul className="grid gap-3 md:grid-cols-2">{list.map((d) => <QuestionCard key={d.id} d={d} from={from} ck={ck} />)}</ul>;
 }
 const H2 = ({ children }: { children: React.ReactNode }) => <h2 className="display mb-3 text-[20px] font-semibold">{children}</h2>;
@@ -61,13 +68,13 @@ export default function Interviews() {
   const pickTab = (a: Area) => { setTab(a); window.history.replaceState(null, "", `/interviews?area=${a}`); };
 
   const view = useMemo(() => {
-    const order = (a: Design, b: Design) => coursePos(unlockPage(a)) - coursePos(unlockPage(b));
+    const order = (a: DesignHead, b: DesignHead) => coursePos(unlockPage(a)) - coursePos(unlockPage(b));
     const mine = INTERVIEWS.filter((d) => d.area === area).sort(order);
     const ready = mine.filter((d) => isUnlocked(d, progress) && !isSolved(d, progress));
     const solved = mine.filter((d) => isSolved(d, progress));
     const locked = mine.filter((d) => !isUnlocked(d, progress) && !isSolved(d, progress));
     // locked questions grouped by the chapter that unlocks them, in course order
-    const byChapter: [string, Design[]][] = [];
+    const byChapter: [string, DesignHead[]][] = [];
     for (const d of locked) { const c = CHAPTER_OF_Q.get(d.id) ?? d.topic; const last = byChapter.at(-1); if (last?.[0] === c) last[1].push(d); else byChapter.push([c, [d]]); }
     const here = ck ? ck.opens.map((id) => mine.find((d) => d.id === id)!).filter(Boolean) : [];
     const earlier = ck ? questionsAt(ck).filter((d) => !ck.opens.includes(d.id) && isUnlocked(d, progress) && !isSolved(d, progress)) : [];

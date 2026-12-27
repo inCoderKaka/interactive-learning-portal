@@ -7,6 +7,7 @@
  * Pure functions over content and progress, so they can run anywhere.
  */
 import { CHECKPOINT_GROUPS, DESIGNS, TOPICS, subsOf } from "@/content";
+import type { DesignHead } from "@/content/designs/head";
 import type { Area, Design, PathNode, Progress } from "./types";
 
 /** Interview checkpoints are built for these areas (only questions with prerequisites take part). */
@@ -18,18 +19,18 @@ const POS = new Map(COURSE.map((p, i) => [p, i]));
 export const coursePos = (page: string) => POS.get(page) ?? -1;
 
 /** Design questions that take part in checkpoints. */
-export const INTERVIEWS: Design[] = DESIGNS.filter((d) => CHECKPOINT_AREAS.includes(d.area) && d.prereqs?.length && !d.extra);
+export const INTERVIEWS: DesignHead[] = DESIGNS.filter((d) => CHECKPOINT_AREAS.includes(d.area) && d.prereqs?.length && !d.extra);
 
 /** Company questions (extra, session 11): mock-able like the others, but they live only in practice sections (no
  * checkpoint, no tree node). */
-export const EXTRA_QUESTIONS: Design[] = DESIGNS.filter((d) => d.extra && CHECKPOINT_AREAS.includes(d.area) && d.prereqs?.length);
+export const EXTRA_QUESTIONS: DesignHead[] = DESIGNS.filter((d) => d.extra && CHECKPOINT_AREAS.includes(d.area) && d.prereqs?.length);
 /** The page whose practice section shows a design question: its latest prerequisite, else its chapter. */
-export const homePage = (d: Design) => (d.prereqs?.length ? unlockPage(d) : d.topic);
+export const homePage = (d: DesignHead) => (d.prereqs?.length ? unlockPage(d) : d.topic);
 /** Every question the mock room can run with paths: checkpoint questions plus company questions. */
 export const interviewById = new Map([...INTERVIEWS, ...EXTRA_QUESTIONS].map((d) => [d.id, d]));
 
 /** The page after which a question unlocks: its prerequisite latest in the course. */
-export function unlockPage(d: Design): string {
+export function unlockPage(d: DesignHead): string {
   return [...(d.prereqs ?? [])].sort((a, b) => coursePos(a) - coursePos(b)).at(-1)!;
 }
 
@@ -42,13 +43,13 @@ export const checkpointById = new Map(CHECKPOINTS.map((c) => [c.id, c]));
 const pageDone = (progress: Record<string, Progress>, page: string) => progress[`t-${page}`]?.status === "done";
 
 /** Prerequisite pages the learner hasn't marked done yet. */
-export const missing = (d: Design, progress: Record<string, Progress>) => (d.prereqs ?? []).filter((p) => !pageDone(progress, p));
-export const isUnlocked = (d: Design, progress: Record<string, Progress>) => missing(d, progress).length === 0;
-export const isSolved = (d: Design, progress: Record<string, Progress>) => progress[d.id]?.status === "done";
+export const missing = (d: DesignHead, progress: Record<string, Progress>) => (d.prereqs ?? []).filter((p) => !pageDone(progress, p));
+export const isUnlocked = (d: DesignHead, progress: Record<string, Progress>) => missing(d, progress).length === 0;
+export const isSolved = (d: DesignHead, progress: Record<string, Progress>) => progress[d.id]?.status === "done";
 
 /** Questions available at a checkpoint: everything in the checkpoint's own area unlocked up to and including its
  * page. Areas never mix: an AI checkpoint offers only AI questions, an HLD one only HLD questions. */
-export function questionsAt(ck: Checkpoint): Design[] {
+export function questionsAt(ck: Checkpoint): DesignHead[] {
   const at = coursePos(ck.page);
   return INTERVIEWS.filter((d) => d.area === ck.area && coursePos(unlockPage(d)) <= at);
 }
@@ -96,7 +97,7 @@ export function pathsCatalogue(d: Design): string {
 }
 
 /** Mock-interview link that remembers where the learner came from, so the debrief can send them back. */
-export function mockHref(d: Design, from?: string, ck?: string) {
+export function mockHref(d: DesignHead, from?: string, ck?: string) {
   const q = new URLSearchParams({ q: d.id });
   if (from) q.set("from", from);
   if (ck) q.set("ck", ck);

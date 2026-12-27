@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Check, ChevronRight, CircleDashed, GitBranch, Lock } from "lucide-react";
-import type { Design, PathNode, Progress } from "@/lib/types";
+import { useDesign } from "@/lib/designs";
+import type { PathNode, Progress } from "@/lib/types";
 import { coverage } from "@/lib/interviews";
 import { cn } from "../ui";
 
@@ -35,9 +36,10 @@ function Branch({ n, depth, covered, recent, open, toggle }: { n: PathNode; dept
  * complete when every node from the top down to a leaf has been covered in some mock. Hidden until the first
  * attempt, so the interviewer can still surprise the learner.
  */
-export function PathsMap({ d, progress, attempted, recent }: { d: Design; progress: Record<string, Progress>; attempted: boolean; recent?: Set<string> }) {
+export function PathsMap({ id, progress, attempted, recent }: { id: string; progress: Record<string, Progress>; attempted: boolean; recent?: Set<string> }) {
   const [open, setOpen] = useState<Set<string>>(new Set());
-  if (!d.paths?.length) return null;
+  const d = useDesign(id);
+  if (!d?.paths?.length) return null;
   const cov = coverage(d, progress);
   const toggle = (id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   return (

@@ -19,5 +19,4 @@ if (BY_ID.size !== ORDER.length) throw new Error(`AI chapter order lists ${ORDER
 
 /** The AI area, in reading order. Cards live in content/cards/ai.ts, references in ./refs.ts, designs in ./designs.ts. */
 export const aiTopics: Topic[] = ORDER.map((id) => { const t = BY_ID.get(id); if (!t) throw new Error(`unknown AI chapter ${id}`); return t; });
-export { aiDesigns } from "./designs";
 export { AI_REFS } from "./refs";

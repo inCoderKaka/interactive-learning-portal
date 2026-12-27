@@ -7,17 +7,19 @@ import { useStore } from "@/lib/store";
 import { REVIEW_SESSION, useDue, useItems, useKeep } from "@/lib/hooks";
 import { RATINGS, addDays, todayISO } from "@/lib/srs";
 import { aiReady, gradeRecall } from "@/lib/ai";
-import { TOPICS, problemById, areaOf, designById, topicById } from "@/content";
+import { TOPICS, problemById, areaOf, topicById } from "@/content";
+import { useDesign } from "@/lib/designs";
 import { FeedbackView, Spinner } from "@/components/Work";
 import { FlashDeck } from "@/components/Flashcards";
 import { GlossaryArea } from "@/components/Glossary";
 import { useHidden } from "@/lib/focus";
-import { Button, Empty, Md, PageHead, Pill, cn } from "@/components/ui";
+import { Button, Empty, PageHead, Pill, cn } from "@/components/ui";
+import { Md } from "@/components/Md";
 import type { Feedback, Item, Rating } from "@/lib/types";
 
 /** What the learner must reproduce, and the reference to compare against. */
 function useCard(item: Item | undefined) {
-  const custom = useStore((s) => s.custom);
+  const custom = useStore((s) => s.custom), d = useDesign(item?.kind === "design" ? item.id : undefined);
   return useMemo(() => {
     if (!item) return null;
     if (item.kind === "problem") {
@@ -40,7 +42,7 @@ function useCard(item: Item | undefined) {
         extra: t.pitfalls[0] ? `**Common slip:** ${t.pitfalls[0]}` : "",
       };
     }
-    const d = designById.get(item.id);
+    if (d === null) return undefined; // its text is loading
     if (!d) return null;
     const s = d.steer[Math.floor(Math.random() * Math.max(1, d.steer.length))];
     return {
@@ -48,7 +50,7 @@ function useCard(item: Item | undefined) {
       answer: s ? s[1] : d.stages[0]?.model ?? "", extra: d.pitfalls[0] ? `**Common slip:** ${d.pitfalls[0]}` : "",
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item?.id, custom]);
+  }, [item?.id, custom, d]);
 }
 
 /** every flashcard in the curriculum, to flip through outside the schedule */
@@ -153,6 +155,7 @@ export default function Review() {
     );
   }
 
+  if (cur && card === undefined) return <div className="grid h-[50vh] place-items-center text-sm text-mute animate-pulse-soft">Opening the next card…</div>;
   if (!cur || !card) {
     const good = tally.filter((r) => r >= 2).length;
     return (

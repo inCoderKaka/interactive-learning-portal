@@ -3,7 +3,8 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CalendarClock, Calculator, Check, Eye, GitFork, MessageSquareQuote, PenLine, Siren, Wrench, X } from "lucide-react";
 import type { Exercise, ExerciseKind } from "@/lib/types";
-import { Button, Md, cn } from "./ui";
+import { Button, cn } from "./ui";
+import { Md } from "./Md";
 
 const KIND: Record<ExerciseKind, { label: string; icon: typeof Calculator; tone: string }> = {
   estimate: { label: "Estimate", icon: Calculator, tone: "var(--color-hld)" },

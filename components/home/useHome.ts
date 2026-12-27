@@ -2,6 +2,7 @@
 // Everything Home and Learn's Today page are made of, worked out once. Each version (components/home/versions) only decides what comes
 // first and how it is shown.
 import { useMemo } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { TOPICS, areaOf, counts, topicById } from "@/content";
 import { useBriefSync } from "@/components/profile/brief";
 import { useHidden } from "@/lib/focus";
@@ -22,7 +23,7 @@ import { useStore } from "@/lib/store";
 import { fmtMin } from "@/components/ui";
 
 export function useHome() {
-  const s = useStore(), items = useItems(), hidden = useHidden(), plan = usePlan(), labels = useMockLabels(), due = useDue(), keep = useKeep(), play = usePlay(), hunt = useHunt(), { model, mistakes } = useProfile();
+  const s = useStore(useShallow((s) => ({ progress: s.progress, activity: s.activity, settings: s.settings, user: s.user, settled: s.settled }))), items = useItems(), hidden = useHidden(), plan = usePlan(), labels = useMockLabels(), due = useDue(), keep = useKeep(), play = usePlay(), hunt = useHunt(), { model, mistakes } = useProfile();
   useBriefSync(model, mistakes);
   const today = todayISO(), hour = new Date().getHours(), { progress, activity, settings } = s;
   const mine = useMemo(() => items.filter((i) => settings.areas[i.area] && counts(i)), [items, settings.areas]);

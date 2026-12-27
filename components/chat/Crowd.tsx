@@ -7,7 +7,8 @@ import { useStore } from "@/lib/store";
 import { addComment, deleteComment, forkAndAsk, hideShared, listComments, loadShared, report, shareChat, unshareChat, useCrowd, vote, type SharedChat, type SharedComment } from "@/lib/chat/crowd";
 import { SEL_BLOCK, resolveSelection } from "@/lib/notes/selection";
 import type { AiChat } from "@/lib/chat/types";
-import { Md, cn } from "@/components/ui";
+import { cn } from "@/components/ui";
+import { Md } from "@/components/Md";
 import { ago } from "@/components/notes/NoteCard";
 
 type HL = { highlights?: Map<string, unknown> };

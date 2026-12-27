@@ -1,93 +1,27 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Command } from "cmdk";
+import { usePathname } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import confetti from "canvas-confetti";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Flame, House, MessageSquarePlus, NotebookPen, Palette as Paint, Search, Sparkles, CornerDownRight } from "lucide-react";
+import { Flame, House, NotebookPen, Palette as Paint, Search, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { BookingBanner } from "@/components/interview/BookingBanner";
 import { streakOf } from "@/lib/gamify";
-import { useItems, useSolvedRepair, useTrailLog } from "@/lib/hooks";
-import { areaOf } from "@/content";
+import { useSolvedRepair, useTrailLog } from "@/lib/hooks";
 import { Breather, FocusChip } from "./Focus";
-import { ReaderRoot } from "./reader/Reader";
-import { LevelUp } from "./Juice";
-import { StickyLayer } from "./notes/StickyLayer";
-import { SelectionMenu } from "./select/SelectionMenu";
-import { ChatPanel } from "./chat/ChatPanel";
-import { ImportPill } from "./notes/ImportPill";
-import { FeedbackButton, FeedbackOutbox, FeedbackSheet } from "./feedback/FeedbackSheet";
-import { UsageTracker } from "./profile/UsageTracker";
-import { openFeedback } from "@/lib/feedback";
+import { FeedbackButton } from "./feedback/FeedbackSheet";
 import { HOME, SETTINGS, SITE, navOf, tabOf } from "@/lib/sitemap";
 import { Stage } from "./landscape/Stage";
 import { Pane, PlaceSwitch } from "./shell/Pane";
+import { Later } from "./shell/Later";
 import { usePlace } from "@/lib/landscape/here";
 import { LightMenu } from "./shell/Light";
 import { ControlsHost } from "./controls/Host";
 import { useLook } from "@/lib/look";
 import { goIn, readVisit, useVisit } from "@/lib/visit";
-import { useLoadOptions, useOptions } from "@/lib/looks";
+import { useLoadOptions } from "@/lib/looks";
 import { cn } from "./ui";
-
-/** every page you can jump to from search: the menu, its tabs, and the pages that live outside it */
-const PAGES = [{ href: HOME.href, label: HOME.label, in: "Learn and Career" }, ...(["learn", "career"] as const).flatMap((pl) => SITE[pl].flatMap((p) => [{ href: p.href, label: p.label, in: pl === "learn" ? "Learn" : "Career" }, ...(p.tabs ?? []).filter((t) => t.href !== p.href).map((t) => ({ href: t.href, label: t.label, in: p.label }))])), { href: "/interviews", label: "Design questions in course order", in: "Mock interviews" }, { href: "/notes", label: "Notes", in: "You" }, { href: "/welcome", label: "About Ascent", in: "The introduction" }, ...Object.values(SETTINGS).flatMap((g) => [{ href: g.href, label: g.label, in: "Settings" }, ...g.sections.map((x) => ({ href: `${g.href}#${x.id}`, label: x.label, in: g.label }))])];
-
-function Palette({ open, setOpen }: { open: boolean; setOpen: (b: boolean) => void }) {
-  const items = useItems();
-  const router = useRouter();
-  const blind = useStore((s) => s.settings.blind), admin = useOptions((s) => s.admin);
-  const go = (href: string) => { setOpen(false); router.push(href); };
-  // the best match is first, so each new letter starts the list from the top again
-  const list = useRef<HTMLDivElement>(null), top = () => setTimeout(() => list.current?.scrollTo(0, 0), 30);
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="scrim fixed inset-0 z-[90] p-4 pt-[12vh]" onClick={() => setOpen(false)}>
-          <motion.div initial={{ y: -12, scale: 0.98 }} animate={{ y: 0, scale: 1 }} exit={{ y: -12, scale: 0.98 }} onClick={(e) => e.stopPropagation()} className="pop mx-auto max-w-xl overflow-hidden">
-            <Command label="Search everything" loop>
-              <div className="flex items-center gap-3 border-b border-line px-4">
-                <Search size={16} className="text-mute" />
-                <Command.Input autoFocus onValueChange={top} placeholder="Jump to a topic, problem or page…" className="h-12 w-full bg-transparent text-[15px] outline-none placeholder:text-faint" />
-                <kbd className="text-[11px]">esc</kbd>
-              </div>
-              <Command.List ref={list} className="max-h-[50vh] overflow-y-auto p-2">
-                <Command.Empty className="px-3 py-8 text-center text-sm text-mute">Nothing matches. Try a LeetCode number or a pattern name.</Command.Empty>
-                <Command.Group heading="Pages" className="text-[13px] text-faint [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2">
-                  {PAGES.map((n) => (
-                    <Command.Item key={n.href} value={`page ${n.label} ${n.in}`} onSelect={() => go(n.href)} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm normal-case tracking-normal text-text">
-                      <CornerDownRight size={15} className="text-mute" />{n.label}<span className="ml-auto text-[13px] text-faint">{n.in}</span>
-                    </Command.Item>
-                  ))}
-                  <Command.Item value="send feedback report a bug problem idea suggestion" onSelect={() => { setOpen(false); openFeedback(); }} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm normal-case tracking-normal text-text">
-                    <MessageSquarePlus size={15} className="text-mute" />Send feedback
-                  </Command.Item>
-                  <Command.Item value="page my feedback reports" onSelect={() => go("/feedback")} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm normal-case tracking-normal text-text">
-                    <MessageSquarePlus size={15} className="text-mute" />Feedback reports
-                  </Command.Item>
-                  {admin && <Command.Item value="page admin settings what others can choose looks designs palettes buttons" onSelect={() => go("/admin")} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm normal-case tracking-normal text-text">
-                    <Paint size={15} className="text-mute" />Admin settings<span className="ml-auto text-[13px] text-faint">Admin</span>
-                  </Command.Item>}
-                </Command.Group>
-                <Command.Group heading="Curriculum" className="text-[13px] text-faint [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2">
-                  {items.map((it) => (
-                    <Command.Item key={it.id} value={`${it.title} ${it.id.replace("p-", "lc ")} ${blind ? "" : it.topic}`} onSelect={() => go(it.href)} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm normal-case tracking-normal text-text">
-                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: areaOf(it.area).color }} />
-                      <span className="truncate">{it.title}</span>
-                      <span className="ml-auto shrink-0 text-[11px] text-faint">{it.kind}</span>
-                    </Command.Item>
-                  ))}
-                </Command.Group>
-              </Command.List>
-            </Command>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
 
 function Celebration() {
   const c = useStore((s) => s.celebrate);
@@ -183,18 +117,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         {path !== HOME.href && <nav aria-label="Pages" className="mt-1 flex">{SITE[place].map((n) => <Link key={n.href} href={n.href} aria-current={navOf(path)?.page === n ? "page" : undefined} className={cn("flex-auto py-2 text-center text-[clamp(11.5px,3.3vw,13.5px)] font-medium tracking-[-.01em]", navOf(path)?.page === n ? "text-accent" : "text-mute")}>{n.label}</Link>)}</nav>}
       </div>
 
-      <Palette open={palette} setOpen={setPalette} />
       <Celebration />
-      <LevelUp />
-      {ready && <StickyLayer />}
-      {ready && <SelectionMenu />}
-      {ready && <ChatPanel />}
-      {ready && <Suspense><ImportPill /></Suspense>}
-      {ready && <FeedbackSheet />}
-      {ready && <FeedbackOutbox />}
-      {ready && <UsageTracker />}
+      {ready && <Later palette={palette} setPalette={setPalette} />}
       <Breather />
-      <ReaderRoot />
       <ControlsHost />
     </MotionConfig>
   );
