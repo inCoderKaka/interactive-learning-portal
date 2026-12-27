@@ -2,6 +2,7 @@
 // A guide, not a promise: nobody can run every company's real applicant tracking system.
 // The rules are pure (testable); text extraction uses pdf.js in the browser. Which rules run, and their thresholds, are
 // the user's ATS settings (settings review #13; defaults in lib/career/config.ts).
+import { whyNoPdf } from "../../file-errors.ts";
 import { DEFAULT_ATS, type AtsRules } from "../config.ts";
 
 export interface AtsCheck { id: string; ok: boolean; level: "good" | "warn" | "bad"; title: string; detail: string }
@@ -44,7 +45,7 @@ export function atsRules(text: string, pages: number, rules: AtsRules = DEFAULT_
 export async function pdfText(pdf: Uint8Array): Promise<{ text: string; pages: number }> {
   const pdfjs = await import("pdfjs-dist");
   if (!pdfjs.GlobalWorkerOptions.workerPort) pdfjs.GlobalWorkerOptions.workerPort = new Worker(new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url), { type: "module" });
-  const doc = await pdfjs.getDocument({ data: pdf.slice() }).promise;
+  const doc = await pdfjs.getDocument({ data: pdf.slice() }).promise.catch((e: unknown) => { throw whyNoPdf(e); });
   const lines: string[] = [];
   for (let p = 1; p <= doc.numPages; p++) {
     const tc = await (await doc.getPage(p)).getTextContent();

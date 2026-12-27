@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { Button, cn } from "@/components/ui";
+import { ListInput, OptionalNumber } from "@/components/NumberField";
 import { useStore } from "@/lib/store";
 import type { Place } from "@/lib/sitemap";
 import { CAPABILITY_WHY, capabilities, type Capabilities, type GenParams } from "@/lib/interview/providers/llm";
@@ -66,7 +67,7 @@ function BudgetPanel({ ai, save }: { ai: AiSettings; save: (p: Partial<AiSetting
       <p className="text-[12px] leading-relaxed text-mute">Estimates from token counts and minutes at approximate list prices, kept in this browser only. Your provider&apos;s bill is the source of truth.</p>
       <div className={cn("grid gap-2", rows.length > 4 ? "sm:grid-cols-5" : "sm:grid-cols-4")}>{rows.map((k) => (
         <label key={k} className={label}>{k === "total" ? "All AI, per month" : BUCKET_LABEL[k as Bucket]} (USD)
-          <input type="number" min={0} step={1} className={cn(field, "mt-1 font-mono")} value={ai.budgets[k] || ""} placeholder="no limit" onChange={(e) => setB(k, Math.max(0, +e.target.value || 0))} />
+          <OptionalNumber decimal min={0} step={1} className={cn(field, "mt-1 font-mono")} value={ai.budgets[k] || undefined} placeholder="no limit" onChange={(v) => setB(k, v ?? 0)} />
           <span className="mt-0.5 block text-[11px] text-faint">${(k === "total" ? totalOf(spent) : spent[k as Bucket] ?? 0).toFixed(2)} used</span>
         </label>
       ))}</div>
@@ -85,7 +86,7 @@ const label = "block text-[12px] text-mute";
 function Num({ name, value, onChange, step = 0.05, min, max, disabled, why }: { name: string; value?: number; onChange: (v?: number) => void; step?: number; min?: number; max?: number; disabled?: boolean; why?: string }) {
   return (
     <label className={label} title={disabled ? why : undefined}>{name}
-      <input type="number" className={cn(field, "mt-1 font-mono")} value={value ?? ""} step={step} min={min} max={max} disabled={disabled} placeholder="default" onChange={(e) => onChange(e.target.value === "" ? undefined : +e.target.value)} />
+      <OptionalNumber decimal={step < 1} className={cn(field, "mt-1 font-mono")} value={value} step={step} min={min} max={max} disabled={disabled} placeholder="default" onChange={onChange} />
     </label>
   );
 }
@@ -199,7 +200,7 @@ export function VoiceSettings() {
             <Num name="End-of-speech silence (ms, 0 = from pressure)" value={ai.speech.endOfSpeechMs || undefined} step={50} min={0} onChange={(v) => save({ speech: { ...ai.speech, endOfSpeechMs: v ?? 0 } })} />
             <Num name="Barge-in after (ms of speech)" value={ai.speech.bargeInMs} step={10} min={80} onChange={(v) => save({ speech: { ...ai.speech, bargeInMs: v ?? 250 } })} />
             <label className={label}>Recognition language
-              <input className={cn(field, "mt-1 font-mono")} value={ai.speech.lang} onChange={(e) => save({ speech: { ...ai.speech, lang: e.target.value.trim() || "en-US" } })} />
+              <input className={cn(field, "mt-1 font-mono")} key={ai.speech.lang} defaultValue={ai.speech.lang} placeholder="en-US" onBlur={(e) => { const lang = e.target.value.trim() || "en-US"; e.target.value = lang; if (lang !== ai.speech.lang) save({ speech: { ...ai.speech, lang } }); }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
             </label>
           </div>
       )}
@@ -271,7 +272,7 @@ export function AiParts({ place }: { place: Place }) {
                       <Num name="Retries" value={eff.retries} step={1} min={0} max={4} onChange={(v) => setTask(t.id, { retries: v ?? 0 })} />
                       {t.id === "scorecard" && <Num name="Independent samples (median)" value={eff.samples} step={1} min={1} max={5} onChange={(v) => setTask(t.id, { samples: v ?? 1 })} />}
                       <label className={cn(label, "sm:col-span-2")} title={!cap.stop ? CAPABILITY_WHY.stop : undefined}>Stop sequences (comma separated)
-                        <input className={cn(field, "mt-1 font-mono")} disabled={!cap.stop} value={(p.stop ?? []).join(", ")} onChange={(e) => setTask(t.id, { params: { stop: e.target.value ? e.target.value.split(",").map((x) => x.trim()).filter(Boolean) : undefined } })} />
+                        <ListInput className={cn(field, "mt-1 font-mono")} disabled={!cap.stop} value={p.stop ?? []} onChange={(l) => setTask(t.id, { params: { stop: l.length ? l : undefined } })} />
                       </label>
                       <div className="flex flex-wrap items-end gap-4 sm:col-span-2">
                         <label className="flex items-center gap-2 text-[12.5px] text-mute" title={!cap.json ? CAPABILITY_WHY.json : undefined}><input type="checkbox" disabled={!cap.json} checked={!!p.json} onChange={(e) => setTask(t.id, { params: { json: e.target.checked } })} />JSON mode</label>

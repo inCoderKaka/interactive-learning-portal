@@ -8,6 +8,7 @@ import { useStore } from "@/lib/store";
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { DEFAULT_ATS, defaultsFor, pdfFileName, REGION_LABEL, type AtsRuleId, type AtsRules, type CareerPrefs, type Region } from "@/lib/career/config";
 import { Button, cn } from "@/components/ui";
+import { NumberField } from "@/components/NumberField";
 import { AiParts } from "@/components/interview/AiSettingsPanel";
 import { Section, SettingsFrame } from "@/components/settings/Frame";
 import { ApplicationSettings } from "./StateSettings";
@@ -98,8 +99,8 @@ export function CareerSettings() {
                   <span className="min-w-0"><span className="block text-[13px] font-medium">{r.title}</span><span className="block text-[12px] text-mute">{r.hint}</span></span>
                 </label>
                 {r.id === "pages" && <Seg label="Page limit" value={String(cfg.ats.pages.max) as "1" | "2"} onChange={(v) => setAts("pages", { max: +v as 1 | 2 })} options={[{ id: "1", label: "1 page" }, { id: "2", label: "2 pages" }]} />}
-                {r.id === "numbers" && <label className="flex items-center gap-1.5 text-[12.5px] text-mute">at least <input type="number" min={0} max={100} step={5} disabled={!rule.on} className={num} value={cfg.ats.numbers.pct} onChange={(e) => setAts("numbers", { pct: +e.target.value })} />%</label>}
-                {r.id === "words" && <span className="flex items-center gap-1.5 text-[12.5px] text-mute"><input type="number" aria-label="Fewest words" min={0} step={50} disabled={!rule.on} className={num} value={cfg.ats.words.min} onChange={(e) => setAts("words", { min: +e.target.value })} />to<input type="number" aria-label="Most words" min={0} step={50} disabled={!rule.on} className={num} value={cfg.ats.words.max} onChange={(e) => setAts("words", { max: +e.target.value })} />words</span>}
+                {r.id === "numbers" && <label className="flex items-center gap-1.5 text-[12.5px] text-mute">at least <NumberField min={0} max={100} step={5} disabled={!rule.on} className={num} value={cfg.ats.numbers.pct} onChange={(pct) => setAts("numbers", { pct })} />%</label>}
+                {r.id === "words" && <span className="flex items-center gap-1.5 text-[12.5px] text-mute"><NumberField aria-label="Fewest words" min={0} max={cfg.ats.words.max} step={50} disabled={!rule.on} className={num} value={cfg.ats.words.min} onChange={(min) => setAts("words", { min })} />to<NumberField aria-label="Most words" min={cfg.ats.words.min} max={10000} step={50} disabled={!rule.on} className={num} value={cfg.ats.words.max} onChange={(max) => setAts("words", { max })} />words</span>}
               </li>
             );
           })}

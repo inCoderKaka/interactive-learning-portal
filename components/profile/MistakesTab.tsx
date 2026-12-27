@@ -14,6 +14,7 @@ import { confirmGuess, hideFacet, reportMistake, saveAiMapping, useEvents } from
 import { useProfileConfig } from "@/lib/career/useConfig";
 import type { MistakeRow } from "@/lib/profile/useProfile";
 import { Button, cn } from "@/components/ui";
+import { toast } from "@/lib/toast";
 import { OriginTag, WhyList } from "./bits";
 import { ruleSentence } from "./PrivacySettings";
 
@@ -74,6 +75,11 @@ export function MistakesTab({ mistakes }: { mistakes: MistakeRow[] }) {
     const done = new Set(Object.values(events).filter((e) => e.facet === "mistake:_mapped").map((e) => e.ref));
     return attempts.filter((a) => a.feedback && !done.has(a.id) && [...(a.feedback.bugs ?? []), ...(a.feedback.edgeCases ?? []), ...(a.feedback.improvements ?? [])].length);
   }, [attempts, events]);
+  const add = () => {
+    const name = SIGNATURES.find((s) => sigKey(s) === pick)?.name ?? "It";
+    if (mistakes.some((m) => m.key === pick && m.hidden)) hideFacet(pick, false); // you hid it before: adding it again shows it
+    reportMistake(pick); setPick(""); toast(`Added “${name}” to your mistakes`);
+  };
   const runAi = async () => {
     setBusy(true); setMsg(null);
     try {
@@ -101,7 +107,7 @@ export function MistakesTab({ mistakes }: { mistakes: MistakeRow[] }) {
             <option value="">I keep making this mistake…</option>
             {["dsa", "hld", "lld", "craft", "ai"].map((a) => <optgroup key={a} label={a.toUpperCase()}>{SIGNATURES.filter((s) => s.area === a).map((s) => <option key={s.id} value={sigKey(s)}>{s.name}</option>)}</optgroup>)}
           </select>
-          <Button size="sm" variant="ghost" disabled={!pick} onClick={() => { reportMistake(pick); setPick(""); }}><Plus size={13} />Add</Button>
+          <Button size="sm" variant="ghost" disabled={!pick} onClick={add}><Plus size={13} />Add</Button>
         </div>
       </section>
 
@@ -124,7 +130,7 @@ export function MistakesTab({ mistakes }: { mistakes: MistakeRow[] }) {
 
 /** "Other" mistakes the AI named that aren't in the list yet (U14): suggest them to Ascent; the admin approves in /feedback. */
 function OtherProposals({ mistakes }: { mistakes: MistakeRow[] }) {
-  const others = mistakes.filter((m) => m.key.startsWith("mistake:other.")).slice(0, 6);
+  const others = mistakes.filter((m) => m.key.startsWith("mistake:other."));
   const [sent, setSent] = useState<Record<string, string>>({});
   if (!others.length) return null;
   const send = async (m: MistakeRow) => {

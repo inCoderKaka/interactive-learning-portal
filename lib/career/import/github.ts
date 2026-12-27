@@ -3,6 +3,7 @@
 // careerConfig().github (own repos, forks or not, a minimum star count). Pinned repos need GitHub's GraphQL API, which
 // requires a token, so "pinned" falls back to the most-starred repos.
 
+import { reach } from "@/lib/net";
 import type { Candidate } from "../types";
 import type { CareerConfig } from "../config";
 
@@ -18,7 +19,7 @@ export function parseGithubUser(input: string): string | null {
 }
 
 async function gh<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(`https://api.github.com${path}`, { headers: { Accept: "application/vnd.github+json" }, signal });
+  const res = await reach(`https://api.github.com${path}`, { headers: { Accept: "application/vnd.github+json" }, signal });
   if (res.status === 404) throw new Error("No GitHub user with that name.");
   if (res.status === 403 || res.status === 429) throw new Error("GitHub's hourly limit for this network is used up (60 requests an hour without a key). Try again later.");
   if (!res.ok) throw new Error(`GitHub answered ${res.status}.`);

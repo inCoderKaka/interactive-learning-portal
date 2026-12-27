@@ -20,6 +20,11 @@ export interface FindPrefs {
   titles: TitleRules;         // which posting titles count (feeds)
 }
 
+/** The most roles kept in Find jobs → Searches. The page says so when you reach it. */
+export const MAX_ROLES = 20;
+/** Roles as kept: trimmed, no empty ones, no role twice (however it is capitalised). */
+export const cleanRoles = (l: unknown[]): string[] => { const seen = new Set<string>(); return l.filter((r): r is string => typeof r === "string").map((r) => r.trim()).filter((r) => r && !seen.has(r.toLowerCase()) && !!seen.add(r.toLowerCase())).slice(0, MAX_ROLES); };
+
 export type Region = "india" | "us" | "uk-eu" | "global";
 export type ImportSource = "resume" | "linkedin-zip" | "linkedin-pdf" | "portfolio" | "github" | "paste";
 export type ImportReview = "every" | "conflicts-and-new" | "accept-all";
@@ -233,7 +238,7 @@ export function resolveCareer(p?: CareerPrefs): CareerConfig {
   if (p.weekStart === "sun" || p.weekStart === "mon") c.weekStart = p.weekStart;
   if (p.find) {
     const f = p.find, ids = new Set(PLACES.map((x) => x.id));
-    if (Array.isArray(f.roles)) c.find.roles = f.roles.filter((r) => typeof r === "string" && r.trim()).map((r) => r.trim()).slice(0, 6);
+    if (Array.isArray(f.roles)) c.find.roles = cleanRoles(f.roles);
     if (Array.isArray(f.places)) c.find.places = f.places.filter((x) => ids.has(x));
     if (typeof f.years === "number" && Number.isFinite(f.years)) c.find.years = Math.max(0, Math.min(40, f.years));
     if (f.days === 1 || f.days === 7 || f.days === 30) c.find.days = f.days;

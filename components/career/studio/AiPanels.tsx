@@ -112,7 +112,7 @@ export function TailorPanel({ docId }: { docId: string }) {
                     {"text" in c && <span className="block text-[13px]">{c.text}</span>}
                     {c.reason && <span className="block text-[12px] text-mute">{c.reason}</span>}
                     {c.keywords.length > 0 && <span className="mt-1 block text-[11.5px] text-hld">Adds: {c.keywords.join(", ")}</span>}
-                    {c.unproven.length > 0 && <span className="mt-1 flex items-center gap-1 text-[12px] text-bad"><AlertTriangle size={12} />No proof in My details for {c.unproven.join(", ")}. Add it there first, or tick this on purpose.</span>}
+                    {c.unproven.length > 0 && <span className="mt-1 flex items-center gap-1 text-[12px] text-bad"><AlertTriangle size={12} />No proof in My details for {c.unproven.join(", ")}. {cfg.truthGuard === "strict" ? "Add it there first: with the truth guard on strict, this can't be ticked." : "Add it there first, or tick this on purpose."}</span>}
                   </span>
                 </label>
               </li>

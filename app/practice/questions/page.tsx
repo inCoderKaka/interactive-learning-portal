@@ -25,7 +25,7 @@ export default function Questions() {
         <div className="mb-4 flex flex-wrap gap-2">
           <label className="field flex h-10 min-w-[220px] flex-1 items-center gap-2 px-3"><Search size={15} className="text-mute" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or LeetCode number" aria-label="Find a question" className="w-full bg-transparent outline-none placeholder:text-faint" /></label>
           <select aria-label="Area" value={area} onChange={(e) => { setArea(e.target.value); setTopic(""); }} className={sel}><option value="all">Every area</option>{AREAS.filter((a) => all.some((x) => x.i.area === a.id)).map((a) => <option key={a.id} value={a.id}>{a.short}</option>)}</select>
-          {!blind && <select aria-label="Topic" value={topic} onChange={(e) => setTopic(e.target.value)} className={cn(sel, "max-w-[220px]")}><option value="">Every topic</option>{topics.map((t) => <option key={t} value={t}>{topicById.get(t)?.title}</option>)}</select>}
+          {(!blind || topic) && <select aria-label="Topic" value={topic} onChange={(e) => setTopic(e.target.value)} className={cn(sel, "max-w-[220px]")}><option value="">Every topic</option>{topics.map((t) => <option key={t} value={t}>{topicById.get(t)?.title}</option>)}</select>}
           <select aria-label="Difficulty" value={diff} onChange={(e) => setDiff(e.target.value)} className={sel}><option value="">Any difficulty</option><option value="E">Easy</option><option value="M">Medium</option><option value="H">Hard</option></select>
           <select aria-label="Company" value={co} onChange={(e) => setCo(e.target.value)} className={sel}><option value="">Any company</option>{COMPANY_LIST.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
           <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className={sel}><option value="">Solved or not</option><option value="open">Not solved</option><option value="done">Solved</option></select>
@@ -38,7 +38,7 @@ export default function Questions() {
             {p ? <Pill color={DIFF[p.diff].color}>{DIFF[p.diff].label}</Pill> : <Pill className="border-line text-mute">Design</Pill>}
             <Link href={p ? `/mock?kind=coding&q=${i.id}&from=${encodeURIComponent("/practice/questions")}` : `/design/${i.id}`} title={p ? "Mock interview on this question" : "Open, then start a mock"} aria-label={`Mock interview: ${i.title}`} className="icon-b hidden sm:grid"><Mic size={17} /></Link>
           </li>); })}</ul>
-        {!list.length && <p className="py-8 text-center text-mute">Nothing matches these filters. Clear one of them.</p>}
+        {!list.length && <p className="py-8 text-center text-mute">Nothing matches these filters. <button className="text-accent hover:underline" onClick={() => { setQ(""); setArea("all"); setTopic(""); setDiff(""); setStatus(""); setCo(""); }}>Clear them</button></p>}
         {list.length > show && <button onClick={() => setShow((s) => s + 100)} className={btnClass("soft", "md", "mt-4")}>Show 100 more</button>}
       </section>
     </div>

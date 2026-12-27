@@ -14,6 +14,7 @@ import { moveJob } from "@/lib/career/apply/actions";
 import { STEP_LABEL } from "@/lib/career/apply/next";
 import type { StepKind } from "@/lib/career/apply/types";
 import { Button, cn } from "@/components/ui";
+import { NumberField, OptionalNumber } from "@/components/NumberField";
 import { Row, Seg } from "./CareerSettings";
 
 const GROUPS: { id: StateGroup; label: string; hint: string }[] = [
@@ -36,7 +37,7 @@ export function ApplicationSettings() {
     <>
       <Row title="Weekly target" sub="How many applications a week you aim for. The Applications tab shows your pace and a weekly streak.">
         <div className="flex flex-wrap items-center gap-3 text-[13px] text-mute">
-          <label className="flex items-center gap-1.5"><input type="number" min={0} max={100} className={num} value={cfg.weeklyTarget} onChange={(e) => set({ weeklyTarget: Number(e.target.value) })} />a week</label>
+          <label className="flex items-center gap-1.5"><NumberField min={0} max={100} className={num} value={cfg.weeklyTarget} onChange={(weeklyTarget) => set({ weeklyTarget })} />a week</label>
           <Seg label="Weeks start on" value={cfg.weekStart} onChange={(weekStart) => set({ weekStart })} options={[{ id: "mon", label: "Monday" }, { id: "sun", label: "Sunday" }]} />
         </div>
       </Row>
@@ -85,7 +86,7 @@ function States({ states, save, reset }: { states: StateDef[]; save: (s: StateDe
         ))}
       </ul>
       <div className="flex gap-2">
-        <Button size="sm" disabled={states.length >= 16} onClick={() => { const id = `s-${Date.now().toString(36)}`; save([...states.slice(0, states.findIndex((x) => x.group === "won")), { id, label: "New state", color: STAGE_COLORS[states.length % STAGE_COLORS.length], group: "active", verb: "New state", to: [], steps: [] }, ...states.slice(states.findIndex((x) => x.group === "won"))]); setOpen(id); }}><Plus size={13} />Add a state</Button>
+        <Button size="sm" disabled={states.length >= 16} onClick={() => { const id = `s-${Date.now().toString(36)}`; save([...states.slice(0, states.findIndex((x) => x.group === "won")), { id, label: "New state", color: STAGE_COLORS[states.length % STAGE_COLORS.length], group: "active", verb: "New state", to: [], steps: [] }, ...states.slice(states.findIndex((x) => x.group === "won"))]); setOpen(id); }}><Plus size={13} />Add a state</Button>{states.length >= 16 && <span className="self-center text-[12px] text-faint">16 is the most. Rename one you don&apos;t use.</span>}
         {reset && <Button size="sm" variant="ghost" onClick={reset}><RotateCcw size={13} />Reset to defaults</Button>}
       </div>
     </Row>
@@ -112,7 +113,7 @@ function StateDetail({ s, states, patch }: { s: StateDef; states: StateDef[]; pa
           <li key={st.id + i} className="flex flex-wrap items-center gap-1.5">
             <input aria-label="Step" className="field h-8 min-w-0 flex-1 px-2 text-[12.5px]" value={st.label} onChange={(e) => patch({ steps: steps.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)) })} />
             <select aria-label="Kind" className={cn(sel, "w-[138px]")} value={st.kind} onChange={(e) => patch({ steps: steps.map((x, k) => (k === i ? { ...x, kind: e.target.value as StepKind } : x)) })}>{KINDS.map((k) => <option key={k} value={k}>{k === "custom" ? "Other" : STEP_LABEL[k]}</option>)}</select>
-            <label className="flex items-center gap-1 text-mute">due after<input type="number" min={0} max={90} aria-label="Days" className={num} value={st.dueAfterDays ?? ""} placeholder="–" onChange={(e) => patch({ steps: steps.map((x, k) => (k === i ? { ...x, dueAfterDays: e.target.value === "" ? undefined : Number(e.target.value) } : x)) })} />days</label>
+            <label className="flex items-center gap-1 text-mute">due after<OptionalNumber min={0} max={90} aria-label="Days" className={num} value={st.dueAfterDays} placeholder="–" onChange={(dueAfterDays) => patch({ steps: steps.map((x, k) => (k === i ? { ...x, dueAfterDays } : x)) })} />days</label>
             <button aria-label="Remove step" onClick={() => patch({ steps: steps.filter((_, k) => k !== i) })} className="icn p-1 text-faint hover:text-bad"><X size={13} /></button>
           </li>
         ))}</ul>
@@ -134,7 +135,7 @@ function Rules({ rules, states, save, reset }: { rules: RuleDef[]; states: State
               <input type="checkbox" checked={r.enabled} onChange={(e) => patch(r.id, { enabled: e.target.checked })} className="mt-1" />
               <span className="min-w-0 text-[13px]">{r.label}{"idleDays" in r.when && <span className="block text-[11.5px] text-faint">In: {r.when.in.map(name).join(", ")}</span>}</span>
             </label>
-            {"idleDays" in r.when && <label className="flex items-center gap-1 text-[12.5px] text-mute">after<input type="number" min={1} max={120} aria-label="Quiet days" className={num} value={r.when.idleDays} onChange={(e) => patch(r.id, { when: { ...(r.when as { idleDays: number; in: string[] }), idleDays: Number(e.target.value) || 1 } })} />quiet days</label>}
+            {"idleDays" in r.when && <label className="flex items-center gap-1 text-[12.5px] text-mute">after<NumberField min={1} max={120} aria-label="Quiet days" className={num} value={r.when.idleDays} onChange={(idleDays) => patch(r.id, { when: { ...(r.when as { idleDays: number; in: string[] }), idleDays } })} />quiet days</label>}
             {r.then.moveTo && <Seg label={`${r.label}: mode`} value={r.mode} onChange={(mode) => patch(r.id, { mode })} options={[{ id: "auto", label: "Do it" }, { id: "suggest", label: "Suggest" }]} />}
           </li>
         ))}

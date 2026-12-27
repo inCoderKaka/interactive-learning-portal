@@ -2,6 +2,7 @@
 // LLM provider adapters. Each one maps the common request shape onto a provider's API and declares
 // what it supports, so callers never send a parameter a model rejects (docs: AI configuration §3).
 
+import { reach } from "../../net";
 import type { Settings } from "@/lib/types";
 import { getKeys } from "./keys";
 import { upgradeGeminiModel } from "../../models";
@@ -215,7 +216,7 @@ function extract(provider: ProviderId, j: Record<string, unknown>): string {
 
 export async function complete(req: LlmRequest, settings: Settings, signal?: AbortSignal): Promise<string> {
   const pr = prepare(req, settings, false);
-  const res = await fetch(pr.url, { method: "POST", headers: pr.headers, body: JSON.stringify(pr.body), signal: withTimeout(signal, req.timeoutMs) });
+  const res = await reach(pr.url, { method: "POST", headers: pr.headers, body: JSON.stringify(pr.body), signal: withTimeout(signal, req.timeoutMs) });
   if (!res.ok) await fail(res);
   const j = await res.json();
   const text = extract(req.provider, j);
@@ -229,7 +230,7 @@ export async function complete(req: LlmRequest, settings: Settings, signal?: Abo
 /** Streams text deltas. Server-sent events for every provider. */
 export async function* stream(req: LlmRequest, settings: Settings, signal?: AbortSignal): AsyncGenerator<string> {
   const pr = prepare(req, settings, true);
-  const res = await fetch(pr.url, { method: "POST", headers: pr.headers, body: JSON.stringify(pr.body), signal: withTimeout(signal, req.timeoutMs) });
+  const res = await reach(pr.url, { method: "POST", headers: pr.headers, body: JSON.stringify(pr.body), signal: withTimeout(signal, req.timeoutMs) });
   if (!res.ok) await fail(res);
   if (!res.body) {
     yield await res.text();
@@ -270,12 +271,12 @@ export function newestFirst(ids: string[]): string[] {
 export async function listModels(settings: Settings, provider: ProviderId, filter?: "realtime"): Promise<string[]> {
   const k = getKeys();
   if (provider === "claude") {
-    const res = await fetch("https://api.anthropic.com/v1/models?limit=100", { headers: { "x-api-key": k.claude, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" } });
+    const res = await reach("https://api.anthropic.com/v1/models?limit=100", { headers: { "x-api-key": k.claude, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" } });
     if (!res.ok) await fail(res);
     return ((await res.json()).data as { id: string }[]).map((m) => m.id);
   }
   if (provider === "gemini") {
-    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": k.gemini } });
+    const res = await reach("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": k.gemini } });
     if (!res.ok) await fail(res);
     const method = filter === "realtime" ? "bidiGenerateContent" : "generateContent";
     const ids = ((await res.json()).models as { name: string; supportedGenerationMethods?: string[] }[])
@@ -284,12 +285,12 @@ export async function listModels(settings: Settings, provider: ProviderId, filte
     return filter === "realtime" ? ids : newestFirst(ids.filter((m) => !/tts|image|imagen|veo|lyria|audio|embedding|aqa|robotics|computer-use|banana/.test(m)));
   }
   if (provider === "openai") {
-    const res = await fetch("https://api.openai.com/v1/models", { headers: { authorization: `Bearer ${k.openai}` } });
+    const res = await reach("https://api.openai.com/v1/models", { headers: { authorization: `Bearer ${k.openai}` } });
     if (!res.ok) await fail(res);
     const ids = ((await res.json()).data as { id: string }[]).map((m) => m.id).sort();
     return filter === "realtime" ? ids.filter((m) => m.includes("realtime")) : ids.filter((m) => /^(?:gpt|o\d|chatgpt)/.test(m) && !/realtime|audio|transcribe|tts|image|search/.test(m));
   }
-  const res = await fetch(`${settings.localUrl.replace(/\/+$/, "")}/v1/models`, { headers: k.local ? { authorization: `Bearer ${k.local}` } : {} });
+  const res = await reach(`${settings.localUrl.replace(/\/+$/, "")}/v1/models`, { headers: k.local ? { authorization: `Bearer ${k.local}` } : {} });
   if (!res.ok) await fail(res);
   return ((await res.json()).data as { id: string }[]).map((m) => m.id);
 }
@@ -307,7 +308,7 @@ export async function describeImage(settings: Settings, image: Blob, prompt: str
   const p = target?.provider ?? settings.provider;
   const model = target?.model;
   if (p === "claude") {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const res = await reach("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": k.claude, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
       body: JSON.stringify({ model: model || settings.claudeModel, max_tokens: 600, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: mime, data: b64 } }, { type: "text", text: prompt }] }] }),
@@ -316,7 +317,7 @@ export async function describeImage(settings: Settings, image: Blob, prompt: str
     return extract("claude", await res.json());
   }
   if (p === "gemini") {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(upgradeGeminiModel(model || settings.geminiModel))}:generateContent`, {
+    const res = await reach(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(upgradeGeminiModel(model || settings.geminiModel))}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": k.gemini },
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ inlineData: { mimeType: mime, data: b64 } }, { text: prompt }] }], generationConfig: { maxOutputTokens: 1200 } }),
@@ -327,7 +328,7 @@ export async function describeImage(settings: Settings, image: Blob, prompt: str
   const openai = p === "openai";
   const url = openai ? "https://api.openai.com/v1/chat/completions" : `${settings.localUrl.replace(/\/+$/, "")}/v1/chat/completions`;
   const key = openai ? k.openai : k.local;
-  const res = await fetch(url, {
+  const res = await reach(url, {
     method: "POST",
     headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}) },
     body: JSON.stringify({ model: model || (openai ? settings.openaiModel : settings.localModel), messages: [{ role: "user", content: [{ type: "image_url", image_url: { url: `data:${mime};base64,${b64}` } }, { type: "text", text: prompt }] }] }),

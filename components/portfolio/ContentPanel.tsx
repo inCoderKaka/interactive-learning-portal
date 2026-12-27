@@ -8,6 +8,7 @@ import { addItem, addSection, deleteItem, deleteSection, moveItem, moveItemTo, m
 import { nameOf } from "@/lib/portfolio/shows/model";
 import { useChoices } from "@/lib/looks";
 import { cn } from "@/components/ui";
+import { ListInput } from "@/components/NumberField";
 import type { Idea } from "@/lib/portfolio/ideas";
 import { MissingSections, sortIdeas, Tips, TipsSummary, TipsToggle, type IdeaApi } from "./Ideas";
 import { toast } from "@/lib/toast";
@@ -32,11 +33,9 @@ function Field({ label, value, onChange, area, placeholder, mono }: { label: str
   );
 }
 
-/** A list typed as text. The box keeps what is being typed (a comma, a new line) and hands over the tidy list. */
-function ListField({ label, join, value, onChange, area }: { label: string; join: string; value: string[]; onChange: (v: string[]) => void; area?: boolean }) {
-  const [own, setOwn] = useState<string | null>(null), split = (s: string) => s.split(join.trim() || "\n").map((x) => x.trim()).filter(Boolean), text = own !== null && split(own).join("\n") === value.join("\n") ? own : value.join(join), on = (v: string) => { setOwn(v); onChange(split(v)); };
-  return <label className={lbl}>{label}{area ? <textarea rows={Math.min(12, Math.max(3, value.length * 2))} className={cn(inp, "resize-y leading-relaxed")} value={text} onChange={(e) => on(e.target.value)} onBlur={() => setOwn(null)} /> : <input className={inp} value={text} onChange={(e) => on(e.target.value)} onBlur={() => setOwn(null)} />}</label>;
-}
+const ListField = ({ label, value, onChange, area }: { label: string; value: string[]; onChange: (v: string[]) => void; area?: boolean }) => (
+  <label className={lbl}>{label}<ListInput lines={area} rows={Math.min(12, Math.max(3, value.length * 2))} className={cn(inp, area && "resize-y leading-relaxed")} value={value} onChange={onChange} /></label>
+);
 
 const LEVELS: SkillLevel[] = ["beginner", "intermediate", "advanced", "expert"];
 
@@ -72,8 +71,8 @@ function ItemForm({ it, c, set, groups }: { it: PItem; c: PortfolioContent; set:
       <Field label="Link" mono value={it.url} onChange={(v) => up({ url: v || undefined })} placeholder="https://" />
       {it.kind === "project" && <PreviewsRow it={it} />}
       {it.kind === "project" && <Field label="Cover image URL (Gallery, Doors, Folders)" mono value={it.image} onChange={(v) => up({ image: v || undefined })} placeholder="https://…/cover.png" />}
-      {(it.kind === "experience" || it.kind === "project" || it.tags.length > 0) && <ListField label="Tags (comma-separated)" join=", " value={it.tags} onChange={(tags) => up({ tags })} />}
-      {(it.kind === "experience" || it.kind === "project" || it.bullets.length > 0) && <ListField label="Points, one per line. Visitors see the first few and open the rest." join={"\n"} area value={it.bullets} onChange={(bullets) => up({ bullets })} />}
+      {(it.kind === "experience" || it.kind === "project" || it.tags.length > 0) && <ListField label="Tags (comma-separated)" value={it.tags} onChange={(tags) => up({ tags })} />}
+      {(it.kind === "experience" || it.kind === "project" || it.bullets.length > 0) && <ListField label="Points, one per line. Visitors see the first few and open the rest." area value={it.bullets} onChange={(bullets) => up({ bullets })} />}
     </div>
   );
 }
@@ -149,7 +148,7 @@ export function ContentPanel({ c, set, ideas, onAddSource, onStats, onSummary, o
           <div key={i} className="flex gap-1.5">
             <input aria-label="Link label" className={cn(inp, "w-28")} value={s.label} onChange={(e) => set(setHeader(c, { socials: c.socials.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)) }))} />
             <input aria-label="Link URL" className={cn(inp, "font-mono")} value={s.url} onChange={(e) => set(setHeader(c, { socials: c.socials.map((x, k) => (k === i ? { ...x, url: e.target.value } : x)) }))} />
-            <button className={cn(iconBtn, "hover:text-bad")} aria-label="Remove link" onClick={() => set(setHeader(c, { socials: c.socials.filter((_, k) => k !== i) }))}><Trash2 size={13} /></button>
+            <button className={cn(iconBtn, "hover:text-bad")} aria-label="Remove link" onClick={() => { set(setHeader(c, { socials: c.socials.filter((_, k) => k !== i) })); toast(`Removed the link “${s.label || s.url}”`, () => set(c)); }}><Trash2 size={13} /></button>
           </div>
         ))}
         <button onClick={() => set(setHeader(c, { socials: [...c.socials, { label: "Website", url: "https://" }] }))} className="w-fit text-[12px] text-accent hover:underline">+ Add a link</button>
@@ -161,7 +160,7 @@ export function ContentPanel({ c, set, ideas, onAddSource, onStats, onSummary, o
           <div key={i} className="flex gap-1.5">
             <input aria-label="Number" className={cn(inp, "w-20")} value={s.value} onChange={(e) => set(setHeader(c, { stats: c.stats.map((x, k) => (k === i ? { ...x, value: e.target.value } : x)) }))} />
             <input aria-label="What it counts" className={inp} value={s.label} onChange={(e) => set(setHeader(c, { stats: c.stats.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)) }))} />
-            <button className={cn(iconBtn, "hover:text-bad")} aria-label="Remove number" onClick={() => set(setHeader(c, { stats: c.stats.filter((_, k) => k !== i) }))}><Trash2 size={13} /></button>
+            <button className={cn(iconBtn, "hover:text-bad")} aria-label="Remove number" onClick={() => { set(setHeader(c, { stats: c.stats.filter((_, k) => k !== i) })); toast(`Removed “${s.value} ${s.label}”`, () => set(c)); }}><Trash2 size={13} /></button>
           </div>
         ))}
         <div className="flex gap-3">

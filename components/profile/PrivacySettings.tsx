@@ -8,6 +8,7 @@ import { useProfileConfig } from "@/lib/career/useConfig";
 import { MISTAKE_PRESETS, type MistakePreset, type MistakeRule, type ProfilePrefs } from "@/lib/profile/config";
 import { Row, Seg } from "@/components/career/CareerSettings";
 import { Button } from "@/components/ui";
+import { NumberField } from "@/components/NumberField";
 
 const RULE_FIELDS: { k: keyof MistakeRule; label: string; unit: string; min: number; max: number }[] = [
   { k: "times", label: "Seen at least", unit: "times", min: 1, max: 50 },
@@ -45,7 +46,7 @@ export function MistakeRuleSettings() {
             {RULE_FIELDS.map((f) => (
               <label key={f.k} className="flex items-center gap-2 text-[12.5px] text-mute">
                 <span className="w-32 shrink-0">{f.label}</span>
-                <input type="number" min={f.min} max={f.max} value={cfg.mistakeRule[f.k]} onChange={(e) => set({ mistakeCustom: { ...cfg.mistakeRule, [f.k]: +e.target.value } })}
+                <NumberField min={f.min} max={f.max} value={cfg.mistakeRule[f.k]} onChange={(n) => set({ mistakeCustom: { ...cfg.mistakeRule, [f.k]: n } })}
                   className="field h-8 w-16 px-2 text-center text-[13px]" />
                 <span>{f.unit}</span>
               </label>

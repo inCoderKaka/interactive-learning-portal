@@ -2,6 +2,7 @@
 // Turn whatever the learner brings into markdown: .md/.txt as is, .html and rich-text pastes (Google
 // Docs, Notion, Word) through a DOM walk, .docx through mammoth, .pdf through pdf.js.
 
+import { notWord, whyNoPdf } from "@/lib/file-errors";
 import { layoutToMarkdown, pdfPages } from "./pdfLayout";
 
 export const ACCEPT = ".md,.markdown,.txt,.html,.htm,.docx,.pdf,text/markdown,text/plain,text/html,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -82,7 +83,7 @@ export function htmlToMarkdown(html: string): string {
 
 async function docxToMarkdown(buf: ArrayBuffer): Promise<string> {
   const mammoth = await import("mammoth");
-  const { value } = await mammoth.convertToHtml({ arrayBuffer: buf });
+  const { value } = await mammoth.convertToHtml({ arrayBuffer: buf }).catch((e: unknown) => { throw notWord(e); });
   return htmlToMarkdown(value);
 }
 
@@ -90,7 +91,7 @@ async function docxToMarkdown(buf: ArrayBuffer): Promise<string> {
 async function pdfToMarkdown(buf: ArrayBuffer): Promise<string> {
   const pdfjs = await import("pdfjs-dist");
   if (!pdfjs.GlobalWorkerOptions.workerPort) pdfjs.GlobalWorkerOptions.workerPort = new Worker(new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url), { type: "module" });
-  const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise.catch((e: unknown) => { throw whyNoPdf(e); });
   return layoutToMarkdown(await pdfPages(pdf));
 }
 

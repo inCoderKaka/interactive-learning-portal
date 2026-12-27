@@ -2,7 +2,8 @@
 // A job's state on screen (req8 feature 0): a coloured pill that opens a menu of every state, the two likeliest moves as
 // buttons, and the job's timeline (who moved it, when and why). Every move goes through the engine (lib/career/apply).
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Bot, Check, ChevronDown, Inbox, Pencil, Puzzle, Trash2, User, X } from "lucide-react";
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { moveJob, saveWithUndo } from "@/lib/career/apply/actions";
@@ -11,21 +12,44 @@ import type { Application, StateEvent } from "@/lib/career/apply/types";
 import type { StateDef } from "@/lib/career/config";
 import { cn } from "@/components/ui";
 
-/** A small popover menu: closes on outside click and Escape. */
+/** A small popover menu: closes on outside click and Escape, arrow keys move in it. It is drawn on top of the page (not inside
+ *  the row it belongs to), so a scrolling table can't cut it off, and it opens upwards where there's no room below. */
 export function Menu({ button, children, label, align = "left" }: { button: (open: boolean) => ReactNode; children: (close: () => void) => ReactNode; label: string; align?: "left" | "right" }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  const btn = useRef<HTMLButtonElement>(null), pop = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
     if (!open) return;
-    const off = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("mousedown", off); document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("mousedown", off); document.removeEventListener("keydown", esc); };
-  }, [open]);
+    let up: boolean | null = null; // chosen once: a menu that swaps sides while you scroll is hard to follow
+    const place = (e?: Event) => {
+      if (e && pop.current?.contains(e.target as Node)) return; // scrolling the menu itself
+      const m = pop.current, r = btn.current?.getBoundingClientRect();
+      if (!m || !r) return;
+      m.style.maxHeight = "";
+      const below = innerHeight - r.bottom - 12, above = r.top - 12, h = m.offsetHeight;
+      up ??= h > below && above > below;
+      m.style.maxHeight = `${Math.max(120, up ? above : below)}px`;
+      m.style.top = `${up ? Math.max(8, r.top - 4 - Math.min(h, above)) : r.bottom + 4}px`;
+      m.style.left = `${Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, align === "right" ? r.right - m.offsetWidth : r.left))}px`;
+    };
+    place();
+    pop.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus({ preventScroll: true });
+    const shut = (back: boolean) => { setOpen(false); if (back) btn.current?.focus({ preventScroll: true }); };
+    const off = (e: PointerEvent) => { const t = e.target as Node; if (!btn.current?.contains(t) && !pop.current?.contains(t)) shut(false); };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.stopPropagation(); shut(true); return; }
+      if (e.key === "Tab") { shut(true); return; }
+      const list = [...(pop.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])], at = list.indexOf(document.activeElement as HTMLElement);
+      const to = e.key === "ArrowDown" ? at + 1 : e.key === "ArrowUp" ? at - 1 : e.key === "Home" ? 0 : e.key === "End" ? list.length - 1 : null;
+      if (to !== null && list.length) { e.preventDefault(); list[(to + list.length) % list.length].focus(); }
+    };
+    document.addEventListener("pointerdown", off); document.addEventListener("keydown", key, true);
+    addEventListener("scroll", place, true); addEventListener("resize", place);
+    return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", key, true); removeEventListener("scroll", place, true); removeEventListener("resize", place); };
+  }, [open, align]);
   return (
-    <div ref={ref} className="relative inline-block">
-      <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => setOpen(!open)} className="inline-flex">{button(open)}</button>
-      {open && <div role="menu" className={cn("pop absolute z-40 mt-1 min-w-44 p-1", align === "right" ? "right-0" : "left-0")}>{children(() => setOpen(false))}</div>}
+    <div className="relative inline-block">
+      <button ref={btn} type="button" aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => setOpen(!open)} className="inline-flex">{button(open)}</button>
+      {open && createPortal(<div ref={pop} role="menu" aria-label={label} className="pop fixed z-[96] min-w-44 overflow-y-auto p-1">{children(() => { setOpen(false); btn.current?.focus({ preventScroll: true }); })}</div>, document.body)}
     </div>
   );
 }

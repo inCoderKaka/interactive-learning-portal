@@ -9,10 +9,10 @@ import { focusCos, useFocus } from "@/lib/focus";
 import { PageHead, btnClass } from "@/components/ui";
 
 export default function Companies() {
-  const focus = useFocus(), lc = useLc(), [q, setQ] = useState(""), list = useMemo(() => COMPANY_LIST.filter((c) => (!focus || focusCos([c.id], focus).length) && c.name.toLowerCase().includes(q.trim().toLowerCase())), [focus, q]); void lc;
+  const focus = useFocus(), lc = useLc(), [q, setQ] = useState(""), inFocus = useMemo(() => COMPANY_LIST.filter((c) => !focus || focusCos([c.id], focus).length), [focus]), list = inFocus.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase())); void lc;
   return (
     <div>
-      <PageHead tall={40} title="By company" sub="How each one interviews, the questions people report, and a mock interview in its style." right={<Link href="/learn/settings#companies" className={btnClass()}><Settings2 size={16} />{focus ? `${list.length} in your focus` : "Choose your companies"}</Link>} />
+      <PageHead tall={40} title="By company" sub="How each one interviews, the questions people report, and a mock interview in its style." right={<Link href="/learn/settings#companies" className={btnClass()}><Settings2 size={16} />{focus ? `${inFocus.length} in your focus` : "Choose your companies"}</Link>} />
       <section className="card p-5 sm:p-6">
         <label className="field mb-2 flex h-10 max-w-[320px] items-center gap-2 px-3"><Search size={15} className="text-mute" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a company" aria-label="Find a company" className="w-full bg-transparent outline-none placeholder:text-faint" /></label>
         <ul className="grid gap-x-10 lg:grid-cols-2">{list.map((c) => (

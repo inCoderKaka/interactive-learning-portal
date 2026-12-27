@@ -3,6 +3,7 @@
 // company-feed runner: when Find jobs opens, each followed company with a public board is read at most every 12 hours
 // (through /api/career/feed) and new postings that pass your filters become leads.
 
+import { answer, reach } from "@/lib/net";
 import { create } from "zustand";
 import { createSynced } from "../synced";
 import { careerConfig } from "../config";
@@ -26,8 +27,8 @@ const loadRuns = (): Record<string, FeedState> => { try { return JSON.parse(loca
 export const leadId = (companyId: string, postId: string) => `${companyId}-${postId}`.replace(/[^\w-]/g, "").slice(0, 64).padEnd(8, "0");
 
 async function readFeed(c: CompanySource): Promise<FeedPost[]> {
-  const res = await fetch(`/api/career/feed?source=${c.board!.source}&token=${encodeURIComponent(c.board!.token)}`);
-  const j = await res.json() as { posts?: FeedPost[]; error?: string };
+  const res = await reach(`/api/career/feed?source=${c.board!.source}&token=${encodeURIComponent(c.board!.token)}`);
+  const j = await answer<{ posts?: FeedPost[]; error?: string }>(res);
   if (!res.ok || !j.posts) throw new Error(j.error ?? "Couldn't read the board.");
   return j.posts;
 }

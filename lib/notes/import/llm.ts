@@ -4,6 +4,7 @@
 // API web search). The local provider has no web tools. Every call is recorded in full for the run
 // (local-server req_001 R-14): task, model, parameters, prompt version, latency, tokens, text, error.
 
+import { reach } from "../../net";
 import type { Settings } from "@/lib/types";
 import { complete, isClaudeModern, type GenParams, type ProviderId } from "@/lib/interview/providers/llm";
 import { getKeys } from "@/lib/interview/providers/keys";
@@ -80,7 +81,7 @@ async function webCall(provider: ProviderId, model: string, system: string, user
     const sources = new Map<string, WebSource>();
     let text = "", searches = 0;
     for (let turn = 0; turn < 4; turn++) {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
+      const res = await reach("https://api.anthropic.com/v1/messages", {
         method: "POST", signal,
         headers: { "content-type": "application/json", "x-api-key": k.claude, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
         body: JSON.stringify({
@@ -105,7 +106,7 @@ async function webCall(provider: ProviderId, model: string, system: string, user
     return { text, sources: [...sources.values()], searches };
   }
   if (provider === "gemini") {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    const res = await reach(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST", signal,
       headers: { "content-type": "application/json", "x-goog-api-key": k.gemini },
       body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], tools: [{ google_search: {} }], generationConfig: { maxOutputTokens: maxTokens * 2, temperature: 0.3 } }),
@@ -119,7 +120,7 @@ async function webCall(provider: ProviderId, model: string, system: string, user
     return { text, sources, searches: (gm.webSearchQueries ?? []).length };
   }
   if (provider === "openai") {
-    const res = await fetch("https://api.openai.com/v1/responses", {
+    const res = await reach("https://api.openai.com/v1/responses", {
       method: "POST", signal,
       headers: { "content-type": "application/json", authorization: `Bearer ${k.openai}` },
       body: JSON.stringify({ model, instructions: system, input: user, tools: [{ type: "web_search" }], max_output_tokens: maxTokens * 3 }),

@@ -72,7 +72,7 @@ export function Rounds({ j }: { j: Application }) {
                   <button aria-label="Edit this debrief" onClick={() => openDebrief(j, r)} className="icn p-1 text-faint hover:text-text"><Pencil size={12} /></button>
                 </span>
               </div>
-              {r.questions.length > 0 && <ul className="list-disc pl-5 text-[12.5px] text-mute">{r.questions.slice(0, 4).map((q) => <li key={q}>{q}</li>)}</ul>}
+              {r.questions.length > 0 && <ul className="list-disc pl-5 text-[12.5px] text-mute">{r.questions.slice(0, 4).map((q) => <li key={q}>{q}</li>)}{r.questions.length > 4 && <li className="list-none"><button onClick={() => openDebrief(j, r)} className="text-faint hover:text-text">{r.questions.length - 4} more</button></li>}</ul>}
               {r.topics.length > 0 && <div className="flex flex-wrap gap-1">{r.topics.map((t) => <span key={t} className="badge px-1.5 py-px text-[11px] text-mute">{facetTitle(t)}</span>)}</div>}
             </li>
           ))}

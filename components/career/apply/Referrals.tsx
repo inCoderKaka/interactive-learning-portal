@@ -182,7 +182,9 @@ function ImportPeople({ list, done }: { list: Connection[]; done: () => void }) 
             {mine && <span className="text-[11px] text-accent">you&apos;re interested</span>}
           </label></li>
         ))}
+        {!rows.length && <li className="px-2 py-3 text-[13px] text-faint">{q ? "No one matches that search." : "Everyone in this export is already in your list."}</li>}
       </ul>
+      {rows.length > 300 && <p className="text-[12px] text-faint">Showing 300 of {rows.length}. Search for a name or company to find the others.</p>}
       <div className="flex gap-2"><Button variant="primary" disabled={!picked.size} onClick={add}>Add {picked.size || ""} {picked.size === 1 ? "person" : "people"}</Button><Button variant="ghost" onClick={done}>Cancel</Button></div>
     </div>
   );

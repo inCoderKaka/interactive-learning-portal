@@ -19,6 +19,7 @@ import { cloudEnabled } from "@/lib/supabase";
 import { defaultLoop } from "@/lib/interview/core/loop";
 import { COMPANIES, companyById } from "@/lib/interview/core/companies";
 import { useFocus } from "@/lib/focus";
+import { toast } from "@/lib/toast";
 import { flowsFor, privacyBlocker } from "@/lib/interview/privacy";
 import { agoraReady, getAgora } from "@/lib/interview/providers/keys";
 import { CalendarPlus, ShieldCheck } from "lucide-react";
@@ -198,13 +199,14 @@ export function Setup({ settings, progress, custom, attempts, items, initial, on
             {saved.map((p, i) => (
               <span key={p.name} className="inline-flex items-center gap-1">
                 <Chip on={false} onClick={() => setCfg({ ...p.cfg, engine: unavailable(p.cfg.engine) ? cfg.engine : p.cfg.engine })}>{p.name}</Chip>
-                <button aria-label={`Delete preset ${p.name}`} className="text-faint hover:text-bad" onClick={() => { storeSaved(saved.filter((_, j) => j !== i)); }}><Trash2 size={13} /></button>
+                <button aria-label={`Delete preset ${p.name}`} className="text-faint hover:text-bad" onClick={() => { storeSaved(saved.filter((_, j) => j !== i)); toast(`Deleted “${p.name}”`, () => storeSaved(saved)); }}><Trash2 size={13} /></button>
               </span>
             ))}
             <button className="chip inline-flex items-center gap-1.5 border-dashed px-3 py-1 text-[12.5px] text-mute hover:text-text" onClick={() => {
-              const name = `${kindMeta.label} · ${cfg.level} · ${cfg.tone}`;
-              const n = [{ name, cfg }, ...saved.filter((s) => s.name !== name)].slice(0, 8);
-              storeSaved(n);
+              // every setup you save is kept: the same one twice is said so, a different one with the same name gets a number
+              const same = saved.find((s) => JSON.stringify(s.cfg) === JSON.stringify(cfg)); if (same) { toast(`Already saved as “${same.name}”`); return; }
+              const base = `${kindMeta.label} · ${cfg.level} · ${cfg.tone}`; let name = base; for (let k = 2; saved.some((s) => s.name === name); k++) name = `${base} (${k})`;
+              storeSaved([{ name, cfg }, ...saved]); toast(`Saved as “${name}”`);
             }}><Save size={12} />Save current</button>
           </div>
         </Group>)}
