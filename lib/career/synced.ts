@@ -2,6 +2,7 @@
 // A local-first table: IndexedDB first (works signed out), mirrored to one Supabase table, merged per row (the newer
 // `updated` wins). Same pattern as notes and career facts, made reusable for documents and their versions.
 
+import { newerRows, sharedRows } from "@/lib/tabs";
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
@@ -82,12 +83,19 @@ export function createSynced<T extends Row>(o: Opts<T>): UseBoundStore<StoreApi<
     for (const [id, r] of remote) if (!local[id] || r.updated > local[id].updated) { local[id] = r; save.push(r); }
     const push = Object.values(local).filter((r) => !remote.has(r.id) || remote.get(r.id)!.updated < r.updated);
     useS.setState({ rows: local });
-    if (save.length) await put(save).catch(() => {});
+    if (save.length) await keep(save).catch(() => {});
     if (push.length) schedule(push);
   }
 
   // flush pending writes when the tab is hidden, so a quick close doesn't lose the last edit's sync
   if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden && queue.size) { clearTimeout(timer); void later(); } });
+
+  const tell = sharedRows<T>(`${o.db}:${o.store}`, ({ rows, gone }) => {
+    if (gone?.length) useS.setState((s) => { const left = { ...s.rows }; for (const id of gone) { delete left[id]; queue.delete(id); } return { rows: left }; });
+    const next = rows && newerRows(useS.getState().rows, rows); if (next) useS.setState({ rows: next });
+  });
+  /** saved here first, then told to the other tabs */
+  const keep = (rs: T[]) => put(rs).then(() => tell({ rows: rs }));
 
   let started = false;
   const useS = create<SyncedState<T>>()((set) => ({
@@ -111,7 +119,7 @@ export function createSynced<T extends Row>(o: Opts<T>): UseBoundStore<StoreApi<
     async remove(ids) {
       if (!ids.length) return;
       set((s) => { const rows = { ...s.rows }; for (const id of ids) { delete rows[id]; queue.delete(id); } return { rows }; });
-      await idb("readwrite", (st) => { for (const id of ids) st.delete(id); }).catch(() => {});
+      await idb("readwrite", (st) => { for (const id of ids) st.delete(id); }).then(() => tell({ gone: ids })).catch(() => {});
       const sb = supabase(), u = useStore.getState().user?.id;
       if (!sb || !u) return;
       for (let i = 0; i < ids.length; i += 200) {
@@ -122,7 +130,7 @@ export function createSynced<T extends Row>(o: Opts<T>): UseBoundStore<StoreApi<
     write(rs) {
       if (!rs.length) return;
       set((s) => { const rows = { ...s.rows }; for (const r of rs) rows[r.id] = r; return { rows }; });
-      void put(rs).catch(() => {});
+      void keep(rs).catch(() => {});
       schedule(rs);
     },
   }));

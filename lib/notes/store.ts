@@ -2,6 +2,7 @@
 // Portal notes store: IndexedDB first (works signed out), mirrored to Supabase `portal_notes`.
 // Newest `updated` wins on merge; deletions are tombstones so they reach other devices.
 
+import { newerRows, sharedRows } from "@/lib/tabs";
 import { create } from "zustand";
 import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
@@ -75,6 +76,8 @@ export async function syncNotes() {
   if (toPush.length || again.length) schedulePush([...toPush, ...again]);
 }
 
+const tell = sharedRows<PortalNote>("portal:notes", ({ rows }) => { const next = rows && newerRows(useNotes.getState().notes, rows); if (next) useNotes.setState({ notes: next }); });
+
 let started = false;
 
 export const useNotes = create<NotesState>()((set, get) => ({
@@ -108,7 +111,7 @@ export const useNotes = create<NotesState>()((set, get) => ({
   upsert(raw) {
     const n = normalizeNote(raw);
     set((s) => ({ notes: { ...s.notes, [n.id]: n } }));
-    void idbPut("notes", n.id, n);
+    void idbPut("notes", n.id, n).then(() => tell({ rows: [n] })).catch(() => {});
     schedulePush([n]);
   },
 
@@ -116,7 +119,7 @@ export const useNotes = create<NotesState>()((set, get) => ({
     if (!raw.length) return;
     const ns = raw.map(normalizeNote);
     set((s) => { const notes = { ...s.notes }; for (const n of ns) notes[n.id] = n; return { notes }; });
-    void idbPutMany("notes", ns.map((n) => [n.id, n]));
+    void idbPutMany("notes", ns.map((n) => [n.id, n])).then(() => tell({ rows: ns })).catch(() => {});
     schedulePush(ns);
   },
 
