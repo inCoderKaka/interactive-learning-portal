@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeftRight, Briefcase, CalendarCheck2, Dumbbell, FileText, Globe, GraduationCap, House, Menu, Moon, Mountain, Palette, Pin, Route, Settings as Cog, SlidersHorizontal, Sun, UserRound, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Briefcase, CalendarCheck2, Dumbbell, FileText, Globe, GraduationCap, House, Menu, Moon, Mountain, NotebookPen, Palette, Pin, Route, Settings as Cog, SlidersHorizontal, Sun, UserRound, type LucideIcon } from "lucide-react";
 import { useStore, selectXp } from "@/lib/store";
 import { levelOf } from "@/lib/gamify";
 import { REVIEW_SESSION, useDue } from "@/lib/hooks";
@@ -17,7 +17,7 @@ import { LightMenu } from "./Light";
 import { useTheme } from "@/lib/look";
 import { cn } from "@/components/ui";
 
-const ICON: Record<NavPage["icon"], LucideIcon> = { home: House, today: CalendarCheck2, mountain: Mountain, dumbbell: Dumbbell, route: Route, briefcase: Briefcase, file: FileText, globe: Globe, user: UserRound };
+const ICON: Record<NavPage["icon"], LucideIcon> = { home: House, today: CalendarCheck2, mountain: Mountain, dumbbell: Dumbbell, route: Route, briefcase: Briefcase, file: FileText, globe: Globe, user: UserRound, notes: NotebookPen };
 const ROW = 54;
 const lastKey = (p: Place) => `ascent:last:${p}`;
 

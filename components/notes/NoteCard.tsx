@@ -7,6 +7,7 @@ import { AlertTriangle, ArrowUpRight, Check, ChevronDown, FileText, Globe, Image
 import { areaOf, topicById } from "@/content";
 import { useNotes } from "@/lib/notes/store";
 import { pageInfo } from "@/lib/notes/hierarchy";
+import { takesNotes } from "@/lib/sitemap";
 import { colorHex, type NoteBlock, type PortalNote } from "@/lib/notes/types";
 import { cn } from "@/components/ui";
 import { Md } from "@/components/Md";
@@ -152,7 +153,7 @@ export function NoteCard({ n, showWhere = true, collapsible = false, defaultOpen
                   {n.deleted ? (
                     <button onClick={() => restore(n.id)} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-text/5 hover:text-text"><RotateCcw size={12} />Restore</button>
                   ) : (<>
-                    {showWhere && <button onClick={go} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-text/5 hover:text-text"><ArrowUpRight size={12} />{n.kind === "adhoc" ? "Open on page" : n.kind === "selection" ? "Show passage" : n.page ? "Open the question" : n.topic ? "Open in article" : "Open"}</button>}
+                    {showWhere && (n.kind !== "adhoc" || takesNotes(n.page)) && <button onClick={go} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-text/5 hover:text-text"><ArrowUpRight size={12} />{n.kind === "adhoc" ? "Open on page" : n.kind === "selection" ? "Show passage" : n.page ? "Open the question" : n.topic ? "Open in article" : "Open"}</button>}
                     <button onClick={() => { setOpen(true); setEditing(true); }} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-text/5 hover:text-text"><Pencil size={12} />Edit</button>
                     <button onClick={() => remove(n.id)} aria-label="Delete note" className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-mute hover:bg-bad/10 hover:text-bad"><Trash2 size={12} /></button>
                   </>)}

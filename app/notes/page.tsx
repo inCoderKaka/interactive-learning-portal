@@ -73,7 +73,7 @@ function Library({ initialScope }: { initialScope: Scope }) {
   if (!ready) return <div className="grid h-64 place-items-center text-sm text-faint animate-pulse-soft">Opening your notes…</div>;
   if (!live.length && !deleted.length) return (
     <Empty title="No notes yet">
-      <span className="block max-w-md">Press <kbd className="text-[11px]">N</kbd> on any page, or the pin button at the bottom right, to stick a note anywhere: text, a pasted screenshot or a voice memo. Or import a document of notes you already have.</span>
+      <span className="block max-w-md">Press <kbd className="text-[11px]">N</kbd> on any Learn page, or the pin button at the bottom right, to stick a note anywhere: text, a pasted screenshot or a voice memo. Or import a document of notes you already have.</span>
     </Empty>
   );
 
@@ -159,7 +159,7 @@ function NotesPage() {
   const go = (t: string, run?: string | null) => router.replace(`/notes${t === "import" ? `?tab=import${run ? `&run=${run}` : ""}` : t === "mistakes" ? "?tab=mistakes" : ""}`, { scroll: false });
   return (
     <div className="space-y-6">
-      <PageHead eyebrow="Your notes" title="Notes" sub="Sticky notes from every page, passages you saved, and notes imported from your documents, by topic." right={<button onClick={() => useChats.setState({ list: true, open: null, draft: null })} className="chip inline-flex h-9 items-center gap-1.5 px-3 text-[13px] text-mute hover:text-text"><MessageSquare size={14} />My chats</button>} />
+      <PageHead eyebrow="Your notes" title="Notes" sub="Sticky notes from your Learn pages, passages you saved, and notes imported from your documents, by topic." right={<button onClick={() => useChats.setState({ list: true, open: null, draft: null })} className="chip inline-flex h-9 items-center gap-1.5 px-3 text-[13px] text-mute hover:text-text"><MessageSquare size={14} />My chats</button>} />
       <div className="w-fit max-w-full"><Tabs value={tab} onChange={(id) => go(id, id === "import" ? act?.id : null)} tabs={[
         { id: "library", label: <span className="flex items-center gap-2"><LibraryIcon size={15} />Library<span className="num text-[11.5px] text-faint">{count}</span></span> },
         ...(slips.length || tab === "mistakes" ? [{ id: "mistakes" as const, label: <span className="flex items-center gap-2"><TriangleAlert size={15} />Mistakes<span className="num text-[11.5px] text-faint">{slips.length}</span></span> }] : []),

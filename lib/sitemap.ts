@@ -1,6 +1,6 @@
 // The site's structure in one place: the menu, the section tabs, the breadcrumbs and the landscape all read it.
 export type Place = "learn" | "career";
-export interface NavPage { href: string; label: string; icon: "home" | "today" | "mountain" | "dumbbell" | "route" | "briefcase" | "file" | "globe" | "user"; match: string[]; tabs?: { href: string; label: string; match?: string[] }[] }
+export interface NavPage { href: string; label: string; icon: "home" | "today" | "mountain" | "dumbbell" | "route" | "briefcase" | "file" | "globe" | "user" | "notes"; match: string[]; tabs?: { href: string; label: string; match?: string[] }[] }
 
 /** on its own, above both places and in neither: the Ascent name opens it, and so does its line at the top of the menu */
 export const HOME: NavPage = { href: "/", label: "Home", icon: "home", match: ["/"] };
@@ -14,6 +14,7 @@ export const SITE: Record<Place, NavPage[]> = {
     { href: "/roadmap", label: "Plan", icon: "route", match: ["/roadmap", "/progress", "/profile"], tabs: [
       { href: "/roadmap", label: "Schedule" }, { href: "/progress", label: "Progress" }, { href: "/profile", label: "Strengths and mistakes" },
     ] },
+    { href: "/notes", label: "Notes", icon: "notes", match: ["/notes"] },
   ],
   career: [
     { href: "/career/today", label: "Today", icon: "today", match: ["/career/today"] },
@@ -42,7 +43,7 @@ export const MOVED: Record<string, string> = { companies: "/learn/settings#compa
 const under = (path: string, m: string) => (m === "/" || m === "/career" ? path === m : path === m || path.startsWith(m + "/"));
 /** the first page of each place: its own day */
 export const TODAY: Record<Place, string> = { learn: "/learn/today", career: "/career/today" };
-/** which of the two places a path is in; home, common settings, notes, feedback and sign-in are in neither */
+/** which of the two places a path is in; home, common settings, feedback and sign-in are in neither */
 export const placeOf = (path: string): Place | null => navOf(path)?.place ?? (path === SETTINGS.learn.href ? "learn" : under(path, "/career/settings") ? "career" : null);
 /** which menu page a path belongs to */
 export function navOf(path: string): { place: Place; page: NavPage } | null {
@@ -51,4 +52,6 @@ export function navOf(path: string): { place: Place; page: NavPage } | null {
   for (const place of ["learn", "career"] as const) for (const page of SITE[place]) for (const m of page.match) if (m.length > len && under(path, m)) { best = { place, page }; len = m.length; }
   return best;
 }
+/** the pages you can pin a note on: Learn's own, but not the Notes page itself, nor the two pages under /design that only show how the site looks */
+export const takesNotes = (path: string) => { const nav = navOf(path); return nav?.place === "learn" && nav.page.href !== "/notes" && !/^\/design\/(cat|controls)$/.test(path); };
 export const tabOf = (page: NavPage, path: string) => page.tabs?.reduce<NonNullable<NavPage["tabs"]>[number] | undefined>((best, t) => ((t.match ?? [t.href]).some((m) => under(path, m)) && (!best || t.href.length > best.href.length) ? t : best), undefined);

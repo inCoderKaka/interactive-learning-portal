@@ -11,13 +11,14 @@ import { colorHex, uid, type Anchor, type NoteBlock, type NoteColor, type Portal
 import { cn } from "@/components/ui";
 import { StickyNote, filesToBlocks, hasContent } from "./StickyNote";
 import { useStore } from "@/lib/store";
+import { takesNotes } from "@/lib/sitemap";
 
 const lastColor = (): NoteColor => useStore.getState().settings.ui?.noteColor || "lime";
-/** Notes hidden or shown on every page; saved with the account. */
+/** Notes hidden or shown on every Learn page; saved with the account. */
 const setNotesHidden = (h: boolean) => { const { settings, setSettings } = useStore.getState(); if (!!settings.ui?.notesHidden !== h) setSettings({ ui: { ...settings.ui, notesHidden: h } }); };
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || !!t.closest(".cm-editor, .excalidraw"));
 
-/** Every sticky note of the current page, pinned to its content. Collapsed on every load. */
+/** Every sticky note of the current Learn page, pinned to its content. Collapsed on every load. Career, Home and settings have none. */
 export function StickyLayer() {
   const path = usePathname();
   const init = useNotes((s) => s.init);
@@ -35,7 +36,7 @@ export function StickyLayer() {
   const [pulse, setPulse] = useState<string | null>(null);
   const hidden = useStore((s) => !!s.settings.ui?.notesHidden);
   const dragDepth = useRef(0);
-  const disabled = path === "/login" || path === "/notes";
+  const disabled = !takesNotes(path);
 
   useEffect(() => init(), [init]);
   useEffect(() => { setHost(notesRoot()); setOpen(new Set()); setDraft(null); setPlacing(false); }, [path]);
