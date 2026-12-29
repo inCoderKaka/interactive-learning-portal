@@ -14,7 +14,7 @@ export type Scene = ({ kind: "auto" } | { kind: "whole"; from?: number } | { kin
 export interface Head { title: string; sub?: string }
 interface S {
   L: Landscape | null; /** the mountains fetched so far, for the map in the menu */ grounds: Partial<Record<Place, Ground>>;
-  /** which of the two you are in. Pages that belong to neither (settings, notes) keep the last one */ place: Place;
+  /** which of the two you are in. Pages that belong to neither (settings, feedback) keep the last one */ place: Place;
   flags: Flag[] | null; scene: Scene | null; /** on one job's page: how far up the Jobs side that job is */ upTo: number | null; head: Head | null; /** camps reached on the career mountain */ reached: Reached | null; /** the flag or the row of the contents being pointed at: each lights the other */ hot: string | null;
   set: (p: Partial<Omit<S, "set">>) => void;
 }

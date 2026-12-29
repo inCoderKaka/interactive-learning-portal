@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import confetti from "canvas-confetti";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Flame, House, NotebookPen, Palette as Paint, Search, Sparkles } from "lucide-react";
+import { Flame, House, Palette as Paint, Search, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { BookingBanner } from "@/components/interview/BookingBanner";
 import { streakOf } from "@/lib/gamify";
@@ -90,7 +90,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           {tabs && <div className="glass pointer-events-auto hidden min-w-0 rounded-[18px] p-1 md:block"><PageTabs path={path} /></div>}
           <div className="glass pointer-events-auto ml-auto flex shrink-0 items-center gap-0.5 rounded-[18px] p-1">
             <button onClick={() => setPalette(true)} title="Search everything (⌘K)" className="flex h-[38px] items-center gap-2 rounded-xl px-3 text-[14.5px] font-medium hover:bg-text/8"><Search size={17} /><span className="hidden xl:inline">Search</span></button>
-            <Link href="/notes" title="Notes" className="flex h-[38px] items-center gap-2 rounded-xl px-3 text-[14.5px] font-medium hover:bg-text/8"><NotebookPen size={17} /><span className="hidden xl:inline">Notes</span></Link>
             <FeedbackButton />
             <div title={`Study streak: ${streak.cur} day${streak.cur === 1 ? "" : "s"} in a row with at least 10 minutes or one finished item. One missed day a week doesn’t end it. Best: ${streak.best}.`} className={cn("num hidden h-[38px] items-center gap-1.5 rounded-xl px-2.5 text-[14.5px] font-semibold sm:flex", streak.doneToday ? "text-accent" : "text-mute")}><Flame size={17} />{streak.cur}</div>
             <FocusChip />

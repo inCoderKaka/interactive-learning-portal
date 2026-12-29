@@ -1,7 +1,7 @@
 // Where everything is. Learn and Career are two mountains, and every page has one place on its own. A page's place comes
 // only from the order of the curriculum and of the job hunt, so it is the same on every visit. On Learn's mountain each area
 // has a ridge, practice lives around the lake, and the plan is the lookout hill across the water; on Career's, each part of
-// the job hunt has a side. Settings, notes and feedback are huts at base camp, by the lake of whichever mountain you're on.
+// the job hunt has a side. Settings and feedback are huts at base camp, by the lake of whichever mountain you're on; Notes is one on Learn's only.
 import { AREAS, TOPICS, designById, problemById, subsOf, topicById } from "@/content";
 import type { Area, Progress } from "@/lib/types";
 import { SHADE, stageOf } from "@/lib/stage";
@@ -55,7 +55,7 @@ export const LOOKOUTS: { href: string; label: string; t: number }[] = [{ href: "
 /** base camp, on the near shore of each lake */
 export const BASECAMP: Record<Place, Hut[]> = {
   learn: [{ href: "/settings", label: "Settings", at: around(LEARN_LAKE, 128, 0.13) }, { href: "/learn/settings", label: "Learn settings", at: around(LEARN_LAKE, 106, 0.15) }, { href: "/notes", label: "Notes", at: around(LEARN_LAKE, 84, 0.135) }, { href: "/feedback", label: "Feedback", at: around(LEARN_LAKE, 148, 0.15) }],
-  career: [{ href: "/settings", label: "Settings", at: around(CAREER_LAKE, 118, 0.12) }, { href: "/career/settings", label: "Career settings", at: around(CAREER_LAKE, 90, 0.115) }, { href: "/notes", label: "Notes", at: around(CAREER_LAKE, 62, 0.12) }, { href: "/feedback", label: "Feedback", at: around(CAREER_LAKE, 150, 0.14) }],
+  career: [{ href: "/settings", label: "Settings", at: around(CAREER_LAKE, 118, 0.12) }, { href: "/career/settings", label: "Career settings", at: around(CAREER_LAKE, 90, 0.115) }, { href: "/feedback", label: "Feedback", at: around(CAREER_LAKE, 150, 0.14) }],
 };
 
 export interface Where { name: string; trail?: TrailId; t?: number; at?: [number, number] }

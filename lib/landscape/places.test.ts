@@ -6,7 +6,7 @@ import { CAREER_SUMMIT, CAREER_TRAILS, LEARN_SUMMIT, LEARN_TRAILS } from "./trai
 import { CAREER, SIDES, reachedIn, walkedOf, type CareerData } from "./career.ts";
 
 const root = new URL("../../", import.meta.url).pathname, load = createJiti(import.meta.url, { alias: { "@": root } });
-const { whereIs, STEPS } = await load.import<typeof import("./places.ts")>("./places.ts"), { SITE, SETTINGS } = await load.import<typeof import("../sitemap.ts")>("../sitemap.ts");
+const { whereIs, STEPS } = await load.import<typeof import("./places.ts")>("./places.ts"), { SITE, SETTINGS, takesNotes } = await load.import<typeof import("../sitemap.ts")>("../sitemap.ts");
 type P = [number, number];
 const pages = JSON.parse(readFileSync(root + "scripts/landscape/pages.json", "utf8")) as Record<"learn" | "career", Record<string, number>>;
 const flat = (p: P[]) => p.slice(1).reduce((s, a, i) => s + Math.hypot(a[0] - p[i][0], a[1] - p[i][1]), 0);
@@ -20,10 +20,14 @@ for (const place of ["learn", "career"] as const) {
   });
   test(`${place}: more to do means a longer trail`, () => { for (const a of ids) for (const b of ids) if (pages[place][a] > pages[place][b]) assert.ok(flat(trails[a]) > flat(trails[b]), `${a} should be longer than ${b}`); });
   test(`${place}: every page has one place, and no two share it`, () => {
-    const hrefs = [...SITE[place].flatMap((p) => [p.href, ...(p.tabs ?? []).map((t) => t.href)]), SETTINGS[place].href, "/settings", "/notes", "/feedback"].filter((h) => !["/learn", "/career/journey", "/learn/today", "/career/today"].includes(h)), seen = new Map<string, string>();
+    const hrefs = [...SITE[place].flatMap((p) => [p.href, ...(p.tabs ?? []).map((t) => t.href)]), SETTINGS[place].href, "/settings", "/feedback"].filter((h) => !["/learn", "/career/journey", "/learn/today", "/career/today"].includes(h)), seen = new Map<string, string>();
     for (const h of new Set(hrefs)) { const w = whereIs(h, place); assert.ok(w, `${h} has no place`); assert.ok(w.at || (w.trail && w.trail in trails), `${h} is on the other mountain`); const k = JSON.stringify([w.at ?? [w.trail, w.t]]); assert.ok(!seen.has(k), `${h} and ${seen.get(k)} share a place`); seen.set(k, h); }
   });
 }
+test("notes are pinned on Learn's pages only", () => {
+  for (const p of ["/learn/today", "/learn", "/learn/hash-maps", "/problem/two-sum", "/design/url-shortener", "/practice/questions", "/review", "/mock", "/roadmap", "/progress", "/profile"]) assert.ok(takesNotes(p), p);
+  for (const p of ["/", "/notes", "/settings", "/learn/settings", "/career/settings", "/feedback", "/admin", "/login", "/design/cat", "/design/controls", "/design/portfolio", ...SITE.career.flatMap((x) => [x.href, ...(x.tabs ?? []).map((t) => t.href)])]) assert.ok(!takesNotes(p), p);
+});
 test("every lesson has its own place on its area's trail", () => {
   for (const [area, l] of Object.entries(STEPS)) { const at = l.map((s) => whereIs(`/learn/${s.id}`, "learn")); at.forEach((w, i) => { assert.equal(w?.trail, area); if (i) assert.ok(w!.t! > at[i - 1]!.t!, `${l[i].id} comes after ${l[i - 1].id}`); }); }
 });
