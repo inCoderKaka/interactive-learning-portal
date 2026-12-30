@@ -20,3 +20,4 @@
 | [0005](adr/0005-peer-transport-direct-webrtc-byo-turn.md) | Peer mode: direct WebRTC, Supabase Realtime signalling, optional learner-provided TURN |
 | [0006](adr/0006-agora-engine-agora-managed-stateless-route.md) | The optional Agora engine runs Agora-managed through one stateless route |
 | [0007](adr/0007-on-device-speech-for-privacy-mode.md) | Privacy mode uses on-device Whisper or Chrome on-device recognition |
+| [0008](adr/0008-free-resumes-paid-by-ascent.md) | Three free AI resumes a month for each person, paid by Ascent through the AI Gateway |

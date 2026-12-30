@@ -120,7 +120,7 @@ function StepAction({ j, st }: { j: Application; st: Step }) {
   );
   if (st.kind === "referral") return <ReferralStep j={j} />;
   if (st.kind === "debrief") return <Button size="sm" onClick={() => openDebrief(j)}>Write the debrief</Button>;
-  if (st.kind === "apply" || st.kind === "tailor") return <Link href={`/career/applications?job=${j.id}`} onClick={closeDrawer} className="text-[13px] text-accent hover:underline">Open the job: pick the best resume and log it</Link>;
+  if (st.kind === "apply" || st.kind === "tailor") return <Link href={`/career/jobs/${j.id}`} onClick={closeDrawer} className="text-[13px] text-accent hover:underline">Open the job: pick the best resume and log it</Link>;
   return null;
 }
 

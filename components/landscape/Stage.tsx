@@ -124,8 +124,8 @@ function Flags({ L, flags, path, story }: { L: Landscape; flags: Flag[]; path: s
     els.forEach((e, i) => { e.style.pointerEvents = shown[i] ? "auto" : "none"; e.tabIndex = shown[i] ? 0 : -1; }); const t1 = setTimeout(again, 500), t2 = setTimeout(again, 1600);
     // a look that stands still draws no frames of its own, so ask for one as each new flag's turn comes
     const last = Math.max(0, ...born.current.values()), wake = setInterval(() => { L.look(); if (performance.now() > last + 40) clearInterval(wake); }, 40); addEventListener("resize", measure);
-    // a story changes height as it is used, and flags must stay clear of its cards
-    const grow = story ? new ResizeObserver(again) : null; grow?.observe(document.body);
+    // a page changes height as it is used and as its content arrives, and flags must stay clear of its cards
+    const grow = new ResizeObserver(again); grow.observe(document.body);
     const order = flags.map((_, i) => i).sort((a, b) => (flags[b].pri ?? 0) - (flags[a].pri ?? 0));
     // the one being pointed at, here or in the contents, is labelled before any other
     let seq = order; const point = () => { const h = useLandscape.getState().hot, k = flags.findIndex((f) => f.key === h); flags.forEach((f, i) => els[i]?.classList.toggle("is-hot", i === k)); seq = k < 0 ? order : [k, ...order.filter((i) => i !== k)]; L.look(); }, unhot = useLandscape.subscribe((s, p) => { if (s.hot !== p.hot) point(); }); point();
@@ -142,7 +142,7 @@ function Flags({ L, flags, path, story }: { L: Landscape; flags: Flag[]; path: s
         for (const [n, lx, ly] of spots) { const r = [lx, ly, lx + w, ly + h]; if (lx < left + 6 || r[2] > L.w - 8 || ly < 70 || r[3] > Math.min(L.h - 4, floor - top)) continue; if (dots.some(([dx, dy, k]) => k !== i && dx > r[0] - 7 && dx < r[2] + 7 && dy > r[1] - 7 && dy < r[3] + 7) || used.some((u) => r[0] < u[2] + 6 && r[2] > u[0] - 6 && r[1] < u[3] + 5 && r[3] > u[1] - 5) || (n !== "right" && n !== "left" && used.some((u) => x > u[0] - 3 && x < u[2] + 3 && y - 8 > u[1] && r[3] < u[3])) || keep.some((u) => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] - top && r[3] > u[1] - top)) continue; put = n; used.push(r); break; }
         if (put !== "dot" && put !== "right" && put !== "left") used.push([x - 1, y - (put.startsWith("tall") ? 92 : 44), x + 1, y - 8]); if (e.dataset.lb !== put) e.dataset.lb = put; }
     });
-    return () => { off(); unhot(); clearTimeout(t1); clearTimeout(t2); clearInterval(wake); pinned.disconnect(); grow?.disconnect(); removeEventListener("resize", measure); };
+    return () => { off(); unhot(); clearTimeout(t1); clearTimeout(t2); clearInterval(wake); pinned.disconnect(); grow.disconnect(); removeEventListener("resize", measure); };
   }, [L, flags, story]);
   return (
     <nav ref={box} className="stage-flags" aria-label="Places on the mountain" key={path}>

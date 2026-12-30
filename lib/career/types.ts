@@ -11,7 +11,8 @@ export type FactSource = "resume" | "linkedin-zip" | "linkedin-pdf" | "portfolio
 /** One field of the basics card or the apply facts: a fact each, so each field has its own source and history. */
 export interface FieldData { field: string; value: string }
 /** `description` is the paragraph that introduces a role (what the team or product is), kept apart from the bullets. */
-export interface ExperienceData { org: string; role: string; start: string; end: string; location?: string; description?: string; bullets: string[]; tech: string[] }
+/** `type` is how the person was employed (EMPLOYMENT), shown beside the place: recruiters look for it. */
+export interface ExperienceData { org: string; role: string; start: string; end: string; type?: string; location?: string; description?: string; bullets: string[]; tech: string[] }
 /** `links` holds every link after the main `url`, one "Label: address" string each (Live, Code, API, Report…). */
 export interface ProjectData { name: string; description: string; url?: string; links?: string[]; tech: string[]; bullets: string[]; start?: string; end?: string; stars?: number }
 export interface SkillData { name: string; category?: string; level?: string }
@@ -59,6 +60,7 @@ export interface Fact<S extends FactSection = FactSection> {
 /** A fact found by an import, before the user accepts it. */
 export interface Candidate<S extends FactSection = FactSection> { section: S; data: SectionData[S]; note?: "unplaced" }
 
+export const EMPLOYMENT = ["Full-time", "Intern", "Contract", "Part-time", "Freelance", "Apprentice"] as const;
 export const BASIC_FIELDS = ["name", "headline", "email", "phone", "location", "openTo", "interests", "summary"] as const;
 export const APPLY_FIELDS = ["notice", "currentCtc", "expectedCtc", "workAuth", "relocate", "locations"] as const;
 

@@ -5,7 +5,7 @@
 // first). lib/looks/catalogue.test.ts fails until both are there.
 import { ACCENTS, PALETTES } from "./palettes.ts";
 
-export const KINDS = ["home-page", "site-look", "site-finish", "site-palette", "portfolio-design", "portfolio-palette", "project-preview", "drawing-system", "drawing-calls", "drawing-states", "drawing-data"] as const;
+export const KINDS = ["home-page", "career-day", "site-look", "site-finish", "site-palette", "portfolio-design", "portfolio-palette", "project-preview", "drawing-system", "drawing-calls", "drawing-states", "drawing-data"] as const;
 export type Kind = (typeof KINDS)[number];
 /** swatch: [on dark, on light] for the site, [the colour] for portfolios */
 export interface Choice { id: string; name: string; hint?: string; swatch?: string[] }
@@ -16,6 +16,11 @@ export const CATALOGUE: Record<Kind, Choice[]> = {
     { id: "climb", name: "Progress", hint: "How far you’ve come: your climb as a ridge, with the plan’s way ahead, a calendar of your days and what you’re close to." },
     { id: "places", name: "Launchpad", hint: "Every part of both mountains by name, with what is going on in each. Few numbers." },
     { id: "daily", name: "Something new", hint: "A question, a lesson, a company and a game you haven’t opened, different every day." },
+  ],
+  "career-day": [
+    { id: "step", name: "One next step", hint: "The single thing to do next on the mountain, then the week in a strip, what else needs them, and new jobs." },
+    { id: "week", name: "The week first", hint: "Seven columns, Monday to Sunday: what was sent, what is booked and how many to send on each day." },
+    { id: "since", name: "Since last time", hint: "Everything that happened since their last visit in one list: new jobs, replies due, interviews." },
   ],
   "site-look": [
     { id: "mountain", name: "Mountain", hint: "Learn and Career as two mountains, under a sky with a sun and a moon." },
@@ -91,7 +96,9 @@ export const CATALOGUE: Record<Kind, Choice[]> = {
 
 /** one row of `look_options`. plan: the plan it will need one day; nothing reads it yet */
 export interface Option { kind: Kind; id: string; enabled: boolean; is_default: boolean; plan: string | null }
-export const FIRST: Record<Kind, string> = { "home-page": "pickup", "site-look": "mountain", "site-finish": "soft", "site-palette": "ember", "portfolio-design": "split", "portfolio-palette": "cobalt", "project-preview": "", "drawing-system": "plain", "drawing-calls": "plain", "drawing-states": "plain", "drawing-data": "plain" };
+export const FIRST: Record<Kind, string> = { "home-page": "pickup", "career-day": "step", "site-look": "mountain", "site-finish": "soft", "site-palette": "ember", "portfolio-design": "split", "portfolio-palette": "cobalt", "project-preview": "", "drawing-system": "plain", "drawing-calls": "plain", "drawing-states": "plain", "drawing-data": "plain" };
+/** kinds with one answer for everybody: the default is what people get, and nobody picks another */
+export const ONE: ReadonlySet<Kind> = new Set<Kind>(["career-day"]);
 /** kinds people use several of at once, so none of them is the default */
 export const MANY: ReadonlySet<Kind> = new Set<Kind>(["project-preview"]);
 

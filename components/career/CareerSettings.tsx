@@ -7,6 +7,7 @@ import { RotateCcw } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { DEFAULT_ATS, defaultsFor, pdfFileName, REGION_LABEL, type AtsRuleId, type AtsRules, type CareerPrefs, type Region } from "@/lib/career/config";
+import { ExtensionSettings } from "./apply/ExtensionCard";
 import { Button, cn } from "@/components/ui";
 import { NumberField } from "@/components/NumberField";
 import { AiParts } from "@/components/interview/AiSettingsPanel";
@@ -168,9 +169,10 @@ export function CareerSettings() {
       </Section>
 
       <Section id="extension" title="Apply Helper" sub="The browser extension that fills job forms with your details.">
+      <Row title="On this browser" sub="It keeps your details on this computer, and always stops before Submit."><ExtensionSettings /></Row>
       <Row title="Answers you type" sub="When you type a long answer into a job form, the extension can keep it on your device so Ascent can offer to save it.">
         <Seg label="Remember typed answers" value={cfg.extRemember} onChange={(extRemember) => set({ extRemember })} options={[{ id: "ask", label: "Remember, and ask me to save" }, { id: "never", label: "Never remember" }]} />
-        <p className="text-[12px] text-faint">Takes effect the next time you press “Send my details” in Applications.</p>
+        <p className="text-[12px] text-faint">Takes effect the next time you press “Send my details and resumes”.</p>
       </Row>
       </Section>
     </SettingsFrame>

@@ -6,18 +6,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeftRight, Briefcase, CalendarCheck2, Dumbbell, FileText, Globe, GraduationCap, House, Menu, Moon, Mountain, NotebookPen, Palette, Pin, Route, Settings as Cog, SlidersHorizontal, Sun, UserRound, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Briefcase, CalendarCheck2, Compass, Dumbbell, FileText, Globe, GraduationCap, House, Menu, Moon, Mountain, NotebookPen, Palette, Pin, Route, Settings as Cog, SlidersHorizontal, Sun, UserRound, type LucideIcon } from "lucide-react";
 import { useStore, selectXp } from "@/lib/store";
 import { levelOf } from "@/lib/gamify";
 import { REVIEW_SESSION, useDue } from "@/lib/hooks";
 import { HOME, SETTINGS, SITE, TODAY, navOf, type NavPage, type Place } from "@/lib/sitemap";
+import { useMenu } from "@/lib/career/menu";
 import { usePlace } from "@/lib/landscape/here";
 import { MiniMap } from "@/components/landscape/MiniMap";
 import { LightMenu } from "./Light";
 import { useTheme } from "@/lib/look";
 import { cn } from "@/components/ui";
 
-const ICON: Record<NavPage["icon"], LucideIcon> = { home: House, today: CalendarCheck2, mountain: Mountain, dumbbell: Dumbbell, route: Route, briefcase: Briefcase, file: FileText, globe: Globe, user: UserRound, notes: NotebookPen };
+export const ICON: Record<NavPage["icon"], LucideIcon> = { home: House, today: CalendarCheck2, mountain: Mountain, dumbbell: Dumbbell, route: Route, briefcase: Briefcase, file: FileText, globe: Globe, user: UserRound, notes: NotebookPen, compass: Compass };
 const ROW = 54;
 const lastKey = (p: Place) => `ascent:last:${p}`;
 
@@ -45,7 +46,7 @@ function Swap({ place, path }: { place: Place; path: string }) {
 /** how long the pointer rests in each part of the left edge before the whole menu opens: left of the icons, beside them, on them */
 const OPEN_AFTER = { edge: 90, gap: 450, page: 3000 } as const, EDGE = 36;
 export function Pane() {
-  const path = usePathname(), nav = navOf(path), place = usePlace(path), ui = useStore((s) => s.settings.ui), setSettings = useStore((s) => s.setSettings), auto = ui?.pane === "auto", user = useStore((s) => s.user), name = useStore((s) => s.settings.name), xp = useStore(selectXp), due = useDue(), lvl = useMemo(() => levelOf(xp), [xp]);
+  const path = usePathname(), nav = navOf(path), at0 = useMenu((s) => s.at), sent = useMenu((s) => s.applied), landed = useMenu((s) => s.landed), place = usePlace(path), ui = useStore((s) => s.settings.ui), setSettings = useStore((s) => s.setSettings), auto = ui?.pane === "auto", user = useStore((s) => s.user), name = useStore((s) => s.settings.name), xp = useStore(selectXp), due = useDue(), lvl = useMemo(() => levelOf(xp), [xp]);
   const [near, setNear] = useState(false), [peek, setPeek] = useState(false), [light, setLight] = useState(false), dark = useTheme() === "dark", box = useRef<HTMLDivElement>(null), pin = useRef<HTMLButtonElement>(null), more = useRef<HTMLButtonElement>(null);
   const timers = useRef<Partial<Record<"near" | "open" | "shut", ReturnType<typeof setTimeout>>>>({}), at = useRef(""), clicked = useRef<[number, number] | null>(null), touch = useRef(false), over = useRef(false), tucked = auto && !peek;
   const drop = (...k: ("near" | "open" | "shut")[]) => k.forEach((x) => clearTimeout(timers.current[x])), wait = (k: "near" | "open" | "shut", f: () => void, ms: number) => { drop(k); timers.current[k] = setTimeout(f, ms); };
@@ -62,7 +63,7 @@ export function Pane() {
     if (!tucked || e.pointerType === "touch" || e.buttons) return; const c = clicked.current; if (c) { if (Math.hypot(e.clientX - c[0], e.clientY - c[1]) < 8) return; clicked.current = null; at.current = ""; } // just went somewhere: don't open over the new page
     const part = e.clientX <= EDGE ? "edge" : (e.target as Element).closest<HTMLElement>("[data-in]")?.dataset.in ?? "gap"; if (part === at.current) return; at.current = part; drop("open"); if (part in OPEN_AFTER) wait("open", show, OPEN_AFTER[part as keyof typeof OPEN_AFTER]);
   };
-  const home = path === HOME.href, items = home ? DOORS : SITE[place].map((x) => ({ href: x.href, label: x.label, I: ICON[x.icon] })), idx = items.findIndex((x) => x.href === nav?.page.href), count = Math.min(REVIEW_SESSION, due.length), toggle = () => { setSettings({ ui: { ...ui, pane: auto ? "open" : "auto" } }); hide(); };
+  const home = path === HOME.href, items = home ? DOORS : SITE[place].map((x) => ({ href: x.href, label: x.label, I: ICON[x.icon] })), idx = items.findIndex((x) => x.href === (at0 ?? nav?.page.href)), count = Math.min(REVIEW_SESSION, due.length), toggle = () => { setSettings({ ui: { ...ui, pane: auto ? "open" : "auto" } }); hide(); };
   const wave = items.map((_, i) => 27 + i * ROW), d = wave.reduce((s, y, i) => s + (i ? `S${i % 2 ? 14 : 34} ${(y + wave[i - 1]) / 2} 24 ${y}` : `M24 ${y}`), "");
   return (
     <div ref={box} onPointerEnter={(e) => { over.current = e.pointerType !== "touch"; if (!auto || e.pointerType === "touch") return; drop("shut"); if (!e.buttons && !peek) wait("near", () => setNear(true), 40); }} onPointerLeave={(e) => { over.current = false; if (!auto || e.pointerType === "touch") return; drop("near", "open"); at.current = ""; clicked.current = null; shut(peek ? 280 : 200); }} onPointerMove={move}
@@ -87,7 +88,7 @@ export function Pane() {
           <b className="pane-cap" />
           <svg className="tr" width="48" viewBox={`0 0 48 ${items.length * ROW}`} preserveAspectRatio="none" style={{ height: `calc(var(--row) * ${items.length})` }} aria-hidden><path d={d} fill="none" stroke="var(--color-line2)" strokeWidth="2" strokeDasharray="1 7" strokeLinecap="round" /></svg>
           <span className="pane-disc" style={{ transform: `translateY(calc(var(--row) * ${Math.max(0, idx)}))`, opacity: idx < 0 ? 0 : 1 }} />
-          {items.map((x, i) => <Link key={x.href} href={x.href} aria-current={i === idx ? "page" : undefined}><i><x.I size={19} strokeWidth={1.9} /></i><span className="lbl">{x.label}</span>{x.href === "/practice" && count > 0 && <span title={`${count} cards to review today`} className="lbl num ml-auto mr-1 rounded-full bg-text/8 px-2 text-[13px] leading-6">{count}</span>}</Link>)}
+          {items.map((x, i) => <Link key={x.href} href={x.href} aria-current={i === idx ? "page" : undefined}><i data-fly={x.href === "/career/applications" ? "applications" : undefined}><x.I key={x.href === "/career/applications" ? landed : 0} size={19} strokeWidth={1.9} className={x.href === "/career/applications" && landed ? "so-land" : undefined} /></i><span className="lbl">{x.label}</span>{x.href === "/career/applications" && sent > 0 && <span key={`n${landed}`} title={`${sent} sent`} className={cn("lbl num ml-auto mr-1 rounded-full bg-text/8 px-2 text-[13px] leading-6", landed > 0 && "so-land")}>{sent}</span>}{x.href === "/practice" && count > 0 && <span title={`${count} cards to review today`} className="lbl num ml-auto mr-1 rounded-full bg-text/8 px-2 text-[13px] leading-6">{count}</span>}</Link>)}
         </nav>
         <div className="pane-part flex min-h-0 flex-1 flex-col" inert={tucked}>
           {!home && <Link href={SETTINGS[place].href} aria-current={path === SETTINGS[place].href ? "page" : undefined} className="pane-set"><SlidersHorizontal size={17} />{SETTINGS[place].label}</Link>}

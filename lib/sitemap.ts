@@ -1,6 +1,6 @@
 // The site's structure in one place: the menu, the section tabs, the breadcrumbs and the landscape all read it.
 export type Place = "learn" | "career";
-export interface NavPage { href: string; label: string; icon: "home" | "today" | "mountain" | "dumbbell" | "route" | "briefcase" | "file" | "globe" | "user" | "notes"; match: string[]; tabs?: { href: string; label: string; match?: string[] }[] }
+export interface NavPage { href: string; label: string; /** on a phone, where the full name doesn't fit */ short?: string; icon: "home" | "today" | "mountain" | "dumbbell" | "route" | "briefcase" | "file" | "globe" | "user" | "notes" | "compass"; match: string[]; tabs?: { href: string; label: string; match?: string[] }[] }
 
 /** on its own, above both places and in neither: the Ascent name opens it, and so does its line at the top of the menu */
 export const HOME: NavPage = { href: "/", label: "Home", icon: "home", match: ["/"] };
@@ -18,15 +18,15 @@ export const SITE: Record<Place, NavPage[]> = {
   ],
   career: [
     { href: "/career/today", label: "Today", icon: "today", match: ["/career/today"] },
-    { href: "/career/applications", label: "Jobs", icon: "briefcase", match: ["/career/applications", "/career/apply", "/career/find", "/career/keywords"], tabs: [
-      { href: "/career/applications", label: "Applications" }, { href: "/career/find", label: "Find jobs" },
-    ] },
-    { href: "/career/journey", label: "Journey", icon: "mountain", match: ["/career/journey"] },
+    // to judge: jobs you haven't applied to. A job keeps its page once you have, and the menu then marks Applications (lib/career/menu.ts)
+    { href: "/career/discover", label: "Discover", icon: "compass", match: ["/career/discover", "/career/find", "/career/keywords", "/career/jobs"] },
+    { href: "/career/applications", label: "Applications", short: "Applied", icon: "briefcase", match: ["/career/applications", "/career/apply"] },
     { href: "/career/resumes", label: "Resumes", icon: "file", match: ["/career/resumes"] },
     { href: "/career/portfolio", label: "Portfolio", icon: "globe", match: ["/career/portfolio", "/design/portfolio", "/design/drawings"] },
     { href: "/career", label: "Details", icon: "user", match: ["/career", "/career/profiles"], tabs: [
       { href: "/career", label: "About you" }, { href: "/career/profiles", label: "Online profiles" },
     ] },
+    { href: "/career/journey", label: "Journey", icon: "mountain", match: ["/career/journey"] },
   ],
 };
 /** Settings live where they are used: Learn's on Learn's page, Career's on Career's, and only what both share (you, the look, the AI key, privacy, your account) on the common one */

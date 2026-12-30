@@ -35,6 +35,12 @@ export function findTerms(text: string, dict: KwEntry[] = DICT): Map<string, num
   return out;
 }
 
+/** Where each keyword is written in a text, in order and never overlapping (the longest name wins: "Spring Boot" over "Spring"). */
+export function spansOf(text: string, kws: Pick<Keyword, "term" | "aliases">[]): { from: number; to: number; term: string }[] {
+  const all = kws.flatMap((k) => (k.aliases.length ? k.aliases : [k.term]).flatMap((a) => [...text.matchAll(aliasRe(a))].map((m) => ({ from: m.index, to: m.index + m[0].length, term: k.term })))).sort((a, b) => a.from - b.from || b.to - a.to);
+  const out: typeof all = []; for (const s of all) if (s.from >= (out.at(-1)?.to ?? 0)) out.push(s); return out;
+}
+
 export const entryOf = (term: string) => DICT.find((e) => e.term === term);
 
 /** Does a text mention this keyword (or a synonym)? */

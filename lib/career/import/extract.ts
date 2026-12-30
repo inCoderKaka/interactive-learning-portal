@@ -193,7 +193,7 @@ COPYING
 WHERE THINGS GO
 - basics: name; headline (the tagline under the name); email; phone; location; summary (the summary/about section, whole, paragraphs separated by a blank line); openTo (what roles, places or ways of working the person says they are open to); interests (hobbies and interests).
 - apply: only what is stated: locations (preferred work locations), relocate, notice (notice period), workAuth (work authorisation).
-- experience: one entry per role at an organisation, internships included. org is the organisation name only; its city goes in location. role exactly as written, promotions included ("Engineer → Senior Engineer"). description holds the paragraph introducing the role or team and short notes about it ("(promoted)", "Agile (Scrum) team", a one-line company description). bullets: every bullet in order, verbatim; a nested sub-bullet becomes its own bullet right after its parent. Sub-headings inside a role only group bullets: do not output them, keep their bullets in the same entry. tech: the items of that role's Stack/Tech/Tools line, one per item.
+- experience: one entry per role at an organisation, internships included. org is the organisation name only; its city goes in location. type only when stated: Full-time, Intern, Contract, Part-time or Freelance. role exactly as written, promotions included ("Engineer → Senior Engineer"). description holds the paragraph introducing the role or team and short notes about it ("(promoted)", "Agile (Scrum) team", a one-line company description). bullets: every bullet in order, verbatim; a nested sub-bullet becomes its own bullet right after its parent. Sub-headings inside a role only group bullets: do not output them, keep their bullets in the same entry. tech: the items of that role's Stack/Tech/Tools line, one per item.
 - projects: one entry per project (each item of a "more projects" list too). name as written in the project's own heading. description: the one-line "what it is" plus any intro paragraph and context (course, occasion, licence, status). url: the main link (live demo, else code); links: every other link as "Label: URL" (not the url again). tech: its tech list. bullets: every bullet and highlight (one per table cell or list item), sub-bullets as their own bullets. start, end.
 - skills: one entry per skill; category is the group label exactly as written. Keep brackets that qualify a skill in its name ("PostgreSQL (partitioning, replication)"); never split inside brackets. Human languages are not skills.
 - education: one entry per qualification: school, degree, field, start, end, grade (as written, with its label and scale: "CGPA 8.1 / 10", "91%"), location.
@@ -210,7 +210,7 @@ PARTS
 Return ONLY JSON with this shape (omit empty fields and empty arrays):
 {"basics":{"name":"","headline":"","email":"","phone":"","location":"","summary":"","openTo":"","interests":""},
  "apply":{"locations":"","relocate":"","notice":"","workAuth":""},
- "experience":[{"org":"","role":"","start":"","end":"","location":"","description":"","bullets":[""],"tech":[""]}],
+ "experience":[{"org":"","role":"","start":"","end":"","type":"","location":"","description":"","bullets":[""],"tech":[""]}],
  "projects":[{"name":"","description":"","url":"","links":[""],"tech":[""],"bullets":[""],"start":"","end":""}],
  "skills":[{"name":"","category":""}],
  "education":[{"school":"","degree":"","field":"","start":"","end":"","grade":"","location":""}],
@@ -243,7 +243,7 @@ export function recoverMessage(groups: { context: string[]; lines: { text: strin
 interface AiShape {
   basics?: Record<string, string>;
   apply?: Record<string, string>;
-  experience?: { org?: string; role?: string; start?: string; end?: string; location?: string; description?: string; bullets?: string[]; tech?: string[] }[];
+  experience?: { org?: string; role?: string; start?: string; end?: string; type?: string; location?: string; description?: string; bullets?: string[]; tech?: string[] }[];
   projects?: { name?: string; description?: string; url?: string; links?: (string | { label?: string; url?: string })[]; tech?: string[]; bullets?: string[]; start?: string; end?: string }[];
   skills?: ({ name?: string; category?: string; level?: string } | string)[];
   education?: { school?: string; degree?: string; field?: string; start?: string; end?: string; grade?: string; location?: string }[];
@@ -276,7 +276,7 @@ export function parseAiExtract(text: string): Candidate[] {
   const out: Candidate[] = [];
   for (const [field, value] of Object.entries(j.basics ?? {})) if (BASICS.includes(field) && s(value)) out.push({ section: "basics", data: { field, value: s(value) } });
   for (const [field, value] of Object.entries(j.apply ?? {})) if (APPLY.includes(field) && s(value)) out.push({ section: "apply", data: { field, value: s(value) } });
-  for (const e of j.experience ?? []) if (s(e.org) || s(e.role)) out.push({ section: "experience", data: { org: s(e.org), role: s(e.role), start: s(e.start), end: s(e.end), location: opt(e.location), description: opt(e.description), bullets: arr(e.bullets), tech: arr(e.tech) } });
+  for (const e of j.experience ?? []) if (s(e.org) || s(e.role)) out.push({ section: "experience", data: { org: s(e.org), role: s(e.role), start: s(e.start), end: s(e.end), type: opt(e.type), location: opt(e.location), description: opt(e.description), bullets: arr(e.bullets), tech: arr(e.tech) } });
   for (const p of j.projects ?? []) {
     if (!s(p.name)) continue;
     const links = (p.links ?? []).map((l) => (typeof l === "string" ? s(l) : [s(l.label), web(l.url)].filter(Boolean).join(": "))).filter(linkUrl);

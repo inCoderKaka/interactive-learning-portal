@@ -151,7 +151,7 @@ export function CareerTab() {
 
       <Card title="Goals and job preferences" sub={<>Target roles are jobs in Career → Applications with an interview lined up. Also your company focus, apply facts and your plan. <Lock size={11} className="inline" /> = private: never in AI prompts, the portfolio or anything shared.</>}>
         <dl className="grid gap-2.5 text-[13px] sm:grid-cols-2">
-          <Pref k="Target roles" v={g.targets.join(", ")} href="/career/applications" />
+          <Pref k="Target roles" v={g.targets.join(", ")} href="/career/discover" />
           <Pref k="Company focus" v={g.companies.length ? `${g.companies.length} compan${g.companies.length === 1 ? "y" : "ies"}` : "Every company"} href="/learn/settings#companies" />
           <Pref k="Plan finishes" v={g.planEnd ? `${new Date(g.planEnd).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })} · ${g.hoursPerWeek} h a week` : ""} href="/roadmap" />
           <Pref k="Locations" v={[g.locations, g.relocate && `relocate: ${g.relocate}`].filter(Boolean).join(" · ")} href="/career" />

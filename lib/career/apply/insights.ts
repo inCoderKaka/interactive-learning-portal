@@ -82,7 +82,7 @@ export function roleLevel(role: string): string {
   if (/\b(junior|jr\.?|i|1|sde ?1|associate|graduate|entry)\b/.test(r)) return "Junior";
   return "Not stated";
 }
-const SOURCE_LABEL: Record<string, string> = { manual: "Added by hand", link: "Pasted link", extension: "Extension", lead: "Find jobs", inbox: "Inbox", referral: "Referral", clip: "Clipped" };
+const SOURCE_LABEL: Record<string, string> = { manual: "Added by hand", link: "Pasted link", extension: "Extension", lead: "Discover", inbox: "Inbox", referral: "Referral", clip: "Clipped" };
 
 export type By = "resume" | "source" | "referral" | "company" | "level" | "timing";
 export const BY_LABEL: Record<By, string> = { resume: "Resume", source: "Where you found it", referral: "Referral or cold", company: "Company", level: "Level", timing: "Days from posting to applying" };

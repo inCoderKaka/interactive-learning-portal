@@ -1,21 +1,19 @@
 "use client";
-// Adding resumes and marking them (req7). A resume can be built in the editor (from My details, or as a copy of another
-// one) or be a file you upload. Any resume can be marked a base or a variant, and a variant can name its base.
+// Adding resumes and marking them (req7): a file you upload, or a copy of one you have. Making a new one from My details is
+// NewResume.tsx. Any resume can be marked a base or a variant, and a variant can name its base.
 
 import { useMemo, useRef, useState } from "react";
 import { FileUp, Loader2 } from "lucide-react";
 import { useCareerConfig } from "@/lib/career/useConfig";
-import { useFacts } from "@/lib/career/store";
 import { createDoc, resumesOf, setRole, useDocs, type Doc } from "@/lib/career/docs";
-import { buildFromFacts, type TemplateId } from "@/lib/career/resume/model";
-import { TEMPLATES } from "@/lib/career/resume/templates";
+import { buildFromFacts } from "@/lib/career/resume/model";
 import { ACCEPT, addResumeFile } from "@/lib/career/resume/files";
 import { useApplications, jobTitle } from "@/lib/career/apply/store";
 import { Button, cn } from "@/components/ui";
 import { closeDrawer } from "../Drawer";
 import { inputClass } from "../FactForm";
 
-type How = "upload" | "details" | "copy";
+type How = "upload" | "copy";
 type Role = "base" | "variant";
 
 const select = "field w-full px-3 py-2 text-sm";
@@ -58,24 +56,21 @@ function RoleFields({ role, setRole: set, parent, setParent, bases }: { role: Ro
 
 export function AddResumePanel({ how: initialHow, from, role: initialRole, onCreated }: { how: How; from?: Doc; role?: Role; onCreated: (id: string) => void }) {
   const docs = useDocs((s) => s.rows);
-  const facts = useFacts((s) => s.facts);
   const jobsRows = useApplications((s) => s.rows);
   const cfg = useCareerConfig();
   const resumes = useMemo(() => resumesOf(docs), [docs]);
   const editable = resumes.filter((d) => !d.upload);
   const bases = resumes.filter((d) => d.role === "base");
   const jobs = useMemo(() => Object.values(jobsRows).filter((j) => !j.deleted).sort((a, b) => b.created - a.created), [jobsRows]);
-  const [how, setHow] = useState<How>(initialHow === "copy" && !editable.length ? "details" : initialHow);
+  const [how, setHow] = useState<How>(initialHow === "copy" && !editable.length ? "upload" : initialHow);
   const [role, setRoleV] = useState<Role>(initialRole ?? (bases.length ? "variant" : "base"));
   const defaultParent = from ? (from.role === "base" ? from.id : from.parentId ?? "") : bases[0]?.id ?? "";
   const [parent, setParent] = useState(defaultParent);
   const [source, setSource] = useState((from && !from.upload ? from.id : editable.find((d) => d.role === "base")?.id) ?? editable[0]?.id ?? "");
   const [title, setTitle] = useState(""), [jobId, setJobId] = useState("");
-  const [template, setTemplate] = useState<TemplateId>("classic");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false), [err, setErr] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const active = Object.values(facts).filter((f) => f.status === "active");
 
   const create = async () => {
     setBusy(true); setErr("");
@@ -88,12 +83,10 @@ export function AddResumePanel({ how: initialHow, from, role: initialRole, onCre
         if (!file) throw new Error("Pick the file first.");
         const upload = await addResumeFile(file);
         d = createDoc(buildFromFacts([], { page: cfg.pageSize, dateStyle: cfg.dateDisplay }), { title: name, role, jobId: job, target, upload });
-      } else if (how === "copy") {
+      } else {
         const src = docs[source];
         if (!src) throw new Error("Pick the resume to copy.");
         d = createDoc(structuredClone(src.draft), { title: name, role, jobId: job, target });
-      } else {
-        d = createDoc(buildFromFacts(active, { template, page: cfg.pageSize, dateStyle: cfg.dateDisplay }), { title: name, role, jobId: job, target });
       }
       if (role === "variant") setRole(useDocs.getState().rows[d.id] ?? d, "variant", parent || undefined);
       closeDrawer();
@@ -105,7 +98,6 @@ export function AddResumePanel({ how: initialHow, from, role: initialRole, onCre
     <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void create(); }}>
       <Choice label="How" value={how} onChange={setHow} options={[
         ["upload", "Upload a file", "Your own PDF or Word resume"],
-        ["details", "Build from My details", "Edit it here, export a PDF"],
         ...(editable.length ? [["copy", "Copy a resume", "Start from one you have"] as [How, string, string]] : []),
       ]} />
       {how === "upload" && (
@@ -121,19 +113,6 @@ export function AddResumePanel({ how: initialHow, from, role: initialRole, onCre
         <label className="grid gap-1 text-[12.5px] text-mute">Copy of
           <select className={select} value={source} onChange={(e) => setSource(e.target.value)}>{editable.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}</select>
         </label>
-      )}
-      {how === "details" && (
-        <div className="grid gap-1.5">
-          <span className="text-[12.5px] text-mute">Design</span>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {TEMPLATES.map((t) => (
-              <button key={t.id} type="button" onClick={() => setTemplate(t.id)} className={cn("tile flex flex-col px-3 py-2 text-left", template === t.id ? "is-on" : "")}>
-                <span className="block text-[13px] font-medium">{t.name}</span><span className="text-[11px] text-mute">{t.hint}</span>
-              </button>
-            ))}
-          </div>
-          {active.length < 3 && <span className="text-[12px] text-warn">My details is nearly empty, so this starts mostly blank. Import your resume in My details first for a head start.</span>}
-        </div>
       )}
       <label className="grid gap-1 text-[12.5px] text-mute">Name<input className={inputClass} placeholder={role === "base" ? "Backend base" : "Razorpay · payments"} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
       <RoleFields role={role} setRole={setRoleV} parent={parent} setParent={setParent} bases={bases} />

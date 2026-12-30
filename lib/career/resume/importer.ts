@@ -29,11 +29,14 @@ async function pdfjs() {
   if (!p.GlobalWorkerOptions.workerPort) p.GlobalWorkerOptions.workerPort = new Worker(new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url), { type: "module" });
   return p;
 }
+type Pdfjs = Awaited<ReturnType<typeof pdfjs>>;
+/** the reader every PDF shares: left to itself, closing one file would close the reader for all of them (see read.ts) */
+const reader = (p: Pdfjs) => p.PDFWorker.create({ port: p.GlobalWorkerOptions.workerPort! });
 
 /** A page of a PDF as an image (for the side-by-side view, the similarity score and the AI's eyes). */
 export async function pageCanvas(pdf: Uint8Array, page = 1, width = 900): Promise<HTMLCanvasElement | null> {
   const p = await pdfjs();
-  const task = p.getDocument({ data: pdf.slice() });
+  const task = p.getDocument({ data: pdf.slice(), worker: reader(p) });
   const doc = await task.promise;
   if (page > doc.numPages) { void task.destroy(); return null; }
   const pg = await doc.getPage(page);
@@ -111,7 +114,7 @@ export async function readUpload(meta: UploadMeta, s: Settings, cfg: CareerConfi
   // 2. the design
   step("Measuring the design…");
   const p = await pdfjs();
-  const task = p.getDocument({ data: pdf.slice(), fontExtraProperties: true });
+  const task = p.getDocument({ data: pdf.slice(), fontExtraProperties: true, worker: reader(p) });
   const m = await measurePdf(await task.promise, p.OPS as unknown as Record<string, number>);
   void task.destroy();
   base = { ...base, style: { ...base.style, page: m.pages[0] && Math.abs(m.pages[0].w - 612) < 4 ? "letter" : "a4" } };
@@ -134,7 +137,7 @@ export async function readUpload(meta: UploadMeta, s: Settings, cfg: CareerConfi
   const bgId = newId();
   try {
     const bg = await stripText(pdf);
-    const checkTask = p.getDocument({ data: bg.pdf.slice() });
+    const checkTask = p.getDocument({ data: bg.pdf.slice(), worker: reader(p) });
     const check = await checkTask.promise;
     let left = 0;
     for (let i = 1; i <= check.numPages; i++) left += (await (await check.getPage(i)).getTextContent()).items.filter((it) => "str" in it && it.str.trim()).length;

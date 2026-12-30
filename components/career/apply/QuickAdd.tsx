@@ -3,13 +3,13 @@
 // or "Save for later". The best resume is picked by keywords and its exact version is frozen. A job already in the list
 // (same link, or same company and role within 30 days) is offered instead of a copy.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Link2, Loader2, Plus, X } from "lucide-react";
-import { addJob, useApplications } from "@/lib/career/apply/store";
+import { Check, Link2, Loader2, X } from "lucide-react";
+import { addJob, saveJob, useApplications } from "@/lib/career/apply/store";
 import { findDuplicate, type Posting } from "@/lib/career/apply/posting";
-import { bestResume, freezeSent, readJobLink } from "@/lib/career/apply/kit";
-import { logApplied } from "@/lib/career/apply/actions";
+import { bestResume, readJobLink } from "@/lib/career/apply/kit";
+import { applyTo } from "@/lib/career/apply/send";
 import { toast } from "@/lib/toast";
 import { emptyKw } from "@/lib/career/keywords/job";
 import { Button, cn } from "@/components/ui";
@@ -17,7 +17,7 @@ import { inputClass } from "../FactForm";
 
 type Read = Posting & { link: string; error?: string };
 
-export function QuickAdd({ onManual, placeholder = "Paste a job link to log it (LinkedIn, Greenhouse, Lever, a careers page…)" }: { onManual?: () => void; placeholder?: string }) {
+export function QuickAdd({ placeholder = "Paste a job link to log it (LinkedIn, Greenhouse, Lever, a careers page…)", onDone }: { placeholder?: string; /** once it is saved, logged or opened */ onDone?: () => void }) {
   const router = useRouter();
   const [link, setLink] = useState(""), [busy, setBusy] = useState(false);
   const [got, setGot] = useState<Read | null>(null);
@@ -37,9 +37,8 @@ export function QuickAdd({ onManual, placeholder = "Paste a job link to log it (
           <input aria-label="Paste a job link" className={cn(inputClass, "h-9 py-1 pl-8")} placeholder={placeholder} value={link} onChange={(e) => { setLink(e.target.value); setGot(null); }} />
         </div>
         <Button type="submit" size="sm" variant="primary" disabled={!link.trim() || busy}>{busy ? <Loader2 size={14} className="animate-spin" /> : "Read it"}</Button>
-        {onManual && <Button type="button" size="sm" variant="ghost" className="text-text!" onClick={onManual} title="Add a job by typing its details"><Plus size={14} />By hand</Button>}
       </form>
-      {got && <Confirm got={got} onDone={(id, open) => { setGot(null); setLink(""); if (open) router.push(`/career/applications?job=${id}`); }} onCancel={() => setGot(null)} />}
+      {got && <Confirm got={got} onDone={(id, open) => { setGot(null); setLink(""); onDone?.(); if (open) router.push(`/career/jobs/${id}`); }} onCancel={() => setGot(null)} />}
     </div>
   );
 }
@@ -49,19 +48,17 @@ function Confirm({ got, onDone, onCancel }: { got: Read; onDone: (id: string, op
   const [company, setCompany] = useState(got.company), [role, setRole] = useState(got.role), [location, setLocation] = useState(got.location);
   const [jd, setJd] = useState(got.jd.length > 200 ? got.jd : "");
   const dup = findDuplicate(Object.values(rows), { link: got.link, company, role });
-  const best = bestResume(jd);
+  const best = bestResume(jd), box = useRef<HTMLDivElement>(null);
   const little = got.source === "none" || !got.role;
   const save = (applied: boolean) => {
     const base = addJob({ company: company.trim(), role: role.trim(), location: location.trim() || undefined, link: got.link, jd: jd.trim() || undefined, kw: emptyKw(), source: "link", postedAt: got.postedAt, fit: best && best.pct ? { pct: best.pct, missing: best.missing.slice(0, 8) } : undefined });
     if (applied) {
-      const sent = freezeSent(best?.id, [company, role].filter(Boolean).join(", "));
-      logApplied(base, { docId: best?.id, ...sent });
-      toast(`Logged: ${company || role}. Nice, keep going.`);
-    } else toast(`Saved for later: ${company || role}`);
+      applyTo(base, { docId: best?.id, box: box.current, undo: () => saveJob({ ...base, deleted: Date.now() }) });
+    } else toast("Saved to Ready to apply", () => saveJob({ ...base, deleted: Date.now() }), 8000, { label: "Open", href: `/career/jobs/${base.id}` });
     onDone(base.id);
   };
   return (
-    <div className="plate is-on grid gap-3 p-3.5">
+    <div ref={box} className="plate is-on grid gap-3 p-3.5">
       {got.error && <p className="text-[12.5px] text-warn">Couldn&apos;t read the page ({got.error}). Type the company and role.</p>}
       {!got.error && little && <p className="text-[12.5px] text-warn">This page shows little without JavaScript. Check the company and role{jd ? "" : ", and paste the description if you want its keywords"}.</p>}
       <div className="grid gap-2 sm:grid-cols-3">
@@ -78,7 +75,7 @@ function Confirm({ got, onDone, onCancel }: { got: Read; onDone: (id: string, op
         </div>
       )}
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="primary" disabled={!company.trim() && !role.trim()} onClick={() => save(true)}><Check size={13} />I&apos;ve applied: log it</Button>
+        <Button size="sm" variant="primary" disabled={!company.trim() && !role.trim()} onClick={() => save(true)}><Check size={13} />I&apos;ve applied</Button>
         <Button size="sm" disabled={!company.trim() && !role.trim()} onClick={() => save(false)}>Save for later</Button>
         <Button size="sm" variant="ghost" onClick={onCancel}><X size={13} />Cancel</Button>
       </div>
