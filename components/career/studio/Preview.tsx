@@ -21,7 +21,7 @@ export function PdfPreview({ pdf, onPages }: { pdf: Uint8Array | null; onPages?:
     (async () => {
       const pdfjs = await import("pdfjs-dist");
       if (!pdfjs.GlobalWorkerOptions.workerPort) pdfjs.GlobalWorkerOptions.workerPort = new Worker(new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url), { type: "module" });
-      const doc = await pdfjs.getDocument({ data: pdf.slice() }).promise;
+      const doc = await pdfjs.getDocument({ data: pdf.slice(), worker: pdfjs.PDFWorker.create({ port: pdfjs.GlobalWorkerOptions.workerPort }) }).promise;
       if (cancelled) return;
       onPages?.(doc.numPages);
       const canvases: HTMLCanvasElement[] = [];

@@ -1,6 +1,7 @@
 // Resume templates (req5 C8), written in Typst. Each reads /data.json (see templateData in model.ts), so the same
 // content renders in any template, and a user's code-mode copy keeps working when their details change.
-// All four are one column with real text, which is what ATS parsers read best.
+// All four are one column with real text, which is what ATS parsers read best. Headings keep their letters close: spaced
+// wider than about 0.05em, PDF readers take them for separate words ("E D U CAT I O N").
 
 import type { TemplateId } from "./model.ts";
 
@@ -25,8 +26,10 @@ const COMMON = `#let data = json("/data.json")
 #let margin = if s.margins == "tight" { (x: 1.35cm, y: 1.1cm) } else if s.margins == "roomy" { (x: 2.2cm, y: 1.8cm) } else { (x: 1.75cm, y: 1.4cm) }
 #set page(paper: s.page, margin: margin)
 #set document(title: data.name + " – Resume", author: data.name)
+#set text(costs: (runt: 900%, widow: 200%, orphan: 200%))
+#set par(linebreaks: "optimized")
 #let get(d, k) = d.at(k, default: "")
-#let contact(c) = if c.url != "" { link(c.url, c.text) } else { c.text }
+#let contact(c) = box(if c.url != "" { link(c.url, c.text) } else { c.text })
 `;
 
 const BODY = (o: { heading: string; entry: string; header: string }) => `${o.header}
@@ -65,7 +68,7 @@ const SRC: Record<TemplateId, string> = {
   #text(size: 2.2em)[#smallcaps(data.name)]
   #if data.headline != "" { linebreak(); data.headline }
   #v(0.15em)
-  #data.contacts.map(c => if c.url != "" { link(c.url, underline(c.text)) } else { c.text }).join([ #h(0.35em)|#h(0.35em) ])
+  #data.contacts.map(c => box(if c.url != "" { link(c.url, underline(c.text)) } else { c.text })).join([ #h(0.35em)|#h(0.35em) ])
 ]`,
     heading: `{
   v(0.55em)
@@ -74,10 +77,10 @@ const SRC: Record<TemplateId, string> = {
   line(length: 100%, stroke: 0.55pt)
   v(-0.15em)
 }`,
-    entry: `block(width: 100%, below: 0.95em)[
+    entry: `block(width: 100%, breakable: it.bullets.len() > 8, below: 0.95em)[
   #grid(columns: (1fr, auto), row-gutter: 0.42em,
     [*#it.title*], it.dates,
-    emph(if get(it, "urlText") != "" { link(it.url, it.org + " · " + it.urlText) } else { it.org }), emph(get(it, "location")),
+    emph(if get(it, "urlText") != "" { link(it.url, if it.org != "" { it.org + " · " + it.urlText } else { it.urlText }) } else { it.org }), emph(get(it, "location")),
   )
   #if get(it, "detail") != "" { v(-0.2em); text(size: 0.95em, it.detail) }
   #if it.bullets.len() > 0 { v(-0.15em); list(..it.bullets) }
@@ -96,12 +99,12 @@ const SRC: Record<TemplateId, string> = {
 #text(size: 0.92em, fill: rgb("#6e6e73"))[#data.contacts.map(contact).join([ #h(0.3em)·#h(0.3em) ])]`,
     heading: `{
   v(0.7em)
-  text(size: 0.82em, weight: "bold", tracking: 0.12em, fill: rgb("#6e6e73"), upper(title))
+  text(size: 0.82em, weight: "bold", tracking: 0.04em, fill: rgb("#6e6e73"), upper(title))
   v(-0.6em)
   line(length: 100%, stroke: 0.4pt + rgb("#d2d2d7"))
   v(-0.1em)
 }`,
-    entry: `block(width: 100%, below: 0.95em)[
+    entry: `block(width: 100%, breakable: it.bullets.len() > 8, below: 0.95em)[
   #grid(columns: (1fr, auto),
     [#text(weight: "semibold", it.title)#if it.org != "" [ #text(fill: rgb("#6e6e73"))[· #if get(it, "urlText") != "" { link(it.url, it.org) } else { it.org }]]],
     text(size: 0.92em, fill: rgb("#8e8e93"), it.dates),
@@ -124,12 +127,12 @@ const SRC: Record<TemplateId, string> = {
 ]`,
     heading: `{
   v(0.8em)
-  align(center, text(size: 1.05em, tracking: 0.18em, smallcaps(title)))
+  align(center, text(size: 1.15em, tracking: 0.03em, smallcaps(title)))
   v(-0.55em)
   align(center, line(length: 30%, stroke: 0.5pt))
   v(0.1em)
 }`,
-    entry: `block(width: 100%, below: 0.95em)[
+    entry: `block(width: 100%, breakable: it.bullets.len() > 8, below: 0.95em)[
   #grid(columns: (1fr, auto), row-gutter: 0.4em,
     [*#it.title*#if it.org != "" [, #emph(it.org)]], emph(it.dates),
   )
@@ -156,7 +159,7 @@ const SRC: Record<TemplateId, string> = {
   box(width: 1fr, baseline: -0.3em, line(length: 100%, stroke: 0.8pt + accent))
   v(-0.1em)
 }`,
-    entry: `block(width: 100%, below: 0.9em)[
+    entry: `block(width: 100%, breakable: it.bullets.len() > 8, below: 0.9em)[
   #grid(columns: (1fr, auto), row-gutter: 0.4em,
     [#text(weight: "bold", it.title)#if it.org != "" [ · #if get(it, "urlText") != "" { link(it.url, it.org) } else { it.org }]], text(fill: accent, weight: "semibold", it.dates),
   )

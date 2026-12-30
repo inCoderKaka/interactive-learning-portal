@@ -102,7 +102,7 @@ export function itemView(kind: ResumeSectionKind, data: unknown, st: ResumeStyle
   const list = (k: string) => (Array.isArray(d[k]) ? (d[k] as string[]).filter(Boolean) : []);
   switch (kind) {
     case "summary": return { text: str("text") };
-    case "experience": return { title: str("role"), org: str("org"), location: str("location"), dates: dates(str("start"), str("end"), st), bullets: list("bullets"), tags: list("tech") };
+    case "experience": return { title: str("role"), org: str("org"), location: [str("type"), str("location")].filter(Boolean).join(" · "), dates: dates(str("start"), str("end"), st), bullets: list("bullets"), tags: list("tech") };
     case "project": return { title: str("name"), org: str("description"), url: str("url") ? href(str("url")) : "", urlText: str("url") ? host(str("url")) : "", dates: dates(str("start"), str("end"), st), bullets: list("bullets"), tags: list("tech") };
     case "education": return { title: [str("degree"), str("field")].filter(Boolean).join(", "), org: str("school"), dates: dates(str("start"), str("end"), st), detail: str("grade"), bullets: [] as string[], tags: [] as string[] };
     case "skill": return { name: str("name"), group: str("category") || "", level: str("level") };

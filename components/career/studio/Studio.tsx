@@ -6,27 +6,32 @@
 import { ask } from "@/lib/ask";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { tokyoNight } from "@uiw/codemirror-theme-tokyo-night";
-import { AlertTriangle, ArrowDownToLine, CircleDot, Code2, FileText, FileUp, GitBranch, History, Loader2, MoreHorizontal, Palette, Pencil, Plus, RefreshCw, ScanSearch, Sparkles, Trash2, X } from "lucide-react";
+import { AlertTriangle, ArrowDownToLine, CircleDot, FileText, FileUp, GitBranch, History, Loader2, MoreHorizontal, Pencil, Plus, RefreshCw, ScanSearch, Sparkles, Trash2, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useApplications } from "@/lib/career/apply/store";
 import { ACCEPT, addResumeFile, downloadUpload, fileSize, getFile, isPdf, syncFiles } from "@/lib/career/resume/files";
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { careerConfig, pdfFileName } from "@/lib/career/config";
 import { useFacts } from "@/lib/career/store";
-import { buildFromFacts, type ResumeContent, type TemplateId } from "@/lib/career/resume/model";
-import { TEMPLATES } from "@/lib/career/resume/templates";
+import type { ResumeContent } from "@/lib/career/resume/model";
+import { compileResume, downloadPdf } from "@/lib/career/resume/export";
+import { jobKeywords } from "@/lib/career/keywords/job";
+import { toast } from "@/lib/toast";
 import { baseChanges } from "@/lib/career/resume/merge";
-import { warmTypst, type CompileResult } from "@/lib/career/typst/engine";
-import { compileContent, sourceFor } from "@/lib/career/resume/render";
-import { createDoc, docText, initDocs, latestVersion, removeDoc, replaceUpload, resumeLabel, resumesOf, setRole, snapshot, updateDraft, useDocs, useVersions, versionDue, type Doc } from "@/lib/career/docs";
-import { Button, cn } from "@/components/ui";
+import { warmTypst } from "@/lib/career/typst/engine";
+import { sourceFor } from "@/lib/career/resume/render";
+import { docText, initDocs, latestVersion, removeDoc, replaceUpload, resumeLabel, resumesOf, setRole, snapshot, updateDraft, useDocs, useVersions, versionDue, type Doc } from "@/lib/career/docs";
+import { btnClass, Button, cn } from "@/components/ui";
 import { openDrawer } from "../Drawer";
 import { FormEditor } from "./FormEditor";
 import { PdfPreview } from "./Preview";
 import { AtsPanel, BaseUpdatesPanel, DesignPanel, HistoryPanel, RenamePanel } from "./Panels";
-import { AddResumePanel, RolePanel } from "./AddResume";
+import { RolePanel } from "./AddResume";
+import { NewResume } from "./NewResume";
+import { PageEditor, useChecked } from "./PageEditor";
 import { ImportDesign, OwnDesignPanel, PinnedNotice } from "./OwnDesign";
 import { KeywordGuide } from "../KeywordGuide";
 import { BulletAiPanel, TailorPanel } from "./AiPanels";
@@ -43,7 +48,7 @@ export function Studio() {
   const user = useStore((s) => s.user?.id);
   const params = useSearchParams();
   const router = useRouter();
-  useEffect(() => { initDocs(); useFacts.getState().init(); useApplications.getState().init(); warmTypst(); }, []);
+  useOpen();
 
   const resumes = useMemo(() => resumesOf(docs), [docs]);
   // files uploaded while signed out go to your account once you're signed in
@@ -53,54 +58,37 @@ export function Studio() {
   const select = (id: string) => router.replace(`/career/resumes?doc=${id}`, { scroll: false });
 
   if (!docsReady || !factsReady) return <div className="grid h-60 place-items-center text-sm text-faint animate-pulse-soft">Loading your resumes…</div>;
-  if (!selected) return <Start onCreated={select} />;
-  const baseOf = selected.role === "base" ? selected : selected.parentId ? docs[selected.parentId] : undefined;
+  if (!selected) return <NewResume onDone={select} />;
 
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-1.5">
+    <div className="grid grid-cols-1 gap-4">
+      <nav aria-label="Your resumes" className="flex flex-wrap items-center gap-1.5">
         {resumes.map((d) => (
-          <button key={d.id} onClick={() => select(d.id)} title={d.upload ? `Uploaded file: ${d.upload.name}` : undefined} className={cn("chip inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px]", d.id === selected.id ? "is-on text-text" : "text-mute hover:text-text")}>
-            {d.role === "base" ? <FileText size={13} /> : <GitBranch size={13} />}{resumeLabel(d, resumes)}{d.upload && <FileUp size={11} className="text-faint" aria-label="uploaded" />}
+          <button key={d.id} onClick={() => select(d.id)} aria-current={d.id === selected.id ? "true" : undefined} title={d.upload ? `Uploaded file: ${d.upload.name}` : undefined} className={cn("chip inline-flex max-w-[260px] items-center gap-1.5 px-3 py-1.5 text-[13px]", d.id === selected.id ? "is-on text-text" : "text-mute hover:text-text")}>
+            {d.role === "base" ? <FileText size={13} className="shrink-0" /> : <GitBranch size={13} className="shrink-0" />}<span className="truncate">{resumeLabel(d, resumes)}</span>{d.upload && <FileUp size={11} className="shrink-0 text-faint" aria-label="uploaded" />}
           </button>
         ))}
-        <Button size="sm" variant="ghost" onClick={() => openDrawer("New resume", <AddResumePanel how={baseOf && !baseOf.upload ? "copy" : "details"} from={selected} role="variant" onCreated={select} />, true)}><Plus size={13} />New variant</Button>
-        <Button size="sm" variant="ghost" onClick={() => openDrawer("Upload a resume", <AddResumePanel how="upload" from={selected} onCreated={select} />, true)}><FileUp size={13} />Upload</Button>
-      </div>
-      {selected.upload
-        ? <UploadedEditor key={selected.id} doc={selected} kw={params.get("kw")} job={params.get("job")} onSelect={select} />
-        : <Editor key={selected.id} doc={selected} kw={params.get("kw")} job={params.get("job")} />}
+        <Link href="/career/resumes/new" className={btnClass("ghost", "sm")}><Plus size={13} />New resume</Link>
+      </nav>
+      <ResumeView key={selected.id} doc={selected} kw={params.get("kw")} job={params.get("job")} onSelect={select} />
     </div>
   );
 }
 
-function Start({ onCreated }: { onCreated: (id: string) => void }) {
-  const facts = useFacts((s) => s.facts);
-  const [template, setTemplate] = useState<TemplateId>("classic");
-  const active = Object.values(facts).filter((f) => f.status === "active");
-  const cfg = useCareerConfig();
-  return (
-    <div className="grid max-w-3xl gap-4">
-      <div className="card px-6 py-7">
-        <h2 className="display text-xl font-semibold">Add your resume</h2>
-        <p className="mt-1 text-sm text-mute">Already have one? Upload it as it is: Ascent checks it against the jobs you add, and you can mark it as your base or as a variant. Or build one here from My details, with a live PDF preview.</p>
-        <Button className="mt-4" variant="primary" onClick={() => openDrawer("Upload a resume", <AddResumePanel how="upload" role="base" onCreated={onCreated} />, true)}><FileUp size={14} />Upload your resume</Button>
-      </div>
-      <div className="card px-6 py-7">
-        <h3 className="display text-lg font-semibold">Or build your base resume here</h3>
-        <p className="mt-1 text-sm text-mute">Your main resume, holding everything true about you. It starts from My details ({active.length} item{active.length === 1 ? "" : "s"}); you then choose what shows, and make variants for each job.</p>
-        {active.length < 3 && <p className="notice is-warn mt-3 px-3 py-2 text-[13px] text-warn">My details is nearly empty. Import your resume or LinkedIn there first for a head start, or start blank and fill it in here.</p>}
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {TEMPLATES.map((t) => (
-            <button key={t.id} onClick={() => setTemplate(t.id)} className={cn("tile flex flex-col px-3 py-2.5 text-left", template === t.id ? "is-on" : "")}>
-              <span className="block text-sm font-medium">{t.name}</span><span className="text-[11.5px] text-mute">{t.hint}</span>
-            </button>
-          ))}
-        </div>
-        <Button className="mt-5" onClick={() => { const d = createDoc(buildFromFacts(active, { template, page: cfg.pageSize, dateStyle: cfg.dateDisplay }), { title: "Base resume" }); onCreated(d.id); }}>Create base resume</Button>
-      </div>
-    </div>
-  );
+/** what every resume page needs loaded */
+export function useOpen() { useEffect(() => { initDocs(); useFacts.getState().init(); useApplications.getState().init(); warmTypst(); }, []); }
+
+/** one resume, wherever it is opened from: the Resumes page, or a job */
+export function ResumeView({ doc, kw, job, onSelect, home = "/career/resumes" }: { doc: Doc; kw: string | null; job: string | null; onSelect: (id: string) => void; /** where to go once it is deleted */ home?: string }) {
+  return doc.upload ? <UploadedEditor doc={doc} kw={kw} job={job} onSelect={onSelect} home={home} /> : <Editor doc={doc} kw={kw} job={job} home={home} />;
+}
+
+/** /career/resumes/new */
+export function NewResumePage() {
+  const router = useRouter(), ready = useDocs((s) => s.ready), any = useDocs((s) => resumesOf(s.rows).length > 0);
+  useOpen();
+  if (!ready) return <div className="grid h-60 place-items-center text-sm text-faint animate-pulse-soft">Loading…</div>;
+  return <NewResume onDone={(id) => router.replace(`/career/resumes?doc=${id}`)} back={any ? { href: "/career/resumes", label: "Your resumes" } : undefined} />;
 }
 
 function fileName(doc: Doc, name: string) {
@@ -108,34 +96,21 @@ function fileName(doc: Doc, name: string) {
   return pdfFileName(careerConfig().pdfName, { name, company, variant: doc.role === "variant" ? doc.title : "" });
 }
 
-function Editor({ doc: initial, kw, job }: { doc: Doc; kw: string | null; job: string | null }) {
-  const router = useRouter();
+type Mode = "page" | "form" | "design" | "code";
+function Editor({ doc: initial, kw, job, home }: { doc: Doc; kw: string | null; job: string | null; home: string }) {
+  const router = useRouter(), path = usePathname();
   const doc = useDocs((s) => s.rows[initial.id]) ?? initial;
   const docs = useDocs((s) => s.rows);
   const versions = useVersions((s) => s.rows);
-  const [mode, setMode] = useState<"form" | "design" | "code">(doc.draft.templateSource ? "code" : "form");
+  const jobs = useApplications((s) => s.rows);
+  const [mode, setMode] = useState<Mode>("page");
   const [pane, setPane] = useState<"edit" | "preview">("edit");
-  const [result, setResult] = useState<CompileResult | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [pages, setPages] = useState(0);
   const content = doc.draft;
   const cfg = useCareerConfig();
-  const lastGood = useRef<Uint8Array | null>(null);
-
-  const set = useCallback((c: ResumeContent) => { updateDraft(useDocs.getState().rows[initial.id] ?? doc, c); }, [initial.id, doc]);
-
-  // compile shortly after each change; only the latest result is shown
-  useEffect(() => {
-    let live = true;
-    setBusy(true);
-    const t = setTimeout(async () => {
-      const r = await compileContent(content, { preview: true });
-      if (!live) return;
-      if (r.pdf) lastGood.current = r.pdf;
-      setResult(r); setBusy(false);
-    }, cfg.compileDelayMs);
-    return () => { live = false; clearTimeout(t); };
-  }, [content, cfg.compileDelayMs]);
+  const set = useCallback((c: ResumeContent) => { const now = useDocs.getState().rows[initial.id]; if (now) updateDraft(now, c); }, [initial.id]);
+  const state = useChecked(content, cfg.compileDelayMs), { out, error, busy } = state, pdf = out?.pdf ?? null;
+  const target = doc.jobId ? jobs[doc.jobId] : undefined;
+  const kws = useMemo(() => (target && !target.deleted ? jobKeywords(target, cfg.keywordMethod) : []), [target, cfg.keywordMethod]);
 
   // a version per editing burst: after the idle time, and when leaving
   useEffect(() => {
@@ -150,21 +125,20 @@ function Editor({ doc: initial, kw, job }: { doc: Doc; kw: string | null; job: s
   const baseNow = base ? latestVersion(versions, base.id) : undefined;
   const pendingBase = useMemo(() => (doc.role === "variant" && doc.basedOn && baseNow && baseNow.id !== doc.basedOn && versions[doc.basedOn] ? baseChanges(versions[doc.basedOn].content, baseNow.content, doc.draft).length : 0), [doc, baseNow, versions]);
   const last = latestVersion(versions, doc.id);
-  const errors = (result?.diagnostics ?? []).filter((d) => d.severity === "error" || d.severity === "Error");
-  const pdf = result?.pdf ?? lastGood.current;
 
-  const exportPdf = () => {
-    if (!pdf) return;
-    const url = URL.createObjectURL(new Blob([pdf.slice()], { type: "application/pdf" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: fileName(doc, content.header.name) });
-    a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  const [saving, setSaving] = useState(false);
+  const exportPdf = async () => {
+    setSaving(true); const r = await compileResume(content); setSaving(false);
+    if (!r.pdf) return toast(r.error ?? "Could not build the PDF.");
+    downloadPdf(r.pdf, fileName(doc, content.header.name));
     snapshot(useDocs.getState().rows[doc.id], "auto");
   };
+  const here = (q: string) => `${path}?${home === "/career/resumes" ? `doc=${doc.id}&` : ""}${q}`;
+  const guide = <KeywordGuide docId={doc.id} preferJob={job} collapsible onPick={(t) => router.replace(here(`kw=${encodeURIComponent(t)}`), { scroll: false })} />;
 
   return (
-    <div className="grid gap-3">
-      <KeywordGuide docId={doc.id} preferJob={job} collapsible onPick={(t) => router.replace(`/career/resumes?doc=${doc.id}&kw=${encodeURIComponent(t)}`, { scroll: false })} />
-      {kw && <KeywordHint kw={kw} doc={doc} />}
+    <div className="grid grid-cols-1 gap-3">
+      {kw && <KeywordHint kw={kw} doc={doc} dismiss={() => router.replace(here(""), { scroll: false })} />}
       <PinnedNotice content={content} set={set} />
       {pendingBase > 0 && (
         <button onClick={() => openDrawer("Updates from the base resume", <BaseUpdatesPanel docId={doc.id} />, true)} className="tile is-on flex items-center gap-2 px-4 py-2.5 text-left text-[13px] text-hld [--tone:var(--color-hld)]">
@@ -172,63 +146,53 @@ function Editor({ doc: initial, kw, job }: { doc: Doc; kw: string | null; job: s
         </button>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="seg flex gap-1 p-1" role="tablist" aria-label="Editing mode">
-          <button role="tab" aria-selected={mode === "form"} onClick={() => setMode("form")} className="px-3 py-1 text-[13px]">Form</button>
-          <button role="tab" aria-selected={mode === "design"} onClick={() => setMode("design")} className="inline-flex items-center gap-1 px-3 py-1 text-[13px]"><Palette size={13} />Design</button>
-          <button role="tab" aria-selected={mode === "code"} onClick={() => setMode("code")} className="inline-flex items-center gap-1 px-3 py-1 text-[13px]"><Code2 size={13} />Code</button>
+        <div className="seg flex gap-1 p-1" role="tablist" aria-label="How to edit">
+          {([["page", "Page"], ["form", "Form"], ["design", "Design"], ["code", "Code"]] as const).map(([m, label]) => <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={cn("px-3 py-1 text-[13px]", m === "code" && "max-sm:hidden")}>{label}</button>)}
         </div>
-        <Button size="sm" variant="ghost" onClick={() => openDrawer("Tailor with AI", <TailorPanel docId={doc.id} />, true)}><Sparkles size={14} />Tailor</Button>
-        <div className="ml-auto flex gap-1 lg:hidden">
-          {(["edit", "preview"] as const).map((p) => <button key={p} onClick={() => setPane(p)} className={cn("rounded-md px-3 py-1 text-[13px] capitalize", pane === p ? "bg-panel2 text-text" : "text-mute")}>{p}</button>)}
+        {mode !== "page" && <div className="flex gap-1 lg:hidden">
+          {(["edit", "preview"] as const).map((p) => <button key={p} onClick={() => setPane(p)} aria-pressed={pane === p} className={cn("rounded-md px-3 py-1 text-[13px] capitalize", pane === p ? "bg-panel2 text-text" : "text-mute")}>{p}</button>)}
+        </div>}
+        <span className="text-[12.5px] text-faint max-md:hidden">{last ? `Version ${last.n}${doc.draftAt > (doc.versionedAt ?? 0) ? ", edited since" : ", saved"}` : ""}</span>
+        <div className="ml-auto flex items-center gap-1.5">
+          <DocMenu doc={doc} home={home} tailor />
+          <Button size="sm" variant="primary" disabled={!pdf || saving} onClick={() => void exportPdf()}>{saving ? <Loader2 size={14} className="animate-spin" /> : <ArrowDownToLine size={14} />}Download</Button>
         </div>
-        <DocMenu doc={doc} />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className={cn("min-w-0", pane === "preview" && "hidden lg:block")}>
-          {mode === "form" ? <FormEditor content={content} set={set} onAi={(sid, iid) => openDrawer("Improve bullets", <BulletAiPanel docId={doc.id} sectionId={sid} itemId={iid} />, true)} /> : mode === "design" ? <div className="card grid gap-6 p-5">{(content.pinned || content.design) && <OwnDesignPanel doc={doc} content={content} set={set} />}<DesignPanel content={content} set={set} /></div> : (
-            <div className="grid gap-2">
-              <p className="text-[12.5px] text-mute">The design in <a className="underline" href="https://typst.app/docs/" target="_blank" rel="noreferrer">Typst</a>. Your content still comes from the form (as <code>data</code>), so details stay editable there.
-                {content.templateSource && <button className="ml-2 text-accent hover:underline" onClick={async () => { if (await ask({ title: "Go back to the template?", body: "Your code changes are thrown away.", yes: "Throw away", danger: true })) set({ ...content, templateSource: undefined }); }}>Back to the template</button>}
-              </p>
-              <div className="plate overflow-hidden">
-                <CodeMirror value={sourceFor(content)} theme={tokyoNight} height="65vh" basicSetup={{ foldGutter: false }}
-                  onChange={(v) => set({ ...content, templateSource: v })} />
+      {mode === "page" ? <PageEditor content={content} set={set} state={state} kws={kws} extra={guide} /> : (<>
+        {guide}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className={cn("min-w-0", pane === "preview" && "hidden lg:block")}>
+            {mode === "form" ? <FormEditor content={content} set={set} onAi={(sid, iid) => openDrawer("Improve bullets", <BulletAiPanel docId={doc.id} sectionId={sid} itemId={iid} />, true)} /> : mode === "design" ? <div className="card grid gap-6 p-5">{(content.pinned || content.design) && <OwnDesignPanel doc={doc} content={content} set={set} />}<DesignPanel content={content} set={set} /></div> : (
+              <div className="grid gap-2">
+                <p className="text-[12.5px] text-mute">The design in <a className="underline" href="https://typst.app/docs/" target="_blank" rel="noreferrer">Typst</a>. Your content still comes from the form (as <code>data</code>), so details stay editable there.
+                  {content.templateSource && <button className="ml-2 text-accent hover:underline" onClick={async () => { if (await ask({ title: "Go back to the template?", body: "Your code changes are thrown away.", yes: "Throw away", danger: true })) set({ ...content, templateSource: undefined }); }}>Back to the template</button>}
+                </p>
+                <div className="plate overflow-hidden">
+                  <CodeMirror value={sourceFor(content)} theme={tokyoNight} height="65vh" basicSetup={{ foldGutter: false }}
+                    onChange={(v) => set({ ...content, templateSource: v })} />
+                </div>
               </div>
-            </div>
-          )}
-        </div>
-        <div className={cn("min-w-0 lg:sticky lg:top-20 lg:self-start", pane === "edit" && "hidden lg:block")}>
-          <div className="mb-2 flex items-center gap-2 text-[12px] text-faint">
-            {busy ? <><Loader2 size={12} className="animate-spin" />Updating…</> : result ? <>Built in {result.ms} ms</> : <>Starting the resume engine…</>}
-            {pages > 0 && <span className={cn(cfg.pageWarning && pages > cfg.pageWarning && "text-warn")}>· {pages} page{pages === 1 ? "" : "s"}{cfg.pageWarning && pages > cfg.pageWarning ? ` (aim for ${cfg.pageWarning})` : ""}</span>}
+            )}
           </div>
-          {errors.length > 0 && (
-            <div role="alert" className="notice is-bad mb-2 grid gap-1 px-3 py-2 text-[12.5px] text-bad">
-              <span className="inline-flex items-center gap-1.5 font-medium"><AlertTriangle size={13} />The design has an error{lastGood.current ? " (showing the last good version)" : ""}</span>
-              {errors.slice(0, 4).map((e, i) => <span key={i} className="font-mono text-[11.5px]">{e.range ? `${e.range}: ` : ""}{e.message}</span>)}
+          <div className={cn("min-w-0 lg:sticky lg:top-4 lg:self-start", pane === "edit" && "hidden lg:block")}>
+            <div className="mb-2 flex items-center gap-2 text-[12px] text-faint">
+              {busy ? <><Loader2 size={12} className="animate-spin" />Updating…</> : out ? <span className={cn(out.look.pages > state.aim.limit && "text-warn")}>{out.look.pages} page{out.look.pages === 1 ? "" : "s"}{out.look.pages > state.aim.limit ? ` (aim for ${state.aim.limit})` : ""} · score {out.score.score}</span> : null}
             </div>
-          )}
-          <div className="plate max-h-[78vh] overflow-auto p-3">
-            {pdf ? <PdfPreview pdf={pdf} onPages={setPages} /> : <div className="grid aspect-[1/1.41] place-items-center text-sm text-faint"><Loader2 className="animate-spin" /></div>}
+            {error && <div role="alert" className="notice is-bad mb-2 grid gap-1 px-3 py-2 text-[12.5px] text-bad"><span className="inline-flex items-center gap-1.5 font-medium"><AlertTriangle size={13} />The design has an error{out ? " (showing the last good version)" : ""}</span><span className="whitespace-pre-wrap font-mono text-[11.5px]">{error}</span></div>}
+            <div className="plate max-h-[78vh] overflow-auto p-3">
+              {pdf ? <PdfPreview pdf={pdf} /> : <div className="grid aspect-[1/1.41] place-items-center text-sm text-faint"><Loader2 className="animate-spin" /></div>}
+            </div>
           </div>
         </div>
-      </div>
-
-      <div className="pop sticky bottom-20 z-10 flex flex-wrap items-center gap-2 px-3 py-2 backdrop-blur lg:bottom-3">
-        <span className="text-[12.5px] text-mute">{last ? <>● v{last.n}{last.label ? ` “${last.label}”` : ""}{doc.draftAt > (doc.versionedAt ?? 0) ? " · edited since" : " · saved"}</> : "Not saved yet"}</span>
-        <div className="ml-auto flex flex-wrap gap-1.5">
-          <Button size="sm" variant="ghost" onClick={() => openDrawer("Versions", <HistoryPanel docId={doc.id} />, true)}><History size={14} />History</Button>
-          <Button size="sm" variant="ghost" onClick={() => openDrawer("ATS check", <AtsPanel pdf={pdf} />, true)}><ScanSearch size={14} />ATS check</Button>
-          <Button size="sm" variant="primary" disabled={!pdf} onClick={exportPdf}><ArrowDownToLine size={14} />Export PDF</Button>
-        </div>
-      </div>
+      </>)}
     </div>
   );
 }
 
-function DocMenu({ doc }: { doc: Doc }) {
-  const [open, setOpen] = useState(false);
+function DocMenu({ doc, home, tailor }: { doc: Doc; home: string; tailor?: boolean }) {
+  const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (!open) return; const out = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); }, esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); }; document.addEventListener("pointerdown", out); document.addEventListener("keydown", esc); return () => { document.removeEventListener("pointerdown", out); document.removeEventListener("keydown", esc); }; }, [open]);
   const router = useRouter();
   const docs = useDocs((s) => s.rows);
   const del = async () => {
@@ -236,16 +200,15 @@ function DocMenu({ doc }: { doc: Doc }) {
     if (!(await ask({ title: `Delete “${doc.title}”?`, body: `Its versions are deleted too.${kids.length ? ` Its ${kids.length} variant${kids.length === 1 ? "" : "s"} stay, without a base.` : ""}`, yes: "Delete", danger: true }))) return;
     for (const k of kids) setRole(k, "variant", undefined);
     removeDoc(doc);
-    router.replace("/career/resumes");
+    router.replace(home);
   };
   return (
-    <div className="relative">
-      <Button size="sm" variant="ghost" aria-label="More" aria-expanded={open} onClick={() => setOpen(!open)}><MoreHorizontal size={15} /></Button>
+    <div className="relative" ref={box}>
+      <Button size="sm" aria-label="More" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><MoreHorizontal size={15} /></Button>
       {open && (
-        <div className="pop absolute right-0 z-20 mt-1 grid w-56 gap-0.5 p-1" onMouseLeave={() => setOpen(false)}>
-          <button className="rounded-lg px-3 py-1.5 text-left text-[13px] hover:bg-panel2" onClick={() => { openDrawer("Rename", <RenamePanel doc={doc} />); setOpen(false); }}>Rename</button>
-          <button className="rounded-lg px-3 py-1.5 text-left text-[13px] hover:bg-panel2" onClick={() => { openDrawer("Base or variant", <RolePanel doc={doc} />); setOpen(false); }}>{doc.role === "base" ? "Mark as a variant…" : "Mark as base or move…"}</button>
-          <button className="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[13px] text-bad hover:bg-bad/10" onClick={() => { setOpen(false); del(); }}><Trash2 size={13} />Delete</button>
+        <div role="menu" className="pop absolute right-0 z-30 mt-1 grid w-56 gap-0.5">
+          {([...(tailor ? [["Tailor with AI", Sparkles, () => openDrawer("Tailor with AI", <TailorPanel docId={doc.id} />, true)]] : []), ["Versions", History, () => openDrawer("Versions", <HistoryPanel docId={doc.id} />, true)], ["Rename", Pencil, () => openDrawer("Rename", <RenamePanel doc={doc} />)], [doc.role === "base" ? "Mark as a variant…" : "Mark as base or move…", GitBranch, () => openDrawer("Base or variant", <RolePanel doc={doc} />)]] as [string, typeof Pencil, () => void][]).map(([label, Icon, go]) => <button key={label} role="menuitem" className="flex items-center gap-2.5 px-3 text-left text-[13px]" onClick={() => { setOpen(false); go(); }}><Icon size={13} className="text-mute" />{label}</button>)}
+          <button role="menuitem" className="flex items-center gap-2.5 px-3 text-left text-[13px] text-bad" onClick={() => { setOpen(false); void del(); }}><Trash2 size={13} />Delete</button>
         </div>
       )}
     </div>
@@ -253,18 +216,16 @@ function DocMenu({ doc }: { doc: Doc }) {
 }
 
 /** Arriving from the keyword grid (?kw=): what backs the keyword up, and a way to work it in. */
-function KeywordHint({ kw, doc }: { kw: string; doc: Doc }) {
+function KeywordHint({ kw, doc, dismiss }: { kw: string; doc: Doc; dismiss: () => void }) {
   const facts = useFacts((s) => s.facts);
-  const router = useRouter();
   const entry = DICT.find((d) => d.aliases.some((a) => a.toLowerCase() === kw.toLowerCase()));
   const k = { term: kw, aliases: entry?.aliases ?? [kw], category: "other" as const, importance: "nice" as const, share: 0, count: 0, source: "you" as const };
   const ev = factEvidence(Object.values(facts), k, careerConfig());
   const present = mentions(docText(doc), k);
-  const dismiss = () => router.replace(`/career/resumes?doc=${doc.id}`, { scroll: false });
   return (
     <div className="plate is-on flex flex-wrap items-center gap-2 px-4 py-2.5 text-[13px] text-hld [--tone:var(--color-hld)]">
       <CircleDot size={14} />
-      {present ? <span>“{kw}” is in this resume now.</span> : <span>Add “{kw}”. {ev.length ? <>Your details back it: {ev.slice(0, 3).map((e) => e.title).join(" · ")}. {doc.upload ? "Work it into those parts in your own file, then upload the new version." : "Work it into one of those items (pencil or ✨ on the item)."}</> : "No proof in My details yet."}</span>}
+      {present ? <span>“{kw}” is in this resume now.</span> : <span>Add “{kw}”. {ev.length ? <>Your details back it: {ev.slice(0, 3).map((e) => e.title).join(" · ")}. {doc.upload ? "Work it into those parts in your own file, then upload the new version." : "Click one of its lines on the page and work it in."}</> : "No proof in My details yet."}</span>}
       <span className="ml-auto flex gap-2">
         {!present && !doc.upload && <button className="underline" onClick={() => openDrawer("Tailor with AI", <TailorPanel docId={doc.id} />, true)}>Tailor with AI</button>}
         <button aria-label="Dismiss" onClick={dismiss}><X size={14} /></button>
@@ -274,7 +235,8 @@ function KeywordHint({ kw, doc }: { kw: string; doc: Doc }) {
 }
 
 /** An uploaded resume: the file as it is (PDFs previewed), the text Ascent read from it, versions, and the keyword guide. */
-function UploadedEditor({ doc: initial, kw, job, onSelect }: { doc: Doc; kw: string | null; job: string | null; onSelect: (id: string) => void }) {
+function UploadedEditor({ doc: initial, kw, job, onSelect, home }: { doc: Doc; kw: string | null; job: string | null; onSelect: (id: string) => void; home: string }) {
+  const path = usePathname(), here = (q: string) => `${path}?${home === "/career/resumes" ? `doc=${initial.id}&` : ""}${q}`;
   const doc = useDocs((s) => s.rows[initial.id]) ?? initial;
   const versions = useVersions((s) => s.rows);
   const router = useRouter();
@@ -302,10 +264,10 @@ function UploadedEditor({ doc: initial, kw, job, onSelect }: { doc: Doc; kw: str
 
   return (
     <div className="grid gap-3">
-      <KeywordGuide docId={doc.id} preferJob={job} collapsible onPick={(t) => router.replace(`/career/resumes?doc=${doc.id}&kw=${encodeURIComponent(t)}`, { scroll: false })} />
-      {kw && <KeywordHint kw={kw} doc={doc} />}
+      <KeywordGuide docId={doc.id} preferJob={job} collapsible onPick={(t) => router.replace(here(`kw=${encodeURIComponent(t)}`), { scroll: false })} />
+      {kw && <KeywordHint kw={kw} doc={doc} dismiss={() => router.replace(here(""), { scroll: false })} />}
       <div className="plate is-on flex flex-wrap items-center gap-3 px-4 py-3">
-        <span className="min-w-0 flex-1 text-[13px] text-mute"><b className="text-text">Want to edit it here and make variants?</b> Ascent reads your words and keeps your design: your PDF with each line set back in place, or your design rebuilt so text can move.</span>
+        <span className="min-w-0 flex-1 text-[13px] text-mute"><b className="text-text">Want to edit it here and make variants?</b> Then Ascent can also check it against the resume scorecard. It keeps your design: your PDF with each line set back in place, or your design rebuilt so text can move.</span>
         <Button size="sm" variant="primary" onClick={() => setImporting(true)}><Pencil size={13} />Edit in Ascent</Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -313,7 +275,7 @@ function UploadedEditor({ doc: initial, kw, job, onSelect }: { doc: Doc; kw: str
         <input ref={input} type="file" accept={ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void replace(f); }} />
         <div className="ml-auto flex flex-wrap gap-1.5">
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => input.current?.click()}>{busy ? <Loader2 size={13} className="animate-spin" /> : <FileUp size={13} />}Upload a new version</Button>
-          <DocMenu doc={doc} />
+          <DocMenu doc={doc} home={home} />
         </div>
       </div>
       {err && <p role="alert" className="notice is-bad px-3 py-2 text-[13px] text-bad">{err}</p>}

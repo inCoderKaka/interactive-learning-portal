@@ -15,6 +15,7 @@ export const FORMS: Record<ListSection, FormField[]> = {
     { key: "org", label: "Company", kind: "text", placeholder: "Razorpay", required: true },
     { key: "start", label: "Start", kind: "date", placeholder: "Jun 2019" },
     { key: "end", label: "End", kind: "date", placeholder: "Present" },
+    { key: "type", label: "Employed as", kind: "text", placeholder: "Full-time, Intern, Contract…" },
     { key: "location", label: "Location", kind: "text", placeholder: "Bengaluru" },
     { key: "description", label: "About the role (optional)", kind: "area", placeholder: "The team, product or platform you worked on" },
     { key: "bullets", label: "What you did (one per line)", kind: "lines", placeholder: "Built the payouts service handling 2M transactions a day" },
