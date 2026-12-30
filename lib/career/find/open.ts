@@ -61,14 +61,14 @@ export function useOpenJobs(): Open {
     for (const b of Object.values(by)) for (const p of no.has(b.id) ? [] : b.posts) {
       const mine = p.ids.map((i) => leads[leadId(p.companyId, i)]).filter(Boolean); if (mine.some(done) || p.links.some((l) => taken.has(normaliseLink(l.url)))) continue;
       const m = bestMatch(p.bank, haves), name = friend(p.company);
-      out.push({ key: postKey(p), post: p, lead: mine[0], companyId: p.companyId, company: p.company, role: p.title, postedAt: p.postedAt, link: p.url, links: p.links, location: p.location, jd: p.jd, match: m, fitPct: m?.pct, level: levelOf(p.title), seenAt: p.seenAt, companyRank: rank(p.companyId), followed: follow.length, contactName: name, contact: !!name });
+      out.push({ key: postKey(p), post: p, lead: mine[0], companyId: p.companyId, company: p.company, role: p.title, postedAt: p.postedAt, link: p.url, links: p.links, location: p.location, jd: p.jd, match: m, fitPct: m?.pct, fitOf: m && m.has.length + m.missing.length, level: levelOf(p.title), seenAt: p.seenAt, companyRank: rank(p.companyId), followed: follow.length, contactName: name, contact: !!name });
     }
     // what the extension clipped, and old rows for companies without a board
     const fed = new Set(FED.map((c) => c.id));
     for (const l of Object.values(leads)) {
       if (l.deleted || done(l) || (l.companyId && fed.has(l.companyId)) || taken.has(normaliseLink(l.link))) continue;
       const m = bestMatch(bankOf(l.jd), haves), id = l.companyId ?? COMPANIES.find((c) => c.name.toLowerCase() === l.company.trim().toLowerCase())?.id, name = friend(l.company);
-      out.push({ key: l.id, lead: l, companyId: id, company: l.company, role: l.role, postedAt: l.postedAt, link: l.link, links: [{ place: l.location ?? "", url: l.link }], location: l.location ?? "", jd: l.jd, match: m, fitPct: m?.pct, level: levelOf(l.role), seenAt: l.seenAt, companyRank: rank(id), followed: follow.length, contactName: name, contact: !!name });
+      out.push({ key: l.id, lead: l, companyId: id, company: l.company, role: l.role, postedAt: l.postedAt, link: l.link, links: [{ place: l.location ?? "", url: l.link }], location: l.location ?? "", jd: l.jd, match: m, fitPct: m?.pct, fitOf: m && m.has.length + m.missing.length, level: levelOf(l.role), seenAt: l.seenAt, companyRank: rank(id), followed: follow.length, contactName: name, contact: !!name });
     }
     return out;
   }, [by, leads, jobs, people, haves, follow, off]);

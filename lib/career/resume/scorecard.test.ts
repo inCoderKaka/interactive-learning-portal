@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { anchors, fieldsOf, refKey, type Run } from "./anchor.ts";
-import { buildFromFacts, type ResumeContent } from "./model.ts";
-import { hasNumber, isBasicCert, ours, pageLimit, scorecard, startsWithVerb, type Look } from "./scorecard.ts";
-import { alike, best, bringIn, gone, headerLinks, leftOut, mend, pick, trim } from "./select.ts";
+import { buildFromFacts, studyLevel, type ResumeContent } from "./model.ts";
+import { hasNumber, isBasicCert, ours, pageLimit, scorecard, startsWithVerb, unshownSkills, type Look } from "./scorecard.ts";
+import { alike, best, bringIn, gone, headerLinks, leftOut, mend, pick, trim, withSkills } from "./select.ts";
 import { fit } from "./fit.ts";
 import type { Fact } from "../types.ts";
 
@@ -114,4 +114,28 @@ test("editing a printed field changes that field and nothing else", async () => 
   assert.equal((setField(c, r, "").sections[0].items[0].data as { bullets: string[] }).bullets.length, 2); assert.equal((addPoint(c, r, "New one").sections[0].items[0].data as { bullets: string[] }).bullets.length, 4);
   assert.equal((setField(c, { ...r, f: "dates" }, "Jan 2020 – Present").sections[0].items[0].data as { start: string; end: string }).end, "Present");
   const sk = c.sections.find((s) => s.kind === "skill")!; assert.equal(setField(c, { k: "item", sid: sk.id, iid: sk.items[0].id, kind: "skill", f: "name" }, "").sections.find((s) => s.kind === "skill")!.items.length, 1);
+});
+test("the degree is on the page however the details were typed in, and school marks give way to it", () => {
+  const l = [...base().filter((x) => x.section !== "education"), f("education", { school: "Hill Public School", degree: "Pure Science with Computer", field: "Physics, Chemistry", start: "2015", end: "2017" }), f("education", { school: "Lake Model School", degree: "Class X (ICSE)", start: "", end: "2015" }), f("education", { school: "National Institute of Technology", degree: "Bachelor of Technology", start: "Aug 2017", end: "Jul 2021" })];
+  const schools = (years: number) => pick(l, { years, limit: 1 }).sections.find((s) => s.kind === "education")!.items.map((i) => (i.data as { school: string }).school);
+  assert.deepEqual(schools(5), ["National Institute of Technology"]); assert.deepEqual(schools(0), ["National Institute of Technology", "Hill Public School"]);
+  let c: ResumeContent | null = pick(l, { years: 0, limit: 1 }); for (let k = 0; k < 60 && c; k++) { const e = c.sections.find((s) => s.kind === "education")!; assert.match(JSON.stringify(e), /Bachelor/); c = trim(c); }
+  const lev = (degree: string, school = "X University") => studyLevel({ degree, school, start: "", end: "" });
+  assert.deepEqual(["PhD", "M.Tech", "MBA", "B.E.", "B.Tech", "BSc", "Diploma in CS", "Class XII", "12th"].map((d) => lev(d)), [4, 3, 3, 2, 2, 2, 1, 0, 0]); assert.equal(lev("Computing", "School of Computing, Leeds University"), 1);
+});
+test("skills: what the job asks for and what the work shows stay to the end; Apache Kafka is shown by Kafka", async () => {
+  const names = ["HTML", "Arduino", "Merkle-tree ledgers", "LLM evaluation", "Docker", "Dash", "Fuzzing", "LLM API integration and rate limiting", "Jenkins", "Java", "Postman", "Figma", "LLM applications", "Jira", "Trello", "Redis", "Notion", "PostgreSQL", "Apache Kafka", "Kubernetes", "Go", "AWS"];
+  const l = [...base().filter((x) => x.section !== "skill"), ...names.map((name) => f("skill", { name, category: "Tools" }))], kws = ["Java", "Redis", "PostgreSQL", "Kafka", "Docker", "Kubernetes", "AWS", "LLM"].map((term) => ({ term, aliases: [], importance: "must" }) as never);
+  const on = (c: ResumeContent) => c.sections.filter((s) => s.kind === "skill").flatMap((s) => s.items.map((i) => (i.data as { name: string }).name));
+  assert.ok(!unshownSkills(pick(l, { years: 5, limit: 1, kws })).some((u) => (u.item.data as { name: string }).name === "Apache Kafka"));
+  let c = pick(l, { years: 5, limit: 1, kws }); for (let k = 0; k < 40; k++) { const t = trim(c, kws); if (!t) break; c = t; }
+  for (const s of ["Java", "Redis", "PostgreSQL", "Apache Kafka", "Docker", "Kubernetes", "AWS", "LLM evaluation"]) assert.ok(on(c).includes(s), `${s} in ${on(c)}`);
+  for (const s of ["LLM applications", "Arduino", "Trello"]) assert.ok(!on(c).includes(s), s); // one skill answers LLM; nothing pads the list
+  c.sections.find((s) => s.kind === "skill")!.items.splice(2); assert.ok(on(withSkills(c, l, kws)).includes("Kubernetes"));
+});
+test("a number can't move from one job to another", async () => {
+  const { takeWords, linesOf } = await import("./words.ts"); const l = base(), c = pick(l, { years: 5, limit: 1 }), at = linesOf(c).find((x) => /queue/.test(x.text) && /Oldco/.test(x.at))!;
+  const say = (id?: string) => JSON.stringify(l.find((x) => x.id === id)?.data ?? "");
+  assert.equal(takeWords(c, [{ ...at, text: "Lowered checkout time by 40% for 9M people by moving fraud checks to a queue" }], (id) => say(id)).changed, 0);
+  assert.equal(takeWords(c, [{ ...at, text: "Lowered checkout time by 40% at Oldco by moving all fraud checks to a queue" }], (id) => say(id)).changed, 1);
 });

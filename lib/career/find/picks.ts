@@ -10,6 +10,7 @@ export interface Candidate {
   role: string;
   postedAt?: string;
   fitPct?: number;            // keyword coverage of your best resume; undefined = nothing to compare with
+  fitOf?: number;             // how many keywords that is out of
   companyRank?: number;       // position in your starred companies (0 = first); undefined = not starred
   followed?: number;          // how many you starred
   contact?: boolean;          // someone there can refer you
@@ -30,9 +31,11 @@ export function levelFit(role: string, years: number | undefined): number {
   const i = levelsFor(years).indexOf(levelOf(role)); return i < 0 ? 0 : 1 - i * 0.3;
 }
 
+/** a match counts for as much as there is behind it: 100% of five words says less than 80% of twenty */
+const sure = (c: Candidate) => (c.fitPct === undefined ? 50 : c.fitOf === undefined ? c.fitPct : (c.fitPct * c.fitOf + 50 * 5) / (c.fitOf + 5));
 export function score(c: Candidate, today: string, years?: number): number {
   const co = c.companyRank === undefined ? 0 : 1 - (0.5 * c.companyRank) / Math.max(1, (c.followed ?? 1) - 1);
-  return 0.4 * ((c.fitPct ?? 50) / 100) + 0.2 * levelFit(c.role, years) + 0.2 * freshness(c.postedAt, today) + 0.15 * co + 0.05 * (c.contact ? 1 : 0);
+  return 0.4 * (sure(c) / 100) + 0.2 * levelFit(c.role, years) + 0.2 * freshness(c.postedAt, today) + 0.15 * co + 0.05 * (c.contact ? 1 : 0);
 }
 
 /** A small, stable hash so ties break the same way all day. */

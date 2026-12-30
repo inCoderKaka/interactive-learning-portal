@@ -41,12 +41,13 @@ export function honest(before: string, after: string, proof: string): boolean {
   const low = `${before} ${proof}`.toLowerCase(); if ((after.match(SPELT) ?? []).some((w) => !low.includes(w.toLowerCase()))) return false;
   const had = findTerms(`${before}\n${proof}`); return [...findTerms(after).keys()].every((t) => had.has(t) || DICT.find((d) => d.term === t)?.aliases.some((x) => low.includes(x.toLowerCase())));
 }
-/** put the good ones in; the count says how many lines changed */
-export function takeWords(c: ResumeContent, lines: Line[], proof: string, kws: Keyword[] = []): { content: ResumeContent; changed: number } {
+/** Put the good ones in; the count says how many lines changed. `proof` is what the person has said: about that one job or project when
+ *  it is asked by fact, so a number or a tool can never move from one job to another. */
+export function takeWords(c: ResumeContent, lines: Line[], proof: string | ((factId?: string) => string), kws: Keyword[] = []): { content: ResumeContent; changed: number } {
   const n = structuredClone(c); let changed = 0;
   for (const l of lines) {
     const [iid, at] = l.id.split("#"), item = n.sections.flatMap((s) => s.items).find((i) => i.id === iid), list = item && bulletsOf(item), old = list?.[Number(at)];
-    if (!list || !old || l.text === old || l.text.length < 25 || l.text.length > 215 || !honest(old, l.text, proof)) continue;
+    if (!list || !old || l.text === old || l.text.length < 25 || l.text.length > 215 || !honest(old, l.text, typeof proof === "string" ? proof : proof(item.factId))) continue;
     if (hasNumber(old) && !hasNumber(l.text)) continue; // it lost the result
     if (!startsWithVerb(l.text) || (hasHow(old) && !hasHow(l.text)) || worth(l.text, kws) < worth(old, kws) - 0.6) continue;
     list[Number(at)] = l.text; changed++;
