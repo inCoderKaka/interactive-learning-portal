@@ -6,29 +6,32 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Bookmark, EyeOff, Search, Send, X } from "lucide-react";
 import { dayOf } from "@/lib/career/apply/states";
-import { applyItem, isNewSince, saveItem, setFind, skipItem, switchCompany, useDiscover, useHaves, useOpenJobs, useYears, type Item } from "@/lib/career/find/open";
-import { postedLabel, ranked } from "@/lib/career/find/picks";
+import { finder } from "@/lib/career/find/list";
+import { applyItem, saveItem, skipItem, switchCompany, useDiscover, useHaves, type Item } from "@/lib/career/find/open";
+import { postedLabel } from "@/lib/career/find/picks";
 import { entryOf } from "@/lib/career/keywords/extract";
 import { usePosts } from "@/lib/career/find/posts";
+import { clearFilters, useJobList } from "@/lib/career/find/view";
 import { Button, cn } from "@/components/ui";
 import { inputClass } from "../FactForm";
 import { useJobsStage } from "../apply/stage";
 import { useLastVisit } from "./Discover";
-import { Filters } from "./Filters";
+import { Filters, JobSort } from "./Filters";
 import { JobLine, matchTone, PostingLink } from "./parts";
 import { Posting, type Marks } from "./Posting";
 
 const PAGE = 40, WIDE = "(min-width: 1024px)";
-type Sort = "best" | "new";
 export function AllJobs() {
   useDiscover(); useJobsStage("/career/discover");
-  const { all, items, ready, first } = useOpenJobs(), years = useYears(), last = useLastVisit(), router = useRouter(), params = useSearchParams(), key = params.get("job"), { done, of } = usePosts();
-  const [q, setQ] = useState(""), [sort, setSort] = useState<Sort>("best"), [onlyNew, setOnlyNew] = useState(false), [shown, setShown] = useState(PAGE), today = dayOf(Date.now()), box = useRef<HTMLDivElement>(null), at = useRef(0), pushed = useRef(false);
-  const list = useMemo(() => { const w = q.trim().toLowerCase(), l = ranked(items, today, years).filter((i) => (!onlyNew || isNewSince(i, last)) && (!w || `${i.role} ${i.company} ${i.location}`.toLowerCase().includes(w))); return sort === "new" ? l.sort((a, b) => (b.postedAt ?? "").localeCompare(a.postedAt ?? "")) : l; }, [items, q, sort, onlyNew, last, today, years]);
-  const news = items.filter((i) => isNewSince(i, last)).length;
+  const last = useLastVisit(), { all, items, ready, first, wants, ctx, sort } = useJobList(last), router = useRouter(), params = useSearchParams(), key = params.get("job"), { done, of } = usePosts();
+  const [q, setQ] = useState(""), [shown, setShown] = useState(PAGE), box = useRef<HTMLDivElement>(null), at = useRef(0), pushed = useRef(false);
+  const list = useMemo(() => items.filter(finder(q)), [items, q]);
+  const said = ready && !(first && !all.length) ? `${list.length} job${list.length === 1 ? "" : "s"}` : "";
   // the job in the address; on a wide screen with none, the first of the list
   const open = key ? all.find((i) => i.key === key) : undefined, side = open ?? list[0];
   const go = (i: Item) => { const to = `/career/discover/all?job=${encodeURIComponent(i.key)}`; if (matchMedia(WIDE).matches) router.replace(to, { scroll: false }); else { at.current = scrollY; pushed.current = true; router.push(to, { scroll: false }); } };
+  // a new order or filter starts again at the top, with its first job open beside it
+  const again = () => { setShown(PAGE); if (key) router.replace("/career/discover/all", { scroll: false }); };
   const close = () => { if (pushed.current) { pushed.current = false; router.back(); } else router.replace("/career/discover/all", { scroll: false }); };
   // on a phone the list keeps its place while a posting is open over it
   const phone = !!open; const was = useRef(phone);
@@ -39,18 +42,18 @@ export function AllJobs() {
   return (
     <div ref={box} className="grid grid-cols-1 gap-4">
       <div className={cn("grid gap-3", phone && "max-lg:hidden")}>
-        <div className="flex flex-wrap items-center gap-2"><Link href="/career/discover" className="chip inline-flex h-10 items-center gap-1.5 px-4 text-[14.5px] font-medium"><ArrowLeft size={15} />Discover</Link><Filters all={all} /></div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[150px] flex-1 sm:max-w-72"><Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" /><input aria-label="Search these jobs" className={cn(inputClass, "h-10 pl-10")} placeholder="Role, company or city" value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} />{q && <button aria-label="Clear" onClick={() => setQ("")} className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-mute hover:text-text"><X size={14} /></button>}</div>
-          <div className="seg flex gap-1 p-1" role="group" aria-label="Order">{([["best", "Best match"], ["new", "Newest"]] as const).map(([v, l]) => <button key={v} aria-pressed={sort === v} onClick={() => setSort(v)} className="px-3 py-1.5 text-[14px] max-sm:px-2">{l}</button>)}</div>
-          {news > 0 && <button aria-pressed={onlyNew} onClick={() => setOnlyNew(!onlyNew)} className="chip h-10 px-4 text-[14.5px] font-medium">{news} new</button>}
+        <div className="flex flex-wrap items-center gap-2"><Link href="/career/discover" className="chip inline-flex h-10 items-center gap-1.5 px-4 text-[14.5px] font-medium"><ArrowLeft size={15} />Discover</Link><span className="aside num text-[14.5px] text-mute sm:hidden">{said}</span><Filters all={all} wants={wants} ctx={ctx} onChange={again} /></div>
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-[150px] flex-1 sm:max-w-72"><Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" /><input aria-label="Search these jobs" className={cn(inputClass, "h-10 pl-10")} placeholder="Role, company, city or skill" value={q} onChange={(e) => { setQ(e.target.value); again(); }} />{q && <button aria-label="Clear" onClick={() => { setQ(""); again(); }} className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-mute hover:text-text"><X size={14} /></button>}</div>
+          <JobSort on={sort} fits={ctx.fits} onChange={again} />
+          {said && <span role="status" className="aside num ml-1 whitespace-nowrap text-[14.5px] text-mute max-sm:hidden">{said}</span>}
         </div>
       </div>
-      {!ready || (first && !items.length) ? <div role="status" className="card grid h-60 place-items-center text-[15px] text-mute"><span className="animate-pulse-soft">{of ? `Reading company job pages, ${done} of ${of}` : "Loading…"}</span></div> : (
+      {!ready || (first && !list.length && !q) ? <div role="status" className="card grid h-60 place-items-center text-[15px] text-mute"><span className="animate-pulse-soft">{of ? `Reading company job pages, ${done} of ${of}` : "Loading…"}</span></div> : (
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <section aria-label="Open jobs" className={cn("card overflow-hidden", phone && "max-lg:hidden")} onKeyDown={move}>
             {list.length ? <ul>{list.slice(0, shown).map((i) => <JobLine key={i.key} i={i} last={last} current={side?.key === i.key} onOpen={() => go(i)} />)}</ul>
-              : <div className="grid justify-items-start gap-3 p-6"><h2 className="font-semibold">{all.length ? "No open job fits" : "You’ve seen them all"}</h2><p className="text-[14.5px] leading-[21px] text-mute">{all.length ? "Try fewer words, or show every level and city." : "New ones come in twice a day."}</p>{all.length > 0 && <Button onClick={() => { setQ(""); setOnlyNew(false); setFind({ levels: [], cities: [] }); }}>Show every job</Button>}</div>}
+              : <div className="grid justify-items-start gap-3 p-6"><h2 className="font-semibold">{all.length ? "No open job fits" : "You’ve seen them all"}</h2><p className="text-[14.5px] leading-[21px] text-mute">{all.length ? "Try fewer words, or clear the filters." : "New ones come in twice a day."}</p>{all.length > 0 && <Button onClick={() => { setQ(""); clearFilters(); again(); }}>Show every job</Button>}</div>}
             {list.length > shown && <button onClick={() => setShown(shown + PAGE)} className="w-full border-t border-line py-4 text-[15px] font-semibold text-accent hover:bg-text/[0.03]">Show {Math.min(PAGE, list.length - shown)} more of {list.length - shown}</button>}
           </section>
           {side ? <div className={cn("lg:sticky lg:top-[84px]", !phone && "max-lg:hidden")}><button onClick={close} className="chip mb-3 inline-flex h-10 items-center gap-1.5 px-4 text-[14.5px] font-medium lg:hidden"><ArrowLeft size={15} />All jobs</button><One key={side.key} i={side} act={act} /></div>

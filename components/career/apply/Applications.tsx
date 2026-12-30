@@ -4,15 +4,20 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, Plus, Users } from "lucide-react";
+import { ChevronDown, Plus, Search, Users, X } from "lucide-react";
 import { initDocs, useDocs } from "@/lib/career/docs";
 import { sentOf } from "@/lib/career/apply/send";
+import { nextStep } from "@/lib/career/apply/next";
+import { APP_SORTS, findJob, sortJobs, type AppSort } from "@/lib/career/apply/sort";
 import { currentState, groupOf } from "@/lib/career/apply/states";
 import { useApplications, type Application } from "@/lib/career/apply/store";
 import { inLoops } from "@/lib/career/apply/pace";
 import { useFacts } from "@/lib/career/store";
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { Button, PageHead, btnClass, cn } from "@/components/ui";
+import { create } from "zustand";
+import { inputClass } from "../FactForm";
+import { SortMenu } from "../discover/Filters";
 import { InterviewDate } from "../job/Kit";
 import { Board } from "./Board";
 import { ExtensionInbox, ExtensionLine } from "./ExtensionCard";
@@ -79,19 +84,25 @@ function Stages({ jobs }: { jobs: Application[] }) {
 
 type Filter = "all" | "open" | "active" | "won" | "closed";
 const FILTERS: [Filter, string][] = [["all", "All"], ["open", "Waiting"], ["active", "In progress"], ["won", "Offers"], ["closed", "Closed"]];
+/** the order you chose, kept while you open a job and come back */
+const useSort = create<{ by: AppSort }>(() => ({ by: "new" }));
 /** everything about each job in one line, to change without opening it */
 function Rows({ jobs }: { jobs: Application[] }) {
-  const { states } = useCareerConfig(), docs = useDocs((s) => s.rows), [f, setF] = useState<Filter>("all"), g = (j: Application) => groupOf(currentState(j, states), states), count = (x: Filter) => (x === "all" ? jobs.length : jobs.filter((j) => g(j) === x).length), shown = jobs.filter((j) => f === "all" || g(j) === f);
+  const { states, rules } = useCareerConfig(), docs = useDocs((s) => s.rows), by = useSort((s) => s.by), [q, setQ] = useState(""), [f, setF] = useState<Filter>("all"), [now] = useState(Date.now), found = useMemo(() => sortJobs(jobs.filter(findJob(q)), by, (j) => nextStep(j, states, rules, now)?.due), [jobs, q, by, states, rules, now]), g = (j: Application) => groupOf(currentState(j, states), states), count = (x: Filter) => (x === "all" ? found.length : found.filter((j) => g(j) === x).length), shown = found.filter((j) => f === "all" || g(j) === f);
   const sent = (j: Application) => { const s = sentOf(j).at(-1), t = s?.docId ? docs[s.docId]?.title ?? s.title : s?.title; return t ? `${t}${s?.versionN ? `, version ${s.versionN}` : ""}` : "No resume recorded"; };
   return (
     <div className="grid grid-cols-1 gap-3">
-      {count("all") > 4 && <div className="flex flex-wrap gap-2" role="group" aria-label="Show">{FILTERS.filter(([x]) => x === "all" || x === f || count(x)).map(([x, l]) => <button key={x} aria-pressed={f === x} onClick={() => setF(x)} className="chip h-9 px-3.5 text-[14px] font-medium">{l} <span className="num text-mute">{count(x)}</span></button>)}</div>}
+      {jobs.length > 1 && <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1 sm:max-w-72"><Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" /><input aria-label="Search your applications" className={cn(inputClass, "h-10 pl-10")} placeholder="Company, role or city" value={q} onChange={(e) => setQ(e.target.value)} />{q && <button aria-label="Clear" onClick={() => setQ("")} className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-mute hover:text-text"><X size={14} /></button>}</div>
+        <SortMenu options={APP_SORTS} on={by} set={(x) => useSort.setState({ by: x })} />
+      </div>}
+      {jobs.length > 1 && <div className="flex flex-wrap gap-2" role="group" aria-label="Show">{FILTERS.filter(([x]) => x === "all" || x === f || jobs.some((j) => g(j) === x)).map(([x, l]) => <button key={x} aria-pressed={f === x} onClick={() => setF(x)} className="chip h-9 px-3.5 text-[14px] font-medium">{l} <span className="num text-mute">{count(x)}</span></button>)}</div>}
       <section aria-label="Applications" className="card overflow-hidden"><ul>{shown.map((j) => (
         <li key={j.id} className={cn("grid gap-3 border-t border-line px-5 py-4 first:border-0 lg:grid-cols-[minmax(200px,1.3fr)_minmax(230px,1.25fr)_minmax(150px,.9fr)_auto] lg:items-center", g(j) === "closed" && "opacity-70 hover:opacity-100")}>
           <div className="flex min-w-0 items-center gap-3.5"><Mono text={title(j)} /><Link href={`/career/jobs/${j.id}`} className="min-w-0 hover:text-accent"><b className="block truncate text-[16px] font-semibold leading-[22px]">{title(j)}</b><span className="block truncate text-[14.5px] leading-5 text-mute">{sub(j)}</span></Link></div>
           <StateControl j={j} /><NextChip j={j} empty="No next step" />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] leading-5 text-mute lg:grid lg:justify-items-end"><span>{j.appliedOn ? `Applied ${day(j.appliedOn)}` : ""}</span><span className="max-w-[220px] truncate">{sent(j)}</span>{(j.interviewAt || g(j) === "active") && <label className="flex items-center gap-2">Interview <InterviewDate j={j} /></label>}</div>
-        </li>))}{!shown.length && <li className="flex items-center gap-4 px-5 py-6 text-[15px] text-mute">None here now.<Button size="sm" onClick={() => setF("all")}>Show all</Button></li>}</ul></section>
+        </li>))}{!shown.length && <li className="flex items-center gap-4 px-5 py-6 text-[15px] text-mute">{q ? "Nothing matches your search." : "None here now."}<Button size="sm" onClick={() => { setF("all"); setQ(""); }}>Show all</Button></li>}</ul></section>
     </div>
   );
 }
