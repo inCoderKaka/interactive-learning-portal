@@ -54,7 +54,7 @@ export function NewResume({ job, onDone, back }: { job?: Job; onDone: (docId: st
   };
 
   if (!ready) return <div className="grid h-60 place-items-center text-sm text-faint animate-pulse-soft">Reading your details…</div>;
-  const top = <div className="flex flex-wrap items-center gap-3">{back && <Link href={back.href} className="chip inline-flex items-center gap-1.5 px-3 py-2 text-[13px] text-mute hover:text-text"><ArrowLeft size={14} />{back.label}</Link>}{how && !step && <button type="button" onClick={() => { setHow(null); setErr(""); }} className="text-[13px] text-mute hover:text-text">Change how much you decide</button>}</div>;
+  const top = <div className="flex flex-wrap items-center gap-3">{back && <Link href={back.href} className="chip inline-flex items-center gap-1.5 px-3 py-2 text-[13px] text-mute hover:text-text"><ArrowLeft size={14} />{back.label}</Link>}{how && !step && <button type="button" onClick={() => { setHow(null); setErr(""); }} className="chip px-3 py-2 text-[13px] text-mute hover:text-text">Change how much you decide</button>}</div>;
 
   if (step) return (
     <div className="card mx-auto grid w-full max-w-md gap-4 px-6 py-7" role="status" aria-live="polite">
@@ -74,7 +74,7 @@ export function NewResume({ job, onDone, back }: { job?: Job; onDone: (docId: st
 
   const aiRow = (
     <div className="grid gap-1 border-t border-line/60 pt-4 text-[13px]">
-      {canAi ? <label className="flex cursor-pointer items-start gap-2.5"><input type="checkbox" className="mt-0.5" checked={ai} onChange={(e) => setAi(e.target.checked)} /><span><span className="inline-flex items-center gap-1.5 font-medium"><Sparkles size={13} className="text-ai" />Sharpen the words with AI</span><span className="block text-[12.5px] text-mute">Only from what is in your details: a number or tool you don&apos;t have is thrown out. {own ? "Uses your AI key, usually well under a cent." : `Free: ${free!.left} of ${free!.of} left this month.`}</span></span></label>
+      {canAi ? <label className="flex cursor-pointer items-start gap-2.5"><input type="checkbox" className="mt-0.5" checked={ai} onChange={(e) => setAi(e.target.checked)} /><span><span className="inline-flex items-center gap-1.5 font-medium"><Sparkles size={13} className="text-ai" />Sharpen the words with AI</span><span className="block text-[12.5px] text-mute">Only from what is in your details: a number or tool you don&apos;t have is thrown out. {own ? "Uses your AI key, usually well under a cent." : `Free: ${free!.left} of ${free!.of} left this month. Sent to Claude without your name or contact details.`}</span></span></label>
         : free ? <p className="text-[12.5px] text-mute">Made without AI, from your own words.{free.on ? " Your free AI resumes for this month are used up." : ""} To have them sharpened, add an AI key in <Link href="/settings#ai" className="text-accent hover:underline">Settings</Link>.</p> : null}
     </div>);
   const lookRow = <details className="group text-[13px]"><summary className="w-fit cursor-pointer text-mute hover:text-text">Design: {TEMPLATES.find((t) => t.id === template)?.name}</summary><div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Design">{TEMPLATES.map((t) => <button key={t.id} type="button" role="radio" aria-checked={template === t.id} onClick={() => setTemplate(t.id)} className={cn("tile px-3 py-2 text-left", template === t.id && "is-on")}><span className="block text-[13px] font-medium">{t.name}</span><span className="text-[11.5px] text-mute">{t.hint}</span></button>)}</div></details>;
@@ -102,7 +102,7 @@ export function NewResume({ job, onDone, back }: { job?: Job; onDone: (docId: st
           {how === "all" && picks && <PickAll facts={facts} picks={picks} set={setPicks} look={look} years={aim.years} limit={aim.limit} />}
           {lookRow}{aiRow}
           {err && <p role="alert" className="notice is-bad px-3 py-2 text-[13px] text-bad">{err}</p>}
-          {how === "all" ? <div className="sticky bottom-20 z-10 md:bottom-3">{go}</div> : go}
+          {how === "all" ? <div className="pop sticky bottom-[128px] z-10 px-4 py-3 lg:bottom-3">{go}</div> : go}
         </div>)}
     </div>
   );

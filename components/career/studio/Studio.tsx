@@ -294,7 +294,7 @@ function UploadedEditor({ doc: initial, kw, job, onSelect, home }: { doc: Doc; k
           {pdf ? <PdfPreview pdf={pdf} /> : missing ? <p className="p-6 text-sm text-mute">This file isn&apos;t on this device, and it couldn&apos;t be fetched from your account. Sign in, or open it on the device you uploaded it from.</p> : <div className="grid aspect-[1/1.41] place-items-center text-sm text-faint"><Loader2 className="animate-spin" /></div>}
         </div>
       )}
-      <div className="pop sticky bottom-20 z-10 flex flex-wrap items-center gap-2 px-3 py-2 backdrop-blur lg:bottom-3">
+      <div className="pop sticky bottom-[128px] z-10 flex flex-wrap items-center gap-2 px-3 py-2 backdrop-blur lg:bottom-3">
         <span className="text-[12.5px] text-mute">{last ? <>● v{last.n}{last.label ? ` “${last.label}”` : ""}</> : "No versions yet"}</span>
         <div className="ml-auto flex flex-wrap gap-1.5">
           <Button size="sm" variant="ghost" onClick={() => openDrawer("Versions", <HistoryPanel docId={doc.id} />, true)}><History size={14} />History</Button>

@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { Bot, Check, ChevronDown, Inbox, Pencil, Puzzle, Trash2, User, X } from "lucide-react";
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { moveJob, saveWithUndo } from "@/lib/career/apply/actions";
+import { applyTo } from "@/lib/career/apply/send";
 import { currentState, dayOf, editEvent, eventsOf, likelyMoves, stateDef } from "@/lib/career/apply/states";
 import type { Application, StateEvent } from "@/lib/career/apply/types";
 import type { StateDef } from "@/lib/career/config";
@@ -32,13 +33,13 @@ export function Menu({ button, children, label, align = "left" }: { button: (ope
       m.style.left = `${Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, align === "right" ? r.right - m.offsetWidth : r.left))}px`;
     };
     place();
-    pop.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus({ preventScroll: true });
+    pop.current?.querySelector<HTMLElement>("[role^=menuitem]")?.focus({ preventScroll: true });
     const shut = (back: boolean) => { setOpen(false); if (back) btn.current?.focus({ preventScroll: true }); };
     const off = (e: PointerEvent) => { const t = e.target as Node; if (!btn.current?.contains(t) && !pop.current?.contains(t)) shut(false); };
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") { e.stopPropagation(); shut(true); return; }
       if (e.key === "Tab") { shut(true); return; }
-      const list = [...(pop.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])], at = list.indexOf(document.activeElement as HTMLElement);
+      const list = [...(pop.current?.querySelectorAll<HTMLElement>("[role^=menuitem]") ?? [])], at = list.indexOf(document.activeElement as HTMLElement);
       const to = e.key === "ArrowDown" ? at + 1 : e.key === "ArrowUp" ? at - 1 : e.key === "Home" ? 0 : e.key === "End" ? list.length - 1 : null;
       if (to !== null && list.length) { e.preventDefault(); list[(to + list.length) % list.length].focus(); }
     };
@@ -69,12 +70,14 @@ export function StateControl({ j, compact = false }: { j: Application; compact?:
   const cfg = useCareerConfig();
   const cur = currentState(j, cfg.states);
   const def = stateDef(cur, cfg.states);
-  const likely = compact ? [] : likelyMoves(j, cfg.states);
+  const likely = compact ? [] : likelyMoves(j, cfg.states), box = useRef<HTMLDivElement>(null);
+  // out of “not applied yet” by any door is applying: what you sent is kept, and the job moves to Applications
+  const move = (to: string) => { const g = stateDef(to, cfg.states)?.group; if (def?.group === "saved" && g !== "saved" && g !== "closed") { const next = applyTo(j, { box: box.current }); if (currentState(next, cfg.states) !== to) moveJob(next, to); } else moveJob(j, to); };
   return (
-    <div className={cn("flex items-center gap-1.5", compact ? "flex-wrap" : "flex-wrap xl:flex-nowrap")}>
-      <Menu label={`State: ${def?.label ?? cur}. Change it`} button={(open) => <span className="inline-flex items-center gap-0.5"><StatePill s={def} /><ChevronDown size={12} className={cn("text-faint transition", open && "rotate-180")} /></span>}>
+    <div ref={box} className={cn("flex items-center gap-1.5", compact ? "flex-wrap" : "flex-wrap xl:flex-nowrap")}>
+      <Menu label={`State: ${def?.label ?? cur}. Change it`} button={(open) => <span className="inline-flex items-center gap-0.5"><StatePill s={def} className={compact ? undefined : "h-8 px-3 text-[13px]"} /><ChevronDown size={12} className={cn("text-faint transition", open && "rotate-180")} /></span>}>
         {(close) => cfg.states.filter((s) => !s.archived).map((s) => (
-          <button key={s.id} role="menuitem" onClick={() => { close(); if (s.id !== cur) moveJob(j, s.id); }}
+          <button key={s.id} role="menuitem" onClick={() => { close(); if (s.id !== cur) move(s.id); }}
             className={cn("flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] hover:bg-text/5", s.id === cur && "text-text")}>
             <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: s.color }} />
             <span className="flex-1">{s.group === "saved" ? "Not applied yet" : s.label}</span>
@@ -83,9 +86,9 @@ export function StateControl({ j, compact = false }: { j: Application; compact?:
         ))}
       </Menu>
       {likely.map((s) => (
-        <button key={s.id} onClick={() => moveJob(j, s.id)} title={`Move to ${s.label}`}
-          className="chip whitespace-nowrap px-1.5 py-0.5 text-[11.5px] text-mute hover:text-text" style={{ ["--c" as string]: s.color }}>
-          {s.group === "closed" ? <X size={10} className="mr-0.5 inline" /> : "→ "}{s.verb || s.label}
+        <button key={s.id} onClick={() => move(s.id)} title={`Move to ${s.label}`}
+          className="chip h-8 whitespace-nowrap px-2.5 text-[13px] text-mute hover:text-text" style={{ ["--c" as string]: s.color }}>
+          {s.group === "closed" ? <X size={12} className="mr-0.5 inline" /> : "→ "}{s.verb || s.label}
         </button>
       ))}
     </div>

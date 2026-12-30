@@ -13,8 +13,8 @@ export interface CareerSide { name: string; what: string; lodges: Lodge[]; camps
 
 const row = (l: [string, string, string, string][], top = false): Camp[] => l.map(([id, label, todo, href], i) => ({ id, label, todo, href, t: top && i === l.length - 1 ? 1 : (i + 0.8) / l.length }));
 export const CAREER: Record<Side, CareerSide> = {
-  jobs: { name: "Jobs", what: "From choosing roles to an offer", lodges: [{ href: "/career/find", label: "Find jobs", t: 0.02 }, { href: "/career/applications", label: "Jobs", t: 0.285 }], camps: row([
-    ["roles", "Roles chosen", "Choose the roles you want", "/career/find"], ["follow", "Companies followed", "Follow a company", "/career/find"], ["saved", "Saved", "Save a job you like", "/career/applications"], ["applied", "Applied", "Apply to a job", "/career/applications"],
+  jobs: { name: "Jobs", what: "From choosing roles to an offer", lodges: [{ href: "/career/discover", label: "Discover", t: 0.02 }, { href: "/career/applications", label: "Applications", t: 0.285 }], camps: row([
+    ["roles", "Kind of job chosen", "Choose your level and cities", "/career/discover"], ["follow", "Favourites starred", "Star a company you want", "/career/discover"], ["saved", "Saved", "Save a job you like", "/career/discover"], ["applied", "Applied", "Apply to a job", "/career/discover"],
     ["screen", "Screen", "Get a first call", "/career/applications"], ["oa", "Assessment", "Take an assessment", "/career/applications"], ["interviewing", "Interviewing", "Get to interviews", "/career/applications"], ["offer", "Offer", "Get an offer", "/career/applications"],
   ], true) },
   details: { name: "Details", what: "The facts everything else is filled from", lodges: [{ href: "/career", label: "About you", t: 0.02 }, { href: "/career/profiles", label: "Online profiles", t: 0.755 }], camps: row([
@@ -30,13 +30,13 @@ export const campOf = (side: Side, id: string) => CAREER[side].camps.find((c) =>
 /** the job stages, where each has its camp; "accepted" shares the top with "offer" */
 export const STAGE_AT: Record<string, number> = { ...Object.fromEntries(CAREER.jobs.camps.slice(2).map((c) => [c.id, c.t])), accepted: 1 };
 
-export interface CareerData { facts: Pick<Fact, "section" | "status" | "source" | "data">[]; docs: Pick<Doc, "kind" | "role" | "jobId" | "deleted" | "activeVersion">[]; /** every stage a job has been in */ jobs: { stages: string[]; docId?: string; portfolioLink?: string }[]; profiles: { linkedin: boolean; github: boolean }; find: { roles: string[]; follow: string[] } }
+export interface CareerData { facts: Pick<Fact, "section" | "status" | "source" | "data">[]; docs: Pick<Doc, "kind" | "role" | "jobId" | "deleted" | "activeVersion">[]; /** every stage a job has been in */ jobs: { stages: string[]; docId?: string; portfolioLink?: string }[]; profiles: { linkedin: boolean; github: boolean }; find: { roles: string[]; follow: string[]; levels?: string[]; cities?: string[] } }
 export type Reached = Record<Side, boolean[]>;
 /** which camps are reached. On the Jobs side a later stage means the ones below it were passed, even when a company skipped one */
 export function reachedIn(d: CareerData): Reached {
   const on = d.facts.filter((f) => f.status === "active"), n = (s: string) => on.filter((f) => f.section === s).length, basics = new Set(on.filter((f) => f.section === "basics").map((f) => (f.data as { field?: string }).field)), from = (s: string) => on.some((f) => f.source.startsWith(s));
   const docs = d.docs.filter((x) => !x.deleted), resumes = docs.filter((x) => x.kind === "resume"), sites = docs.filter((x) => x.kind === "portfolio"), applied = d.jobs.filter((j) => j.stages.some((x) => x !== "saved"));
-  const ids = CAREER.jobs.camps.map((c) => c.id), far = Math.max(d.find.follow.length ? 1 : d.find.roles.length ? 0 : -1, ...d.jobs.flatMap((j) => j.stages.map((x) => (x === "accepted" ? "offer" : x))).map((s) => ids.indexOf(s)));
+  const ids = CAREER.jobs.camps.map((c) => c.id), far = Math.max(d.find.follow.length ? 1 : d.find.roles.length || d.find.levels?.length || d.find.cities?.length ? 0 : -1, ...d.jobs.flatMap((j) => j.stages.map((x) => (x === "accepted" ? "offer" : x))).map((s) => ids.indexOf(s)));
   return {
     jobs: ids.map((_, i) => i <= far),
     details: [basics.has("name") && basics.has("email"), n("experience") > 0, n("education") > 0, n("skill") >= 5, n("project") > 0, d.profiles.linkedin || from("linkedin"), d.profiles.github || from("github")],

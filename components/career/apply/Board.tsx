@@ -19,7 +19,7 @@ function Card({ j }: { j: Application }) {
   return (
     <div ref={setNodeRef} {...attributes} {...listeners} style={transform ? { transform: `translate(${transform.x}px, ${transform.y}px)` } : undefined}
       className={cn("pop grid cursor-grab touch-none gap-1 px-2.5 py-2 text-[12.5px] active:cursor-grabbing", isDragging && "z-50 opacity-80 shadow-2xl")}>
-      <Link href={`/career/applications?job=${j.id}`} onPointerDown={(e) => e.stopPropagation()} className="truncate font-medium hover:text-accent">{j.company || j.role || "Untitled job"}</Link>
+      <Link href={`/career/jobs/${j.id}`} onPointerDown={(e) => e.stopPropagation()} className="truncate font-medium hover:text-accent">{j.company || j.role || "Untitled job"}</Link>
       {j.company && j.role && <span className="truncate text-mute">{j.role}</span>}
       <div onPointerDown={(e) => e.stopPropagation()}><NextChip j={j} empty="" /></div>
     </div>
@@ -32,7 +32,7 @@ function Column({ s, jobs, folded, onFold }: { s: StateDef; jobs: Application[];
     <div ref={setNodeRef} className={cn("plate flex w-56 shrink-0 flex-col", isOver ? "is-on" : "", folded && "w-auto")}>
       <button type="button" onClick={onFold} disabled={!onFold} className="flex items-center gap-2 px-3 py-2 text-left text-[12.5px] font-medium">
         <span className="h-2 w-2 rounded-full" style={{ background: s.color }} />
-        <span className={cn(folded && "[writing-mode:vertical-rl]")}>{s.group === "saved" ? "Not applied yet" : s.label}</span>
+        <span className={cn(folded && "[writing-mode:vertical-rl]")}>{s.label}</span>
         <span className="num text-faint">{jobs.length}</span>
         {onFold && <ChevronRight size={12} className={cn("ml-auto text-faint transition", !folded && "rotate-90")} />}
       </button>
@@ -50,7 +50,7 @@ export function Board({ jobs }: { jobs: Application[] }) {
     for (const j of jobs) { const s = currentState(j, cfg.states); m.set(s, [...(m.get(s) ?? []), j]); }
     return m;
   }, [jobs, cfg.states]);
-  const cols = cfg.states.filter((s) => !s.archived);
+  const cols = cfg.states.filter((s) => !s.archived && s.group !== "saved");
   const end = (e: DragEndEvent) => {
     const j = jobs.find((x) => x.id === e.active.id), to = e.over?.id as string | undefined;
     if (j && to && to !== currentState(j, cfg.states)) moveJob(j, to);

@@ -1,12 +1,13 @@
 // Company job feeds (req8 feature 9).  GET /api/career/feed?source=greenhouse|lever|ashby&token=<board>
 // Fetches one public job board from a fixed host (boards-api.greenhouse.io, api.lever.co, api.ashbyhq.com), keeps the
-// postings located in India, and returns them in one shape. No other address can be reached through it. Answers are
+// software jobs in India, and returns them in one shape. No other address can be reached through it. Answers are
 // cached for 6 hours at the edge, so a board is read at most a few times a day however many people follow it.
 
-import { feedUrl, isIndia, normalise, type FeedSource } from "@/lib/career/find/feeds";
+import { feedUrl, isIndia, isSoftware, normalise, type FeedSource } from "@/lib/career/find/feeds";
 
 const SOURCES = new Set<FeedSource>(["greenhouse", "lever", "ashby"]);
-const MAX_BYTES = 12 * 1024 * 1024;
+const MAX_BYTES = 30 * 1024 * 1024; // the largest board, with every description, was 14 MB in December 2026
+export const maxDuration = 30;
 
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
@@ -22,7 +23,7 @@ export async function GET(req: Request) {
     if (len > MAX_BYTES) return Response.json({ error: "The job board's answer is too large." }, { status: 502 });
     const text = await res.text();
     if (text.length > MAX_BYTES) return Response.json({ error: "The job board's answer is too large." }, { status: 502 });
-    const posts = normalise(source, JSON.parse(text)).filter(isIndia);
+    const posts = normalise(source, JSON.parse(text)).filter((p) => isIndia(p) && isSoftware(p.title));
     return Response.json({ posts, at: Date.now() }, { headers: { "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=3600" } });
   } catch (e) {
     return Response.json({ error: e instanceof Error && e.name === "TimeoutError" ? "The job board took too long to answer." : "Couldn't read the job board." }, { status: 502 });

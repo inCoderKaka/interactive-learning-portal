@@ -2,6 +2,7 @@
 // What the controls need once per page: the question dialog, the short message, the names of icons, and the light that
 // follows the pointer. In the shell, so every part of Ascent asks and tells in the same way.
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { Undo2, X } from "lucide-react";
 import { useAsk } from "@/lib/ask";
@@ -30,13 +31,14 @@ function Ask() {
 function Say() {
   const t = useToast((s) => s.t);
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[118px] z-[95] flex justify-center px-4 lg:bottom-6">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[134px] z-[95] flex justify-center px-4 lg:bottom-6">
       <AnimatePresence mode="popLayout">
         {t && (
           <motion.div key={t.id} initial={{ y: 24, opacity: 0, scale: 0.96 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 12, opacity: 0, scale: 0.98 }} transition={{ type: "spring", stiffness: 480, damping: 34 }}
             onPointerEnter={holdToast} onPointerLeave={resumeToast} onFocus={holdToast} onBlur={resumeToast}
             className="toast pop pointer-events-auto relative flex min-h-12 max-w-[min(520px,100%)] items-center gap-3 overflow-hidden py-2 pl-5 pr-2 text-[14.5px]">
             <span className="min-w-0">{t.text}</span>
+            {t.open && <Link href={t.open.href} onClick={dropToast} className="chip inline-flex h-8 shrink-0 items-center px-3 text-[13.5px] font-semibold">{t.open.label}</Link>}
             {t.undo && <button onClick={() => { const u = t.undo!; dropToast(); u(); }} className="chip inline-flex h-8 shrink-0 items-center gap-1.5 px-3 text-[13.5px] font-semibold text-accent"><Undo2 size={14} />Undo</button>}
             <button aria-label="Close" onClick={dropToast} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-mute hover:bg-text/8 hover:text-text"><X size={15} /></button>
             <span aria-hidden className="toast-time absolute inset-x-0 bottom-0 h-[3px] bg-accent" style={{ ["--ms" as string]: `${t.ms}ms` }} />

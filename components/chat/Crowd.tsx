@@ -250,7 +250,7 @@ export function CrowdLayer() {
           ))}
         </div>, document.body)}
       {view === "separate" && list.length > 0 && (
-        <button onClick={() => useCrowd.setState({ panel: true, viewing: null, passage: null })} className="chip is-on fixed bottom-24 right-4 z-[60] inline-flex h-9 items-center gap-1.5 px-3 text-[12.5px] font-medium text-hld hover:text-ink lg:bottom-6 lg:right-20 [--tone:var(--color-hld)]">
+        <button onClick={() => useCrowd.setState({ panel: true, viewing: null, passage: null })} className="chip is-on fixed bottom-[134px] right-4 z-[60] inline-flex h-9 items-center gap-1.5 px-3 text-[12.5px] font-medium text-hld hover:text-ink lg:bottom-6 lg:right-20 [--tone:var(--color-hld)]">
           <Users size={14} />Community · {list.length}
         </button>
       )}

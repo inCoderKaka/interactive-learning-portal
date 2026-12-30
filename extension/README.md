@@ -3,11 +3,17 @@
 Fills job application forms with your Ascent details and attaches the resume you choose. It **stops before Submit** and
 **never ticks consent or declaration boxes**: you check and submit yourself.
 
-## Install (until the Chrome Web Store listing)
+## Install
 
-1. Open `chrome://extensions`, turn on **Developer mode**.
-2. **Load unpacked** → pick this `extension` folder.
-3. Open Ascent → Career → Applications. The "Chrome extension" card says **connected**. Press **Send my details and resumes**.
+Ascent offers it as a download, with these steps: Career → Discover or Applications → **Get the extension**.
+`scripts/pack-extension.mjs` packs this folder into that zip before every build.
+
+1. Download the zip and unpack it. Keep the folder: Chrome reads the extension from it.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. **Load unpacked** → pick the `ascent-apply-helper` folder (or this `extension` folder, when working on it).
+4. Go back to Ascent and reload. It says **connected**; press **Send my details and resumes**.
+
+Once it is set up the offer is gone, and everything about it is in Career settings → Apply Helper.
 
 ## Use
 

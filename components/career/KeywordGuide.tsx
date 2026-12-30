@@ -62,7 +62,7 @@ export function KeywordGuide({ docId, preferJob, onPick, collapsible }: { docId:
 
   if (!jobs.length) return (
     <p className="plate flex items-start gap-2 px-4 py-2.5 text-[12.5px] text-mute">
-      <Target size={13} className="mt-1 shrink-0 text-faint" /><span>Add the job you want in <Link href="/career/applications" className="text-accent hover:underline">Career → Applications</Link>, with its description, and its keywords show here.</span>
+      <Target size={13} className="mt-1 shrink-0 text-faint" /><span>Add the job you want in <Link href="/career/discover" className="text-accent hover:underline">Career → Discover</Link>, with its description, and its keywords show here.</span>
     </p>
   );
 
@@ -88,7 +88,7 @@ export function KeywordGuide({ docId, preferJob, onPick, collapsible }: { docId:
             {add.length > 0 && <Group icon={<CircleDot size={12} className="text-hld" />} label="Missing, and your details back them: work these in" items={add.map((r) => r.k)} cls="border-hld/40 bg-hld/10 text-hld" onPick={onPick} />}
             {none.length > 0 && <Group icon={<X size={12} className="text-bad" />} label="Missing, no proof in your details yet" items={none.map((r) => r.k)} cls="border-line text-mute" />}
             {present.length > 0 && <Group icon={<Check size={12} className="text-ok" />} label={`In the ${what} already`} items={present.map((r) => r.k)} cls="border-ok/30 text-ok" />}
-            <p className="text-[11.5px] text-faint">Underlined = a must-have for this job. <Link href={`/career/applications?job=${job.id}`} className="hover:text-text hover:underline">Edit this job&apos;s keywords</Link></p>
+            <p className="text-[11.5px] text-faint">Underlined = a must-have for this job. <Link href={`/career/jobs/${job.id}`} className="hover:text-text hover:underline">Edit this job&apos;s keywords</Link></p>
           </div>
         )}
     </section>

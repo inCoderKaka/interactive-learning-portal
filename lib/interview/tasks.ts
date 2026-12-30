@@ -131,7 +131,7 @@ export const AI_SECTIONS: AiSection[] = [
       recommended: "A strong model with some thinking to read imports and tailor resumes; quicker models for short rewrites and keywords.",
       max: "Strong model everywhere, with more thinking for imports and tailoring.",
     } },
-  { id: "career-apply", title: "Career: applying", where: "Career → Find jobs, Applications",
+  { id: "career-apply", title: "Career: applying", where: "Career → Discover, Applications",
     what: "Short drafts that help you apply and follow up. Ascent never sends anything: you copy and send it yourself.",
     notes: {
       budget: "Small model for every draft: the cheapest.",

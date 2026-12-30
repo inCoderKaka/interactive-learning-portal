@@ -11,10 +11,11 @@ import { streakOf } from "@/lib/gamify";
 import { useSolvedRepair, useTrailLog } from "@/lib/hooks";
 import { Breather, FocusChip } from "./Focus";
 import { FeedbackButton } from "./feedback/FeedbackSheet";
-import { HOME, SETTINGS, SITE, navOf, tabOf } from "@/lib/sitemap";
+import { HOME, SETTINGS, SITE, navOf, tabOf, type Place } from "@/lib/sitemap";
 import { Stage } from "./landscape/Stage";
-import { Pane, PlaceSwitch } from "./shell/Pane";
+import { ICON, Pane, PlaceSwitch } from "./shell/Pane";
 import { Later } from "./shell/Later";
+import { useMenu } from "@/lib/career/menu";
 import { usePlace } from "@/lib/landscape/here";
 import { LightMenu } from "./shell/Light";
 import { ControlsHost } from "./controls/Host";
@@ -38,7 +39,7 @@ function Celebration() {
     <AnimatePresence>
       {show && (
         <motion.div key={show.key} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }} role="status"
-          className="pop is-on fixed bottom-20 left-1/2 z-[80] flex -translate-x-1/2 items-center gap-3 px-4 py-3 lg:bottom-8">
+          className="pop is-on fixed bottom-[134px] left-1/2 z-[80] flex -translate-x-1/2 items-center gap-3 px-4 py-3 lg:bottom-8">
           <Sparkles size={18} className="text-accent" />
           <div className="text-sm"><span className="font-semibold text-accent">+{show.xp} XP</span><span className="ml-2 text-mute">{show.title}</span></div>
         </motion.div>
@@ -51,6 +52,15 @@ function Celebration() {
 function PageTabs({ path }: { path: string }) {
   const nav = navOf(path), tabs = nav?.page.tabs, on = nav && tabOf(nav.page, path); if (!tabs) return null;
   return <nav aria-label={nav!.page.label} className="seg bare pointer-events-auto flex min-w-0 gap-0.5 overflow-x-auto [scrollbar-width:none]">{tabs.map((t) => <Link key={t.href} href={t.href} aria-current={on === t ? "page" : undefined} className="whitespace-nowrap px-3 py-2 text-[14.5px] font-medium">{t.label}</Link>)}</nav>;
+}
+
+/** the pages of the place you are in, at the bottom of a phone */
+function PhoneNav({ path, place }: { path: string; place: Place }) {
+  const { at, applied, landed } = useMenu(), on = at ?? navOf(path)?.page.href;
+  return <nav aria-label="Pages" className="mt-1.5 flex">{SITE[place].map((n) => { const I = ICON[n.icon], sent = n.href === "/career/applications", is = on === n.href; return (
+    <Link key={n.href} href={n.href} aria-label={sent && applied ? `${n.label}, ${applied} sent` : n.label} aria-current={is ? "page" : undefined} className={cn("grid min-w-0 flex-auto justify-items-center gap-0.5 py-1 text-[clamp(10.5px,2.95vw,12.5px)] font-medium leading-4 tracking-[-.01em]", is ? "text-accent" : "text-mute")}>
+      <i data-fly={sent ? "applications" : undefined} className="relative"><I key={sent ? landed : 0} size={20} strokeWidth={1.9} className={sent && landed ? "so-land" : undefined} />{sent && applied > 0 && <b className="num absolute -top-1.5 left-3 min-w-[17px] rounded-full bg-fill px-1 text-center text-[10.5px] not-italic leading-[17px] text-onfill">{applied}</b>}</i>{n.short ?? n.label}
+    </Link>); })}</nav>;
 }
 
 /** keeps the record of what was left over from each day, and of what is solved; renders nothing */
@@ -113,7 +123,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
       <div className="glass fixed inset-x-2.5 bottom-2.5 z-40 rounded-[26px] px-2.5 py-2 lg:hidden">
         <div className="flex items-center gap-2"><Link href={HOME.href} aria-label={HOME.label} aria-current={path === HOME.href ? "page" : undefined} className="grid h-[42px] w-[46px] flex-none place-items-center rounded-2xl text-mute aria-[current]:bg-text/10 aria-[current]:text-accent"><House size={20} /></Link><div className="min-w-0 flex-1"><PlaceSwitch place={place} path={path} /></div></div>
-        {path !== HOME.href && <nav aria-label="Pages" className="mt-1 flex">{SITE[place].map((n) => <Link key={n.href} href={n.href} aria-current={navOf(path)?.page === n ? "page" : undefined} className={cn("flex-auto py-2 text-center text-[clamp(11.5px,3.3vw,13.5px)] font-medium tracking-[-.01em]", navOf(path)?.page === n ? "text-accent" : "text-mute")}>{n.label}</Link>)}</nav>}
+        {path !== HOME.href && <PhoneNav path={path} place={place} />}
       </div>
 
       <Celebration />

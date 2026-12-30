@@ -26,7 +26,7 @@ export default function Daily({ h }: { h: HomeData }) {
     if (lesson) out.push({ icon: GraduationCap, what: `A lesson you haven’t opened, ${areaOf(lesson.area).short}, ${fmtMin(lesson.est)}`, title: lesson.title, sub: lesson.blurb, href: `/learn/${lesson.id}` });
     if (co) out.push({ icon: Building2, what: "A company to read up on", title: `What ${co.name} asks`, sub: "Questions people were asked there, by round", href: `/learn/${co.qpage}` });
     if (game) out.push({ icon: Gamepad2, what: "A quick game", title: game.title, sub: game.blurb, href: "/play" });
-    if (h.lead) out.push({ icon: Briefcase, what: "A job that fits what you follow", title: h.lead.title, sub: h.lead.sub, href: "/career/find" });
+    if (h.lead) out.push({ icon: Briefcase, what: "A job that fits you", title: h.lead.title, sub: h.lead.sub, href: "/career/discover" });
     return out;
   }, [h.today, h.settings.areas, h.progress, h.lead, hidden, focus, turn]);
   return (

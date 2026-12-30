@@ -40,6 +40,9 @@ export interface Round {
 
 export type JobSource = "manual" | "link" | "extension" | "lead" | "inbox" | "referral" | "clip";
 
+/** What went out with an application, once per time you sent something. Only ever added to. */
+export interface Sent { id: string; at: number; docId?: string; versionId?: string; versionN?: number; title?: string; siteId?: string; siteVersionId?: string; siteTitle?: string; link?: string }
+
 export interface Application {
   id: string;
   company: string;
@@ -54,6 +57,8 @@ export interface Application {
   versionId?: string;         // the exact (frozen) version sent
   versionN?: number;
   portfolioLink?: string;
+  sent?: Sent[];              // everything sent, oldest first; docId, versionId, versionN and portfolioLink above are the latest
+  wanted?: number;            // when you last said you still want it (a saved job is asked about after a week)
   interviewAt?: string;       // ISO date of the next interview
   offerDeadline?: string;     // ISO date
   notes?: string;

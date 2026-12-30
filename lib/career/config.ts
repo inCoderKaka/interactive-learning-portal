@@ -6,21 +6,24 @@
 import { DEFAULT_RULES, migrateStages, normaliseRules, normaliseStates, type RuleDef, type StateDef } from "./apply/statedefs.ts";
 export type { RuleDef, StateDef, StepDef, StateGroup } from "./apply/statedefs.ts";
 import { DEFAULT_PLACES, PLACES, type PlaceId } from "./find/search.ts";
-import { DEFAULT_TITLES, type TitleRules } from "./find/feeds.ts";
+import { DEFAULT_TITLES, LEVELS, type Level, type TitleRules } from "./find/feeds.ts";
 
-/** Find jobs (req8 features 3, 9, 10): what you search for, where, and the companies you follow. */
+/** Discover (req8 features 3, 9, 10; req11): what you search for, where, and the companies you follow. */
 export interface FindPrefs {
   roles: string[];            // empty = picked from your experience (defaultRoles)
   places: PlaceId[];
   years?: number;             // experience for search filters; unset = worked out from My details
   days: 1 | 7 | 30;           // how fresh postings should be
   easyApply: boolean;         // LinkedIn: only Easy Apply
-  follow: string[];           // content/career/sources.ts ids, in priority order
+  follow: string[];           // favourites (content/career/sources.ts ids), in priority order: their jobs come first
+  off: string[];              // companies whose jobs you don't want; every other one is on
+  levels: Level[];            // Discover: only these levels; empty = all
+  cities: PlaceId[];          // Discover: only these places; empty = anywhere in India
   dailyPicks: number;
   titles: TitleRules;         // which posting titles count (feeds)
 }
 
-/** The most roles kept in Find jobs → Searches. The page says so when you reach it. */
+/** The most roles kept in Discover → Other sites. The page says so when you reach it. */
 export const MAX_ROLES = 20;
 /** Roles as kept: trimmed, no empty ones, no role twice (however it is capitalised). */
 export const cleanRoles = (l: unknown[]): string[] => { const seen = new Set<string>(); return l.filter((r): r is string => typeof r === "string").map((r) => r.trim()).filter((r) => r && !seen.has(r.toLowerCase()) && !!seen.add(r.toLowerCase())).slice(0, MAX_ROLES); };
@@ -41,7 +44,6 @@ export type CompileEngine = "browser" | "server" | "auto";
 export interface CareerConfig {
   // 12.1 whole area
   region: Region;
-  visibleTabs: CareerTab[];
   storage: "synced" | "device";
   // 12.2 my details and import
   importSources: ImportSource[];
@@ -92,6 +94,7 @@ export interface CareerConfig {
   rules: RuleDef[];
   weeklyTarget: number;       // applications a week (the user confirmed 10 on 2026-12-13)
   weekStart: "mon" | "sun";
+  applyDays: number[];        // days of the week you apply on, 0 is Sunday; the week's number is shared over them
   find: FindPrefs;
   prepOnInterview: "auto" | "ask" | "off";
   countdownDays: number;
@@ -138,12 +141,12 @@ export interface CareerPrefs {
   rules?: RuleDef[];
   weeklyTarget?: number;
   weekStart?: "mon" | "sun";
+  applyDays?: number[];
   find?: Partial<FindPrefs>;
   extRemember?: CareerConfig["extRemember"];
   ats?: Partial<{ [K in AtsRuleId]: Partial<AtsRules[K]> }>;
 }
 
-export type CareerTab = "details" | "resumes" | "profiles" | "find" | "apply" | "portfolio";
 
 const REGION: Record<Region, Pick<CareerConfig, "salaryUnit" | "pageSize" | "applyFields">> = {
   india: { salaryUnit: "lpa", pageSize: "a4", applyFields: ["notice", "currentCtc", "expectedCtc", "workAuth", "relocate", "locations"] },
@@ -155,7 +158,6 @@ const REGION: Record<Region, Pick<CareerConfig, "salaryUnit" | "pageSize" | "app
 export function defaultsFor(region: Region = "india"): CareerConfig {
   return {
     region,
-    visibleTabs: ["details", "resumes", "profiles", "find", "apply", "portfolio"],
     storage: "synced",
     importSources: ["resume", "linkedin-zip", "linkedin-pdf", "portfolio", "github", "paste"],
     importReview: "every",
@@ -192,8 +194,9 @@ export function defaultsFor(region: Region = "india"): CareerConfig {
     states: migrateStages(undefined),
     rules: structuredClone(DEFAULT_RULES),
     weeklyTarget: 10,
+    applyDays: [1, 2, 3, 4, 5, 6],
     weekStart: "mon",
-    find: { roles: [], places: [...DEFAULT_PLACES], days: 7, easyApply: false, follow: [], dailyPicks: 3, titles: structuredClone(DEFAULT_TITLES) },
+    find: { roles: [], places: [...DEFAULT_PLACES], days: 7, easyApply: false, follow: [], off: [], levels: [], cities: [], dailyPicks: 3, titles: structuredClone(DEFAULT_TITLES) },
     prepOnInterview: "ask",
     countdownDays: 7,
     extRemember: "ask",
@@ -234,6 +237,7 @@ export function resolveCareer(p?: CareerPrefs): CareerConfig {
   // states: the user's own list, else their old stages read into the defaults (labels and colours kept)
   c.states = p.states?.length ? normaliseStates(p.states) : migrateStages(p.stages?.filter((s) => s && s.id));
   c.rules = normaliseRules(p.rules, c.states);
+  if (Array.isArray(p.applyDays)) c.applyDays = [...new Set(p.applyDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
   if (typeof p.weeklyTarget === "number" && Number.isFinite(p.weeklyTarget)) c.weeklyTarget = Math.max(0, Math.min(100, Math.round(p.weeklyTarget)));
   if (p.weekStart === "sun" || p.weekStart === "mon") c.weekStart = p.weekStart;
   if (p.find) {
@@ -244,6 +248,9 @@ export function resolveCareer(p?: CareerPrefs): CareerConfig {
     if (f.days === 1 || f.days === 7 || f.days === 30) c.find.days = f.days;
     if (typeof f.easyApply === "boolean") c.find.easyApply = f.easyApply;
     if (Array.isArray(f.follow)) c.find.follow = [...new Set(f.follow.filter((x) => typeof x === "string"))];
+    if (Array.isArray(f.off)) c.find.off = [...new Set(f.off.filter((x) => typeof x === "string"))];
+    if (Array.isArray(f.levels)) c.find.levels = LEVELS.map((l) => l.id).filter((x) => f.levels!.includes(x));
+    if (Array.isArray(f.cities)) c.find.cities = f.cities.filter((x) => ids.has(x));
     if (typeof f.dailyPicks === "number") c.find.dailyPicks = Math.max(1, Math.min(10, Math.round(f.dailyPicks)));
     if (f.titles && Array.isArray(f.titles.include) && Array.isArray(f.titles.exclude)) c.find.titles = { include: f.titles.include.filter(Boolean), exclude: f.titles.exclude.filter(Boolean) };
   }

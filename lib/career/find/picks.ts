@@ -1,57 +1,61 @@
-// Up next and today's picks (req8 feature 3): what to apply to next, ranked, so the daily decision is already made.
-// Score = 0.5 × resume fit + 0.2 × freshness + 0.2 × company priority + 0.1 × someone to refer you. Picks are stable for
-// the day: the same three show on every reload, and a new pick only fills a slot you've acted on. Pure module.
+// What to look at next (req8 feature 3, req11): every open job ranked, and the day's three at the top, so the daily decision
+// is already made. Fit with your resume counts most, then the right level and how new it is, then companies you starred and
+// people who can refer you. Picks are stable for the day: the same three show on every reload, and a new one only fills a
+// slot you've acted on. Pure module.
+import { levelOf, levelsFor } from "./feeds.ts";
 
 export interface Candidate {
-  key: string;                // "lead:<id>" or "job:<id>"
-  kind: "lead" | "job";
+  key: string;
   company: string;
   role: string;
   postedAt?: string;
-  created: number;
-  fitPct?: number;            // keyword coverage of your best resume, when the posting has a description
-  companyRank?: number;       // position in the companies you follow (0 = first); undefined = not followed
-  followed?: number;          // how many companies you follow
-  contact?: boolean;          // someone there can refer you (referrals, later)
+  fitPct?: number;            // keyword coverage of your best resume; undefined = nothing to compare with
+  companyRank?: number;       // position in your starred companies (0 = first); undefined = not starred
+  followed?: number;          // how many you starred
+  contact?: boolean;          // someone there can refer you
 }
 
 const DAY = 86_400_000;
-const age = (iso: string | undefined, today: string) => (iso ? Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${iso}T12:00:00Z`)) / DAY) : undefined);
+export const ageOf = (iso: string | undefined, today: string) => (iso ? Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${iso}T12:00:00Z`)) / DAY) : undefined);
 
-/** 1 for postings from the last week, falling to 0 at a month; unknown dates count as fairly fresh. */
+/** 1 for postings from the last week, falling to a little at two months: a board lists only what is still open. */
 export function freshness(postedAt: string | undefined, today: string): number {
-  const a = age(postedAt, today);
+  const a = ageOf(postedAt, today);
   if (a === undefined) return 0.4;
-  if (a <= 7) return 1;
-  if (a >= 30) return 0;
-  return (30 - a) / 23;
+  return a <= 7 ? 1 : a >= 60 ? 0.1 : 0.1 + (0.9 * (60 - a)) / 53;
+}
+/** 1 for the level you're likeliest to be hired at, less for the next ones, 0 for the rest; half when your experience isn't known */
+export function levelFit(role: string, years: number | undefined): number {
+  if (years === undefined) return 0.5;
+  const i = levelsFor(years).indexOf(levelOf(role)); return i < 0 ? 0 : 1 - i * 0.3;
 }
 
-export function score(c: Candidate, today: string): number {
-  const fit = (c.fitPct ?? 50) / 100;
+export function score(c: Candidate, today: string, years?: number): number {
   const co = c.companyRank === undefined ? 0 : 1 - (0.5 * c.companyRank) / Math.max(1, (c.followed ?? 1) - 1);
-  return 0.5 * fit + 0.2 * freshness(c.postedAt, today) + 0.2 * co + 0.1 * (c.contact ? 1 : 0);
+  return 0.4 * ((c.fitPct ?? 50) / 100) + 0.2 * levelFit(c.role, years) + 0.2 * freshness(c.postedAt, today) + 0.15 * co + 0.05 * (c.contact ? 1 : 0);
 }
 
 /** A small, stable hash so ties break the same way all day. */
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 
-export function ranked(cs: Candidate[], today: string): (Candidate & { score: number })[] {
-  return cs.map((c) => ({ ...c, score: score(c, today) })).sort((a, b) => b.score - a.score || hash(a.key + today) - hash(b.key + today));
+/** Best first. Each further job from one company counts a little less, so a company with fifty openings can't fill the page. */
+export function ranked<T extends Candidate>(cs: T[], today: string, years?: number): (T & { score: number })[] {
+  const order = (a: Candidate & { score: number }, b: Candidate & { score: number }) => b.score - a.score || hash(a.key + today) - hash(b.key + today), seen = new Map<string, number>();
+  return cs.map((c) => ({ ...c, score: score(c, today, years) })).sort(order).map((c) => { const n = seen.get(c.company) ?? 0; seen.set(c.company, n + 1); return { ...c, score: c.score - Math.min(0.15, n * 0.03) }; }).sort(order);
 }
 
 /**
  * Today's picks: yesterday's list is forgotten, today's kept as long as each is still open; empty slots fill from the
- * top of the ranking. `kept` is what was picked earlier today (from storage).
+ * top of the ranking, one company at a time. `kept` is what was picked earlier today (from storage).
  */
-export function dailyPicks(cs: Candidate[], today: string, n: number, kept?: { day: string; keys: string[] }): string[] {
-  const open = new Set(cs.map((c) => c.key));
-  const keep = kept?.day === today ? kept.keys.filter((k) => open.has(k)) : [];
-  for (const c of ranked(cs, today)) { if (keep.length >= n) break; if (!keep.includes(c.key)) keep.push(c.key); }
+export function dailyPicks(cs: Candidate[], today: string, n: number, kept?: { day: string; keys: string[] }, years?: number): string[] {
+  const by = new Map(cs.map((c) => [c.key, c])), keep = kept?.day === today ? kept.keys.filter((k) => by.has(k)) : [], list = ranked(cs, today, years);
+  const used = new Set(keep.map((k) => by.get(k)!.company));
+  for (const fresh of [true, false]) for (const c of list) { if (keep.length >= n) break; if (!keep.includes(c.key) && (!fresh || !used.has(c.company))) { keep.push(c.key); used.add(c.company); } }
   return keep.slice(0, n);
 }
 
 export const postedLabel = (postedAt: string | undefined, today: string) => {
-  const a = age(postedAt, today);
-  return a === undefined ? "" : a <= 0 ? "posted today" : a === 1 ? "posted yesterday" : a < 30 ? `posted ${a} days ago` : `posted ${Math.round(a / 30)} month${a < 60 ? "" : "s"} ago`;
+  const a = ageOf(postedAt, today);
+  return a === undefined ? "" : a <= 0 ? "Posted today" : a === 1 ? "Posted yesterday" : a < 45 ? `Posted ${a} days ago` : `Posted ${Math.round(a / 30)} months ago`;
 };

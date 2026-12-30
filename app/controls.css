@@ -187,8 +187,8 @@ main .plate:is(.is-on, .is-ok, .is-bad, .is-warn):not(:is(.card, .pop, .sheet, .
 .glass { border: 1px solid color-mix(in srgb, var(--color-text) 11%, transparent); background: var(--bar); box-shadow: var(--bar-sh); -webkit-backdrop-filter: var(--bar-blur); backdrop-filter: var(--bar-blur); }
 /* what sits in a floating menu */
 .pop:is([role="menu"], [role="listbox"]) { padding: 6px; transform-origin: top; animation: pop-in .16s cubic-bezier(.23,1,.32,1); }
-.pop :is([role="menuitem"], [role="option"]) { min-height: 36px; border-radius: calc(var(--r-pop) - 7px); transition: background-color .12s ease; }
-.pop :is([role="menuitem"], [role="option"]):is(:hover, :focus-visible) { background-color: color-mix(in srgb, var(--color-text) 9%, transparent); }
+.pop :is([role^="menuitem"], [role="option"]) { min-height: 36px; border-radius: calc(var(--r-pop) - 7px); transition: background-color .12s ease; }
+.pop :is([role^="menuitem"], [role="option"]):is(:hover, :focus-visible) { background-color: color-mix(in srgb, var(--color-text) 9%, transparent); }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-5px) scale(.98); } }
 
 /* ---- notices: something the page has to say, where it matters ---- */

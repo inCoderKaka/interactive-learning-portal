@@ -61,3 +61,6 @@ supabase/.temp
 scripts/cat-sprites/out/
 scripts/cat-sprites/.venv/
 scripts/cat-sprites/__pycache__/
+
+# packed from extension/ before every build
+/public/ascent-apply-helper.zip

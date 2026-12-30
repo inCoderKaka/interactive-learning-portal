@@ -10,6 +10,7 @@ import { factEvidence } from "../keywords/evidence";
 import type { Keyword } from "../keywords/extract";
 import type { Fact } from "../types";
 import { anchors, fieldsOf, filled } from "./anchor";
+import { activeFacts, factLines } from "./facts";
 import { atsRules } from "./ats";
 import { fit, polish, type FitOpts } from "./fit";
 import type { ResumeContent, TemplateId } from "./model";
@@ -18,9 +19,9 @@ import { compileContent } from "./render";
 import { pageLimit, scorecard, type Aim, type Look, type Score } from "./scorecard";
 import { pick } from "./select";
 import { linesOf, readWords, takeWords, wordsUser, WORDS_SYSTEM, type WordsAsk } from "./words";
+export { activeFacts, factLines };
 
 export interface Checked { pdf: Uint8Array; doc: PDFDocumentProxy; printed: Printed; look: Look; score: Score }
-export const activeFacts = (rows: Record<string, Fact>) => Object.values(rows).filter((f) => f.status === "active").sort((a, b) => a.created - b.created);
 export function aimFor(facts: Fact[]): Aim { const years = yearsOfExperience(facts), p = careerConfig().ats.pages; return { years, limit: pageLimit(p.on ? p.max : 1, years) }; }
 
 /** print it and read it back. Throws with the reason when the design can't be printed */
@@ -33,7 +34,6 @@ export async function check(c: ResumeContent, aim: Aim, o: { preview?: boolean }
 /** the same, for the many quick prints while fitting: nothing is kept open */
 const glance = (aim: Aim) => async (c: ResumeContent) => { const x = await check(c, aim); void x.doc.loadingTask.destroy(); return x.look; };
 
-export const factLines = (facts: Fact[]) => facts.filter((f) => ["experience", "project", "achievement", "skill"].includes(f.section)).map((f) => { const d = f.data as unknown as Record<string, unknown>; return [[d.role, d.org].filter(Boolean).join(", ") || d.name || d.text, d.description, ...((d.bullets as string[]) ?? []), ...((d.tech as string[])?.length ? [`Tech: ${(d.tech as string[]).join(", ")}`] : [])].filter(Boolean).join(" | "); });
 export function wordsAsk(c: ResumeContent, facts: Fact[], kws: Keyword[], job: string): WordsAsk {
   const on = new Set(c.sections.filter((s) => !s.hidden).flatMap((s) => s.items.map((i) => i.factId))), cfg = careerConfig();
   return { lines: linesOf(c), facts: factLines(facts.filter((f) => on.has(f.id) && f.section !== "skill")), keywords: kws.filter((k) => factEvidence(facts, k, cfg).length > 0).map((k) => k.term), job };

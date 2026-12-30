@@ -28,7 +28,7 @@ export function moveJob(j: Application, to: string, by: MoveBy = "you", o: MoveO
   const next = move(j, to, by, cfg.states, o);
   if (next === j) return j;
   saveJob(next);
-  if (firstApply(j, next)) useStore.getState().addXp(XP.apply, `Applied: ${j.company || j.role || "a job"}`);
+  if (firstApply(j, next)) useStore.getState().addXp(XP.apply) /* no confetti: the letter flying to Applications is the moment */;
   if (!o.quiet) {
     const label = stateDef(to, cfg.states)?.label ?? to;
     toast(`${j.company || j.role || "Job"} → ${label}`, () => {
@@ -47,7 +47,7 @@ export function logApplied(j: Application, patch: Partial<Application>, by: Move
   const applied = cfg.states.find((s) => s.group === "open" && !s.archived)?.id ?? "applied";
   const next = groupOf(cur, cfg.states) === "saved" ? move(base, applied, by, cfg.states) : base;
   saveJob(next);
-  if (firstApply(j, next)) useStore.getState().addXp(XP.apply, `Applied: ${j.company || j.role || "a job"}`);
+  if (firstApply(j, next)) useStore.getState().addXp(XP.apply) /* no confetti: the letter flying to Applications is the moment */;
   return next;
 }
 

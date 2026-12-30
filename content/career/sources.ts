@@ -3,7 +3,7 @@
 //   - `board`: the company's public Greenhouse, Lever or Ashby board was fetched and listed India software roles in
 //     the cities shown (taken from the board's own location names). These feed Up next when you follow the company.
 //   - `careers`: the page answered (some big sites block scripts with 403/406/429 but open normally in a browser).
-// Companies change their careers sites; the Find jobs tab shows a quiet line when a feed stops answering.
+// Companies change their careers sites; the Companies list in Discover says when a feed stops answering.
 
 export type CompanyCat = "bigtech" | "india" | "saas" | "finance" | "trading" | "ai";
 

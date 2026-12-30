@@ -157,7 +157,7 @@ function Works({ jobs, ctx, range, show, docTitle }: { jobs: Application[]; ctx:
   return (
     <Card title="What gets responses" sub="Share of applications that reached a screen, an assessment, interviews or an offer within 30 days.">
       <div className="flex flex-wrap gap-1 text-[12px]">{(Object.keys(BY_LABEL) as By[]).map((b) => <button key={b} onClick={() => setBy(b)} className={cn("chip px-2 py-0.5", by === b ? "is-on text-text" : "text-mute hover:text-text")}>{BY_LABEL[b]}</button>)}</div>
-      {!rows.length ? <p className="text-[12.5px] text-faint">{by === "timing" ? "Shows once jobs have a posted date (Find jobs adds it)." : "No applications in this range."}</p> : (
+      {!rows.length ? <p className="text-[12.5px] text-faint">{by === "timing" ? "Shows once jobs have a posted date (jobs from Discover have one)." : "No applications in this range."}</p> : (
         <ul className="grid gap-1.5">
           {(all ? rows : rows.slice(0, 8)).map((g) => (
             <li key={g.label} className="grid grid-cols-[minmax(0,1fr)_96px_92px] items-center gap-2 text-[12.5px]">
@@ -182,7 +182,7 @@ function SpeedCard({ jobs, ctx, show }: { jobs: Application[]; ctx: Ctx; show: S
       {sp.aging.length > 0 && (
         <div className="grid gap-1">
           <span className="text-[12px] text-mute">Quiet the longest</span>
-          <ul className="grid gap-0.5">{sp.aging.slice(0, 5).map((a) => { const j = jobs.find((x) => x.id === a.id)!; const s = ctx.states.find((x) => x.id === a.state); return <li key={a.id} className="flex items-center gap-2 text-[12.5px]"><Link href={`/career/applications?job=${a.id}`} className="min-w-0 flex-1 truncate hover:text-accent">{j.company || j.role}</Link><span style={{ color: s?.color }}>{s?.label}</span><span className="num w-14 text-right text-mute">{a.days} d</span></li>; })}</ul>
+          <ul className="grid gap-0.5">{sp.aging.slice(0, 5).map((a) => { const j = jobs.find((x) => x.id === a.id)!; const s = ctx.states.find((x) => x.id === a.state); return <li key={a.id} className="flex items-center gap-2 text-[12.5px]"><Link href={`/career/jobs/${a.id}`} className="min-w-0 flex-1 truncate hover:text-accent">{j.company || j.role}</Link><span style={{ color: s?.color }}>{s?.label}</span><span className="num w-14 text-right text-mute">{a.days} d</span></li>; })}</ul>
           {sp.aging.length > 5 && <button onClick={() => show(sp.aging.map((a) => a.id), "Open jobs, quietest first")} className="w-fit text-[12px] text-faint hover:text-text">All {sp.aging.length} open jobs</button>}
         </div>
       )}
