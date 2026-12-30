@@ -53,8 +53,8 @@ export function useCareerDay(): CareerDay {
     }
     const made = new Set(Object.values(docs).flatMap((d) => (!d.deleted && d.kind === "resume" && d.jobId ? [d.jobId] : [])));
     for (const j of jobs.filter((x) => group(x) === "saved").sort((a, b) => Number(made.has(b.id)) - Number(made.has(a.id)) || b.created - a.created).slice(0, 4)) out.push(made.has(j.id)
-      ? { rank: 30, id: `a-${j.id}`, who: who(j), title: `Apply to ${who(j)}`, sub: "Its resume is ready and hasn’t been sent.", line: "Resume ready, not sent yet", go: "Apply", href: `/career/jobs/${j.id}`, at: dayOf(j.created) }
-      : { rank: 40, id: `a-${j.id}`, who: who(j), title: `Get ${who(j)} ready to send`, sub: `You saved ${role(j) || "it"} and haven’t made a resume for it.`, line: "Saved, no resume made for it", go: "Get ready", href: `/career/jobs/${j.id}`, at: dayOf(j.created) });
+      ? { rank: 30, id: `a-${j.id}`, who: who(j), title: `Apply to ${who(j)}`, sub: `${role(j) ? `${role(j)}. The` : "Its"} resume is ready and hasn’t been sent.`, line: `Resume ready${role(j) ? `, ${role(j)}` : ", not sent yet"}`, go: "Apply", href: `/career/jobs/${j.id}`, at: dayOf(j.created) }
+      : { rank: 40, id: `a-${j.id}`, who: who(j), title: `Get ${who(j)} ready to send`, sub: `You saved ${role(j) || "it"} and haven’t made a resume for it.`, line: role(j) ? `Needs a resume, ${role(j)}` : "Saved, no resume made for it", go: "Get ready", href: `/career/jobs/${j.id}`, at: dayOf(j.created) });
     return out.sort((a, b) => a.rank - b.rank);
   }, [jobs, docs, cfg, today, now]); // eslint-disable-line react-hooks/exhaustive-deps -- `group` only reads cfg
   const week = useMemo(() => weekPlan(jobs, { target: cfg.weeklyTarget, days: cfg.applyDays, weekStart: cfg.weekStart, states: cfg.states, rules: cfg.rules, now }), [jobs, cfg, now]);
