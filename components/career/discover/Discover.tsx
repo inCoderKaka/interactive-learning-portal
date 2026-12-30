@@ -2,7 +2,7 @@
 // Career → Discover (req11): jobs to judge. On the mountain, what you saved and haven't applied to, then today's three best
 // new ones; below, the next best and the way to the whole list. Every company is on from the start, so there are real jobs
 // here on the first visit, before you've told Ascent anything.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Loader2, RefreshCw, Send } from "lucide-react";
 import { applyTo } from "@/lib/career/apply/send";
@@ -10,9 +10,10 @@ import { saveJob, type Application } from "@/lib/career/apply/store";
 import { dayOf } from "@/lib/career/apply/states";
 import { useDocs } from "@/lib/career/docs";
 import { bankOf, bestMatch } from "@/lib/career/find/match";
-import { isNewSince, removeSaved, setFind, stillWanted, useDiscover, useHaves, useOpenJobs, useSaved, useYears, type Item } from "@/lib/career/find/open";
-import { dailyPicks, ranked } from "@/lib/career/find/picks";
+import { isNewSince, removeSaved, stillWanted, useDiscover, useHaves, useSaved, useYears, type Item } from "@/lib/career/find/open";
+import { dailyPicks } from "@/lib/career/find/picks";
 import { FED, readBoards, usePosts } from "@/lib/career/find/posts";
+import { clearFilters, useJobList } from "@/lib/career/find/view";
 import { sinceLabel, visit } from "@/lib/career/find/visit";
 import { useCareerConfig } from "@/lib/career/useConfig";
 import { toast } from "@/lib/toast";
@@ -20,27 +21,30 @@ import { Button, PageHead, btnClass } from "@/components/ui";
 import { Mono } from "../apply/Moves";
 import { useJobsStage } from "../apply/stage";
 import { ExtensionLine } from "../apply/ExtensionCard";
-import { Filters, openCompanies } from "./Filters";
+import { Filters, JobSort, openCompanies } from "./Filters";
 import { JobLine, Pct, PickCard } from "./parts";
 
 const PICKS = "ascent:career:picks", NEXT = 6;
-type Kept = { day: string; keys: string[] };
+type Kept = { day: string; keys: string[]; /** chosen with a resume to compare with */ fits?: boolean };
 /** when your last visit ended; read once, so it doesn't move while the page is open */
 export function useLastVisit() { const [last, set] = useState(0); useEffect(() => { set(visit()); const t = setInterval(visit, 60_000); return () => clearInterval(t); }, []); return last; }
-/** the day's picks: chosen once the lists are in, then kept until you act on them */
-export function usePicks(items: Item[], ready: boolean): Item[] {
-  const n = useCareerConfig().find.dailyPicks, years = useYears(), today = dayOf(Date.now()), [kept, setKept] = useState<Kept | null>(() => { try { return JSON.parse(localStorage.getItem(PICKS) ?? "null"); } catch { return null; } });
+/** The day's picks: chosen once the lists are in, then kept until you act on them, and shown in the order of the list.
+ *  Those chosen before there was a resume to compare with are chosen again once there is one. */
+export function usePicks(items: Item[], ready: boolean, fits: boolean, loaded: boolean): Item[] {
+  const n = useCareerConfig().find.dailyPicks, years = useYears(), today = dayOf(Date.now()), [had, setKept] = useState<Kept | null>(() => { try { return JSON.parse(localStorage.getItem(PICKS) ?? "null"); } catch { return null; } }), kept = had && (!fits || had.fits) ? had : null;
   const keys = useMemo(() => dailyPicks(items, today, n, kept ?? undefined, years), [items, today, n, kept, years]);
-  useEffect(() => { if (!ready || !keys.length || (kept?.day === today && JSON.stringify(kept.keys) === JSON.stringify(keys))) return; const now = { day: today, keys }; setKept(now); try { localStorage.setItem(PICKS, JSON.stringify(now)); } catch { /* storage full or blocked: they stay for this visit */ } }, [ready, keys, kept, today]);
+  useEffect(() => { if (!ready || !keys.length || (kept?.day === today && !!kept.fits === fits && JSON.stringify(kept.keys) === JSON.stringify(keys))) return; const now = { day: today, keys, fits }; setKept(now); try { localStorage.setItem(PICKS, JSON.stringify(now)); } catch { /* storage full or blocked: they stay for this visit */ } }, [ready, keys, kept, today, fits]);
   // while the first lists are still coming in the best three keep changing, and cards that swap under a finger are worse than a short wait
-  const show = ready || kept?.day === today;
-  return useMemo(() => { if (!show) return []; const by = new Map(items.map((i) => [i.key, i])); return keys.flatMap((k) => by.get(k) ?? []); }, [items, keys, show]);
+  const show = ready || (loaded && kept?.day === today);
+  return useMemo(() => { if (!show) return []; const on = new Set(keys); return items.filter((i) => on.has(i.key)); }, [items, keys, show]);
 }
 
 export function Discover() {
   useDiscover(); useJobsStage("/career/discover");
-  const { all, items, ready, first } = useOpenJobs(), saved = useSaved(), last = useLastVisit(), years = useYears(), haves = useHaves(), { running, checked, done, of } = usePosts(), settled = ready && (checked || (of > 0 && done >= of * 0.85)), picks = usePicks(items, settled), broken = usePosts((s) => Object.values(s.by).length > 0 && Object.values(s.by).every((b) => !b.ok && !b.posts.length));
-  const today = dayOf(Date.now()), next = useMemo(() => { const on = new Set(picks.map((p) => p.key)); return ranked(items, today, years).filter((i) => !on.has(i.key)).slice(0, NEXT); }, [items, picks, today, years]), fresh = items.filter((i) => isNewSince(i, last)).length;
+  const last = useLastVisit(), { all, items, ready, first, wants, ctx, sort, filtered } = useJobList(last), saved = useSaved(), haves = useHaves(), { running, checked, done, of } = usePosts(), settled = ready && (checked || (of > 0 && done >= of * 0.85)), picks = usePicks(items, settled, ctx.fits, ready), strip = useRef<HTMLElement>(null), broken = usePosts((s) => Object.values(s.by).length > 0 && Object.values(s.by).every((b) => !b.ok && !b.posts.length));
+  // in a new order, start from the first: left alone, a swiped strip follows the card it was on to its new place
+  useLayoutEffect(() => { strip.current?.scrollTo({ left: 0, behavior: "instant" }); }, [sort, ctx.fits, picks.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps -- also once the cards are there
+  const next = useMemo(() => { const on = new Set(picks.map((p) => p.key)); return items.filter((i) => !on.has(i.key)).slice(0, NEXT); }, [items, picks]), fresh = items.filter((i) => isNewSince(i, last)).length;
   const sub = !ready || (first && !items.length) ? "Looking through the job pages of companies that hire in India." : <>{fresh > 0 && <><b className="font-semibold">{fresh} new since {sinceLabel(last)}</b>, </>}{items.length} software job{items.length === 1 ? "" : "s"} open in India{items.length < all.length ? ` that fit${items.length === 1 ? "s" : ""} your filters` : ""}.</>;
   return (
     <div className="grid grid-cols-1 gap-[18px]">
@@ -48,13 +52,14 @@ export function Discover() {
         <div className="pointer-events-none mt-auto grid gap-[18px] pt-24 [&>*]:pointer-events-auto max-sm:pt-9">
           {saved.length > 0 && <Ready jobs={saved} />}
           <div className="grid gap-3">
-            <Filters all={all} />
-            {picks.length ? <section data-sky aria-label="Today's jobs" className="dc-picks">{picks.map((i) => <PickCard key={i.key} i={i} last={last} />)}</section>
-              : !settled ? <Reading done={done} of={of} /> : <Nothing broken={broken} filtered={all.length > 0} />}
+            <Filters all={all} wants={wants} ctx={ctx} />
+            {picks.length ? <section ref={strip} data-sky aria-label="Today's jobs" className="dc-picks">{picks.map((i) => <PickCard key={i.key} i={i} last={last} />)}</section>
+              : !settled ? <Reading done={done} of={of} /> : <Nothing broken={broken} filtered={filtered && all.length > 0} />}
           </div>
         </div>
       </PageHead>
       {next.length > 0 && picks.length > 0 && <section aria-label="More open jobs" className="card overflow-hidden">
+        <div className="flex items-center gap-3 border-b border-line py-3 pl-5 pr-4"><h2 className="display min-w-0 flex-1 text-[19px] font-semibold max-sm:text-[17px]">More open jobs</h2><JobSort on={sort} fits={ctx.fits} /></div>
         <ul>{next.map((i) => <JobLine key={i.key} i={i} last={last} />)}</ul>
         <Link href="/career/discover/all" className="flex items-center justify-center gap-2 border-t border-line py-4 text-[15.5px] font-semibold text-accent hover:bg-text/[0.03]">See all {items.length}<ArrowRight size={16} /></Link>
       </section>}
@@ -76,8 +81,8 @@ function Nothing({ broken, filtered }: { broken: boolean; filtered: boolean }) {
   return (
     <div className="card grid max-w-xl gap-3 p-6">
       <h2 className="display text-xl font-semibold">{broken ? "The job pages didn’t answer" : none ? "Every company is off" : filtered ? "No open job fits these filters" : "You’ve seen them all"}</h2>
-      <p className="text-[15px] leading-[22px] text-mute">{broken ? "Check your connection and try again. Jobs you’ve saved are still here." : none ? "Switch on the companies you’d like to hear from, and their jobs come in by themselves." : filtered ? "Show every level and city, or change them above." : "New ones come in twice a day. You can also search LinkedIn and Naukri from here."}</p>
-      <div>{broken ? <Button variant="primary" onClick={() => void readBoards(true)}>Try again</Button> : none ? <Button variant="primary" onClick={openCompanies}>Choose companies</Button> : filtered ? <Button variant="primary" onClick={() => setFind({ levels: [], cities: [] })}>Show every job</Button> : <Link href="/career/discover/elsewhere" className={btnClass("primary")}>Search other sites</Link>}</div>
+      <p className="text-[15px] leading-[22px] text-mute">{broken ? "Check your connection and try again. Jobs you’ve saved are still here." : none ? "Switch on the companies you’d like to hear from, and their jobs come in by themselves." : filtered ? "Clear them to see every job, or change them above." : "New ones come in twice a day. You can also search LinkedIn and Naukri from here."}</p>
+      <div>{broken ? <Button variant="primary" onClick={() => void readBoards(true)}>Try again</Button> : none ? <Button variant="primary" onClick={openCompanies}>Choose companies</Button> : filtered ? <Button variant="primary" onClick={clearFilters}>Show every job</Button> : <Link href="/career/discover/elsewhere" className={btnClass("primary")}>Search other sites</Link>}</div>
     </div>
   );
 }

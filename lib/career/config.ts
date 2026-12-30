@@ -15,7 +15,7 @@ export interface FindPrefs {
   years?: number;             // experience for search filters; unset = worked out from My details
   days: 1 | 7 | 30;           // how fresh postings should be
   easyApply: boolean;         // LinkedIn: only Easy Apply
-  follow: string[];           // favourites (content/career/sources.ts ids), in priority order: their jobs come first
+  follow: string[];           // favourites (content/career/sources.ts ids), in priority order: their jobs come first in Recommended and in today's jobs
   off: string[];              // companies whose jobs you don't want; every other one is on
   levels: Level[];            // Discover: only these levels; empty = all
   cities: PlaceId[];          // Discover: only these places; empty = anywhere in India

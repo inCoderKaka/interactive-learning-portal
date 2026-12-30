@@ -9,7 +9,7 @@ import { applyTo } from "@/lib/career/apply/send";
 import { useApplications, type Application } from "@/lib/career/apply/store";
 import { dayOf } from "@/lib/career/apply/states";
 import { applyItem, isNewSince, saveItem, skipItem, type Item } from "@/lib/career/find/open";
-import { postedLabel } from "@/lib/career/find/picks";
+import { agoLabel, postedLabel } from "@/lib/career/find/picks";
 import { Button, cn } from "@/components/ui";
 import { Mono } from "../apply/Moves";
 import "./discover.css";
@@ -68,12 +68,12 @@ export function PickCard({ i, last }: { i: Item; last: number }) {
 }
 /** a line in a list of jobs */
 export function JobLine({ i, last, end, current, onOpen }: { i: Item; last: number; end?: ReactNode; current?: boolean; onOpen?: () => void }) {
-  const text = <><span className="flex items-center gap-2"><b className="truncate text-[16px] font-semibold leading-[22px]">{i.role}</b>{isNewSince(i, last) && <span aria-label="New" className="h-2 w-2 flex-none rounded-full bg-accent" />}</span><span className="block truncate text-[14.5px] leading-5 text-mute">{whereAt(i)}</span></>;
+  const ago = agoLabel(i.postedAt, dayOf(Date.now())), text = <><span className="flex items-center gap-2"><b className="truncate text-[16px] font-semibold leading-[22px]">{i.role}</b>{isNewSince(i, last) && <span aria-label="New" className="h-2 w-2 flex-none rounded-full bg-accent" />}</span><span className="block truncate text-[14.5px] leading-5 text-mute">{whereAt(i)}</span></>;
   return (
     <li className={cn("flex items-center gap-3.5 border-t border-line px-5 py-3 first:border-0", current && "bg-accent/10")}>
       <Mono text={i.company} />
       {onOpen ? <button data-row={i.key} onClick={onOpen} aria-current={current ? "true" : undefined} className="min-w-0 flex-1 text-left hover:text-accent">{text}</button> : <Link href={jobHref(i)} className="min-w-0 flex-1 hover:text-accent">{text}</Link>}
-      <Pct pct={i.fitPct} className="text-[15px]" />{end}
+      <span className="grid flex-none justify-items-end gap-0.5"><Pct pct={i.fitPct} className="text-[15px] leading-[22px]" />{ago && <span title={i.postedAt && `Posted ${new Date(`${i.postedAt}T12:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}`} className="whitespace-nowrap text-[13px] leading-5 text-mute first-letter:uppercase">{ago}</span>}</span>{end}
     </li>
   );
 }

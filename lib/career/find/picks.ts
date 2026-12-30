@@ -58,7 +58,8 @@ export function dailyPicks(cs: Candidate[], today: string, n: number, kept?: { d
   return keep.slice(0, n);
 }
 
-export const postedLabel = (postedAt: string | undefined, today: string) => {
+export const agoLabel = (postedAt: string | undefined, today: string) => {
   const a = ageOf(postedAt, today);
-  return a === undefined ? "" : a <= 0 ? "Posted today" : a === 1 ? "Posted yesterday" : a < 45 ? `Posted ${a} days ago` : `Posted ${Math.round(a / 30)} months ago`;
+  return a === undefined ? "" : a <= 0 ? "today" : a === 1 ? "yesterday" : a < 45 ? `${a} days ago` : `${Math.round(a / 30)} months ago`;
 };
+export const postedLabel = (postedAt: string | undefined, today: string) => { const a = agoLabel(postedAt, today); return a && `Posted ${a}`; };

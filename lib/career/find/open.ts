@@ -21,6 +21,7 @@ import { applyTo, type Applied } from "../apply/send";
 import { levelOf, type Level } from "./feeds";
 import { leadId, saveLead, useLeads } from "./leads";
 import { bankOf, bestMatch, haveOf, type Have, type Match } from "./match";
+import { inCities, isNewSince } from "./list";
 import { ageOf, type Candidate } from "./picks";
 import { FED, initPosts, postKey, readBoards, usePosts, type Post } from "./posts";
 import type { Lead } from "./types";
@@ -52,7 +53,7 @@ export function useYears(): number | undefined {
 
 export interface Open { /** everything open, before the filters */ all: Item[]; /** after them */ items: Item[]; ready: boolean; /** still reading boards for the first time */ first: boolean }
 export function useOpenJobs(): Open {
-  const cfg = useCareerConfig(), by = usePosts((s) => s.by), postsReady = usePosts((s) => s.ready), running = usePosts((s) => s.running), leads = useLeads((s) => s.rows), leadsReady = useLeads((s) => s.ready), jobs = useApplications((s) => s.rows), jobsReady = useApplications((s) => s.ready), people = useContacts((s) => s.rows), haves = useHaves().list;
+  const cfg = useCareerConfig(), by = usePosts((s) => s.by), postsReady = usePosts((s) => s.ready), running = usePosts((s) => s.running), leads = useLeads((s) => s.rows), leadsReady = useLeads((s) => s.ready), jobs = useApplications((s) => s.rows), jobsReady = useApplications((s) => s.ready), docsReady = useDocs((s) => s.ready), factsReady = useFacts((s) => s.ready), people = useContacts((s) => s.rows), haves = useHaves().list;
   const { follow, off, levels, cities } = cfg.find;
   const all = useMemo(() => {
     const today = dayOf(Date.now()), who = Object.values(people), no = new Set(off), taken = new Set(Object.values(jobs).filter((j) => j.link && !j.deleted).map((j) => normaliseLink(j.link!))), out: Item[] = [];
@@ -73,21 +74,19 @@ export function useOpenJobs(): Open {
     return out;
   }, [by, leads, jobs, people, haves, follow, off]);
   const items = useMemo(() => all.filter((i) => (!levels.length || levels.includes(i.level)) && inCities(i, cities)), [all, levels, cities]);
-  const ready = postsReady && leadsReady && jobsReady;
+  // and what you have to compare with: jobs ranked before your resume is in are ranked without it
+  const ready = postsReady && leadsReady && jobsReady && docsReady && factsReady;
   return { all, items, ready, first: !ready || (running && all.length < 40) };
 }
-export const CITY: Record<string, RegExp> = { bengaluru: /bengaluru|bangalore/i, hyderabad: /hyderabad/i, pune: /pune/i, gurugram: /gurugram|gurgaon/i, noida: /noida/i, chennai: /chennai/i, mumbai: /mumbai/i, delhi: /delhi|ncr/i, remote: /remote/i };
-const inCities = (i: Item, cities: string[]) => !cities.length || (!!i.post?.remote && cities.includes("remote")) || cities.some((c) => CITY[c]?.test(i.location)) || !Object.values(CITY).some((r) => r.test(i.location));
 
 /** saved, and not applied to yet: newest first */
 export function useSaved(): Application[] {
   const rows = useApplications((s) => s.rows), { states } = useCareerConfig();
   return useMemo(() => Object.values(rows).filter((j) => !j.deleted && groupOf(currentState(j, states), states) === "saved").sort((a, b) => b.created - a.created), [rows, states]);
 }
-export const isNewSince = (i: Pick<Item, "seenAt">, last: number) => last > 0 && i.seenAt > last;
 /** saved a week ago or more, and not asked about since */
 export const stillWanted = (j: Application, now = Date.now()) => now - Math.max(j.created, j.wanted ?? 0) > 7 * 86_400_000;
-export { ageOf };
+export { ageOf, isNewSince };
 
 // ---------------------------------------------------------------- what you can do with one
 

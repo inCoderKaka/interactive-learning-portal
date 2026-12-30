@@ -16,6 +16,10 @@
 .dc-ready { display: grid; gap: 10px; grid-auto-flow: column; grid-auto-columns: minmax(270px, 1fr); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: -6px; padding: 6px; } .dc-ready > * { scroll-snap-align: start; }
 @media (max-width: 900px) { .dc-picks { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding: 4px 16px; scroll-padding-inline: 16px; } .dc-picks > * { flex: 0 0 min(86%, 340px); scroll-snap-align: start; } .dc-ready { grid-auto-columns: 82%; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; } }
 
+/* the filters: they wrap, and on a phone they are one line to swipe, so the jobs stay on the screen */
+.dc-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+@media (max-width: 640px) { .dc-strip { flex: 1 1 0; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -6px 0 -6px -16px; padding: 6px 24px 6px 16px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); } .dc-strip > * { flex: none; } .dc-strip .chip { padding-inline: 12px; } }
+
 /* on a phone the first job is on the screen when the page opens, above the bar at the bottom */
 @media (max-width: 640px) { [data-head]:has(.dc-picks) { min-height: 0 !important; } }
 
