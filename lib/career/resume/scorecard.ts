@@ -2,6 +2,7 @@
 // recruiter's checklist the user supplied, in our own words, plus the ATS rules (ats.ts). A resume starts at 100 and each
 // rule it breaks takes points off once, however many lines break it. What can't be measured (spelling, whether a story is
 // clear) is not claimed. Pure module: the caller brings where things are printed (anchor.ts) and what an ATS reads.
+import { findTerms } from "../keywords/extract.ts";
 import { normDate } from "../identity.ts";
 import type { AtsCheck } from "./ats.ts";
 import { refKey, type Anchor, type Ref } from "./anchor.ts";
@@ -78,10 +79,12 @@ const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, " ").t
 
 /** the order each kind of section should come in */
 export const orderFor = (years: number): string[] => (years >= 1 ? ["summary", "experience", "skill", "project", "education", "certification", "achievement"] : ["summary", "education", "experience", "project", "skill", "certification", "achievement"]);
-/** skills shown in no job, project or summary on this resume */
+const termsIn = new Map<string, string[]>(), termsOf = (name: string) => { let t = termsIn.get(name); if (!t) termsIn.set(name, (t = [...findTerms(name).keys()])); return t; };
+/** skills shown in no job, project or summary on this resume; "Apache Kafka" is shown by a line that says Kafka */
 export function unshownSkills(c: ResumeContent): { sid: string; item: ResumeItem }[] {
   const work = shown(c).filter((s) => ["experience", "project", "summary", "achievement"].includes(s.kind)), said = ` ${flat(work.flatMap((s) => itemsOf(s).flatMap((i) => [str(D(i).description), str(D(i).text), str(D(i).role), ...list(D(i).bullets), ...list(D(i).tech)])).join(" "))} `;
-  return shown(c).filter((s) => s.kind === "skill").flatMap((s) => itemsOf(s).filter((i) => { const n = flat(str(D(i).name)); return n && !said.includes(` ${n} `) && !said.includes(` ${n.replace(/ js$/, "")} `) && !said.includes(` ${n}s `); }).map((item) => ({ sid: s.id, item })));
+  let terms: Map<string, number> | undefined; const byTerm = (name: string) => { const t = termsOf(name); return t.length > 0 && t.every((x) => (terms ??= findTerms(said)).has(x)); };
+  return shown(c).filter((s) => s.kind === "skill").flatMap((s) => itemsOf(s).filter((i) => { const n = flat(str(D(i).name)); return n && !said.includes(` ${n} `) && !said.includes(` ${n.replace(/ js$/, "")} `) && !said.includes(` ${n}s `) && !byTerm(str(D(i).name)); }).map((item) => ({ sid: s.id, item })));
 }
 
 export function scorecard(c: ResumeContent, look: Look, aim: Aim): Score {

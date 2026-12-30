@@ -30,6 +30,18 @@ const COMMON = `#let data = json("/data.json")
 #set par(linebreaks: "optimized")
 #let get(d, k) = d.at(k, default: "")
 #let contact(c) = box(if c.url != "" { link(c.url, c.text) } else { c.text })
+// contacts on as many lines as they need, with the mark only between two on the same line
+#let rows(items, mark) = layout(z => {
+  let lines = ((),)
+  for i in items {
+    let more = lines.last() + (i,)
+    if lines.last().len() > 0 and measure(more.join(mark)).width > z.width { lines.push((i,)) } else { lines.at(lines.len() - 1) = more }
+  }
+  let n = lines.len() // never one alone on the last line
+  if n > 1 and lines.last().len() == 1 and lines.at(n - 2).len() > 2 { let up = lines.at(n - 2); lines.at(n - 1) = (up.last(),) + lines.last(); lines.at(n - 2) = up.slice(0, -1) }
+  set par(justify: false)
+  lines.map(l => l.join(mark)).join(linebreak())
+})
 `;
 
 const BODY = (o: { heading: string; entry: string; header: string }) => `${o.header}
@@ -39,7 +51,7 @@ const BODY = (o: { heading: string; entry: string; header: string }) => `${o.hea
 #let entry(it) = ${o.entry}
 
 #for sec in data.sections {
-  heading-block(sec.title)
+  block(sticky: true, width: 100%, heading-block(sec.title)) // never alone at the foot of a page
   if sec.kind == "summary" {
     for it in sec.items { par(it.text) }
   } else if sec.kind == "skill" {
@@ -50,7 +62,7 @@ const BODY = (o: { heading: string; entry: string; header: string }) => `${o.hea
     list(..sec.items.map(it => it.text))
   } else if sec.kind == "certification" {
     for it in sec.items {
-      grid(columns: (1fr, auto), [*#it.title*#if it.org != "" [, #it.org]], it.dates)
+      grid(columns: (1fr, auto), column-gutter: 1.2em, [*#it.title*#if it.org != "" [, #it.org]], it.dates)
       v(0.15em)
     }
   } else {
@@ -68,7 +80,7 @@ const SRC: Record<TemplateId, string> = {
   #text(size: 2.2em)[#smallcaps(data.name)]
   #if data.headline != "" { linebreak(); data.headline }
   #v(0.15em)
-  #data.contacts.map(c => box(if c.url != "" { link(c.url, underline(c.text)) } else { c.text })).join([ #h(0.35em)|#h(0.35em) ])
+  #rows(data.contacts.map(c => box(if c.url != "" { link(c.url, underline(c.text)) } else { c.text })), [ #h(0.35em)|#h(0.35em) ])
 ]`,
     heading: `{
   v(0.55em)
@@ -78,7 +90,7 @@ const SRC: Record<TemplateId, string> = {
   v(-0.15em)
 }`,
     entry: `block(width: 100%, breakable: it.bullets.len() > 8, below: 0.95em)[
-  #grid(columns: (1fr, auto), row-gutter: 0.42em,
+  #grid(columns: (1fr, auto), column-gutter: 1.2em, row-gutter: 0.42em,
     [*#it.title*], it.dates,
     emph(if get(it, "urlText") != "" { link(it.url, if it.org != "" { it.org + " · " + it.urlText } else { it.urlText }) } else { it.org }), emph(get(it, "location")),
   )
@@ -96,7 +108,7 @@ const SRC: Record<TemplateId, string> = {
     header: `#text(size: 2.3em, weight: "bold", tracking: -0.02em)[#data.name]
 #if data.headline != "" { v(-0.6em); text(size: 1.15em, fill: rgb("#6e6e73"), data.headline) }
 #v(-0.3em)
-#text(size: 0.92em, fill: rgb("#6e6e73"))[#data.contacts.map(contact).join([ #h(0.3em)·#h(0.3em) ])]`,
+#text(size: 0.92em, fill: rgb("#6e6e73"))[#rows(data.contacts.map(contact), [ #h(0.3em)·#h(0.3em) ])]`,
     heading: `{
   v(0.7em)
   text(size: 0.82em, weight: "bold", tracking: 0.04em, fill: rgb("#6e6e73"), upper(title))
@@ -105,7 +117,7 @@ const SRC: Record<TemplateId, string> = {
   v(-0.1em)
 }`,
     entry: `block(width: 100%, breakable: it.bullets.len() > 8, below: 0.95em)[
-  #grid(columns: (1fr, auto),
+  #grid(columns: (1fr, auto), column-gutter: 1.2em,
     [#text(weight: "semibold", it.title)#if it.org != "" [ #text(fill: rgb("#6e6e73"))[· #if get(it, "urlText") != "" { link(it.url, it.org) } else { it.org }]]],
     text(size: 0.92em, fill: rgb("#8e8e93"), it.dates),
   )
@@ -123,7 +135,7 @@ const SRC: Record<TemplateId, string> = {
   #text(size: 2.4em, tracking: 0.04em)[#upper(data.name)]
   #if data.headline != "" { v(-0.4em); text(style: "italic", size: 1.1em, data.headline) }
   #v(-0.2em)
-  #text(size: 0.95em)[#data.contacts.map(contact).join([ #h(0.4em)◆#h(0.4em) ])]
+  #text(size: 0.95em)[#rows(data.contacts.map(contact), [ #h(0.4em)◆#h(0.4em) ])]
 ]`,
     heading: `{
   v(0.8em)
@@ -133,7 +145,7 @@ const SRC: Record<TemplateId, string> = {
   v(0.1em)
 }`,
     entry: `block(width: 100%, breakable: it.bullets.len() > 8, below: 0.95em)[
-  #grid(columns: (1fr, auto), row-gutter: 0.4em,
+  #grid(columns: (1fr, auto), column-gutter: 1.2em, row-gutter: 0.4em,
     [*#it.title*#if it.org != "" [, #emph(it.org)]], emph(it.dates),
   )
   #if get(it, "location") != "" or get(it, "detail") != "" { v(-0.25em); text(size: 0.95em, (get(it, "location"), get(it, "detail")).filter(x => x != "").join(" · ")) }
@@ -151,7 +163,7 @@ const SRC: Record<TemplateId, string> = {
     header: `#text(size: 2.5em, weight: "bold", fill: accent)[#data.name]
 #if data.headline != "" { v(-0.65em); text(size: 1.2em, weight: "semibold", data.headline) }
 #v(-0.35em)
-#text(size: 0.95em)[#data.contacts.map(contact).join([ #h(0.35em)#text(fill: accent, "|")#h(0.35em) ])]`,
+#text(size: 0.95em)[#rows(data.contacts.map(contact), [ #h(0.35em)#text(fill: accent, "|")#h(0.35em) ])]`,
     heading: `{
   v(0.65em)
   text(size: 1.2em, weight: "bold", fill: accent, title)
@@ -160,7 +172,7 @@ const SRC: Record<TemplateId, string> = {
   v(-0.1em)
 }`,
     entry: `block(width: 100%, breakable: it.bullets.len() > 8, below: 0.9em)[
-  #grid(columns: (1fr, auto), row-gutter: 0.4em,
+  #grid(columns: (1fr, auto), column-gutter: 1.2em, row-gutter: 0.4em,
     [#text(weight: "bold", it.title)#if it.org != "" [ · #if get(it, "urlText") != "" { link(it.url, it.org) } else { it.org }]], text(fill: accent, weight: "semibold", it.dates),
   )
   #if get(it, "location") != "" or get(it, "detail") != "" { v(-0.25em); text(style: "italic", (get(it, "location"), get(it, "detail")).filter(x => x != "").join(" · ")) }
@@ -244,7 +256,7 @@ export const FLOW_SOURCE = `#let data = json("/data.json")
 #let entry(it, inside) = {
   let wide = D.datesRight and not inside
   let title = if D.orgInline and get(it, "org") != "" { it.title + ", " + it.org } else { it.title }
-  if wide { grid(columns: (1fr, auto), column-gutter: 0.8em, text(weight: D.weights.title, title), small(get(it, "dates"), inside)) }
+  if wide { grid(columns: (1fr, auto), column-gutter: 1.2em, column-gutter: 0.8em, text(weight: D.weights.title, title), small(get(it, "dates"), inside)) }
   else { block(text(weight: D.weights.title, title)) }
   let subs = (if D.orgInline { "" } else { get(it, "org") }, get(it, "location"), get(it, "detail")).filter(x => x != "")
   if subs.len() > 0 { v(g(G.sub)); block(text(fill: c(if inside { D.colors.sideText } else { D.colors.muted }), style: if D.orgItalic and not inside { "italic" } else { "normal" }, subs.join(", "))) }

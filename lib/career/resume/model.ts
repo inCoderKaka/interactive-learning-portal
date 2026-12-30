@@ -56,6 +56,17 @@ const sortExperience = (a: Fact, b: Fact) => {
   return normDate((b.data as SectionData["experience"]).start).localeCompare(normDate((a.data as SectionData["experience"]).start));
 };
 
+/** how far a course goes: school, diploma, bachelor's, master's, doctorate. What isn't recognised counts as a diploma */
+export function studyLevel(e: SectionData["education"]): number {
+  const d = `${e.degree} ${e.field ?? ""}`;
+  if (/\bph\.?\s?d\b|doctor/i.test(d)) return 4;
+  if (/\bmaster|\bm\.?\s?(?:tech|sc|com|phil|eng)\b|\bM\.?\s?[ESA]\b\.?|\bmba\b|\bmca\b|\bpgdm\b|post[- ]?grad/i.test(d)) return 3;
+  if (/\bbachelor|\bb\.?\s?(?:tech|sc|com|arch|eng)\b|\bB\.?\s?[ESA]\b\.?|\bbba\b|\bbca\b|\bintegrated\b|undergrad/i.test(d)) return 2;
+  if (/\b(?:class|std|grade)\s*(?:x|xii|10|12)\b|\b(?:10|12)\s?th\b|\b(?:ssc|hsc|sslc|cbse|icse|isc)\b|higher secondary|senior secondary|high school|matric|intermediate|\b10\s?\+\s?2\b/i.test(d)) return 0;
+  return /\bschool\b|vidyalaya/i.test(e.school) && !/universit|institut|college|school of/i.test(e.school) ? 0 : 1;
+}
+const sortStudies = (a: Fact, b: Fact) => { const x = a.data as SectionData["education"], y = b.data as SectionData["education"]; return normDate(y.end).localeCompare(normDate(x.end)) || studyLevel(y) - studyLevel(x); };
+
 /** A new base resume from My details: every active fact, newest jobs first. */
 export function buildFromFacts(facts: Fact[], opts: { template?: TemplateId; page?: "a4" | "letter"; dateStyle?: ResumeStyle["dateStyle"] } = {}): ResumeContent {
   const active = facts.filter((f) => f.status === "active");
@@ -69,6 +80,7 @@ export function buildFromFacts(facts: Fact[], opts: { template?: TemplateId; pag
       let fs = of(kind as FactSection);
       if (kind === "experience") fs = [...fs].sort(sortExperience);
       if (kind === "project") fs = [...fs].sort((a, b) => ((b.data as SectionData["project"]).stars ?? 0) - ((a.data as SectionData["project"]).stars ?? 0));
+      if (kind === "education") fs = [...fs].sort(sortStudies);
       items = fs.map((f) => ({ id: rid("i"), factId: f.id, data: structuredClone(f.data) } as ResumeItem));
     }
     if (items.length) sections.push({ id: rid("s"), kind, title: SECTION_TITLES[kind], items, hidden: kind === "summary" });

@@ -12,7 +12,7 @@ import type { Fact } from "../types";
 import { anchors, fieldsOf, filled } from "./anchor";
 import { activeFacts, factLines } from "./facts";
 import { atsRules } from "./ats";
-import { fit, polish, type FitOpts } from "./fit";
+import { fit, polish, settleSkills, type FitOpts } from "./fit";
 import type { ResumeContent, TemplateId } from "./model";
 import { openPdf, readPrinted, type Printed } from "./read";
 import { compileContent } from "./render";
@@ -53,9 +53,10 @@ export async function makeResume(o: MakeOpts): Promise<Made> {
   o.step?.("fit"); let c = (await fit(first, print, fo)).content, sharpened = 0, aiFailed: string | undefined; stop(o.signal);
   if (o.ai) {
     o.step?.("words");
-    try { const lines = readWords(await o.ai(wordsAsk(c, o.facts, kws, o.job ?? ""), o.signal)), t = takeWords(c, lines, factLines(o.facts).join("\n"), kws); c = t.content; sharpened = t.changed; if (sharpened) c = (await fit(c, print, { ...fo, fill: false })).content; }
+    try { const lines = readWords(await o.ai(wordsAsk(c, o.facts, kws, o.job ?? ""), o.signal)), t = takeWords(c, lines, (id) => factLines(o.facts.filter((f) => f.id === id)).join("\n"), kws); c = t.content; sharpened = t.changed; if (sharpened) c = (await fit(c, print, { ...fo, fill: false })).content; }
     catch (e) { stop(o.signal); aiFailed = e instanceof Error ? e.message : String(e); }
   }
+  if (!o.from) c = await settleSkills(c, print, fo);
   stop(o.signal); o.step?.("check");
   const r = o.from ? { content: c, look: await print(c) } : await polish(c, print, score, fo);
   return { content: r.content, look: r.look, score: score(r.content, r.look), sharpened, aiFailed };

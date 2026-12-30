@@ -20,6 +20,6 @@ export function matchOne(bank: Bank, h: Have): Match {
 }
 /** the best of what you have, or nothing when the posting names too few words to judge by */
 export function bestMatch(bank: Bank | undefined, haves: Have[]): Match | undefined {
-  if (!bank || bank.length < 3 || !haves.length) return undefined;
+  if (!bank || bank.length < 5 || !haves.length) return undefined;
   return haves.map((h) => matchOne(bank, h)).reduce((a, b) => (b.pct > a.pct ? b : a));
 }

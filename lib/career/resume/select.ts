@@ -4,7 +4,7 @@ import type { Fact, SectionData } from "../types.ts";
 import type { Keyword } from "../keywords/extract.ts";
 import { mentions } from "../keywords/extract.ts";
 import { normDate } from "../identity.ts";
-import { buildFromFacts, type ResumeContent, type ResumeItem, type ResumeSection } from "./model.ts";
+import { buildFromFacts, studyLevel, type ResumeContent, type ResumeItem, type ResumeSection } from "./model.ts";
 import { hasHow, hasNumber, isBasicCert, orderFor, startsWithVerb, unshownSkills } from "./scorecard.ts";
 
 export interface PickOpts { years: number; /** pages allowed */ limit: number; kws?: Keyword[]; /** jobs and projects that must be on it (fact ids) */ must?: string[]; /** only these jobs and projects (fact ids), when the person chose everything themselves */ only?: string[] }
@@ -46,21 +46,36 @@ export function pick(facts: Fact[], o: PickOpts, look: Parameters<typeof buildFr
       });
     } else if (s.kind === "certification") items = items.filter((i) => !isBasicCert(D<SectionData["certification"]>(i).name)).slice(0, 3);
     else if (s.kind === "achievement") items = items.filter((i) => D<{ text: string }>(i).text.length <= 220).sort((a, b) => worth(D<{ text: string }>(b).text) - worth(D<{ text: string }>(a).text)).slice(0, 3);
-    else if (s.kind === "education") items = items.slice(0, 2);
+    else if (s.kind === "education") { const deg = items.filter((i) => studyLevel(D<SectionData["education"]>(i)) > 0); items = (o.years >= 1 && deg.length ? deg : items).slice(0, 2); } // with a degree and a job behind you, school marks only take room
     if (items.length) out.push({ ...s, items, hidden: false });
   }
   const res: ResumeContent = { ...c, sections: out };
-  // skills: the ones the job asks for and the ones the work above shows; the rest wait outside
-  const sk = out.find((s) => s.kind === "skill");
-  if (sk) {
-    const bare = new Set(unshownSkills(res).map((u) => u.item.id)), said2 = new Set<string>(), score = (i: ResumeItem) => { const d = D<SectionData["skill"]>(i); return (kws.some((k) => mentions(d.name, k)) ? 4 : 0) + (bare.has(i.id) ? 0 : 3) + (/^(expert|advanced|proficient|strong)/i.test(d.level ?? "") ? 1 : 0); };
-    const top = sk.items.filter((i) => { const n = D<SectionData["skill"]>(i).name.toLowerCase(); return !said2.has(n) && !!said2.add(n); }).map((i, n) => ({ i, n, w: score(i) })).sort((a, b) => b.w - a.w || a.n - b.n).slice(0, roomy ? 28 : 20);
-    const seen = top.filter((x) => x.w >= 3), rest = top.filter((x) => x.w < 3).slice(0, Math.max(0, Math.min(seen.length || 12, 20 - seen.length)));
-    sk.items = tidyGroups([...seen, ...rest].sort((a, b) => a.n - b.n).map((x) => x.i));
-  }
+  const sk = res.sections.find((s) => s.kind === "skill"); if (sk) sk.items = chooseSkills(res, sk.items, kws, roomy ? 28 : 20);
   const want = orderFor(o.years); res.sections.sort((a, b) => want.indexOf(a.kind) - want.indexOf(b.kind));
   res.header = { ...res.header, links: headerLinks(res.header.links) };
   return res;
+}
+/** the one skill that answers each word the job asks for: the closest name, so "LLM" doesn't bring five skills with LLM in them */
+function askedFor(items: ResumeItem[], kws: Keyword[]): Set<string> {
+  const out = new Set<string>(), name = (i: ResumeItem) => D<SectionData["skill"]>(i).name;
+  for (const k of kws) { const l = items.filter((i) => mentions(name(i), k)).sort((a, b) => name(a).length - name(b).length)[0]; if (l) out.add(l.id); }
+  return out;
+}
+/** how much each skill is worth on this page: asked for by the job, then shown by the work above it */
+export function skillWorth(c: ResumeContent, items: ResumeItem[], kws: Keyword[] = []): (i: ResumeItem) => number {
+  const probe = { ...c, sections: [...c.sections.filter((s) => s.kind !== "skill"), { id: "probe", kind: "skill" as const, title: "", items, hidden: false }] }, bare = new Set(unshownSkills(probe).map((u) => u.item.id)), asked = askedFor(items, kws);
+  return (i) => { const d = D<SectionData["skill"]>(i); return (asked.has(i.id) ? 4 : 0) + (bare.has(i.id) ? 0 : 3) + (/^(expert|advanced|proficient|strong)/i.test(d.level ?? "") ? 1 : 0) - (d.name.length > 28 ? 1.5 : 0); };
+}
+/** the skills for a page: what the job asks for and what the work shows; a few others only when there is little of either */
+export function chooseSkills(c: ResumeContent, items: ResumeItem[], kws: Keyword[] = [], most = 20): ResumeItem[] {
+  const said = new Set<string>(), one = items.filter((i) => { const n = D<SectionData["skill"]>(i).name.toLowerCase(); return !said.has(n) && !!said.add(n); }), w = skillWorth(c, one, kws);
+  const top = one.map((i, n) => ({ i, n, w: w(i) })).sort((a, b) => b.w - a.w || a.n - b.n).slice(0, most), seen = top.filter((x) => x.w >= 3), rest = top.filter((x) => x.w < 3).slice(0, Math.max(0, Math.min(seen.length || 12, (seen.length ? 8 : 12) - seen.length)));
+  return tidyGroups([...seen, ...rest].sort((a, b) => a.n - b.n).map((x) => x.i));
+}
+/** the page with its skills chosen again from everything the person has, now that the work on it is settled */
+export function withSkills(c: ResumeContent, facts: Fact[], kws: Keyword[] = [], most = 20): ResumeContent {
+  const n = structuredClone(c), all = buildFromFacts(facts.filter((f) => f.section === "skill")).sections.find((s) => s.kind === "skill"), sk = n.sections.find((s) => s.kind === "skill"); if (!all || !sk) return n;
+  sk.items = chooseSkills(n, all.items, kws, most); return n;
 }
 /** groups of one skill join the biggest group's neighbours under "Other", so the section isn't a column of single words */
 function tidyGroups(items: ResumeItem[]): ResumeItem[] {
@@ -82,7 +97,7 @@ export function trim(c: ResumeContent, kws: Keyword[] = [], must: string[] = [],
     if (s.kind === "project") s.items.forEach((i, at) => { const d = D<Proj>(i), here = must.includes(i.factId ?? ""); if (d.bullets.length > 1) d.bullets.forEach((b, k) => !kept(b) && cands.push({ w: worth(b, kws) + (here ? 1 : -0.5), go: () => d.bullets.splice(k, 1) })); else if (!here && at === s.items.length - 1) cands.push({ w: s.items.length > 2 ? 2.5 : s.items.length > 1 ? 4.5 : 7, go: () => s.items.splice(at, 1) }); });
     if (s.kind === "achievement") s.items.forEach((i, k) => !kept(D<{ text: string }>(i).text) && cands.push({ w: 1.5 + worth(D<{ text: string }>(i).text, kws) / 3, go: () => s.items.splice(k, 1) }));
     if (s.kind === "certification") cands.push({ w: s.items.length > 1 ? 2 : 3, go: () => s.items.pop() });
-    if (s.kind === "skill" && s.items.length > 12) cands.push({ w: 2.2, go: () => s.items.splice(-3) });
+    if (s.kind === "skill" && s.items.length > 12) cands.push({ w: 2.2, go: () => { const w = skillWorth(n, s.items, kws), out = [...s.items].reverse().sort((a, b) => w(a) - w(b)).slice(0, 3); s.items = s.items.filter((i) => !out.includes(i)); } });
     if (s.kind === "education" && s.items.length > 1) cands.push({ w: 3.5, go: () => s.items.pop() });
   }
   if (!cands.length) { // everything is at its least: now a job may keep one point, and must-haves one line
