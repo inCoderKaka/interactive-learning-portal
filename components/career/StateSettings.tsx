@@ -35,7 +35,7 @@ export function ApplicationSettings() {
   const set = (p: Partial<CareerPrefs>) => setSettings({ career: { ...prefs, ...p } });
   return (
     <>
-      <Row title="Weekly target" sub="How many applications a week you aim for. The Applications tab shows your pace and a weekly streak.">
+      <Row title="Weekly target" sub="How many applications a week you aim for. The Applications page shows your pace and a weekly streak.">
         <div className="flex flex-wrap items-center gap-3 text-[13px] text-mute">
           <label className="flex items-center gap-1.5"><NumberField min={0} max={100} className={num} value={cfg.weeklyTarget} onChange={(weeklyTarget) => set({ weeklyTarget })} />a week</label>
           <Seg label="Weeks start on" value={cfg.weekStart} onChange={(weekStart) => set({ weekStart })} options={[{ id: "mon", label: "Monday" }, { id: "sun", label: "Sunday" }]} />
